@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: EPL-2.0
 //
-// StupidModel 1, written by hand in the Metascape model format from
+// StupidModel 1, written by hand in the mscape model from
 // examples/org.eclipse.amp.amf.examples.escape/StupidModel1.metaabm in the
 // Eclipse Agent Modeling Platform, made available under the Eclipse Public
-// License. It is a test of the format: a later step generates the AMP examples
+// License. It is a test of the mscape metamodel: a later step generates the AMP examples
 // from their .metaabm files.
 //
 // Dropped in translation, as docs/metamodel-review.md describes: the

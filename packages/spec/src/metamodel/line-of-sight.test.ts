@@ -7,7 +7,7 @@ import type { InterpAgent, InterpCell } from './runtime';
 import type { Act, Model } from './types';
 
 /*
- * The two additions the Sugarscape pilot needed (docs/format-pilot/sugarscape.md):
+ * The two additions the Sugarscape pilot needed (docs/mscape-pilot/sugarscape.md):
  * the spatial term `lineOfSight`, and the evaluates `locationX` and `locationY`.
  */
 

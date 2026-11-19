@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EPL-2.0
 //
-// Example models written by hand in the model format.
+// Example models written by hand in mscape models.
 import type { RunSpec } from '../../runspec/types';
 import type { Model } from '../types';
 import { forager, foragerRun } from './forager';

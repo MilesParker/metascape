@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EPL-2.0
 //
-// Zod schemas for the Metascape model format, which is derived from the
+// Zod schemas for the mscape model, which is derived from the
 // MetaABM metamodel (see ./types.ts for its provenance).
 import { z } from 'zod';
 import {
@@ -370,7 +370,7 @@ export const librarySchema: z.ZodType<Library> = z.strictObject({
 
 // ──────────────────────────── Parsing ────────────────────────────
 
-/** Thrown by {@link parseModel} when input does not fit the format. */
+/** Thrown by {@link parseModel} when input does not fit the mscape metamodel. */
 export class ModelFormatError extends Error {
   override readonly name = 'ModelFormatError';
   constructor(readonly diagnostics: readonly Diagnostic[]) {
@@ -428,7 +428,7 @@ export function parseLibrary(input: unknown): Library {
   throw new ModelFormatError(structuralDiagnostics(result.error));
 }
 
-/** The JSON Schema of the format, for editors and other tools. */
+/** The JSON Schema of the mscape metamodel, for editors and other tools. */
 export function modelJsonSchema(): Record<string, unknown> {
   return z.toJSONSchema(modelSchema, { unrepresentable: 'any' }) as Record<string, unknown>;
 }

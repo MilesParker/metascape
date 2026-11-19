@@ -4,11 +4,20 @@
       "id": "metascape-examples",
       "name": "Introductory examples",
       "collection": "Metascape examples",
+      "description": "Well-known models written afresh for Metascape as short, readable examples, as mscape models.",
+      "tags": [],
+      "models": [
+        "game-of-life"
+      ]
+    },
+    {
+      "id": "metascape-examples-coded",
+      "name": "Introductory examples (coded)",
+      "collection": "Metascape examples",
       "description": "Well-known models written afresh for Metascape as short, readable examples.",
       "tags": [],
       "models": [
-        "game-of-life",
-        "game-of-life-format",
+        "game-of-life-coded",
         "schelling-segregation",
         "sugarscape",
         "heatbugs",
@@ -22,7 +31,7 @@
       "id": "brookings-sugarscape",
       "name": "Sugarscape",
       "collection": "Brookings Institution models (from Ascape)",
-      "description": "Epstein and Axtell's Sugarscape as implemented in Ascape, following the chapters of Growing Artificial Societies: foraging, growback, seasons and pollution (II), sex, inheritance and culture (III), and spice and trade (IV).",
+      "description": "Epstein and Axtell's Sugarscape as implemented in Ascape: foraging and growback (II-1 to II-3), written as mscape models.",
       "tags": [
         "resources",
         "economics",
@@ -31,11 +40,25 @@
       "path": "book",
       "models": [
         "sugarscape-ii-1-immediate-growback",
-        "sugarscape-ii-1-immediate-growback-format",
         "sugarscape-ii-2-unit-growback",
-        "sugarscape-ii-2-unit-growback-format",
-        "sugarscape-ii-3-carrying-capacity",
-        "sugarscape-ii-3-carrying-capacity-format",
+        "sugarscape-ii-3-carrying-capacity"
+      ]
+    },
+    {
+      "id": "brookings-sugarscape-coded",
+      "name": "Sugarscape (coded)",
+      "collection": "Brookings Institution models (from Ascape)",
+      "description": "Epstein and Axtell's Sugarscape as implemented in Ascape, following the chapters of Growing Artificial Societies: foraging, growback, seasons and pollution (II), sex, inheritance and culture (III), and spice and trade (IV).",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "path": "book",
+      "models": [
+        "sugarscape-ii-1-immediate-growback-coded",
+        "sugarscape-ii-2-unit-growback-coded",
+        "sugarscape-ii-3-carrying-capacity-coded",
         "sugarscape-ii-4-wealth-deciles",
         "sugarscape-ii-5-neighbor-networks",
         "sugarscape-ii-6-migration-from-a-corner",
@@ -79,14 +102,25 @@
       "id": "brookings-civil-violence",
       "name": "Civil Violence",
       "collection": "Brookings Institution models (from Ascape)",
+      "description": "Joshua Epstein's civil violence model of rebellion against a central authority (Model I), written as an mscape model, with the runs of the paper.",
+      "tags": [
+        "conflict"
+      ],
+      "models": [
+        "civil-violence-model-i"
+      ]
+    },
+    {
+      "id": "brookings-civil-violence-coded",
+      "name": "Civil Violence (coded)",
+      "collection": "Brookings Institution models (from Ascape)",
       "description": "Joshua Epstein's civil violence models: rebellion against a central authority (Model I) and violence between two groups with cops as peacekeepers (Model II), with the runs of the paper.",
       "tags": [
         "conflict"
       ],
       "models": [
         "civil-violence-model-i-cvmodel",
-        "civil-violence-model-i",
-        "civil-violence-model-i-format",
+        "civil-violence-model-i-coded",
         "civil-violence-model-i-run-1",
         "civil-violence-model-i-run-2",
         "civil-violence-model-i-runs-3-5-base",
@@ -132,14 +166,26 @@
       "id": "brookings-classes",
       "name": "Emergence of Classes",
       "collection": "Brookings Institution models (from Ascape)",
+      "description": "A multi-agent bargaining model in which conventions about fair shares emerge from local encounters, written as an mscape model.",
+      "tags": [
+        "game theory",
+        "economics"
+      ],
+      "models": [
+        "emergence-of-classes-model-one"
+      ]
+    },
+    {
+      "id": "brookings-classes-coded",
+      "name": "Emergence of Classes (coded)",
+      "collection": "Brookings Institution models (from Ascape)",
       "description": "A multi-agent bargaining model in which conventions about fair shares, and between tagged groups unequal shares, emerge from local encounters.",
       "tags": [
         "game theory",
         "economics"
       ],
       "models": [
-        "emergence-of-classes-model-one",
-        "emergence-of-classes-model-one-format",
+        "emergence-of-classes-model-one-coded",
         "emergence-of-classes-figure-2",
         "emergence-of-classes-figure-3",
         "emergence-of-classes-model-two",
@@ -209,15 +255,27 @@
       ],
       "models": [
         "diffusion-ab-diffusion-model",
-        "diffusion-ab-diffusion-model-format",
         "diffusion-abc-diffusion-model",
-        "diffusion-abc-diffusion-model-format",
         "diffusion-abcdef-diffusion-model",
-        "diffusion-abcdef-diffusion-model-format",
         "diffusion-big-abcdef-diffusion-model",
-        "diffusion-big-abcdef-diffusion-model-format",
-        "diffusion-big-abcdef-diffusion-model-black-and-white",
-        "diffusion-big-abcdef-diffusion-model-black-and-white-format"
+        "diffusion-big-abcdef-diffusion-model-black-and-white"
+      ]
+    },
+    {
+      "id": "brookings-diffusion-coded",
+      "name": "Diffusion (coded)",
+      "collection": "Brookings Institution models (from Ascape)",
+      "description": "Diffusion in social networks: cells adopt a behavior by its inherent payoff and how many neighbors have adopted it, with random error. Two, three and six actions.",
+      "tags": [
+        "diffusion",
+        "social norms"
+      ],
+      "models": [
+        "diffusion-ab-diffusion-model-coded",
+        "diffusion-abc-diffusion-model-coded",
+        "diffusion-abcdef-diffusion-model-coded",
+        "diffusion-big-abcdef-diffusion-model-coded",
+        "diffusion-big-abcdef-diffusion-model-black-and-white-coded"
       ]
     },
     {
@@ -230,11 +288,22 @@
       ],
       "models": [
         "conway-s-life-smallconwaylife",
-        "conway-s-life-smallconwaylife-format",
         "conway-s-life-conwaylife",
-        "conway-s-life-conwaylife-format",
-        "conway-s-life-conwaylifesmallworld",
-        "conway-s-life-conwaylifesmallworld-format"
+        "conway-s-life-conwaylifesmallworld"
+      ]
+    },
+    {
+      "id": "brookings-life-coded",
+      "name": "Conway's Life (coded)",
+      "collection": "Brookings Institution models (from Ascape)",
+      "description": "John Conway's cellular automaton in three Ascape forms: the full model, a small-world neighborhood variant and a condensed version.",
+      "tags": [
+        "cellular automata"
+      ],
+      "models": [
+        "conway-s-life-smallconwaylife-coded",
+        "conway-s-life-conwaylife-coded",
+        "conway-s-life-conwaylifesmallworld-coded"
       ]
     },
     {
@@ -276,8 +345,19 @@
         "tutorial"
       ],
       "models": [
-        "simple",
-        "simple-format"
+        "simple"
+      ]
+    },
+    {
+      "id": "brookings-simple-coded",
+      "name": "Simple (coded)",
+      "collection": "Brookings Institution models (from Ascape)",
+      "description": "The smallest Ascape example: one agent whose happiness doubles every period and an environment that sometimes breaks it.",
+      "tags": [
+        "tutorial"
+      ],
+      "models": [
+        "simple-coded"
       ]
     },
     {
@@ -437,9 +517,9 @@
       "id": "metascape-data",
       "name": "Written as data",
       "collection": "Metascape examples",
-      "description": "Models defined in the declarative model format, with no model code.",
+      "description": "Models defined in the mscape model, with no model code.",
       "tags": [
-        "model format"
+        "mscape model"
       ],
       "models": [
         "data-life",
@@ -454,28 +534,6 @@
       "name": "Game of Life",
       "familyId": "metascape-examples",
       "summary": "Cells live or die by counting their neighbours; gliders and oscillators emerge from three simple rules.",
-      "description": "John Conway's Game of Life (Martin Gardner, Scientific American, October 1970): a two-dimensional cellular automaton in which a live cell survives with two or three live neighbors and a dead cell comes alive with exactly three. Simple local rules produce oscillators, gliders that travel across the lattice and long-lived chaotic growth, and it is the standard demonstration of emergence in agent-based systems.",
-      "tags": [
-        "cellular automata",
-        "emergence"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 5,
-      "ruleCount": 1,
-      "thumb": {
-        "file": "thumbs/game-of-life.png",
-        "width": 60,
-        "height": 60,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "game-of-life-format",
-      "name": "Game of Life (format)",
-      "familyId": "metascape-examples",
-      "summary": "Cells live or die by counting their neighbours; gliders and oscillators emerge from three simple rules.",
       "description": "John Conway's Game of Life (Martin Gardner, Scientific American, October 1970): a two-dimensional cellular automaton in which a live cell survives with two or three live neighbors and a dead cell comes alive with exactly three. Simple local rules produce oscillators, gliders that travel across the lattice and long-lived chaotic growth, and it is the standard demonstration of emergence in agent-based systems. Updating is synchronous: every cell counts its live neighbours (the Count rule) before any cell changes (the Update rule). The lattice is periodic unless its Periodic parameter is off; the start is a random soup or a known pattern in the middle. Departures from the coded model this was written from: the pattern parameter's option is rPentomino, not r-pentomino, since option IDs have no hyphen; and the width, the height and Periodic are parameters of the lattice.",
       "tags": [
         "cellular automata",
@@ -487,7 +545,29 @@
       "parameterCount": 5,
       "ruleCount": 2,
       "thumb": {
-        "file": "thumbs/game-of-life-format.png",
+        "file": "thumbs/game-of-life.png",
+        "width": 60,
+        "height": 60,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "game-of-life-coded",
+      "name": "Game of Life (coded)",
+      "familyId": "metascape-examples-coded",
+      "summary": "Cells live or die by counting their neighbours; gliders and oscillators emerge from three simple rules.",
+      "description": "John Conway's Game of Life (Martin Gardner, Scientific American, October 1970): a two-dimensional cellular automaton in which a live cell survives with two or three live neighbors and a dead cell comes alive with exactly three. Simple local rules produce oscillators, gliders that travel across the lattice and long-lived chaotic growth, and it is the standard demonstration of emergence in agent-based systems.",
+      "tags": [
+        "cellular automata",
+        "emergence"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 5,
+      "ruleCount": 1,
+      "thumb": {
+        "file": "thumbs/game-of-life-coded.png",
         "width": 60,
         "height": 60,
         "pixelated": true
@@ -496,7 +576,7 @@
     {
       "id": "schelling-segregation",
       "name": "Schelling segregation",
-      "familyId": "metascape-examples",
+      "familyId": "metascape-examples-coded",
       "summary": "Residents who want only a few like neighbours still end up in sharply divided neighbourhoods.",
       "description": "Thomas Schelling's segregation model ('Dynamic Models of Segregation', Journal of Mathematical Sociology, 1971). Residents of two groups live on a grid with some empty sites and move to a random vacancy whenever too small a share of their neighbors is like themselves. Even a mild preference for like neighbors drives strongly segregated neighborhoods that nobody intended.",
       "tags": [
@@ -518,7 +598,7 @@
     {
       "id": "sugarscape",
       "name": "Sugarscape",
-      "familyId": "metascape-examples",
+      "familyId": "metascape-examples-coded",
       "summary": "Agents roam a landscape of sugar, eat to survive, and a skewed distribution of wealth emerges.",
       "description": "Joshua Epstein and Robert Axtell's Sugarscape, the basic model of chapter II of 'Growing Artificial Societies' (Brookings Institution Press and MIT Press, 1996). Agents with differing vision, metabolism and initial wealth forage for sugar on a landscape with two peaks. Death thins the population to the landscape's carrying capacity, the survivors are the best-adapted, and wealth ends up very unequally distributed even though the rules are identical for everyone.",
       "tags": [
@@ -541,7 +621,7 @@
     {
       "id": "heatbugs",
       "name": "Heatbugs",
-      "familyId": "metascape-examples",
+      "familyId": "metascape-examples-coded",
       "summary": "Bugs that like a certain warmth give off heat and huddle into clusters that wander and dissolve.",
       "description": "The Heatbugs model from the Swarm toolkit (Santa Fe Institute, Minar, Burkhart, Langton and Askenazi, 1996). Bugs radiate heat and try to sit at a preferred temperature, while the heat diffuses and evaporates across a torus. No bug is told to cluster, yet the swarm gathers into warm clumps that drift about as each bug seeks the right temperature, a standard illustration of self-organization from purely local rules.",
       "tags": [
@@ -563,7 +643,7 @@
     {
       "id": "wolf-sheep-predation",
       "name": "Wolf Sheep Predation",
-      "familyId": "metascape-examples",
+      "familyId": "metascape-examples-coded",
       "summary": "Wolves eat sheep, sheep eat grass; populations boom and crash in predator-prey cycles.",
       "description": "Wolf Sheep Predation (Wilensky, 1997, NetLogo Models Library), after the Lotka-Volterra predator-prey equations. Sheep wander a wrapped grid eating grass, which regrows slowly; wolves wander and eat sheep. Animals pay energy to move, die when it runs out, and reproduce at random, splitting their energy with the offspring. The agent-based version shows what the equations cannot: oscillating populations that are driven by space, chance and local extinctions.",
       "tags": [
@@ -585,7 +665,7 @@
     {
       "id": "demographic-prisoner-s-dilemma",
       "name": "Demographic Prisoner's Dilemma",
-      "familyId": "metascape-examples",
+      "familyId": "metascape-examples-coded",
       "summary": "Cooperators and defectors play, breed and die on a lattice; clusters of cooperation can survive.",
       "description": "Joshua Epstein's Demographic Prisoner's Dilemma (Zones of Cooperation in Demographic Prisoner's Dilemma, Complexity, 1998). Fixed-strategy cooperators and defectors wander a torus, play a Prisoner's Dilemma with each neighbor, die when their wealth is negative or they are old, and reproduce when rich. Because play is local and offspring appear next to their parents, clusters of cooperators can survive and grow even though defection pays better in any single encounter.",
       "tags": [
@@ -607,7 +687,7 @@
     {
       "id": "boids",
       "name": "Boids",
-      "familyId": "metascape-examples",
+      "familyId": "metascape-examples-coded",
       "summary": "Birds follow three local steering rules, and a flock forms with no leader.",
       "description": "Craig Reynolds' boids (1987): each bird steers by three local rules, separation from crowding neighbors, alignment with the mean velocity of neighbors in sight, and cohesion toward their center, yet the group flocks without any leader or global plan. The model runs in a wrapped square space with synchronous updating and tracks polarization (the length of the mean unit velocity, near 0 for disorder and 1 for perfect alignment) and the mean distance to the nearest neighbor.",
       "tags": [
@@ -629,7 +709,7 @@
     {
       "id": "epidemic-sir-on-a-small-world-network",
       "name": "Epidemic (SIR on a small-world network)",
-      "familyId": "metascape-examples",
+      "familyId": "metascape-examples-coded",
       "summary": "An infection spreads over a small-world network of contacts until it burns out.",
       "description": "A susceptible-infected-recovered epidemic spreading over a Watts-Strogatz small-world network (Watts and Strogatz, Nature, 1998) with the compartmental logic of Kermack and McKendrick (1927). Each susceptible person is infected with probability 1 - (1 - transmission)^n, where n is the number of infected neighbors; infected people recover after a fixed period and are immune, permanently or for a limited time. Updating is synchronous, so results do not depend on the order of agents. A few random shortcuts make the outbreak far faster than on a pure ring.",
       "tags": [
@@ -662,37 +742,12 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 10,
-      "ruleCount": 5,
-      "authors": "Joshua M. Epstein and Robert Axtell",
-      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_1",
-      "thumb": {
-        "file": "thumbs/sugarscape-ii-1-immediate-growback.png",
-        "width": 50,
-        "height": 50,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "sugarscape-ii-1-immediate-growback-format",
-      "name": "Sugarscape II-1: Immediate growback (format)",
-      "familyId": "brookings-sugarscape",
-      "summary": "Agents with random vision and metabolism move to the best sugar they can see on a two-peaked landscape, eat it and die when they run out; sugar grows back to…",
-      "description": "Agents with random vision and metabolism move to the best sugar they can see on a two-peaked landscape, eat it and die when they run out; sugar grows back to capacity at once.",
-      "tags": [
-        "resources",
-        "economics",
-        "demography"
-      ],
-      "spaces": [
-        "lattice"
-      ],
       "parameterCount": 12,
       "ruleCount": 5,
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_1",
       "thumb": {
-        "file": "thumbs/sugarscape-ii-1-immediate-growback-format.png",
+        "file": "thumbs/sugarscape-ii-1-immediate-growback.png",
         "width": 50,
         "height": 50,
         "pixelated": true
@@ -712,37 +767,12 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 10,
-      "ruleCount": 6,
-      "authors": "Joshua M. Epstein and Robert Axtell",
-      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_2",
-      "thumb": {
-        "file": "thumbs/sugarscape-ii-2-unit-growback.png",
-        "width": 50,
-        "height": 50,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "sugarscape-ii-2-unit-growback-format",
-      "name": "Sugarscape II-2: Unit growback (format)",
-      "familyId": "brookings-sugarscape",
-      "summary": "As II-1, but sugar grows back one unit per period, so agents gather on the peaks and the population falls to the carrying capacity of the landscape.",
-      "description": "As II-1, but sugar grows back one unit per period, so agents gather on the peaks and the population falls to the carrying capacity of the landscape.",
-      "tags": [
-        "resources",
-        "economics",
-        "demography"
-      ],
-      "spaces": [
-        "lattice"
-      ],
       "parameterCount": 12,
       "ruleCount": 5,
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_2",
       "thumb": {
-        "file": "thumbs/sugarscape-ii-2-unit-growback-format.png",
+        "file": "thumbs/sugarscape-ii-2-unit-growback.png",
         "width": 50,
         "height": 50,
         "pixelated": true
@@ -762,8 +792,8 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 10,
-      "ruleCount": 6,
+      "parameterCount": 12,
+      "ruleCount": 5,
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_3",
       "thumb": {
@@ -774,9 +804,59 @@
       }
     },
     {
-      "id": "sugarscape-ii-3-carrying-capacity-format",
-      "name": "Sugarscape II-3: Carrying capacity (format)",
-      "familyId": "brookings-sugarscape",
+      "id": "sugarscape-ii-1-immediate-growback-coded",
+      "name": "Sugarscape II-1: Immediate growback (coded)",
+      "familyId": "brookings-sugarscape-coded",
+      "summary": "Agents with random vision and metabolism move to the best sugar they can see on a two-peaked landscape, eat it and die when they run out; sugar grows back to…",
+      "description": "Agents with random vision and metabolism move to the best sugar they can see on a two-peaked landscape, eat it and die when they run out; sugar grows back to capacity at once.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 10,
+      "ruleCount": 5,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_1",
+      "thumb": {
+        "file": "thumbs/sugarscape-ii-1-immediate-growback-coded.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-ii-2-unit-growback-coded",
+      "name": "Sugarscape II-2: Unit growback (coded)",
+      "familyId": "brookings-sugarscape-coded",
+      "summary": "As II-1, but sugar grows back one unit per period, so agents gather on the peaks and the population falls to the carrying capacity of the landscape.",
+      "description": "As II-1, but sugar grows back one unit per period, so agents gather on the peaks and the population falls to the carrying capacity of the landscape.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 10,
+      "ruleCount": 6,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_2",
+      "thumb": {
+        "file": "thumbs/sugarscape-ii-2-unit-growback-coded.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-ii-3-carrying-capacity-coded",
+      "name": "Sugarscape II-3: Carrying capacity (coded)",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "The II-2 model with a chart of the population, which settles at the carrying capacity of the sugar landscape.",
       "description": "The II-2 model with a chart of the population, which settles at the carrying capacity of the sugar landscape.",
       "tags": [
@@ -787,12 +867,12 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 12,
-      "ruleCount": 5,
+      "parameterCount": 10,
+      "ruleCount": 6,
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_3",
       "thumb": {
-        "file": "thumbs/sugarscape-ii-3-carrying-capacity-format.png",
+        "file": "thumbs/sugarscape-ii-3-carrying-capacity-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
@@ -801,7 +881,7 @@
     {
       "id": "sugarscape-ii-4-wealth-deciles",
       "name": "Sugarscape II-4: Wealth deciles",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "The III-2 model (sexual reproduction and old age) with the population counted by decile of wealth, showing a skewed distribution of wealth.",
       "description": "The III-2 model (sexual reproduction and old age) with the population counted by decile of wealth, showing a skewed distribution of wealth.",
       "tags": [
@@ -826,7 +906,7 @@
     {
       "id": "sugarscape-ii-5-neighbor-networks",
       "name": "Sugarscape II-5: Neighbor networks",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "The II-2 model in which each agent records the agents on its neighboring cells after it acts, giving a social network of neighbors that changes as agents move.",
       "description": "The II-2 model in which each agent records the agents on its neighboring cells after it acts, giving a social network of neighbors that changes as agents move.",
       "tags": [
@@ -852,7 +932,7 @@
     {
       "id": "sugarscape-ii-6-migration-from-a-corner",
       "name": "Sugarscape II-6: Migration from a corner",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "Agents with long vision start packed into a 20 by 20 corner of a landscape with flatter peaks and migrate across it in waves; the run stops after 50 periods.",
       "description": "Agents with long vision start packed into a 20 by 20 corner of a landscape with flatter peaks and migrate across it in waves; the run stops after 50 periods.",
       "tags": [
@@ -877,7 +957,7 @@
     {
       "id": "sugarscape-ii-7-seasons",
       "name": "Sugarscape II-7: Seasons",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "Sugar grows back one unit per period in the summer half of the landscape and slowly in the winter half, the seasons alternating; agents with long vision…",
       "description": "Sugar grows back one unit per period in the summer half of the landscape and slowly in the winter half, the seasons alternating; agents with long vision migrate between them.",
       "tags": [
@@ -902,7 +982,7 @@
     {
       "id": "sugarscape-ii-8-pollution",
       "name": "Sugarscape II-8: Pollution",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "Harvesting and metabolism pollute the landscape, pollution diffuses, and agents value a cell by its sugar divided by one plus its pollution.",
       "description": "Harvesting and metabolism pollute the landscape, pollution diffuses, and agents value a cell by its sugar divided by one plus its pollution.",
       "tags": [
@@ -927,7 +1007,7 @@
     {
       "id": "sugarscape-spice-ii-1-sugar-and-spice-immediate-growback",
       "name": "Sugarscape Spice II-1: Sugar and spice, immediate growback",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "A landscape with two sugar peaks and two spice peaks that grow back at once; agents need both goods and move to the cell that would most improve their welfare.",
       "description": "A landscape with two sugar peaks and two spice peaks that grow back at once; agents need both goods and move to the cell that would most improve their welfare.",
       "tags": [
@@ -952,7 +1032,7 @@
     {
       "id": "sugarscape-spice-ii-2-sugar-and-spice-unit-growback",
       "name": "Sugarscape Spice II-2: Sugar and spice, unit growback",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "As Spice II-1, with the cell rules replaced by sugar growback of one unit per period; as in the legacy code, spice is not grown back at all.",
       "description": "As Spice II-1, with the cell rules replaced by sugar growback of one unit per period; as in the legacy code, spice is not grown back at all.",
       "tags": [
@@ -977,7 +1057,7 @@
     {
       "id": "sugarscape-iii-2-sexual-reproduction-and-vision",
       "name": "Sugarscape III-2: Sexual reproduction and vision",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "Agents of two sexes reproduce with fertile neighbors, passing on vision and metabolism, and die of starvation or old age; agents are coloured by vision to show…",
       "description": "Agents of two sexes reproduce with fertile neighbors, passing on vision and metabolism, and die of starvation or old age; agents are coloured by vision to show its evolution.",
       "tags": [
@@ -1002,7 +1082,7 @@
     {
       "id": "sugarscape-iii-3-sexual-reproduction-and-metabolism",
       "name": "Sugarscape III-3: Sexual reproduction and metabolism",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "The III-2 model with agents coloured and counted by sugar metabolism, to show selection for low metabolism.",
       "description": "The III-2 model with agents coloured and counted by sugar metabolism, to show selection for low metabolism.",
       "tags": [
@@ -1027,7 +1107,7 @@
     {
       "id": "sugarscape-iii-6-cultural-transmission",
       "name": "Sugarscape III-6: Cultural transmission",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "Agents carry an 11-bit cultural tag; each period they flip one random bit of each neighbor to match their own, and children inherit the bits their parents share.",
       "description": "Agents carry an 11-bit cultural tag; each period they flip one random bit of each neighbor to match their own, and children inherit the bits their parents share. Agents are blue or red by the majority of their bits.",
       "tags": [
@@ -1052,7 +1132,7 @@
     {
       "id": "sugarscape-iv-1-sugar-and-spice-no-trade",
       "name": "Sugarscape IV-1: Sugar and spice, no trade",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "Agents need sugar and spice, which grow back one unit per period on separate peaks, and die when they run out of either.",
       "description": "Agents need sugar and spice, which grow back one unit per period on separate peaks, and die when they run out of either. There is no trade.",
       "tags": [
@@ -1077,7 +1157,7 @@
     {
       "id": "sugarscape-iv-a-trade-as-in-the-book",
       "name": "Sugarscape IV-a: Trade as in the book",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "IV-1 plus trade as specified in Growing Artificial Societies: neighbors trade one unit at a time at the geometric mean of their MRSs until neither gains.",
       "description": "IV-1 plus trade as specified in Growing Artificial Societies: neighbors trade one unit at a time at the geometric mean of their MRSs until neither gains.",
       "tags": [
@@ -1102,7 +1182,7 @@
     {
       "id": "sugarscape-iv-b-one-big-trade",
       "name": "Sugarscape IV-b: One big trade",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "Trades like the book, except agents make one big trade with each neighbor instead of many little ones.",
       "description": "Trades like the book, except agents make one big trade with each neighbor instead of many little ones.",
       "tags": [
@@ -1127,7 +1207,7 @@
     {
       "id": "sugarscape-iv-c-best-offer-matched",
       "name": "Sugarscape IV-c: Best offer matched",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "Agents solicit offers from all neighbors, take the best, and offer the remaining neighbors the chance to trade on those same terms.",
       "description": "Agents solicit offers from all neighbors, take the best, and offer the remaining neighbors the chance to trade on those same terms.",
       "tags": [
@@ -1152,7 +1232,7 @@
     {
       "id": "sugarscape-iv-d-negotiation",
       "name": "Sugarscape IV-d: Negotiation",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "Agents negotiate with offers and counter-offers based on their own MRSs, a negotiating factor and a personal limit on the number of offers.",
       "description": "Agents negotiate with offers and counter-offers based on their own MRSs, a negotiating factor and a personal limit on the number of offers.",
       "tags": [
@@ -1177,7 +1257,7 @@
     {
       "id": "sugarscape-iv-e-old-age-and-reproduction-no-trade",
       "name": "Sugarscape IV-e: Old age and reproduction, no trade",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "Sugar and spice agents that age, die and reproduce sexually, passing on vision and metabolisms.",
       "description": "Sugar and spice agents that age, die and reproduce sexually, passing on vision and metabolisms. There is no trade.",
       "tags": [
@@ -1202,7 +1282,7 @@
     {
       "id": "sugarscape-iv-f-reproduction-with-trade-as-in-the-book",
       "name": "Sugarscape IV-f: Reproduction with trade as in the book",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "IV-e plus trade as specified in Growing Artificial Societies.",
       "description": "IV-e plus trade as specified in Growing Artificial Societies.",
       "tags": [
@@ -1227,7 +1307,7 @@
     {
       "id": "sugarscape-iv-g-reproduction-with-one-big-trade",
       "name": "Sugarscape IV-g: Reproduction with one big trade",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "IV-e plus one big trade with each neighbor, like IV-b.",
       "description": "IV-e plus one big trade with each neighbor, like IV-b.",
       "tags": [
@@ -1252,7 +1332,7 @@
     {
       "id": "sugarscape-iv-h-reproduction-with-best-offer-matched",
       "name": "Sugarscape IV-h: Reproduction with best offer matched",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "IV-e plus best-offer trading, like IV-c, with old age and reproduction.",
       "description": "IV-e plus best-offer trading, like IV-c, with old age and reproduction.",
       "tags": [
@@ -1277,7 +1357,7 @@
     {
       "id": "sugarscape-iv-i-reproduction-with-negotiation",
       "name": "Sugarscape IV-i: Reproduction with negotiation",
-      "familyId": "brookings-sugarscape",
+      "familyId": "brookings-sugarscape-coded",
       "summary": "IV-e plus negotiation, like IV-d, with old age and reproduction.",
       "description": "IV-e plus negotiation, like IV-d, with old age and reproduction.",
       "tags": [
@@ -1400,9 +1480,32 @@
       }
     },
     {
+      "id": "civil-violence-model-i",
+      "name": "Civil Violence: Model I",
+      "familyId": "brookings-civil-violence",
+      "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
+      "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view.",
+      "tags": [
+        "conflict"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 15,
+      "ruleCount": 6,
+      "authors": "Joshua M. Epstein",
+      "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelI",
+      "thumb": {
+        "file": "thumbs/civil-violence-model-i.png",
+        "width": 40,
+        "height": 40,
+        "pixelated": true
+      }
+    },
+    {
       "id": "civil-violence-model-i-cvmodel",
       "name": "Civil Violence: Model I (CVModel)",
-      "familyId": "brookings-civil-violence",
+      "familyId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
       "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view.",
       "tags": [
@@ -1423,9 +1526,9 @@
       }
     },
     {
-      "id": "civil-violence-model-i",
-      "name": "Civil Violence: Model I",
-      "familyId": "brookings-civil-violence",
+      "id": "civil-violence-model-i-coded",
+      "name": "Civil Violence: Model I (coded)",
+      "familyId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
       "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view.",
       "tags": [
@@ -1439,30 +1542,7 @@
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelI",
       "thumb": {
-        "file": "thumbs/civil-violence-model-i.png",
-        "width": 40,
-        "height": 40,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "civil-violence-model-i-format",
-      "name": "Civil Violence: Model I (format)",
-      "familyId": "brookings-civil-violence",
-      "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
-      "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view.",
-      "tags": [
-        "conflict"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 15,
-      "ruleCount": 6,
-      "authors": "Joshua M. Epstein",
-      "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelI",
-      "thumb": {
-        "file": "thumbs/civil-violence-model-i-format.png",
+        "file": "thumbs/civil-violence-model-i-coded.png",
         "width": 40,
         "height": 40,
         "pixelated": true
@@ -1471,7 +1551,7 @@
     {
       "id": "civil-violence-model-i-run-1",
       "name": "Civil Violence: Model I, Run 1",
-      "familyId": "brookings-civil-violence",
+      "familyId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
       "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view. Citizens stay where they were placed; only cops move.",
       "tags": [
@@ -1494,7 +1574,7 @@
     {
       "id": "civil-violence-model-i-run-2",
       "name": "Civil Violence: Model I, Run 2",
-      "familyId": "brookings-civil-violence",
+      "familyId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
       "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view. Long vision and a long jail term: rebellion arrives in punctuated outbursts.",
       "tags": [
@@ -1517,7 +1597,7 @@
     {
       "id": "civil-violence-model-i-runs-3-5-base",
       "name": "Civil Violence: Model I, Runs 3-5 (base)",
-      "familyId": "brookings-civil-violence",
+      "familyId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
       "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view. Jailed citizens are never released; legitimacy is held at 0.90.",
       "tags": [
@@ -1540,7 +1620,7 @@
     {
       "id": "civil-violence-model-i-run-3",
       "name": "Civil Violence: Model I, Run 3",
-      "familyId": "brookings-civil-violence",
+      "familyId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
       "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view. Legitimacy erodes by 0.01 every third period while jailed citizens stay jailed.",
       "tags": [
@@ -1563,7 +1643,7 @@
     {
       "id": "civil-violence-model-i-run-4",
       "name": "Civil Violence: Model I, Run 4",
-      "familyId": "brookings-civil-violence",
+      "familyId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
       "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view. Legitimacy is cut from 0.90 to 0.65 after period 75.",
       "tags": [
@@ -1586,7 +1666,7 @@
     {
       "id": "civil-violence-model-i-run-5",
       "name": "Civil Violence: Model I, Run 5",
-      "familyId": "brookings-civil-violence",
+      "familyId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
       "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view. The number of cops is steadily reduced from a 6% target down to none.",
       "tags": [
@@ -1609,7 +1689,7 @@
     {
       "id": "civil-violence-model-ii-cvmodelintergroup",
       "name": "Civil Violence: Model II (CVModelInterGroup)",
-      "familyId": "brookings-civil-violence",
+      "familyId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view,…",
       "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers.",
       "tags": [
@@ -1632,7 +1712,7 @@
     {
       "id": "civil-violence-model-ii-with-retaliation-cvmodelintergroupretr",
       "name": "Civil Violence: Model II with Retaliation (CVModelInterGroupRetr)",
-      "familyId": "brookings-civil-violence",
+      "familyId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view,…",
       "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers. Citizens also weigh the risk of retaliation by the other group.",
       "tags": [
@@ -1655,7 +1735,7 @@
     {
       "id": "civil-violence-model-ii",
       "name": "Civil Violence: Model II",
-      "familyId": "brookings-civil-violence",
+      "familyId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view,…",
       "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers.",
       "tags": [
@@ -1678,7 +1758,7 @@
     {
       "id": "civil-violence-model-ii-run-1",
       "name": "Civil Violence: Model II, Run 1",
-      "familyId": "brookings-civil-violence",
+      "familyId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view,…",
       "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers. High legitimacy and no cops.",
       "tags": [
@@ -1701,7 +1781,7 @@
     {
       "id": "civil-violence-model-ii-runs-2-and-3",
       "name": "Civil Violence: Model II, Runs 2 and 3",
-      "familyId": "brookings-civil-violence",
+      "familyId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view,…",
       "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers. Lower legitimacy and no cops.",
       "tags": [
@@ -1724,7 +1804,7 @@
     {
       "id": "civil-violence-model-ii-runs-4a-and-4b",
       "name": "Civil Violence: Model II, Runs 4a and 4b",
-      "familyId": "brookings-civil-violence",
+      "familyId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view,…",
       "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers. Cops, 4% of sites, keep the peace.",
       "tags": [
@@ -1844,30 +1924,6 @@
       "name": "Emergence of Classes: Model One",
       "familyId": "brookings-classes",
       "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
-      "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. One population of identical agents.",
-      "tags": [
-        "game theory",
-        "economics"
-      ],
-      "spaces": [
-        "plane"
-      ],
-      "parameterCount": 7,
-      "ruleCount": 1,
-      "authors": "Robert L. Axtell, Joshua M. Epstein and H. Peyton Young",
-      "portedFrom": "Ascape 5.6.1, edu.brook.classes.BargainingModelOne",
-      "thumb": {
-        "file": "thumbs/emergence-of-classes-model-one.png",
-        "width": 192,
-        "height": 166,
-        "pixelated": false
-      }
-    },
-    {
-      "id": "emergence-of-classes-model-one-format",
-      "name": "Emergence of Classes: Model One (format)",
-      "familyId": "brookings-classes",
-      "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
       "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. One population of identical agents.",
       "tags": [
         "game theory",
@@ -1881,16 +1937,40 @@
       "authors": "Robert L. Axtell, Joshua M. Epstein and H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.classes.BargainingModelOne",
       "thumb": {
-        "file": "thumbs/emergence-of-classes-model-one-format.png",
+        "file": "thumbs/emergence-of-classes-model-one.png",
         "width": 192,
         "height": 119,
         "pixelated": false
       }
     },
     {
+      "id": "emergence-of-classes-model-one-coded",
+      "name": "Emergence of Classes: Model One (coded)",
+      "familyId": "brookings-classes-coded",
+      "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
+      "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. One population of identical agents.",
+      "tags": [
+        "game theory",
+        "economics"
+      ],
+      "spaces": [
+        "plane"
+      ],
+      "parameterCount": 7,
+      "ruleCount": 1,
+      "authors": "Robert L. Axtell, Joshua M. Epstein and H. Peyton Young",
+      "portedFrom": "Ascape 5.6.1, edu.brook.classes.BargainingModelOne",
+      "thumb": {
+        "file": "thumbs/emergence-of-classes-model-one-coded.png",
+        "width": 192,
+        "height": 166,
+        "pixelated": false
+      }
+    },
+    {
       "id": "emergence-of-classes-figure-2",
       "name": "Emergence of Classes: Figure 2",
-      "familyId": "brookings-classes",
+      "familyId": "brookings-classes-coded",
       "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
       "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Every agent remembers exactly 20 encounters.",
       "tags": [
@@ -1914,7 +1994,7 @@
     {
       "id": "emergence-of-classes-figure-3",
       "name": "Emergence of Classes: Figure 3",
-      "familyId": "brookings-classes",
+      "familyId": "brookings-classes-coded",
       "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
       "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Every agent remembers exactly 20 encounters, initially all low or high demands.",
       "tags": [
@@ -1938,7 +2018,7 @@
     {
       "id": "emergence-of-classes-model-two",
       "name": "Emergence of Classes: Model Two",
-      "familyId": "brookings-classes",
+      "familyId": "brookings-classes-coded",
       "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
       "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Agents carry a light or dark tag and keep separate expectations about their own group and the other.",
       "tags": [
@@ -1962,7 +2042,7 @@
     {
       "id": "emergence-of-classes-figure-6",
       "name": "Emergence of Classes: Figure 6",
-      "familyId": "brookings-classes",
+      "familyId": "brookings-classes-coded",
       "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
       "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Two tagged groups with memories of 20 encounters and 5% random demands, starting from random memories.",
       "tags": [
@@ -1986,7 +2066,7 @@
     {
       "id": "emergence-of-classes-figure-7",
       "name": "Emergence of Classes: Figure 7",
-      "familyId": "brookings-classes",
+      "familyId": "brookings-classes-coded",
       "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
       "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Two tagged groups; light agents begin remembering only low or high demands from their own group.",
       "tags": [
@@ -2010,7 +2090,7 @@
     {
       "id": "emergence-of-classes-figure-8",
       "name": "Emergence of Classes: Figure 8",
-      "familyId": "brookings-classes",
+      "familyId": "brookings-classes-coded",
       "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
       "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Two tagged groups with 20% random demands; light agents begin expecting low demands from the dark group, dark agents high demands from the light group.",
       "tags": [
@@ -2034,7 +2114,7 @@
     {
       "id": "emergence-of-classes-figure-9",
       "name": "Emergence of Classes: Figure 9",
-      "familyId": "brookings-classes",
+      "familyId": "brookings-classes-coded",
       "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
       "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Two tagged groups; light agents begin with low expectations of the dark group and low or high expectations of their own, dark agents with high expectations of the light group.",
       "tags": [
@@ -2058,7 +2138,7 @@
     {
       "id": "emergence-of-classes-model-peyton",
       "name": "Emergence of Classes: Model Peyton",
-      "familyId": "brookings-classes",
+      "familyId": "brookings-classes-coded",
       "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
       "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Two tagged groups playing a coordination game, where a demand pays only if the opponent's demand is complementary.",
       "tags": [
@@ -2394,6 +2474,126 @@
       "id": "diffusion-ab-diffusion-model",
       "name": "Diffusion: AB Diffusion Model",
       "familyId": "brookings-diffusion",
+      "summary": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local…",
+      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The AB model (Ascape edu.brook.diffusion.ABModel and ABCell): every cell plays one of two actions, A (yellow) or B (black), against its four von Neumann neighbours in a coordination game: two playing A pay each 3, two playing B pay each 2, a mismatch pays 0. A cell chooses its action by noisy best response (a logit rule), so the action that pays more locally spreads, subject to error; the model has no popularity term. Every cell starts playing B. Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The mscape metamodel has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. Departures from the legacy model: the legacy beta is a static field of the cell class, here a parameter of the model; the legacy float arithmetic is double here; the counts of cells playing A and B in the chart are added (the legacy model had none); the legacy cell size and draw-every-N-updates settings are dropped.",
+      "tags": [
+        "diffusion",
+        "social norms"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 4,
+      "ruleCount": 1,
+      "authors": "H. Peyton Young",
+      "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.ABModel",
+      "thumb": {
+        "file": "thumbs/diffusion-ab-diffusion-model.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "diffusion-abc-diffusion-model",
+      "name": "Diffusion: ABC Diffusion Model",
+      "familyId": "brookings-diffusion",
+      "summary": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local…",
+      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABC model (Ascape edu.brook.diffusion.ABCModel and ABCCell): cells on a Moore lattice choose among three actions, and differ in how much each action pays them, by their characteristic (high, medium or low); an action's weight also grows with the share of the eight neighbours taking it (gamma). Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The mscape metamodel has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the mscape metamodel cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
+      "tags": [
+        "diffusion",
+        "social norms"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 14,
+      "ruleCount": 1,
+      "authors": "H. Peyton Young",
+      "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.ABCModel",
+      "thumb": {
+        "file": "thumbs/diffusion-abc-diffusion-model.png",
+        "width": 10,
+        "height": 10,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "diffusion-abcdef-diffusion-model",
+      "name": "Diffusion: ABCDEF Diffusion Model",
+      "familyId": "brookings-diffusion",
+      "summary": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local…",
+      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABCDEF model (Ascape edu.brook.diffusion.ABCDEFModel and ABCDEFCell): the ABC model with six actions. Cells on a 10 by 10 lattice. BigABCDEFModel is the same model on a 20 by 20 lattice, and BigABCDEFModelBW draws that in black and white (the Black and white parameter, the legacy \"Black & White\" draw feature); the catalogue offers both as entries with those settings. Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The mscape metamodel has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. The legacy statistics name the six actions \".6\", \".5\", \".4\", \".9\", \".8\" and \".7\" (A to F). Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the mscape metamodel cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
+      "tags": [
+        "diffusion",
+        "social norms"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 24,
+      "ruleCount": 1,
+      "authors": "H. Peyton Young",
+      "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.ABCDEFModel",
+      "thumb": {
+        "file": "thumbs/diffusion-abcdef-diffusion-model.png",
+        "width": 10,
+        "height": 10,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "diffusion-big-abcdef-diffusion-model",
+      "name": "Diffusion: Big ABCDEF Diffusion Model",
+      "familyId": "brookings-diffusion",
+      "summary": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local…",
+      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABCDEF model (Ascape edu.brook.diffusion.ABCDEFModel and ABCDEFCell): the ABC model with six actions. Cells on a 10 by 10 lattice. BigABCDEFModel is the same model on a 20 by 20 lattice, and BigABCDEFModelBW draws that in black and white (the Black and white parameter, the legacy \"Black & White\" draw feature); the catalogue offers both as entries with those settings. Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The mscape metamodel has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. The legacy statistics name the six actions \".6\", \".5\", \".4\", \".9\", \".8\" and \".7\" (A to F). Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the mscape metamodel cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
+      "tags": [
+        "diffusion",
+        "social norms"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 24,
+      "ruleCount": 1,
+      "authors": "H. Peyton Young",
+      "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.BigABCDEFModel",
+      "thumb": {
+        "file": "thumbs/diffusion-big-abcdef-diffusion-model.png",
+        "width": 20,
+        "height": 20,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "diffusion-big-abcdef-diffusion-model-black-and-white",
+      "name": "Diffusion: Big ABCDEF Diffusion Model (black and white)",
+      "familyId": "brookings-diffusion",
+      "summary": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local…",
+      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABCDEF model (Ascape edu.brook.diffusion.ABCDEFModel and ABCDEFCell): the ABC model with six actions. Cells on a 10 by 10 lattice. BigABCDEFModel is the same model on a 20 by 20 lattice, and BigABCDEFModelBW draws that in black and white (the Black and white parameter, the legacy \"Black & White\" draw feature); the catalogue offers both as entries with those settings. Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The mscape metamodel has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. The legacy statistics name the six actions \".6\", \".5\", \".4\", \".9\", \".8\" and \".7\" (A to F). Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the mscape metamodel cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
+      "tags": [
+        "diffusion",
+        "social norms"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 24,
+      "ruleCount": 1,
+      "authors": "H. Peyton Young",
+      "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.BigABCDEFModelBW",
+      "thumb": {
+        "file": "thumbs/diffusion-big-abcdef-diffusion-model-black-and-white.png",
+        "width": 20,
+        "height": 20,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "diffusion-ab-diffusion-model-coded",
+      "name": "Diffusion: AB Diffusion Model (coded)",
+      "familyId": "brookings-diffusion-coded",
       "summary": "Norms of behavior spread through a network when agents adopt a behavior according to its payoff and how many neighbors have adopted it, subject to random error.",
       "description": "Norms of behavior spread through a network when agents adopt a behavior according to its payoff and how many neighbors have adopted it, subject to random error. Here every cell plays one of two actions against its four neighbors.",
       "tags": [
@@ -2408,40 +2608,16 @@
       "authors": "H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.ABModel",
       "thumb": {
-        "file": "thumbs/diffusion-ab-diffusion-model.png",
+        "file": "thumbs/diffusion-ab-diffusion-model-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
       }
     },
     {
-      "id": "diffusion-ab-diffusion-model-format",
-      "name": "Diffusion: AB Diffusion Model (format)",
-      "familyId": "brookings-diffusion",
-      "summary": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local…",
-      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The AB model (Ascape edu.brook.diffusion.ABModel and ABCell): every cell plays one of two actions, A (yellow) or B (black), against its four von Neumann neighbours in a coordination game: two playing A pay each 3, two playing B pay each 2, a mismatch pays 0. A cell chooses its action by noisy best response (a logit rule), so the action that pays more locally spreads, subject to error; the model has no popularity term. Every cell starts playing B. Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The format has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. Departures from the legacy model: the legacy beta is a static field of the cell class, here a parameter of the model; the legacy float arithmetic is double here; the counts of cells playing A and B in the chart are added (the legacy model had none); the legacy cell size and draw-every-N-updates settings are dropped.",
-      "tags": [
-        "diffusion",
-        "social norms"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 4,
-      "ruleCount": 1,
-      "authors": "H. Peyton Young",
-      "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.ABModel",
-      "thumb": {
-        "file": "thumbs/diffusion-ab-diffusion-model-format.png",
-        "width": 50,
-        "height": 50,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "diffusion-abc-diffusion-model",
-      "name": "Diffusion: ABC Diffusion Model",
-      "familyId": "brookings-diffusion",
+      "id": "diffusion-abc-diffusion-model-coded",
+      "name": "Diffusion: ABC Diffusion Model (coded)",
+      "familyId": "brookings-diffusion-coded",
       "summary": "Norms of behavior spread through a network when agents adopt a behavior according to its inherent payoff and how many neighbors have adopted it, subject to random error.",
       "description": "Norms of behavior spread through a network when agents adopt a behavior according to its inherent payoff and how many neighbors have adopted it, subject to random error. Cells choose among three actions and differ in how much each action pays them.",
       "tags": [
@@ -2456,40 +2632,16 @@
       "authors": "H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.ABCModel",
       "thumb": {
-        "file": "thumbs/diffusion-abc-diffusion-model.png",
+        "file": "thumbs/diffusion-abc-diffusion-model-coded.png",
         "width": 10,
         "height": 10,
         "pixelated": true
       }
     },
     {
-      "id": "diffusion-abc-diffusion-model-format",
-      "name": "Diffusion: ABC Diffusion Model (format)",
-      "familyId": "brookings-diffusion",
-      "summary": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local…",
-      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABC model (Ascape edu.brook.diffusion.ABCModel and ABCCell): cells on a Moore lattice choose among three actions, and differ in how much each action pays them, by their characteristic (high, medium or low); an action's weight also grows with the share of the eight neighbours taking it (gamma). Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The format has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the format cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
-      "tags": [
-        "diffusion",
-        "social norms"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 14,
-      "ruleCount": 1,
-      "authors": "H. Peyton Young",
-      "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.ABCModel",
-      "thumb": {
-        "file": "thumbs/diffusion-abc-diffusion-model-format.png",
-        "width": 10,
-        "height": 10,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "diffusion-abcdef-diffusion-model",
-      "name": "Diffusion: ABCDEF Diffusion Model",
-      "familyId": "brookings-diffusion",
+      "id": "diffusion-abcdef-diffusion-model-coded",
+      "name": "Diffusion: ABCDEF Diffusion Model (coded)",
+      "familyId": "brookings-diffusion-coded",
       "summary": "Norms of behavior spread through a network when agents adopt a behavior according to its inherent payoff and how many neighbors have adopted it, subject to random error.",
       "description": "Norms of behavior spread through a network when agents adopt a behavior according to its inherent payoff and how many neighbors have adopted it, subject to random error. Cells choose among six actions and differ in how much each action pays them.",
       "tags": [
@@ -2504,40 +2656,16 @@
       "authors": "H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.ABCDEFModel",
       "thumb": {
-        "file": "thumbs/diffusion-abcdef-diffusion-model.png",
+        "file": "thumbs/diffusion-abcdef-diffusion-model-coded.png",
         "width": 10,
         "height": 10,
         "pixelated": true
       }
     },
     {
-      "id": "diffusion-abcdef-diffusion-model-format",
-      "name": "Diffusion: ABCDEF Diffusion Model (format)",
-      "familyId": "brookings-diffusion",
-      "summary": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local…",
-      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABCDEF model (Ascape edu.brook.diffusion.ABCDEFModel and ABCDEFCell): the ABC model with six actions. Cells on a 10 by 10 lattice. BigABCDEFModel is the same model on a 20 by 20 lattice, and BigABCDEFModelBW draws that in black and white (the Black and white parameter, the legacy \"Black & White\" draw feature); the catalogue offers both as entries with those settings. Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The format has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. The legacy statistics name the six actions \".6\", \".5\", \".4\", \".9\", \".8\" and \".7\" (A to F). Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the format cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
-      "tags": [
-        "diffusion",
-        "social norms"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 24,
-      "ruleCount": 1,
-      "authors": "H. Peyton Young",
-      "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.ABCDEFModel",
-      "thumb": {
-        "file": "thumbs/diffusion-abcdef-diffusion-model-format.png",
-        "width": 10,
-        "height": 10,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "diffusion-big-abcdef-diffusion-model",
-      "name": "Diffusion: Big ABCDEF Diffusion Model",
-      "familyId": "brookings-diffusion",
+      "id": "diffusion-big-abcdef-diffusion-model-coded",
+      "name": "Diffusion: Big ABCDEF Diffusion Model (coded)",
+      "familyId": "brookings-diffusion-coded",
       "summary": "Norms of behavior spread through a network when agents adopt a behavior according to its inherent payoff and how many neighbors have adopted it, subject to random error.",
       "description": "Norms of behavior spread through a network when agents adopt a behavior according to its inherent payoff and how many neighbors have adopted it, subject to random error. Cells choose among six actions and differ in how much each action pays them.",
       "tags": [
@@ -2552,40 +2680,16 @@
       "authors": "H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.BigABCDEFModel",
       "thumb": {
-        "file": "thumbs/diffusion-big-abcdef-diffusion-model.png",
+        "file": "thumbs/diffusion-big-abcdef-diffusion-model-coded.png",
         "width": 20,
         "height": 20,
         "pixelated": true
       }
     },
     {
-      "id": "diffusion-big-abcdef-diffusion-model-format",
-      "name": "Diffusion: Big ABCDEF Diffusion Model (format)",
-      "familyId": "brookings-diffusion",
-      "summary": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local…",
-      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABCDEF model (Ascape edu.brook.diffusion.ABCDEFModel and ABCDEFCell): the ABC model with six actions. Cells on a 10 by 10 lattice. BigABCDEFModel is the same model on a 20 by 20 lattice, and BigABCDEFModelBW draws that in black and white (the Black and white parameter, the legacy \"Black & White\" draw feature); the catalogue offers both as entries with those settings. Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The format has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. The legacy statistics name the six actions \".6\", \".5\", \".4\", \".9\", \".8\" and \".7\" (A to F). Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the format cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
-      "tags": [
-        "diffusion",
-        "social norms"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 24,
-      "ruleCount": 1,
-      "authors": "H. Peyton Young",
-      "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.BigABCDEFModel",
-      "thumb": {
-        "file": "thumbs/diffusion-big-abcdef-diffusion-model-format.png",
-        "width": 20,
-        "height": 20,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "diffusion-big-abcdef-diffusion-model-black-and-white",
-      "name": "Diffusion: Big ABCDEF Diffusion Model (black and white)",
-      "familyId": "brookings-diffusion",
+      "id": "diffusion-big-abcdef-diffusion-model-black-and-white-coded",
+      "name": "Diffusion: Big ABCDEF Diffusion Model (black and white) (coded)",
+      "familyId": "brookings-diffusion-coded",
       "summary": "Norms of behavior spread through a network when agents adopt a behavior according to its inherent payoff and how many neighbors have adopted it, subject to random error.",
       "description": "Norms of behavior spread through a network when agents adopt a behavior according to its inherent payoff and how many neighbors have adopted it, subject to random error. Cells choose among six actions and differ in how much each action pays them.",
       "tags": [
@@ -2600,31 +2704,7 @@
       "authors": "H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.BigABCDEFModelBW",
       "thumb": {
-        "file": "thumbs/diffusion-big-abcdef-diffusion-model-black-and-white.png",
-        "width": 20,
-        "height": 20,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "diffusion-big-abcdef-diffusion-model-black-and-white-format",
-      "name": "Diffusion: Big ABCDEF Diffusion Model (black and white) (format)",
-      "familyId": "brookings-diffusion",
-      "summary": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local…",
-      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABCDEF model (Ascape edu.brook.diffusion.ABCDEFModel and ABCDEFCell): the ABC model with six actions. Cells on a 10 by 10 lattice. BigABCDEFModel is the same model on a 20 by 20 lattice, and BigABCDEFModelBW draws that in black and white (the Black and white parameter, the legacy \"Black & White\" draw feature); the catalogue offers both as entries with those settings. Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The format has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. The legacy statistics name the six actions \".6\", \".5\", \".4\", \".9\", \".8\" and \".7\" (A to F). Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the format cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
-      "tags": [
-        "diffusion",
-        "social norms"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 24,
-      "ruleCount": 1,
-      "authors": "H. Peyton Young",
-      "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.BigABCDEFModelBW",
-      "thumb": {
-        "file": "thumbs/diffusion-big-abcdef-diffusion-model-black-and-white-format.png",
+        "file": "thumbs/diffusion-big-abcdef-diffusion-model-black-and-white-coded.png",
         "width": 20,
         "height": 20,
         "pixelated": true
@@ -2633,29 +2713,6 @@
     {
       "id": "conway-s-life-smallconwaylife",
       "name": "Conway's Life: SmallConwayLife",
-      "familyId": "brookings-life",
-      "summary": "A condensed version of Conway's Life, to show how small a working model can be.",
-      "description": "A condensed version of Conway's Life, to show how small a working model can be. A live cell with two or three live neighbors survives and a dead cell with three comes alive.",
-      "tags": [
-        "cellular automata"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 1,
-      "ruleCount": 1,
-      "authors": "John H. Conway",
-      "portedFrom": "Ascape 5.6.1, edu.brook.life.SmallConwayLife",
-      "thumb": {
-        "file": "thumbs/conway-s-life-smallconwaylife.png",
-        "width": 60,
-        "height": 60,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "conway-s-life-smallconwaylife-format",
-      "name": "Conway's Life: SmallConwayLife (format)",
       "familyId": "brookings-life",
       "summary": "A condensed version of Conway's Life, to show how small a working model can be (Ascape 5.6.1 edu.brook.life.SmallConwayLife, a 60 by 60 lattice with a Moore…",
       "description": "A condensed version of Conway's Life, to show how small a working model can be (Ascape 5.6.1 edu.brook.life.SmallConwayLife, a 60 by 60 lattice with a Moore neighbourhood). A live cell with two or three live neighbours survives and a dead cell with exactly three comes alive, but the legacy iterate method writes the cell's next state only when it changes, and the next state starts false, so in the first step every initially live cell dies whatever its neighbours. This quirk of the legacy code is kept, and is explained at the Iterate rule. The Count rule is the legacy countNeighbors, which the legacy iterate method does inline. Cells update synchronously (the legacy ExecuteThenUpdate rule).",
@@ -2670,7 +2727,7 @@
       "authors": "John H. Conway",
       "portedFrom": "Ascape 5.6.1, edu.brook.life.SmallConwayLife",
       "thumb": {
-        "file": "thumbs/conway-s-life-smallconwaylife-format.png",
+        "file": "thumbs/conway-s-life-smallconwaylife.png",
         "width": 60,
         "height": 60,
         "pixelated": true
@@ -2679,29 +2736,6 @@
     {
       "id": "conway-s-life-conwaylife",
       "name": "Conway's Life: ConwayLife",
-      "familyId": "brookings-life",
-      "summary": "A classic cellular automaton: a live cell with two or three live neighbors survives, a dead cell with exactly three live neighbors comes alive, and very simple…",
-      "description": "A classic cellular automaton: a live cell with two or three live neighbors survives, a dead cell with exactly three live neighbors comes alive, and very simple rules give lively, life-like patterns. Cells update synchronously.",
-      "tags": [
-        "cellular automata"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 3,
-      "ruleCount": 1,
-      "authors": "John H. Conway",
-      "portedFrom": "Ascape 5.6.1, edu.brook.life.ConwayLife",
-      "thumb": {
-        "file": "thumbs/conway-s-life-conwaylife.png",
-        "width": 51,
-        "height": 51,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "conway-s-life-conwaylife-format",
-      "name": "Conway's Life: ConwayLife (format)",
       "familyId": "brookings-life",
       "summary": "An implementation of John Conway's Life (Gardner, M.",
       "description": "An implementation of John Conway's Life (Gardner, M. (1970). Mathematical Games: The fantastic combinations of John Conway's new solitaire game \"life\". Scientific American, 223(4), 120-123), from Ascape 5.6.1 edu.brook.life.ConwayLife. In this classic cellular automaton, very simple life and death rules create interesting and dynamic patterns that seem quite life-like. The legacy class was written to show a few aspects of Ascape: how a simple cellular automaton can be built with little specification and programming; how rules keep an agent's behaviours apart from its class, and make them selectable and dispatchable across collections at run time; and how synchronous updating is achieved with Ascape's \"execute, then update\" rule. The difference between synchronous and asynchronous updating should not be overlooked: the legacy class also defines an asynchronous rule, unused, as an example of what not to do, since cells would then read neighbours that have already changed. Here the synchronous update is two rules, Count and Update, in that order. Departures from the legacy model: the legacy initial density and the lattice size are properties of the class, here parameters; the live count in the chart is added.",
@@ -2716,7 +2750,7 @@
       "authors": "John H. Conway",
       "portedFrom": "Ascape 5.6.1, edu.brook.life.ConwayLife",
       "thumb": {
-        "file": "thumbs/conway-s-life-conwaylife-format.png",
+        "file": "thumbs/conway-s-life-conwaylife.png",
         "width": 51,
         "height": 51,
         "pixelated": true
@@ -2726,6 +2760,75 @@
       "id": "conway-s-life-conwaylifesmallworld",
       "name": "Conway's Life: ConwayLifeSmallWorld",
       "familyId": "brookings-life",
+      "summary": "Conway's Life on a lattice with Ascape's small-world neighbourhood (Ascape 5.6.1 edu.brook.life.ConwayLifeSmallWorld, a copy of ConwayLife that builds…",
+      "description": "Conway's Life on a lattice with Ascape's small-world neighbourhood (Ascape 5.6.1 edu.brook.life.ConwayLifeSmallWorld, a copy of ConwayLife that builds Array2DSmallWorld on a 60 by 60 extent). Array2DSmallWorld takes each cell's Moore neighbours within a radius (default 1) and replaces each, with probability randomEdgeRatio (default 0), by a random cell. The legacy model builds the space with the no-argument constructor, which sets no geometry, so the lattice is not periodic, and it never sets the radius or the ratio: with the defaults this is plain Moore Life on a 60 by 60 lattice with hard edges, which is what is written here, and cells at the edge have fewer neighbours. The coded port exposed the radius and the random edge ratio as parameters, which the legacy model does not; they are left out of this model, since rewiring the neighbourhoods needs a small-world network generator that the mscape metamodel does not have yet (docs/roadmap.md). Cells update synchronously, as in ConwayLife.",
+      "tags": [
+        "cellular automata"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 3,
+      "ruleCount": 2,
+      "authors": "John H. Conway",
+      "portedFrom": "Ascape 5.6.1, edu.brook.life.ConwayLifeSmallWorld",
+      "thumb": {
+        "file": "thumbs/conway-s-life-conwaylifesmallworld.png",
+        "width": 60,
+        "height": 60,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "conway-s-life-smallconwaylife-coded",
+      "name": "Conway's Life: SmallConwayLife (coded)",
+      "familyId": "brookings-life-coded",
+      "summary": "A condensed version of Conway's Life, to show how small a working model can be.",
+      "description": "A condensed version of Conway's Life, to show how small a working model can be. A live cell with two or three live neighbors survives and a dead cell with three comes alive.",
+      "tags": [
+        "cellular automata"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 1,
+      "ruleCount": 1,
+      "authors": "John H. Conway",
+      "portedFrom": "Ascape 5.6.1, edu.brook.life.SmallConwayLife",
+      "thumb": {
+        "file": "thumbs/conway-s-life-smallconwaylife-coded.png",
+        "width": 60,
+        "height": 60,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "conway-s-life-conwaylife-coded",
+      "name": "Conway's Life: ConwayLife (coded)",
+      "familyId": "brookings-life-coded",
+      "summary": "A classic cellular automaton: a live cell with two or three live neighbors survives, a dead cell with exactly three live neighbors comes alive, and very simple…",
+      "description": "A classic cellular automaton: a live cell with two or three live neighbors survives, a dead cell with exactly three live neighbors comes alive, and very simple rules give lively, life-like patterns. Cells update synchronously.",
+      "tags": [
+        "cellular automata"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 3,
+      "ruleCount": 1,
+      "authors": "John H. Conway",
+      "portedFrom": "Ascape 5.6.1, edu.brook.life.ConwayLife",
+      "thumb": {
+        "file": "thumbs/conway-s-life-conwaylife-coded.png",
+        "width": 51,
+        "height": 51,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "conway-s-life-conwaylifesmallworld-coded",
+      "name": "Conway's Life: ConwayLifeSmallWorld (coded)",
+      "familyId": "brookings-life-coded",
       "summary": "Conway's Life on a lattice whose neighborhoods can be rewired at random, as in a small-world network.",
       "description": "Conway's Life on a lattice whose neighborhoods can be rewired at random, as in a small-world network. With no rewiring (the default) it is ordinary Life on a lattice with edges. Cells update synchronously.",
       "tags": [
@@ -2739,30 +2842,7 @@
       "authors": "John H. Conway",
       "portedFrom": "Ascape 5.6.1, edu.brook.life.ConwayLifeSmallWorld",
       "thumb": {
-        "file": "thumbs/conway-s-life-conwaylifesmallworld.png",
-        "width": 60,
-        "height": 60,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "conway-s-life-conwaylifesmallworld-format",
-      "name": "Conway's Life: ConwayLifeSmallWorld (format)",
-      "familyId": "brookings-life",
-      "summary": "Conway's Life on a lattice with Ascape's small-world neighbourhood (Ascape 5.6.1 edu.brook.life.ConwayLifeSmallWorld, a copy of ConwayLife that builds…",
-      "description": "Conway's Life on a lattice with Ascape's small-world neighbourhood (Ascape 5.6.1 edu.brook.life.ConwayLifeSmallWorld, a copy of ConwayLife that builds Array2DSmallWorld on a 60 by 60 extent). Array2DSmallWorld takes each cell's Moore neighbours within a radius (default 1) and replaces each, with probability randomEdgeRatio (default 0), by a random cell. The legacy model builds the space with the no-argument constructor, which sets no geometry, so the lattice is not periodic, and it never sets the radius or the ratio: with the defaults this is plain Moore Life on a 60 by 60 lattice with hard edges, which is what is written here, and cells at the edge have fewer neighbours. The coded port exposed the radius and the random edge ratio as parameters, which the legacy model does not; they are left out of this model, since rewiring the neighbourhoods needs a small-world network generator that the format does not have yet (docs/roadmap.md). Cells update synchronously, as in ConwayLife.",
-      "tags": [
-        "cellular automata"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 3,
-      "ruleCount": 2,
-      "authors": "John H. Conway",
-      "portedFrom": "Ascape 5.6.1, edu.brook.life.ConwayLifeSmallWorld",
-      "thumb": {
-        "file": "thumbs/conway-s-life-conwaylifesmallworld-format.png",
+        "file": "thumbs/conway-s-life-conwaylifesmallworld-coded.png",
         "width": 60,
         "height": 60,
         "pixelated": true
@@ -2910,28 +2990,6 @@
       "id": "simple",
       "name": "Simple",
       "familyId": "brookings-simple",
-      "summary": "The smallest Ascape tutorial model: one agent whose happiness doubles every period up to a ceiling, and any other agents, which each have a one in ten chance…",
-      "description": "The smallest Ascape tutorial model: one agent whose happiness doubles every period up to a ceiling, and any other agents, which each have a one in ten chance per period of resetting that happiness. The lattice is part of the model but stays empty.",
-      "tags": [
-        "tutorial"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 1,
-      "ruleCount": 1,
-      "portedFrom": "Ascape 5.6.1, edu.brook.Simple.Simple",
-      "thumb": {
-        "file": "thumbs/simple.png",
-        "width": 30,
-        "height": 30,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "simple-format",
-      "name": "Simple (format)",
-      "familyId": "brookings-simple",
       "summary": "The smallest of the Ascape example models (Ascape 5.6.1, edu.brook.Simple.Simple and SimpleAgent; the sources name no author and cite no publication).",
       "description": "The smallest of the Ascape example models (Ascape 5.6.1, edu.brook.Simple.Simple and SimpleAgent; the sources name no author and cite no publication). One agent, the subject, doubles its happiness every period up to a ceiling of 1000. Every other agent is the environment: each period it has a one in ten chance of resetting the subject's happiness to 3. The legacy model numbers its agents in creation order and makes agent 0 the subject; here the subject and the environment are two agent types, which is the same model with the number of agents the total of both. Rules run by rule, in creation order, so the subject acts before the environment each period. Departures from the legacy model: the legacy model also builds a 30 by 30 von Neumann lattice and shows it, but never places an agent on it (the call that would is commented out in CellOccupant), so the lattice is always empty and is left out here; the legacy printing to System.out is dropped; and the legacy bug that makes a second run in one JVM have no agent 0, because a static counter is never reset, does not arise.",
       "tags": [
@@ -2944,10 +3002,32 @@
       "ruleCount": 2,
       "portedFrom": "Ascape 5.6.1, edu.brook.Simple.Simple",
       "thumb": {
-        "file": "thumbs/simple-format.png",
+        "file": "thumbs/simple.png",
         "width": 192,
         "height": 119,
         "pixelated": false
+      }
+    },
+    {
+      "id": "simple-coded",
+      "name": "Simple (coded)",
+      "familyId": "brookings-simple-coded",
+      "summary": "The smallest Ascape tutorial model: one agent whose happiness doubles every period up to a ceiling, and any other agents, which each have a one in ten chance…",
+      "description": "The smallest Ascape tutorial model: one agent whose happiness doubles every period up to a ceiling, and any other agents, which each have a one in ten chance per period of resetting that happiness. The lattice is part of the model but stays empty.",
+      "tags": [
+        "tutorial"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 1,
+      "ruleCount": 1,
+      "portedFrom": "Ascape 5.6.1, edu.brook.Simple.Simple",
+      "thumb": {
+        "file": "thumbs/simple-coded.png",
+        "width": 30,
+        "height": 30,
+        "pixelated": true
       }
     },
     {
@@ -3789,7 +3869,7 @@
       "summary": "Conway's Game of Life on a torus.",
       "description": "Conway's Game of Life on a torus.",
       "tags": [
-        "model format"
+        "mscape model"
       ],
       "spaces": [
         "lattice"
@@ -3810,7 +3890,7 @@
       "summary": "Mild preferences for similar neighbours produce strong segregation.",
       "description": "Mild preferences for similar neighbours produce strong segregation.",
       "tags": [
-        "model format"
+        "mscape model"
       ],
       "spaces": [
         "lattice"
@@ -3831,7 +3911,7 @@
       "summary": "Movement, eating, reproduction and death on a regrowing landscape.",
       "description": "Movement, eating, reproduction and death on a regrowing landscape.",
       "tags": [
-        "model format"
+        "mscape model"
       ],
       "spaces": [
         "lattice"

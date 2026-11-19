@@ -1,23 +1,18 @@
 // SPDX-License-Identifier: EPL-2.0
 /// <reference types="node" />
-import { readdirSync, readFileSync } from 'node:fs';
 import { RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
-import { exampleMethods } from '../../examples/escape/methods';
+import { exampleMethods } from '../../../../models/mscape/amp/methods';
+import { ampFiles, readAmp } from '../amp-examples';
 import { compileModel } from './interpreter';
 import { MethodCodeError } from './model-index';
 import { InterpAgent } from './runtime';
 import { parseModel } from './schema';
 
 // The Escape examples of AMP, as the translation (../metaabm) writes them.
-const folder = new URL('../../examples/escape/', import.meta.url);
-const examples = readdirSync(folder)
-  .filter((name) => name.endsWith('.model.json'))
-  .map((name) => name.slice(0, -'.model.json'.length))
-  .sort();
+const examples = ampFiles('.mscape.json').map((name) => name.slice(0, -'.mscape.json'.length));
 
-const load = (name: string) =>
-  parseModel(JSON.parse(readFileSync(new URL(`${name}.model.json`, folder), 'utf8')));
+const load = (name: string) => parseModel(JSON.parse(readAmp(`${name}.mscape.json`)));
 
 describe('the Escape examples, interpreted', () => {
   describe.each(examples)('%s', (name) => {

@@ -22,7 +22,7 @@ const PLANNED = [
   {
     icon: Grid2x2,
     title: 'Model editor',
-    text: 'Building models in the declarative format, with a live preview.',
+    text: 'Building models in the mscape model, with a live preview.',
   },
 ];
 

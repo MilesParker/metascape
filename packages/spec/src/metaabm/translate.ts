@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EPL-2.0
 //
 // Translates models written in the MetaABM metamodel (`.metaabm` files, EMF
-// XMI) of the Eclipse Agent Modeling Platform into the Metascape model format
+// XMI) of the Eclipse Agent Modeling Platform into the mscape model
 // (../metamodel/types.ts). The mapping and every decision it makes are in
 // docs/metamodel-review.md; the translation is mechanical wherever the two
 // metamodels correspond, and reports a diagnostic, with the XMI path of the
@@ -32,15 +32,15 @@ import { parseXml, XmlError, type XNode } from './xml';
 
 /** What a diagnostic is about. */
 export type TranslationKind =
-  /** Something in the XMI that the format does not have, so it was left out. */
+  /** Something in the XMI that the mscape metamodel does not have, so it was left out. */
   | 'dropped'
-  /** Something the XMI leaves out, which the format needs written out. */
+  /** Something the XMI leaves out, which the mscape metamodel needs written out. */
   | 'defaulted'
-  /** Something the format keeps in another place than the XMI does. */
+  /** Something the mscape metamodel keeps in another place than the XMI does. */
   | 'moved'
   /** A method body whose implementation, ported by hand, is provided beside the model. */
   | 'ported'
-  /** Something the format has but this translation cannot carry over (yet). */
+  /** Something the mscape metamodel has but this translation cannot carry over (yet). */
   | 'unsupported'
   /** Something that is wrong in the XMI. */
   | 'invalid';
@@ -388,7 +388,7 @@ class Translator {
    * Finds the acts held by the group of one agent that belong to another. A
    * flow starts at a root act and every act on it works on the root's agent,
    * but MetaABM lets the editor keep such an act in any agent's group (the
-   * AMF movement test does). The format keeps an act with the agent of the
+   * AMF movement test does). The mscape metamodel keeps an act with the agent of the
    * root its flow starts at.
    */
   private findHomes(): void {
@@ -455,7 +455,7 @@ class Translator {
 
   // ───────────────────────────── IDs ─────────────────────────────
 
-  /** The ID of an element, which must fit the format. */
+  /** The ID of an element, which must fit the mscape metamodel. */
   private id(node: XNode): string | undefined {
     const id = node.attrs['ID'];
     if (id === undefined) {
@@ -553,7 +553,7 @@ class Translator {
   }
 
   /**
-   * The path of an agent, scape or space from the root scape, as the format
+   * The path of an agent, scape or space from the root scape, as the mscape metamodel
    * writes references: `region.farmer`. Empty for the root scape.
    */
   private pathFromRoot(node: XNode): string[] | undefined {
@@ -655,7 +655,7 @@ class Translator {
         node,
         'error',
         'unsupported',
-        `The reference \`${text}\` is to an array attribute. The format has no arrays.`,
+        `The reference \`${text}\` is to an array attribute. The mscape metamodel has no arrays.`,
         attribute,
       );
       return undefined;
@@ -681,7 +681,7 @@ class Translator {
         at,
         'error',
         'unsupported',
-        `The attribute belongs to ${owner?.tag ?? 'nothing'}, which has no attributes in the format.`,
+        `The attribute belongs to ${owner?.tag ?? 'nothing'}, which has no attributes in the mscape metamodel.`,
         attribute,
       );
       return undefined;
@@ -765,7 +765,7 @@ class Translator {
     };
   }
 
-  /** The Java class, package and paths of an element are for code generation, which the format leaves out. */
+  /** The Java class, package and paths of an element are for code generation, which the mscape metamodel leaves out. */
   private dropImplementation(reader: Reader): void {
     for (const implementation of reader.children('implementation')) {
       this.report(
@@ -814,7 +814,7 @@ class Translator {
         automatic ? 'dropped' : 'unsupported',
         automatic
           ? 'The automatic Dimensions array of a space is not translated: the space lists its size attributes as dimensions.'
-          : 'The format has no array attributes, so this one is not translated.',
+          : 'The mscape metamodel has no array attributes, so this one is not translated.',
       );
       reader.finish();
       return undefined;
@@ -898,7 +898,7 @@ class Translator {
               node,
               'warning',
               'dropped',
-              `The default value \`${defaultText}\` differs from the label of the default option, \`${target.attrs['label'] ?? ''}\`. The format keeps the option.`,
+              `The default value \`${defaultText}\` differs from the label of the default option, \`${target.attrs['label'] ?? ''}\`. The mscape metamodel keeps the option.`,
               'defaultValue',
             );
           }
@@ -1061,7 +1061,7 @@ class Translator {
         attribute,
         'warning',
         'dropped',
-        'The attributes of a style are not translated: the format gives styles none.',
+        'The attributes of a style are not translated: the mscape metamodel gives styles none.',
       );
     }
     let result: Style | undefined;
@@ -1102,7 +1102,7 @@ class Translator {
         node,
         'note',
         'dropped',
-        `The root group's ${description === undefined ? `label (${JSON.stringify(label)}) is` : 'label and description are'} not translated: the format holds an agent's acts directly.`,
+        `The root group's ${description === undefined ? `label (${JSON.stringify(label)}) is` : 'label and description are'} not translated: the mscape metamodel holds an agent's acts directly.`,
       );
     }
     const members = this.members(reader, node);
@@ -1477,7 +1477,7 @@ class Translator {
         node,
         'warning',
         'dropped',
-        `The selection is for ${cardinality}, which disagrees with its query terms (${all ? 'it has an all term' : 'it has no all term'}). The format takes the query terms.`,
+        `The selection is for ${cardinality}, which disagrees with its query terms (${all ? 'it has an all term' : 'it has no all term'}). The mscape metamodel takes the query terms.`,
         'for',
       );
     } else {
@@ -1512,7 +1512,7 @@ class Translator {
   // ───────────────────────────── Methods ─────────────────────────────
 
   /**
-   * A method's body is Java in every model there is. The format's methods are
+   * A method's body is Java in every model there is. The mscape metamodel's methods are
    * TypeScript, so the Java is kept as a comment, to be ported by hand, unless
    * the method's implementation is provided beside the model: then the method
    * holds no body and says that its implementation is provided.
@@ -1559,7 +1559,7 @@ class Translator {
         node,
         'warning',
         'unsupported',
-        "The body is Java, and the format's methods are TypeScript. The Java is kept as a comment, to be ported by hand.",
+        "The body is Java, and the mscape metamodel's methods are TypeScript. The Java is kept as a comment, to be ported by hand.",
         'body',
       );
     }
@@ -1749,7 +1749,7 @@ class Translator {
 
   // ───────────────────────────── Links ─────────────────────────────
 
-  /** `sources` is the other side of `targets`; the format keeps only `targets`, so the two must agree. */
+  /** `sources` is the other side of `targets`; the mscape metamodel keeps only `targets`, so the two must agree. */
   private checkLinks(): void {
     const byNode = new Map(this.acts.map((act) => [act.node, act]));
     for (const act of this.acts) {

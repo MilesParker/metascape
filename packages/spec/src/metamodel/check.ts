@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EPL-2.0
 //
-// The checker for the Metascape model format, which is derived from the
+// The checker for the mscape model, which is derived from the
 // MetaABM metamodel (see ./types.ts for its provenance).
 import { coreLibrary } from './core-library';
 import { formatPath, ModelFormatError, parseLibrary, parseModel } from './schema';
@@ -33,7 +33,7 @@ import {
 /**
  * Checks the meaning of a model: that every reference resolves, flows are
  * acyclic and start at a root act, sinks fit their functions, and selections
- * are well formed. Input that does not fit the format's structure gets the
+ * are well formed. Input that does not fit the mscape metamodel's structure gets the
  * diagnostics of {@link parseModel} instead.
  *
  * @param library the function library sinks refer to. Default: the core library.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EPL-2.0
 //
-// What a model in the Metascape model format (derived from the MetaABM
+// What a model in the mscape model (derived from the MetaABM
 // metamodel; see ./types.ts) is made of while it runs on the engine: its
 // agents, cells and scapes, the instances of its spaces, and the state of one
 // run.

@@ -5,25 +5,10 @@ current: remove items when they are done.
 
 ## Owner decisions still open
 
-- **Name of the model format.** The declarative format lives in `@metascape/spec`; the name is
-  provisional ("MetaABM" was rejected).
 - **`NOTICE` copyright line.** It reads "Miles Parker and contributors"; Metascape LLC may be
   preferred.
-- **"IMPORTANT README" in the Ascape models.** `org.ascape.models.brook/res/edu/IMPORTANT
-README.txt` says the `edu` code "is not clearly licensed to Bios" (another project). It is not
-  a licence notice, but what it refers to is unexplained. Quoted in
-  `packages/models/src/brookings/anasazi/README.md`.
-- **Artificial Anasazi calibration.** At the legacy defaults (harvest adjustment 1.0, nutrition
-  need 800) the model peaks around 1,060 households against at most 216 in the record,
-  and never reaches zero. No calibrated values were found in the legacy sources. Either a port
-  bug or the defaults are not the published ones; the published parameter settings would
-  settle it.
 - **Demographic PD wealth.** In the introductory `prisoners-dilemma` model, wealth grows very
   large in cooperator clusters; check against Epstein's model.
-- **Ported structure kept for faithful numbers.** Sugarscape's rule M, Boids and Schelling read
-  their space directly. Giving them Ascape's structure would
-  change agent ids or the order of random draws, so their numbers would no longer match the
-  current ports. Keep the numbers, or restructure and accept new ones?
 
 ## Next work
 
@@ -52,7 +37,7 @@ second user appears.
 - **Ascape-exact neighbourhood search:** done (2026-11-18). The engine's `LatticeRanks`
   (`space/lattice-ranks.ts`) holds Ascape's rank table and searches by it; Civil Violence,
   Bionland and Anasazi use it, each with its own order of offsets within a rank so their runs
-  are unchanged (Sugarscape had no copy). A format model's `nearest` on a grid searches by rank
+  are unchanged (Sugarscape had no copy). A mscape model's `nearest` on a grid searches by rank
   too (`docs/codegen.md`).
 - **Ascape diffusion** (mean of neighbours, two-phase); the engine's `diffusion()` shares
   quantity out instead (`ascape/bionland/lattice-model.ts`, `brookings/sugarscape/ascape-space.ts`).
@@ -64,13 +49,13 @@ second user appears.
   a scrolling history by `@metascape/react`.
 - **Java-style random helpers** (`nextGaussian` with a spare value): `brookings/anasazi/java-random.ts`.
 
-## The model format (`@metascape/spec`)
+## Mscape models (`@metascape/spec`)
 
-The format is being redone from the MetaABM metamodel so that the AMP `.metaabm` models can be
+The mscape metamodel is being redone from the MetaABM metamodel so that the AMP `.metaabm` models can be
 translated into it directly and become the source of truth (owner direction, 2026-11-16). The
 mapping and the review items (R1 to R25) are in `docs/metamodel-review.md`; the owner decided the
 last open ones (D1 to D12) on 2026-11-17. The AMP models
-in `packages/models/src/amp` are now their `.metaabm` files, translated and interpreted; the code
+in `models/mscape/amp` are now their `.metaabm` files, translated and interpreted; the code
 ports are gone, except SIR's.
 
 - **Statistics of nested scapes.** The interpreter does not collect statistics of a nested
@@ -82,7 +67,7 @@ ports are gone, except SIR's.
   `EpidemicPeriods.java` (100 cities, rare migration, stop period 3000), which has no `.apar`;
   and statistics of nested scapes, without which constraints on Regional's individuals are not
   recorded.
-- **Gaps of the format, to fill when a model needs them** (D4). Add each only for a model that
+- **Gaps of the mscape metamodel, to fill when a model needs them** (D4). Add each only for a model that
   needs it, as a core library function where possible:
   - networks made by a generator (small-world and the like), and
   - removing one link of an agent (a disconnect removes every link), both for the small-world
@@ -90,7 +75,7 @@ ports are gone, except SIR's.
   - moving by a heading and a speed in a continuous space, for Pursuit;
   - hiding an agent by its style, for Foragers' "Show foragers" parameter.
 
-  The small-world Epidemic and Pursuit are left out of the format until then
+  The small-world Epidemic and Pursuit are left out of the mscape metamodel until then
   (`docs/metamodel-review.md`, Ambiguities).
 
 - **System dynamics.** The SIR example uses AMP's separate system dynamics metamodel (`sd.ecore`:
@@ -99,7 +84,7 @@ ports are gone, except SIR's.
 
 ## Models people share
 
-Owner direction, 2026-11-18: people define models only in the format, never in arbitrary
+Owner direction, 2026-11-18: people define models only as mscape models, never in arbitrary
 TypeScript. Models should be easy to trade, and to offer to a shared library by pull request; a
 common metamodel is what makes that work. Coded models remain only as bundled, reviewed code, until
 they are converted. What follows from it, still to design:
@@ -110,8 +95,8 @@ they are converted. What follows from it, still to design:
   method API only, restricted to an allowlist of syntax, and re-emitted by Metascape, so the author's
   text is never run. D2's switch stays for anything else.
 - **Running loaded files.** A model file is data: the interpreter only reads it, and generated
-  execution (`docs/codegen.md`) puts none of its text into code. So with models written only in the
-  format, and no method bodies run from files, no sandbox is needed for safety. Optional hardening,
+  execution (`docs/codegen.md`) puts none of its text into code. So with models written only as
+  mscape models, and no method bodies run from files, no sandbox is needed for safety. Optional hardening,
   not a prerequisite: a Web Worker in a sandboxed iframe with no origin of its own and no network
   would contain a bug in the generator, let Studio stop a model that runs away (an endless cascade
   of causes, a population that explodes), and keep the page responsive. It would also be the one
@@ -123,20 +108,23 @@ they are converted. What follows from it, still to design:
 - **Authoring.** Hand-written JSON is slow and error-prone (the pilot generated its files with
   scripts), so sharing needs the model editor.
 
-## Moving the coded models into the format
+## Moving the coded models into the mscape metamodel
 
-The owner wants every coded model (Ascape, Brookings, the introductory models) written as a format
+The owner wants every coded model (Ascape, Brookings, the introductory models) written as an mscape
 model. Equivalence is statistical: deterministic per seed, with no reproduction of the ports' draws.
-A pilot (2026-11-17, reports in `docs/format-pilot/`) wrote Civil Violence Model I (with Runs 1 to 5
+No structure is kept only to keep a port's numbers (owner, 2026-11-19): Sugarscape's rule M, Boids
+and Schelling, which read their space directly, take the structure the model calls for, and their
+numbers may change.
+A pilot (2026-11-17, reports in `docs/mscape-pilot/`) wrote Civil Violence Model I (with Runs 1 to 5
 as run specs), Sugarscape II-1 to II-3, and Emergence of Classes Model One (with Figures 2 and 3 as
 run specs). All three are pure spec, with no method acts, and match their ports over many seeds. They
-sit in the catalogue beside the coded models as "… (format)". The format gained `lineOfSight`,
+sit in the catalogue beside the coded models, which have "(coded)" in their names. The mscape metamodel gained `lineOfSight`,
 `locationX` and `locationY`. Memory as agents nested in the bargainer works, so R3 (no arrays)
 stands.
 
-First batch (2026-11-18, `docs/format-pilot/easy-models.md`): Simple, the three Brookings Life
+First batch (2026-11-18, `docs/mscape-pilot/easy-models.md`): Simple, the three Brookings Life
 models, the introductory Game of Life and the Diffusion models (AB, ABC, ABCDEF, with Big ABCDEF and its
-black-and-white version as catalogue entries of ABCDEF) are format models, pure spec, with their
+black-and-white version as catalogue entries of ABCDEF) are mscape models, pure spec, with their
 port's and the legacy Java's comments in their descriptions, each compared with its port over many
 seeds. Kept apart from full equivalence: ConwayLifeSmallWorld lacks the port's rewiring parameters
 (see the gaps below), so that port cannot yet be retired (the introductory Life's Periodic is now an
@@ -166,12 +154,12 @@ Open for the owner:
   field; no separate `notes` field), including rationale, citations and departures from the
   original.
   The `.metaabm` translation keeps every `description` (the files have no XML comments); the only
-  text dropped is the boilerplate on the grid's dimensions array, which R3 removed. The format
+  text dropped is the boilerplate on the grid's dimensions array, which R3 removed. The mscape metamodel
   models written from coded ports carry the explanations of the port and of the legacy Java in their
   descriptions: converting a coded model must carry the comments of both into the model, as the
   pilot models and the first batch's do.
-- **When a format version replaces the coded one,** as the AMP ports were replaced.
-- **Speed.** Format models run as generated JavaScript by default, with the same
+- **Open question (owner): when to retire a coded family** once the mscape family beside it covers it, as the AMP ports were retired when their mscape models replaced them.
+- **Speed.** Mscape models run as generated JavaScript by default, with the same
   runs as the interpreter (`docs/codegen.md`). They are now about 2 to 4 times slower per period than
   the ports (Sugarscape II-1, Civil Violence I, Heatbugs), and 20 times for Classes, against 12 to
   160 times before. What remains is mostly the models' own search work: a `nearest` search by rings
@@ -192,9 +180,6 @@ Gaps found, to fill when a model needs them (D4):
 - a root attribute changed by a `set` is not shown with the parameters in Studio;
 - colouring cells by a value (Civil Violence's grievance view), and placing a nested scape in a
   continuous space at computed coordinates (Classes' simplex view);
-- `fromMetaabm` (now in `packages/models/src/format-model.ts`, out of `amp/`) compiles any format
-  model, and resolves overlays given the files of their bases (`bases`); the function keeps its
-  misleading name, since renaming it touches every family's `index.ts`.
 - found by the first batch: an execution setting for how many agents act in a period (Diffusion's
   repeated draw of 25 cells is a chance per cell; Classes found the same); `cause` of an act of
   another agent type (it reaches only the causing agent's own acts); counting the agents that have two attributes at once, for a chart

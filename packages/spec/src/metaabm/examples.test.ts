@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: EPL-2.0
 /// <reference types="node" />
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { exampleMethods } from '../../examples/escape/methods';
+import { exampleMethods } from '../../../../models/mscape/amp/methods';
+import { ampFiles, readAmp } from '../amp-examples';
 import { checkModel } from '../metamodel/check';
 import { stupidModel1 } from '../metamodel/examples/stupid-model-1';
 import { parseModel } from '../metamodel/schema';
@@ -11,10 +12,7 @@ import { translateMetaabm, type TranslationDiagnostic } from './translate';
 
 const examples = new URL('../../examples/', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, examples), 'utf8');
-const escape = readdirSync(new URL('escape/', examples))
-  .filter((name) => name.endsWith('.metaabm'))
-  .map((name) => name.slice(0, -'.metaabm'.length))
-  .sort();
+const escape = ampFiles('.metaabm').map((name) => name.slice(0, -'.metaabm'.length));
 
 /** The diagnostics worth a look: everything but the notes that say what was dropped or defaulted by design. */
 const loud = (diagnostics: TranslationDiagnostic[]) =>
@@ -48,22 +46,22 @@ describe('the Escape examples', () => {
 
   describe.each(escape)('%s', (name) => {
     const methods = exampleMethods[name] ?? {};
-    const translation = translateMetaabm(read(`escape/${name}.metaabm`), { methods });
+    const translation = translateMetaabm(readAmp(`${name}.metaabm`), { methods });
 
     it('translates with only the expected diagnostics', () => {
       expect(translation.model).toBeDefined();
       expect(loud(translation.diagnostics)).toEqual(EXPECTED_WARNINGS[name] ?? []);
     });
 
-    it('fits the format and passes the checker with nothing to say', () => {
+    it('fits the mscape metamodel and passes the checker with nothing to say', () => {
       const model = parseModel(JSON.parse(JSON.stringify(translation.model)));
       expect(checkModel(model)).toEqual([]);
     });
 
     it('is the translated example that is committed beside it', () => {
-      const rendered = renderTranslation(read(`escape/${name}.metaabm`), { methods });
-      expect(read(`escape/${name}.model.json`)).toBe(rendered.model);
-      expect(read(`escape/${name}.diagnostics.json`)).toBe(rendered.diagnostics);
+      const rendered = renderTranslation(readAmp(`${name}.metaabm`), { methods });
+      expect(readAmp(`${name}.mscape.json`)).toBe(rendered.model);
+      expect(readAmp(`${name}.diagnostics.json`)).toBe(rendered.diagnostics);
     });
   });
 
@@ -87,13 +85,13 @@ describe('the Escape examples', () => {
       return n;
     };
     for (const name of escape) {
-      const text = read(`escape/${name}.metaabm`);
+      const text = readAmp(`${name}.metaabm`);
       expect(acts(translateMetaabm(text).model), name).toBe(count(text));
     }
   });
 
   it('keep the text of labels, plural labels and descriptions as they are', () => {
-    const model = translateMetaabm(read('escape/StupidModel1.metaabm')).model!;
+    const model = translateMetaabm(readAmp('StupidModel1.metaabm')).model!;
     expect(model.agents?.['bug']?.acts?.['bugRule']).toMatchObject({
       label: 'Bug Rule',
       pluralLabel: 'Bug Rules',
@@ -108,14 +106,14 @@ describe('the Escape examples', () => {
 
 describe('StupidModel1', () => {
   it('is the hand-written example, exactly', () => {
-    const { model } = translateMetaabm(read('escape/StupidModel1.metaabm'));
+    const { model } = translateMetaabm(readAmp('StupidModel1.metaabm'));
     expect(model).toEqual(stupidModel1);
   });
 });
 
 describe('Markets', () => {
   it("names the selection of a set's parameter that its own selection's agent lacks (D7)", () => {
-    const { model, diagnostics } = translateMetaabm(read('escape/Markets.metaabm'));
+    const { model, diagnostics } = translateMetaabm(readAmp('Markets.metaabm'));
     expect(model?.agents?.['firm']?.acts?.['setOfferPriceToLastPrice']).toMatchObject({
       selected: 'createInstrument',
       parameter: { attribute: 'firm.lastPrice', selected: 'offerShares' },
@@ -133,7 +131,7 @@ describe('Markets', () => {
 
 describe('StupidModel5', () => {
   it('keeps the Java of ConsumeFood as a comment when no implementation is provided', () => {
-    const { model, diagnostics } = translateMetaabm(read('escape/StupidModel5.metaabm'));
+    const { model, diagnostics } = translateMetaabm(readAmp('StupidModel5.metaabm'));
     const method = model?.agents?.['bug']?.acts?.['consumeFood'];
     expect(method).toMatchObject({ kind: 'method', label: 'ConsumeFood', selected: 'grow' });
     const body = method && 'body' in method ? method.body : undefined;
@@ -144,7 +142,7 @@ describe('StupidModel5', () => {
   });
 
   it('marks ConsumeFood as provided, with no body, when its implementation is given', () => {
-    const { model, diagnostics } = translateMetaabm(read('escape/StupidModel5.metaabm'), {
+    const { model, diagnostics } = translateMetaabm(readAmp('StupidModel5.metaabm'), {
       methods: exampleMethods['StupidModel5']!,
     });
     const method = model?.agents?.['bug']?.acts?.['consumeFood'];
@@ -164,7 +162,7 @@ describe('StupidModel5', () => {
   });
 
   it('reports an implementation that matches no method', () => {
-    const { diagnostics } = translateMetaabm(read('escape/StupidModel5.metaabm'), {
+    const { diagnostics } = translateMetaabm(readAmp('StupidModel5.metaabm'), {
       methods: { bug: { grow: () => {} } },
     });
     expect(diagnostics.filter((d) => d.severity === 'error')).toEqual([
@@ -216,7 +214,7 @@ describe('the AMF test models', () => {
     expect(model?.agents?.['networkAgent']?.acts?.['goalinArea2']).toBeUndefined();
   });
 
-  it('TestSpatial translates except for its arrays, which the format does not have', () => {
+  it('TestSpatial translates except for its arrays, which the mscape metamodel does not have', () => {
     const { diagnostics } = translate('TestSpatial');
     expect(diagnostics.filter((d) => d.severity === 'error').map((d) => d.kind)).toEqual([
       'unsupported',

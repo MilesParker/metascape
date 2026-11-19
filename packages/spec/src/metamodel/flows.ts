@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EPL-2.0
 //
-// Compiles the acts of an agent or style in the Metascape model format
+// Compiles the acts of an agent or style in the mscape model
 // (derived from the MetaABM metamodel; see ./types.ts) into closures, once.
 //
 // Acts are a dataflow language (docs/metamodel-review.md, "Execution

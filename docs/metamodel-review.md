@@ -1,35 +1,35 @@
-# The model format, taken from the MetaABM metamodel
+# Mscape models, taken from the MetaABM metamodel
 
-Status: 2026-11-17. Work items 2 to 4 (the format, its checker, the core library with its
+Status: 2026-11-17. Work items 2 to 4 (the mscape metamodel, its checker, the core library with its
 function implementations, and the interpreter) are implemented in `packages/spec/src/metamodel`,
-and are `@metascape/spec` (`compileModel`); the earlier format is gone. Work item 5, the translation from
+and are `@metascape/spec` (`compileModel`); the earlier schema is gone. Work item 5, the translation from
 `.metaabm` files, is implemented in `packages/spec/src/metaabm` (`@metascape/spec/metaabm`), with
-the twelve Escape examples and their translations in `packages/spec/examples`. All twelve run in
-the interpreter, and they are the AMP models of the catalogue (`packages/models/src/amp`) in
+the twelve Escape examples and their translations in `models/legacy/amp` and `models/mscape/amp`. All twelve run in
+the interpreter, and they are the AMP models of the catalogue (`models/mscape/amp`) in
 place of the code ports; StupidModel5's Java method is ported by hand beside it, as a function
 given to the interpreter (R21). The owner decided the open items on 2026-11-17. Of the
-earlier format's five examples, Life, Schelling and Foragers are rewritten in the format; the
-small-world Epidemic and Pursuit are left out, since they need what the format does not have
+earlier schema's five examples, Life, Schelling and Foragers are rewritten as mscape models; the
+small-world Epidemic and Pursuit are left out, since they need what the mscape metamodel does not have
 (see [Ambiguities](#ambiguities)). Work item 7: run specs and run tests, ported from AMP's APar
-and ATest, and curation sit beside the format (`packages/spec/src/runspec`,
+and ATest, and curation sit beside the mscape metamodel (`packages/spec/src/runspec`,
 `packages/spec/src/curation`), with a translator from `.apar` and `.atest` files.
 
 ## Why
 
 The AMP example models were ported as TypeScript code, so the models built in MetaABM survive only as
-code. The current `@metascape/spec` format can't hold them: it was designed separately and is
+code. The current `@metascape/spec` schema can't hold them: it was designed separately and is
 missing much of what MetaABM has. The plan:
 
 1. Carry the MetaABM metamodel (`legacy/amp/.../acore/src/model/metaabm.ecore`, with the modeller
    guide in `legacy/amp/org.eclipse.amp/doc`) over into `@metascape/spec`, close to one to one.
-2. Write a model-to-model translation from `.metaabm` (XMI) to the new format. When the metamodels
+2. Write a model-to-model translation from `.metaabm` (XMI) to the mscape metamodel. When the metamodels
    correspond, this is mechanical.
 3. Rewrite the interpreter (`compileModel`, which turns a model into closures run on the engine once,
    without generating code) for the new metamodel.
 4. Import the AMP examples. The `.metaabm` files are the source of truth. The code ports in
-   `packages/models/src/amp` are deleted, not compared against.
+   `models/mscape/amp` are deleted, not compared against.
 
-This replaces the earlier format; it does not extend it. The earlier format was a nested,
+This replaces the earlier schema; it does not extend it. The earlier schema was a nested,
 statement-style language (`set`, `let`, `if`, `forEach`, expression trees). MetaABM is a graph of
 acts that selections flow through. The two don't sit well together, and the second is what the
 models are written in.
@@ -46,11 +46,11 @@ decided for each, under [Review items](#review-items); the owner decided the las
   `pluralLabel` and `description` stay plain fields.
 - **Cross-references are paths of IDs**, following the nesting, resolved and checked by the
   checker. In XMI they are paths too (`//@agents[ID='bug']/@rootActivity/@members[ID='bugRule']`).
-  In the new format, agents, spaces and attributes are referred to by their path from the root
+  In the mscape metamodel, agents, spaces and attributes are referred to by their path from the root
   scape (`bug`, `region.farmer`, `bug.energy`, or `bugCount` for an attribute of the root scape),
   and acts by their path within their agent's acts (`bugRule`, `moves.step`) (**R1**).
 - **Only one side of each two-way reference is stored.** The ecore keeps both sides
-  (`sources`/`targets`, `owner`/`attributes`); the format keeps `targets` and the containment side,
+  (`sources`/`targets`, `owner`/`attributes`); the mscape metamodel keeps `targets` and the containment side,
   and the checker derives the other side.
 - **Derived, transient and volatile features are not stored** (`allAgents`, `allContexts`,
   `accessors`, `availableTypes`, `rootSelected`, `allSources`, `allTargets`, `reference`, and every
@@ -60,25 +60,25 @@ decided for each, under [Review items](#review-items); the owner decided the las
 
 ## Structure
 
-| MetaABM                                                        | New format                                                                                             | Notes                                                                                                                                                                                         |
+| MetaABM                                                        | New mscape metamodel                                                                                   | Notes                                                                                                                                                                                         |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `IID` (`label`, `ID`)                                          | key + `label`                                                                                          | IDs are unique model-wide in MetaABM, but in practice act IDs repeat across agents (`rootActGroup`, `bugRule`) (**R1**).                                                                      |
 | `SNamed` (`pluralLabel`, `description`)                        | same fields                                                                                            |                                                                                                                                                                                               |
 | `SAttributed.attributes`                                       | `attributes` record                                                                                    |                                                                                                                                                                                               |
-| `SAttribute`                                                   | attribute: `type`, `default`, `gatherData`, `units`, `immutable`, `derived`                            | `defaultValue` is a string in the ecore; the format stores a typed literal. The earlier format's `initial` expression goes, since initial values are set by Initialize acts.                  |
-| `SAttributeType`                                               | `boolean`, `integer`, `real`, `symbol`                                                                 | `UNDEFINED` and `NUMERIC` are only for function prototypes (polymorphic arguments); models may not use them. `symbol` is new compared with the earlier format (8 uses in the examples).       |
+| `SAttribute`                                                   | attribute: `type`, `default`, `gatherData`, `units`, `immutable`, `derived`                            | `defaultValue` is a string in the ecore; the mscape metamodel stores a typed literal. The earlier schema's `initial` expression goes, since initial values are set by Initialize acts.        |
+| `SAttributeType`                                               | `boolean`, `integer`, `real`, `symbol`                                                                 | `UNDEFINED` and `NUMERIC` are only for function prototypes (polymorphic arguments); models may not use them. `symbol` is new compared with the earlier schema (8 uses in the examples).       |
 | `SAttributeArray` (`size`)                                     | —                                                                                                      | No array type (**R3**).                                                                                                                                                                       |
 | `SState`, `SStateValue`, `defaultOption`                       | state attribute with `options` (each labelled and described) and `defaultOption`                       |                                                                                                                                                                                               |
-| Context attributes                                             | the model's parameters                                                                                 | In MetaABM a context's attributes are its parameters. The earlier format's separate `parameters` block goes. Its `min`/`max` (used by Studio's sliders) have no MetaABM counterpart (**R4**). |
+| Context attributes                                             | the model's parameters                                                                                 | In MetaABM a context's attributes are its parameters. The earlier schema's separate `parameters` block goes. Its `min`/`max` (used by Studio's sliders) have no MetaABM counterpart (**R4**). |
 | `SAgent` (`attributes`, `rootActivity`, `styles`, `children`)  | agent: `attributes`, `acts` (a group), `styles`, `extensions`                                          | (**R5**)                                                                                                                                                                                      |
 | `SContext` (`agents`, `projections`, `valueLayers`, `library`) | context: everything an agent has, plus `agents` (which may include contexts), `projections`, `library` | The root of a model is a context, as in Ascape where the model is the root scape. Nesting fixes the "agents that own their own scapes" gap (EpidemicRegional).                                |
 | `SProjection`                                                  | projection, with `attributes`                                                                          | Projections have attributes, which hold their sizes (`width`, `height`).                                                                                                                      |
 | `SNDimensional` (`dimensionality`, `borderRule`)               | `dimensions` (ordered size attributes), `borderRule`                                                   | Dimensionality is the number of size attributes (**R3**).                                                                                                                                     |
 | `SBorderRule`                                                  | `periodic`, `aperiodic`                                                                                | Strict and bouncy are Repast-only and dropped (**R6**).                                                                                                                                       |
 | `SContinuousSpace`                                             | continuous space                                                                                       |                                                                                                                                                                                               |
-| `SGrid` (`multiOccupant`, `neighborhood`)                      | grid                                                                                                   | `neighborhood`: `euclidean`, `moore`, `vonNeumann`. Euclidean is new compared with the earlier format.                                                                                        |
+| `SGrid` (`multiOccupant`, `neighborhood`)                      | grid                                                                                                   | `neighborhood`: `euclidean`, `moore`, `vonNeumann`. Euclidean is new compared with the earlier schema.                                                                                        |
 | `SNetwork` (`directed`)                                        | network                                                                                                |                                                                                                                                                                                               |
-| `SGeography`                                                   | geography                                                                                              | Not used by any example. Kept in the format; the interpreter rejects it for now (**R7**).                                                                                                     |
+| `SGeography`                                                   | geography                                                                                              | Not used by any example. Kept in the mscape metamodel; the interpreter rejects it for now (**R7**).                                                                                           |
 | `SValueLayer`                                                  | —                                                                                                      | Only a name, unused (**R7**).                                                                                                                                                                 |
 | `SStyle`, `SStyle2D`, `SStyleShape` (`shape`), `SStyle3D`      | style, with its own acts                                                                               | The acts declare how an agent looks (**R8**).                                                                                                                                                 |
 | `SImplemented`, `SImplementation`, `SImplementationMode`       | —                                                                                                      | Java package, class and paths for code generation. Dropped (**R9**).                                                                                                                          |
@@ -87,11 +87,11 @@ decided for each, under [Review items](#review-items); the owner decided the las
 Membership in projections comes from the builder acts, not from the agent. `ABuildGrid.agents`
 lists the agents that may occupy a grid and `fillAgent` its cells; `ABuildNetwork.agents` and
 `ABuildSpace.agents` work the same way. So an agent can be in a grid and a network at once, which
-fixes that gap. The earlier format's `agent.space` and `as: cell | occupant` go.
+fixes that gap. The earlier schema's `agent.space` and `as: cell | occupant` go.
 
 ## Functions
 
-| MetaABM                                              | New format                    | Notes                                                                                                                                                                                                                              |
+| MetaABM                                              | New mscape metamodel          | Notes                                                                                                                                                                                                                              |
 | ---------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `FLibrary` (`functions`, `subs`)                     | function library, as data     | The built-in functions are themselves a MetaABM model, `core_library.metaabm`. That moves over as the core library, with each function's arguments and outputs declared as data and its implementation in TypeScript, keyed by ID. |
 | `FFunction.inputPrototypes`                          | `inputs`                      |                                                                                                                                                                                                                                    |
@@ -116,36 +116,36 @@ times each. Notable among them are `uniformAdditiveDistribution` (7), `randomIs`
 The act graph moves over as it is: each agent has a record of acts keyed by ID. Every act lists its
 `targets` and names the selection it works within (`selected`).
 
-| MetaABM                                                                          | New format                                              | Notes                                                                                                                             |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `AAct` (`targets`, `selected`, `group`)                                          | act: `targets`, `selected`                              | `group` is the containing group.                                                                                                  |
-| `AGroup` (`members`)                                                             | group                                                   | The container of an agent's acts; groups can nest (**R5**).                                                                       |
-| `ASelect` (`agent`, `space`, `for`)                                              | select                                                  | `for` (`ONE`/`ALL`) is obsolete: cardinality is set by query terms instead (**R13**).                                             |
-| `ARule`                                                                          | rule                                                    | Once per agent per period. The guide calls the order of rules "technically undefined" (**R14**).                                  |
-| `ASchedule` (`start`, `interval`, `priority`, `pick`)                            | schedule                                                | Not used in the examples; `pick` is marked as likely to be replaced.                                                              |
-| `ABuild`                                                                         | build                                                   | Once per context, before any initialize.                                                                                          |
-| `AInitialize`                                                                    | initialize                                              | Once per agent at the start (**R15**).                                                                                            |
-| `AWatch` (`attribute`)                                                           | watch                                                   | Fires whenever the attribute is set, even to the value it already has. 6 uses, in the Epidemic family (**R16**).                  |
-| `ADerive` (`attribute`)                                                          | derive                                                  | Computes a derived attribute; its value is the last evaluate on the path. 4 uses (**R16**).                                       |
-| `ADiffuse` (`diffused`, `diffusionRate`, `evaporationRate`)                      | diffuse                                                 | Neighbourhood and update scheme come from the space (**R17**).                                                                    |
-| `APerform`                                                                       | perform                                                 | Runs only when a cause names it.                                                                                                  |
-| `ACause` (`result`)                                                              | cause                                                   | Runs a root act on the current selection. Recursion is allowed. 1 use.                                                            |
-| `AQuery`                                                                         | query: `function`, `inputs`                             | A sink and a control.                                                                                                             |
-| `AAll`, `AAny`, `ANone`                                                          | all, any, none                                          | Intersection, union and difference (**R18**).                                                                                     |
-| `AEvaluate`                                                                      | evaluate: `function`, `inputs`                          | A sink whose value flows to its targets.                                                                                          |
-| `ASet` (`attribute`, `parameter`)                                                | set                                                     | `parameter` is a value: an attribute, a literal, or an evaluate.                                                                  |
-| `AMove`, `ALeave`, `ADie` (`destination`)                                        | move, leave, die                                        | Only move has a `destination` (**R19**).                                                                                          |
-| `AConnect` (`within`, `directed`), `ADisconnect`, `AReplace`                     | connect, disconnect, replace                            | `replace` covers "clear all links of an agent, then connect".                                                                     |
-| `ACreateAgents` (`agentCount`)                                                   | create                                                  | A kind of select, so later acts can work on the new agents.                                                                       |
-| `ACreateShapedAgents`, `ALoadAgents`, `ALoadShapedAgents` (`shape`, `sourceURL`) | kept in the format, rejected by the interpreter for now | Not used by the examples (**R7**).                                                                                                |
-| `ABuildGrid` (`agents`, `fillAgent`, `projection`)                               | build grid                                              |                                                                                                                                   |
-| `ABuildSpace` (`spaceType`)                                                      | build space                                             | `spaceType` is deprecated (**R20**).                                                                                              |
-| `ABuildNetwork` (`networkType`)                                                  | build network                                           | `networkType` is deprecated, and never set in the examples: every file takes the default, `Barabasi`, without using it (**R20**). |
-| `ABuildGeography`                                                                | build geography                                         | Unused (**R7**).                                                                                                                  |
-| `AMethod` (`body`, `generate`)                                                   | method                                                  | An implementation given to the interpreter, or a body run only if allowed (**R21**).                                              |
-| `AInput` (`selected`, `value`, `literal`)                                        | input: a value read from a selection                    | `selected` says whose attribute is read, which is how selections are "woven" through a flow.                                      |
-| `ALiteral` (`valueLiteral`), `AMultiValue` (`values`)                            | literal, multi-value                                    | A multi-value lists the state attributes a distribution varies by (**R22**).                                                      |
-| `AShaped`                                                                        | `shape` on create                                       |                                                                                                                                   |
+| MetaABM                                                                          | New mscape metamodel                                              | Notes                                                                                                                             |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `AAct` (`targets`, `selected`, `group`)                                          | act: `targets`, `selected`                                        | `group` is the containing group.                                                                                                  |
+| `AGroup` (`members`)                                                             | group                                                             | The container of an agent's acts; groups can nest (**R5**).                                                                       |
+| `ASelect` (`agent`, `space`, `for`)                                              | select                                                            | `for` (`ONE`/`ALL`) is obsolete: cardinality is set by query terms instead (**R13**).                                             |
+| `ARule`                                                                          | rule                                                              | Once per agent per period. The guide calls the order of rules "technically undefined" (**R14**).                                  |
+| `ASchedule` (`start`, `interval`, `priority`, `pick`)                            | schedule                                                          | Not used in the examples; `pick` is marked as likely to be replaced.                                                              |
+| `ABuild`                                                                         | build                                                             | Once per context, before any initialize.                                                                                          |
+| `AInitialize`                                                                    | initialize                                                        | Once per agent at the start (**R15**).                                                                                            |
+| `AWatch` (`attribute`)                                                           | watch                                                             | Fires whenever the attribute is set, even to the value it already has. 6 uses, in the Epidemic family (**R16**).                  |
+| `ADerive` (`attribute`)                                                          | derive                                                            | Computes a derived attribute; its value is the last evaluate on the path. 4 uses (**R16**).                                       |
+| `ADiffuse` (`diffused`, `diffusionRate`, `evaporationRate`)                      | diffuse                                                           | Neighbourhood and update scheme come from the space (**R17**).                                                                    |
+| `APerform`                                                                       | perform                                                           | Runs only when a cause names it.                                                                                                  |
+| `ACause` (`result`)                                                              | cause                                                             | Runs a root act on the current selection. Recursion is allowed. 1 use.                                                            |
+| `AQuery`                                                                         | query: `function`, `inputs`                                       | A sink and a control.                                                                                                             |
+| `AAll`, `AAny`, `ANone`                                                          | all, any, none                                                    | Intersection, union and difference (**R18**).                                                                                     |
+| `AEvaluate`                                                                      | evaluate: `function`, `inputs`                                    | A sink whose value flows to its targets.                                                                                          |
+| `ASet` (`attribute`, `parameter`)                                                | set                                                               | `parameter` is a value: an attribute, a literal, or an evaluate.                                                                  |
+| `AMove`, `ALeave`, `ADie` (`destination`)                                        | move, leave, die                                                  | Only move has a `destination` (**R19**).                                                                                          |
+| `AConnect` (`within`, `directed`), `ADisconnect`, `AReplace`                     | connect, disconnect, replace                                      | `replace` covers "clear all links of an agent, then connect".                                                                     |
+| `ACreateAgents` (`agentCount`)                                                   | create                                                            | A kind of select, so later acts can work on the new agents.                                                                       |
+| `ACreateShapedAgents`, `ALoadAgents`, `ALoadShapedAgents` (`shape`, `sourceURL`) | kept in the mscape metamodel, rejected by the interpreter for now | Not used by the examples (**R7**).                                                                                                |
+| `ABuildGrid` (`agents`, `fillAgent`, `projection`)                               | build grid                                                        |                                                                                                                                   |
+| `ABuildSpace` (`spaceType`)                                                      | build space                                                       | `spaceType` is deprecated (**R20**).                                                                                              |
+| `ABuildNetwork` (`networkType`)                                                  | build network                                                     | `networkType` is deprecated, and never set in the examples: every file takes the default, `Barabasi`, without using it (**R20**). |
+| `ABuildGeography`                                                                | build geography                                                   | Unused (**R7**).                                                                                                                  |
+| `AMethod` (`body`, `generate`)                                                   | method                                                            | An implementation given to the interpreter, or a body run only if allowed (**R21**).                                              |
+| `AInput` (`selected`, `value`, `literal`)                                        | input: a value read from a selection                              | `selected` says whose attribute is read, which is how selections are "woven" through a flow.                                      |
+| `ALiteral` (`valueLiteral`), `AMultiValue` (`values`)                            | literal, multi-value                                              | A multi-value lists the state attributes a distribution varies by (**R22**).                                                      |
+| `AShaped`                                                                        | `shape` on create                                                 |                                                                                                                                   |
 
 ## Execution semantics the interpreter needs
 
@@ -244,7 +244,7 @@ Ascape clamps a position to the edge, and no Ascape model bounces. If a model ne
 arguably something its agents do rather than a property of the space (owner, 2026-11-18; open).
 
 **R7. Unused metaclasses.** _Decided:_ geography, value layers, shaped and loaded agents, and
-build geography stay in the format so the translation is complete; the checker says "not supported
+build geography stay in the mscape metamodel so the translation is complete; the checker says "not supported
 yet".
 
 **R8. Styles.** _Decided:_ a style's acts declare how an agent looks (filled, red, oval); they
@@ -271,7 +271,7 @@ as each function is ported. Every ambiguity found along the way is listed under
 [Ambiguities](#ambiguities) rather than resolved silently.
 
 **R13. Selecting one versus all.** Settled by the generators: cardinality is a query term (`all`,
-`nearest`, `minimize`, `maximize`, else one at random), which is what replaced `for`. The format
+`nearest`, `minimize`, `maximize`, else one at random), which is what replaced `for`. The mscape metamodel
 drops `for`, and the translation drops it with a warning if it disagrees with the query terms.
 (The first draft of this item, which said a select could return only one agent, was wrong.)
 
@@ -364,7 +364,7 @@ consumeFood(agent) {
 first input of a distribution function (`uniformAdditiveDistribution`, `crossDistribution` and so
 on) and lists the state attributes that the distribution's parameters vary by. Cross distributions
 take one parameter per combination of options; additive ones take a base value plus an increment
-per option. An empty list means the parameters don't vary. The format keeps multi-value as it is.
+per option. An empty list means the parameters don't vary. The mscape metamodel keeps multi-value as it is.
 
 **R23. Which copy is the original.** Several examples exist once per target (`examples.ascape`,
 `examples.escape`, `examples.repast`), and the copies differ: StupidModel1 by a few lines,
@@ -374,7 +374,7 @@ Epidemic by about 250. _Decided:_ the Escape copies are the source of truth.
 beside the core model.
 
 - **Curation:** what to look at (views, charts, the most interesting measures). The current
-  format's `charts` move here.
+  mscape metamodel's `charts` move here.
 - **Run specs:** how a model is run, ported from AMP's own run metamodels. APar
   (`amf.parameters/APar.xtext`) set attribute values for a run, swept them (`attr [start, end,
 increment]`), linked sweeps together, and incorporated other run files. ATest (`amf.testing`)
@@ -398,11 +398,11 @@ and charts. A model can be compiled with a run spec of its own, which is how it 
 another is chosen. Schelling's run stops once no resident is unhappy, and Foragers' once no
 forager is left (`schellingRun`, `foragerRun`).
 
-**R25. Licence and provenance.** _Decided:_ the format credits its origin plainly, in the
+**R25. Licence and provenance.** _Decided:_ the mscape metamodel credits its origin plainly, in the
 spec package's README and source headers, and in `NOTICE`. The metamodel began as "score", a
 component of Repast Simphony contributed under the EPL by Argonne National Laboratory; it was
 developed by Metascape from 2007 as MetaABM, and contributed to Eclipse as part of the Agent
-Modeling Platform (AMP) in 2009. The name MetaABM is still not used for the format itself.
+Modeling Platform (AMP) in 2009. The name MetaABM is still not used for the mscape metamodel itself.
 
 **Decisions of 2026-11-17.** The owner's review named the items then open D1 to D12. Each is
 marked _Decided (owner, 2026-11-17)_ where it is described:
@@ -412,8 +412,8 @@ marked _Decided (owner, 2026-11-17)_ where it is described:
 - **D2.** No code from model files without a switch (R21): methods are implementations given to
   `compileModel`; bodies held in a model run only with `allowMethodBodies`.
 - **D3.** Stopping on a condition, `stopWhen` in run specs (R24).
-- **D4.** Add to the format only when a model needs it, as core library functions where possible
-  (Examples: adding to the format; `docs/roadmap.md`).
+- **D4.** Add to the mscape metamodel only when a model needs it, as core library functions where possible
+  (Examples: adding to the mscape metamodel; `docs/roadmap.md`).
 - **D5.** Attributes with no type are integers, or booleans where shown to be (Translation).
 - **D6.** Acts held in another agent's group move to the agent whose root their flow starts from
   (Translation).
@@ -490,7 +490,7 @@ boolean1` for an attribute with no `sType`). The translation takes `integer`, ex
 - **An act held by another agent's group.** _Decided (owner, 2026-11-17):_ In the AMF movement test a flow that starts in one
   agent's rule goes on to acts held by another agent's group (`basicMovementAgent.moveTwice`
   targets `networkAgent.goalinArea2`). The generators follow flows from roots, so where an act is
-  held does not matter to them, but the format keeps acts with their agent. The translation makes
+  held does not matter to them, but the mscape metamodel keeps acts with their agent. The translation makes
   an act an act of the agent whose root its flow starts at, and says so with a `moved` note. An act
   reached from roots of different agents is an error. Moved acts come after the agent's own, and
   a moved act that was in a nested group is in the root group. No Escape example has one.
@@ -500,10 +500,10 @@ boolean1` for an attribute with no `sType`). The translation takes `integer`, ex
   note.
 - **Ported methods.** A method ported by hand to TypeScript is a function beside its example
   (`StupidModel5.methods.ts`), keyed by agent and act as `compileModel`'s `methods`, since the
-  `.metaabm` file stays as it is and the `.model.json` is generated. The translation writes such a
+  `.metaabm` file stays as it is and the `.mscape.json` is generated. The translation writes such a
   method as `provided: true`, with no body, and a `note` of the kind `ported`; an implementation
   for something that is not a method of the model is an error. `npm run translate-examples` marks
-  them (`examples/escape/methods.ts` lists them), and the catalogue gives them to `compileModel`.
+  them (`models/mscape/amp/methods.ts` lists them), and the catalogue gives them to `compileModel`.
 - **Extensions.** A model that has an extension (`children`, an element of another metamodel, as
   in SIR's system dynamics) is not translated at all: no model, one error at the outermost
   extension element. Partial translation of SIR would leave something that can't run and is not
@@ -524,12 +524,12 @@ boolean1` for an attribute with no `sType`). The translation takes `integer`, ex
   within the selection of the instrument just created; the translation names the firm's
   `offerShares`. A read with no such selection upstream is left for the checker to report: the
   AMF movement test reads a network agent's attribute from a selection of moving agents. On other values
-  (a literal, an option, an evaluate) it means nothing in the format, and a different one is
+  (a literal, an option, an evaluate) it means nothing in the mscape metamodel, and a different one is
   dropped with a note. A value that is an act must be an evaluate.
 - **Defaults and explicit values.** XMI leaves out a value that is the ecore default; the
   translation writes a flag (`directed`, `multiOccupant`, `gatherData`, `immutable`, `derived`)
-  or a border rule only when the XMI does, since the format has the same defaults. A missing
-  neighbourhood and a missing `sType` are written out, since the format requires a neighbourhood
+  or a border rule only when the XMI does, since the mscape metamodel has the same defaults. A missing
+  neighbourhood and a missing `sType` are written out, since the mscape metamodel requires a neighbourhood
   and a type. `units=""` is dropped.
 - **States.** `sType` and `defaultValue` of a state are dropped: the type is `state`, and the
   default is `defaultOption`, which the XMI refers to by index (`@options.0`) and the translation
@@ -672,7 +672,7 @@ agents)` did. The Escape examples have one rule on their cells.
   builder acts of agents that are not scapes. The interpreter lists what a model uses of these in
   one error.
 
-The catalogue (`packages/models/src/amp`), decided while replacing the code ports:
+The catalogue (`models/mscape/amp`), decided while replacing the code ports:
 
 - **What a family adds** is not part of the model: the name the catalogue knows it by (so that
   Studio's addresses stay), its provenance, attributes to gather statistics on besides those the
@@ -693,11 +693,11 @@ The catalogue (`packages/models/src/amp`), decided while replacing the code port
   funds, not the port's count of instruments with a holder, which was an addition too.
 
 The examples written for Metascape (`packages/spec/src/metamodel/examples`), rewritten from the
-earlier format. What that format had and this one does not was not added; where an example
+earlier schema. What that schema had and this one does not was not added; where an example
 needed it, the example was left out or does without, as listed:
 
 - **Left out: the small-world Epidemic.** Its network was made by a generator
-  (`initial: { topology: 'smallWorld', k, probability }`), which the format does not have: networks
+  (`initial: { topology: 'smallWorld', k, probability }`), which the mscape metamodel does not have: networks
   are built by connect acts (R20). Each day a few people dropped one contact and met a stranger;
   a disconnect removes every link of an agent (as `clearNeighbors` did), so dropping one link has
   no counterpart either.
@@ -708,7 +708,7 @@ needed it, the example was left out or does without, as listed:
 - **Aggregates** (`count`, `mean`, `max` over a selection) are flows: every agent of an `all`
   selection flows on to a set that adds one (Life's live neighbours, Schelling's neighbours and
   neighbours of the same group), after a set that clears the count. A share is one count over the
-  other, and zero with no neighbours, as the earlier format's mean of nothing was.
+  other, and zero with no neighbours, as the earlier schema's mean of nothing was.
 - **Life's synchronous rule** is two rules, Count and Update. Rules run across every cell before
   the next starts (R14), so every cell counts before any changes, and the order cells act in does
   not matter (tested).
@@ -720,10 +720,10 @@ needed it, the example was left out or does without, as listed:
   parameter hid the foragers in the view; a style cannot hide an agent, and the parameter is gone.
   The test that a grid too small for the foragers gave an error is gone: the interpreter places
   the foragers it can, as Ascape did.
-- **Adding to the format.** _Decided (owner, 2026-11-17):_ what MetaABM did not have is added
+- **Adding to the mscape metamodel.** _Decided (owner, 2026-11-17):_ what MetaABM did not have is added
   only when a model needs it, and as functions of the core library where it can be, rather than
   as new kinds of act or structure. The cases found so far, none added yet, are listed in
-  `docs/roadmap.md` as gaps of the format: networks made by a generator (small-world and the
+  `docs/roadmap.md` as gaps of the mscape metamodel: networks made by a generator (small-world and the
   like), moving by a heading and a speed in a continuous space, removing one link of an agent,
   and hiding an agent by its style.
 - **Charts** of the examples are curation (R24), held by Studio's "Written as data" family
@@ -738,7 +738,7 @@ Core library:
 - `not` takes a boolean. Its prototype has no type in `core_library.metaabm`, which makes it the
   ecore default, integer.
 - `randomState` yields an option of its input state. The library declares an integer output; the
-  format gives it a generic one, whose type then follows the input.
+  mscape metamodel gives it a generic one, whose type then follows the input.
 - `pow` is in the library twice (the operator `^` and Java's `Math.pow`). The math one is left
   out; the translation maps it onto the operator. Neither is used by the examples.
 - `withinBoundaries` is left out with the array functions (R3): its only input is an array of four
@@ -839,39 +839,39 @@ the translator `packages/spec/src/metaabm/apar.ts`), decided while porting:
 
 1. Settle the review items. _Done:_ the owner reviewed the open items on 2026-11-17 and accepted
    every recommendation (R11, R14, R21's method API, stopping in run specs under R24, adding to
-   the format only when a model needs it, the translation's and the interpreter's readings), except
+   the mscape metamodel only when a model needs it, the translation's and the interpreter's readings), except
    that code held in a model is not run without a switch (R21). Attributes read with no selection
    are read from the act's own (Ambiguities: Interpreter), and two-phase rules update after every
    rule's execute, as Ascape did and the engine already does (Diffusion).
-2. **Format:** types and Zod schemas for structure, functions and acts; the checker (references,
+2. **Mscape metamodel:** types and Zod schemas for structure, functions and acts; the checker (references,
    types of inputs against function prototypes, acyclic flows, boundaries). _Done._
 3. **Core library:** `core_library.metaabm` translated to data, with TypeScript implementations
    of every function (`functions.ts`). _Done._
 4. **Interpreter:** acts compiled once into closures over the engine, following the semantics
    above (`compileModel`). _Done._ The twelve translated Escape examples run and are tested.
-5. **Translation:** `.metaabm` → format, with diagnostics for anything dropped or not supported.
+5. **Translation:** `.metaabm` → mscape model, with diagnostics for anything dropped or not supported.
    _Done_ (`packages/spec/src/metaabm`). Its tests are the twelve Escape examples, which all
    translate and check without errors or warnings besides one Java method (StupidModel5) and one
    disconnect destination (Markets), and the AMF test models (`TestBasics` and `TestMovement`
-   translate and check; `TestSpatial` needs arrays, which the format does not have; SIR needs the
+   translate and check; `TestSpatial` needs arrays, which the mscape metamodel does not have; SIR needs the
    system dynamics extension and is reported as unsupported).
 6. **Examples:** the Escape examples are imported, with their `.metaabm` originals and the
-   generated translation beside each (`packages/spec/examples/escape`, regenerated by `npm run
+   generated translation beside each (`models/legacy/amp`, regenerated by `npm run
 translate-examples`). The AMP models of the catalogue are these translations, run by the
-   interpreter; the code ports in `packages/models/src/amp` are deleted except SIR's (R10), and
-   StupidModel5's Java method is ported beside its example. The earlier format's examples are
-   rewritten in the format where it can hold them (Life, Schelling, Foragers, in
+   interpreter; the code ports in `models/mscape/amp` are deleted except SIR's (R10), and
+   StupidModel5's Java method is ported beside its example. The earlier schema's examples are
+   rewritten as mscape models where it can hold them (Life, Schelling, Foragers, in
    `packages/spec/src/metamodel/examples`), Studio's "Written as data" family runs them, and the
-   earlier format is removed: `@metascape/spec` is the format. Epidemic and Pursuit are left out
+   earlier schema is removed: `@metascape/spec` is the mscape metamodel. Epidemic and Pursuit are left out
    (Ambiguities). _Done._
 
 7. **Run specs and curation** (R24), after the examples run: port APar and ATest, and move charts
    into the curation model. _Done._ The Escape `.apar` and `.atest` files and AMP's parameter
-   tests are kept byte-identical beside their translations (`examples/escape/params`,
-   `examples/escape/tests`, `examples/parameters`). `compileModel` offers a model's run specs as
+   tests are kept byte-identical beside their translations (`models/legacy/amp/<family>/params`,
+   `models/legacy/amp/<family>/tests`, `examples/parameters`). `compileModel` offers a model's run specs as
    its runs (one per run of a sweep), and Studio's Parameters panel offers them (Epidemic: Base,
    Low, High and Zero transmission; Regional: Regional). The AMP families' and the data examples'
-   charts are curation; `@metascape/models/curation` is gone. The model format had no charts
+   charts are curation; `@metascape/models/curation` is gone. Mscape models had no charts
    left to move. Condition-based stopping is decided (R24).
 
 The Brookings and Ascape ports are unaffected: their originals are Java, not MetaABM.

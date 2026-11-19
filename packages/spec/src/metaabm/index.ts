@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EPL-2.0
 //
 // The translation from MetaABM `.metaabm` files (EMF XMI) to the Metascape
-// model format.
+// mscape model.
 export { translateMetaabm } from './translate';
 export type {
   ProvidedMethods,

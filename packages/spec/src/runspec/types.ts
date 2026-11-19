@@ -5,7 +5,7 @@
 // Platform (AMP): APar (`org.eclipse.amp.amf.parameters`, `APar.xtext`), which
 // set and swept a model's attributes for a run, and ATest
 // (`org.eclipse.amp.amf.testing`, `ATest.ecore`), which stated constraints on
-// a run's results. They sit beside the model format and refer into a model;
+// a run's results. They sit beside mscape models and refer into a model;
 // the mapping, and every departure from AMP, is described in
 // docs/metamodel-review.md (R24).
 

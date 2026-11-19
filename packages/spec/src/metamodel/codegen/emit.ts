@@ -18,7 +18,7 @@
 //   named by a declaration `const t_bug = K[3];`.
 // - Nothing from a model goes into a comment.
 
-/** The ID pattern of the model format (schema.ts), checked again here. */
+/** The ID pattern of mscape models (schema.ts), checked again here. */
 const ID = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 const brand: unique symbol = Symbol('code');

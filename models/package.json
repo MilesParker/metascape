@@ -1,0 +1,16 @@
+{
+  "name": "@metascape/models",
+  "version": "0.0.0",
+  "description": "The model catalogue: example agent-based models, as mscape models and as coded models for Metascape.",
+  "license": "EPL-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./catalog/index.ts",
+    "./loaders": "./catalog/loaders.ts"
+  },
+  "dependencies": {
+    "@metascape/engine": "*",
+    "@metascape/spec": "*"
+  }
+}

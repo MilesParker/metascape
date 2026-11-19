@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: EPL-2.0
 /// <reference types="node" />
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Model } from '../metamodel/types';
 import { checkRunSpec, checkRunTest } from '../runspec/check';
 import { lookupIn, resolveRunSpec } from '../runspec/runs';
 import type { RunSpec } from '../runspec/types';
+import { ampFiles, readAmp } from '../amp-examples';
 import { runFileId, translateApar, translateAtest } from './apar';
 import { translateMetaabm } from './translate';
 
@@ -315,23 +316,18 @@ describe('translating ATest', () => {
 });
 
 describe('the run files of the Escape examples', () => {
-  const folder = new URL('escape/', examples);
   const models = new Map(
-    readdirSync(folder)
-      .filter((name) => name.endsWith('.model.json'))
-      .map((name) => [
-        name.slice(0, -'.model.json'.length),
-        JSON.parse(read(`escape/${name}`)) as Model,
-      ]),
+    ampFiles('.mscape.json').map((name) => [
+      name.slice(0, -'.mscape.json'.length),
+      JSON.parse(readAmp(name)) as Model,
+    ]),
   );
-  const aparFiles = readdirSync(new URL('params/', folder)).filter((name) =>
-    name.endsWith('.apar'),
-  );
+  const aparFiles = ampFiles('.apar');
   const specs = aparFiles.map((file) => {
     const id = runFileId(file);
     return {
       id,
-      translation: translateApar(read(`escape/params/${file}`), {
+      translation: translateApar(readAmp(`params/${file}`), {
         id,
         models: (uri) => models.get(runFileId(uri)),
       }),
@@ -348,29 +344,27 @@ describe('the run files of the Escape examples', () => {
       'EpiZeroTransmission.apar',
       'EpidemicRegional.apar',
     ]);
-    expect(
-      readdirSync(new URL('tests/', folder)).filter((name) => name.endsWith('.atest')),
-    ).toEqual(['ZeroTransmission.atest']);
+    expect(ampFiles('.atest')).toEqual(['ZeroTransmission.atest']);
   });
 
   it.each(specs.map(({ id }) => id))('%s translates, checks and is the one committed', (id) => {
     const { translation } = specs.find((spec) => spec.id === id)!;
     expect(translation.diagnostics).toEqual([]);
     expect(checkRunSpec(translation.value!, modelOf(translation.value!.model), lookup)).toEqual([]);
-    expect(read(`escape/params/${id}.run.json`)).toBe(
+    expect(readAmp(`params/${id}.run.json`)).toBe(
       `${JSON.stringify(translation.value, null, 2)}\n`,
     );
   });
 
   it('ZeroTransmission translates, checks and is the one committed', () => {
-    const translation = translateAtest(read('escape/tests/ZeroTransmission.atest'), {
+    const translation = translateAtest(readAmp('tests/ZeroTransmission.atest'), {
       id: 'ZeroTransmission',
       runSpecs: (uri) => lookup(runFileId(uri)),
       models: modelOf,
     });
     expect(translation.diagnostics).toEqual([]);
     expect(checkRunTest(translation.value!, modelOf('epidemic'), lookup)).toEqual([]);
-    expect(read('escape/tests/ZeroTransmission.test.json')).toBe(
+    expect(readAmp('tests/ZeroTransmission.test.json')).toBe(
       `${JSON.stringify(translation.value, null, 2)}\n`,
     );
   });

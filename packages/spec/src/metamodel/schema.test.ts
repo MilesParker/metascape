@@ -104,7 +104,7 @@ const everything: Model = {
   language: 'typescript',
   label: 'M',
   pluralLabel: 'Ms',
-  description: 'Every part of the format.',
+  description: 'Every part of the mscape metamodel.',
   attributes: {
     rate: {
       type: 'real',
@@ -175,7 +175,7 @@ describe('parseModel', () => {
     expect(() => parseModel(model)).toThrow(/agents\.bug\.acts\.bugRule/);
   });
 
-  it('requires the format version and implementation language', () => {
+  it('requires the mscape version and implementation language', () => {
     const error = (() => {
       try {
         parseModel({ ...stupidModel1, schemaVersion: 1, language: 'java' });
@@ -206,7 +206,7 @@ describe('parseModel', () => {
 });
 
 describe('modelJsonSchema', () => {
-  it('describes the format', () => {
+  it('describes the mscape metamodel', () => {
     const schema = modelJsonSchema();
     expect(schema.type).toBe('object');
     expect(schema.required).toEqual(expect.arrayContaining(['schemaVersion', 'id', 'language']));

@@ -1,13 +1,13 @@
-# Generated execution of format models
+# Generated execution of mscape models
 
 Status: 2026-11-18 (`nearest` by rank added the same day). `compileModel` turns a model's acts into JavaScript when the model is compiled
 and runs that in place of the interpreter's closures. This is the default (owner's decision,
-2026-11-18); `execution: 'interpreted'` runs the interpreter instead. Every format model of the catalogue
+2026-11-18); `execution: 'interpreted'` runs the interpreter instead. Every mscape model of the catalogue
 runs generated, with no act left to the interpreter, and gives the same run as the interpreter for
 every seed tested, period by period. The code is in `packages/spec/src/metamodel/codegen`.
 
-People will define models only in the format and trade them as files (`docs/roadmap.md`, "Models
-people share"), so format models must run about as fast as code. AMP generated Java for the same
+People will define models only as mscape models and trade them as files (`docs/roadmap.md`, "Models
+people share"), so mscape models must run about as fast as code. AMP generated Java for the same
 reason. Here the code is made in the page when the model loads, with no build step.
 
 ## What is generated
@@ -75,7 +75,7 @@ when:
   there when it runs);
 - a flow would write more than 5,000 acts.
 
-No format model in the catalogue meets any of these. If the page does not allow code to be made
+No mscape model in the catalogue meets any of these. If the page does not allow code to be made
 (`new Function` throws, as under a Content-Security-Policy without `unsafe-eval`), every act is
 interpreted, and the report says why.
 
@@ -88,7 +88,7 @@ Models come from other people's files. All source text is put together in one sm
   parts are the generator's own source, and by the functions of `emit.ts`. A plain string put into
   a `code` template throws; TypeScript rejects it before that.
 - **IDs only in names, behind a prefix.** An ID from a model is part of an identifier only after
-  `emit.ts` checks it against the format's ID pattern (`^[A-Za-z_][A-Za-z0-9_]*$`) again, whatever
+  `emit.ts` checks it against the mscape metamodel's ID pattern (`^[A-Za-z_][A-Za-z0-9_]*$`) again, whatever
   the schema has checked. It always follows a prefix of one lowercase letter and an underscore (`a_`
   for an attribute, `t_` an agent type, `r_` a root act, `x_` an agent bound by an act, `m_` a
   remembered value, and so on), so it cannot be a reserved word, `__proto__`, `constructor` or one
@@ -134,15 +134,15 @@ The rule (owner, 2026-11-18): a model must be deterministic, run for run from it
 mode. The two modes need not give the same runs as each other. Identity is the test used below
 because it was free while generation mirrored the interpreter; it is not a constraint. Where a
 cheaper order of searching or drawing makes generated runs differ, the comparison becomes
-statistical, as the format pilot's comparisons with the coded ports were.
+statistical, as the mscape pilot's comparisons with the coded ports were.
 
 What matters for speed is avoiding differences of order (O(n) where O(1) would do, a scan of every
 cell where a search outward would do), not constant factors against hand-written code.
 
 The oracle is identity: generated and interpreted runs of the same model and seed give the same
 statistics and the same state of every agent (values, place, whether it lives, links), period by
-period (`traceRun` in `metamodel/trace.ts`). Because every format model is then a test, the tests
-run every format model of the catalogue in both modes (`packages/models/src/format-execution.test.ts`:
+period (`traceRun` in `metamodel/trace.ts`). Because every mscape model is then a test, the tests
+run every mscape model of the catalogue in both modes (`models/catalog/mscape-execution.test.ts`:
 the eleven AMP models with acts, Civil Violence I, Sugarscape II-1 to II-3, Classes Model One, and the first batch of the coded models (Simple, Life, Diffusion); two
 seeds, 25 periods each), and the examples Life, Schelling, Foragers and StupidModel 1
 (`codegen.test.ts`). Each also checks that no act was left to the interpreter.
@@ -153,7 +153,7 @@ random draws, and the same functions for searches and commands. Where the genera
 cheaper (not remembering a value on a candidate's frame), it does so only where the result cannot
 differ, and otherwise leaves the act to the interpreter.
 
-While this was built, a fingerprint of every format model's run under the original interpreter (20
+While this was built, a fingerprint of every mscape model's run under the original interpreter (20
 models, two seeds, 40 periods) was recorded before any change, and both modes were checked against
 it after each change, including the interpreter changes below: all identical.
 
@@ -197,7 +197,7 @@ Each gives the same run as before (checked against the fingerprint):
   exactly the cells a scan finds nearest. Those are then put in the population's order before
   the draw, as the scan had them, so the draw is the same and **runs do not change**. Ascape
   chooses in rank order; that would have changed every run with ties for nothing, since runs
-  need not match Ascape's numbers. Checked against a fingerprint of every format model of the
+  need not match Ascape's numbers. Checked against a fingerprint of every mscape model of the
   catalogue (interpreted, three seeds, 60 periods; Civil Violence makes about 1,600 such
   searches in a run): identical with and without the search. One case does differ: a test that
   draws or changes something (a random function) is now tried only on cells as far as the
@@ -211,7 +211,7 @@ Each gives the same run as before (checked against the fingerprint):
 
 ## Measurements
 
-Milliseconds per period (`npx tsx packages/models/scripts/bench-format.ts 200 3`: 200 periods after
+Milliseconds per period (`npx tsx models/scripts/bench-mscape.ts 200 3`: 200 periods after
 10 of warm-up, mean of three seeds, default parameters, Node 24 on the owner's laptop). "Before" is
 the interpreter as it was at the start of this work, measured the same way with 50 periods and two
 seeds.
@@ -230,12 +230,12 @@ Measured again after the search by rank for `nearest` (2026-11-18): Civil Violen
 went from 3.52 to 2.60 ms per period, interpreted from 8.57 to 7.44. The other three do not use
 `nearest`; their differences from the first measurement are noise between runs.
 
-Against the start, the format models now run 6.0 (Civil Violence), 7.6 (Sugarscape), 7.6
+Against the start, the mscape models now run 6.0 (Civil Violence), 7.6 (Sugarscape), 7.6
 (Classes) and 3.2 (Heatbugs) times faster. Generated code alone is 1.6 to 7 times faster than the
 interpreter as it is now. The target, the coded ports' speed, is not reached: generated runs are
 about 2 to 4 times slower than the ports, and 20 times for Classes. In all four what remains is
 mostly the work the model itself asks for (see What remains), which the ports do with cleverer
-data structures than the format can state: Classes' port keeps counts where the model recounts its
+data structures than the mscape metamodel can state: Classes' port keeps counts where the model recounts its
 memories.
 
 ## Content-Security-Policy

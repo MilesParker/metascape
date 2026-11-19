@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EPL-2.0
 //
-// The interpreter's index of a model in the Metascape model format (derived
+// The interpreter's index of a model in the mscape model (derived
 // from the MetaABM metamodel; see ./types.ts): its agents, scapes, spaces and
 // attributes, and which agents each space holds. Built once per model and
 // shared by every run.

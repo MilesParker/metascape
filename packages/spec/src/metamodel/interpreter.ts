@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EPL-2.0
 //
-// The interpreter for the Metascape model format (derived from the MetaABM
+// The interpreter for the mscape model (derived from the MetaABM
 // metamodel; see ./types.ts). A checked model compiles once into closures
 // over the engine and becomes an ordinary engine model, which runs in Studio,
 // in a Runner and in experiments like any other.

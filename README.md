@@ -1,7 +1,7 @@
 # Metascape
 
 Agent-based modelling for the web: a typed, deterministic modelling engine, a strongly typed
-declarative model format, and React tooling for running and exploring models.
+mscape model, and React tooling for running and exploring models.
 
 Metascape is the successor to [Ascape](https://github.com/MilesParker/ascape) and the
 [Eclipse Agent Modeling Platform](https://github.com/MilesParker/amp). It is a new design in
@@ -17,19 +17,29 @@ from Ascape and Eclipse AMP, ported with their provenance. Open work is listed i
 | Path              | Package             | Purpose                                                                               |
 | ----------------- | ------------------- | ------------------------------------------------------------------------------------- |
 | `packages/engine` | `@metascape/engine` | Headless engine: scapes and their spaces, rules, statistics, views, run control       |
-| `packages/models` | `@metascape/models` | The model catalogue: 25 families, 126 models (see below)                              |
-| `packages/spec`   | `@metascape/spec`   | Models as data: the format taken from MetaABM, checker, interpreter and examples      |
+| `models`          | `@metascape/models` | The model catalogue: 32 families, 141 models (see below)                              |
+| `packages/spec`   | `@metascape/spec`   | Models as data: the mscape metamodel taken from MetaABM, checker and interpreter      |
 | `packages/react`  | `@metascape/react`  | Views, charts, run controls, rule and chart editing, a model runner                   |
 | `apps/studio`     | `@metascape/studio` | Browser app: a Library to find models and a Workbench to run, inspect and change them |
 
 ## The model catalogue
 
-| Collection                                  | Directory                        | Families | Models |
-| ------------------------------------------- | -------------------------------- | -------- | ------ |
-| Introductory examples written for Metascape | `packages/models/src/<model>/`   | 1        | 8      |
-| Brookings Institution models (from Ascape)  | `packages/models/src/brookings/` | 14       | 82     |
-| Ascape example models                       | `packages/models/src/ascape/`    | 3        | 23     |
-| Eclipse AMP example models                  | `packages/models/src/amp/`       | 7        | 13     |
+Models are in `models/mscape/<organization>/<family>/` when they are mscape models (files named
+`Name.mscape.json`, instances of the mscape metamodel in `packages/spec`) and in
+`models/coded/<organization>/<family>/` when they are written in TypeScript. A family is one or the
+other; where a coded port is kept beside an mscape version of it, the coded family has the same id
+with `-coded` added and its models' names end in "(coded)". `models/catalog/` holds the catalogue
+code.
+
+| Collection                              | Directory                  | Families | Models |
+| --------------------------------------- | -------------------------- | -------- | ------ |
+| Introductory examples, mscape           | `models/mscape/metascape/` | 1        | 1      |
+| Introductory examples, coded            | `models/coded/metascape/`  | 1        | 8      |
+| Brookings Institution models, mscape    | `models/mscape/brookings/` | 6        | 14     |
+| Brookings Institution models, coded     | `models/coded/brookings/`  | 14       | 82     |
+| Ascape example models                   | `models/coded/ascape/`     | 3        | 23     |
+| Eclipse AMP example models, mscape      | `models/mscape/amp/`       | 6        | 12     |
+| Eclipse AMP example models, coded (SIR) | `models/coded/amp/`        | 1        | 1      |
 
 The Brookings collection includes Sugarscape (every chapter II to IV variant), Artificial
 Anasazi with the Long House Valley data, Civil Violence (every paper run), Norms, Retirement,
@@ -39,7 +49,7 @@ Diffusion, Conway's Life and others.
 Ported models are faithful to the legacy code, including its quirks and bugs: each family's
 `README.md` lists every legacy class, how it was ported, and every kept bug or deviation. The
 Eclipse AMP models are not ported by hand: each is its original `.metaabm` file, translated into
-the model format and run by its interpreter. The one exception is SIR, which is written in
+mscape models and run by its interpreter. The one exception is SIR, which is written in
 MetaABM's system dynamics extension and stays a code port until that extension is ported.
 Each model carries its provenance (authors, publication, the legacy class it came from, and the
 original copyright), which Studio shows in each model's About panel, linked from the title bar. See [NOTICE](NOTICE) and
@@ -124,8 +134,8 @@ Changing `Array2DMoore` to `Array2DVonNeumann` changes the neighbourhood and not
 engine realises the three abstractions of Ascape is set out in
 [docs/architecture.md](docs/architecture.md).
 
-The same model can be written purely as data in the `@metascape/spec` format, which is taken
-from the MetaABM metamodel of Eclipse AMP; see `packages/spec/src/metamodel/examples/life.ts`.
+The same model can be written purely as data, as an mscape model (the `@metascape/spec`
+metamodel is taken from the MetaABM metamodel of Eclipse AMP); see `packages/spec/src/metamodel/examples/life.ts`.
 
 ## Principles
 

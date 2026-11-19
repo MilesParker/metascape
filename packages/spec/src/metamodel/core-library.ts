@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EPL-2.0
 // Translated from core_library.metaabm in the Eclipse Agent Modeling Platform
 // (org.eclipse.amp.amf.acore/src/model), made available under the Eclipse
-// Public License. The format it is written in is derived from the MetaABM
+// Public License. The mscape metamodel it is written in is derived from the MetaABM
 // metamodel: see ./types.ts.
 import type { Library } from './types';
 

@@ -293,7 +293,7 @@ describe('translateMetaabm', () => {
     expect(moved.diagnostics.filter((d) => d.kind === 'moved')).toHaveLength(1);
   });
 
-  it('reports an ID the format cannot hold', () => {
+  it('reports an ID the mscape metamodel cannot hold', () => {
     const { diagnostics } = translate({
       attributes: `<attributes label="N" ID="not valid" sType="INTEGER"/>`,
     });

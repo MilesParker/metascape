@@ -58,7 +58,7 @@ describe('StupidModel 1', () => {
 });
 
 describe('structure', () => {
-  it('reports input that does not fit the format, with its path', () => {
+  it('reports input that does not fit the mscape metamodel, with its path', () => {
     const model = variant((m) => Object.assign(bugAct(m, 'bugRule'), { kind: 'rules' }));
     const diagnostics = checkModel(model);
     expect(diagnostics).toHaveLength(1);

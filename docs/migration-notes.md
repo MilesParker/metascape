@@ -3,7 +3,7 @@
 The engine was restructured to follow Ascape's architecture, and every package has since been
 moved onto it: the engine, the eight introductory models, every ported family, the spec
 interpreter, `@metascape/react` and Studio. This file records the old-to-new mapping for the
-model format's redesign and for anyone reading old code or links; delete it once the format is
+mscape metamodel's redesign and for anyone reading old code or links; delete it once the mscape metamodel is
 redesigned. The design is in [architecture.md](architecture.md).
 
 **The invariant held.** Every model gives exactly the numbers it gave before. Every model
@@ -200,7 +200,7 @@ build(sim) {
 }
 ```
 
-After (`packages/models/src/epidemic/epidemic.ts`):
+After (`models/epidemic/epidemic.ts`):
 
 ```ts
 build(root) {
@@ -291,13 +291,13 @@ the value to change; the Runner test that expects the refusal is unchanged.
 scapes appear in `root.scapes`, in `readModelSettings` and in Studio's rule editor. Their names
 are visible to users.
 
-## The model format
+## Mscape models
 
-This section describes the format `@metascape/spec` had before 2026-11-17. It has since been
-replaced by the format taken from the MetaABM metamodel (`docs/metamodel-review.md`), and its
-examples rewritten in that format (`packages/spec/src/metamodel/examples`).
+This section describes the mscape metamodel `@metascape/spec` had before 2026-11-17. It has since been
+replaced by the mscape metamodel taken from the MetaABM metamodel (`docs/metamodel-review.md`), and its
+examples rewritten in those mscape models (`packages/spec/src/metamodel/examples`).
 
-The format in `@metascape/spec` now says what the engine says. There is no reader for the old
+The mscape metamodel in `@metascape/spec` now says what the engine says. There is no reader for the old
 field names; a model that uses them fails to parse.
 
 | Old                                    | New                                                                                                                               |

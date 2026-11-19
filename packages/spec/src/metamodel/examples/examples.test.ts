@@ -216,7 +216,7 @@ describe('forager', () => {
 });
 
 /*
- * The numbers each example gives, pinned. A change to the format or the
+ * The numbers each example gives, pinned. A change to the mscape metamodel or the
  * interpreter that changes how a model runs shows up here. The digests are
  * of every period's data, as CSV.
  */

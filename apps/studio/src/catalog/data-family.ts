@@ -10,8 +10,8 @@ export const DATA_FAMILY = {
   id: DATA_FAMILY_ID,
   name: 'Written as data',
   collection: 'Metascape examples',
-  description: 'Models defined in the declarative model format, with no model code.',
-  tags: ['model format'],
+  description: 'Models defined in the mscape model, with no model code.',
+  tags: ['mscape model'],
 } as const;
 
 const count = (agent: string, attribute?: string, qualifier?: string): Measurement => ({

@@ -102,7 +102,7 @@ The run-time control of the paper's Figure 4 is kept per scape (`settings.ts`): 
 the rules, the execution order (`byAgent` or `byRule`), the execution style (`completeTour` or
 `repeatedDraw`) and the agents per iteration.
 
-## The model format
+## Mscape models
 
 A model written as data in `@metascape/spec` has the same structure. Each agent type is a scape of
 the root named after it, whose members are the agents of that type, with an `executionOrder`; each

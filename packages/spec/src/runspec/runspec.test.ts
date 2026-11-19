@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: EPL-2.0
 /// <reference types="node" />
-import { readdirSync, readFileSync } from 'node:fs';
 import { RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
+import { ampFiles, readAmp } from '../amp-examples';
 import type { Curation } from '../curation/types';
 import { compileModel } from '../metamodel/interpreter';
 import { parseModel } from '../metamodel/schema';
@@ -314,12 +314,9 @@ describe('measurements', () => {
 });
 
 describe('the Escape run files, run', () => {
-  const folder = new URL('../../examples/escape/', import.meta.url);
-  const json = (path: string): unknown => JSON.parse(readFileSync(new URL(path, folder), 'utf8'));
-  const epidemic = parseModel(json('Epidemic.model.json'));
-  const specs = readdirSync(new URL('params/', folder))
-    .filter((name) => name.endsWith('.run.json'))
-    .map((name) => parseRunSpec(json(`params/${name}`)));
+  const json = (name: string): unknown => JSON.parse(readAmp(name));
+  const epidemic = parseModel(json('Epidemic.mscape.json'));
+  const specs = ampFiles('.run.json').map((name) => parseRunSpec(json(`params/${name}`)));
   const lookup = lookupIn(specs);
   const zero = parseRunTest(json('tests/ZeroTransmission.test.json'));
   const curation: Curation = {

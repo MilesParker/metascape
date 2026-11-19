@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EPL-2.0
 //
-// The Metascape model format. It is derived from the MetaABM metamodel, which
+// The mscape model. It is derived from the MetaABM metamodel, which
 // began as "score", a component of Repast Simphony contributed under the
 // Eclipse Public License by Argonne National Laboratory; was developed by
 // Metascape from 2007 as MetaABM; and was contributed to Eclipse as part of the
@@ -8,14 +8,14 @@
 // departure from it, is described in docs/metamodel-review.md.
 
 /*
- * The TypeScript types in this file are the definition of the format. The Zod
+ * The TypeScript types in this file are the definition of the mscape metamodel. The Zod
  * schemas in ./schema.ts validate untrusted input against exactly these types
  * (each schema is annotated with its type, so the compiler checks that they
  * agree) and yield a JSON Schema. Whether references resolve, flows are
  * acyclic and sinks fit their functions is checked separately, by
  * `checkModel` in ./check.ts.
  *
- * Shape of the format, which follows MetaABM:
+ * Shape of the mscape metamodel, which follows MetaABM:
  * - A model is its root scape. A scape holds agents, which may themselves be
  *   scapes, and spaces. Containment is nesting.
  * - Every element is keyed by its ID in the record that holds it. IDs are
@@ -114,7 +114,7 @@ export interface ValueAttribute extends AttributeBase {
   type: AttributeType;
   /**
    * The value an agent starts with. Default: false, 0 or the empty symbol.
-   * MetaABM stores this as a string; the format stores a literal of the
+   * MetaABM stores this as a string; the mscape metamodel stores a literal of the
    * attribute's type.
    */
   default?: LiteralValue | undefined;
@@ -299,7 +299,7 @@ export interface Scape extends ScapeBase {
 /** The languages a model's methods can be written in. */
 export type ImplementationLanguage = 'typescript';
 
-/** The version of the format described here. */
+/** The version of the mscape metamodel described here. */
 export const MODEL_SCHEMA_VERSION = 2;
 
 /** A model: its root scape. */

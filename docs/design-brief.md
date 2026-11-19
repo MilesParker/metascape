@@ -31,7 +31,7 @@ progressive disclosure on one surface, not with a beginner mode.
 `apps/studio` is about 100 lines: two native dropdowns (family, model) over `ModelRunner` from
 `packages/react`, which holds everything else (run controls, parameter form, Rules tab, canvas
 views, uPlot charts, chart customizer, inspector). The catalogue is 132 models in 26 families
-(`packages/models`, plus five data-defined models from `packages/spec`). Run `npm run dev` in
+(`models`, plus five data-defined models from `packages/spec`). Run `npm run dev` in
 the repository root.
 
 Keep every capability: start, pause, step, restart, speed, seed; parameter editing; per-scape
