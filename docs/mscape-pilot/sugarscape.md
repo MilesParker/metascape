@@ -1,9 +1,12 @@
 # Pilot: Sugarscape II-1, II-2 and II-3 as mscape models
 
+_Since then (2026-11-19):_ `models.ts` and its curation are replaced by the suite file and mviews of
+`docs/suites-and-mviews.md`; what follows is the record of the pilot.
+
 Part of the estimate of what it takes to turn every coded model into a mscape model. The three
 models are in `models/mscape/brookings/sugarscape/` (`SugarscapeII1.mscape.json`,
 `SugarscapeII2.mscape.json`, `SugarscapeII3.mscape.json`), wired in by `models.ts` with `fromMscape`
-and shown in the family as "Sugarscape II-n: …", each beside its coded port. The comparison
+and shown in the suite as "Sugarscape II-n: …", each beside its coded port. The comparison
 tests are `mscape.test.ts`.
 
 ## Result
@@ -107,7 +110,7 @@ None.
 The coded figure is an estimate from reading: `chapter-2.ts` (II-1 to II-3, about 100 lines), the
 sugar half of `base.ts` (parameters, scapes, views; about 200), `SugarAgent` and its rules (about
 110), `SugarCell`, `capacityAt` and the growback rules (about 100), `world.ts` (about 100) and the
-parts of `ascape-space.ts` the three use (about 100). The whole family is about 3,500 lines in 15 files, tests and README included.
+parts of `ascape-space.ts` the three use (about 100). The whole suite is about 3,500 lines in 15 files, tests and README included.
 
 The JSON is about 1.4 times as many lines as the TypeScript it replaces, since each act is five to
 ten lines and the model has about 80 acts (agent 36, cell 30, root 3, styles 9). Minified it is 12.4 kB per model. The landscape alone is 25 of the
@@ -162,7 +165,7 @@ Ascape chain therefore has no counterpart, and the pilot's II-2 and II-3 show wh
    unrelated models (the landscape in all of II, IV; a Moore-neighbour vision). It does not
    express "II-2 is II-1 with another growback" without turning the growback into a slot a
    model fills, so it is more machinery for the chain case; models built on it have no ancestry,
-   which is a loss for a family that is a chain.
+   which is a loss for a suite that is a chain.
 3. **Variants in the model (a run spec chooses).** For steps that differ only by a rule
    switched on or off or a value (II-2 against II-1 is a different growback rule; III-2 against
    II-2 adds sex), one model holds the alternatives (a state attribute `growback: immediate |
@@ -178,7 +181,7 @@ built on it). Keep composition (2) as a later, separate use of R5's groups, and 
 (3) when a step is only settings, as II-3 is of II-2 (it is a name; an alias in the catalogue
 would do). If an overlay is built, the catalogue's `fromMscape` should take the base as an
 argument or the base should be named by the file, so that curation and provenance still sit in
-the family's `index.ts`.
+the suite's `index.ts`.
 
 ## Statistical comparison
 
@@ -216,7 +219,7 @@ deterministic per seed, so the tests do not flake. The tests also check that the
 agree cell for cell, that a seed repeats and another differs, and that II-3 is II-2.
 
 The comparison test takes about 9 seconds (all but a second of it the mscape metamodel runs), against
-under 2 for the rest of the family's tests. Mscape II-1 for 35 periods and 10 seeds is about 3 s.
+under 2 for the rest of the suite's tests. Mscape II-1 for 35 periods and 10 seeds is about 3 s.
 
 ## Timing
 
@@ -233,7 +236,7 @@ Default parameters (400 agents, 50 × 50), mean of five seeds, 100 periods, this
 
 The mscape version is **about 14 times slower per period** (6.0 against 0.43 ms) and 33 times
 in setup (25 evaluates per cell for the landscape). At 60 frames a second it is
-still in budget (about 6 ms against 16), but a family of larger models (Anasazi, Bionland, the
+still in budget (about 6 ms against 16), but a suite of larger models (Anasazi, Bionland, the
 trade models with hundreds of agents each looking at many cells) may not be. Not profiled; the cost
 is the per-agent closure and frame work of the flow interpreter.
 
@@ -248,7 +251,7 @@ worked was minutes, because of the script.
 
 ## Check
 
-`npm run check` does not pass in this checkout, for reasons outside this family:
+`npm run check` does not pass in this checkout, for reasons outside this suite:
 
 - `@xmldom/xmldom` (a dependency of `packages/spec`) is not installed in `node_modules`, so
   `packages/spec/src/metaabm/*.test.ts` fail to load and `tsc -p packages/spec` reports
@@ -260,7 +263,7 @@ apps/studio/src/catalog/manifest.test.ts` rewrites `manifest.json` and `thumbnai
 
 What I ran on my own files: `vitest` on `models` (473 passed before the last test was
 edited; the sugarscape files pass after), `vitest` on `packages/spec/src/metamodel` (144 passed,
-with the new test), `tsc -p models` and eslint and Prettier on the family and the spec
+with the new test), `tsc -p models` and eslint and Prettier on the suite and the spec
 files I changed, all clean.
 
 ## For the rest of Sugarscape and for Bionland

@@ -1,7 +1,8 @@
 {
   "schemaVersion": 2,
   "id": "stupidModel1",
-  "label": "StupidModel1",
+  "label": "StupidModel 1",
+  "description": "Bugs move to a random free cell within their vision on a periodic Moore grid, nothing else.",
   "pluralLabel": "StupidModel1s",
   "language": "typescript",
   "attributes": {

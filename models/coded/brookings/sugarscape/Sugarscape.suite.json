@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "brookings-sugarscape-coded",
+  "name": "Sugarscape (coded)",
+  "description": "Epstein and Axtell's Sugarscape as implemented in Ascape, following the chapters of Growing Artificial Societies: foraging, growback, seasons and pollution (II), sex, inheritance and culture (III), and spice and trade (IV).",
+  "organization": "Brookings Institution",
+  "collection": "Brookings Institution models (from Ascape)",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": ["resources", "economics", "demography"],
+  "path": "book",
+  "models": [
+    {
+      "module": "chapter-2.ts#gasII1"
+    },
+    {
+      "module": "chapter-2.ts#gasII2"
+    },
+    {
+      "module": "chapter-2.ts#gasII3"
+    },
+    {
+      "module": "chapter-3.ts#gasII4"
+    },
+    {
+      "module": "chapter-2.ts#gasII5"
+    },
+    {
+      "module": "chapter-2.ts#gasII6"
+    },
+    {
+      "module": "chapter-2.ts#gasII7"
+    },
+    {
+      "module": "chapter-2.ts#gasII8"
+    },
+    {
+      "module": "chapter-2.ts#spiceII1"
+    },
+    {
+      "module": "chapter-2.ts#spiceII2"
+    },
+    {
+      "module": "chapter-3.ts#gasIII2"
+    },
+    {
+      "module": "chapter-3.ts#gasIII3"
+    },
+    {
+      "module": "chapter-3.ts#gasIII6"
+    },
+    {
+      "module": "chapter-4.ts#gasIV1"
+    },
+    {
+      "module": "chapter-4.ts#gasIVa"
+    },
+    {
+      "module": "chapter-4.ts#gasIVb"
+    },
+    {
+      "module": "chapter-4.ts#gasIVc"
+    },
+    {
+      "module": "chapter-4.ts#gasIVd"
+    },
+    {
+      "module": "chapter-4.ts#gasIVe"
+    },
+    {
+      "module": "chapter-4.ts#gasIVf"
+    },
+    {
+      "module": "chapter-4.ts#gasIVg"
+    },
+    {
+      "module": "chapter-4.ts#gasIVh"
+    },
+    {
+      "module": "chapter-4.ts#gasIVi"
+    }
+  ]
+}

@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: EPL-2.0
 import { type HostCell, type Model, ParameterError, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
-import { family, step1, step2, step3, step4, step5 } from './index';
+import { step1, step2, step3, step4, step5 } from './steps';
+import { suiteLoaders } from '../../../catalog/suites';
 import { FRIENDS_SIZE, type Player } from './coordination-game';
+
+const suite = await suiteLoaders['brookings-coordination-game']!();
 
 const make = (model: Model, seed: number | string = 1, parameters: Record<string, number> = {}) =>
   new RootScape(model, { seed, parameters } as never);
 const players = (root: RootScape) => [...root.findScape('Players')] as Player[];
 
-describe.each(family.models.map((m) => [m.name, m] as const))('%s', (_name, model) => {
+describe.each(suite.models.map((m) => [m.name, m] as const))('%s', (_name, model) => {
   it('runs 100 periods', () => {
     const root = make(model);
     expect(root.run(100)).toBe(100);
@@ -58,7 +61,7 @@ describe.each(family.models.map((m) => [m.name, m] as const))('%s', (_name, mode
 
 describe('the five steps', () => {
   it('start from the same 100 players with random colours', () => {
-    for (const model of family.models) {
+    for (const model of suite.models) {
       const root = make(model, 1);
       expect(players(root)).toHaveLength(100);
       expect(root.data.latest('reds')).toBeGreaterThan(25);

@@ -16,9 +16,11 @@ import { gasII1, gasII2, gasII6, gasII7, gasII8 } from './chapter-2';
 import { gasIII2, gasIII6 } from './chapter-3';
 import { gasIVa, gasIVc, gasIVi } from './chapter-4';
 import { Exchange } from './exchange';
-import { family } from './index';
+import { suiteLoaders } from '../../../catalog/suites';
 
-const codedModels = family.models;
+const suite = await suiteLoaders['brookings-sugarscape-coded']!();
+
+const codedModels = suite.models;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- models differ in their schemas
 type AnyModel = Model<any>;
@@ -61,11 +63,11 @@ describe('landscape', () => {
 
 describe('every model', () => {
   it('has a unique name and provenance naming its legacy class', () => {
-    const names = family.models.map((m) => m.name);
+    const names = suite.models.map((m) => m.name);
     expect(new Set(names).size).toBe(names.length);
-    expect(family.models).toHaveLength(23);
+    expect(suite.models).toHaveLength(23);
     expect(codedModels).toHaveLength(23);
-    for (const model of family.models) {
+    for (const model of suite.models) {
       expect(model.provenance?.portedFrom).toMatch(/^Ascape 5\.6\.1, edu\.brook\.sugarscape\./);
       expect(model.provenance?.authors).toBe('Joshua M. Epstein and Robert Axtell');
     }

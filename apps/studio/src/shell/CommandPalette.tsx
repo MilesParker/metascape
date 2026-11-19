@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { Command } from 'cmdk';
 import { Boxes, CornerDownLeft, Search } from 'lucide-react';
 import { useMemo, type ReactElement } from 'react';
-import { familyOf, manifest } from '../catalog';
+import { suiteOf, manifest } from '../catalog';
 import { allCommands, displayKeys, useCommandStore } from '../lib/commands';
 import { Dialog, DialogContent, DialogTitle, Kbd } from '../ui/primitives';
 import { useShell } from './shell-state';
@@ -66,7 +66,7 @@ export function CommandPalette(): ReactElement {
               {manifest.models.map((model) => (
                 <Command.Item
                   key={model.id}
-                  value={`${model.name} ${familyOf(model).name} ${model.tags.join(' ')} ${model.id}`}
+                  value={`${model.name} ${suiteOf(model).name} ${model.tags.join(' ')} ${model.id}`}
                   onSelect={() => {
                     setOpen(false);
                     void navigate({
@@ -80,7 +80,7 @@ export function CommandPalette(): ReactElement {
                   <Boxes />
                   <span className="min-w-0 flex-1 truncate">{model.name}</span>
                   <span className="hidden text-2xs text-faint sm:inline">
-                    {familyOf(model).collection}
+                    {suiteOf(model).collection}
                   </span>
                   <CornerDownLeft className="opacity-0 [[data-selected=true]_&]:opacity-100" />
                 </Command.Item>

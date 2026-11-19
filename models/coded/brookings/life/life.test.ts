@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: EPL-2.0
 import { type Array2D, type Model, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
-import { family } from './index';
+import { suiteLoaders } from '../../../catalog/suites';
 import { conwayLife, conwayLifeSmallWorld, smallConwayLife } from './life-models';
 import type { LifeCell } from './life-cell';
+
+const suite = await suiteLoaders['brookings-life-coded']!();
 
 const lattice = (root: RootScape) => root.findScape<LifeCell>('Lattice');
 const space = (root: RootScape) => lattice(root).space as Array2D<LifeCell>;
@@ -20,9 +22,9 @@ const place = (root: RootScape, cells: [number, number][]) => {
   for (const [x, y] of cells) space(root).at(x, y)!.on = true;
 };
 
-describe('Conway life family', () => {
+describe('Conway life suite', () => {
   it('lists the three models', () => {
-    expect(family.models).toHaveLength(3);
+    expect(suite.models).toHaveLength(3);
   });
 
   for (const model of [conwayLife, conwayLifeSmallWorld, smallConwayLife] as Model[]) {

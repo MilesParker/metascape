@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { capacityAt, MAX_SUGAR, SUGAR_PEAKS } from '../../../coded/brookings/sugarscape/cells';
 import { gasII1, gasII2, gasII3 } from '../../../coded/brookings/sugarscape/chapter-2';
 import { mscapeSourceOf } from '../../../catalog/mscape';
-import { gasII1Mscape, gasII2Mscape, gasII3Mscape } from './models';
+import { suiteLoaders } from '../../../catalog/suites';
+
+const [gasII1Mscape, gasII2Mscape, gasII3Mscape] = (await suiteLoaders['brookings-sugarscape']!())
+  .models as [Model, Model, Model];
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
@@ -179,5 +182,43 @@ describe('the mscape version of II-1 to II-3', () => {
 
   it('II-3 keeps the statistics of the coded port', () => {
     compare(gasII3, gasII3Mscape, seeds(6), [45], FLOORS);
+  });
+});
+
+describe('the mview of II-3', () => {
+  /** The mean population at period 150 over three seeds, with the parameters a thing to try sets. */
+  const population = (title?: string) => {
+    const exploration = gasII3Mscape.explorations?.find((found) => found.title === title);
+    const values = [1, 2, 3].map((seed) => {
+      const root = new RootScape(gasII3Mscape, {
+        seed,
+        ...(exploration?.parameters && { parameters: exploration.parameters }),
+      });
+      root.run(150);
+      return root.data.latest('sugarAgent.count')!;
+    });
+    return mean(values);
+  };
+
+  it('extends the suite mview: the same views, and things to try of its own', () => {
+    const titles = (model: AnyModel) =>
+      new RootScape(model, { seed: 1 }).allViews.map((view) => view.title);
+    expect(titles(gasII3Mscape)).toEqual(titles(gasII2Mscape));
+    expect(titles(gasII2Mscape)).toEqual([
+      'Sugar Lattice',
+      'Population',
+      'Mean sugar, vision and metabolism',
+    ]);
+    expect(gasII2Mscape.explorations).toBeUndefined();
+    expect(gasII3Mscape.explorations?.map((e) => e.title)).toEqual([
+      'Short-sighted agents',
+      'Agents that burn less sugar',
+    ]);
+  });
+
+  it('has things to try that move the carrying capacity as they say', () => {
+    const base = population();
+    expect(population('Short-sighted agents')).toBeLessThan(base - 20);
+    expect(population('Agents that burn less sugar')).toBeGreaterThan(base + 50);
   });
 });

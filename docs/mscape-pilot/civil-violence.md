@@ -1,5 +1,7 @@
 # Mscape pilot: Civil Violence Model I
 
+_Since then (2026-11-19):_ each suite's `index.ts` and `models.ts`, and curation, are replaced by suite files and mviews (`docs/suites-and-mviews.md`); what follows is the record of the pilot.
+
 Epstein (2002) Model I, written as a mscape model
 (`models/mscape/brookings/civil-violence/CivilViolenceI.mscape.json`), run by `compileModel`, and
 compared with the coded port (`cvModelI`). Runs 1 to 5 of the paper are run specs of the one model. The
@@ -43,7 +45,7 @@ All of Model I's behaviour is acts, as flows of agents with path context:
 | The grievance grid view (cell colour by grievance) and the legend text.                                                                                                                                                          | Styles colour by state only (blue, red, black circles). **Not expressed.**                                                                                                                                                                                                                                                                                                                                                                                       |
 | The interpreter keeps a root attribute that a `set` changes apart from `root.parameters`, so Studio's parameter display would not follow legitimacy as it changes in Runs 3 and 4.                                               | Not worked around; tests read the legitimacy off mean grievance, which is proportional to it. Worth a look by whoever owns the interpreter.                                                                                                                                                                                                                                                                                                                      |
 | The coded model throws if the densities exceed 1, and vision is strict (`<`) for the nearest and inclusive for counting. `within` is inclusive in both.                                                                          | Not carried over. Differences only matter for a vision that equals a lattice distance exactly (7, say).                                                                                                                                                                                                                                                                                                                                                          |
-| `fromMscape` (in `amp/metaabm.ts`) is used as it is, though this model is not from MetaABM.                                                                                                                                      | Used as is, to keep the change tiny. A rename to something like `fromMscape` would be the thing to do before more families use it.                                                                                                                                                                                                                                                                                                                               |
+| `fromMscape` (in `amp/metaabm.ts`) is used as it is, though this model is not from MetaABM.                                                                                                                                      | Used as is, to keep the change tiny. A rename to something like `fromMscape` would be the thing to do before more suites use it.                                                                                                                                                                                                                                                                                                                                 |
 
 Parameters are named as the mscape metamodel names them (`lattice.width`, `lattice.height`) instead of `width` and `height`.
 
@@ -110,7 +112,7 @@ release site mattered, from the 10% difference, took one experiment.
 ## What this suggests for the remaining Brookings models
 
 - **The idioms are now known and mechanical:** counting agents in view (about 6 acts), a nearest-of-a-kind search, a
-  move with a binding that survives a `leave`, a formula as an evaluate chain. A second model of a family should cost
+  move with a binding that survives a `leave`, a formula as an evaluate chain. A second model of a suite should cost
   well under half of this one. The expensive part was reading the interpreter to learn the selection rules; this
   document and `Heatbugs` plus `Schelling` are enough for the next person.
 - **Where the mscape metamodel falls short, it was in what surrounds the behaviour:** (1) curation measures (ratios, qualified
@@ -134,7 +136,7 @@ release site mattered, from the 10% difference, took one experiment.
 
 On my files: `prettier --check .` passes for the whole repo, `eslint .` passes, `tsc` passes for models, react and
 studio, and the Civil Violence tests pass (66). The full `npm run check` does not go green here, for reasons outside
-this family: `@xmldom/xmldom` is not installed, so `tsc -p packages/spec` and three `packages/spec/src/metaabm` test files fail;
+this suite: `@xmldom/xmldom` is not installed, so `tsc -p packages/spec` and three `packages/spec/src/metaabm` test files fail;
 the Studio catalogue manifest test fails until `UPDATE_CATALOG=1` regenerates `apps/studio/src/catalog/manifest.json`
 and its pictures, which has to wait until the three pilots' models are all in (it would otherwise be rewritten by each);
 and three tests time out at five seconds under load (Sugarscape's mscape test among them, and two in `packages/spec`).

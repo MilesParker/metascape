@@ -3,19 +3,19 @@ import { type HostCell, type Model, Random, RootScape, runExperiment } from '@me
 import { describe, expect, it } from 'vitest';
 import { Chromosome } from './chromosome';
 import {
-  family,
   pd2dga,
   pd2dgaClosest,
   pd2dgaFurthest,
   pd2dgaMulti,
-  pd2dgaMultiDesign,
   pd2dgaMultiple,
-  pd2dgaMultipleDesign,
   pd2dgaMultipleTo,
-  pd2dgaMultipleToDesign,
   pd2dgaPreference,
-} from './index';
+} from './models';
+import { pd2dgaMultiDesign, pd2dgaMultipleDesign, pd2dgaMultipleToDesign } from './experiments';
+import { suiteLoaders } from '../../../catalog/suites';
 import { genomeColor, type GaPlayer } from './spatial-ipd';
+
+const suite = await suiteLoaders['brookings-spatial-ipd']!();
 
 const make = (model: Model, seed: number, parameters: Record<string, number> = {}) =>
   new RootScape(model as never, { seed, parameters: parameters as never });
@@ -53,18 +53,18 @@ describe('Chromosome', () => {
   });
 });
 
-describe('Spatial IPD (GA) family', () => {
+describe('Spatial IPD (GA) suite', () => {
   it('lists the legacy classes with unique names and provenance', () => {
-    expect(family.models).toHaveLength(8);
-    expect(new Set(family.models.map((m) => m.name)).size).toBe(8);
-    for (const model of family.models) {
+    expect(suite.models).toHaveLength(8);
+    expect(new Set(suite.models.map((m) => m.name)).size).toBe(8);
+    for (const model of suite.models) {
       expect(model.provenance?.authors).toBe('Miles T. Parker');
       expect(model.provenance?.citation).toBeUndefined();
       expect(model.provenance?.copyright).toBe('Copyright 2000 Miles T. Parker.');
     }
   });
 
-  for (const model of family.models) {
+  for (const model of suite.models) {
     describe(model.name, () => {
       it('builds with views and runs 30 periods', () => {
         const root = make(model, 1);

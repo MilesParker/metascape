@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "brookings-simple-coded",
+  "name": "Simple (coded)",
+  "description": "The smallest Ascape example: one agent whose happiness doubles every period and an environment that sometimes breaks it.",
+  "organization": "Brookings Institution",
+  "collection": "Brookings Institution models (from Ascape)",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": ["tutorial"],
+  "models": [
+    {
+      "module": "simple.ts#simple"
+    }
+  ]
+}

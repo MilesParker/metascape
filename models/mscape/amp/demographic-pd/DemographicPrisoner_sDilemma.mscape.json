@@ -1,7 +1,8 @@
 {
   "schemaVersion": 2,
   "id": "demographicPrisoner_sDilemma",
-  "label": "Demographic Prisoner_s Dilemma",
+  "label": "Demographic Prisoner's Dilemma (AMP)",
+  "description": "Players wander a torus of von Neumann neighbours, each playing a one-shot Prisoner's Dilemma with a random neighbour every period; wealthy players have children, poor or old ones die, and strategies are inherited with some mutation.",
   "pluralLabel": "Demographic Prisoner_s Dilemmas",
   "language": "typescript",
   "attributes": {

@@ -11,7 +11,9 @@ import {
   WORLD_SIZE,
   type BoidsWorld,
 } from './boids';
-import { family } from './index';
+import { suiteLoaders } from '../../../catalog/suites';
+
+const suite = await suiteLoaders['ascape-boids']!();
 
 const make = (seed: number | string = 1, parameters: Record<string, number> = {}) =>
   new RootScape(boidsAscape, { seed, parameters });
@@ -20,9 +22,9 @@ const boidsOf = (root: RootScape): Boid[] =>
   worldOf(root).members.filter((a): a is Boid => a instanceof Boid);
 
 describe('Boids (Ascape)', () => {
-  it('is registered in its family', () => {
-    expect(family.models).toEqual([boidsAscape]);
-    expect(family.id).toBe('ascape-boids');
+  it('is registered in its suite', () => {
+    expect(suite.models).toEqual([boidsAscape]);
+    expect(suite.id).toBe('ascape-boids');
   });
 
   it('starts with 25 red and 25 blue boids, no obstacles, legacy defaults', () => {

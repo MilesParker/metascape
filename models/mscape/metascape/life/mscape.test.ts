@@ -2,7 +2,9 @@
 import { type Model, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { life } from '../../../coded/metascape/life/life';
-import { lifeMscape } from './models';
+import { modelsOf } from '../../../catalog/suites';
+
+const [lifeMscape] = (await modelsOf('metascape-examples')) as [Model];
 
 /** A cell of the mscape model: its attribute values are a slot array, read by attribute ID. */
 interface MscapeCell {

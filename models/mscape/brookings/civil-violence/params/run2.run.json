@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "run2",
+  "label": "Run 2",
+  "model": "civilViolenceI",
+  "parameters": [
+    {
+      "kind": "single",
+      "attribute": "copVision",
+      "value": 7
+    },
+    {
+      "kind": "single",
+      "attribute": "citizenVision",
+      "value": 7
+    },
+    {
+      "kind": "single",
+      "attribute": "legitimacy",
+      "value": 0.82
+    },
+    {
+      "kind": "single",
+      "attribute": "jailTerm",
+      "value": 30
+    }
+  ]
+}

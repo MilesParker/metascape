@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "sugarscapeII3",
+  "extends": "sugarscape",
+  "label": "Sugarscape II-3",
+  "description": "As the other models of the suite, with things to try that move the carrying capacity: Epstein and Axtell found it rises with the agents' vision and falls with their metabolism.",
+  "add": {
+    "explorations": {
+      "shortSight": {
+        "description": "Every agent sees only one cell. Watch the population settle lower than before: agents that cannot see far find less sugar.",
+        "title": "Short-sighted agents",
+        "parameters": {
+          "maxVision": 1
+        }
+      },
+      "thrifty": {
+        "description": "Agents burn at most two sugar a period. Watch the population settle higher: the same sugar keeps more of them alive.",
+        "title": "Agents that burn less sugar",
+        "parameters": {
+          "maxSugarMetabolism": 2
+        }
+      }
+    }
+  }
+}

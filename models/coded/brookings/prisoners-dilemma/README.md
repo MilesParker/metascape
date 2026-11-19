@@ -20,7 +20,7 @@ The port is EPL-2.0.
 - `demographic-pd.ts`: shared player, parameters, build function, statistics.
 - The `PD2DCellular` lattice uses the engine's `wireSmallWorld`, which gives each cell the
   neighbors Ascape's `Array2DSmallWorld` gives it.
-- `models.ts`, `index.ts`: the four models and the family.
+- `models.ts`: the four models; `DemographicPrisonersDilemma.suite.json` lists them.
 
 ## Legacy classes
 

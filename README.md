@@ -17,39 +17,43 @@ from Ascape and Eclipse AMP, ported with their provenance. Open work is listed i
 | Path              | Package             | Purpose                                                                               |
 | ----------------- | ------------------- | ------------------------------------------------------------------------------------- |
 | `packages/engine` | `@metascape/engine` | Headless engine: scapes and their spaces, rules, statistics, views, run control       |
-| `models`          | `@metascape/models` | The model catalogue: 32 families, 141 models (see below)                              |
+| `models`          | `@metascape/models` | The model catalogue: 32 suites, 141 models (see below)                                |
 | `packages/spec`   | `@metascape/spec`   | Models as data: the mscape metamodel taken from MetaABM, checker and interpreter      |
 | `packages/react`  | `@metascape/react`  | Views, charts, run controls, rule and chart editing, a model runner                   |
 | `apps/studio`     | `@metascape/studio` | Browser app: a Library to find models and a Workbench to run, inspect and change them |
 
 ## The model catalogue
 
-Models are in `models/mscape/<organization>/<family>/` when they are mscape models (files named
+Models are grouped in suites: a published model with its variants, a tutorial's steps or a book's
+chapters. Each suite is a folder with a suite file (`Name.suite.json`) that says what the models
+are, who made them and under what licence, and how each is presented (`Name.mview.json`); see
+[docs/suites-and-mviews.md](docs/suites-and-mviews.md). Suites are in
+`models/mscape/<organization>/<suite>/` when their models are mscape models (files named
 `Name.mscape.json`, instances of the mscape metamodel in `packages/spec`) and in
-`models/coded/<organization>/<family>/` when they are written in TypeScript. A family is one or the
-other; where a coded port is kept beside an mscape version of it, the coded family has the same id
-with `-coded` added and its models' names end in "(coded)". `models/catalog/` holds the catalogue
-code.
+`models/coded/<organization>/<suite>/` when they are written in TypeScript. A suite is one or the
+other; where a coded port is kept beside an mscape version of it, the coded suite has the same id
+with `-coded` added and its models' names end in "(coded)". `models/catalog/` finds the suite
+files and loads them.
 
-| Collection                              | Directory                  | Families | Models |
-| --------------------------------------- | -------------------------- | -------- | ------ |
-| Introductory examples, mscape           | `models/mscape/metascape/` | 1        | 1      |
-| Introductory examples, coded            | `models/coded/metascape/`  | 1        | 8      |
-| Brookings Institution models, mscape    | `models/mscape/brookings/` | 6        | 14     |
-| Brookings Institution models, coded     | `models/coded/brookings/`  | 14       | 82     |
-| Ascape example models                   | `models/coded/ascape/`     | 3        | 23     |
-| Eclipse AMP example models, mscape      | `models/mscape/amp/`       | 6        | 12     |
-| Eclipse AMP example models, coded (SIR) | `models/coded/amp/`        | 1        | 1      |
+| Collection                              | Directory                  | Suites | Models |
+| --------------------------------------- | -------------------------- | ------ | ------ |
+| Introductory examples, mscape           | `models/mscape/metascape/` | 1      | 1      |
+| Introductory examples, coded            | `models/coded/metascape/`  | 1      | 8      |
+| Brookings Institution models, mscape    | `models/mscape/brookings/` | 6      | 14     |
+| Brookings Institution models, coded     | `models/coded/brookings/`  | 14     | 82     |
+| Ascape example models                   | `models/coded/ascape/`     | 3      | 23     |
+| Eclipse AMP example models, mscape      | `models/mscape/amp/`       | 6      | 12     |
+| Eclipse AMP example models, coded (SIR) | `models/coded/amp/`        | 1      | 1      |
 
 The Brookings collection includes Sugarscape (every chapter II to IV variant), Artificial
 Anasazi with the Long House Valley data, Civil Violence (every paper run), Norms, Retirement,
 Emergence of Classes, Emergence of Firms, the demographic and spatial Prisoner's Dilemmas,
 Diffusion, Conway's Life and others.
 
-Ported models are faithful to the legacy code, including its quirks and bugs: each family's
+Ported models are faithful to the legacy code, including its quirks and bugs: each suite's
 `README.md` lists every legacy class, how it was ported, and every kept bug or deviation. The
-Eclipse AMP models are not ported by hand: each is its original `.metaabm` file, translated into
-mscape models and run by its interpreter. The one exception is SIR, which is written in
+Eclipse AMP models are not ported by hand: each was translated from its original `.metaabm` file
+into an mscape model, which is now the model of record, run by the interpreter. The one exception is SIR, which is written in
 MetaABM's system dynamics extension and stays a code port until that extension is ported.
 Each model carries its provenance (authors, publication, the legacy class it came from, and the
 original copyright), which Studio shows in each model's About panel, linked from the title bar. See [NOTICE](NOTICE) and

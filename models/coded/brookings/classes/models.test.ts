@@ -10,23 +10,25 @@ import {
   MEDIUM,
   type Bargainer,
 } from './bargaining';
-import { family } from './index';
+import { suiteLoaders } from '../../../catalog/suites';
 
-const make = (model: (typeof family.models)[number], seed: number | string = 1) =>
+const suite = await suiteLoaders['brookings-classes-coded']!();
+
+const make = (model: (typeof suite.models)[number], seed: number | string = 1) =>
   new RootScape(model as never, { seed, parameters: { population: 60 } as never });
 const agents = (root: RootScape) => [...root.findScape<Bargainer>('agents')];
 
 describe('Emergence of Classes', () => {
   it('has nine models, with unique names and provenance', () => {
-    expect(family.models).toHaveLength(9);
-    expect(new Set(family.models.map((m) => m.name)).size).toBe(9);
-    for (const m of family.models) {
+    expect(suite.models).toHaveLength(9);
+    expect(new Set(suite.models.map((m) => m.name)).size).toBe(9);
+    for (const m of suite.models) {
       expect(m.provenance?.portedFrom).toContain('edu.brook.classes.');
       expect(m.provenance?.authors).toContain('Axtell');
     }
   });
 
-  for (const model of family.models) {
+  for (const model of suite.models) {
     describe(model.name, () => {
       it('runs 40 periods with valid memories', () => {
         const root = make(model);
@@ -68,14 +70,14 @@ describe('Emergence of Classes', () => {
   }
 
   it('Figures 2 and 3 use a memory of exactly 20; figure 3 starts with low or high only', () => {
-    const f2 = make(family.models.find((m) => m.name.endsWith('Figure 2'))!);
+    const f2 = make(suite.models.find((m) => m.name.endsWith('Figure 2'))!);
     expect(agents(f2).every((a) => a.memorySize === 20)).toBe(true);
-    const f3 = make(family.models.find((m) => m.name.endsWith('Figure 3'))!);
+    const f3 = make(suite.models.find((m) => m.name.endsWith('Figure 3'))!);
     for (const a of agents(f3)) expect(a.strategyMemory.includes(MEDIUM)).toBe(false);
   });
 
   it('applies the start rules of figures 7, 8 and 9', () => {
-    const by = (n: string) => make(family.models.find((m) => m.name.endsWith(n))!);
+    const by = (n: string) => make(suite.models.find((m) => m.name.endsWith(n))!);
     const tagged = (root: RootScape) => agents(root) as BargainerTagged[];
     for (const a of tagged(by('Figure 7'))) {
       if (a.tag !== LIGHT_TAG) continue;
@@ -101,12 +103,12 @@ describe('Emergence of Classes', () => {
   });
 
   it('Peyton uses its own payoffs', () => {
-    const root = make(family.models.find((m) => m.name.endsWith('Peyton'))!);
+    const root = make(suite.models.find((m) => m.name.endsWith('Peyton'))!);
     expect(root.parameters).toMatchObject({ lowPayoff: 0.1, mediumPayoff: 0.3, highPayoff: 0.5 });
   });
 
   it('Figure 2 settles on mostly medium (fair) demands', () => {
-    const root = new RootScape(family.models.find((m) => m.name.endsWith('Figure 2')) as never, {
+    const root = new RootScape(suite.models.find((m) => m.name.endsWith('Figure 2')) as never, {
       seed: 3,
     });
     root.run(600);

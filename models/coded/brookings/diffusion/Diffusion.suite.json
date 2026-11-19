@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "brookings-diffusion-coded",
+  "name": "Diffusion (coded)",
+  "description": "Diffusion in social networks: cells adopt a behavior by its inherent payoff and how many neighbors have adopted it, with random error. Two, three and six actions.",
+  "organization": "Brookings Institution",
+  "collection": "Brookings Institution models (from Ascape)",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": ["diffusion", "social norms"],
+  "models": [
+    {
+      "module": "ab-model.ts#abDiffusion"
+    },
+    {
+      "module": "abc-model.ts#abcDiffusion"
+    },
+    {
+      "module": "abcdef-models.ts#abcdefDiffusion"
+    },
+    {
+      "module": "abcdef-models.ts#bigAbcdefDiffusion"
+    },
+    {
+      "module": "abcdef-models.ts#bigAbcdefDiffusionBW"
+    }
+  ]
+}

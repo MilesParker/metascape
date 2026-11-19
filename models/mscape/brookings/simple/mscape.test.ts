@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: EPL-2.0
-import { RootScape } from '@metascape/engine';
+import { RootScape, type Model } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
-import { simple } from '../../../coded/brookings/simple';
-import { simpleMscape } from './index';
+import { simple } from '../../../coded/brookings/simple/simple';
+import { modelsOf } from '../../../catalog/suites';
+
+const [simpleMscape] = (await modelsOf('brookings-simple')) as [Model];
 
 const make = (seed: number, numberOfAgents = 2) =>
   new RootScape(simpleMscape as never, { seed, parameters: { numberOfAgents } });

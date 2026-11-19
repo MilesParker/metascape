@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "figure3",
+  "label": "Figure 3",
+  "model": "classes",
+  "incorporates": [
+    "figure2"
+  ],
+  "parameters": [
+    {
+      "kind": "single",
+      "attribute": "highLowStart",
+      "value": true
+    }
+  ]
+}

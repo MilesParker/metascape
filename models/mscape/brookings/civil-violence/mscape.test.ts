@@ -2,8 +2,10 @@
 import { type Model, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { mscapeSourceOf } from '../../../catalog/mscape';
-import { cvModelI } from '../../../coded/brookings/civil-violence';
-import { cvModelIMscape } from './index';
+import { cvModelI } from '../../../coded/brookings/civil-violence/model-i';
+import { modelsOf } from '../../../catalog/suites';
+
+const [cvModelIMscape] = (await modelsOf('brookings-civil-violence')) as [Model];
 
 const MSCAPE_SMALL = { 'lattice.width': 20, 'lattice.height': 20 };
 const CODED_SMALL = { width: 20, height: 20 };

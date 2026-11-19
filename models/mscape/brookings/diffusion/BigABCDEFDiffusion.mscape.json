@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 2,
+  "id": "bigAbcdefDiffusion",
+  "extends": "abcdefDiffusion",
+  "label": "Diffusion: Big ABCDEF Diffusion Model",
+  "replace": {
+    "spaces.world.attributes.width.default": 20,
+    "spaces.world.attributes.height.default": 20
+  }
+}

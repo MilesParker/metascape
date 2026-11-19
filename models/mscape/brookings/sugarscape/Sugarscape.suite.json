@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "brookings-sugarscape",
+  "name": "Sugarscape",
+  "description": "Epstein and Axtell's Sugarscape as implemented in Ascape: foraging and growback (II-1 to II-3), written as mscape models.",
+  "organization": "Brookings Institution",
+  "collection": "Brookings Institution models (from Ascape)",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": ["resources", "economics", "demography"],
+  "path": "book",
+  "provenance": {
+    "authors": "Joshua M. Epstein and Robert Axtell",
+    "citation": "Epstein, J. M., & Axtell, R. (1996). Growing Artificial Societies: Social Science from the Bottom Up. Brookings Institution Press and MIT Press.",
+    "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.",
+    "note": "Written in mscape models and run by the interpreter; see the coded port beside it."
+  },
+  "mview": "Sugarscape.mview.json",
+  "models": [
+    {
+      "file": "SugarscapeII1.mscape.json",
+      "provenance": { "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_1" }
+    },
+    {
+      "file": "SugarscapeII2.mscape.json",
+      "provenance": { "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_2" }
+    },
+    {
+      "file": "SugarscapeII3.mscape.json",
+      "mview": "SugarscapeII3.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_3",
+        "note": "Written in mscape models and run by the interpreter; see the coded port beside it. Same rules as GAS_II_2; the legacy class only adds the population chart."
+      }
+    }
+  ]
+}

@@ -44,6 +44,14 @@ export {
   parseLibrary,
   parseModel,
 } from './schema';
-export { isOverlay, resolveModel, type OverlayFile, type ResolveOptions } from './resolve';
+export {
+  isOverlay,
+  MODEL_OVERLAY,
+  resolveModel,
+  resolveOverlays,
+  type OverlayFile,
+  type OverlayKind,
+  type ResolveOptions,
+} from './resolve';
 export { traceRun } from './trace';
 export * from './types';

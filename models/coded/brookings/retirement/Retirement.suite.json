@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "brookings-retirement",
+  "name": "Retirement",
+  "description": "Coordination in transient social networks: rational, random and imitating agents decide when to retire.",
+  "organization": "Brookings Institution",
+  "collection": "Brookings Institution models (from Ascape)",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": ["social norms", "economics"],
+  "models": [
+    {
+      "module": "population-small-world.ts#populationSmallWorld"
+    },
+    {
+      "module": "population.ts#population"
+    },
+    {
+      "module": "population-coupled.ts#populationCoupled"
+    }
+  ]
+}

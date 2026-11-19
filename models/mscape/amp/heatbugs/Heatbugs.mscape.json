@@ -1,7 +1,8 @@
 {
   "schemaVersion": 2,
   "id": "heatbugs",
-  "label": "Heatbugs",
+  "label": "Heatbugs (AMP)",
+  "description": "Heat bugs radiate heat into the cell they stand on and move to a neighbouring cell that brings them toward their own ideal temperature, while heat diffuses and evaporates over a bounded grid.",
   "pluralLabel": "Heatbugss",
   "language": "typescript",
   "attributes": {

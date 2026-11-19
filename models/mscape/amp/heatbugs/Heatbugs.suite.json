@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "amp-heatbugs",
+  "name": "Heatbugs (AMP)",
+  "description": "Bugs that warm their surroundings and seek a preferred temperature on a heat-diffusing grid.",
+  "organization": "Eclipse AMP",
+  "collection": "Eclipse AMP example models",
+  "license": "EPL-2.0",
+  "tags": [
+    "ecology"
+  ],
+  "provenance": {
+    "portedFrom": "Eclipse AMP, Heatbugs.metaabm",
+    "copyright": "Copyright (c) Metascape LLC and others, made available under the Eclipse Public License",
+    "note": "The sources name no author or publication for this model."
+  },
+  "mview": "Heatbugs.mview.json",
+  "models": [
+    {
+      "file": "Heatbugs.mscape.json"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EPL-2.0
 import { resolveParameters, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
-import { catalog, familyLoaders, models } from './index';
+import { catalog, models, suiteLoaders } from './index';
 
 const duplicates = (values: readonly string[]): string[] =>
   values.filter((value, i) => values.indexOf(value) !== i);
@@ -9,8 +9,8 @@ const duplicates = (values: readonly string[]): string[] =>
 const slug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 describe('model catalogue', () => {
-  it('has unique family ids', () => {
-    expect(duplicates(catalog.map((family) => family.id))).toEqual([]);
+  it('has unique suite ids', () => {
+    expect(duplicates(catalog.map((suite) => suite.id))).toEqual([]);
   });
 
   it('has unique model names, also once reduced to address form', () => {
@@ -19,9 +19,9 @@ describe('model catalogue', () => {
   });
 
   it('states where every ported model comes from', () => {
-    const ported = catalog.filter((family) => family.collection !== 'Metascape examples');
-    for (const family of ported) {
-      for (const model of family.models) {
+    const ported = catalog.filter((suite) => suite.collection !== 'Metascape examples');
+    for (const suite of ported) {
+      for (const model of suite.models) {
         expect(model.provenance?.portedFrom, `${model.name}: portedFrom`).toBeTruthy();
         expect(model.provenance?.copyright, `${model.name}: copyright`).toBeTruthy();
       }
@@ -42,11 +42,11 @@ describe('model catalogue', () => {
   });
 });
 
-describe('family loaders', () => {
-  it('load every family of the catalogue by id, and nothing else', async () => {
-    expect(Object.keys(familyLoaders)).toEqual(catalog.map((family) => family.id));
-    for (const family of catalog) {
-      expect(await familyLoaders[family.id]!()).toBe(family);
+describe('suite loaders', () => {
+  it('load every suite of the catalogue by id, and nothing else', async () => {
+    expect(Object.keys(suiteLoaders)).toEqual(catalog.map((suite) => suite.id));
+    for (const suite of catalog) {
+      expect(await suiteLoaders[suite.id]!()).toBe(suite);
     }
   });
 });

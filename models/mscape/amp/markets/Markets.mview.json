@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "markets",
+  "label": "Markets",
+  "description": "How Markets is shown: firms' last prices and earnings, and traders' funds.",
+  "views": {
+    "firmLastPrice": {
+      "kind": "chart",
+      "title": "Firm last price",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "firm",
+          "attribute": "lastPrice"
+        },
+        {
+          "measure": "minimum",
+          "agent": "firm",
+          "attribute": "lastPrice"
+        },
+        {
+          "measure": "maximum",
+          "agent": "firm",
+          "attribute": "lastPrice"
+        }
+      ]
+    },
+    "firmEarnings": {
+      "kind": "chart",
+      "title": "Firm earnings",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "firm",
+          "attribute": "lastEarnings"
+        },
+        {
+          "measure": "minimum",
+          "agent": "firm",
+          "attribute": "lastEarnings"
+        },
+        {
+          "measure": "maximum",
+          "agent": "firm",
+          "attribute": "lastEarnings"
+        }
+      ]
+    },
+    "traderFunds": {
+      "kind": "chart",
+      "title": "Trader funds",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "trader",
+          "attribute": "funds"
+        },
+        {
+          "measure": "minimum",
+          "agent": "trader",
+          "attribute": "funds"
+        },
+        {
+          "measure": "maximum",
+          "agent": "trader",
+          "attribute": "funds"
+        }
+      ]
+    }
+  }
+}

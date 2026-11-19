@@ -1,5 +1,7 @@
 # First batch of the coded models moved into the mscape metamodel: Simple, Life, Diffusion
 
+_Since then (2026-11-19):_ each suite's `index.ts` and `models.ts`, and curation, are replaced by suite files and mviews (`docs/suites-and-mviews.md`); what follows is the record of the pilot.
+
 Status: 2026-11-18. Every model below is a pure-spec mscape model (no method acts, no change to
 `packages/spec`), documented in the `description` of its elements, and in the catalogue beside the
 coded model, which has "(coded)" in its name. The coded ports stay. Each has a statistical comparison with its port

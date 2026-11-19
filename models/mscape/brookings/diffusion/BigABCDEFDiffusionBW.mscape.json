@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 2,
+  "id": "bigAbcdefDiffusionBW",
+  "extends": "abcdefDiffusion",
+  "label": "Diffusion: Big ABCDEF Diffusion Model (black and white)",
+  "replace": {
+    "spaces.world.attributes.width.default": 20,
+    "spaces.world.attributes.height.default": 20,
+    "attributes.blackAndWhite.default": true
+  }
+}

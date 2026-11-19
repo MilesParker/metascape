@@ -347,16 +347,13 @@ describe('the run files of the Escape examples', () => {
     expect(ampFiles('.atest')).toEqual(['ZeroTransmission.atest']);
   });
 
-  it.each(specs.map(({ id }) => id))('%s translates, checks and is the one committed', (id) => {
+  it.each(specs.map(({ id }) => id))('%s translates and checks', (id) => {
     const { translation } = specs.find((spec) => spec.id === id)!;
     expect(translation.diagnostics).toEqual([]);
     expect(checkRunSpec(translation.value!, modelOf(translation.value!.model), lookup)).toEqual([]);
-    expect(readAmp(`params/${id}.run.json`)).toBe(
-      `${JSON.stringify(translation.value, null, 2)}\n`,
-    );
   });
 
-  it('ZeroTransmission translates, checks and is the one committed', () => {
+  it('ZeroTransmission translates and checks', () => {
     const translation = translateAtest(readAmp('tests/ZeroTransmission.atest'), {
       id: 'ZeroTransmission',
       runSpecs: (uri) => lookup(runFileId(uri)),
@@ -364,8 +361,5 @@ describe('the run files of the Escape examples', () => {
     });
     expect(translation.diagnostics).toEqual([]);
     expect(checkRunTest(translation.value!, modelOf('epidemic'), lookup)).toEqual([]);
-    expect(readAmp('tests/ZeroTransmission.test.json')).toBe(
-      `${JSON.stringify(translation.value, null, 2)}\n`,
-    );
   });
 });

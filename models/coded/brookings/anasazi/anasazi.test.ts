@@ -7,20 +7,25 @@ import {
   type HouseholdBase,
   type Person,
 } from './households';
-import { family, lhv, lhvClan, lhvDisaggregate, lhvGreedy, lhvRmsExperiment } from './index';
+import { lhv, lhvGreedy } from './lhv';
+import { lhvClan, lhvDisaggregate } from './lhv-disaggregate';
+import { lhvRmsExperiment } from './experiments';
+import { suiteLoaders } from '../../../catalog/suites';
 import { RANK_COUNT, type Location, type Settlement } from './valley';
+
+const suite = await suiteLoaders['brookings-anasazi']!();
 
 const series = (root: RootScape, id: string): number[] => [...root.data.values(id)];
 
-describe('family', () => {
+describe('suite', () => {
   it('lists the four runnable legacy models with provenance', () => {
-    expect(family.models.map((m) => m.name)).toEqual([
+    expect(suite.models.map((m) => m.name)).toEqual([
       lhv.name,
       lhvGreedy.name,
       lhvDisaggregate.name,
       lhvClan.name,
     ]);
-    for (const model of family.models) {
+    for (const model of suite.models) {
       expect(model.provenance?.portedFrom).toMatch(/^Ascape 5\.6\.1, edu\.brook\.aa\.LHV/);
       expect(model.provenance?.citation).toContain('PNAS');
     }
@@ -30,7 +35,7 @@ describe('family', () => {
   });
 });
 
-describe.each(family.models.map((m) => [m.name, m] as const))('%s', (_name, model: Model) => {
+describe.each(suite.models.map((m) => [m.name, m] as const))('%s', (_name, model: Model) => {
   it('builds and runs 20 years', () => {
     const root = new RootScape(model, { seed: 7 });
     expect(root.run(20)).toBe(20);

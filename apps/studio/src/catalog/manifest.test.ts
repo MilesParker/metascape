@@ -8,10 +8,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { compileExample, DATA_FAMILY, dataModelId } from './data-family';
+import { compileExample, DATA_SUITE, dataModelId } from './data-suite';
 import { slug } from './slug';
 import { renderThumbnail, type Picture } from './thumbnail';
-import type { Manifest, ManifestFamily, ManifestModel, SpaceKind } from './types';
+import type { Manifest, ManifestSuite, ManifestModel, SpaceKind } from './types';
 
 /*
  * The catalogue manifest lets the Library list every model without loading
@@ -82,8 +82,8 @@ interface Built {
 function describeModel(
   id: string,
   model: Model,
-  familyId: string,
-  familyTags: readonly string[],
+  suiteId: string,
+  suiteTags: readonly string[],
   withPictures: boolean,
   pictures: Map<string, Picture>,
 ): ManifestModel {
@@ -113,10 +113,10 @@ function describeModel(
   return {
     id,
     name: model.name,
-    familyId,
+    suiteId,
     summary: model.summary ?? firstSentence(model.description ?? model.name),
     description: model.description ?? '',
-    tags: [...new Set([...familyTags, ...(model.tags ?? [])])],
+    tags: [...new Set([...suiteTags, ...(model.tags ?? [])])],
     spaces: spacesOf(root),
     parameterCount: Object.keys(model.parameters).length,
     ruleCount,
@@ -128,22 +128,22 @@ function describeModel(
 
 function build(withPictures: boolean): Built {
   const pictures = new Map<string, Picture>();
-  const families: ManifestFamily[] = [];
+  const suites: ManifestSuite[] = [];
   const models: ManifestModel[] = [];
-  for (const family of catalog) {
-    const ids = family.models.map((model) => slug(model.name));
-    families.push({
-      id: family.id,
-      name: family.name,
-      collection: family.collection,
-      ...(family.description && { description: family.description }),
-      tags: family.tags ?? [],
-      ...(family.path && { path: family.path }),
+  for (const suite of catalog) {
+    const ids = suite.models.map((model) => slug(model.name));
+    suites.push({
+      id: suite.id,
+      name: suite.name,
+      collection: suite.collection,
+      ...(suite.description && { description: suite.description }),
+      tags: suite.tags ?? [],
+      ...(suite.path && { path: suite.path }),
       models: ids,
     });
-    family.models.forEach((model, i) =>
+    suite.models.forEach((model, i) =>
       models.push(
-        describeModel(ids[i]!, model, family.id, family.tags ?? [], withPictures, pictures),
+        describeModel(ids[i]!, model, suite.id, suite.tags ?? [], withPictures, pictures),
       ),
     );
   }
@@ -155,15 +155,15 @@ function build(withPictures: boolean): Built {
       describeModel(
         id,
         compileExample(spec, key),
-        DATA_FAMILY.id,
-        DATA_FAMILY.tags,
+        DATA_SUITE.id,
+        DATA_SUITE.tags,
         withPictures,
         pictures,
       ),
     );
   }
-  families.push({ ...DATA_FAMILY, tags: [...DATA_FAMILY.tags], models: dataIds });
-  return { manifest: { families, models }, pictures };
+  suites.push({ ...DATA_SUITE, tags: [...DATA_SUITE.tags], models: dataIds });
+  return { manifest: { suites, models }, pictures };
 }
 
 describe('catalogue manifest', () => {
@@ -193,9 +193,9 @@ describe('catalogue manifest', () => {
   });
 
   it('names where every ported model comes from', () => {
-    for (const family of manifest.families) {
-      if (family.collection === 'Metascape examples') continue;
-      for (const id of family.models) {
+    for (const suite of manifest.suites) {
+      if (suite.collection === 'Metascape examples') continue;
+      for (const id of suite.models) {
         expect(manifest.models.find((m) => m.id === id)?.portedFrom, id).toBeTruthy();
       }
     }

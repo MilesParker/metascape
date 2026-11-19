@@ -2,6 +2,6 @@
   "schemaVersion": 2,
   "id": "sugarscapeII3",
   "extends": "sugarscapeII2",
-  "label": "Sugarscape II-3",
+  "label": "Sugarscape II-3: Carrying capacity",
   "description": "The II-2 model with a chart of the population, which settles at the carrying capacity of the sugar landscape."
 }

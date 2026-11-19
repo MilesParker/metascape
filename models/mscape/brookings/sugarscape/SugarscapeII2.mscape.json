@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "sugarscapeII2",
   "extends": "sugarscapeII1",
-  "label": "Sugarscape II-2",
+  "label": "Sugarscape II-2: Unit growback",
   "description": "As II-1, but sugar grows back one unit per period, so agents gather on the peaks and the population falls to the carrying capacity of the landscape.",
   "remove": ["agents.sugarCell.acts.toCapacityAtOnce"],
   "replace": {

@@ -3,13 +3,15 @@ import { type Model, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import type { ActionCell } from './action-cell';
 import type { ABCell } from './ab-model';
-import { family } from './index';
+import { suiteLoaders } from '../../../catalog/suites';
 
-const coded = family.models;
+const suite = await suiteLoaders['brookings-diffusion-coded']!();
+
+const coded = suite.models;
 
 const cellsOf = <C>(root: RootScape) => root.findScape<never>('cells').members as unknown as C[];
 
-describe('diffusion family', () => {
+describe('diffusion suite', () => {
   it('has five uniquely named models', () => {
     expect(new Set(coded.map((m) => m.name)).size).toBe(5);
   });

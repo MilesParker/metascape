@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "classes",
+  "label": "Emergence of Classes",
+  "description": "How Model One is shown, as the coded port shows it: the lattice, and how many bargainers demanded low, medium and high shares in the latest encounter.",
+  "views": {
+    "demandsInTheLatestEncounter": {
+      "kind": "chart",
+      "title": "Demands in the latest encounter",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "bargainer",
+          "attribute": "demand",
+          "qualifier": "low",
+          "label": "Low"
+        },
+        {
+          "measure": "count",
+          "agent": "bargainer",
+          "attribute": "demand",
+          "qualifier": "medium",
+          "label": "Medium"
+        },
+        {
+          "measure": "count",
+          "agent": "bargainer",
+          "attribute": "demand",
+          "qualifier": "high",
+          "label": "High"
+        }
+      ],
+      "yMin": 0
+    }
+  }
+}

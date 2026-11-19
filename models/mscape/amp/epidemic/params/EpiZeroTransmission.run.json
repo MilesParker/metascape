@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "EpiZeroTransmission",
+  "label": "Zero transmission",
   "model": "epidemic",
   "stopPeriod": 500,
   "parameters": [

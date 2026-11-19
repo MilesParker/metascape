@@ -7,6 +7,7 @@
 import {
   Array2DMoore,
   Array2DVonNeumann,
+  barsView,
   colors,
   Continuous2D,
   continuousView,
@@ -20,15 +21,19 @@ import {
   type Agent,
   type Cell,
   type Color,
+  type Exploration as EngineExploration,
+  type LegendEntry as EngineLegendEntry,
   type Model as EngineModel,
   type Parameter,
   type ParameterSchema,
   type RootScape,
   type Rule,
   type Space,
+  type ViewSpec,
 } from '@metascape/engine';
-import type { Curation } from '../curation/types';
-import { assertNoErrors, checkCuration, checkRunSpec } from '../runspec/check';
+import { checkMView } from '../mview/check';
+import type { ChartView, MView, SpaceView } from '../mview/types';
+import { assertNoErrors, checkRunSpec } from '../runspec/check';
 import { agentAt, measuredAttributes, measurementLabel, seriesOf } from '../runspec/measure';
 import {
   lookupIn,
@@ -79,11 +84,13 @@ export interface CompileOptions {
   /** Implementations of the library's functions, by ID, in addition to (or in place of) the core ones. */
   readonly functions?: Readonly<Record<string, FunctionImplementation>>;
   /**
-   * What to look at (R24): its measures and the series of its charts are
-   * recorded whether or not the model gathers them, and its charts are views
-   * of the model.
+   * How the model is presented: its views, the measures worth recording,
+   * its periods, things to try, inspector field names, live parameters and
+   * summary (docs/suites-and-mviews.md). It is checked against the model.
+   * Its measures and the series of its charts are recorded whether or not the
+   * model gathers them.
    */
-  readonly curation?: Curation;
+  readonly mview?: MView;
   /**
    * The model's run specs (R24), offered as its runs (`runs` of the engine
    * model), one per run of each. What they stop on is recorded.
@@ -172,11 +179,14 @@ const num = (value: Datum): number =>
 export function compileModel(model: Model, options: CompileOptions = {}): EngineModel {
   const library = options.library ?? coreLibrary;
   assertValidModel(model, library);
-  const { curation, runSpec } = options;
+  const { mview, runSpec } = options;
   const specs = options.runSpecs ?? [];
   const all = runSpec ? [...specs, runSpec] : specs;
   const lookup = options.runSpecLookup ?? lookupIn(all);
-  if (curation) assertNoErrors(checkCuration(curation, model));
+  if (mview) assertNoErrors(checkMView(mview, model));
+  const mviewCharts = Object.values(mview?.views ?? {}).filter(
+    (view): view is ChartView => view.kind === 'chart',
+  );
   for (const spec of all) assertNoErrors(checkRunSpec(spec, model, lookup));
   const own = runSpec && runsOf(runSpec, lookup);
   if (runSpec && own?.length !== 1) {
@@ -184,12 +194,12 @@ export function compileModel(model: Model, options: CompileOptions = {}): Engine
   }
   const run = own?.[0];
   const recorded = measuredAttributes([
-    ...(curation?.measures ?? []),
-    ...(curation?.charts ?? []).flatMap((chart) => chart.series),
+    ...(mview?.measures ?? []),
+    ...mviewCharts.flatMap((chart) => chart.series),
     ...specs.flatMap((spec) => resolveRunSpec(spec, lookup).stopWhen),
     ...(run?.stopWhen ?? []),
   ]);
-  const charts = curation?.charts ?? [];
+  const charts = mviewCharts;
   const runs = runSetups(model, specs, lookup);
   const { compiled, report } = compileChecked(
     recorded.length > 0 ? gathering(model, recorded) : model,
@@ -209,27 +219,119 @@ export function compileModel(model: Model, options: CompileOptions = {}): Engine
     }),
     ...(runs.length > 0 && { runs }),
     ...(charts.length > 0 && {
-      views: () =>
-        charts.map((chart) => {
-          const ids = chart.series.map((m) => {
-            const series = seriesOf(model, m);
-            return series && 'id' in series ? series.id : '';
-          });
-          return timeSeriesView({
-            title: chart.title,
-            series: ids,
-            labels: Object.fromEntries(
-              chart.series.map((m, i) => [ids[i]!, m.label ?? measurementLabel(model, m)]),
-            ),
-            ...(chart.yMin !== undefined && { yMin: chart.yMin }),
-            ...(chart.yMax !== undefined && { yMax: chart.yMax }),
-            ...(chart.yLabel !== undefined && { yLabel: chart.yLabel }),
-          });
-        }),
+      views: () => charts.map((chart) => chartSpec(model, chart)),
     }),
+    ...(mview && presentation(model, mview, compiled.parameters)),
   };
   if (report) reports.set(result, report);
   return result;
+}
+
+/** The engine view of a chart. */
+function chartSpec(model: Model, chart: ChartView): ViewSpec {
+  const ids = chart.series.map((m) => {
+    const series = seriesOf(model, m);
+    return series && 'id' in series ? series.id : '';
+  });
+  const labels = Object.fromEntries(
+    chart.series.map((m, i) => [ids[i]!, m.label ?? measurementLabel(model, m)]),
+  );
+  const colored = chart.series.flatMap((m, i) =>
+    m.color === undefined ? [] : [[ids[i]!, colorOf(m.color)] as const],
+  );
+  const common = {
+    title: chart.title,
+    series: ids,
+    labels,
+    ...(colored.length > 0 && { colors: Object.fromEntries(colored) }),
+    ...(chart.role !== undefined && { role: chart.role }),
+  };
+  if (chart.type === 'bars') return barsView(common);
+  return timeSeriesView({
+    ...common,
+    ...(chart.yMin !== undefined && { yMin: chart.yMin }),
+    ...(chart.yMax !== undefined && { yMax: chart.yMax }),
+    ...(chart.yLabel !== undefined && { yLabel: chart.yLabel }),
+  });
+}
+
+/** A colour written `#rrggbb`. */
+const colorOf = (text: string): Color => Number.parseInt(text.slice(1), 16);
+
+/**
+ * What an mview gives an engine model besides its charts: its summary, its
+ * periods, things to try, inspector field names and live parameters.
+ */
+function presentation(
+  model: Model,
+  mview: MView,
+  parameters: ParameterSchema,
+): Partial<EngineModel> {
+  const index = indexModel(model);
+  const explorations = Object.values(mview.explorations ?? {}).map(
+    (exploration): EngineExploration => ({
+      title: exploration.title,
+      ...(exploration.description !== undefined && { description: exploration.description }),
+      ...(exploration.parameters && { parameters: exploration.parameters }),
+      ...(exploration.rules && {
+        rules: exploration.rules.map((change) => {
+          const agent =
+            change.agent === model.id ? index.root : (index.owners.get(change.agent) as AgentInfo);
+          const name = (actId: string) => {
+            const act = actsOf(agent.decl.acts).find(([found]) => found === actId)?.[1];
+            return act?.label ?? actId;
+          };
+          return {
+            scape: scapeNameOf(model, agent),
+            ...(change.enable && { enable: change.enable.map(name) }),
+            ...(change.disable && { disable: change.disable.map(name) }),
+          };
+        }),
+      }),
+    }),
+  );
+  const fields: Record<string, string | null> = {};
+  for (const named of Object.values(mview.fields ?? {})) Object.assign(fields, named);
+  const live = new Set(mview.live ?? []);
+  const period = mview.period;
+  const start = period?.start;
+  return {
+    ...(mview.summary !== undefined && { summary: mview.summary }),
+    ...(period && {
+      period: {
+        name: period.name,
+        ...(period.plural !== undefined && { plural: period.plural }),
+        ...(typeof start === 'number' && { start }),
+        ...(typeof start === 'object' && {
+          startOf: (values: Record<string, unknown>) => num(values[start.parameter] as Datum),
+        }),
+      },
+    }),
+    ...(explorations.length > 0 && { explorations }),
+    ...(Object.keys(fields).length > 0 && { fields }),
+    ...(live.size > 0 && {
+      parameters: Object.fromEntries(
+        Object.entries(parameters).map(([key, parameter]) => [
+          key,
+          live.has(key) ? { ...parameter, live: true } : parameter,
+        ]),
+      ) as ParameterSchema,
+    }),
+  };
+}
+
+/**
+ * The name of the scape whose rules are an agent type's: the model's own
+ * scape for the root, a grid's scape for its cells, else the type's
+ * population. Agent types of nested scapes are not supported yet.
+ */
+function scapeNameOf(model: Model, agent: AgentInfo): string {
+  if (agent.path === '') return model.id;
+  if (agent.path.includes('.')) {
+    throw new UnsupportedModelError([`a thing to try that changes the rules of \`${agent.path}\``]);
+  }
+  const grid = agent.fills[0];
+  return grid ? grid.label : (agent.decl.pluralLabel ?? agent.label);
 }
 
 /** A copy of a model that gathers data on the given attributes too. */
@@ -258,12 +360,15 @@ function compileChecked(
   );
   const report = (options.execution ?? 'generated') === 'generated' ? generate(index) : undefined;
   const keepsOriginals = actsUse(index, 'original');
+  const spaceViews = Object.values(options.mview?.views ?? {}).filter(
+    (view): view is SpaceView => view.kind === 'space',
+  );
   const parameters = engineParameters(index);
   const compiled: EngineModel = {
     name: model.label ?? model.id,
     ...(model.description !== undefined ? { description: model.description } : {}),
     parameters,
-    build: (root) => new World(index, root as RootScape, keepsOriginals).build(),
+    build: (root) => new World(index, root as RootScape, keepsOriginals, spaceViews).build(),
   };
   return { compiled, report };
 }
@@ -510,6 +615,8 @@ class World {
     readonly index: ModelIndex,
     readonly root: RootScape,
     keepsOriginals: boolean,
+    /** How the mview changes the default views of spaces. */
+    readonly spaceViews: readonly SpaceView[] = [],
   ) {
     const behaviours: Behaviours = {
       watchers: (info, attribute) => {
@@ -856,27 +963,50 @@ class World {
     const prefix = scape === this.state.scape ? '' : `${scape.name}: `;
     for (const info of scape.info.spaces) {
       const instance = scape.spaces.get(info.id);
-      const title = `${prefix}${info.label}`;
+      const settings = this.spaceViews.filter((view) => view.space === info.path);
+      const general = settings.find((view) => view.agent === undefined);
+      /** What the mview changes of a space's default view, or undefined to leave it undrawn. */
+      const adjust = (view: SpaceView | undefined, title: string) => {
+        if (view?.hidden) return undefined;
+        return {
+          title: `${prefix}${view?.title ?? title}`,
+          ...(view?.role !== undefined && { role: view.role }),
+          ...(view?.legend && {
+            legend: view.legend.map((entry): EngineLegendEntry => ({
+              color: colorOf(entry.color),
+              label: entry.label,
+              ...(entry.mark !== undefined && { mark: entry.mark }),
+            })),
+          }),
+          ...(view?.background !== undefined && { background: colorOf(view.background) }),
+        };
+      };
       if (instance instanceof GridInstance) {
+        const shown = adjust(general, info.label);
+        if (!shown) continue;
         const fill = info.fill;
         const shape = info.members
           .map((member) => member.styles[0]?.firstShape)
           .find((found) => found !== undefined);
+        const occupantShape =
+          general?.occupantShape ?? (shape ? (shape === 'oval' ? 'circle' : 'square') : undefined);
         instance.scape.addView(
           gridView({
-            title,
+            ...shown,
             scape: instance.scape,
             ...(fill && fill.styles.length > 0
               ? { cellColor: (cell: Cell) => this.#color(cell) ?? 0xeeeeee }
               : {}),
             occupantColor: (occupant) => this.#color(occupant),
-            ...(shape ? { occupantShape: shape === 'oval' ? 'circle' : 'square' } : {}),
+            ...(occupantShape ? { occupantShape } : {}),
           }),
         );
       } else if (instance instanceof NetworkInstance) {
+        const shown = adjust(general, info.label);
+        if (!shown) continue;
         instance.scape.addView(
           networkView({
-            title,
+            ...shown,
             nodes: instance.scape,
             graph: instance.graph,
             color: (agent) => this.#color(agent) ?? colors.gray,
@@ -884,9 +1014,16 @@ class World {
         );
       } else if (instance instanceof ContinuousInstance) {
         for (const population of instance.scapes) {
+          const own = settings.find(
+            (view) => view.agent !== undefined && scape.populations.get(view.agent) === population,
+          );
+          const title =
+            instance.scapes.length > 1 ? `${info.label}: ${population.name}` : info.label;
+          const shown = adjust(own ?? general, title);
+          if (!shown) continue;
           population.addView(
             continuousView({
-              title: instance.scapes.length > 1 ? `${title}: ${population.name}` : title,
+              ...shown,
               scape: population as never,
               color: (agent: Agent) => this.#color(agent) ?? colors.gray,
             }),

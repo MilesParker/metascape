@@ -4,7 +4,7 @@ A step-by-step tutorial from Ascape 5.6.1 (`org.ascape.examples.bionland`). Step
 
 - Copyright: Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors. BSD licence, `LICENSES/ascape-license.txt`.
 - Authors and citation: not stated in the sources, so none are given.
-- Ids: family `ascape-bionland`, collection "Ascape example models".
+- Ids: suite `ascape-bionland`, collection "Ascape example models".
 
 ## Structure
 

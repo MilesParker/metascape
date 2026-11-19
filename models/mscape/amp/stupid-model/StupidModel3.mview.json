@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "stupidModel3",
+  "extends": "stupidModel2",
+  "label": "StupidModel 3",
+  "description": "As StupidModel 2's, with the mean food on the habitats, which StupidModel 3 and 5 grow.",
+  "add": {
+    "views.foodPerHabitat": {
+      "kind": "chart",
+      "title": "Food per habitat",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "habitat",
+          "attribute": "foodAvailability"
+        }
+      ],
+      "yMin": 0
+    }
+  }
+}

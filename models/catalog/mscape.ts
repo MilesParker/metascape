@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: EPL-2.0
 //
-// Catalogue models written in mscape models (`@metascape/spec`), whether
-// translated from AMP's `.metaabm` files (models/legacy/amp) or
-// written as mscape models first. Each is run by the mscape metamodel's interpreter (or
-// as generated code), with what the catalogue adds to it: the name it knows it
-// by, its description and provenance, what to look at (a curation) and its
+// Catalogue models written as mscape models (`@metascape/spec`), whether
+// first translated from AMP's `.metaabm` files or written as mscape models.
+// Each is run by the mscape metamodel's interpreter (or as generated code),
+// with what its suite adds to it: its provenance and tags, its mview and its
 // run specs. A model file may be an overlay of another, or have agent types
 // that extend others; it is resolved into one flat model first.
 import type { Model, Provenance } from '@metascape/engine';
@@ -13,22 +12,17 @@ import {
   resolveModel,
   type Model as MscapeModel,
   type CompileOptions,
-  type Curation,
   type MethodImplementations,
+  type MView,
   type RunSpec,
 } from '@metascape/spec';
 
-/** The fallback copyright of AMP example files that state none. */
-export const AMP_COPYRIGHT =
-  'Copyright (c) Metascape LLC and others, made available under the Eclipse Public License';
-
 export interface CatalogEntry {
-  /** The name in the catalogue, from which Studio makes the model's address. */
-  readonly name: string;
-  /** Default: the model's description. */
-  readonly description?: string;
   readonly provenance: Provenance;
-  readonly curation?: Curation;
+  /** Topics besides those of the suite. */
+  readonly tags?: readonly string[];
+  /** How the model is presented. */
+  readonly mview?: MView;
   /** Offered as the model's runs. */
   readonly runSpecs?: readonly RunSpec[];
   /** The implementations of the model's method acts, ported by hand (R21). */
@@ -58,23 +52,21 @@ export function mscapeSourceOf(model: Model): MscapeSource | undefined {
 }
 
 /**
- * Compiles a model file written as mscape models (an overlay is resolved against
- * `entry.bases` first), under the name the catalogue gives it. The name is
- * historical: it serves every mscape model, whatever its origin.
+ * Compiles a model file written as an mscape model (an overlay is resolved
+ * against `entry.bases` first). Its name in the catalogue is its label.
  */
 export function fromMscape(source: unknown, entry: CatalogEntry): Model {
   const model = resolveModel(source, { bases: entry.bases ?? [] });
   const options: CompileOptions = {
-    ...(entry.curation && { curation: entry.curation }),
+    ...(entry.mview && { mview: entry.mview }),
     ...(entry.runSpecs && { runSpecs: entry.runSpecs }),
     ...(entry.methods && { methods: entry.methods }),
   };
   const compiled = compileModel(model, options);
   const result: Model = {
     ...compiled,
-    name: entry.name,
-    ...(entry.description !== undefined && { description: entry.description }),
     provenance: entry.provenance,
+    ...(entry.tags && { tags: entry.tags }),
   };
   sources.set(result, { model, options });
   return result;

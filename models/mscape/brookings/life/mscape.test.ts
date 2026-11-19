@@ -1,8 +1,16 @@
 // SPDX-License-Identifier: EPL-2.0
 import { type Model, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
-import { conwayLife, conwayLifeSmallWorld, smallConwayLife } from '../../../coded/brookings/life';
-import { conwayLifeMscape, conwayLifeSmallWorldMscape, smallConwayLifeMscape } from './index';
+import {
+  conwayLife,
+  conwayLifeSmallWorld,
+  smallConwayLife,
+} from '../../../coded/brookings/life/life-models';
+import { modelsOf } from '../../../catalog/suites';
+
+const [smallConwayLifeMscape, conwayLifeMscape, conwayLifeSmallWorldMscape] = (await modelsOf(
+  'brookings-life',
+)) as [Model, Model, Model];
 
 /** A cell of a mscape model: its attribute values are a slot array, read by attribute ID. */
 interface MscapeCell {

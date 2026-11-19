@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "brookings-classes-coded",
+  "name": "Emergence of Classes (coded)",
+  "description": "A multi-agent bargaining model in which conventions about fair shares, and between tagged groups unequal shares, emerge from local encounters.",
+  "organization": "Brookings Institution",
+  "collection": "Brookings Institution models (from Ascape)",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": ["game theory", "economics"],
+  "models": [
+    {
+      "module": "models.ts#classesModelOne"
+    },
+    {
+      "module": "models.ts#classesFigure2"
+    },
+    {
+      "module": "models.ts#classesFigure3"
+    },
+    {
+      "module": "models.ts#classesModelTwo"
+    },
+    {
+      "module": "models.ts#classesFigure6"
+    },
+    {
+      "module": "models.ts#classesFigure7"
+    },
+    {
+      "module": "models.ts#classesFigure8"
+    },
+    {
+      "module": "models.ts#classesFigure9"
+    },
+    {
+      "module": "models.ts#classesPeyton"
+    }
+  ]
+}

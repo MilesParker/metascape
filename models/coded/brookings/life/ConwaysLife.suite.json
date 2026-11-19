@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "brookings-life-coded",
+  "name": "Conway's Life (coded)",
+  "description": "John Conway's cellular automaton in three Ascape forms: the full model, a small-world neighborhood variant and a condensed version.",
+  "organization": "Brookings Institution",
+  "collection": "Brookings Institution models (from Ascape)",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": ["cellular automata"],
+  "models": [
+    {
+      "module": "life-models.ts#smallConwayLife"
+    },
+    {
+      "module": "life-models.ts#conwayLife"
+    },
+    {
+      "module": "life-models.ts#conwayLifeSmallWorld"
+    }
+  ]
+}

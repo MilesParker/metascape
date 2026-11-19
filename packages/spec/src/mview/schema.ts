@@ -1,0 +1,127 @@
+// SPDX-License-Identifier: EPL-2.0
+//
+// The Zod schema of the mview metamodel (./types.ts), and how an mview that
+// extends another is resolved into a whole one.
+import { z } from 'zod';
+import { resolveOverlays, type OverlayKind, type ResolveOptions } from '../metamodel/resolve';
+import {
+  finite,
+  id,
+  measurementSchema,
+  measurementShape,
+  parseWith,
+  path,
+} from '../runspec/schema';
+import {
+  MVIEW_SCHEMA_VERSION,
+  type ChartSeries,
+  type ChartView,
+  type Exploration,
+  type LegendEntry,
+  type MView,
+  type PeriodView,
+  type RuleSwitch,
+  type SpaceView,
+  type View,
+} from './types';
+
+const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'A colour is written #rrggbb');
+const description = z.string().optional();
+const role = z.enum(['stage', 'aside']).optional();
+
+const chartSeries: z.ZodType<ChartSeries> = z.strictObject({
+  ...measurementShape,
+  label: z.string().optional(),
+  color: color.optional(),
+});
+
+const chartView: z.ZodType<ChartView> = z.strictObject({
+  kind: z.literal('chart'),
+  description,
+  type: z.enum(['timeSeries', 'bars']).optional(),
+  title: z.string(),
+  series: z.array(chartSeries).min(1, 'A chart has at least one series'),
+  role,
+  yMin: finite.optional(),
+  yMax: finite.optional(),
+  yLabel: z.string().optional(),
+});
+
+const legendEntry: z.ZodType<LegendEntry> = z.strictObject({
+  color,
+  label: z.string(),
+  mark: z.enum(['cell', 'agent', 'link']).optional(),
+});
+
+const spaceView: z.ZodType<SpaceView> = z.strictObject({
+  kind: z.literal('space'),
+  description,
+  space: path,
+  agent: id.optional(),
+  title: z.string().optional(),
+  role,
+  hidden: z.boolean().optional(),
+  legend: z.array(legendEntry).optional(),
+  background: color.optional(),
+  occupantShape: z.enum(['circle', 'square']).optional(),
+});
+
+const view: z.ZodType<View> = z.discriminatedUnion('kind', [
+  chartView as z.ZodType<ChartView> & z.ZodObject,
+  spaceView as z.ZodType<SpaceView> & z.ZodObject,
+]);
+
+const periodView: z.ZodType<PeriodView> = z.strictObject({
+  description,
+  name: z.string(),
+  plural: z.string().optional(),
+  start: z.union([finite, z.strictObject({ parameter: path })]).optional(),
+});
+
+const ruleSwitch: z.ZodType<RuleSwitch> = z.strictObject({
+  agent: path,
+  enable: z.array(id).optional(),
+  disable: z.array(id).optional(),
+});
+
+const exploration: z.ZodType<Exploration> = z.strictObject({
+  description,
+  title: z.string(),
+  parameters: z.record(path, z.union([z.boolean(), finite, z.string()])).optional(),
+  rules: z.array(ruleSwitch).optional(),
+});
+
+export const mviewSchema: z.ZodType<MView> = z.strictObject({
+  schemaVersion: z.literal(MVIEW_SCHEMA_VERSION),
+  id,
+  label: z.string().optional(),
+  description,
+  summary: z.string().optional(),
+  views: z.record(id, view).optional(),
+  measures: z.array(measurementSchema).optional(),
+  period: periodView.optional(),
+  explorations: z.record(id, exploration).optional(),
+  fields: z.record(path, z.record(id, z.string().nullable())).optional(),
+  live: z.array(path).optional(),
+});
+
+/** Validates the structure of a whole mview, throwing a `ModelFormatError` that lists every problem. */
+export const parseMView = (input: unknown): MView => parseWith(mviewSchema, input);
+
+/** Mview files (overlays of mviews). */
+export const MVIEW_OVERLAY: OverlayKind = {
+  noun: 'mview',
+  text: ['label', 'description'],
+  schemaVersion: MVIEW_SCHEMA_VERSION,
+};
+
+/**
+ * Resolves an mview file into a whole {@link MView}: if it `extends` another,
+ * that one's own chain applied first, found by `id` among `options.bases`,
+ * then its additions, replacements and removals by path. The files are never
+ * changed. Throws a `ModelFormatError` for an overlay that does not apply or a
+ * result that is not an mview.
+ */
+export function resolveMView(source: unknown, options: ResolveOptions = {}): MView {
+  return parseMView(resolveOverlays(source, options, MVIEW_OVERLAY));
+}

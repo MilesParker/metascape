@@ -1,7 +1,8 @@
 {
   "schemaVersion": 2,
   "id": "wikiExample",
-  "label": "WikiExample",
+  "label": "Wiki Example",
+  "description": "Individuals of random ages scattered over a bounded city grid each period move next to a randomly chosen individual of the same age within their vision, so same-aged individuals gradually cluster together.",
   "pluralLabel": "WikiExamples",
   "language": "typescript",
   "attributes": {

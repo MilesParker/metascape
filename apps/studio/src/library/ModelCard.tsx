@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EPL-2.0
 import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
-import { sourceOf, type ManifestFamily, type ManifestModel } from '../catalog';
+import { sourceOf, type ManifestSuite, type ManifestModel } from '../catalog';
 import { cn } from '../lib/cn';
 
 /** A model's pre-rendered picture, crisp for lattices, letterboxed in its box. */
@@ -40,18 +40,18 @@ export function Thumb({
 }
 
 /**
- * A family in the Library: picture, name, summary, how many models, and where
- * it came from. It opens `model`, the family's first or the best search match.
+ * A suite in the Library: picture, name, summary, how many models, and where
+ * it came from. It opens `model`, the suite's first or the best search match.
  */
-export function FamilyCard({
-  family,
+export function SuiteCard({
+  suite,
   model,
 }: {
-  readonly family: ManifestFamily;
+  readonly suite: ManifestSuite;
   readonly model: ManifestModel;
 }): ReactElement {
-  const count = family.models.length;
-  const summary = count > 1 ? (family.description ?? model.summary) : model.summary;
+  const count = suite.models.length;
+  const summary = count > 1 ? (suite.description ?? model.summary) : model.summary;
   return (
     <Link
       to="/models/$modelId"
@@ -63,18 +63,18 @@ export function FamilyCard({
       <div className="flex flex-1 flex-col gap-1 p-3.5">
         <h3
           className="text-sm leading-snug font-semibold tracking-tight text-fg group-hover:text-accent"
-          title={family.name}
+          title={suite.name}
         >
-          {count > 1 ? family.name : model.name}
+          {count > 1 ? suite.name : model.name}
         </h3>
         <p className="line-clamp-2 text-[13px] text-muted">{summary}</p>
         <div className="mt-auto flex items-center gap-3 pt-2 text-2xs text-faint">
           {count > 1 && (
             <span className="tnum">
-              {count} {family.path === 'tutorial' ? 'steps' : 'models'}
+              {count} {suite.path === 'tutorial' ? 'steps' : 'models'}
             </span>
           )}
-          <span className="ml-auto">{sourceOf(family)}</span>
+          <span className="ml-auto">{sourceOf(suite)}</span>
         </div>
       </div>
     </Link>

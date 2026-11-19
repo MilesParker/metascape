@@ -84,7 +84,7 @@ export const multipleGasIVh = batch('MultipleGAS_IV_h', gasIVh, 100);
 /** `MultipleGAS_IV_i`: GAS_IV_i to period 100. */
 export const multipleGasIVi = batch('MultipleGAS_IV_i', gasIVi, 100);
 
-/** Every legacy batch harness of the family. */
+/** Every legacy batch harness of the suite. */
 export const sugarscapeBatches: readonly SugarscapeBatch[] = [
   multipleGasII2,
   multipleGasIVa,

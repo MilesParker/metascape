@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "ascape-boids",
+  "name": "Boids",
+  "description": "Craig Reynolds' Boids (1987) as implemented in Ascape: flocking in a wrapped plane from prioritized local steering rules, with a red team that only avoids obstacles and a blue team that flocks.",
+  "organization": "Ascape",
+  "collection": "Ascape example models",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": ["flocking"],
+  "models": [
+    {
+      "module": "boids.ts#boidsAscape"
+    }
+  ]
+}

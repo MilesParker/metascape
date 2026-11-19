@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "brookings-civil-violence",
+  "name": "Civil Violence",
+  "description": "Joshua Epstein's civil violence model of rebellion against a central authority (Model I), written as an mscape model, with the runs of the paper.",
+  "organization": "Brookings Institution",
+  "collection": "Brookings Institution models (from Ascape)",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": [
+    "conflict"
+  ],
+  "provenance": {
+    "authors": "Joshua M. Epstein",
+    "citation": "Epstein, J. M. (2002). Modeling civil violence: An agent-based computational approach. PNAS, 99(suppl. 3), 7243-7250.",
+    "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelI",
+    "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+  },
+  "mview": "CivilViolence.mview.json",
+  "models": [
+    {
+      "file": "CivilViolenceI.mscape.json",
+      "runSpecs": [
+        "params/run1.run.json",
+        "params/run2.run.json",
+        "params/runs345.run.json",
+        "params/run3.run.json",
+        "params/run4.run.json",
+        "params/run5.run.json"
+      ]
+    }
+  ]
+}

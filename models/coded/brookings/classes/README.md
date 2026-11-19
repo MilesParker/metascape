@@ -32,7 +32,7 @@ The legacy `SimplexView` plots each agent in a triangle by the proportions of hi
 - The payoffs were static fields in Java, so `BargainingModelPeyton` setting 0.1/0.3/0.5 leaked into every model later run in the same JVM. Here they are ordinary parameters per model. Defaults: 0.3, 0.5 and 0.7 (high is `1 - low` in the legacy code but is not updated if low changes; kept independent).
 - Estimated payoffs are computed in 32-bit float arithmetic (`Math.fround`), as in the Java `float`, so exact ties break the same way.
 - Kept: a memory of 0 counts (before the first play of tagged agents) gives all-equal estimates, so the first demand is a uniform random pick.
-- Kept: in the legacy `Figure6` family the counts are calculated once at start (rule "Intra High/Low", the fourth, always active); `Figure7` selects the first rule of that name by name lookup, which is the high/low start, not the count rule. The Peyton, Two and One models do not calculate counts at start.
+- Kept: in the legacy `Figure6` suite the counts are calculated once at start (rule "Intra High/Low", the fourth, always active); `Figure7` selects the first rule of that name by name lookup, which is the high/low start, not the count rule. The Peyton, Two and One models do not calculate counts at start.
 - `initializeMemoryRandom(tag)` exists in the legacy code and is ported but unused.
 - Random streams differ from Java; runs are deterministic per seed.
 - `BargainingModelBase` itself (no views) is not exposed as a model.

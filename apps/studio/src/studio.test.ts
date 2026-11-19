@@ -1,17 +1,21 @@
 // @vitest-environment jsdom
 // SPDX-License-Identifier: EPL-2.0
-import { RootScape } from '@metascape/engine';
-import { life } from '@metascape/models';
+import { RootScape, type Model } from '@metascape/engine';
+import { modelsOf } from '@metascape/models/suites';
 import { describe, expect, it } from 'vitest';
 import {
   introductory,
-  libraryFamilies,
+  librarySuites,
   manifest,
   modelById,
   pathPosition,
   searchModels,
   shortName,
 } from './catalog';
+
+const life = (await modelsOf('metascape-examples-coded')).find(
+  (model) => model.name === 'Game of Life (coded)',
+) as Model;
 import { displayKeys, matchesKeys } from './lib/commands';
 import {
   decodeRules,
@@ -67,18 +71,18 @@ describe('the catalogue', () => {
     expect(searchModels('zzzz')).toEqual([]);
   });
 
-  it('lists every family once, introductory ones first, and opens the best match', () => {
-    const all = libraryFamilies('');
-    expect(all).toHaveLength(manifest.families.length);
-    expect(new Set(all.map((f) => f.family.id)).size).toBe(all.length);
+  it('lists every suite once, introductory ones first, and opens the best match', () => {
+    const all = librarySuites('');
+    expect(all).toHaveLength(manifest.suites.length);
+    expect(new Set(all.map((f) => f.suite.id)).size).toBe(all.length);
     expect(all[0]!.model.id).toBe(modelById(introductory[0]!)!.id);
-    const trade = libraryFamilies('trade as in the book');
+    const trade = librarySuites('trade as in the book');
     expect(trade[0]!.model.id).toBe('sugarscape-iv-a-trade-as-in-the-book');
   });
 
   it('has every introductory model and every path in order', () => {
     for (const id of introductory) expect(modelById(id), id).toBeDefined();
-    const bionland = manifest.families.find((f) => f.id === 'ascape-bionland')!;
+    const bionland = manifest.suites.find((f) => f.id === 'ascape-bionland')!;
     expect(bionland.path).toBe('tutorial');
     const second = modelById(bionland.models[1]!)!;
     expect(pathPosition(second)).toMatchObject({ index: 1, count: bionland.models.length });

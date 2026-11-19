@@ -3,7 +3,7 @@
   "id": "markets",
   "label": "Markets",
   "pluralLabel": "Marketss",
-  "description": "",
+  "description": "Traders hold instruments, parcels of shares in firms, and each period ask a new price for one they hold; a trader then picks a random firm and buys an asked instrument of that firm if it can afford it, which also sets the firm's last price. Firm earnings drift randomly.",
   "language": "typescript",
   "attributes": {
     "traderCount": {

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "brookings-prisoners-dilemma",
+  "name": "Demographic Prisoner's Dilemma",
+  "description": "Joshua Epstein's demographic Prisoner's Dilemma: fixed-strategy players move, play their neighbors, reproduce when rich and die when broke, and zones of cooperation emerge.",
+  "organization": "Brookings Institution",
+  "collection": "Brookings Institution models (from Ascape)",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": ["game theory", "demography"],
+  "models": [
+    {
+      "module": "models.ts#pd2d"
+    },
+    {
+      "module": "models.ts#pd2dSmallWorld"
+    },
+    {
+      "module": "models.ts#pd2dCellular"
+    },
+    {
+      "module": "models.ts#pd2dDemo"
+    }
+  ]
+}

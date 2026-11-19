@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "amp-sir",
+  "name": "SIR (system dynamics)",
+  "description": "The classic susceptible, infected and recovered compartment model as stocks and flows.",
+  "organization": "Eclipse AMP",
+  "collection": "Eclipse AMP example models",
+  "license": "EPL-2.0",
+  "tags": ["epidemics", "system dynamics"],
+  "models": [
+    {
+      "module": "sir.ts#sir"
+    }
+  ]
+}

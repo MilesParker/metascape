@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "metascape-examples",
+  "name": "Introductory examples",
+  "description": "Well-known models written afresh for Metascape as short, readable examples, as mscape models.",
+  "organization": "Metascape",
+  "collection": "Metascape examples",
+  "license": "EPL-2.0",
+  "provenance": {
+    "note": "Written in mscape models from the coded model. Periodic is an attribute of the lattice, which sets its border rule, as the width and the height are."
+  },
+  "mview": "Life.mview.json",
+  "models": [
+    {
+      "file": "Life.mscape.json",
+      "tags": [
+        "cellular automata",
+        "emergence"
+      ]
+    }
+  ]
+}

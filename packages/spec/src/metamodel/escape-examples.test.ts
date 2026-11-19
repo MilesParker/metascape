@@ -2,7 +2,8 @@
 /// <reference types="node" />
 import { RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
-import { exampleMethods } from '../../../../models/mscape/amp/methods';
+import type { MethodImplementations } from './method';
+import { methods as stupidModel5 } from '../../../../models/mscape/amp/stupid-model/StupidModel5.methods';
 import { ampFiles, readAmp } from '../amp-examples';
 import { compileModel } from './interpreter';
 import { MethodCodeError } from './model-index';
@@ -10,6 +11,9 @@ import { InterpAgent } from './runtime';
 import { parseModel } from './schema';
 
 // The Escape examples of AMP, as the translation (../metaabm) writes them.
+
+/** The hand-written implementations of the examples' methods, by example. */
+const exampleMethods: Record<string, MethodImplementations> = { StupidModel5: stupidModel5 };
 const examples = ampFiles('.mscape.json').map((name) => name.slice(0, -'.mscape.json'.length));
 
 const load = (name: string) => parseModel(JSON.parse(readAmp(`${name}.mscape.json`)));

@@ -6,15 +6,15 @@ import {
   cvModelIRun3,
   cvModelIRun4,
   cvModelIRun5,
-  cvModelIIRun1,
-  cvModelIIRun4aandb,
-  cvModelInterGroupRetr,
   cvModelIRun2,
   cvModelIRun1,
   cvModelI,
-  family,
-} from './index';
+} from './model-i';
+import { cvModelIIRun1, cvModelIIRun4aandb, cvModelInterGroupRetr } from './model-ii';
+import { suiteLoaders } from '../../../catalog/suites';
 import { findNearest, forEachWithin } from './vision';
+
+const suite = await suiteLoaders['brookings-civil-violence-coded']!();
 
 const SMALL = { width: 20, height: 20 };
 const make = (model: Model, seed: number | string = 1, parameters: Record<string, number> = {}) =>
@@ -23,16 +23,16 @@ const make = (model: Model, seed: number | string = 1, parameters: Record<string
     parameters: { ...SMALL, ...parameters } as never,
   });
 
-describe('family', () => {
+describe('suite', () => {
   it('lists 14 uniquely named models in the right collection', () => {
-    expect(family.id).toBe('brookings-civil-violence-coded');
-    expect(family.collection).toBe('Brookings Institution models (from Ascape)');
-    expect(family.models).toHaveLength(14);
-    expect(new Set(family.models.map((m) => m.name)).size).toBe(14);
+    expect(suite.id).toBe('brookings-civil-violence-coded');
+    expect(suite.collection).toBe('Brookings Institution models (from Ascape)');
+    expect(suite.models).toHaveLength(14);
+    expect(new Set(suite.models.map((m) => m.name)).size).toBe(14);
   });
 
   it('gives every model full provenance', () => {
-    for (const m of family.models) {
+    for (const m of suite.models) {
       expect(m.provenance?.authors).toBe('Joshua M. Epstein');
       expect(m.provenance?.citation).toContain('Modeling civil violence');
       expect(m.provenance?.portedFrom).toMatch(/^Ascape 5\.6\.1, edu\.brook\.cv\./);
@@ -40,7 +40,7 @@ describe('family', () => {
     }
   });
 
-  for (const model of family.models) {
+  for (const model of suite.models) {
     describe(model.name, () => {
       it('runs 30 periods with views that only name recorded series', () => {
         const root = make(model);

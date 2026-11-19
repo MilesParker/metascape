@@ -39,7 +39,7 @@ import { SugarscapeWorld, type SpiceSettings, type SugarSettings } from './world
 /** The legacy lattice is always 50 x 50 (`GAS_Base.createScape`). */
 export const LATTICE_SIZE = 50;
 
-/** The citation every model of the family carries. */
+/** The citation every model of the suite carries. */
 export const CITATION =
   'Epstein, J. M., & Axtell, R. (1996). Growing Artificial Societies: Social Science from the Bottom Up. ' +
   'Brookings Institution Press and MIT Press.';

@@ -38,7 +38,7 @@ come from the source comments and the book's chapter structure.
 | `batch.ts`          | The `Multiple*` batch harnesses as experiment designs                                                    |
 | `ascape-space.ts`   | Ascape semantics: line-of-sight order, `findMaximum` ties, random free cell, `uniqueSeries`, `Diffusion` |
 
-## Beside the mscape family
+## Beside the mscape suite
 
 II-1, II-2 and II-3 are also mscape models, in `models/mscape/brookings/sugarscape/`; the coded ports
 here are named "… (coded)".
@@ -81,7 +81,7 @@ Each `Multiple*` class subclasses a model, replaces all its views with a
 `DataOutputView` (every statistic of every period written to a file under
 `C:\ResultData`) and sets a stop period: 100 for `MultipleGAS_II_2`,
 `_IV_c` … `_IV_i`, 1000 for `_IV_a`, 2000 for `_IV_b`. They are batch harnesses,
-not models, so they are not in the family. `batch.ts` expresses each as
+not models, so they are not in the suite. `batch.ts` expresses each as
 `{ legacyClass, model, design }` for `runExperiment(model, design)`
 (`packages/engine/src/run/experiment.ts`): one run to the stop period, whose row
 holds the final value of every recorded series. The per-period file is not

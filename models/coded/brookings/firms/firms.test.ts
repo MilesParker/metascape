@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: EPL-2.0
 import { RootScape, type Scape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
-import { family } from './index';
+import { suiteLoaders } from '../../../catalog/suites';
 import { UtilityFunction, output, type Employee, type Firm } from './firms';
 
-const model = family.models[0]!;
+const suite = await suiteLoaders['brookings-firms']!();
+
+const model = suite.models[0]!;
 const make = (seed: number | string = 1, employees = 100) =>
   new RootScape(model as never, { seed, parameters: { employees } as never });
 const emps = (root: RootScape) => [...(root.findScape('employees') as Scape<Employee>)];

@@ -69,7 +69,7 @@ export const gaParameters = {
   }),
 } as const;
 
-/** The parameter schema type of every model of the family. */
+/** The parameter schema type of every model of the suite. */
 export type GaParameters = typeof gaParameters;
 /** The resolved parameter values. */
 export type GaParams = ParameterValues<GaParameters>;
@@ -299,7 +299,7 @@ export function historyBits(memory: number): number {
 /** The play rules a variant switches on, besides the always-on rules. */
 export type PlayRule = 'random' | 'closest' | 'furthest' | 'preference';
 
-/** Variations among the models of the family. */
+/** Variations among the models of the suite. */
 export interface GaBuildOptions {
   /** Which play rules are selected. */
   readonly plays: readonly PlayRule[];

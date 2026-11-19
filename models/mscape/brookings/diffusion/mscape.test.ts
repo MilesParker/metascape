@@ -1,21 +1,24 @@
 // SPDX-License-Identifier: EPL-2.0
 import { type Model, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
+import { abcDiffusion } from '../../../coded/brookings/diffusion/abc-model';
 import {
-  abcDiffusion,
   abcdefDiffusion,
-  abDiffusion,
   bigAbcdefDiffusion,
-  family as codedFamily,
-} from '../../../coded/brookings/diffusion';
-import {
+} from '../../../coded/brookings/diffusion/abcdef-models';
+import { abDiffusion } from '../../../coded/brookings/diffusion/ab-model';
+import { suiteLoaders } from '../../../catalog/suites';
+
+const codedSuite = await suiteLoaders['brookings-diffusion-coded']!();
+const suite = await suiteLoaders['brookings-diffusion']!();
+
+const [
+  abDiffusionMscape,
   abcDiffusionMscape,
   abcdefDiffusionMscape,
-  abDiffusionMscape,
-  bigAbcdefDiffusionBWMscape,
   bigAbcdefDiffusionMscape,
-  family,
-} from './index';
+  bigAbcdefDiffusionBWMscape,
+] = suite.models as [Model, Model, Model, Model, Model];
 
 /** A cell of a mscape model: its attribute values are a slot array, read by attribute ID. */
 interface MscapeCell {
@@ -33,10 +36,10 @@ const read = (cell: MscapeCell, id: string) =>
   cell.values[cell.info.attributes.findIndex((a) => a.id === id)];
 
 describe('Diffusion, as mscape models', () => {
-  it('lists a model for each model of the coded family, named for it', () => {
-    expect(family.models).toHaveLength(5);
-    expect(codedFamily.models.map((model) => model.name)).toEqual(
-      family.models.map((model) => `${model.name} (coded)`),
+  it('lists a model for each model of the coded suite, named for it', () => {
+    expect(suite.models).toHaveLength(5);
+    expect(codedSuite.models.map((model) => model.name)).toEqual(
+      suite.models.map((model) => `${model.name} (coded)`),
     );
   });
 

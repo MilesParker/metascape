@@ -1,7 +1,8 @@
 {
   "schemaVersion": 2,
   "id": "stupidModel2",
-  "label": "Stupid Model 2",
+  "label": "StupidModel 2",
+  "description": "Bugs move as in StupidModel 1 and also grow by one each period; their colour fades from white to red with size.",
   "pluralLabel": "Stupid Model 2s",
   "language": "typescript",
   "attributes": {

@@ -12,13 +12,13 @@ current: remove items when they are done.
 
 ## Next work
 
-- **Studio metadata, family by family.** The redesign (see `docs/design-brief.md`, as
+- **Studio metadata, suite by suite.** The redesign (see `docs/design-brief.md`, as
   amended by `docs/design-changes.md`) renders everything from model metadata with
   fallbacks. Declared legends, readable series labels, time units, `live` parameters, rule
   descriptions, inspector field names and things to try exist for the introductory models
-  and the brief's stress models; the other families show no legend, humanized identifiers
+  and the brief's stress models; the other suites show no legend, humanized identifiers
   and periods. A parameter may be marked `live` only where the model reads it afresh each period
-  (the catalogue test checks it has an effect). Work through the ported families most used
+  (the catalogue test checks it has an effect). Work through the ported suites most used
   first (Sugarscape, Civil Violence, Anasazi), without changing model behaviour.
 - **Interventions in the address.** A link holds the starting configuration; changes made
   during a run are marked on the charts but not replayed from the link.
@@ -31,7 +31,7 @@ current: remove items when they are done.
 
 ## Engine gaps found while porting
 
-Each was worked around locally in the family that needed it; move into the engine when a
+Each was worked around locally in the suite that needed it; move into the engine when a
 second user appears.
 
 - **Ascape-exact neighbourhood search:** done (2026-11-18). The engine's `LatticeRanks`
@@ -101,6 +101,14 @@ they are converted. What follows from it, still to design:
   would contain a bug in the generator, let Studio stop a model that runs away (an endless cascade
   of causes, a population that explodes), and keep the page responsive. It would also be the one
   place a Content-Security-Policy need allow `unsafe-eval`, if Studio ever sets one.
+- **Suites and mviews** (done, 2026-11-19; `docs/suites-and-mviews.md`). A suite file
+  (`Name.suite.json`) says what a set of models is and who made it; an mview (`Name.mview.json`) says
+  how a model is presented. The catalogue finds suites by their files. No mscape suite has
+  TypeScript besides tests and method implementations. **Coded suites keep their presentation in
+  TypeScript** (views, legends, periods, things to try, inspector fields, live parameters, summary,
+  and each model's name, description and provenance) until each model is converted to an mscape
+  model; their suite files only name the modules. Still open in the design: the naming questions
+  N1 to N7 and Q1 to Q6 there, which were used as proposed.
 - **Reviewable files.** A pull request is only as good as its diff: a canonical serialization
   (stable key order and formatting), stable IDs, and small files (overlays for model chains, above).
 - **Checks on a pull request:** the checker, a run of some periods, the model's run tests (ATest),
@@ -158,7 +166,7 @@ Open for the owner:
   models written from coded ports carry the explanations of the port and of the legacy Java in their
   descriptions: converting a coded model must carry the comments of both into the model, as the
   pilot models and the first batch's do.
-- **Open question (owner): when to retire a coded family** once the mscape family beside it covers it, as the AMP ports were retired when their mscape models replaced them.
+- **Open question (owner): when to retire a coded suite** once the mscape suite beside it covers it, as the AMP ports were retired when their mscape models replaced them.
 - **Speed.** Mscape models run as generated JavaScript by default, with the same
   runs as the interpreter (`docs/codegen.md`). They are now about 2 to 4 times slower per period than
   the ports (Sugarscape II-1, Civil Violence I, Heatbugs), and 20 times for Classes, against 12 to
@@ -167,7 +175,7 @@ Open for the owner:
 
 Gaps found, to fill when a model needs them (D4):
 
-- curation measures: ratios, means over a qualified subset, products and scaled series (Civil
+- mview measures: ratios, means over a qualified subset, products and scaled series (Civil
   Violence's Measures Chart);
 - a change of a parameter at a period, in a run spec (Civil Violence Runs 3 to 5 use inert
   parameters and a rule instead);
@@ -199,4 +207,4 @@ editor exists.
 - `edu.brooksantafe` Heatbugs from Ascape: its directory carries a GNU GPL notice. The AMP
   Heatbugs is ported instead.
 - UI code (Swing views, customizers, 3D views) and file-export harnesses; batch harnesses became
-  experiment designs where they had a model behind them. Each family README lists these.
+  experiment designs where they had a model behind them. Each suite README lists these.

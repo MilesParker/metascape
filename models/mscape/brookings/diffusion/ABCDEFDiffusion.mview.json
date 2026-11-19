@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "abcdefDiffusion",
+  "extends": "abDiffusion",
+  "label": "ABCDEF Diffusion",
+  "description": "As the AB model's, with a line for each action of the ABCDEF model.",
+  "replace": {
+    "views.cellsPlayingEachAction.series": [
+      {
+        "measure": "count",
+        "agent": "cell",
+        "attribute": "action",
+        "qualifier": "a",
+        "label": "Plays A"
+      },
+      {
+        "measure": "count",
+        "agent": "cell",
+        "attribute": "action",
+        "qualifier": "b",
+        "label": "Plays B"
+      },
+      {
+        "measure": "count",
+        "agent": "cell",
+        "attribute": "action",
+        "qualifier": "c",
+        "label": "Plays C"
+      },
+      {
+        "measure": "count",
+        "agent": "cell",
+        "attribute": "action",
+        "qualifier": "d",
+        "label": "Plays D"
+      },
+      {
+        "measure": "count",
+        "agent": "cell",
+        "attribute": "action",
+        "qualifier": "e",
+        "label": "Plays E"
+      },
+      {
+        "measure": "count",
+        "agent": "cell",
+        "attribute": "action",
+        "qualifier": "f",
+        "label": "Plays F"
+      }
+    ]
+  }
+}

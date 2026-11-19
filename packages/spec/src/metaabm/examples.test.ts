@@ -2,7 +2,8 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { exampleMethods } from '../../../../models/mscape/amp/methods';
+import type { MethodImplementations } from '../metamodel/method';
+import { methods as stupidModel5 } from '../../../../models/mscape/amp/stupid-model/StupidModel5.methods';
 import { ampFiles, readAmp } from '../amp-examples';
 import { checkModel } from '../metamodel/check';
 import { stupidModel1 } from '../metamodel/examples/stupid-model-1';
@@ -10,6 +11,8 @@ import { parseModel } from '../metamodel/schema';
 import { renderTranslation } from './render';
 import { translateMetaabm, type TranslationDiagnostic } from './translate';
 
+/** The hand-written implementations of the examples' methods, by example. */
+const exampleMethods: Record<string, MethodImplementations> = { StupidModel5: stupidModel5 };
 const examples = new URL('../../examples/', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, examples), 'utf8');
 const escape = ampFiles('.metaabm').map((name) => name.slice(0, -'.metaabm'.length));
@@ -58,9 +61,8 @@ describe('the Escape examples', () => {
       expect(checkModel(model)).toEqual([]);
     });
 
-    it('is the translated example that is committed beside it', () => {
+    it('has the diagnostics of its translation beside it', () => {
       const rendered = renderTranslation(readAmp(`${name}.metaabm`), { methods });
-      expect(readAmp(`${name}.mscape.json`)).toBe(rendered.model);
       expect(readAmp(`${name}.diagnostics.json`)).toBe(rendered.diagnostics);
     });
   });

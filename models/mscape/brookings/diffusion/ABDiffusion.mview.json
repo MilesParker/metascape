@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "abDiffusion",
+  "label": "AB Diffusion",
+  "description": "How the AB model is shown: the lattice, and how many cells play each action.",
+  "views": {
+    "cellsPlayingEachAction": {
+      "kind": "chart",
+      "title": "Cells playing each action",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "cell",
+          "attribute": "action",
+          "qualifier": "a",
+          "label": "Plays A"
+        },
+        {
+          "measure": "count",
+          "agent": "cell",
+          "attribute": "action",
+          "qualifier": "b",
+          "label": "Plays B"
+        }
+      ],
+      "yMin": 0
+    }
+  }
+}

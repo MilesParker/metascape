@@ -2,19 +2,19 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Search } from 'lucide-react';
 import { useMemo, useRef, type ReactElement } from 'react';
-import { libraryFamilies, manifest } from '../catalog';
+import { librarySuites, manifest } from '../catalog';
 import { useCommands } from '../lib/commands';
 import { TopBar } from '../shell/TopBar';
 import { Kbd } from '../ui/primitives';
-import { FamilyCard } from './ModelCard';
+import { SuiteCard } from './ModelCard';
 
-/** Every family of models as one grid of cards, with a search. */
+/** Every suite of models as one grid of cards, with a search. */
 export function LibraryPage(): ReactElement {
   const search = useSearch({ from: '/' });
   const navigate = useNavigate({ from: '/' });
   const input = useRef<HTMLInputElement>(null);
   const query = search.q ?? '';
-  const results = useMemo(() => libraryFamilies(query), [query]);
+  const results = useMemo(() => librarySuites(query), [query]);
 
   useCommands([
     {
@@ -35,8 +35,8 @@ export function LibraryPage(): ReactElement {
             <div className="min-w-0 flex-1">
               <h1 className="text-2xl font-semibold tracking-tight">Library</h1>
               <p className="mt-1 text-[13px] text-muted">
-                {manifest.models.length} agent-based models in {manifest.families.length} families,
-                from Ascape, Eclipse AMP, the Brookings Institution and Metascape.
+                {manifest.models.length} agent-based models in {manifest.suites.length} suites, from
+                Ascape, Eclipse AMP, the Brookings Institution and Metascape.
               </p>
             </div>
             <div className="relative w-full max-w-sm">
@@ -77,11 +77,11 @@ export function LibraryPage(): ReactElement {
           ) : (
             <ul
               className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4"
-              aria-label={query ? 'Matching families' : 'Families'}
+              aria-label={query ? 'Matching suites' : 'Suites'}
             >
-              {results.map(({ family, model }) => (
-                <li key={family.id} className="flex [&>a]:flex-1">
-                  <FamilyCard family={family} model={model} />
+              {results.map(({ suite, model }) => (
+                <li key={suite.id} className="flex [&>a]:flex-1">
+                  <SuiteCard suite={suite} model={model} />
                 </li>
               ))}
             </ul>

@@ -20,9 +20,8 @@ the model names and the step structure (random movement, growth, food, consumpti
 
 ## Where the models come from
 
-Each model is its `.metaabm` file, translated into mscape models
-(`*.mscape.json`, written by `npm run translate-examples`) and run by the
-interpreter. The `.metaabm` files are in `models/legacy/amp/stupid-model/`. Nothing in this folder describes behaviour.
+Each model was translated from its `.metaabm` file into an mscape model (`*.mscape.json`), now the
+model of record, and is run by the interpreter. `StupidModel.suite.json` lists them. The `.metaabm` files are in `models/legacy/amp/stupid-model/`. Nothing in this folder describes behaviour.
 
 | Model         | File                   | What the bugs and habitats do                                                                   |
 | ------------- | ---------------------- | ----------------------------------------------------------------------------------------------- |
@@ -39,5 +38,5 @@ marked as provided, and no code (R21 in `docs/metamodel-review.md`).
 ## What the catalogue adds
 
 The originals gather no statistics but the number of bugs, which does not change. So that the charts
-show something, `index.ts` also gathers bug size (steps 2, 3 and 5) and habitat food (steps 3 and 5), and
+show something, the mviews (`StupidModel2.mview.json`, and `StupidModel3.mview.json`, which extends it) also gather bug size (steps 2, 3 and 5) and habitat food (steps 3 and 5), and
 charts them. This only records values; it changes nothing in the run.

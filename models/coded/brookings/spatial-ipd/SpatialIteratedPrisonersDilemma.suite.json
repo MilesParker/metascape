@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "brookings-spatial-ipd",
+  "name": "Spatial Iterated Prisoner's Dilemma (GA)",
+  "description": "Players on a lattice evolve memory-based strategies for the iterated Prisoner's Dilemma with mutation and crossover, choosing partners at random, by genetic similarity or by an evolved preference.",
+  "organization": "Brookings Institution",
+  "collection": "Brookings Institution models (from Ascape)",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": ["game theory", "evolution"],
+  "models": [
+    {
+      "module": "models.ts#pd2dga"
+    },
+    {
+      "module": "models.ts#pd2dgaRandom"
+    },
+    {
+      "module": "models.ts#pd2dgaClosest"
+    },
+    {
+      "module": "models.ts#pd2dgaFurthest"
+    },
+    {
+      "module": "models.ts#pd2dgaPreference"
+    },
+    {
+      "module": "models.ts#pd2dgaMulti"
+    },
+    {
+      "module": "models.ts#pd2dgaMultiple"
+    },
+    {
+      "module": "models.ts#pd2dgaMultipleTo"
+    }
+  ]
+}

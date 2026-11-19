@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "demographicPd",
+  "label": "Demographic Prisoner's Dilemma",
+  "description": "How the model is shown: the players and how many cooperate, and their mean wealth and age.",
+  "views": {
+    "playersAndCooperators": {
+      "kind": "chart",
+      "title": "Players and cooperators",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "player"
+        },
+        {
+          "measure": "count",
+          "agent": "player",
+          "attribute": "cooperate"
+        }
+      ],
+      "yMin": 0
+    },
+    "playerWealthAndAge": {
+      "kind": "chart",
+      "title": "Player wealth and age",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "player",
+          "attribute": "wealth"
+        },
+        {
+          "measure": "average",
+          "agent": "player",
+          "attribute": "age"
+        }
+      ]
+    }
+  }
+}

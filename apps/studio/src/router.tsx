@@ -8,7 +8,7 @@ import {
   notFound,
 } from '@tanstack/react-router';
 import { modelById } from './catalog';
-import { loadFamily } from './catalog/loaders';
+import { loadSuite } from './catalog/loaders';
 import { LabPage } from './library/LabPage';
 import { LibraryPage } from './library/LibraryPage';
 import { NotFound } from './library/NotFound';
@@ -32,12 +32,12 @@ export const modelRoute = createRoute({
   loader: async ({ params }) => {
     const entry = modelById(params.modelId);
     if (!entry) throw notFound();
-    const models = await loadFamily(entry.familyId);
+    const models = await loadSuite(entry.suiteId);
     const model = models.get(entry.id);
     if (!model) throw notFound();
     return { entry, model };
   },
-  // The model code stays loaded; only the family module is fetched, once.
+  // The model code stays loaded; only the suite module is fetched, once.
   staleTime: Infinity,
   pendingMs: 120,
   pendingComponent: WorkbenchPending,

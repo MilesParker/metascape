@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "brookings-civil-violence-coded",
+  "name": "Civil Violence (coded)",
+  "description": "Joshua Epstein's civil violence models: rebellion against a central authority (Model I) and violence between two groups with cops as peacekeepers (Model II), with the runs of the paper.",
+  "organization": "Brookings Institution",
+  "collection": "Brookings Institution models (from Ascape)",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": ["conflict"],
+  "models": [
+    {
+      "module": "model-i.ts#cvModel"
+    },
+    {
+      "module": "model-i.ts#cvModelI"
+    },
+    {
+      "module": "model-i.ts#cvModelIRun1"
+    },
+    {
+      "module": "model-i.ts#cvModelIRun2"
+    },
+    {
+      "module": "model-i.ts#cvModelIRun3and4and5"
+    },
+    {
+      "module": "model-i.ts#cvModelIRun3"
+    },
+    {
+      "module": "model-i.ts#cvModelIRun4"
+    },
+    {
+      "module": "model-i.ts#cvModelIRun5"
+    },
+    {
+      "module": "model-ii.ts#cvModelInterGroup"
+    },
+    {
+      "module": "model-ii.ts#cvModelInterGroupRetr"
+    },
+    {
+      "module": "model-ii.ts#cvModelII"
+    },
+    {
+      "module": "model-ii.ts#cvModelIIRun1"
+    },
+    {
+      "module": "model-ii.ts#cvModelIIRun2and3"
+    },
+    {
+      "module": "model-ii.ts#cvModelIIRun4aandb"
+    }
+  ]
+}

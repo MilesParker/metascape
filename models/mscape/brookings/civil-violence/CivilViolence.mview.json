@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "civilViolence",
+  "label": "Civil Violence",
+  "description": "How Model I is shown, as the coded port shows it: the lattice, the citizens by state, and their mean grievance and risk aversion.",
+  "views": {
+    "populationChart": {
+      "kind": "chart",
+      "title": "Population Chart",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "citizen",
+          "attribute": "state",
+          "qualifier": "active"
+        },
+        {
+          "measure": "count",
+          "agent": "citizen",
+          "attribute": "state",
+          "qualifier": "quiescent"
+        },
+        {
+          "measure": "count",
+          "agent": "citizen",
+          "attribute": "state",
+          "qualifier": "jailed"
+        }
+      ]
+    },
+    "measuresChart": {
+      "kind": "chart",
+      "title": "Measures Chart",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "citizen",
+          "attribute": "grievance"
+        },
+        {
+          "measure": "average",
+          "agent": "citizen",
+          "attribute": "riskAversion"
+        }
+      ]
+    }
+  }
+}

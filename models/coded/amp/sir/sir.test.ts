@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: EPL-2.0
 import { RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
-import { family, sir } from './index';
+import { sir } from './sir';
+import { suiteLoaders } from '../../../catalog/suites';
+
+const suite = await suiteLoaders['amp-sir']!();
 
 const make = (seed: number | string = 1, parameters = {}) =>
   new RootScape(sir, { seed, parameters });
@@ -17,7 +20,7 @@ describe('sir', () => {
     expect(sir.provenance?.citation).toContain(
       'Proceedings of the Royal Society A, 115(772), 700-721',
     );
-    expect(family.id).toBe('amp-sir');
+    expect(suite.id).toBe('amp-sir');
   });
 
   it('holds the initial stocks at periods 0 and 1 and steps with Euler from period 2', () => {

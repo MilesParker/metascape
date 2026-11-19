@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "EpiBase",
+  "label": "Base",
   "model": "epidemic",
   "stopPeriod": 500
 }

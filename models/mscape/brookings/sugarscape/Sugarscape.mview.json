@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "sugarscape",
+  "label": "Sugarscape",
+  "description": "How the first Sugarscape models are shown, as the coded ports show them: the lattice coloured by sugar with the agents on it, and charts of the population and of the agents' mean traits.",
+  "views": {
+    "lattice": {
+      "kind": "space",
+      "description": "The lattice from above. The colours come from the styles of the model: cells shade from black to yellow with their sugar, and agents are red.",
+      "space": "lattice",
+      "legend": [
+        { "color": "#ff0000", "label": "Agent", "mark": "agent" },
+        { "color": "#ffff00", "label": "Most sugar" },
+        { "color": "#808000", "label": "Some sugar" },
+        { "color": "#000000", "label": "No sugar" }
+      ]
+    },
+    "population": {
+      "kind": "chart",
+      "description": "How many agents are alive.",
+      "title": "Population",
+      "series": [{ "measure": "count", "agent": "sugarAgent", "label": "Population" }]
+    },
+    "means": {
+      "kind": "chart",
+      "description": "The means of the agents' sugar and of the traits they are born with: selection shows as vision rising and metabolism falling.",
+      "title": "Mean sugar, vision and metabolism",
+      "series": [
+        { "measure": "average", "agent": "sugarAgent", "attribute": "sugar", "label": "Sugar" },
+        { "measure": "average", "agent": "sugarAgent", "attribute": "vision", "label": "Vision" },
+        {
+          "measure": "average",
+          "agent": "sugarAgent",
+          "attribute": "sugarMetabolism",
+          "label": "Sugar metabolism"
+        }
+      ]
+    }
+  }
+}

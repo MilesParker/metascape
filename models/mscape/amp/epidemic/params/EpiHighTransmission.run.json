@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "EpiHighTransmission",
+  "label": "High transmission",
   "model": "epidemic",
   "incorporates": [
     "EpiBase"

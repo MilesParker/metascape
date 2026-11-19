@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "run1",
+  "label": "Run 1",
+  "model": "civilViolenceI",
+  "parameters": [
+    {
+      "kind": "single",
+      "attribute": "legitimacy",
+      "value": 0.89
+    },
+    {
+      "kind": "single",
+      "attribute": "citizensMove",
+      "value": false
+    }
+  ]
+}

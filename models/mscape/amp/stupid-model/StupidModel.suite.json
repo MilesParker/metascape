@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "amp-stupid-model",
+  "name": "StupidModel",
+  "description": "Steps 1, 2, 3 and 5 of the StupidModel teaching series: bugs wander a grid, then grow, then live on habitats that produce food.",
+  "organization": "Eclipse AMP",
+  "collection": "Eclipse AMP example models",
+  "license": "EPL-2.0",
+  "tags": [
+    "tutorial",
+    "ecology"
+  ],
+  "path": "tutorial",
+  "provenance": {
+    "authors": "Steven F. Railsback, Steven L. Lytinen and Volker Grimm",
+    "citation": "Railsback, S. F., Lytinen, S. L., & Grimm, V. (2005). StupidModel and extensions: A template and teaching tool for agent-based modeling platforms.",
+    "copyright": "Copyright (c) Metascape LLC and others, made available under the Eclipse Public License"
+  },
+  "models": [
+    {
+      "file": "StupidModel1.mscape.json",
+      "provenance": {
+        "portedFrom": "Eclipse AMP, StupidModel1.metaabm"
+      }
+    },
+    {
+      "file": "StupidModel2.mscape.json",
+      "mview": "StupidModel2.mview.json",
+      "provenance": {
+        "portedFrom": "Eclipse AMP, StupidModel2.metaabm"
+      }
+    },
+    {
+      "file": "StupidModel3.mscape.json",
+      "mview": "StupidModel3.mview.json",
+      "provenance": {
+        "portedFrom": "Eclipse AMP, StupidModel3.metaabm"
+      }
+    },
+    {
+      "file": "StupidModel5.mscape.json",
+      "mview": "StupidModel3.mview.json",
+      "methods": "StupidModel5.methods.ts#methods",
+      "provenance": {
+        "portedFrom": "Eclipse AMP, StupidModel5.metaabm",
+        "note": "The food consumption is a method written in Java in the original; it is ported by hand to TypeScript (StupidModel5.methods.ts)."
+      }
+    }
+  ]
+}

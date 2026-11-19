@@ -2,7 +2,9 @@
 import { RootScape, type Model } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { classesFigure3, classesModelOne } from '../../../coded/brookings/classes/models';
-import { classesModelOneMscape } from './index';
+import { modelsOf } from '../../../catalog/suites';
+
+const [classesModelOneMscape] = (await modelsOf('brookings-classes')) as [Model];
 
 /** A bargainer of the mscape version: a nested scape of the interpreter, read by attribute ID. */
 interface BargainerScape {

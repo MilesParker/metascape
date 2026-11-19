@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "epidemic",
+  "label": "Epidemic",
+  "description": "How the Epidemic models are shown: the individuals of each status.",
+  "views": {
+    "individualsByStatus": {
+      "kind": "chart",
+      "title": "Individuals by status",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "individual",
+          "attribute": "status",
+          "qualifier": "susceptible"
+        },
+        {
+          "measure": "count",
+          "agent": "individual",
+          "attribute": "status",
+          "qualifier": "exposed"
+        },
+        {
+          "measure": "count",
+          "agent": "individual",
+          "attribute": "status",
+          "qualifier": "asymptomInfectious"
+        },
+        {
+          "measure": "count",
+          "agent": "individual",
+          "attribute": "status",
+          "qualifier": "symptomInfectious"
+        },
+        {
+          "measure": "count",
+          "agent": "individual",
+          "attribute": "status",
+          "qualifier": "recovered"
+        },
+        {
+          "measure": "count",
+          "agent": "individual",
+          "attribute": "status",
+          "qualifier": "dead"
+        }
+      ],
+      "yMin": 0
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "figure2",
+  "label": "Figure 2",
+  "model": "classes",
+  "parameters": [
+    {
+      "kind": "single",
+      "attribute": "minimumMemorySize",
+      "value": 20
+    },
+    {
+      "kind": "single",
+      "attribute": "maximumMemorySize",
+      "value": 20
+    }
+  ]
+}

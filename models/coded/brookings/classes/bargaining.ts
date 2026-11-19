@@ -50,7 +50,7 @@ export type StartRule =
   | 'lightInterLowDarkInterHigh'
   | 'lightInterLowIntraHighLowDarkInterHigh';
 
-/** The settings that differ between the models of this family. */
+/** The settings that differ between the models of this suite. */
 export interface BargainingVariant {
   readonly kind: AgentKind;
   /** Legacy `Figure3`: every initial memory entry is low or high. */
@@ -444,7 +444,7 @@ export interface BargainingDeclaration {
 }
 
 /**
- * Builds a model of the family. The root scape of the legacy
+ * Builds a model of the suite. The root scape of the legacy
  * `BargainingModelBase` is the root scape itself; its one child scape `agents`
  * holds the bargainers, each of whom, 50 times per period (half the population),
  * is drawn at random with replacement and plays a randomly drawn opponent.
@@ -550,7 +550,7 @@ export function bargainingModel(declaration: BargainingDeclaration) {
           agents.addInitialRule('Start memory', (a) => rule(a as BargainerTagged));
         }
         if (v.startRule !== undefined) {
-          // The legacy Figure6 family always calculates the counts once, so that the plots are defined at the start.
+          // The legacy Figure6 suite always calculates the counts once, so that the plots are defined at the start.
           agents.addInitialRule('Calculate memory counts', (a) =>
             (a as BargainerTagged).calculateMemoryCounts(),
           );
@@ -644,5 +644,5 @@ export function bargainingModel(declaration: BargainingDeclaration) {
 /** The model type that {@link bargainingModel} returns. */
 export type BargainingModel = Model<ReturnType<typeof bargainingModel>['parameters']>;
 
-/** A run of one of the family's models. */
+/** A run of one of the suite's models. */
 export type BargainingRoot = RootScape<BargainingModel['parameters']>;

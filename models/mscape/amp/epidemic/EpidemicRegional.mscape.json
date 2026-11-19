@@ -1,7 +1,8 @@
 {
   "schemaVersion": 2,
   "id": "region",
-  "label": "Region",
+  "label": "Epidemic (AMP): Regional",
+  "description": "Several cities, each a bounded grid of individuals running the Epidemic disease model, stand on a periodic regional map. Individuals occasionally migrate to a neighbouring city; one city is chosen at random as the origin of the infection.",
   "pluralLabel": "Regions",
   "language": "typescript",
   "attributes": {

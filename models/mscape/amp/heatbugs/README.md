@@ -16,5 +16,5 @@ The model is `Heatbugs.metaabm`, translated into mscape models
 (`Heatbugs.mscape.json`) and run by the mscape metamodel's interpreter. The `.metaabm` files, `.apar` and `.atest` files and
 the diagnostics of their translation are in `models/legacy/amp/heatbugs/`.
 
-The original gathers the bugs' unhappiness. `index.ts` also gathers the cells' heat, and charts both;
+The original gathers the bugs' unhappiness. Its mview (`Heatbugs.mview.json`) also gathers the cells' heat, and charts both;
 this only records values.

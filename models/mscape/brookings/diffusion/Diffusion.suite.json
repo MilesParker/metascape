@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "brookings-diffusion",
+  "name": "Diffusion",
+  "description": "Diffusion in social networks: cells adopt a behavior by its inherent payoff and how many neighbors have adopted it, with random error. Two, three and six actions.",
+  "organization": "Brookings Institution",
+  "collection": "Brookings Institution models (from Ascape)",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": [
+    "diffusion",
+    "social norms"
+  ],
+  "provenance": {
+    "authors": "H. Peyton Young",
+    "citation": "Young, H. P. Diffusion in Social Networks. CSED Working Paper #2, The Brookings Institution.",
+    "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+  },
+  "mview": "ABDiffusion.mview.json",
+  "models": [
+    {
+      "file": "ABDiffusion.mscape.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.ABModel",
+        "note": "Written as an mscape model from the coded port; see the coded suite beside it."
+      }
+    },
+    {
+      "file": "ABCDiffusion.mscape.json",
+      "mview": "ABCDiffusion.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.ABCModel",
+        "note": "Written as an mscape model from the coded port; see the coded suite beside it. The chart counts the cells of each action over the whole lattice, not in its upper and lower halves as the coded model does."
+      }
+    },
+    {
+      "file": "ABCDEFDiffusion.mscape.json",
+      "mview": "ABCDEFDiffusion.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.ABCDEFModel",
+        "note": "Written as an mscape model from the coded port; see the coded suite beside it. The chart counts the cells of each action over the whole lattice, not in its upper and lower halves as the coded model does."
+      }
+    },
+    {
+      "file": "BigABCDEFDiffusion.mscape.json",
+      "mview": "ABCDEFDiffusion.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.BigABCDEFModel",
+        "note": "Written as an mscape model from the coded port; see the coded suite beside it. The chart counts the cells of each action over the whole lattice, not in its upper and lower halves as the coded model does."
+      }
+    },
+    {
+      "file": "BigABCDEFDiffusionBW.mscape.json",
+      "mview": "ABCDEFDiffusion.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.BigABCDEFModelBW",
+        "note": "Written as an mscape model from the coded port; see the coded suite beside it. The chart counts the cells of each action over the whole lattice, not in its upper and lower halves as the coded model does."
+      }
+    }
+  ]
+}

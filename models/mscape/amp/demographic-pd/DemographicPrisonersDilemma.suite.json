@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "amp-demographic-pd",
+  "name": "Demographic Prisoner's Dilemma (AMP)",
+  "description": "Epstein's spatial Prisoner's Dilemma with births and deaths: strategies spread by reproduction, not imitation.",
+  "organization": "Eclipse AMP",
+  "collection": "Eclipse AMP example models",
+  "license": "EPL-2.0",
+  "tags": [
+    "game theory",
+    "demography"
+  ],
+  "provenance": {
+    "authors": "Joshua M. Epstein",
+    "citation": "Epstein, J. M. (1998). Zones of cooperation in demographic prisoner's dilemma. Complexity, 4(2), 36-48.",
+    "portedFrom": "Eclipse AMP, DemographicPrisoner_sDilemma.metaabm",
+    "copyright": "Copyright (c) Metascape LLC and others, made available under the Eclipse Public License",
+    "note": "The model file's acts are what runs; the paper's variants (such as a different neighbourhood or move rule) are not part of this file."
+  },
+  "mview": "DemographicPrisonersDilemma.mview.json",
+  "models": [
+    {
+      "file": "DemographicPrisoner_sDilemma.mscape.json"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # Mscape pilot: Emergence of Classes, Model One
 
+_Since then (2026-11-19):_ each suite's `index.ts` and `models.ts`, and curation, are replaced by suite files and mviews (`docs/suites-and-mviews.md`); what follows is the record of the pilot.
+
 Status: 2026-11-17. `models/mscape/brookings/classes/ClassesModelOne.mscape.json`, in the
 catalogue as "Emergence of Classes: Model One" beside the coded port, with Figures 2
 and 3 as its run specs. Pure spec: no method acts, no change to `packages/spec`.
@@ -83,7 +85,7 @@ Mean (standard deviation across seeds):
 | Figure 3  | high   | 0.528 (0.011) | 0.527 (0.009) | 0.001      | 0.016 |
 
 Model One reaches the equitable norm (medium about 1 − 2p/3 with p = 0.1); Figure 3 stays
-fractious. The family's tests take about 7 seconds, nearly all the mscape metamodel runs.
+fractious. The suite's tests take about 7 seconds, nearly all the mscape metamodel runs.
 
 ## Timing
 
@@ -102,7 +104,7 @@ half hour.
 
 ## Not done here
 
-- `npm run check` did not pass in the shared checkout, for reasons outside this family: prettier
+- `npm run check` did not pass in the shared checkout, for reasons outside this suite: prettier
   fails on the Civil Violence pilot's `models/cv-*.tmp.ts`, and `@xmldom/xmldom` (a
   dependency of `packages/spec`) is not installed in the checkout's `node_modules`, so the spec
   typecheck and its three translation test files fail. Every other step passes: lint and
@@ -112,9 +114,9 @@ half hour.
   (`UPDATE_CATALOG=1 npx vitest run apps/studio/src/catalog`) after they land.
 - `fromMscape` is imported as `fromMscape`; it should move out of `amp/` under a neutral name.
 
-## What this suggests for the other list-valued families
+## What this suggests for the other list-valued suites
 
-Memory as nested agents is workable and reads naturally; expect roughly half a day per family,
+Memory as nested agents is workable and reads naturally; expect roughly half a day per suite,
 files of 500 to 700 lines, and slowdowns of about 100 times where a decision scans the list.
 
 - **Coordination Game step 3 (last five partners):** the same ring buffer as here; reuse the

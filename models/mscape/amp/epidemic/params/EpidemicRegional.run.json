@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "EpidemicRegional",
+  "label": "Regional",
   "model": "region",
   "parameters": [
     {

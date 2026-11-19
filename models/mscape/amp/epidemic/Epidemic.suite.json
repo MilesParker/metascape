@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "amp-epidemic",
+  "name": "Epidemic (AMP)",
+  "description": "Epidemic spread through individuals on a grid, with variants that record contacts, add rats and fleas, or link several cities by migration.",
+  "organization": "Eclipse AMP",
+  "collection": "Eclipse AMP example models",
+  "license": "EPL-2.0",
+  "tags": [
+    "epidemics"
+  ],
+  "provenance": {
+    "authors": "Miles Parker"
+  },
+  "models": [
+    {
+      "file": "Epidemic.mscape.json",
+      "runSpecs": [
+        "params/EpiBase.run.json",
+        "params/EpiLowTransmission.run.json",
+        "params/EpiHighTransmission.run.json",
+        "params/EpiZeroTransmission.run.json"
+      ],
+      "mview": "Epidemic.mview.json",
+      "provenance": {
+        "portedFrom": "Eclipse AMP, Epidemic.metaabm",
+        "copyright": "Copyright 2009, Miles Parker. Released under Eclipse Public License. All uses should be attributed."
+      }
+    },
+    {
+      "file": "EpidemicContact.mscape.json",
+      "mview": "Epidemic.mview.json",
+      "provenance": {
+        "portedFrom": "Eclipse AMP, EpidemicContact.metaabm",
+        "copyright": "Copyright 2009, Miles Parker. Released under Eclipse Public License. All uses should be attributed."
+      }
+    },
+    {
+      "file": "EpidemicPlague.mscape.json",
+      "mview": "Epidemic.mview.json",
+      "provenance": {
+        "portedFrom": "Eclipse AMP, EpidemicPlague.metaabm",
+        "copyright": "Copyright 2009, Miles Parker. Released under Eclipse Public License. All uses should be attributed."
+      }
+    },
+    {
+      "file": "EpidemicRegional.mscape.json",
+      "runSpecs": [
+        "params/EpidemicRegional.run.json"
+      ],
+      "provenance": {
+        "portedFrom": "Eclipse AMP, EpidemicRegional.metaabm",
+        "copyright": "Copyright (c) Metascape LLC and others, made available under the Eclipse Public License",
+        "note": "The AMP model has no description or attribution statement; the authors are taken from the other Epidemic models of the same project."
+      }
+    }
+  ]
+}

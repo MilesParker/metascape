@@ -16,7 +16,7 @@ export interface ManifestModel {
   /** Address form of the name, unique across the catalogue. */
   readonly id: string;
   readonly name: string;
-  readonly familyId: string;
+  readonly suiteId: string;
   /** One line for cards. */
   readonly summary: string;
   readonly description: string;
@@ -36,7 +36,7 @@ export interface ManifestModel {
   };
 }
 
-export interface ManifestFamily {
+export interface ManifestSuite {
   readonly id: string;
   readonly name: string;
   readonly collection: string;
@@ -44,11 +44,11 @@ export interface ManifestFamily {
   readonly tags: readonly string[];
   /** Set when the models are steps to take in order. */
   readonly path?: 'tutorial' | 'book';
-  /** Model ids, in the family's order. */
+  /** Model ids, in the suite's order. */
   readonly models: readonly string[];
 }
 
 export interface Manifest {
-  readonly families: readonly ManifestFamily[];
+  readonly suites: readonly ManifestSuite[];
   readonly models: readonly ManifestModel[];
 }

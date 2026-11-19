@@ -31,7 +31,7 @@ export const COOPERATE = 0;
 /** The defection strategy symbol (legacy `PD2D.DEFECT`). */
 export const DEFECT = 1;
 
-/** Defaults that differ between the models of the family. */
+/** Defaults that differ between the models of the suite. */
 export interface PdDefaults {
   readonly latticeWidth: number;
   readonly latticeHeight: number;
@@ -130,9 +130,9 @@ export function pdParameters(d: PdDefaults) {
   } as const;
 }
 
-/** The parameter schema type shared by the family. */
+/** The parameter schema type shared by the suite. */
 export type PdParameters = ReturnType<typeof pdParameters>;
-/** The resolved parameter values of the family. */
+/** The resolved parameter values of the suite. */
 export type PdParams = ParameterValues<PdParameters>;
 
 /** What the players of one run share: parameters, the lattice and the population. */

@@ -76,19 +76,39 @@ const isPlain = (value: unknown): value is Plain =>
 const ID_PART = '[A-Za-z_][A-Za-z0-9_]*';
 const PATH = new RegExp(`^${ID_PART}(\\.${ID_PART})*$`);
 
+/**
+ * A kind of file that can be an overlay: model files, and mviews
+ * (`../mview`). Both build on a base the same way; they differ in what they
+ * are called in messages, the text fields an overlay states as its own, and
+ * their schema version.
+ */
+export interface OverlayKind {
+  /** What one file is called in messages, such as "model". */
+  readonly noun: string;
+  /** The text fields an overlay holds as its own, which replace its base's. */
+  readonly text: readonly string[];
+  readonly schemaVersion: number;
+}
+
+/** Model files (overlays of models). */
+export const MODEL_OVERLAY: OverlayKind = {
+  noun: 'model',
+  text: ['label', 'pluralLabel', 'description'],
+  schemaVersion: MODEL_SCHEMA_VERSION,
+};
+
 /** What an overlay may hold, and what it may not change by path (it has them as its own fields). */
-const ENVELOPE = new Set([
-  'schemaVersion',
-  'id',
-  'extends',
-  'label',
-  'pluralLabel',
-  'description',
-  'add',
-  'replace',
-  'remove',
-]);
+const envelope = (kind: OverlayKind) =>
+  new Set(['schemaVersion', 'id', 'extends', ...kind.text, 'add', 'replace', 'remove']);
 const FIXED = new Set(['schemaVersion', 'id', 'extends']);
+
+/** `a`, `b` and `c`. */
+const listed = (names: readonly string[]) => {
+  const quoted = names.map((name) => `\`${name}\``);
+  return quoted.length < 2
+    ? quoted.join('')
+    : `${quoted.slice(0, -1).join(', ')} and ${quoted[quoted.length - 1]}`;
+};
 
 /** Whether a model file builds on another, so that it must be resolved before it is a {@link Model}. */
 export function isOverlay(source: unknown): boolean {
@@ -106,8 +126,20 @@ export function isOverlay(source: unknown): boolean {
  * diagnostics name the overlay's file by its model ID (`file`) and the path.
  */
 export function resolveModel(source: unknown, options: ResolveOptions = {}): Model {
-  const bases = indexBases(options.bases ?? []);
-  return parseModel(resolveTypes(clone(applyOverlays(source, bases, []))));
+  return parseModel(resolveTypes(clone(resolveOverlays(source, options, MODEL_OVERLAY))));
+}
+
+/**
+ * Applies a file's chain of overlays, giving the plain object it stands for
+ * with no root `extends`, not yet checked for shape. The bases are found by
+ * `id` among `options.bases`; the source and the bases are never changed.
+ */
+export function resolveOverlays(
+  source: unknown,
+  options: ResolveOptions,
+  kind: OverlayKind,
+): Record<string, unknown> {
+  return applyOverlays(source, indexBases(options.bases ?? [], kind), [], kind);
 }
 
 // ───────────────────────────── Overlays ─────────────────────────────
@@ -118,15 +150,17 @@ function fail(file: string, problems: readonly Omit<Diagnostic, 'severity' | 'fi
   );
 }
 
-function indexBases(bases: readonly unknown[]): Map<string, unknown> {
+function indexBases(bases: readonly unknown[], kind: OverlayKind): Map<string, unknown> {
   const found = new Map<string, unknown>();
   for (const base of bases) {
     if (!isPlain(base) || typeof base['id'] !== 'string') {
-      fail('(bases)', [{ path: '', message: 'Every base model file is an object with an `id`' }]);
+      fail('(bases)', [
+        { path: '', message: `Every base ${kind.noun} file is an object with an \`id\`` },
+      ]);
     }
     const id = base['id'];
     if (found.has(id)) {
-      fail(id, [{ path: 'id', message: `Two base model files have the ID \`${id}\`` }]);
+      fail(id, [{ path: 'id', message: `Two base ${kind.noun} files have the ID \`${id}\`` }]);
     }
     found.set(id, base);
   }
@@ -134,12 +168,19 @@ function indexBases(bases: readonly unknown[]): Map<string, unknown> {
 }
 
 /** The file as a plain model object with no root `extends`: overlays applied, the source never changed. */
-function applyOverlays(source: unknown, bases: Map<string, unknown>, chain: string[]): Plain {
+function applyOverlays(
+  source: unknown,
+  bases: Map<string, unknown>,
+  chain: string[],
+  kind: OverlayKind,
+): Plain {
+  const noun = kind.noun;
   if (!isPlain(source)) {
-    fail('(model)', [{ path: '', message: 'A model file is an object' }]);
+    fail(`(${noun})`, [{ path: '', message: `A ${noun} file is an object` }]);
   }
-  const file = typeof source['id'] === 'string' ? source['id'] : '(model)';
+  const file = typeof source['id'] === 'string' ? source['id'] : `(${noun})`;
   if (!('extends' in source)) return source;
+  const ENVELOPE = envelope(kind);
 
   const problems: Omit<Diagnostic, 'severity' | 'file'>[] = [];
   const problem = (path: string, message: string) => problems.push({ path, message });
@@ -148,17 +189,17 @@ function applyOverlays(source: unknown, bases: Map<string, unknown>, chain: stri
     if (!ENVELOPE.has(key)) {
       problem(
         key,
-        `An overlay holds its own \`id\`, \`label\`, \`pluralLabel\` and \`description\`, the base it \`extends\`, and \`add\`, \`replace\` and \`remove\`; put \`${key}\` under \`add\` or \`replace\`, by its path`,
+        `An overlay holds its own ${listed(['id', ...kind.text])}, the base it \`extends\`, and \`add\`, \`replace\` and \`remove\`; put \`${key}\` under \`add\` or \`replace\`, by its path`,
       );
     }
   }
   const base = source['extends'];
-  if (typeof base !== 'string') problem('extends', 'The base is named by its model ID, a string');
-  if (typeof source['id'] !== 'string') problem('id', 'An overlay has its own model `id`');
-  if (source['schemaVersion'] !== undefined && source['schemaVersion'] !== MODEL_SCHEMA_VERSION) {
-    problem('schemaVersion', `The schema version is ${MODEL_SCHEMA_VERSION}`);
+  if (typeof base !== 'string') problem('extends', `The base is named by its ${noun} ID, a string`);
+  if (typeof source['id'] !== 'string') problem('id', `An overlay has its own ${noun} \`id\``);
+  if (source['schemaVersion'] !== undefined && source['schemaVersion'] !== kind.schemaVersion) {
+    problem('schemaVersion', `The schema version is ${kind.schemaVersion}`);
   }
-  for (const key of ['label', 'pluralLabel', 'description']) {
+  for (const key of kind.text) {
     if (source[key] !== undefined && typeof source[key] !== 'string') problem(key, 'This is text');
   }
   for (const section of ['add', 'replace'] as const) {
@@ -174,21 +215,21 @@ function applyOverlays(source: unknown, bases: Map<string, unknown>, chain: stri
     if ([...chain, file].includes(base)) {
       problem(
         'extends',
-        `Models extend each other in a cycle: ${[...chain, file, base].join(' → ')}`,
+        `${noun === 'model' ? 'Models' : `${noun}s`} extend each other in a cycle: ${[...chain, file, base].join(' → ')}`,
       );
     } else if (!bases.has(base)) {
       const known = [...bases.keys()].map((id) => `\`${id}\``);
       problem(
         'extends',
-        `There is no model \`${base}\` to extend${known.length > 0 ? `; the models given are ${known.join(', ')}` : ' (no base models were given)'}`,
+        `There is no ${noun} \`${base}\` to extend${known.length > 0 ? `; the ${noun}s given are ${known.join(', ')}` : ` (no base ${noun}s were given)`}`,
       );
     }
   }
   if (problems.length > 0) fail(file, problems);
 
-  const resolved = clone(applyOverlays(bases.get(base as string), bases, [...chain, file]));
+  const resolved = clone(applyOverlays(bases.get(base as string), bases, [...chain, file], kind));
   resolved['id'] = source['id'];
-  for (const key of ['label', 'pluralLabel', 'description']) {
+  for (const key of kind.text) {
     if (typeof source[key] === 'string') resolved[key] = source[key];
   }
 

@@ -3,11 +3,12 @@
 import { RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { ampFiles, readAmp } from '../amp-examples';
-import type { Curation } from '../curation/types';
+import { checkMView } from '../mview/check';
+import type { MView } from '../mview/types';
 import { compileModel } from '../metamodel/interpreter';
 import { parseModel } from '../metamodel/schema';
 import type { Model } from '../metamodel/types';
-import { checkCuration, checkRunSpec, checkRunTest } from './check';
+import { checkRunSpec, checkRunTest } from './check';
 import { describeConstraint, measurementLabel } from './measure';
 import { checkConstraints, lookupIn, resolveRunSpec, runsOf } from './runs';
 import { parseRunSpec, parseRunTest } from './schema';
@@ -246,7 +247,7 @@ describe('checking', () => {
     );
   });
 
-  it('checks run tests and curation', () => {
+  it('checks run tests, and measures in an mview', () => {
     const test: RunTest = {
       schemaVersion: 1,
       id: 'test',
@@ -266,22 +267,23 @@ describe('checking', () => {
     ]);
     expect(checkRunTest({ ...test, runSpec: 'spec' }, model, lookupIn([spec({})]))).toEqual([]);
     expect(parseRunTest(test)).toEqual(test);
-    const curation: Curation = {
+    const mview: MView = {
       schemaVersion: 1,
-      model: 'world',
+      id: 'walkers',
       measures: [{ measure: 'maximum', agent: 'walker', attribute: 'energy' }],
-      charts: [
-        {
+      views: {
+        walkers: {
+          kind: 'chart',
           title: 'Walkers',
           series: [
             { measure: 'count', agent: 'walker' },
             { measure: 'count', agent: 'walker', attribute: 'awake', qualifier: false },
           ],
         },
-      ],
+      },
     };
-    expect(checkCuration(curation, model).map((d) => `${d.path}: ${d.message}`)).toEqual([
-      'charts[0].series[1].qualifier: A chart can show only the count of true values',
+    expect(checkMView(mview, model).map((d) => `${d.path}: ${d.message}`)).toEqual([
+      'views.walkers.series[1].qualifier: A chart can show only the count of true values (in model `world`)',
     ]);
   });
 });
@@ -319,11 +321,12 @@ describe('the Escape run files, run', () => {
   const specs = ampFiles('.run.json').map((name) => parseRunSpec(json(`params/${name}`)));
   const lookup = lookupIn(specs);
   const zero = parseRunTest(json('tests/ZeroTransmission.test.json'));
-  const curation: Curation = {
+  const mview: MView = {
     schemaVersion: 1,
-    model: 'epidemic',
-    charts: [
-      {
+    id: 'epidemic',
+    views: {
+      status: {
+        kind: 'chart',
         title: 'Status',
         series: [
           { measure: 'count', agent: 'individual', attribute: 'status', qualifier: 'dead' },
@@ -336,36 +339,36 @@ describe('the Escape run files, run', () => {
           },
         ],
       },
-    ],
+    },
   };
   const compiled = compileModel(epidemic, {
-    curation,
+    mview,
     runSpecs: specs.filter((s) => s.model === 'epidemic'),
     runSpecLookup: lookup,
   });
 
   it('are offered as the runs of the model', () => {
     expect(compiled.runs?.map((run) => [run.name, run.parameters, run.stopPeriod])).toEqual([
-      ['EpiBase', {}, 500],
+      ['Base', {}, 500],
       [
-        'EpiHighTransmission',
+        'High transmission',
         { minContactTransmissionProbability: 0.05, maxContactTransmissionProbability: 0.2 },
         500,
       ],
       [
-        'EpiLowTransmission',
+        'Low transmission',
         { minContactTransmissionProbability: 0, maxContactTransmissionProbability: 0.15 },
         500,
       ],
       [
-        'EpiZeroTransmission',
+        'Zero transmission',
         { minContactTransmissionProbability: 0, maxContactTransmissionProbability: 0 },
         500,
       ],
     ]);
   });
 
-  it('draws the curation’s charts', () => {
+  it('draws the mview’s charts', () => {
     const root = new RootScape(compiled, { seed: 1 });
     expect(root.allViews.filter((view) => view.type === 'timeSeries')).toContainEqual({
       type: 'timeSeries',
@@ -389,10 +392,10 @@ describe('the Escape run files, run', () => {
       return checkConstraints(root, epidemic, zero.constraints!);
     };
     expect(zero.runSpec).toBe('EpiZeroTransmission');
-    const passed = run('EpiZeroTransmission', 500);
+    const passed = run('Zero transmission', 500);
     expect(passed.map((result) => result.issue)).toEqual(['none', 'none', 'none']);
     expect(passed[2]!.value).toBe(0);
-    const failed = run('EpiHighTransmission', 150);
+    const failed = run('High transmission', 150);
     expect(failed.map((result) => result.issue)).toContain('aboveRange');
   });
 

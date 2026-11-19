@@ -1,16 +1,20 @@
 // SPDX-License-Identifier: EPL-2.0
 import { RootScape, type TimeSeriesViewSpec } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
-import { family as demographicPd } from './demographic-pd';
-import { family as epidemic } from './epidemic';
-import { family as heatbugs } from './heatbugs';
-import { family as markets } from './markets';
-import { family as stupidModel } from './stupid-model';
-import { family as wikiExample } from './wiki-example';
+import { modelsOf } from '../../catalog/suites';
 
-const models = [stupidModel, wikiExample, heatbugs, demographicPd, epidemic, markets].flatMap(
-  (family) => family.models,
-);
+const models = (
+  await Promise.all(
+    [
+      'amp-stupid-model',
+      'amp-wiki-example',
+      'amp-heatbugs',
+      'amp-demographic-pd',
+      'amp-epidemic',
+      'amp-markets',
+    ].map(modelsOf),
+  )
+).flat();
 
 describe('the AMP models, from their MetaABM originals', () => {
   it.each(models.map((model) => [model.name, model] as const))(
@@ -27,7 +31,7 @@ describe('the AMP models, from their MetaABM originals', () => {
 
   it("Epidemic offers AMP's run specs as its runs", () => {
     const runs = (name: string) =>
-      epidemic.models.find((model) => model.name === name)!.runs?.map((run) => run.name);
+      models.find((model) => model.name === name)!.runs?.map((run) => run.name);
     expect(runs('Epidemic (AMP)')).toEqual([
       'Base',
       'Low transmission',
@@ -39,7 +43,7 @@ describe('the AMP models, from their MetaABM originals', () => {
   });
 
   it('StupidModel 5 bugs grow by what they eat', () => {
-    const model = stupidModel.models.find((found) => found.name === 'StupidModel 5')!;
+    const model = models.find((found) => found.name === 'StupidModel 5')!;
     const root = new RootScape(model, { seed: 1 });
     root.run(10);
     const mean = root.data.latest('bug.size.mean');

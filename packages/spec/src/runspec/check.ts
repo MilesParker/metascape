@@ -1,19 +1,18 @@
 // SPDX-License-Identifier: EPL-2.0
 //
-// The checkers for run specs, run tests and curation: that their references
+// The checkers for run specs and run tests: that their references
 // resolve against a model, and that their values fit.
 import { range } from '@metascape/engine';
-import type { Curation } from '../curation/types';
 import { ModelFormatError } from '../metamodel/schema';
 import type { Diagnostic, Model } from '../metamodel/types';
 import { agentAt, measuredAttribute, parameterAttribute, seriesOf } from './measure';
 import type { RunSpecLookup } from './runs';
-import { parseCuration, parseRunSpec, parseRunTest } from './schema';
+import { parseRunSpec, parseRunTest } from './schema';
 import type { Constraint, Measurement, RunParameter, RunSpec, RunTest, RunValue } from './types';
 
-type Report = (path: string, severity: Diagnostic['severity'], message: string) => void;
+export type Report = (path: string, severity: Diagnostic['severity'], message: string) => void;
 
-function structure(parse: () => unknown): Diagnostic[] | undefined {
+export function structure(parse: () => unknown): Diagnostic[] | undefined {
   try {
     parse();
     return undefined;
@@ -33,7 +32,7 @@ function checkModelId(id: string, model: Model, report: Report): void {
  * attribute, a qualifier is one of the attribute's values, and the run
  * records it (`recorded`: needed where its series is drawn or read).
  */
-function checkMeasurement(
+export function checkMeasurement(
   model: Model,
   m: Measurement,
   path: string,
@@ -246,22 +245,6 @@ export function checkRunTest(test: RunTest, model: Model, lookup?: RunSpecLookup
       );
   }
   constraints.forEach((c, i) => checkConstraint(model, c, `constraints[${i}]`, report));
-  return diagnostics;
-}
-
-/** Checks a curation against its model: that every measure and series measures what the model has. */
-export function checkCuration(curation: Curation, model: Model): Diagnostic[] {
-  const structural = structure(() => parseCuration(curation));
-  if (structural) return structural;
-  const diagnostics: Diagnostic[] = [];
-  const report: Report = (path, severity, message) => diagnostics.push({ path, severity, message });
-  checkModelId(curation.model, model, report);
-  (curation.measures ?? []).forEach((m, i) => checkMeasurement(model, m, `measures[${i}]`, report));
-  (curation.charts ?? []).forEach((chart, i) =>
-    chart.series.forEach((m, j) =>
-      checkMeasurement(model, m, `charts[${i}].series[${j}]`, report, { chart: true }),
-    ),
-  );
   return diagnostics;
 }
 

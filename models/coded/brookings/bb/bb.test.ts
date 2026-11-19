@@ -2,14 +2,17 @@
 import { Random, RootScape, Scape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { Beaver } from './beaver';
-import { busyBeavers, family } from './index';
+import { busyBeavers } from './bb-model';
+import { suiteLoaders } from '../../../catalog/suites';
 import { RuleGa, staticRule } from './rule-search';
+
+const suite = await suiteLoaders['brookings-bb']!();
 
 const beaversOf = (root: RootScape) => [...(root.findScape('Beavers') as Scape<Beaver>).members];
 
-describe('bb family', () => {
+describe('bb suite', () => {
   it('has one model', () => {
-    expect(family.models).toHaveLength(1);
+    expect(suite.models).toHaveLength(1);
   });
 
   it('runs 20 periods and is deterministic', () => {

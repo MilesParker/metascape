@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "conwaysLife",
+  "label": "Conway's Life",
+  "description": "How the Life models are shown, as the coded ports show them: the lattice and a chart of the live cells.",
+  "views": {
+    "liveCells": {
+      "kind": "chart",
+      "title": "Live cells",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "cell",
+          "attribute": "on",
+          "label": "Alive"
+        }
+      ],
+      "yMin": 0
+    }
+  }
+}

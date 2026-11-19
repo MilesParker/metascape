@@ -1,6 +1,6 @@
 # Artificial Anasazi (Long House Valley)
 
-Family id `brookings-anasazi`, collection "Brookings Institution models (from Ascape)".
+Suite id `brookings-anasazi`, collection "Brookings Institution models (from Ascape)".
 
 The Artificial Anasazi project tested Sugarscape-style agent-based modelling against a real
 case: the Kayenta Anasazi of Long House Valley in north-eastern Arizona. Households farm maize

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "runs345",
+  "label": "Runs 3-5 (base)",
+  "model": "civilViolenceI",
+  "parameters": [
+    {
+      "kind": "single",
+      "attribute": "copVision",
+      "value": 7
+    },
+    {
+      "kind": "single",
+      "attribute": "citizenVision",
+      "value": 7
+    },
+    {
+      "kind": "single",
+      "attribute": "initialCopDensity",
+      "value": 0.074
+    },
+    {
+      "kind": "single",
+      "attribute": "jailTerm",
+      "value": 2147483647
+    },
+    {
+      "kind": "single",
+      "attribute": "legitimacy",
+      "value": 0.9
+    }
+  ]
+}

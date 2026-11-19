@@ -1,7 +1,7 @@
 # Migration notes (temporary)
 
 The engine was restructured to follow Ascape's architecture, and every package has since been
-moved onto it: the engine, the eight introductory models, every ported family, the spec
+moved onto it: the engine, the eight introductory models, every ported suite, the spec
 interpreter, `@metascape/react` and Studio. This file records the old-to-new mapping for the
 mscape metamodel's redesign and for anyone reading old code or links; delete it once the mscape metamodel is
 redesigned. The design is in [architecture.md](architecture.md).

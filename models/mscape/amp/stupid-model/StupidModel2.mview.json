@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "stupidModel2",
+  "label": "StupidModel 2",
+  "description": "How StupidModel 2 is shown: the mean and largest bug size.",
+  "views": {
+    "bugSize": {
+      "kind": "chart",
+      "title": "Bug size",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "bug",
+          "attribute": "size"
+        },
+        {
+          "measure": "maximum",
+          "agent": "bug",
+          "attribute": "size"
+        }
+      ],
+      "yMin": 0
+    }
+  }
+}

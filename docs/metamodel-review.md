@@ -11,8 +11,10 @@ given to the interpreter (R21). The owner decided the open items on 2026-11-17. 
 earlier schema's five examples, Life, Schelling and Foragers are rewritten as mscape models; the
 small-world Epidemic and Pursuit are left out, since they need what the mscape metamodel does not have
 (see [Ambiguities](#ambiguities)). Work item 7: run specs and run tests, ported from AMP's APar
-and ATest, and curation sit beside the mscape metamodel (`packages/spec/src/runspec`,
-`packages/spec/src/curation`), with a translator from `.apar` and `.atest` files.
+and ATest, and mviews (how a model is presented, formerly curation) sit beside the mscape metamodel
+(`packages/spec/src/runspec`, `packages/spec/src/mview`), with a translator from `.apar` and `.atest`
+files. Suites (`packages/spec/src/suite`) say what the catalogue's sets of models are
+(`docs/suites-and-mviews.md`).
 
 ## Why
 
@@ -27,7 +29,9 @@ missing much of what MetaABM has. The plan:
 3. Rewrite the interpreter (`compileModel`, which turns a model into closures run on the engine once,
    without generating code) for the new metamodel.
 4. Import the AMP examples. The `.metaabm` files are the source of truth. The code ports in
-   `models/mscape/amp` are deleted, not compared against.
+   `models/mscape/amp` are deleted, not compared against. _Since 2026-11-19 (owner):_ the
+   translated mscape models are the system of record and are edited like any other; the
+   `.metaabm` files are kept as the originals they were translated from.
 
 This replaces the earlier schema; it does not extend it. The earlier schema was a nested,
 statement-style language (`set`, `let`, `if`, `forEach`, expression trees). MetaABM is a graph of
@@ -373,8 +377,9 @@ Epidemic by about 250. _Decided:_ the Escape copies are the source of truth.
 **R24. Charts, parameters and stopping.** _Decided:_ two separate, typed, declarative models
 beside the core model.
 
-- **Curation:** what to look at (views, charts, the most interesting measures). The current
-  mscape metamodel's `charts` move here.
+- **Mview** (first called curation; renamed 2026-11-19): how a model is presented (views, charts,
+  the most interesting measures, and since then everything Studio shows of a model besides the
+  model itself; `docs/suites-and-mviews.md`). The current mscape metamodel's `charts` move here.
 - **Run specs:** how a model is run, ported from AMP's own run metamodels. APar
   (`amf.parameters/APar.xtext`) set attribute values for a run, swept them (`attr [start, end,
 increment]`), linked sweeps together, and incorporated other run files. ATest (`amf.testing`)
@@ -386,7 +391,7 @@ _Implemented:_ both are typed (TypeScript types, Zod schemas, checkers that reso
 against a model). A run spec keeps APar's shape: single values, sweeps, links and
 `incorporates`, with the engine's `Stop Period` as a field of its own. A run test keeps ATest's:
 constraints of a `measure` (`count`, `average`, `sum`, `minimum`, `maximum`) of an agent's
-attribute with an optional qualifier, between a minimum and a maximum. A curation names the
+attribute with an optional qualifier, between a minimum and a maximum. An mview names the
 measures worth watching and the charts, whose series are measures of the same shape as ATest's.
 Every such measure is recorded whether or not the model gathers its attribute.
 
@@ -674,10 +679,10 @@ agents)` did. The Escape examples have one rule on their cells.
 
 The catalogue (`models/mscape/amp`), decided while replacing the code ports:
 
-- **What a family adds** is not part of the model: the name the catalogue knows it by (so that
-  Studio's addresses stay), its provenance, attributes to gather statistics on besides those the
-  original gathers, and charts, with their series named from the model's labels. It lives in each
-  family's `index.ts` until curation has a model of its own (R24). The extra gathered attributes
+- **What a suite adds** is not part of the model: its provenance, attributes to gather
+  statistics on besides those the original gathers, and charts, with their series named from the
+  model's labels. It lives in each suite's file and mviews (R24, `docs/suites-and-mviews.md`); the
+  name the catalogue knows a model by is the model's own label. The extra gathered attributes
   (bug size and habitat food in StupidModel 2, 3 and 5, cell heat in Heatbugs) only record values;
   without them the StupidModel charts would show a count that never changes.
 - **Models with no counterpart.** "Epidemic (AMP): Regional Periods" was `EpidemicPeriods.java`, a
@@ -726,8 +731,8 @@ needed it, the example was left out or does without, as listed:
   `docs/roadmap.md` as gaps of the mscape metamodel: networks made by a generator (small-world and the
   like), moving by a heading and a speed in a continuous space, removing one link of an agent,
   and hiding an agent by its style.
-- **Charts** of the examples are curation (R24), held by Studio's "Written as data" family
-  (`apps/studio/src/catalog/data-family.ts`), not by the model.
+- **Charts** of the examples are mviews (R24), held by Studio's "Written as data" suite
+  (`apps/studio/src/catalog/data-suite.ts`), not by the model.
 - **Stopping** (R24, decided). Schelling and Foragers stop again, by their run specs.
 - **Numbers.** The rewrites give numbers close to the earlier versions' (Foragers about 390 at
   period 180 in both; Schelling settles at a share of about 0.75 of similar neighbours), not the
@@ -783,7 +788,7 @@ Checking:
   building geographies, shape styles, extensions) are warnings: the model is valid, and the
   interpreter will reject it.
 
-Run specs, run tests and curation (`packages/spec/src/runspec`, `packages/spec/src/curation`,
+Run specs, run tests and mviews (`packages/spec/src/runspec`, `packages/spec/src/mview`,
 the translator `packages/spec/src/metaabm/apar.ts`), decided while porting:
 
 - **Names in `.apar` files.** AMP's scope provider named attributes by their ID, capitalized
@@ -856,22 +861,22 @@ the translator `packages/spec/src/metaabm/apar.ts`), decided while porting:
    translate and check; `TestSpatial` needs arrays, which the mscape metamodel does not have; SIR needs the
    system dynamics extension and is reported as unsupported).
 6. **Examples:** the Escape examples are imported, with their `.metaabm` originals and the
-   generated translation beside each (`models/legacy/amp`, regenerated by `npm run
-translate-examples`). The AMP models of the catalogue are these translations, run by the
+   translation beside each (`models/legacy/amp`; `npm run translate-examples` now only adds
+   what is new). The AMP models of the catalogue are these translations, run by the
    interpreter; the code ports in `models/mscape/amp` are deleted except SIR's (R10), and
    StupidModel5's Java method is ported beside its example. The earlier schema's examples are
    rewritten as mscape models where it can hold them (Life, Schelling, Foragers, in
-   `packages/spec/src/metamodel/examples`), Studio's "Written as data" family runs them, and the
+   `packages/spec/src/metamodel/examples`), Studio's "Written as data" suite runs them, and the
    earlier schema is removed: `@metascape/spec` is the mscape metamodel. Epidemic and Pursuit are left out
    (Ambiguities). _Done._
 
-7. **Run specs and curation** (R24), after the examples run: port APar and ATest, and move charts
-   into the curation model. _Done._ The Escape `.apar` and `.atest` files and AMP's parameter
-   tests are kept byte-identical beside their translations (`models/legacy/amp/<family>/params`,
-   `models/legacy/amp/<family>/tests`, `examples/parameters`). `compileModel` offers a model's run specs as
+7. **Run specs and mviews** (R24, mviews first called curation), after the examples run: port
+   APar and ATest, and move charts into the mview. _Done._ The Escape `.apar` and `.atest` files and
+   AMP's parameter tests are kept byte-identical beside their translations (`models/legacy/amp/<suite>/params`,
+   `models/legacy/amp/<suite>/tests`, `examples/parameters`). `compileModel` offers a model's run specs as
    its runs (one per run of a sweep), and Studio's Parameters panel offers them (Epidemic: Base,
-   Low, High and Zero transmission; Regional: Regional). The AMP families' and the data examples'
-   charts are curation; `@metascape/models/curation` is gone. Mscape models had no charts
+   Low, High and Zero transmission; Regional: Regional). The AMP suites' and the data examples'
+   charts are mviews; `@metascape/models/curation` is gone. Mscape models had no charts
    left to move. Condition-based stopping is decided (R24).
 
 The Brookings and Ascape ports are unaffected: their originals are Java, not MetaABM.

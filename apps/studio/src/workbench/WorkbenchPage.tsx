@@ -3,7 +3,7 @@ import { useLoaderData, useNavigate } from '@tanstack/react-router';
 import { ChevronDown, ChevronLeft, LogOut, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { Group, Panel, Separator, type PanelImperativeHandle } from 'react-resizable-panels';
-import { familyOf, modelById, pathPosition, shortName } from '../catalog';
+import { suiteOf, modelById, pathPosition, shortName } from '../catalog';
 import { useCommands, type Command } from '../lib/commands';
 import { cn } from '../lib/cn';
 import { readLocal, writeLocal } from '../lib/storage';
@@ -153,10 +153,10 @@ function Rail({ session }: { readonly session: Session }): ReactElement {
   );
 }
 
-/** The model's name, as a menu of the other models in its family. */
+/** The model's name, as a menu of the other models in its suite. */
 function ModelMenu({ session }: { readonly session: Session }): ReactElement {
   const { entry } = session;
-  const family = familyOf(entry);
+  const suite = suiteOf(entry);
   const position = pathPosition(entry);
   const navigate = useNavigate();
   return (
@@ -168,14 +168,14 @@ function ModelMenu({ session }: { readonly session: Session }): ReactElement {
             type="button"
             className="flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-[13px] hover:bg-panel"
           >
-            {family.models.length > 1 && (
+            {suite.models.length > 1 && (
               <span className="hidden max-w-[18ch] truncate text-muted lg:inline">
-                {family.name}
+                {suite.name}
                 <span className="text-faint"> /</span>
               </span>
             )}
             <h1 className="min-w-0 truncate font-semibold">
-              {family.models.length > 1 ? shortName(entry) : entry.name}
+              {suite.models.length > 1 ? shortName(entry) : entry.name}
             </h1>
             {position && (
               <span className="font-mono text-2xs text-faint tnum">
@@ -186,8 +186,8 @@ function ModelMenu({ session }: { readonly session: Session }): ReactElement {
           </button>
         </MenuTrigger>
         <MenuContent align="start" className="max-h-[70vh] w-[min(92vw,380px)] overflow-auto">
-          {family.models.length > 1 &&
-            family.models.map((id, i) => {
+          {suite.models.length > 1 &&
+            suite.models.map((id, i) => {
               const model = modelById(id)!;
               const current = id === entry.id;
               return (
@@ -199,7 +199,7 @@ function ModelMenu({ session }: { readonly session: Session }): ReactElement {
                     void navigate({ to: '/models/$modelId', params: { modelId: id }, search: {} })
                   }
                 >
-                  {family.path && (
+                  {suite.path && (
                     <span className="w-5 shrink-0 pt-px text-right font-mono text-2xs text-faint tnum">
                       {i + 1}
                     </span>
@@ -211,7 +211,7 @@ function ModelMenu({ session }: { readonly session: Session }): ReactElement {
                 </MenuItem>
               );
             })}
-          {family.models.length > 1 && <MenuSeparator />}
+          {suite.models.length > 1 && <MenuSeparator />}
           <MenuItem onSelect={() => void navigate({ to: '/', search: {} })}>Library</MenuItem>
         </MenuContent>
       </Menu>

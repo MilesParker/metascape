@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "ascape-bionland",
+  "name": "Bionland",
+  "description": "A step-by-step Ascape tutorial: a lattice with randomly placed bions gains movement, three species that chase one another, energy, reproduction, diffusion, statistics and other spaces, up to the full model.",
+  "organization": "Ascape",
+  "collection": "Ascape example models",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": ["tutorial", "ecology"],
+  "path": "tutorial",
+  "models": [
+    {
+      "module": "steps.ts#stepA"
+    },
+    {
+      "module": "steps.ts#stepB"
+    },
+    {
+      "module": "steps.ts#stepC"
+    },
+    {
+      "module": "steps.ts#stepD"
+    },
+    {
+      "module": "steps.ts#stepE"
+    },
+    {
+      "module": "steps.ts#stepF"
+    },
+    {
+      "module": "steps.ts#stepG"
+    },
+    {
+      "module": "steps.ts#stepH"
+    },
+    {
+      "module": "steps.ts#stepI"
+    },
+    {
+      "module": "steps.ts#stepJ"
+    },
+    {
+      "module": "steps.ts#stepK"
+    },
+    {
+      "module": "steps.ts#stepL"
+    },
+    {
+      "module": "steps.ts#stepM"
+    },
+    {
+      "module": "steps.ts#stepP"
+    },
+    {
+      "module": "continuous.ts#stepQ"
+    },
+    {
+      "module": "graph.ts#stepR"
+    },
+    {
+      "module": "graph.ts#stepS"
+    },
+    {
+      "module": "steps.ts#fullModel"
+    },
+    {
+      "module": "steps.ts#dataRunFull"
+    },
+    {
+      "module": "steps.ts#dataRunN"
+    },
+    {
+      "module": "steps.ts#dataRunO"
+    }
+  ]
+}

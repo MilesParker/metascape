@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: EPL-2.0
 import { type Model, ParameterError, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
-import { family, population, populationCoupled, populationSmallWorld } from './index';
+import { population } from './population';
+import { populationCoupled } from './population-coupled';
+import { populationSmallWorld } from './population-small-world';
+import { suiteLoaders } from '../../../catalog/suites';
 import {
   AGE_SPAN,
   COHORT_SIZE,
@@ -14,11 +17,13 @@ import {
   type Person,
 } from './person';
 
+const suite = await suiteLoaders['brookings-retirement']!();
+
 const make = (model: Model, seed: number | string = 1, parameters: Record<string, number> = {}) =>
   new RootScape(model as Model, { seed, parameters } as never);
 const people = (root: RootScape) => [...root.findScape('Population')] as Person[];
 
-describe.each(family.models.map((m) => [m.name, m] as const))('%s', (_name, model) => {
+describe.each(suite.models.map((m) => [m.name, m] as const))('%s', (_name, model) => {
   it('builds a 100 x 51 population and runs 40 periods', () => {
     const root = make(model);
     expect(people(root)).toHaveLength(COHORT_SIZE * AGE_SPAN);

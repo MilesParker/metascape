@@ -96,7 +96,7 @@ joining for the rules that are not random. (Ascape keeps the last random rule's 
 
 Initial rules run on the initial population and, as in Ascape, on every agent added while the
 model runs. A scape made with `initialRulesAtStartOnly` runs them only at the start, for
-families whose agents are born in place, such as cloned citizens or bions born by fission.
+suites whose agents are born in place, such as cloned citizens or bions born by fission.
 
 The run-time control of the paper's Figure 4 is kept per scape (`settings.ts`): select and order
 the rules, the execution order (`byAgent` or `byRule`), the execution style (`completeTour` or
@@ -111,6 +111,11 @@ What the model does as a whole, such as stopping once a condition holds, is a ru
 declared under `scapes`: the interpreter gives each a `Singleton` space and adds it after the
 agent types' scapes, so its rules execute once per period with no acting agent. Network wiring is
 an initial rule of the root.
+
+How a model is presented (its charts, the views of its spaces, things to try and the like) is not
+part of it: that is its mview, and the suite it belongs to says where it comes from
+(`docs/suites-and-mviews.md`). `compileModel` checks the mview against the model and turns it into
+the engine model's views and metadata.
 
 `compileModel` makes those rules from the model's acts once, when the model is compiled, in one of
 two ways that give the same run: JavaScript generated from the acts and made with `new Function`

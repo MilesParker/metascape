@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "brookings-anasazi",
+  "name": "Artificial Anasazi",
+  "description": "Agent-based reconstruction of the Kayenta Anasazi of Long House Valley, Arizona, AD 800-1350: households farm maize under the reconstructed climate, and their numbers are compared with the archaeological record of growth and collapse.",
+  "organization": "Brookings Institution",
+  "collection": "Brookings Institution models (from Ascape)",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": ["archaeology", "demography", "resources"],
+  "models": [
+    {
+      "module": "lhv.ts#lhv"
+    },
+    {
+      "module": "lhv.ts#lhvGreedy"
+    },
+    {
+      "module": "lhv-disaggregate.ts#lhvDisaggregate"
+    },
+    {
+      "module": "lhv-disaggregate.ts#lhvClan"
+    }
+  ]
+}

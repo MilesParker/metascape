@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "simple",
+  "label": "Simple",
+  "description": "How Simple is shown, as the coded port shows it: the subject's happiness.",
+  "views": {
+    "happiness": {
+      "kind": "chart",
+      "title": "Happiness",
+      "series": [
+        {
+          "measure": "maximum",
+          "agent": "subject",
+          "attribute": "happiness",
+          "label": "Maximum happiness"
+        }
+      ],
+      "yMin": 0
+    }
+  }
+}

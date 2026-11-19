@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "metascape-examples-coded",
+  "name": "Introductory examples (coded)",
+  "description": "Well-known models written afresh for Metascape as short, readable examples.",
+  "organization": "Metascape",
+  "collection": "Metascape examples",
+  "license": "EPL-2.0",
+  "models": [
+    {
+      "module": "life/life.ts#life"
+    },
+    {
+      "module": "schelling/schelling.ts#schelling"
+    },
+    {
+      "module": "sugarscape/sugarscape.ts#sugarscape"
+    },
+    {
+      "module": "heatbugs/heatbugs.ts#heatbugs"
+    },
+    {
+      "module": "wolf-sheep/wolf-sheep.ts#wolfSheep"
+    },
+    {
+      "module": "prisoners-dilemma/prisoners-dilemma.ts#prisonersDilemma"
+    },
+    {
+      "module": "boids/boids.ts#boids"
+    },
+    {
+      "module": "epidemic/epidemic.ts#epidemic"
+    }
+  ]
+}

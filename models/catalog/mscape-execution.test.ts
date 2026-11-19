@@ -9,7 +9,7 @@ import { catalog } from '.';
 import { mscapeSourceOf } from './mscape';
 
 const mscapeModels = catalog
-  .flatMap((family) => family.models)
+  .flatMap((suite) => suite.models)
   .flatMap((model) => {
     const source = mscapeSourceOf(model);
     return source ? [[model.name, source] as const] : [];

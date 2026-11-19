@@ -43,9 +43,9 @@ Now about fifteen controls. Target: home link, model title, one export menu, pre
   working; tooltips already show the keys.
 - **(owner) Remove the Provenance chip.** It only opens the About tab.
 - **(owner) One way to move between models.** Today there are four: the ‹ 3/8 › arrows, the
-  family link, the variants list in About, and Library. Make the model title a menu of its
-  family's models (numbered where the family is a sequence, each with its one-line summary),
-  ending in a link to the Library. Remove the arrows, the separate family link and the
+  suite link, the variants list in About, and Library. Make the model title a menu of its
+  suite's models (numbered where the suite is a sequence, each with its one-line summary),
+  ending in a link to the Library. Remove the arrows, the separate suite link and the
   variants list in About.
 - **One link home.** The logo and "Library" both go there; make them one.
 - Remove **Lab "soon"** from the navigation. The route can stay.
@@ -138,9 +138,9 @@ Now about fifteen controls. Target: home link, model title, one export menu, pre
 ## Library
 
 - **(owner) The grouping feels arbitrary.** It follows where the code came from, which is
-  provenance, not how anyone browses. Show one grid of family cards (picture, name, summary,
+  provenance, not how anyone browses. Show one grid of suite cards (picture, name, summary,
   number of models, source as a small label), introductory models first. A card opens the
-  family's first model; the model-title menu then chooses the variant. This also removes the
+  suite's first model; the model-title menu then chooses the variant. This also removes the
   sideways strips and the rows of near-identical thumbnails.
 - Remove the separate "Start here" row; it repeats the introductory models beneath it.
 - Remove the Space, Collection and Topic filters. For about thirty cards, search over names,
@@ -161,7 +161,7 @@ arrangement) to users. Keep a toast only where an action has no visible effect.
 Not part of the clean-up, and not to hold it up. The redesign's best behaviour reaches few
 models: live parameters are declared in 3 model files, parameter groups in 2, things to try
 in 8, legends in 15. Every ported model still applies parameters only on restart, which is
-below what Ascape did. Work through the ported families, most used first (Sugarscape, Civil
+below what Ascape did. Work through the ported suites, most used first (Sugarscape, Civil
 Violence, Anasazi): mark a parameter live only where the model reads it afresh each tick,
 add groups to long lists, and add legends. Model behaviour must not change.
 

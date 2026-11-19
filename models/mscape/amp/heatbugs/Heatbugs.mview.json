@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "heatbugs",
+  "label": "Heatbugs",
+  "description": "How Heatbugs is shown: the bugs' unhappiness, and the heat of the cells.",
+  "views": {
+    "heatBugUnhappiness": {
+      "kind": "chart",
+      "title": "Heat bug unhappiness",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "heatBug",
+          "attribute": "unhappiness"
+        },
+        {
+          "measure": "minimum",
+          "agent": "heatBug",
+          "attribute": "unhappiness"
+        },
+        {
+          "measure": "maximum",
+          "agent": "heatBug",
+          "attribute": "unhappiness"
+        }
+      ]
+    },
+    "heat": {
+      "kind": "chart",
+      "title": "Heat",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "heatCell",
+          "attribute": "heat"
+        },
+        {
+          "measure": "maximum",
+          "agent": "heatCell",
+          "attribute": "heat"
+        }
+      ]
+    }
+  }
+}

@@ -2,7 +2,10 @@
 import { type Array2D, type HostCell, type Model, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { PdPlayer } from './demographic-pd';
-import { family, pd2d, pd2dCellular, pd2dDemo, pd2dSmallWorld } from './index';
+import { pd2d, pd2dCellular, pd2dDemo, pd2dSmallWorld } from './models';
+import { suiteLoaders } from '../../../catalog/suites';
+
+const suite = await suiteLoaders['brookings-prisoners-dilemma']!();
 
 const all = [pd2d, pd2dSmallWorld, pd2dCellular, pd2dDemo];
 
@@ -12,11 +15,11 @@ const csv = (model: Model, seed: number, periods: number): string => {
   return root.data.toCSV();
 };
 
-describe('Demographic PD family', () => {
+describe('Demographic PD suite', () => {
   it('lists the four legacy classes with unique names and provenance', () => {
-    expect(family.models).toHaveLength(4);
-    expect(new Set(family.models.map((m) => m.name)).size).toBe(4);
-    for (const model of family.models) {
+    expect(suite.models).toHaveLength(4);
+    expect(new Set(suite.models.map((m) => m.name)).size).toBe(4);
+    for (const model of suite.models) {
       expect(model.provenance?.portedFrom).toMatch(/^Ascape 5\.6\.1, edu\.brook\.pd\./);
       expect(model.provenance?.citation).toMatch(/^Epstein/);
       expect(model.views).toBeUndefined();

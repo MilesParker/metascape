@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "brookings-coordination-game",
+  "name": "Coordination Game (Ascape manual tutorial)",
+  "description": "The tutorial of the Ascape manual: a coordination game on a lattice, built up in five steps from imitation of neighbors to births, deaths and social networks.",
+  "organization": "Brookings Institution",
+  "collection": "Brookings Institution models (from Ascape)",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": ["game theory", "tutorial"],
+  "path": "tutorial",
+  "models": [
+    {
+      "module": "steps.ts#step1"
+    },
+    {
+      "module": "steps.ts#step2"
+    },
+    {
+      "module": "steps.ts#step3"
+    },
+    {
+      "module": "steps.ts#step4"
+    },
+    {
+      "module": "steps.ts#step5"
+    }
+  ]
+}

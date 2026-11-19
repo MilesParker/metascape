@@ -28,9 +28,9 @@ progressive disclosure on one surface, not with a beginner mode.
 
 ## 2. What exists
 
-`apps/studio` is about 100 lines: two native dropdowns (family, model) over `ModelRunner` from
+`apps/studio` is about 100 lines: two native dropdowns (suite, model) over `ModelRunner` from
 `packages/react`, which holds everything else (run controls, parameter form, Rules tab, canvas
-views, uPlot charts, chart customizer, inspector). The catalogue is 132 models in 26 families
+views, uPlot charts, chart customizer, inspector). The catalogue is 132 models in 26 suites
 (`models`, plus five data-defined models from `packages/spec`). Run `npm run dev` in
 the repository root.
 
@@ -105,7 +105,7 @@ comparing runs) without building it.
 
 **Library.** A searchable gallery in place of the dropdowns: cards with a live or
 pre-rendered frame of the model, a one-line summary, and filters by collection, kind of space
-and topic. Treat a family as a path where it is one (tutorial steps, book chapters), with
+and topic. Treat a suite as a path where it is one (tutorial steps, book chapters), with
 previous and next carried into the Workbench. Offer a short curated way in for newcomers. A
 command palette reaches any model from anywhere.
 
@@ -195,7 +195,7 @@ Stay on React 19, Vite and TypeScript. Recommended additions:
    and readable labels, hover, selection, inspector, legends, end-of-run messaging, state in
    the URL.
 3. **Depth and delight.** Timeline with intervention marks, ghost runs, things to try,
-   family paths, presentation mode, export, command palette.
+   suite paths, presentation mode, export, command palette.
 4. **Design for, do not build.** Experiments and sweeps, side-by-side runs, rewinding the
    world, a model editor, worker execution.
 

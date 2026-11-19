@@ -1,0 +1,172 @@
+// SPDX-License-Identifier: EPL-2.0
+//
+// The mview: how a model is presented, separate from the model itself (R24
+// in docs/metamodel-review.md; docs/suites-and-mviews.md). MetaABM had no
+// counterpart: Ascape's views (its ChartView beside the views of scapes) were
+// made in code, and AMP's tools charted what a model gathered. An mview names,
+// in terms of the model's own agents, attributes and acts, the views to show
+// (charts and the views of its spaces), the measures worth recording, what its
+// periods are, things to try, how an inspector names fields, which parameters
+// take effect live and a one-line summary.
+//
+// An mview is kept in a file of its own (`Name.mview.json`). A suite names the
+// one its models use, a model may name another, and one mview may extend
+// another (`extends`) and change only what differs, as a model overlay does.
+// It is checked against every model that uses it.
+
+import type { AgentId, AttributeRef } from '../metamodel/types';
+import type { Measurement } from '../runspec/types';
+
+/** The version of the mview metamodel described here. */
+export const MVIEW_SCHEMA_VERSION = 1;
+
+/** A colour, as `#rrggbb`. */
+export type ColorText = string;
+
+/** What every element of an mview may say about itself. */
+export interface Described {
+  /** What the element is for. JSON has no comments: this is where its documentation goes. */
+  description?: string | undefined;
+}
+
+/** Where a tool puts a view: `stage` for the main picture of the model, `aside` for a supporting one. */
+export type ViewRole = 'stage' | 'aside';
+
+/** One line of a chart: a measure, and how to show it. */
+export interface ChartSeries extends Measurement {
+  /** Default: from the labels of the model (`Count(Individual.Status=Dead)` is "Dead"). */
+  label?: string | undefined;
+  color?: ColorText | undefined;
+}
+
+/**
+ * A chart of measures (Ascape's ChartView). A time series plots them over the
+ * periods of a run; bars compare their latest values.
+ */
+export interface ChartView extends Described {
+  kind: 'chart';
+  /** Default `timeSeries`. */
+  type?: 'timeSeries' | 'bars' | undefined;
+  title: string;
+  series: ChartSeries[];
+  role?: ViewRole | undefined;
+  yMin?: number | undefined;
+  yMax?: number | undefined;
+  /** What the y axis measures, such as "individuals". */
+  yLabel?: string | undefined;
+}
+
+/** One entry of a view's colour key. */
+export interface LegendEntry {
+  color: ColorText;
+  label: string;
+  /** What carries the colour; default `cell` for lattices, `agent` otherwise. */
+  mark?: 'cell' | 'agent' | 'link' | undefined;
+}
+
+/**
+ * The view of one of the model's spaces: a lattice from above, the agents of a
+ * continuous space at their positions, or a network's nodes and links. Every
+ * space has one by default, coloured by the styles of the agents in it; a
+ * space view changes that default or hides it.
+ */
+export interface SpaceView extends Described {
+  kind: 'space';
+  /** The space, as `space` or, in a nested scape, `scape.space`. */
+  space: string;
+  /**
+   * For a continuous space that holds several agent types, which is drawn
+   * separately: the agent type this view is of. Default: every one.
+   */
+  agent?: AgentId | undefined;
+  /** Default: the space's label. */
+  title?: string | undefined;
+  role?: ViewRole | undefined;
+  /** Leaves the space undrawn. */
+  hidden?: boolean | undefined;
+  /** What the colours mean. Without it, tools show the colours present, unlabelled. */
+  legend?: LegendEntry[] | undefined;
+  background?: ColorText | undefined;
+  /** For a lattice: the shape occupants are drawn as. Default: from their style. */
+  occupantShape?: 'circle' | 'square' | undefined;
+}
+
+/** Any view of an mview. */
+export type View = ChartView | SpaceView;
+
+/** What the model's periods are, such as years starting in AD 800. */
+export interface PeriodView extends Described {
+  /** What one period is, singular, such as "year". */
+  name: string;
+  /** Default `name` + "s". */
+  plural?: string | undefined;
+  /** The period the model starts at: a number, or a parameter of the model that holds it. Default 0. */
+  start?: number | { parameter: AttributeRef } | undefined;
+}
+
+/** Rules a thing to try switches on or off, among the rules of one agent type. */
+export interface RuleSwitch {
+  /** The agent type, or the model's own ID for the rules of the model as a whole. */
+  agent: string;
+  /** IDs of rule acts to switch on. */
+  enable?: string[] | undefined;
+  /** IDs of rule acts to switch off. */
+  disable?: string[] | undefined;
+}
+
+/** A thing to try: a small change, made in one action, that shows something about the model. */
+export interface Exploration extends Described {
+  title: string;
+  /**
+   * Parameter values to set, by attribute (`maxVision`, `world.periodic`).
+   * Those that are not live take effect on restart.
+   */
+  parameters?: Record<AttributeRef, boolean | number | string> | undefined;
+  rules?: RuleSwitch[] | undefined;
+}
+
+/** How a model is presented. */
+export interface MView extends Described {
+  schemaVersion: typeof MVIEW_SCHEMA_VERSION;
+  /** Unique among the mviews of a suite; what another mview `extends`. */
+  id: string;
+  label?: string | undefined;
+  /** One line for galleries and lists. Default: the first sentence of the model's description. */
+  summary?: string | undefined;
+  /** The views, by ID, in the order a tool lists them. */
+  views?: Record<string, View> | undefined;
+  /**
+   * Measures worth recording besides those charted. They, and every series of
+   * the charts, are recorded as the model runs, whether or not the model
+   * gathers the attributes they are of; the model runs as it did.
+   */
+  measures?: Measurement[] | undefined;
+  period?: PeriodView | undefined;
+  /** Things to try, by ID, in order. */
+  explorations?: Record<string, Exploration> | undefined;
+  /**
+   * How an inspector names an agent's attributes: by agent type, then
+   * attribute, a label, or `null` to leave the attribute out.
+   */
+  fields?: Record<AgentId, Record<string, string | null>> | undefined;
+  /**
+   * Parameters the model reads afresh as it runs, so that a change takes
+   * effect without a restart. Only list those where it is true.
+   */
+  live?: AttributeRef[] | undefined;
+}
+
+/** An mview that builds on another, before it is resolved (`resolveMView`). */
+export interface MViewOverlay extends Described {
+  schemaVersion?: typeof MVIEW_SCHEMA_VERSION | undefined;
+  id: string;
+  /** The ID of the mview it builds on. */
+  extends: string;
+  label?: string | undefined;
+  /** Elements to add, by path (`views.population`, `explorations.blindAgents`). */
+  add?: Record<string, unknown> | undefined;
+  /** Replacements, by the same paths. */
+  replace?: Record<string, unknown> | undefined;
+  /** Paths to remove. */
+  remove?: string[] | undefined;
+}

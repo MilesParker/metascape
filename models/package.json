@@ -7,7 +7,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./catalog/index.ts",
-    "./loaders": "./catalog/loaders.ts"
+    "./suites": "./catalog/suites.ts"
   },
   "dependencies": {
     "@metascape/engine": "*",

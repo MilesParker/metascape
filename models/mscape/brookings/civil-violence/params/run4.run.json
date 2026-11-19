@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "run4",
+  "label": "Run 4",
+  "model": "civilViolenceI",
+  "incorporates": [
+    "runs345"
+  ],
+  "parameters": [
+    {
+      "kind": "single",
+      "attribute": "legitimacyCutPeriod",
+      "value": 75
+    },
+    {
+      "kind": "single",
+      "attribute": "legitimacyCut",
+      "value": 0.65
+    }
+  ]
+}

@@ -1,17 +1,19 @@
 // SPDX-License-Identifier: EPL-2.0
 import { RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
-import { family } from './index';
+import { suiteLoaders } from '../../../catalog/suites';
 import { Car, CELL_LENGTH, HIGHWAY_LENGTH, LANES, trafficModel, type RoadTile } from './traffic';
+
+const suite = await suiteLoaders['ascape-traffic']!();
 
 const make = (seed: number | string = 1, parameters: Record<string, number> = {}) =>
   new RootScape(trafficModel, { seed, parameters });
 const carsOf = (root: RootScape): readonly Car[] => root.findScape<Car>('Cars').members;
 
 describe('Traffic Model (Ascape)', () => {
-  it('is registered in its family', () => {
-    expect(family.models).toEqual([trafficModel]);
-    expect(family.id).toBe('ascape-traffic');
+  it('is registered in its suite', () => {
+    expect(suite.models).toEqual([trafficModel]);
+    expect(suite.id).toBe('ascape-traffic');
   });
 
   it('starts with 240 cars on distinct tiles, all defectors, at location 0', () => {

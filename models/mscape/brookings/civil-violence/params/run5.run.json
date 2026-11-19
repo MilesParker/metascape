@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "run5",
+  "label": "Run 5",
+  "model": "civilViolenceI",
+  "incorporates": [
+    "runs345"
+  ],
+  "parameters": [
+    {
+      "kind": "single",
+      "attribute": "legitimacy",
+      "value": 0.8
+    },
+    {
+      "kind": "single",
+      "attribute": "initialCopDensity",
+      "value": 0.06
+    },
+    {
+      "kind": "single",
+      "attribute": "copDensityStep",
+      "value": 0.001
+    }
+  ]
+}

@@ -11,11 +11,13 @@ import {
   Singleton,
 } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
-import { family } from './index';
+import { suiteLoaders } from '../../../catalog/suites';
 import { cellAway, cellToward, nearestMatch } from './lattice-space';
 import { BionTile } from './lattice-model';
 import { stepConfigs } from './steps';
 import { GraphNode, nearestNode, nodeAway, nodeToward, pathLength } from './graph';
+
+const suite = await suiteLoaders['ascape-bionland']!();
 
 type Loose = Readonly<Record<string, unknown>>;
 
@@ -39,7 +41,7 @@ function run(model: Model, seed: number, periods: number): RootScape {
 }
 
 describe('every Bionland model', () => {
-  for (const model of family.models) {
+  for (const model of suite.models) {
     it(`${model.name} builds, runs and is deterministic`, () => {
       const a = run(model, 7, 25);
       const b = run(model, 7, 25);
@@ -51,10 +53,10 @@ describe('every Bionland model', () => {
     });
   }
 
-  it('has unique names, in the family and per legacy class', () => {
-    const names = family.models.map((m) => m.name);
+  it('has unique names, in the suite and per legacy class', () => {
+    const names = suite.models.map((m) => m.name);
     expect(new Set(names).size).toBe(names.length);
-    for (const model of family.models) {
+    for (const model of suite.models) {
       expect(model.provenance?.portedFrom).toMatch(
         /^Ascape 5\.6\.1, org\.ascape\.examples\.bionland\./,
       );
@@ -70,7 +72,7 @@ function grid(root: RootScape, name = 'Bionland'): Array2D<BionTile> {
 describe('initial conditions', () => {
   const count = (model: Model, scape: string): number =>
     new RootScape(model, { seed: 1 }).findScape(scape).size;
-  const byName = (name: string): Model => family.models.find((m) => m.name === name) as Model;
+  const byName = (name: string): Model => suite.models.find((m) => m.name === name) as Model;
 
   it('places 100 bions in Step A and Step B', () => {
     expect(count(byName('Bionland: Step A'), 'Bions')).toBe(100);
@@ -87,7 +89,7 @@ describe('initial conditions', () => {
   });
 
   it('keeps single occupancy and places every bion', () => {
-    for (const model of family.models) {
+    for (const model of suite.models) {
       const root = run(model, 3, 15);
       const lattice = root.scapes.find((s) => s.space instanceof Array2D)?.space as
         Array2D<BionTile> | undefined;
@@ -105,7 +107,7 @@ describe('initial conditions', () => {
 describe('energy', () => {
   it('keeps tile energy between 0 and 1', () => {
     for (const key of ['e', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'p', 'full'] as const) {
-      const model = family.models.find((m) => m.name === stepConfigs[key].name) as Model;
+      const model = suite.models.find((m) => m.name === stepConfigs[key].name) as Model;
       const root = run(model, 5, 60);
       for (const tile of grid(root, stepConfigs[key].territoryName).members) {
         for (const e of tile.energy) {
@@ -118,7 +120,7 @@ describe('energy', () => {
 
   it('conserves tile energy under diffusion without evaporation or bions leaving any', () => {
     for (const name of ['Bionland: Step J', 'Bionland: Step K', 'Bionland: Step L']) {
-      const model = family.models.find((m) => m.name === name) as Model;
+      const model = suite.models.find((m) => m.name === name) as Model;
       const root = new RootScape(model, {
         seed: 2,
         parameters: { bionEnergyLeakage: 0, bionEnergyConsumption: 0 },
@@ -133,7 +135,7 @@ describe('energy', () => {
   });
 
   it('evaporation drains Step K tile energy', () => {
-    const model = family.models.find((m) => m.name === 'Bionland: Step K') as Model;
+    const model = suite.models.find((m) => m.name === 'Bionland: Step K') as Model;
     const root = new RootScape(model, {
       seed: 2,
       parameters: { bionEnergyLeakage: 0, bionEnergyConsumption: 0, evaporationRate: 0.1 },
@@ -145,7 +147,7 @@ describe('energy', () => {
   });
 
   it('lets bions in Step G split (here from a high start), bounded by the lattice', () => {
-    const model = family.models.find((m) => m.name === 'Bionland: Step G') as Model;
+    const model = suite.models.find((m) => m.name === 'Bionland: Step G') as Model;
     const root = new RootScape(model, { seed: 4, parameters: { initialStoredEnergy: 2.5 } });
     const start = root.scapes.slice(1).reduce((s, sc) => s + sc.size, 0);
     let changed = false;
@@ -160,7 +162,7 @@ describe('energy', () => {
 
   it("lets the full model's population change by fission and death", () => {
     const root = new RootScape(
-      family.models.find((m) => m.name === 'Bionland: Full Model') as Model,
+      suite.models.find((m) => m.name === 'Bionland: Full Model') as Model,
       { seed: 4 },
     );
     const total = (): number => root.scapes.slice(1).reduce((n, sc) => n + sc.size, 0);
@@ -171,9 +173,9 @@ describe('energy', () => {
   });
 
   it('stops the data runs at their legacy periods', () => {
-    const model = family.models.find((m) => m.name === 'Bionland: Data Run (Full Model)') as Model;
+    const model = suite.models.find((m) => m.name === 'Bionland: Data Run (Full Model)') as Model;
     expect(new RootScape(model, { seed: 1 }).run(1000)).toBe(50);
-    const o = family.models.find((m) => m.name === 'Bionland: Data Run O') as Model;
+    const o = suite.models.find((m) => m.name === 'Bionland: Data Run O') as Model;
     expect(new RootScape(o, { seed: 1 }).run(1000)).toBe(500);
   });
 });
@@ -243,7 +245,7 @@ describe('movement rules', () => {
 
 describe('graph steps', () => {
   it('Step S starts with a ring, so every node has at least two links', () => {
-    const model = family.models.find((m) => m.name === 'Bionland: Step S') as Model;
+    const model = suite.models.find((m) => m.name === 'Bionland: Step S') as Model;
     const root = new RootScape(model, { seed: 3 });
     expect(root.data.latest('Links')).toBeGreaterThanOrEqual(100);
   });
