@@ -287,3 +287,48 @@
 .u-select {
   background: var(--accent-soft) !important;
 }
+
+/*
+ * Selection scopes in Design's act graph. Colour there means selection scope
+ * and nothing else: a scope's region, its label and the fields that read from
+ * it share a hue. Each scope's label also names it, so colour is never the
+ * only way to tell scopes apart.
+ */
+.scope-0 {
+  --scope-hue: 200;
+}
+.scope-1 {
+  --scope-hue: 65;
+}
+.scope-2 {
+  --scope-hue: 330;
+}
+.scope-3 {
+  --scope-hue: 145;
+}
+.scope-4 {
+  --scope-hue: 25;
+}
+.scope-5 {
+  --scope-hue: 285;
+}
+[class*='scope-'] {
+  --scope-line: oklch(0.6 0.13 var(--scope-hue));
+  --scope-fill: oklch(0.64 0.13 var(--scope-hue) / 0.09);
+  --scope-field: oklch(0.64 0.13 var(--scope-hue) / 0.14);
+  --scope-text: oklch(0.44 0.13 var(--scope-hue));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) [class*='scope-'] {
+    --scope-line: oklch(0.68 0.12 var(--scope-hue));
+    --scope-fill: oklch(0.68 0.12 var(--scope-hue) / 0.1);
+    --scope-field: oklch(0.68 0.12 var(--scope-hue) / 0.2);
+    --scope-text: oklch(0.83 0.1 var(--scope-hue));
+  }
+}
+:root[data-theme='dark'] [class*='scope-'] {
+  --scope-line: oklch(0.68 0.12 var(--scope-hue));
+  --scope-fill: oklch(0.68 0.12 var(--scope-hue) / 0.1);
+  --scope-field: oklch(0.68 0.12 var(--scope-hue) / 0.2);
+  --scope-text: oklch(0.83 0.1 var(--scope-hue));
+}

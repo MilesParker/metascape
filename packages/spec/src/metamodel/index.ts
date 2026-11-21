@@ -20,6 +20,18 @@ export {
   type ValueType,
 } from './functions';
 export {
+  analyseFlows,
+  termsOf,
+  type Cardinality,
+  type FlowAct,
+  type FlowExit,
+  type FlowGraph,
+  type FlowNode,
+  type FlowRegion,
+  type Role,
+  type TermOf,
+} from './flow-graph';
+export {
   compileModel,
   generationReport,
   styleOf,

@@ -6,13 +6,17 @@ import {
   createRouter,
   lazyRouteComponent,
   notFound,
+  redirect,
 } from '@tanstack/react-router';
 import { modelById } from './catalog';
 import { loadSuite } from './catalog/loaders';
-import { LabPage } from './library/LabPage';
 import { LibraryPage } from './library/LibraryPage';
 import { NotFound } from './library/NotFound';
-import { validateLibrarySearch, validateWorkbenchSearch } from './lib/url-state';
+import {
+  validateDesignSearch,
+  validateLibrarySearch,
+  validateWorkbenchSearch,
+} from './lib/url-state';
 import { AppShell } from './shell/AppShell';
 import { WorkbenchError, WorkbenchPending } from './workbench/WorkbenchPending';
 
@@ -46,7 +50,28 @@ export const modelRoute = createRoute({
   component: lazyRouteComponent(() => import('./workbench/WorkbenchPage'), 'WorkbenchPage'),
 });
 
-const labRoute = createRoute({ getParentRoute: () => rootRoute, path: '/lab', component: LabPage });
+export const designRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/models/$modelId/design',
+  validateSearch: validateDesignSearch,
+  loader: async ({ params }) => {
+    const entry = modelById(params.modelId);
+    if (!entry) throw notFound();
+    const models = await loadSuite(entry.suiteId);
+    const model = models.get(entry.id);
+    if (!model) throw notFound();
+    const { mscapeSourceOf } = await import('@metascape/models/mscape');
+    const source = mscapeSourceOf(model);
+    // Coded models have no mscape model to show: they run.
+    if (!source) throw redirect({ to: '/models/$modelId', params, search: {} });
+    return { entry, source };
+  },
+  staleTime: Infinity,
+  pendingMs: 120,
+  pendingComponent: WorkbenchPending,
+  errorComponent: WorkbenchError,
+  component: lazyRouteComponent(() => import('./design/DesignPage'), 'DesignPage'),
+});
 
 /**
  * Addresses live after the `#`, so the Studio works from any static host.
@@ -64,7 +89,7 @@ function upgradeLegacyAddress(): void {
 upgradeLegacyAddress();
 
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([libraryRoute, modelRoute, labRoute]),
+  routeTree: rootRoute.addChildren([libraryRoute, modelRoute, designRoute]),
   history: createHashHistory(),
   defaultPreload: 'intent',
   scrollRestoration: true,

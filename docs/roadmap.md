@@ -24,8 +24,8 @@ current: remove items when they are done.
   during a run are marked on the charts but not replayed from the link.
 - **Rewinding the world.** The charts share a cursor over the run so far; going back in the
   views needs engine snapshots.
-- **Lab.** Experiments and sweeps, side-by-side runs and a model editor have a placeholder
-  route in Studio.
+- **Experiments.** Sweeps and side-by-side runs are not built.
+- **Model editor.** A Design mode beside Run; see `docs/model-editor.md`.
 - **Network layout.** `layout: 'force'` is still drawn as a circle.
 - **Web Worker execution.** Models run on the main thread with a per-frame time budget.
 

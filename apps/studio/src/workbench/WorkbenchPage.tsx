@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: EPL-2.0
 import { useLoaderData, useNavigate } from '@tanstack/react-router';
-import { ChevronDown, ChevronLeft, LogOut, X } from 'lucide-react';
+import { ChevronLeft, LogOut, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { Group, Panel, Separator, type PanelImperativeHandle } from 'react-resizable-panels';
-import { suiteOf, modelById, pathPosition, shortName } from '../catalog';
+import { pathPosition, shortName } from '../catalog';
 import { useCommands, type Command } from '../lib/commands';
 import { cn } from '../lib/cn';
 import { readLocal, writeLocal } from '../lib/storage';
 import { toast } from '../shell/toast';
+import { ModelMenu, ModeSwitch } from '../shell/ModelMenu';
 import { TopBar } from '../shell/TopBar';
 import { Button } from '../ui/button';
 import {
   Menu,
   MenuContent,
   MenuItem,
-  MenuSeparator,
   MenuTrigger,
   Tabs,
   TabsContent,
@@ -30,6 +30,7 @@ import { useSession, type Session } from './session';
 import { agentTitle, InspectorBody, Stage } from './Stage';
 import { useWorkbench, type RailTab } from './store';
 import { Transport } from './Transport';
+import { mscapeSourceOf } from '@metascape/models/mscape';
 import { positionToSpeed, speedToPosition } from '@metascape/react';
 
 function useMediaQuery(query: string): boolean {
@@ -150,72 +151,6 @@ function Rail({ session }: { readonly session: Session }): ReactElement {
         </TabsContent>
       </Tabs>
     </aside>
-  );
-}
-
-/** The model's name, as a menu of the other models in its suite. */
-function ModelMenu({ session }: { readonly session: Session }): ReactElement {
-  const { entry } = session;
-  const suite = suiteOf(entry);
-  const position = pathPosition(entry);
-  const navigate = useNavigate();
-  return (
-    <div className="flex min-w-0 items-center gap-1">
-      <span className="h-5 w-px bg-line" aria-hidden="true" />
-      <Menu>
-        <MenuTrigger asChild>
-          <button
-            type="button"
-            className="flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-[13px] hover:bg-panel"
-          >
-            {suite.models.length > 1 && (
-              <span className="hidden max-w-[18ch] truncate text-muted lg:inline">
-                {suite.name}
-                <span className="text-faint"> /</span>
-              </span>
-            )}
-            <h1 className="min-w-0 truncate font-semibold">
-              {suite.models.length > 1 ? shortName(entry) : entry.name}
-            </h1>
-            {position && (
-              <span className="font-mono text-2xs text-faint tnum">
-                {position.index + 1}/{position.count}
-              </span>
-            )}
-            <ChevronDown className="size-3.5 shrink-0 text-faint" />
-          </button>
-        </MenuTrigger>
-        <MenuContent align="start" className="max-h-[70vh] w-[min(92vw,380px)] overflow-auto">
-          {suite.models.length > 1 &&
-            suite.models.map((id, i) => {
-              const model = modelById(id)!;
-              const current = id === entry.id;
-              return (
-                <MenuItem
-                  key={id}
-                  aria-current={current ? 'page' : undefined}
-                  className={cn('items-start', current && 'bg-accent-soft')}
-                  onSelect={() =>
-                    void navigate({ to: '/models/$modelId', params: { modelId: id }, search: {} })
-                  }
-                >
-                  {suite.path && (
-                    <span className="w-5 shrink-0 pt-px text-right font-mono text-2xs text-faint tnum">
-                      {i + 1}
-                    </span>
-                  )}
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium">{shortName(model)}</span>
-                    <span className="line-clamp-2 text-2xs text-muted">{model.summary}</span>
-                  </span>
-                </MenuItem>
-              );
-            })}
-          {suite.models.length > 1 && <MenuSeparator />}
-          <MenuItem onSelect={() => void navigate({ to: '/', search: {} })}>Library</MenuItem>
-        </MenuContent>
-      </Menu>
-    </div>
   );
 }
 
@@ -428,6 +363,9 @@ function worldShare(sideBySide: boolean): number {
 
 function Workbench({ session }: { readonly session: Session }): ReactElement {
   const { entry, present } = session;
+  const { model } = useLoaderData({ from: '/models/$modelId' });
+  // Design shows mscape models; coded models have no model to show.
+  const designable = mscapeSourceOf(model) !== undefined;
   const wide = useMediaQuery('(min-width: 900px)');
   const landscape = useMediaQuery('(min-aspect-ratio: 5/4)');
   const railRef = useRef<PanelImperativeHandle | null>(null);
@@ -490,7 +428,8 @@ function Workbench({ session }: { readonly session: Session }): ReactElement {
         </>
       }
     >
-      <ModelMenu session={session} />
+      <ModelMenu entry={entry} mode="run" />
+      {designable && <ModeSwitch entry={entry} mode="run" />}
     </TopBar>
   );
 

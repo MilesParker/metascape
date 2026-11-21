@@ -1,0 +1,136 @@
+// SPDX-License-Identifier: EPL-2.0
+import { useNavigate, useSearch } from '@tanstack/react-router';
+import { ChevronDown } from 'lucide-react';
+import type { ReactElement } from 'react';
+import { modelById, pathPosition, shortName, suiteOf, type ManifestModel } from '../catalog';
+import { cn } from '../lib/cn';
+import type { WorkbenchSearch } from '../lib/url-state';
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+  Segmented,
+} from '../ui/primitives';
+
+/** Run shows a model running; Design shows how it is made. */
+export type Mode = 'run' | 'design';
+
+/** The run each model was left at, so that coming back from Design finds it again. */
+const lastRun = new Map<string, WorkbenchSearch>();
+
+/** Switches a model between Run and Design, keeping the model. */
+export function ModeSwitch({
+  entry,
+  mode,
+}: {
+  readonly entry: ManifestModel;
+  readonly mode: Mode;
+}): ReactElement {
+  const navigate = useNavigate();
+  const search = useSearch({ strict: false }) as WorkbenchSearch;
+  return (
+    <Segmented<Mode>
+      label="Mode"
+      value={mode}
+      options={[
+        { value: 'run', label: 'Run' },
+        { value: 'design', label: 'Design' },
+      ]}
+      onChange={(next) => {
+        if (next === mode) return;
+        if (next === 'design') {
+          lastRun.set(entry.id, search);
+          void navigate({
+            to: '/models/$modelId/design',
+            params: { modelId: entry.id },
+            search: {},
+          });
+        } else {
+          void navigate({
+            to: '/models/$modelId',
+            params: { modelId: entry.id },
+            search: lastRun.get(entry.id) ?? {},
+          });
+        }
+      }}
+    />
+  );
+}
+
+/** The model's name, as a menu of the other models in its suite. */
+export function ModelMenu({
+  entry,
+  mode,
+}: {
+  readonly entry: ManifestModel;
+  /** Which mode the models open in. */
+  readonly mode: Mode;
+}): ReactElement {
+  const suite = suiteOf(entry);
+  const position = pathPosition(entry);
+  const navigate = useNavigate();
+  return (
+    <div className="flex min-w-0 items-center gap-1">
+      <span className="h-5 w-px bg-line" aria-hidden="true" />
+      <Menu>
+        <MenuTrigger asChild>
+          <button
+            type="button"
+            className="flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-[13px] hover:bg-panel"
+          >
+            {suite.models.length > 1 && (
+              <span className="hidden max-w-[18ch] truncate text-muted lg:inline">
+                {suite.name}
+                <span className="text-faint"> /</span>
+              </span>
+            )}
+            <h1 className="min-w-0 truncate font-semibold">
+              {suite.models.length > 1 ? shortName(entry) : entry.name}
+            </h1>
+            {position && (
+              <span className="font-mono text-2xs text-faint tnum">
+                {position.index + 1}/{position.count}
+              </span>
+            )}
+            <ChevronDown className="size-3.5 shrink-0 text-faint" />
+          </button>
+        </MenuTrigger>
+        <MenuContent align="start" className="max-h-[70vh] w-[min(92vw,380px)] overflow-auto">
+          {suite.models.length > 1 &&
+            suite.models.map((id, i) => {
+              const model = modelById(id)!;
+              const current = id === entry.id;
+              return (
+                <MenuItem
+                  key={id}
+                  aria-current={current ? 'page' : undefined}
+                  className={cn('items-start', current && 'bg-accent-soft')}
+                  onSelect={() =>
+                    void navigate(
+                      mode === 'design'
+                        ? { to: '/models/$modelId/design', params: { modelId: id }, search: {} }
+                        : { to: '/models/$modelId', params: { modelId: id }, search: {} },
+                    )
+                  }
+                >
+                  {suite.path && (
+                    <span className="w-5 shrink-0 pt-px text-right font-mono text-2xs text-faint tnum">
+                      {i + 1}
+                    </span>
+                  )}
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">{shortName(model)}</span>
+                    <span className="line-clamp-2 text-2xs text-muted">{model.summary}</span>
+                  </span>
+                </MenuItem>
+              );
+            })}
+          {suite.models.length > 1 && <MenuSeparator />}
+          <MenuItem onSelect={() => void navigate({ to: '/', search: {} })}>Library</MenuItem>
+        </MenuContent>
+      </Menu>
+    </div>
+  );
+}

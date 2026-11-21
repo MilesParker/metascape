@@ -37,6 +37,16 @@ export interface WorkbenchSearch {
   readonly view?: 'present' | undefined;
 }
 
+/**
+ * What Design shows: the root act whose graph is open (`<owner>/<act>`, the
+ * owner an agent path or `<agent>:<style>`), and the item selected, by
+ * element key (see design/outline.ts).
+ */
+export interface DesignSearch {
+  readonly act?: string | undefined;
+  readonly sel?: string | undefined;
+}
+
 export interface LibrarySearch {
   readonly q?: string | undefined;
 }
@@ -142,6 +152,14 @@ export function validateWorkbenchSearch(search: Record<string, unknown>): Workbe
     c: validCharts(search['c']),
     view: view === 'present' ? 'present' : undefined,
   };
+}
+
+export function validateDesignSearch(search: Record<string, unknown>): DesignSearch {
+  const text = (key: string): string | undefined => {
+    const value = search[key];
+    return typeof value === 'string' && value !== '' ? value : undefined;
+  };
+  return { act: text('act'), sel: text('sel') };
 }
 
 export function validateLibrarySearch(search: Record<string, unknown>): LibrarySearch {

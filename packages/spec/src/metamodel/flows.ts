@@ -42,9 +42,18 @@ import {
   type SpatialTerm,
   type ValueType,
 } from './functions';
+import {
+  analyseFlows,
+  LOGIC_KINDS,
+  type Cardinality,
+  type FlowAct,
+  type FlowExit,
+  type FlowNode,
+  type FlowRegion,
+  type Role,
+} from './flow-graph';
 import { createMethod, type MethodImplementation, type MethodRunner } from './method';
 import {
-  actsOf,
   type AgentInfo,
   type ModelIndex,
   type OwnerInfo,
@@ -64,7 +73,6 @@ import {
   type SpaceInstance,
 } from './runtime';
 import {
-  ROOT_ACT_KINDS,
   type Act,
   type ActId,
   type Input,
@@ -73,8 +81,6 @@ import {
   type SelectAct,
   type Value,
 } from './types';
-
-type FlowAct = Exclude<Act, { kind: 'group' }>;
 
 /** A function of the library, with its implementation. */
 export interface FunctionEntry {
@@ -134,8 +140,6 @@ export class Frame {
   }
 }
 
-export type Role = 'root' | 'select' | 'create' | 'control' | 'statement';
-
 /** What a flow goes on to from an act: an act to fire, or a gate and the acts after it. */
 export type Unit =
   | { readonly kind: 'fire'; readonly topo: number; readonly target: Node }
@@ -149,17 +153,10 @@ export type Unit =
       readonly predicate: (frame: Frame) => boolean;
     };
 
-export interface Node {
-  readonly id: ActId;
-  readonly act: FlowAct;
-  /** Position in the order the acts are written. */
-  readonly order: number;
-  readonly role: Role;
+/** An act of the flow graph (./flow-graph.ts), compiled. */
+export interface Node extends FlowNode {
   readonly targets: Node[];
   readonly sources: Node[];
-  /** Position in the order flows run: upstream first, then the order written. */
-  topo: number;
-  /** For a select, its region; for a query or logic act in a region, that region. */
   region: Region | undefined;
   /** What the flow goes on to from this act, when it is not a region's exit. */
   units: Unit[];
@@ -167,28 +164,23 @@ export interface Node {
   fire: (frame: Frame) => void;
 }
 
-export interface Region {
+export interface Region extends FlowRegion {
   readonly select: Node;
   readonly members: Set<Node>;
   readonly exits: Exit[];
 }
 
-export type Cardinality = 'one' | 'all' | 'nearest' | 'minimize' | 'maximize';
+export type { Cardinality, Role };
 
 /** Where the candidates of a selection come from: around the origin by a spatial term, else the whole population. */
 export type Generator = 'here' | 'neighbor' | 'sight' | 'within' | 'population';
 
 /** A place where a flow leaves a select's region, choosing from the set the region describes. */
-export interface Exit {
+export interface Exit extends FlowExit {
   readonly node: Node;
   readonly region: Region;
-  /** The members of the region upstream of the exit, the exit included. */
   readonly upstream: Set<Node>;
-  /** The first query upstream of the exit for each spatial term. */
   readonly terms: ReadonlyMap<SpatialTerm, Node>;
-  readonly cardinality: Cardinality;
-  /** Whether every agent of the set is chosen (`all`), rather than one. */
-  readonly every: boolean;
   readonly includeSelf: boolean;
   /** Whether a term places the search around the origin, so that the origin is left out. */
   readonly locating: boolean;
@@ -233,8 +225,6 @@ interface Getter {
   get(frame: Frame): Argument;
 }
 
-const ROOT_KINDS: ReadonlySet<string> = new Set(ROOT_ACT_KINDS);
-const LOGIC_KINDS: ReadonlySet<string> = new Set(['all', 'any', 'none']);
 /** Spatial terms that place the search around the origin, so that the origin itself is left out unless `includeSelf`. */
 /** Spatial terms that constrain where to look; every one upstream of an exit holds for what it chooses. */
 const FILTER_TERMS: ReadonlySet<SpatialTerm> = new Set([
@@ -254,14 +244,6 @@ const LOCATING_TERMS: ReadonlySet<SpatialTerm> = new Set([
   'maximize',
   'here',
 ]);
-
-function roleOf(act: FlowAct): Role {
-  if (ROOT_KINDS.has(act.kind)) return 'root';
-  if (act.kind === 'select') return 'select';
-  if (act.kind === 'create') return 'create';
-  if (act.kind === 'query' || LOGIC_KINDS.has(act.kind)) return 'control';
-  return 'statement';
-}
 
 const num = (value: Argument | undefined): number => {
   if (typeof value === 'number') return value;
@@ -655,30 +637,12 @@ export class Behaviour {
     /** The implementations of the method acts, by act path. A method without one does nothing. */
     readonly methods: ReadonlyMap<ActId, MethodImplementation> = new Map(),
   ) {
-    const acts = actsOf(group);
-    acts.forEach(([id, act], order) => {
-      this.#nodes.set(id, {
-        id,
-        act,
-        order,
-        role: roleOf(act),
-        targets: [],
-        sources: [],
-        topo: 0,
-        region: undefined,
-        units: [],
-        fire: () => {},
-      });
-    });
-    for (const node of this.#nodes.values()) {
-      for (const target of node.act.targets ?? []) {
-        const to = this.#nodes.get(target)!;
-        node.targets.push(to);
-        to.sources.push(node);
-      }
+    const graph = analyseFlows(group, (act) => this.#termOfAct(act));
+    for (const node of graph.nodes.values()) {
+      const compiled = Object.assign(node, { units: [] as Unit[], fire: () => {} });
+      this.#nodes.set(node.id, compiled as unknown as Node);
     }
-    const ordered = this.#topologicalOrder();
-    this.#regions(ordered);
+    const ordered = graph.ordered as readonly Node[];
     this.#compileNodes(ordered);
     this.#wireUnits(ordered);
 
@@ -798,26 +762,6 @@ export class Behaviour {
 
   // ─────────────────────────────── Graph ───────────────────────────────
 
-  /** Upstream first; among acts free to go, the one written first. */
-  #topologicalOrder(): Node[] {
-    const remaining = new Map<Node, number>();
-    for (const node of this.#nodes.values()) remaining.set(node, node.sources.length);
-    const ready = [...this.#nodes.values()].filter((node) => node.sources.length === 0);
-    const ordered: Node[] = [];
-    while (ready.length > 0) {
-      ready.sort((a, b) => a.order - b.order);
-      const node = ready.shift()!;
-      node.topo = ordered.length;
-      ordered.push(node);
-      for (const target of node.targets) {
-        const left = remaining.get(target)! - 1;
-        remaining.set(target, left);
-        if (left === 0) ready.push(target);
-      }
-    }
-    return ordered;
-  }
-
   /** Whether a query's function is a spatial term. */
   isSpatial(node: Node): boolean {
     return (
@@ -827,41 +771,13 @@ export class Behaviour {
 
   /** The spatial term a query is, if it is one. */
   termOf(node: Node): SpatialTerm | undefined {
-    if (node.act.kind !== 'query') return undefined;
-    const impl = this.functions.get(node.act.function)?.impl;
-    return impl?.kind === 'spatial' ? impl.term : undefined;
+    return this.#termOfAct(node.act);
   }
 
-  /**
-   * A select's region: the select, the queries reached from it through
-   * queries alone (a query that is not spatial only straight from the
-   * select), and the logic acts fed only by those. Past a logic act, queries
-   * filter what was chosen (R18); so does a query that is not spatial and
-   * follows another query, as the generators had it (the Demographic
-   * Prisoner's Dilemma tests the strategy of the neighbour chosen).
-   */
-  #regions(ordered: readonly Node[]): void {
-    for (const select of ordered) {
-      if (select.role !== 'select') continue;
-      const members = new Set<Node>([select]);
-      const region: Region = { select, members, exits: [] };
-      select.region = region;
-      for (const node of ordered) {
-        if (node.topo <= select.topo || node.role !== 'control') continue;
-        const act = node.act as Extract<FlowAct, { selected: ActId }>;
-        if (act.selected !== select.id) continue;
-        const fed = node.sources.every(
-          (source) => source === select || (members.has(source) && source.act.kind === 'query'),
-        );
-        if (!fed) continue;
-        if (act.kind === 'query') {
-          const direct = node.sources.every((source) => source === select);
-          if (!direct && !this.isSpatial(node)) continue;
-        }
-        members.add(node);
-        node.region = region;
-      }
-    }
+  #termOfAct(act: FlowAct): SpatialTerm | undefined {
+    if (act.kind !== 'query') return undefined;
+    const impl = this.functions.get(act.function)?.impl;
+    return impl?.kind === 'spatial' ? impl.term : undefined;
   }
 
   // ─────────────────────────────── Values ───────────────────────────────
@@ -1193,37 +1109,11 @@ export class Behaviour {
     }
   }
 
-  /** The members of a region upstream of a node, the node included. */
-  #upstream(node: Node, region: Region): Set<Node> {
-    const found = new Set<Node>();
-    const visit = (at: Node) => {
-      if (found.has(at) || !region.members.has(at)) return;
-      found.add(at);
-      for (const source of at.sources) visit(source);
-    };
-    visit(node);
-    return found;
-  }
-
-  #exit(node: Node, region: Region): Exit {
+  /** Compiles an exit the flow graph found: how it chooses from the region's set. */
+  #exit(shape: FlowExit): Exit {
+    const { node, region, upstream, terms, cardinality, every } = shape as Exit;
     const select = region.select;
     const selectAct = select.act as SelectAct;
-    const upstream = this.#upstream(node, region);
-    const terms = new Map<SpatialTerm, Node>();
-    for (const member of upstream) {
-      const term = this.termOf(member);
-      if (term !== undefined && !terms.has(term)) terms.set(term, member);
-    }
-    const cardinality: Cardinality = terms.has('nearest')
-      ? 'nearest'
-      : terms.has('minimize')
-        ? 'minimize'
-        : terms.has('maximize')
-          ? 'maximize'
-          : terms.has('all')
-            ? 'all'
-            : 'one';
-    const every = terms.has('all');
     const includeSelf = terms.has('includeSelf');
     const locating = [...terms.keys()].some((term) => LOCATING_TERMS.has(term));
     const here = terms.has('here');
@@ -1280,12 +1170,7 @@ export class Behaviour {
         : undefined;
 
     const exit: Exit = {
-      node,
-      region,
-      upstream,
-      terms,
-      cardinality,
-      every,
+      ...(shape as Exit),
       includeSelf,
       locating,
       here,
@@ -1437,11 +1322,12 @@ export class Behaviour {
     for (const node of ordered) {
       if (node.role === 'select') {
         const region = node.region!;
-        for (const member of [...region.members].sort((a, b) => a.topo - b.topo)) {
-          if (member.targets.some((target) => !region.members.has(target))) {
-            region.exits.push(this.#exit(member, region));
-          }
-        }
+        // The exits the flow graph found, compiled in place.
+        region.exits.splice(
+          0,
+          region.exits.length,
+          ...region.exits.map((exit) => this.#exit(exit)),
+        );
         node.fire = this.#select(node);
       } else if (node.role === 'create') {
         node.fire = this.#create(node);
