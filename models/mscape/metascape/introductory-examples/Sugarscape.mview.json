@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "id": "sugarscape",
+  "label": "Sugarscape",
+  "description": "How Sugarscape is shown: the lattice, the population, the means of the traits that survive, how wealth is spread and its Gini coefficient.",
+  "summary": "Agents roam a landscape of sugar, eat to survive, and a skewed distribution of wealth emerges.",
+  "views": {
+    "land": {
+      "kind": "space",
+      "description": "The lattice from above: sites shaded by their sugar, and the agents on them.",
+      "space": "land",
+      "title": "Sugarscape",
+      "legend": [
+        {
+          "color": "#d9483b",
+          "label": "Agent",
+          "mark": "agent"
+        },
+        {
+          "color": "#fff096",
+          "label": "Most sugar"
+        },
+        {
+          "color": "#e3b341",
+          "label": "Some sugar"
+        },
+        {
+          "color": "#282418",
+          "label": "No sugar"
+        }
+      ],
+      "occupantShape": "circle"
+    },
+    "population": {
+      "kind": "chart",
+      "description": "How many agents are alive.",
+      "title": "Population",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "walker",
+          "label": "Population",
+          "color": "#d9483b"
+        }
+      ]
+    },
+    "traits": {
+      "kind": "chart",
+      "description": "The means of vision and metabolism: the agents that survive are those with long sight and a low metabolism.",
+      "title": "Mean vision and metabolism",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "walker",
+          "attribute": "vision",
+          "label": "Vision",
+          "color": "#3b7dd8"
+        },
+        {
+          "measure": "average",
+          "agent": "walker",
+          "attribute": "metabolism",
+          "label": "Metabolism",
+          "color": "#e8833a"
+        }
+      ]
+    },
+    "wealth": {
+      "kind": "histogram",
+      "description": "How many agents hold each amount of sugar, in bins of ten. Wealth ends up very unequally distributed.",
+      "title": "Wealth distribution",
+      "agent": "walker",
+      "attribute": "sugar",
+      "bins": 25,
+      "min": 0,
+      "max": 250
+    },
+    "inequality": {
+      "kind": "chart",
+      "description": "The Gini coefficient of the agents' sugar: 0 when everyone has the same, near 1 when one has everything.",
+      "title": "Gini coefficient",
+      "series": [
+        {
+          "measure": "gini",
+          "agent": "walker",
+          "attribute": "sugar",
+          "label": "Gini",
+          "color": "#8a63d2"
+        }
+      ],
+      "yMin": 0,
+      "yMax": 1
+    }
+  },
+  "measures": [
+    {
+      "measure": "average",
+      "agent": "walker",
+      "attribute": "sugar"
+    },
+    {
+      "measure": "sum",
+      "agent": "walker",
+      "attribute": "sugar"
+    },
+    {
+      "measure": "maximum",
+      "agent": "walker",
+      "attribute": "sugar"
+    }
+  ],
+  "explorations": {
+    "shortSightedAgents": {
+      "description": "Every agent sees only one cell. Does the population survive?",
+      "title": "Short-sighted agents",
+      "parameters": {
+        "visionMin": 1,
+        "visionMax": 1
+      }
+    },
+    "stopTheGrowback": {
+      "description": "Switch off the growback rule: sugar eaten is gone for good.",
+      "title": "Stop the growback",
+      "rules": [
+        {
+          "agent": "sugarCell",
+          "disable": [
+            "growback"
+          ]
+        }
+      ]
+    }
+  },
+  "live": [
+    "growback"
+  ]
+}

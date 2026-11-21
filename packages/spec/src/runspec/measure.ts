@@ -7,8 +7,13 @@ import { actsOf } from '../metamodel/model-index';
 import type { Agent, Attribute, AttributeRef, Model, Scape } from '../metamodel/types';
 import type { Constraint, Measurement } from './types';
 
-/** The agent or scape at a path from the root scape, such as `city.individual`. */
+/**
+ * The agent or scape at a path from the root scape, such as `city.individual`; `.` (or the
+ * model's own ID) names the root scape, whose attributes (the parameters, and what rules of the
+ * model keep) can be measured too.
+ */
 export function agentAt(model: Model, ref: string): Agent | Scape | undefined {
+  if (ref === '.' || ref === model.id) return model as unknown as Scape;
   let found: Model | Agent | Scape = model;
   for (const id of ref.split('.')) {
     const next: Agent | Scape | undefined =
@@ -53,7 +58,15 @@ function isCell(model: Model, agent: string): boolean {
   return visit(model);
 }
 
-const STATISTIC = { average: 'mean', sum: 'sum', minimum: 'min', maximum: 'max' } as const;
+const STATISTIC = {
+  average: 'mean',
+  sum: 'sum',
+  minimum: 'min',
+  maximum: 'max',
+  variance: 'variance',
+  deviation: 'stdDev',
+  gini: 'gini',
+} as const;
 
 /**
  * Where a measurement's value is found in a run's statistics: the series the
@@ -65,8 +78,9 @@ const STATISTIC = { average: 'mean', sum: 'sum', minimum: 'min', maximum: 'max' 
  */
 export function seriesOf(
   model: Model,
-  m: Measurement,
+  measurement: Measurement,
 ): { id: string } | { all: string; less: string } | undefined {
+  const m = measurement.agent === '.' ? { ...measurement, agent: model.id } : measurement;
   if (m.agent.includes('.')) return undefined;
   if (m.attribute === undefined) {
     return m.measure === 'count' && !isCell(model, m.agent)
@@ -78,7 +92,10 @@ export function seriesOf(
   const base = `${m.agent}.${m.attribute}`;
   if (attribute.type === 'integer' || attribute.type === 'real') {
     if (m.qualifier !== undefined) return undefined;
-    return { id: `${base}.${m.measure === 'count' ? 'count' : STATISTIC[m.measure]}` };
+    const subset = m.where
+      ? `@${m.where.attribute}${m.where.not ? '!=' : '='}${String(m.where.value)}`
+      : '';
+    return { id: `${base}${subset}.${m.measure === 'count' ? 'count' : STATISTIC[m.measure]}` };
   }
   if (m.measure !== 'count') return undefined;
   if (attribute.type === 'boolean') {
@@ -111,6 +128,9 @@ const STATISTIC_WORDS = {
   sum: 'Total',
   minimum: 'Least',
   maximum: 'Most',
+  variance: 'Variance of',
+  deviation: 'Deviation of',
+  gini: 'Gini of',
 } as const;
 
 /**
@@ -131,7 +151,20 @@ export function measurementLabel(model: Model, m: Measurement): string {
     const plural = agent?.pluralLabel ?? agent?.label ?? m.agent;
     return m.qualifier === false ? `${plural} not ${name.toLowerCase()}` : name;
   }
-  return `${STATISTIC_WORDS[m.measure]} ${name}`;
+  const of =
+    m.measure === 'gini' || m.measure === 'variance' || m.measure === 'deviation'
+      ? `${STATISTIC_WORDS[m.measure]} ${name.toLowerCase()}`
+      : `${STATISTIC_WORDS[m.measure]} ${name}`;
+  const where = m.where && agent?.attributes?.[m.where.attribute];
+  if (!m.where || !where) return of;
+  const negation = m.where.not ? 'not ' : '';
+  const value =
+    where.type === 'state'
+      ? (where.options[String(m.where.value)]?.label ?? String(m.where.value))
+      : m.where.value
+        ? (where.label ?? m.where.attribute)
+        : `not ${(where.label ?? m.where.attribute).toLowerCase()}`;
+  return `${of} (${negation}${value})`;
 }
 
 /** A constraint in words, such as "Foragers = 0" or "Dead from 0 to 5". */

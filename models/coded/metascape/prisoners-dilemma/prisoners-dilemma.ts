@@ -112,7 +112,7 @@ const parameters = {
 } as const;
 
 export const prisonersDilemma = defineModel({
-  name: "Demographic Prisoner's Dilemma",
+  name: "Demographic Prisoner's Dilemma (coded)",
   summary:
     'Cooperators and defectors play, breed and die on a lattice; clusters of cooperation can survive.',
   tags: ['game theory', 'cooperation'],

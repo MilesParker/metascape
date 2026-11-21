@@ -22,6 +22,27 @@ const suite: Suite = {
 };
 
 describe('suite files', () => {
+  it('name the run an mscape model runs by, as a file or written in the suite', () => {
+    const byFile = parseSuite({
+      ...suite,
+      models: [{ file: 'Life.mscape.json', runSpec: 'runs/Settled.run.json' }],
+    });
+    expect(byFile.models[0]).toMatchObject({ runSpec: 'runs/Settled.run.json' });
+    const inline = parseSuite({
+      ...suite,
+      models: [
+        {
+          file: 'Life.mscape.json',
+          runSpec: { schemaVersion: 1, id: 'settled', model: 'life', stopPeriod: 50 },
+        },
+      ],
+    });
+    expect(inline.models[0]).toMatchObject({ runSpec: { id: 'settled', stopPeriod: 50 } });
+    expect(() =>
+      parseSuite({ ...suite, models: [{ file: 'Life.mscape.json', runSpec: '../Out.run.json' }] }),
+    ).toThrow();
+  });
+
   it('name their models by file, mscape or coded', () => {
     const parsed = parseSuite(suite);
     expect(parsed.models.map(isMscapeEntry)).toEqual([true, false]);

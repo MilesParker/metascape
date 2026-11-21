@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "civilViolenceII",
+  "extends": "civilViolence",
+  "label": "Civil Violence Model II",
+  "description": "As Model Ⅰ, with the citizens of the two groups, and the legitimacy each group has come to give the other.",
+  "replace": {
+    "summary": "Two groups of citizens multiply and die, and the rebels among them attack the other group.",
+    "views.agentView.legend": [
+      {
+        "color": "#0000ff",
+        "label": "Quiet citizen, blue group",
+        "mark": "agent"
+      },
+      {
+        "color": "#00ff00",
+        "label": "Quiet citizen, green group",
+        "mark": "agent"
+      },
+      {
+        "color": "#ff0000",
+        "label": "Active (rebelling) citizen",
+        "mark": "agent"
+      },
+      {
+        "color": "#000000",
+        "label": "Cop",
+        "mark": "agent"
+      }
+    ],
+    "live": [
+      "citizenVision",
+      "legitimacy",
+      "activeThreshold",
+      "fissionProbability",
+      "deathAge",
+      "evaporation"
+    ],
+    "views.populationChart.series": [
+      {
+        "measure": "count",
+        "agent": "citizen",
+        "attribute": "state",
+        "qualifier": "active",
+        "label": "Active",
+        "color": "#ff0000"
+      },
+      {
+        "measure": "count",
+        "agent": "citizen",
+        "attribute": "group",
+        "qualifier": "blue",
+        "label": "Blue",
+        "color": "#0000ff"
+      },
+      {
+        "measure": "count",
+        "agent": "citizen",
+        "attribute": "group",
+        "qualifier": "green",
+        "label": "Green",
+        "color": "#00ff00"
+      },
+      {
+        "measure": "count",
+        "agent": "citizen",
+        "attribute": "state",
+        "qualifier": "jailed",
+        "label": "Jailed",
+        "color": "#000000"
+      }
+    ],
+    "views.measuresChart.description": "The legitimacy each group has come to give the other: one minus its distrust, which grows with the kills it has suffered.",
+    "views.measuresChart.series": [
+      {
+        "measure": "average",
+        "agent": ".",
+        "attribute": "blueLegitimacy",
+        "label": "Blue Legitimacy",
+        "color": "#0000ff"
+      },
+      {
+        "measure": "average",
+        "agent": ".",
+        "attribute": "greenLegitimacy",
+        "label": "Green Legitimacy",
+        "color": "#00ff00"
+      }
+    ]
+  }
+}

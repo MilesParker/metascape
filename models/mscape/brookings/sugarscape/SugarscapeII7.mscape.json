@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 2,
+  "id": "sugarscapeII7",
+  "extends": "sugarscapeII2",
+  "label": "Sugarscape II-7: Seasons",
+  "description": "Sugar grows back one unit per period in the summer half of the landscape and slowly in the winter half, the seasons alternating; agents with long vision migrate between them.",
+  "remove": [
+    "agents.sugarCell.acts.oneMore",
+    "agents.sugarCell.acts.notMore",
+    "agents.sugarCell.acts.grown"
+  ],
+  "replace": {
+    "agents.sugarCell.acts.growBack.description": "Sugar grows back one unit per period in the summer half of the landscape and slowly (the winter rate) in the winter half, the seasons alternating: with a season of fifty periods, periods 1 to 50 are winter in the top half (rows above the middle of the lattice) and summer in the rest, and the next fifty the other way about. Both the winter rate and the length of a season are read each period, so they can be changed while it runs.",
+    "agents.sugarCell.acts.growBack.targets": [
+      "now",
+      "seasonRow",
+      "lateInCycle",
+      "nearTop"
+    ]
+  },
+  "add": {
+    "attributes.winterSugarGrowbackRate": {
+      "type": "real",
+      "label": "Winter sugar growback rate",
+      "description": "The rate at which sugar grows back in the winter.",
+      "default": 0.125,
+      "min": 0,
+      "max": 4
+    },
+    "attributes.seasonLength": {
+      "type": "integer",
+      "label": "Season length",
+      "description": "Periods per season.",
+      "default": 50,
+      "min": 1,
+      "max": 1000
+    },
+    "agents.sugarCell.acts.now": {
+      "kind": "evaluate",
+      "selected": "growBack",
+      "function": "timeNow"
+    },
+    "agents.sugarCell.acts.cycle": {
+      "kind": "evaluate",
+      "selected": "growBack",
+      "function": "mul",
+      "inputs": [
+        {
+          "attribute": "seasonLength"
+        },
+        {
+          "literal": 2
+        }
+      ]
+    },
+    "agents.sugarCell.acts.phase": {
+      "kind": "evaluate",
+      "selected": "growBack",
+      "function": "mod",
+      "inputs": [
+        {
+          "evaluate": "now"
+        },
+        {
+          "evaluate": "cycle"
+        }
+      ]
+    },
+    "agents.sugarCell.acts.seasonRow": {
+      "kind": "evaluate",
+      "selected": "growBack",
+      "function": "locationY"
+    },
+    "agents.sugarCell.acts.lateInCycle": {
+      "kind": "query",
+      "selected": "growBack",
+      "function": "greater",
+      "inputs": [
+        {
+          "evaluate": "phase"
+        },
+        {
+          "attribute": "seasonLength"
+        }
+      ],
+      "description": "In the second half of the cycle of two seasons.",
+      "targets": [
+        "summerTop",
+        "earlyInCycle"
+      ]
+    },
+    "agents.sugarCell.acts.nearTop": {
+      "kind": "query",
+      "selected": "growBack",
+      "function": "lesser",
+      "inputs": [
+        {
+          "evaluate": "seasonRow"
+        },
+        {
+          "literal": 25
+        }
+      ],
+      "description": "In the top half of the lattice (rows above 25).",
+      "targets": [
+        "summerTop",
+        "farBottom"
+      ]
+    },
+    "agents.sugarCell.acts.summerTop": {
+      "kind": "all",
+      "selected": "growBack",
+      "targets": [
+        "fullGrowth"
+      ]
+    },
+    "agents.sugarCell.acts.earlyInCycle": {
+      "kind": "none",
+      "selected": "growBack",
+      "targets": [
+        "winterBottom"
+      ]
+    },
+    "agents.sugarCell.acts.farBottom": {
+      "kind": "none",
+      "selected": "growBack",
+      "targets": [
+        "winterBottom"
+      ]
+    },
+    "agents.sugarCell.acts.winterBottom": {
+      "kind": "all",
+      "selected": "growBack",
+      "targets": [
+        "fullGrowth"
+      ]
+    },
+    "agents.sugarCell.acts.fullGrowth": {
+      "kind": "any",
+      "selected": "growBack",
+      "targets": [
+        "slowGrowth",
+        "unitGrowth"
+      ]
+    },
+    "agents.sugarCell.acts.slowGrowth": {
+      "kind": "none",
+      "selected": "growBack",
+      "targets": [
+        "winterGrowth"
+      ]
+    },
+    "agents.sugarCell.acts.unitGrowth": {
+      "kind": "evaluate",
+      "selected": "growBack",
+      "function": "increment",
+      "inputs": [
+        {
+          "attribute": "sugarCell.sugar"
+        }
+      ],
+      "targets": [
+        "unitCapped"
+      ],
+      "description": "One more unit of sugar, up to the capacity."
+    },
+    "agents.sugarCell.acts.unitCapped": {
+      "kind": "evaluate",
+      "selected": "growBack",
+      "function": "min",
+      "inputs": [
+        {
+          "evaluate": "unitGrowth"
+        },
+        {
+          "attribute": "sugarCell.capacity"
+        }
+      ],
+      "targets": [
+        "unitSet"
+      ]
+    },
+    "agents.sugarCell.acts.unitSet": {
+      "kind": "set",
+      "selected": "growBack",
+      "attribute": "sugarCell.sugar",
+      "parameter": {
+        "evaluate": "unitCapped"
+      }
+    },
+    "agents.sugarCell.acts.winterGrowth": {
+      "kind": "evaluate",
+      "selected": "growBack",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "sugarCell.sugar"
+        },
+        {
+          "attribute": "winterSugarGrowbackRate"
+        }
+      ],
+      "targets": [
+        "winterCapped"
+      ],
+      "description": "The winter rate of sugar, up to the capacity."
+    },
+    "agents.sugarCell.acts.winterCapped": {
+      "kind": "evaluate",
+      "selected": "growBack",
+      "function": "min",
+      "inputs": [
+        {
+          "evaluate": "winterGrowth"
+        },
+        {
+          "attribute": "sugarCell.capacity"
+        }
+      ],
+      "targets": [
+        "winterSet"
+      ]
+    },
+    "agents.sugarCell.acts.winterSet": {
+      "kind": "set",
+      "selected": "growBack",
+      "attribute": "sugarCell.sugar",
+      "parameter": {
+        "evaluate": "winterCapped"
+      }
+    }
+  }
+}

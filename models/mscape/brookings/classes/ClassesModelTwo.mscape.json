@@ -1,0 +1,502 @@
+{
+  "schemaVersion": 2,
+  "id": "classesTwo",
+  "extends": "classes",
+  "label": "Emergence of Classes: Model Two",
+  "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Agents carry a light or dark tag and keep separate expectations about their own group and the other.",
+  "replace": {
+    "agents.bargainer.acts.anyOther.targets": [
+      "sameTags"
+    ],
+    "agents.bargainer.acts.recall.targets": [
+      "recallEvery",
+      "fits",
+      "ofThisKind"
+    ]
+  },
+  "add": {
+    "attributes.lightIntraHighLow": {
+      "type": "boolean",
+      "label": "Light agents start with high and low of their own group",
+      "description": "Figure 7: light agents begin remembering only low or high demands from their own group (the entries about light opponents are set to low or high at random).",
+      "default": false
+    },
+    "attributes.lightInterLow": {
+      "type": "boolean",
+      "label": "Light agents start expecting low from the other group",
+      "description": "Figures 8 and 9: light agents begin remembering low demands from the dark group.",
+      "default": false
+    },
+    "attributes.darkInterHigh": {
+      "type": "boolean",
+      "label": "Dark agents start expecting high from the other group",
+      "description": "Figures 8 and 9: dark agents begin remembering high demands from the light group.",
+      "default": false
+    },
+    "agents.bargainer.attributes.tag": {
+      "type": "state",
+      "options": {
+        "light": {
+          "label": "Light"
+        },
+        "dark": {
+          "label": "Dark"
+        }
+      },
+      "label": "Tag",
+      "description": "The light or dark tag the agent carries. It is drawn at random at the start and never changes.",
+      "gatherData": true,
+      "defaultOption": "light"
+    },
+    "agents.bargainer.attributes.facingSame": {
+      "type": "boolean",
+      "label": "Facing its own tag",
+      "description": "Scratch for an encounter: whether the opponent has the agent's own tag, so that it chooses its demand from what it remembers of opponents of that kind (the intragroup memory) or of the other kind (the intergroup memory), and notes its opponent as one of that kind.",
+      "default": false
+    },
+    "agents.bargainer.agents.memory.attributes.intra": {
+      "type": "boolean",
+      "label": "Intragroup",
+      "description": "Whether the opponent it is a memory of had the same tag as its owner.",
+      "default": false
+    },
+    "agents.bargainer.acts.noteStamp.targets": [
+      "noteIntra"
+    ],
+    "agents.bargainer.acts.tagUp": {
+      "kind": "initialize",
+      "label": "Tag up",
+      "description": "Each agent carries a light or a dark tag, with equal chance.",
+      "targets": [
+        "drawTag"
+      ]
+    },
+    "agents.bargainer.acts.drawTag": {
+      "kind": "evaluate",
+      "selected": "tagUp",
+      "function": "randomIs",
+      "targets": [
+        "isDark"
+      ]
+    },
+    "agents.bargainer.acts.isDark": {
+      "kind": "query",
+      "selected": "tagUp",
+      "function": "identity",
+      "inputs": [
+        {
+          "evaluate": "drawTag"
+        }
+      ],
+      "targets": [
+        "darkTag"
+      ]
+    },
+    "agents.bargainer.acts.darkTag": {
+      "kind": "set",
+      "selected": "tagUp",
+      "attribute": "bargainer.tag",
+      "parameter": {
+        "option": "bargainer.tag.dark"
+      }
+    },
+    "agents.bargainer.acts.meet": {
+      "kind": "initialize",
+      "label": "Meet",
+      "description": "Each of an agent's first memories is of an opponent drawn at random from the other agents, who is of its own tag or not. (The legacy model draws them as the agents are made, so that the tags of agents not yet made count as light; here every agent has its tag first.)",
+      "targets": [
+        "firstOnes"
+      ]
+    },
+    "agents.bargainer.acts.firstOnes": {
+      "kind": "select",
+      "selected": "meet",
+      "agent": "bargainer.memory",
+      "targets": [
+        "everyFirstOne"
+      ]
+    },
+    "agents.bargainer.acts.everyFirstOne": {
+      "kind": "query",
+      "selected": "firstOnes",
+      "function": "all",
+      "targets": [
+        "anyoneElse"
+      ]
+    },
+    "agents.bargainer.acts.anyoneElse": {
+      "kind": "select",
+      "selected": "meet",
+      "agent": "bargainer",
+      "targets": [
+        "notMe"
+      ]
+    },
+    "agents.bargainer.acts.notMe": {
+      "kind": "query",
+      "selected": "anyoneElse",
+      "function": "minimize",
+      "inputs": [
+        {
+          "constant": "zero"
+        }
+      ],
+      "targets": [
+        "sameTag"
+      ]
+    },
+    "agents.bargainer.acts.sameTag": {
+      "kind": "query",
+      "selected": "anyoneElse",
+      "function": "identical",
+      "inputs": [
+        {
+          "attribute": "bargainer.tag"
+        },
+        {
+          "attribute": "bargainer.tag",
+          "selected": "meet"
+        }
+      ],
+      "targets": [
+        "firstIntra"
+      ]
+    },
+    "agents.bargainer.acts.firstIntra": {
+      "kind": "set",
+      "selected": "firstOnes",
+      "attribute": "bargainer.memory.intra",
+      "parameter": {
+        "literal": true
+      }
+    },
+    "agents.bargainer.acts.rig": {
+      "kind": "initialize",
+      "label": "Rig the first memories",
+      "description": "Where a figure of the paper starts the agents with set expectations: light agents with the low demands of the dark group (lightInterLow), dark agents with the high demands of the light group (darkInterHigh), light agents with low or high demands of their own group (lightIntraHighLow). In that order, and the others stay random.",
+      "targets": [
+        "isLight",
+        "isDarkOne"
+      ]
+    },
+    "agents.bargainer.acts.isLight": {
+      "kind": "query",
+      "selected": "rig",
+      "function": "equal",
+      "inputs": [
+        {
+          "attribute": "bargainer.tag"
+        },
+        {
+          "option": "bargainer.tag.light"
+        }
+      ],
+      "targets": [
+        "lightLow",
+        "lightHighLow"
+      ]
+    },
+    "agents.bargainer.acts.isDarkOne": {
+      "kind": "query",
+      "selected": "rig",
+      "function": "equal",
+      "inputs": [
+        {
+          "attribute": "bargainer.tag"
+        },
+        {
+          "option": "bargainer.tag.dark"
+        }
+      ],
+      "targets": [
+        "darkHigh"
+      ]
+    },
+    "agents.bargainer.acts.lightLow": {
+      "kind": "query",
+      "selected": "rig",
+      "function": "identity",
+      "inputs": [
+        {
+          "attribute": "lightInterLow"
+        }
+      ],
+      "targets": [
+        "lightInterMemories"
+      ]
+    },
+    "agents.bargainer.acts.lightInterMemories": {
+      "kind": "select",
+      "selected": "rig",
+      "agent": "bargainer.memory",
+      "targets": [
+        "lightInterEvery",
+        "lightInterOnly"
+      ]
+    },
+    "agents.bargainer.acts.lightInterEvery": {
+      "kind": "query",
+      "selected": "lightInterMemories",
+      "function": "all",
+      "targets": [
+        "lightInterAll"
+      ]
+    },
+    "agents.bargainer.acts.lightInterOnly": {
+      "kind": "query",
+      "selected": "lightInterMemories",
+      "function": "identical",
+      "inputs": [
+        {
+          "attribute": "bargainer.memory.intra"
+        },
+        {
+          "literal": false
+        }
+      ],
+      "targets": [
+        "lightInterAll"
+      ]
+    },
+    "agents.bargainer.acts.lightInterAll": {
+      "kind": "all",
+      "selected": "lightInterMemories",
+      "targets": [
+        "expectLow"
+      ]
+    },
+    "agents.bargainer.acts.expectLow": {
+      "kind": "set",
+      "selected": "lightInterMemories",
+      "attribute": "bargainer.memory.share",
+      "parameter": {
+        "attribute": "lowPayoff"
+      }
+    },
+    "agents.bargainer.acts.darkHigh": {
+      "kind": "query",
+      "selected": "rig",
+      "function": "identity",
+      "inputs": [
+        {
+          "attribute": "darkInterHigh"
+        }
+      ],
+      "targets": [
+        "darkInterMemories"
+      ]
+    },
+    "agents.bargainer.acts.darkInterMemories": {
+      "kind": "select",
+      "selected": "rig",
+      "agent": "bargainer.memory",
+      "targets": [
+        "darkInterEvery",
+        "darkInterOnly"
+      ]
+    },
+    "agents.bargainer.acts.darkInterEvery": {
+      "kind": "query",
+      "selected": "darkInterMemories",
+      "function": "all",
+      "targets": [
+        "darkInterAll"
+      ]
+    },
+    "agents.bargainer.acts.darkInterOnly": {
+      "kind": "query",
+      "selected": "darkInterMemories",
+      "function": "identical",
+      "inputs": [
+        {
+          "attribute": "bargainer.memory.intra"
+        },
+        {
+          "literal": false
+        }
+      ],
+      "targets": [
+        "darkInterAll"
+      ]
+    },
+    "agents.bargainer.acts.darkInterAll": {
+      "kind": "all",
+      "selected": "darkInterMemories",
+      "targets": [
+        "expectHigh"
+      ]
+    },
+    "agents.bargainer.acts.expectHigh": {
+      "kind": "set",
+      "selected": "darkInterMemories",
+      "attribute": "bargainer.memory.share",
+      "parameter": {
+        "attribute": "highPayoff"
+      }
+    },
+    "agents.bargainer.acts.lightHighLow": {
+      "kind": "query",
+      "selected": "rig",
+      "function": "identity",
+      "inputs": [
+        {
+          "attribute": "lightIntraHighLow"
+        }
+      ],
+      "targets": [
+        "lightIntraMemories"
+      ]
+    },
+    "agents.bargainer.acts.lightIntraMemories": {
+      "kind": "select",
+      "selected": "rig",
+      "agent": "bargainer.memory",
+      "targets": [
+        "lightIntraEvery",
+        "lightIntraOnly"
+      ]
+    },
+    "agents.bargainer.acts.lightIntraEvery": {
+      "kind": "query",
+      "selected": "lightIntraMemories",
+      "function": "all",
+      "targets": [
+        "lightIntraAll"
+      ]
+    },
+    "agents.bargainer.acts.lightIntraOnly": {
+      "kind": "query",
+      "selected": "lightIntraMemories",
+      "function": "identical",
+      "inputs": [
+        {
+          "attribute": "bargainer.memory.intra"
+        },
+        {
+          "literal": true
+        }
+      ],
+      "targets": [
+        "lightIntraAll"
+      ]
+    },
+    "agents.bargainer.acts.lightIntraAll": {
+      "kind": "all",
+      "selected": "lightIntraMemories",
+      "targets": [
+        "intraToss"
+      ]
+    },
+    "agents.bargainer.acts.intraToss": {
+      "kind": "evaluate",
+      "selected": "lightIntraMemories",
+      "function": "randomIs",
+      "targets": [
+        "intraLow"
+      ]
+    },
+    "agents.bargainer.acts.intraLow": {
+      "kind": "query",
+      "selected": "lightIntraMemories",
+      "function": "identity",
+      "inputs": [
+        {
+          "evaluate": "intraToss"
+        }
+      ],
+      "targets": [
+        "intraLowShare",
+        "intraHighToo"
+      ]
+    },
+    "agents.bargainer.acts.intraLowShare": {
+      "kind": "set",
+      "selected": "lightIntraMemories",
+      "attribute": "bargainer.memory.share",
+      "parameter": {
+        "attribute": "lowPayoff"
+      }
+    },
+    "agents.bargainer.acts.intraHighToo": {
+      "kind": "none",
+      "selected": "lightIntraMemories",
+      "targets": [
+        "intraHighShare"
+      ]
+    },
+    "agents.bargainer.acts.intraHighShare": {
+      "kind": "set",
+      "selected": "lightIntraMemories",
+      "attribute": "bargainer.memory.share",
+      "parameter": {
+        "attribute": "highPayoff"
+      }
+    },
+    "agents.bargainer.acts.sameTags": {
+      "kind": "evaluate",
+      "selected": "play",
+      "function": "identical",
+      "inputs": [
+        {
+          "attribute": "bargainer.tag"
+        },
+        {
+          "attribute": "bargainer.tag",
+          "selected": "opponent"
+        }
+      ],
+      "targets": [
+        "facingMine"
+      ]
+    },
+    "agents.bargainer.acts.facingMine": {
+      "kind": "set",
+      "selected": "play",
+      "attribute": "bargainer.facingSame",
+      "parameter": {
+        "evaluate": "sameTags"
+      },
+      "targets": [
+        "facingTheirs"
+      ]
+    },
+    "agents.bargainer.acts.facingTheirs": {
+      "kind": "set",
+      "selected": "opponent",
+      "attribute": "bargainer.facingSame",
+      "parameter": {
+        "evaluate": "sameTags"
+      },
+      "targets": [
+        "chooseOwn"
+      ]
+    },
+    "agents.bargainer.acts.ofThisKind": {
+      "kind": "query",
+      "selected": "recall",
+      "function": "identical",
+      "inputs": [
+        {
+          "attribute": "bargainer.memory.intra"
+        },
+        {
+          "attribute": "bargainer.facingSame",
+          "selected": "chooseDemand"
+        }
+      ],
+      "targets": [
+        "recalled"
+      ],
+      "description": "Only what it remembers of opponents of the kind it faces counts: of its own tag, or of the other."
+    },
+    "agents.bargainer.acts.noteIntra": {
+      "kind": "set",
+      "selected": "note",
+      "attribute": "bargainer.memory.intra",
+      "parameter": {
+        "attribute": "bargainer.facingSame",
+        "selected": "remember"
+      }
+    }
+  }
+}

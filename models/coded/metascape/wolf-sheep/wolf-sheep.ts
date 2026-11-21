@@ -115,7 +115,7 @@ const parameters = {
 } as const;
 
 export const wolfSheep = defineModel({
-  name: 'Wolf Sheep Predation',
+  name: 'Wolf Sheep Predation (coded)',
   summary: 'Wolves eat sheep, sheep eat grass; populations boom and crash in predator-prey cycles.',
   tags: ['ecology', 'predator-prey'],
   description:

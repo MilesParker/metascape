@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "figure9",
+  "label": "Figure 9",
+  "model": "classesTwo",
+  "incorporates": [
+    "figure6"
+  ],
+  "parameters": [
+    {
+      "kind": "single",
+      "attribute": "lightInterLow",
+      "value": true
+    },
+    {
+      "kind": "single",
+      "attribute": "darkInterHigh",
+      "value": true
+    },
+    {
+      "kind": "single",
+      "attribute": "lightIntraHighLow",
+      "value": true
+    }
+  ]
+}

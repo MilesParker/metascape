@@ -1,0 +1,1563 @@
+{
+  "schemaVersion": 2,
+  "id": "sugarscape",
+  "label": "Sugarscape",
+  "description": "Joshua Epstein and Robert Axtell's Sugarscape, the basic model of chapter II of 'Growing Artificial Societies' (Brookings Institution Press and MIT Press, 1996). Agents with differing vision, metabolism and initial wealth forage for sugar on a landscape with two peaks. Death thins the population to the landscape's carrying capacity, the survivors are the best-adapted, and wealth ends up very unequally distributed even though the rules are identical for everyone.",
+  "language": "typescript",
+  "attributes": {
+    "growback": {
+      "type": "real",
+      "label": "Growback",
+      "description": "Sugar each cell regrows per period, up to its capacity.",
+      "default": 1,
+      "min": 0,
+      "max": 4
+    },
+    "agents": {
+      "type": "integer",
+      "label": "Agents",
+      "description": "Initial population (and the fixed size when replacement is on).",
+      "default": 400,
+      "min": 0,
+      "max": 2500
+    },
+    "visionMin": {
+      "type": "integer",
+      "label": "Vision min",
+      "description": "Lowest vision.",
+      "default": 1,
+      "min": 1,
+      "max": 20
+    },
+    "visionMax": {
+      "type": "integer",
+      "label": "Vision max",
+      "description": "Highest vision.",
+      "default": 6,
+      "min": 1,
+      "max": 20
+    },
+    "metabolismMin": {
+      "type": "integer",
+      "label": "Metabolism min",
+      "description": "Lowest sugar eaten per period.",
+      "default": 1,
+      "min": 1,
+      "max": 10
+    },
+    "metabolismMax": {
+      "type": "integer",
+      "label": "Metabolism max",
+      "description": "Highest sugar eaten per period.",
+      "default": 4,
+      "min": 1,
+      "max": 10
+    },
+    "sugarMin": {
+      "type": "integer",
+      "label": "Initial sugar min",
+      "description": "Lowest initial endowment.",
+      "default": 5,
+      "min": 1,
+      "max": 100
+    },
+    "sugarMax": {
+      "type": "integer",
+      "label": "Initial sugar max",
+      "description": "Highest initial endowment.",
+      "default": 25,
+      "min": 1,
+      "max": 100
+    },
+    "replacement": {
+      "type": "boolean",
+      "label": "Replacement (rule R)",
+      "description": "Agents die at a maximum age and every dead agent is replaced by a random newcomer.",
+      "default": false
+    },
+    "ageMin": {
+      "type": "integer",
+      "label": "Max age min",
+      "description": "Lowest lifespan.",
+      "default": 60,
+      "min": 1,
+      "max": 1000
+    },
+    "ageMax": {
+      "type": "integer",
+      "label": "Max age max",
+      "description": "Highest lifespan.",
+      "default": 100,
+      "min": 1,
+      "max": 1000
+    }
+  },
+  "spaces": {
+    "land": {
+      "kind": "grid",
+      "neighborhood": "vonNeumann",
+      "dimensions": [
+        "width",
+        "height"
+      ],
+      "label": "Sugarscape",
+      "description": "The sites the agents and sugar share, 50 by 50 by default. Edges join up, so the lattice is a torus, and a site has four neighbours (von Neumann).",
+      "borderRule": "periodic",
+      "attributes": {
+        "width": {
+          "type": "integer",
+          "label": "Width",
+          "description": "Number of columns.",
+          "default": 50,
+          "min": 10,
+          "max": 200
+        },
+        "height": {
+          "type": "integer",
+          "label": "Height",
+          "description": "Number of rows.",
+          "default": 50,
+          "min": 10,
+          "max": 200
+        }
+      }
+    }
+  },
+  "acts": {
+    "setUp": {
+      "kind": "build",
+      "description": "Makes the agents and the lattice they live on.",
+      "targets": [
+        "createWalkers",
+        "fillLand"
+      ]
+    },
+    "createWalkers": {
+      "kind": "create",
+      "agent": "walker",
+      "agentCount": {
+        "attribute": "agents"
+      },
+      "selected": "setUp"
+    },
+    "fillLand": {
+      "kind": "buildGrid",
+      "space": "land",
+      "agents": [
+        "walker"
+      ],
+      "fillAgent": "sugarCell",
+      "selected": "setUp"
+    }
+  },
+  "agents": {
+    "sugarCell": {
+      "kind": "agent",
+      "label": "Site",
+      "pluralLabel": "Sites",
+      "description": "A site of the lattice: it holds sugar, up to its capacity.",
+      "attributes": {
+        "capacity": {
+          "type": "real",
+          "label": "Capacity",
+          "description": "The most sugar this site can hold, 0 to 4.",
+          "default": 0
+        },
+        "sugar": {
+          "type": "real",
+          "label": "Sugar",
+          "description": "The sugar available to harvest now.",
+          "default": 0
+        }
+      },
+      "acts": {
+        "lay": {
+          "kind": "initialize",
+          "space": "land",
+          "description": "The sugar capacity of a site: two peaks of height 4, in the north-east and south-west, each surrounded by bands of 3, 2 and 1, falling to 0 elsewhere. A band is as wide as 4 sites on a lattice 50 wide, and scales with the lattice. The site starts full.",
+          "targets": [
+            "column"
+          ]
+        },
+        "column": {
+          "kind": "evaluate",
+          "function": "locationX",
+          "selected": "lay",
+          "targets": [
+            "row"
+          ]
+        },
+        "row": {
+          "kind": "evaluate",
+          "function": "locationY",
+          "selected": "lay",
+          "targets": [
+            "peak1X"
+          ]
+        },
+        "peak1X": {
+          "kind": "evaluate",
+          "function": "mul",
+          "inputs": [
+            {
+              "attribute": "land.width"
+            },
+            {
+              "literal": 0.7,
+              "type": "real"
+            }
+          ],
+          "selected": "lay",
+          "targets": [
+            "peak1Y"
+          ]
+        },
+        "peak1Y": {
+          "kind": "evaluate",
+          "function": "mul",
+          "inputs": [
+            {
+              "attribute": "land.height"
+            },
+            {
+              "literal": 0.3,
+              "type": "real"
+            }
+          ],
+          "selected": "lay",
+          "targets": [
+            "across1"
+          ]
+        },
+        "across1": {
+          "kind": "evaluate",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "column"
+            },
+            {
+              "evaluate": "peak1X"
+            }
+          ],
+          "selected": "lay",
+          "targets": [
+            "down1"
+          ]
+        },
+        "down1": {
+          "kind": "evaluate",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "row"
+            },
+            {
+              "evaluate": "peak1Y"
+            }
+          ],
+          "selected": "lay",
+          "targets": [
+            "away1"
+          ]
+        },
+        "away1": {
+          "kind": "evaluate",
+          "function": "hypotuneuse",
+          "inputs": [
+            {
+              "evaluate": "across1"
+            },
+            {
+              "evaluate": "down1"
+            }
+          ],
+          "selected": "lay",
+          "targets": [
+            "peak2X"
+          ]
+        },
+        "peak2X": {
+          "kind": "evaluate",
+          "function": "mul",
+          "inputs": [
+            {
+              "attribute": "land.width"
+            },
+            {
+              "literal": 0.3,
+              "type": "real"
+            }
+          ],
+          "selected": "lay",
+          "targets": [
+            "peak2Y"
+          ]
+        },
+        "peak2Y": {
+          "kind": "evaluate",
+          "function": "mul",
+          "inputs": [
+            {
+              "attribute": "land.height"
+            },
+            {
+              "literal": 0.7,
+              "type": "real"
+            }
+          ],
+          "selected": "lay",
+          "targets": [
+            "across2"
+          ]
+        },
+        "across2": {
+          "kind": "evaluate",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "column"
+            },
+            {
+              "evaluate": "peak2X"
+            }
+          ],
+          "selected": "lay",
+          "targets": [
+            "down2"
+          ]
+        },
+        "down2": {
+          "kind": "evaluate",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "row"
+            },
+            {
+              "evaluate": "peak2Y"
+            }
+          ],
+          "selected": "lay",
+          "targets": [
+            "away2"
+          ]
+        },
+        "away2": {
+          "kind": "evaluate",
+          "function": "hypotuneuse",
+          "inputs": [
+            {
+              "evaluate": "across2"
+            },
+            {
+              "evaluate": "down2"
+            }
+          ],
+          "selected": "lay",
+          "targets": [
+            "nearest"
+          ]
+        },
+        "nearest": {
+          "kind": "evaluate",
+          "function": "min",
+          "inputs": [
+            {
+              "evaluate": "away1"
+            },
+            {
+              "evaluate": "away2"
+            }
+          ],
+          "selected": "lay",
+          "targets": [
+            "band"
+          ]
+        },
+        "band": {
+          "kind": "evaluate",
+          "function": "mul",
+          "inputs": [
+            {
+              "attribute": "land.width"
+            },
+            {
+              "literal": 0.08,
+              "type": "real"
+            }
+          ],
+          "selected": "lay",
+          "targets": [
+            "bandsAway"
+          ]
+        },
+        "bandsAway": {
+          "kind": "evaluate",
+          "function": "div",
+          "inputs": [
+            {
+              "evaluate": "nearest"
+            },
+            {
+              "evaluate": "band"
+            }
+          ],
+          "selected": "lay",
+          "targets": [
+            "wholeBands"
+          ]
+        },
+        "wholeBands": {
+          "kind": "evaluate",
+          "function": "floor",
+          "inputs": [
+            {
+              "evaluate": "bandsAway"
+            }
+          ],
+          "selected": "lay",
+          "targets": [
+            "lessBands"
+          ]
+        },
+        "lessBands": {
+          "kind": "evaluate",
+          "function": "sub",
+          "inputs": [
+            {
+              "literal": 4,
+              "type": "real"
+            },
+            {
+              "evaluate": "wholeBands"
+            }
+          ],
+          "selected": "lay",
+          "targets": [
+            "capped"
+          ]
+        },
+        "capped": {
+          "kind": "evaluate",
+          "function": "max",
+          "inputs": [
+            {
+              "evaluate": "lessBands"
+            },
+            {
+              "literal": 0,
+              "type": "real"
+            }
+          ],
+          "selected": "lay",
+          "targets": [
+            "setCapacity"
+          ]
+        },
+        "setCapacity": {
+          "kind": "set",
+          "attribute": "sugarCell.capacity",
+          "parameter": {
+            "evaluate": "capped"
+          },
+          "selected": "lay",
+          "targets": [
+            "fillUp"
+          ]
+        },
+        "fillUp": {
+          "kind": "set",
+          "attribute": "sugarCell.sugar",
+          "parameter": {
+            "attribute": "sugarCell.capacity"
+          },
+          "selected": "lay"
+        },
+        "growback": {
+          "kind": "rule",
+          "space": "land",
+          "description": "Each site regrows the growback in sugar per period, up to its capacity. The growback is read each period, so it can be changed while the model runs.",
+          "targets": [
+            "regrown"
+          ]
+        },
+        "regrown": {
+          "kind": "evaluate",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "sugarCell.sugar"
+            },
+            {
+              "attribute": "growback"
+            }
+          ],
+          "selected": "growback",
+          "targets": [
+            "upToCapacity"
+          ]
+        },
+        "upToCapacity": {
+          "kind": "evaluate",
+          "function": "min",
+          "inputs": [
+            {
+              "evaluate": "regrown"
+            },
+            {
+              "attribute": "sugarCell.capacity"
+            }
+          ],
+          "selected": "growback",
+          "targets": [
+            "regrow"
+          ]
+        },
+        "regrow": {
+          "kind": "set",
+          "attribute": "sugarCell.sugar",
+          "parameter": {
+            "evaluate": "upToCapacity"
+          },
+          "selected": "growback"
+        }
+      },
+      "styles": {
+        "cellStyle": {
+          "kind": "2d",
+          "description": "Sugar shades a site from dark to bright yellow: the more it holds, the brighter.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "land",
+              "targets": [
+                "fraction"
+              ]
+            },
+            "fraction": {
+              "kind": "evaluate",
+              "function": "div",
+              "inputs": [
+                {
+                  "attribute": "sugarCell.sugar"
+                },
+                {
+                  "literal": 4,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundScaled"
+              ]
+            },
+            "groundScaled": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "fraction"
+                },
+                {
+                  "literal": 2,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundFrom0"
+              ]
+            },
+            "groundFrom0": {
+              "kind": "evaluate",
+              "function": "max",
+              "inputs": [
+                {
+                  "evaluate": "groundScaled"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundStep0"
+              ]
+            },
+            "groundStep0": {
+              "kind": "evaluate",
+              "function": "min",
+              "inputs": [
+                {
+                  "evaluate": "groundFrom0"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundPast1"
+              ]
+            },
+            "groundPast1": {
+              "kind": "evaluate",
+              "function": "sub",
+              "inputs": [
+                {
+                  "evaluate": "groundScaled"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundFrom1"
+              ]
+            },
+            "groundFrom1": {
+              "kind": "evaluate",
+              "function": "max",
+              "inputs": [
+                {
+                  "evaluate": "groundPast1"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundStep1"
+              ]
+            },
+            "groundStep1": {
+              "kind": "evaluate",
+              "function": "min",
+              "inputs": [
+                {
+                  "evaluate": "groundFrom1"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundR1"
+              ]
+            },
+            "groundR1": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "groundStep0"
+                },
+                {
+                  "literal": 0.7333,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundRSum1"
+              ]
+            },
+            "groundRSum1": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "literal": 0.1569,
+                  "type": "real"
+                },
+                {
+                  "evaluate": "groundR1"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundR2"
+              ]
+            },
+            "groundR2": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "groundStep1"
+                },
+                {
+                  "literal": 0.1098,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundRSum2"
+              ]
+            },
+            "groundRSum2": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "evaluate": "groundRSum1"
+                },
+                {
+                  "evaluate": "groundR2"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundG1"
+              ]
+            },
+            "groundG1": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "groundStep0"
+                },
+                {
+                  "literal": 0.5608,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundGSum1"
+              ]
+            },
+            "groundGSum1": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "literal": 0.1412,
+                  "type": "real"
+                },
+                {
+                  "evaluate": "groundG1"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundG2"
+              ]
+            },
+            "groundG2": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "groundStep1"
+                },
+                {
+                  "literal": 0.2392,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundGSum2"
+              ]
+            },
+            "groundGSum2": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "evaluate": "groundGSum1"
+                },
+                {
+                  "evaluate": "groundG2"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundB1"
+              ]
+            },
+            "groundB1": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "groundStep0"
+                },
+                {
+                  "literal": 0.1608,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundBSum1"
+              ]
+            },
+            "groundBSum1": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "literal": 0.0941,
+                  "type": "real"
+                },
+                {
+                  "evaluate": "groundB1"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundB2"
+              ]
+            },
+            "groundB2": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "groundStep1"
+                },
+                {
+                  "literal": 0.3333,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundBSum2"
+              ]
+            },
+            "groundBSum2": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "evaluate": "groundBSum1"
+                },
+                {
+                  "evaluate": "groundB2"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundColor"
+              ]
+            },
+            "groundColor": {
+              "kind": "evaluate",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "evaluate": "groundRSum2"
+                },
+                {
+                  "evaluate": "groundGSum2"
+                },
+                {
+                  "evaluate": "groundBSum2"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundShape"
+              ]
+            },
+            "groundShape": {
+              "kind": "evaluate",
+              "function": "shapeRectangle",
+              "selected": "look",
+              "targets": [
+                "groundFill"
+              ]
+            },
+            "groundFill": {
+              "kind": "evaluate",
+              "function": "graphicFill",
+              "selected": "look"
+            }
+          }
+        }
+      }
+    },
+    "walker": {
+      "kind": "agent",
+      "label": "Agent",
+      "pluralLabel": "Agents",
+      "description": "An Epstein-Axtell agent: it has a fixed vision and metabolism and a store of sugar, and each period moves by rule M, harvests, and pays its metabolism. Its turn is the whole of it before the next agent's.",
+      "attributes": {
+        "vision": {
+          "type": "integer",
+          "label": "Vision",
+          "description": "How many sites it sees in each of the four directions. Fixed for life.",
+          "gatherData": true,
+          "default": 0
+        },
+        "metabolism": {
+          "type": "integer",
+          "label": "Metabolism",
+          "description": "Sugar burnt each period. Fixed for life.",
+          "gatherData": true,
+          "default": 0
+        },
+        "sugar": {
+          "type": "real",
+          "label": "Sugar",
+          "description": "The sugar it has stored: its wealth.",
+          "gatherData": true,
+          "default": 0
+        },
+        "age": {
+          "type": "integer",
+          "label": "Age",
+          "description": "Periods lived.",
+          "default": 0
+        },
+        "maxAge": {
+          "type": "integer",
+          "label": "Maximum age",
+          "description": "The age after which it dies, if there is replacement. Drawn at birth.",
+          "default": 0
+        }
+      },
+      "acts": {
+        "arrive": {
+          "kind": "initialize",
+          "space": "land",
+          "targets": [
+            "settle"
+          ]
+        },
+        "settle": {
+          "kind": "cause",
+          "result": "settleIn",
+          "selected": "arrive"
+        },
+        "settleIn": {
+          "kind": "perform",
+          "space": "land",
+          "description": "What an agent is born with, and where it starts: a random vision, metabolism and endowment of sugar, a maximum age (used only with replacement), and a random empty site. The starting agents do it when the model starts, and a replacement does it when it arrives.",
+          "targets": [
+            "drawVision",
+            "drawMetabolism",
+            "drawSugar",
+            "drawMaxAge",
+            "startAge",
+            "findHome"
+          ]
+        },
+        "drawVision": {
+          "kind": "evaluate",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "visionMin"
+            },
+            {
+              "attribute": "visionMax"
+            }
+          ],
+          "selected": "settleIn",
+          "targets": [
+            "setVision"
+          ]
+        },
+        "setVision": {
+          "kind": "set",
+          "attribute": "walker.vision",
+          "parameter": {
+            "evaluate": "drawVision"
+          },
+          "selected": "settleIn"
+        },
+        "drawMetabolism": {
+          "kind": "evaluate",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "metabolismMin"
+            },
+            {
+              "attribute": "metabolismMax"
+            }
+          ],
+          "selected": "settleIn",
+          "targets": [
+            "setMetabolism"
+          ]
+        },
+        "setMetabolism": {
+          "kind": "set",
+          "attribute": "walker.metabolism",
+          "parameter": {
+            "evaluate": "drawMetabolism"
+          },
+          "selected": "settleIn"
+        },
+        "drawSugar": {
+          "kind": "evaluate",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "sugarMin"
+            },
+            {
+              "attribute": "sugarMax"
+            }
+          ],
+          "selected": "settleIn",
+          "targets": [
+            "setSugar"
+          ]
+        },
+        "setSugar": {
+          "kind": "set",
+          "attribute": "walker.sugar",
+          "parameter": {
+            "evaluate": "drawSugar"
+          },
+          "selected": "settleIn"
+        },
+        "drawMaxAge": {
+          "kind": "evaluate",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "ageMin"
+            },
+            {
+              "attribute": "ageMax"
+            }
+          ],
+          "selected": "settleIn",
+          "targets": [
+            "setMaxAge"
+          ]
+        },
+        "setMaxAge": {
+          "kind": "set",
+          "attribute": "walker.maxAge",
+          "parameter": {
+            "evaluate": "drawMaxAge"
+          },
+          "selected": "settleIn"
+        },
+        "startAge": {
+          "kind": "set",
+          "attribute": "walker.age",
+          "parameter": {
+            "literal": 0
+          },
+          "selected": "settleIn"
+        },
+        "findHome": {
+          "kind": "select",
+          "agent": "sugarCell",
+          "space": "land",
+          "selected": "settleIn",
+          "targets": [
+            "homeIsFree"
+          ]
+        },
+        "homeIsFree": {
+          "kind": "query",
+          "function": "available",
+          "selected": "findHome",
+          "targets": [
+            "settleDown"
+          ]
+        },
+        "settleDown": {
+          "kind": "move",
+          "destination": "findHome",
+          "selected": "settleIn"
+        },
+        "movement": {
+          "kind": "rule",
+          "space": "land",
+          "description": "Rule M: looks along the four lattice directions as far as its vision, and moves to the unoccupied site with the most sugar, if that is more than the site it stands on holds; among unoccupied sites with that much sugar, to the nearest, and at random among those equally near. Three selections say it: the most sugar to be had at an unoccupied site in sight, the site it stands on, and then the nearest unoccupied site in sight that has that much. The legacy rule looks at every direction at one distance before the next, which comes to the same.",
+          "targets": [
+            "mostInSight"
+          ]
+        },
+        "mostInSight": {
+          "kind": "select",
+          "agent": "sugarCell",
+          "space": "land",
+          "selected": "movement",
+          "description": "The most sugar at an unoccupied site in sight (the agent's own site is occupied, by itself, and not among them).",
+          "targets": [
+            "withinVision",
+            "isFree",
+            "mostSugar"
+          ]
+        },
+        "withinVision": {
+          "kind": "query",
+          "function": "lineOfSight",
+          "inputs": [
+            {
+              "attribute": "walker.vision",
+              "selected": "movement"
+            }
+          ],
+          "selected": "mostInSight",
+          "targets": [
+            "best"
+          ]
+        },
+        "isFree": {
+          "kind": "query",
+          "function": "available",
+          "selected": "mostInSight",
+          "targets": [
+            "best"
+          ]
+        },
+        "mostSugar": {
+          "kind": "query",
+          "function": "maximize",
+          "inputs": [
+            {
+              "attribute": "sugarCell.sugar"
+            }
+          ],
+          "selected": "mostInSight",
+          "targets": [
+            "best"
+          ]
+        },
+        "best": {
+          "kind": "all",
+          "selected": "mostInSight",
+          "targets": [
+            "whereItStands"
+          ]
+        },
+        "whereItStands": {
+          "kind": "select",
+          "agent": "sugarCell",
+          "space": "land",
+          "selected": "movement",
+          "targets": [
+            "standingHere"
+          ]
+        },
+        "standingHere": {
+          "kind": "query",
+          "function": "here",
+          "selected": "whereItStands",
+          "targets": [
+            "worthMoving"
+          ]
+        },
+        "worthMoving": {
+          "kind": "query",
+          "function": "greater",
+          "inputs": [
+            {
+              "attribute": "sugarCell.sugar",
+              "selected": "mostInSight"
+            },
+            {
+              "attribute": "sugarCell.sugar",
+              "selected": "whereItStands"
+            }
+          ],
+          "selected": "whereItStands",
+          "description": "It moves only if the best unoccupied site holds more sugar than the one it stands on.",
+          "targets": [
+            "nearestOfThose"
+          ]
+        },
+        "nearestOfThose": {
+          "kind": "select",
+          "agent": "sugarCell",
+          "space": "land",
+          "selected": "movement",
+          "targets": [
+            "inVision",
+            "unoccupied",
+            "nearestOne",
+            "asMuchSugar"
+          ]
+        },
+        "inVision": {
+          "kind": "query",
+          "function": "lineOfSight",
+          "inputs": [
+            {
+              "attribute": "walker.vision",
+              "selected": "movement"
+            }
+          ],
+          "selected": "nearestOfThose",
+          "targets": [
+            "closest"
+          ]
+        },
+        "unoccupied": {
+          "kind": "query",
+          "function": "available",
+          "selected": "nearestOfThose",
+          "targets": [
+            "closest"
+          ]
+        },
+        "nearestOne": {
+          "kind": "query",
+          "function": "nearest",
+          "selected": "nearestOfThose",
+          "targets": [
+            "closest"
+          ]
+        },
+        "asMuchSugar": {
+          "kind": "query",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "sugarCell.sugar"
+            },
+            {
+              "attribute": "sugarCell.sugar",
+              "selected": "mostInSight"
+            }
+          ],
+          "selected": "nearestOfThose",
+          "targets": [
+            "closest"
+          ]
+        },
+        "closest": {
+          "kind": "all",
+          "selected": "nearestOfThose",
+          "targets": [
+            "goThere"
+          ]
+        },
+        "goThere": {
+          "kind": "move",
+          "destination": "nearestOfThose",
+          "selected": "movement"
+        },
+        "harvest": {
+          "kind": "rule",
+          "space": "land",
+          "description": "The agent eats all the sugar of the site it stands on.",
+          "targets": [
+            "underfoot"
+          ]
+        },
+        "underfoot": {
+          "kind": "select",
+          "agent": "sugarCell",
+          "space": "land",
+          "selected": "harvest",
+          "targets": [
+            "here"
+          ]
+        },
+        "here": {
+          "kind": "query",
+          "function": "here",
+          "selected": "underfoot",
+          "targets": [
+            "gather"
+          ]
+        },
+        "gather": {
+          "kind": "evaluate",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "walker.sugar",
+              "selected": "harvest"
+            },
+            {
+              "attribute": "sugarCell.sugar",
+              "selected": "underfoot"
+            }
+          ],
+          "selected": "harvest",
+          "targets": [
+            "keep"
+          ]
+        },
+        "keep": {
+          "kind": "set",
+          "attribute": "walker.sugar",
+          "parameter": {
+            "evaluate": "gather"
+          },
+          "selected": "harvest",
+          "targets": [
+            "eaten"
+          ]
+        },
+        "eaten": {
+          "kind": "set",
+          "attribute": "sugarCell.sugar",
+          "parameter": {
+            "literal": 0
+          },
+          "selected": "underfoot"
+        },
+        "metabolism": {
+          "kind": "rule",
+          "space": "land",
+          "description": "The agent burns its metabolism in sugar, and is a period older.",
+          "targets": [
+            "spend",
+            "older"
+          ]
+        },
+        "spend": {
+          "kind": "evaluate",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "walker.sugar"
+            },
+            {
+              "attribute": "walker.metabolism"
+            }
+          ],
+          "selected": "metabolism",
+          "targets": [
+            "paid"
+          ]
+        },
+        "paid": {
+          "kind": "set",
+          "attribute": "walker.sugar",
+          "parameter": {
+            "evaluate": "spend"
+          },
+          "selected": "metabolism"
+        },
+        "older": {
+          "kind": "evaluate",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "walker.age"
+            }
+          ],
+          "selected": "metabolism",
+          "targets": [
+            "aged"
+          ]
+        },
+        "aged": {
+          "kind": "set",
+          "attribute": "walker.age",
+          "parameter": {
+            "evaluate": "older"
+          },
+          "selected": "metabolism"
+        },
+        "starvation": {
+          "kind": "rule",
+          "space": "land",
+          "description": "An agent dies when its sugar is used up. With replacement (rule R) it is replaced at once by a newcomer with fresh traits, so the population stays the same size.",
+          "targets": [
+            "noSugar"
+          ]
+        },
+        "noSugar": {
+          "kind": "query",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "attribute": "walker.sugar"
+            },
+            {
+              "constant": "zero"
+            }
+          ],
+          "selected": "starvation",
+          "targets": [
+            "starvationDies",
+            "starvationReplaced"
+          ]
+        },
+        "starvationDies": {
+          "kind": "die",
+          "selected": "starvation"
+        },
+        "starvationReplaced": {
+          "kind": "query",
+          "function": "identity",
+          "inputs": [
+            {
+              "attribute": "replacement"
+            }
+          ],
+          "selected": "starvation",
+          "targets": [
+            "starvationNewcomer"
+          ]
+        },
+        "starvationNewcomer": {
+          "kind": "create",
+          "agent": "walker",
+          "agentCount": {
+            "literal": 1
+          },
+          "selected": "starvation",
+          "targets": [
+            "starvationArrives"
+          ]
+        },
+        "starvationArrives": {
+          "kind": "cause",
+          "result": "settleIn",
+          "selected": "starvationNewcomer"
+        },
+        "oldAge": {
+          "kind": "rule",
+          "space": "land",
+          "description": "With replacement (rule R), an agent dies when it is older than its maximum age, and is replaced at once by a newcomer. Without replacement nobody dies of age.",
+          "targets": [
+            "replacing"
+          ]
+        },
+        "replacing": {
+          "kind": "query",
+          "function": "identity",
+          "inputs": [
+            {
+              "attribute": "replacement"
+            }
+          ],
+          "selected": "oldAge",
+          "targets": [
+            "tooOld"
+          ]
+        },
+        "tooOld": {
+          "kind": "query",
+          "function": "greater",
+          "inputs": [
+            {
+              "attribute": "walker.age"
+            },
+            {
+              "attribute": "walker.maxAge"
+            }
+          ],
+          "selected": "oldAge",
+          "targets": [
+            "oldAgeDies",
+            "oldAgeReplaced"
+          ]
+        },
+        "oldAgeDies": {
+          "kind": "die",
+          "selected": "oldAge"
+        },
+        "oldAgeReplaced": {
+          "kind": "query",
+          "function": "identity",
+          "inputs": [
+            {
+              "attribute": "replacement"
+            }
+          ],
+          "selected": "oldAge",
+          "targets": [
+            "oldAgeNewcomer"
+          ]
+        },
+        "oldAgeNewcomer": {
+          "kind": "create",
+          "agent": "walker",
+          "agentCount": {
+            "literal": 1
+          },
+          "selected": "oldAge",
+          "targets": [
+            "oldAgeArrives"
+          ]
+        },
+        "oldAgeArrives": {
+          "kind": "cause",
+          "result": "settleIn",
+          "selected": "oldAgeNewcomer"
+        }
+      },
+      "styles": {
+        "walkerStyle": {
+          "kind": "2d",
+          "description": "An agent is a red dot.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "land",
+              "targets": [
+                "agentColor"
+              ]
+            },
+            "agentColor": {
+              "kind": "evaluate",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0.851,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.282,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.231,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "agentShape"
+              ]
+            },
+            "agentShape": {
+              "kind": "evaluate",
+              "function": "shapeOval",
+              "selected": "look",
+              "targets": [
+                "agentFill"
+              ]
+            },
+            "agentFill": {
+              "kind": "evaluate",
+              "function": "graphicFill",
+              "selected": "look"
+            }
+          }
+        }
+      },
+      "execution": {
+        "order": "agent",
+        "rules": [
+          "movement",
+          "harvest",
+          "metabolism",
+          "starvation",
+          "oldAge"
+        ]
+      }
+    }
+  }
+}

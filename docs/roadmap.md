@@ -69,14 +69,15 @@ ports are gone, except SIR's.
   recorded.
 - **Gaps of the mscape metamodel, to fill when a model needs them** (D4). Add each only for a model that
   needs it, as a core library function where possible:
-  - networks made by a generator (small-world and the like), and
-  - removing one link of an agent (a disconnect removes every link), both for the small-world
-    Epidemic;
-  - moving by a heading and a speed in a continuous space, for Pursuit;
+  - networks made by a generator (small-world and the like), and removing one link of an agent
+    (a disconnect removes every link); the introductory Epidemic works without them, by flows
+    (a ring of sites, each person linked to the k after it and each link redirected by chance),
+    at the cost of a rewired link that may land on the person itself or an existing contact;
+  - moving by a heading and a speed in a continuous space, for Pursuit and Boids;
   - hiding an agent by its style, for Foragers' "Show foragers" parameter.
 
-  The small-world Epidemic and Pursuit are left out of the mscape metamodel until then
-  (`docs/metamodel-review.md`, Ambiguities).
+  Pursuit is left out of the mscape metamodel until then (`docs/metamodel-review.md`,
+  Ambiguities).
 
 - **System dynamics.** The SIR example uses AMP's separate system dynamics metamodel (`sd.ecore`:
   stocks, flows, auxiliary variables). Port it after the main metamodel (review item R10); until
@@ -137,7 +138,22 @@ port's and the legacy Java's comments in their descriptions, each compared with 
 seeds. Kept apart from full equivalence: ConwayLifeSmallWorld lacks the port's rewiring parameters
 (see the gaps below), so that port cannot yet be retired (the introductory Life's Periodic is now an
 attribute of its lattice); the Diffusion charts count the cells of each action over the whole lattice,
-not by halves. Still to come: Norms, Traffic, Coordination 1/2/4 and Prisoner's Dilemma.
+not by halves. Norms, the Coordination Game and the
+Prisoner's Dilemmas came in the second pass, below; Traffic did not.
+
+Second pass (2026-11-21, `docs/mscape-pilot/remaining-coded.md`): mscape models, each compared with
+its port over many seeds, for the introductory models (Schelling, Sugarscape, Heatbugs, Wolf Sheep, the
+Demographic Prisoner's Dilemma, the small-world Epidemic), Norms, the five Coordination Game steps, the Brookings Demographic
+Prisoner's Dilemma (PD2D, PD2DSmallWorld, PD2DCellular, PD2DDemo), Civil Violence (Models I and II,
+InterGroup, InterGroupRetr, and every run of the paper as a run spec), Emergence of Classes (Models
+One, Two and Peyton, with Figures 2, 3, 6 to 9 as run specs) and Sugarscape II-5 to II-8, as overlays
+of II-1 to II-3. The coded versions stay, and Studio no longer lists a coded model that has an mscape
+version (`docs/suites-and-mviews.md`). What is left coded, and the gap that keeps each there, is in
+`docs/mscape-pilot/remaining-coded.md`. The metamodel gained, with tests and docs: a suite entry's
+`runSpec`; the mview `histogram` view, `style` of a space view, and chart formulas (ratio, product,
+sum, scale); the measures `variance`, `deviation` and `gini`; `where` (and `not`) on a measurement, and
+the root scape (`.`) as the agent of one; `stopWhen` of several constraints that must all hold; and live
+parameters (the engine tells the interpreter when one changes).
 
 Open for the owner:
 
@@ -166,7 +182,7 @@ Open for the owner:
   models written from coded ports carry the explanations of the port and of the legacy Java in their
   descriptions: converting a coded model must carry the comments of both into the model, as the
   pilot models and the first batch's do.
-- **Open question (owner): when to retire a coded suite** once the mscape suite beside it covers it, as the AMP ports were retired when their mscape models replaced them.
+- **Open question (owner): when to retire a coded suite** once the mscape suite beside it covers it, as the AMP ports were retired when their mscape models replaced them. Until then Studio hides a coded model that has an mscape version, and keeps it by its address.
 - **Speed.** Mscape models run as generated JavaScript by default, with the same
   runs as the interpreter (`docs/codegen.md`). They are now about 2 to 4 times slower per period than
   the ports (Sugarscape II-1, Civil Violence I, Heatbugs), and 20 times for Classes, against 12 to
@@ -175,28 +191,33 @@ Open for the owner:
 
 Gaps found, to fill when a model needs them (D4):
 
-- mview measures: ratios, means over a qualified subset, products and scaled series (Civil
-  Violence's Measures Chart);
 - a change of a parameter at a period, in a run spec (Civil Violence Runs 3 to 5 use inert
   parameters and a rule instead);
-- `toInteger`, or integer results from `floor`, `ceil` and `rint`;
+- `toInteger`, or integer results from `floor`, `ceil` and `rint` (the models use real attributes);
 - an `other` term for picking another agent of one's own kind without a space (Classes uses
   `minimize` of `zero`);
-- setting one state attribute from another with the same options;
 - the checker warns about a query after a logic act even where it is meant (Sugarscape's "move only
-  if the best cell is free");
+  if the best cell is free"); the models restructure with `all` and `none` of a complement query;
 - a root attribute changed by a `set` is not shown with the parameters in Studio;
-- colouring cells by a value (Civil Violence's grievance view), and placing a nested scape in a
-  continuous space at computed coordinates (Classes' simplex view);
-- found by the first batch: an execution setting for how many agents act in a period (Diffusion's
-  repeated draw of 25 cells is a chance per cell; Classes found the same); `cause` of an act of
-  another agent type (it reaches only the causing agent's own acts); counting the agents that have two attributes at once, for a chart
-  (Diffusion's cells of an action in a half of the lattice); a small-world network generator also
-  for ConwayLifeSmallWorld's `radius` and `randomEdgeRatio`. The interpreter problem it reported
-  (zero counts from evaluates and `any` inside a selection) was a misreading: the evaluates were on
-  the flow after the choice. The checker now takes an evaluate named in an input as a reference,
-  worked out where it is named, so a query straight from a select can name one
-  (`docs/metamodel-review.md`, "Evaluates are references").
+- placing a nested scape in a continuous space at computed coordinates (Classes' simplex view);
+- an execution setting for how many agents act in a period (Diffusion's repeated draw of 25 cells
+  is a chance per cell; Classes and Norms found the same; Norms' tests start at period 20 for it);
+  `cause` of an act of another agent type (it reaches only the causing agent's own acts);
+  counting the agents that have two attributes at once, for a chart (Diffusion's cells of an
+  action in a half of the lattice); a small-world network generator also for ConwayLifeSmallWorld's
+  `radius` and `randomEdgeRatio`;
+- found by the second pass: acts that add to a rule of the base model by an overlay come last in the
+  file and so run last (a sibling's order is the order in the file, not `targets`), so a model that
+  needs one earlier replaces and re-adds the acts after it (Civil Violence retaliation); a select
+  with no `all` term picks one agent, and a query of another kind must be joined to it by an `all`
+  to count in the region (the models say so in their descriptions);
+- gaps that keep models coded: see `docs/mscape-pilot/remaining-coded.md` (a network generator, a
+  move by a velocity in a continuous space, a region with a direction, arrays).
+
+The checker now takes an evaluate named in an input as a reference, worked out where it is named, so a
+query straight from a select can name one (`docs/metamodel-review.md`, "Evaluates are references");
+the gaps the first batch found in the mview (ratios, qualified means, scaled series), in setting
+a state attribute from another with the same options, and in colouring cells by a value are closed.
 
 Writing the JSON by hand is slow and error-prone: both Civil Violence and Sugarscape were written
 by throwaway scripts that generated the files. This is a cost of the whole effort until a model

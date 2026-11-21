@@ -126,6 +126,26 @@ function describeModel(
   };
 }
 
+const CODED = ' (coded)';
+
+/**
+ * The mscape model that replaces a coded one: the model of the suite's mscape twin (the suite
+ * without `-coded`) that has its name without ` (coded)`, or that has the run of that name, as
+ * the runs of a paper are run specs of an mscape model and models of the coded suite.
+ */
+function replacementOf(model: Model, twin: readonly Model[]): Model | undefined {
+  if (!model.name.endsWith(CODED)) return undefined;
+  const name = model.name.slice(0, -CODED.length);
+  const same = twin.find((other) => other.name === name);
+  if (same) return same;
+  return twin.find((other) => {
+    const prefix = other.name.split(': ')[0]!;
+    return (other.runs ?? []).some(
+      (run) => name === `${other.name}, ${run.name}` || name === `${prefix}: ${run.name}`,
+    );
+  });
+}
+
 function build(withPictures: boolean): Built {
   const pictures = new Map<string, Picture>();
   const suites: ManifestSuite[] = [];
@@ -141,11 +161,16 @@ function build(withPictures: boolean): Built {
       ...(suite.path && { path: suite.path }),
       models: ids,
     });
-    suite.models.forEach((model, i) =>
-      models.push(
-        describeModel(ids[i]!, model, suite.id, suite.tags ?? [], withPictures, pictures),
-      ),
-    );
+    const twin = suite.id.endsWith('-coded')
+      ? catalog.find((other) => other.id === suite.id.slice(0, -'-coded'.length))
+      : undefined;
+    suite.models.forEach((model, i) => {
+      const replacement = twin && replacementOf(model, twin.models);
+      models.push({
+        ...describeModel(ids[i]!, model, suite.id, suite.tags ?? [], withPictures, pictures),
+        ...(replacement && { replacedBy: slug(replacement.name) }),
+      });
+    });
   }
   const dataIds: string[] = [];
   for (const key of Object.keys(spec.examples)) {

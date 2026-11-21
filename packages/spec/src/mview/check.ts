@@ -7,7 +7,7 @@ import type { Attribute, Diagnostic, Model, Scape } from '../metamodel/types';
 import { checkMeasurement, structure, type Report } from '../runspec/check';
 import { agentAt, parameterAttribute } from '../runspec/measure';
 import { parseMView } from './schema';
-import type { MView } from './types';
+import { formulaMeasurements, isFormulaSeries, type MView } from './types';
 
 /** Whether a value can be given to an attribute. */
 function fits(attribute: Attribute, value: boolean | number | string): boolean {
@@ -56,9 +56,38 @@ export function checkMView(mview: MView, model: Model): Diagnostic[] {
   for (const [viewId, view] of Object.entries(mview.views ?? {})) {
     const at = `views.${viewId}`;
     if (view.kind === 'chart') {
-      view.series.forEach((m, i) =>
-        checkMeasurement(model, m, `${at}.series[${i}]`, report, { chart: true }),
-      );
+      view.series.forEach((m, i) => {
+        if (!isFormulaSeries(m)) {
+          checkMeasurement(model, m, `${at}.series[${i}]`, report, { chart: true });
+          return;
+        }
+        formulaMeasurements(m.formula).forEach((leaf, j) =>
+          checkMeasurement(model, leaf, `${at}.series[${i}].formula[${j}]`, report),
+        );
+      });
+      continue;
+    }
+    if (view.kind === 'histogram') {
+      const agent = agentAt(model, view.agent);
+      const attribute = agent?.attributes?.[view.attribute];
+      if (!agent) {
+        report(`${at}.agent`, 'error', `The model has no agent \`${view.agent}\``);
+      } else if (view.agent.includes('.')) {
+        report(
+          `${at}.agent`,
+          'error',
+          'Statistics are collected for agents of the root scape only',
+        );
+      } else if (!attribute) {
+        report(
+          `${at}.attribute`,
+          'error',
+          `\`${view.agent}\` has no attribute \`${view.attribute}\``,
+        );
+      } else if (attribute.type !== 'integer' && attribute.type !== 'real') {
+        report(`${at}.attribute`, 'error', 'A histogram needs a numeric attribute');
+      }
+      if (!(view.max > view.min)) report(`${at}.max`, 'error', 'max must be greater than min');
       continue;
     }
     const space = spaceAt(model, view.space);
@@ -69,6 +98,18 @@ export function checkMView(mview: MView, model: Model): Diagnostic[] {
     const kind = space.scape.spaces![space.id]!.kind;
     if (view.occupantShape !== undefined && kind !== 'grid') {
       report(`${at}.occupantShape`, 'error', 'Only a lattice (a grid) has occupants');
+    }
+    if (view.style !== undefined) {
+      const styles = (scape: Model | Scape): boolean =>
+        Object.values(scape.agents ?? {}).some(
+          (agent) =>
+            view.style! in (agent.styles ?? {}) || (agent.kind === 'scape' && styles(agent)),
+        );
+      if (kind !== 'grid') {
+        report(`${at}.style`, 'error', 'Only a lattice (a grid) is drawn with a style');
+      } else if (!styles(model)) {
+        report(`${at}.style`, 'error', `No agent of the model has a style \`${view.style}\``);
+      }
     }
     if (view.agent !== undefined) {
       if (kind !== 'continuous') {

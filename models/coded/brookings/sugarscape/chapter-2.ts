@@ -146,7 +146,7 @@ export const gasII3 = defineModel({
 
 /** Sugarscape II-5. */
 export const gasII5 = defineModel({
-  name: 'Sugarscape II-5: Neighbor networks',
+  name: 'Sugarscape II-5: Neighbor networks (coded)',
   description:
     'The II-2 model in which each agent records the agents on its neighboring cells after it ' +
     'acts, giving a social network of neighbors that changes as agents move.',
@@ -180,7 +180,7 @@ export const gasII5 = defineModel({
 
 /** Sugarscape II-6. */
 export const gasII6 = defineModel({
-  name: 'Sugarscape II-6: Migration from a corner',
+  name: 'Sugarscape II-6: Migration from a corner (coded)',
   description:
     'Agents with long vision start packed into a 20 by 20 corner of a landscape with ' +
     'flatter peaks and migrate across it in waves; the run stops after 50 periods.',
@@ -207,7 +207,7 @@ export const gasII6 = defineModel({
 
 /** Sugarscape II-7. */
 export const gasII7 = defineModel({
-  name: 'Sugarscape II-7: Seasons',
+  name: 'Sugarscape II-7: Seasons (coded)',
   description:
     'Sugar grows back one unit per period in the summer half of the landscape and slowly in ' +
     'the winter half, the seasons alternating; agents with long vision migrate between them.',
@@ -248,7 +248,7 @@ export const gasII7 = defineModel({
 
 /** Sugarscape II-8. */
 export const gasII8 = defineModel({
-  name: 'Sugarscape II-8: Pollution',
+  name: 'Sugarscape II-8: Pollution (coded)',
   description:
     'Harvesting and metabolism pollute the landscape, pollution diffuses, and agents value a ' +
     'cell by its sugar divided by one plus its pollution.',
@@ -309,7 +309,7 @@ function showSpiceViews(root: RootScape, world: SugarscapeWorld): void {
 
 /** Sugarscape Spice II-1. */
 export const spiceII1 = defineModel({
-  name: 'Sugarscape Spice II-1: Sugar and spice, immediate growback',
+  name: 'Sugarscape Spice II-1: Sugar and spice, immediate growback (coded)',
   description:
     'A landscape with two sugar peaks and two spice peaks that grow back at once; agents ' +
     'need both goods and move to the cell that would most improve their welfare.',
@@ -326,7 +326,7 @@ export const spiceII1 = defineModel({
 
 /** Sugarscape Spice II-2. */
 export const spiceII2 = defineModel({
-  name: 'Sugarscape Spice II-2: Sugar and spice, unit growback',
+  name: 'Sugarscape Spice II-2: Sugar and spice, unit growback (coded)',
   description:
     'As Spice II-1, with the cell rules replaced by sugar growback of one unit per period; ' +
     'as in the legacy code, spice is not grown back at all.',

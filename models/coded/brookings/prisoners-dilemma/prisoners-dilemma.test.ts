@@ -5,7 +5,7 @@ import { PdPlayer } from './demographic-pd';
 import { pd2d, pd2dCellular, pd2dDemo, pd2dSmallWorld } from './models';
 import { suiteLoaders } from '../../../catalog/suites';
 
-const suite = await suiteLoaders['brookings-prisoners-dilemma']!();
+const suite = await suiteLoaders['brookings-prisoners-dilemma-coded']!();
 
 const all = [pd2d, pd2dSmallWorld, pd2dCellular, pd2dDemo];
 

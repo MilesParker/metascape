@@ -1,0 +1,1062 @@
+{
+  "schemaVersion": 2,
+  "id": "pd2d",
+  "label": "Demographic PD: PD2D",
+  "description": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge.",
+  "language": "typescript",
+  "attributes": {
+    "numberOfAgents": {
+      "type": "integer",
+      "label": "Number of agents",
+      "description": "Initial population. Agents that find no free cell are removed at once.",
+      "default": 100,
+      "min": 0,
+      "max": 2000
+    },
+    "payoffCC": {
+      "type": "integer",
+      "label": "Payoff C vs C",
+      "description": "Payoff to each player when both cooperate.",
+      "default": 2,
+      "min": -100,
+      "max": 100
+    },
+    "payoffDC": {
+      "type": "integer",
+      "label": "Payoff D vs C",
+      "description": "Payoff to a defector against a cooperator (the temptation).",
+      "default": 6,
+      "min": -100,
+      "max": 100
+    },
+    "payoffCD": {
+      "type": "integer",
+      "label": "Payoff C vs D",
+      "description": "Payoff to a cooperator against a defector (the sucker).",
+      "default": -6,
+      "min": -100,
+      "max": 100
+    },
+    "payoffDD": {
+      "type": "integer",
+      "label": "Payoff D vs D",
+      "description": "Payoff to each player when both defect.",
+      "default": -5,
+      "min": -100,
+      "max": 100
+    },
+    "fissionWealth": {
+      "type": "integer",
+      "label": "Fission wealth",
+      "description": "A player with more wealth than this clones an offspring onto a neighboring site.",
+      "default": 11,
+      "min": 0,
+      "max": 1000
+    },
+    "inheritedWealth": {
+      "type": "integer",
+      "label": "Inherited wealth",
+      "description": "Wealth passed from parent to child. (Legacy property name: inheiritedWealth.)",
+      "default": 6,
+      "min": 0,
+      "max": 1000
+    },
+    "initialWealth": {
+      "type": "integer",
+      "label": "Initial wealth",
+      "description": "Wealth of each initial player.",
+      "default": 6,
+      "min": 0,
+      "max": 1000
+    },
+    "mutationRate": {
+      "type": "real",
+      "label": "Mutation rate",
+      "description": "Chance that a child draws its strategy at random instead of copying its parent.",
+      "default": 0.1,
+      "min": 0,
+      "max": 1
+    },
+    "deathAge": {
+      "type": "integer",
+      "label": "Death age",
+      "description": "Players older than this die.",
+      "default": 100,
+      "min": 0,
+      "max": 10000
+    },
+    "dieAtDeathAge": {
+      "type": "boolean",
+      "label": "Die at death age",
+      "description": "Kept from the legacy model, where it was never read: players always die of old age.",
+      "default": true
+    }
+  },
+  "spaces": {
+    "environment": {
+      "kind": "grid",
+      "neighborhood": "vonNeumann",
+      "dimensions": [
+        "width",
+        "height"
+      ],
+      "label": "Player's View",
+      "description": "The lattice, 20 by 20 by default: a von Neumann torus, whose sites have four neighbours and whose edges join up. (In the legacy model, changing its size after the model was created had no effect.)",
+      "borderRule": "periodic",
+      "attributes": {
+        "width": {
+          "type": "integer",
+          "label": "Lattice width",
+          "description": "Width of the lattice.",
+          "default": 20,
+          "min": 2,
+          "max": 100
+        },
+        "height": {
+          "type": "integer",
+          "label": "Lattice height",
+          "description": "Height of the lattice.",
+          "default": 20,
+          "min": 2,
+          "max": 100
+        }
+      }
+    }
+  },
+  "acts": {
+    "setUp": {
+      "kind": "build",
+      "description": "Makes the players and the lattice they live on.",
+      "targets": [
+        "createPlayers",
+        "fillEnvironment"
+      ]
+    },
+    "createPlayers": {
+      "kind": "create",
+      "agent": "player",
+      "agentCount": {
+        "attribute": "numberOfAgents"
+      },
+      "selected": "setUp"
+    },
+    "fillEnvironment": {
+      "kind": "buildGrid",
+      "space": "environment",
+      "agents": [
+        "player"
+      ],
+      "fillAgent": "site",
+      "selected": "setUp"
+    }
+  },
+  "agents": {
+    "site": {
+      "kind": "agent",
+      "label": "Site",
+      "pluralLabel": "Sites",
+      "description": "A site of the lattice, which holds at most one player."
+    },
+    "player": {
+      "kind": "agent",
+      "label": "Player",
+      "pluralLabel": "Players",
+      "description": "A player of the demographic Prisoner's Dilemma (legacy Player): a fixed, inherited strategy of cooperating or defecting, an age and a wealth.",
+      "attributes": {
+        "strategy": {
+          "type": "state",
+          "options": {
+            "cooperate": {
+              "label": "Cooperates",
+              "description": "Cooperates in every game."
+            },
+            "defect": {
+              "label": "Defects",
+              "description": "Defects in every game."
+            }
+          },
+          "label": "Strategy",
+          "description": "The current strategy; fixed for life in the demographic game.",
+          "gatherData": true,
+          "defaultOption": "defect"
+        },
+        "age": {
+          "type": "integer",
+          "label": "Age",
+          "description": "Years lived.",
+          "default": 0
+        },
+        "wealth": {
+          "type": "real",
+          "label": "Wealth",
+          "description": "What the games have paid, less what it has given its children.",
+          "default": 6
+        }
+      },
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "space": "environment",
+          "description": "A starting player has a random strategy, an age drawn at random up to the death age, the initial wealth, and a random unoccupied site (a player that finds none is removed at once).",
+          "targets": [
+            "drawStrategy",
+            "startWealth",
+            "drawAge",
+            "startSite"
+          ]
+        },
+        "drawStrategy": {
+          "kind": "evaluate",
+          "function": "randomIs",
+          "selected": "start",
+          "targets": [
+            "startsCooperating"
+          ]
+        },
+        "startsCooperating": {
+          "kind": "query",
+          "function": "identity",
+          "inputs": [
+            {
+              "evaluate": "drawStrategy"
+            }
+          ],
+          "selected": "start",
+          "targets": [
+            "startCooperator"
+          ]
+        },
+        "startCooperator": {
+          "kind": "set",
+          "attribute": "player.strategy",
+          "parameter": {
+            "option": "player.strategy.cooperate"
+          },
+          "selected": "start"
+        },
+        "startWealth": {
+          "kind": "set",
+          "attribute": "player.wealth",
+          "parameter": {
+            "attribute": "initialWealth"
+          },
+          "selected": "start"
+        },
+        "drawAge": {
+          "kind": "evaluate",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 0
+            },
+            {
+              "attribute": "deathAge"
+            }
+          ],
+          "selected": "start",
+          "targets": [
+            "startAge"
+          ]
+        },
+        "startAge": {
+          "kind": "set",
+          "attribute": "player.age",
+          "parameter": {
+            "evaluate": "drawAge"
+          },
+          "selected": "start"
+        },
+        "startSite": {
+          "kind": "select",
+          "agent": "site",
+          "space": "environment",
+          "selected": "start",
+          "targets": [
+            "startFree"
+          ]
+        },
+        "startFree": {
+          "kind": "query",
+          "function": "available",
+          "selected": "startSite",
+          "targets": [
+            "startHere"
+          ]
+        },
+        "startHere": {
+          "kind": "move",
+          "destination": "startSite",
+          "selected": "start"
+        },
+        "randomWalk": {
+          "kind": "rule",
+          "space": "environment",
+          "description": "A player steps to a random neighbouring site if, and only if, that site is unoccupied.",
+          "targets": [
+            "nextSite"
+          ]
+        },
+        "nextSite": {
+          "kind": "select",
+          "agent": "site",
+          "space": "environment",
+          "selected": "randomWalk",
+          "targets": [
+            "adjacent"
+          ]
+        },
+        "adjacent": {
+          "kind": "query",
+          "function": "neighbor",
+          "selected": "nextSite",
+          "targets": [
+            "step"
+          ]
+        },
+        "step": {
+          "kind": "move",
+          "destination": "nextSite",
+          "selected": "randomWalk"
+        },
+        "playRandomNeighbor": {
+          "kind": "rule",
+          "space": "environment",
+          "description": "Plays one randomly chosen occupied neighbour, if there is one. Payoffs accumulate as wealth on both sides: the temptation to a defector against a cooperator, the sucker payoff to the cooperator, the reward to two cooperators, the punishment to two defectors.",
+          "targets": [
+            "opponent",
+            "iCooperate",
+            "iDefect"
+          ]
+        },
+        "opponent": {
+          "kind": "select",
+          "agent": "player",
+          "space": "environment",
+          "selected": "playRandomNeighbor",
+          "targets": [
+            "adjacentPlayer"
+          ]
+        },
+        "adjacentPlayer": {
+          "kind": "query",
+          "function": "neighbor",
+          "selected": "opponent",
+          "targets": [
+            "theyCooperate",
+            "theyDefect"
+          ]
+        },
+        "iCooperate": {
+          "kind": "query",
+          "selected": "playRandomNeighbor",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "player.strategy"
+            },
+            {
+              "option": "player.strategy.cooperate"
+            }
+          ],
+          "targets": [
+            "bothCooperate",
+            "suckered"
+          ]
+        },
+        "iDefect": {
+          "kind": "query",
+          "selected": "playRandomNeighbor",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "player.strategy"
+            },
+            {
+              "option": "player.strategy.defect"
+            }
+          ],
+          "targets": [
+            "bothDefect",
+            "tempted"
+          ]
+        },
+        "theyCooperate": {
+          "kind": "query",
+          "selected": "opponent",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "player.strategy"
+            },
+            {
+              "option": "player.strategy.cooperate"
+            }
+          ],
+          "targets": [
+            "bothCooperate",
+            "tempted"
+          ]
+        },
+        "theyDefect": {
+          "kind": "query",
+          "selected": "opponent",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "player.strategy"
+            },
+            {
+              "option": "player.strategy.defect"
+            }
+          ],
+          "targets": [
+            "bothDefect",
+            "suckered"
+          ]
+        },
+        "bothCooperate": {
+          "kind": "all",
+          "selected": "opponent",
+          "targets": [
+            "bothCooperateMine",
+            "bothCooperateTheirs"
+          ]
+        },
+        "bothCooperateMine": {
+          "kind": "evaluate",
+          "selected": "playRandomNeighbor",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "payoffCC"
+            }
+          ],
+          "targets": [
+            "bothCooperateKeepMine"
+          ]
+        },
+        "bothCooperateKeepMine": {
+          "kind": "set",
+          "selected": "playRandomNeighbor",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "bothCooperateMine"
+          }
+        },
+        "bothCooperateTheirs": {
+          "kind": "evaluate",
+          "selected": "opponent",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "payoffCC"
+            }
+          ],
+          "targets": [
+            "bothCooperateKeepTheirs"
+          ]
+        },
+        "bothCooperateKeepTheirs": {
+          "kind": "set",
+          "selected": "opponent",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "bothCooperateTheirs"
+          }
+        },
+        "bothDefect": {
+          "kind": "all",
+          "selected": "opponent",
+          "targets": [
+            "bothDefectMine",
+            "bothDefectTheirs"
+          ]
+        },
+        "bothDefectMine": {
+          "kind": "evaluate",
+          "selected": "playRandomNeighbor",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "payoffDD"
+            }
+          ],
+          "targets": [
+            "bothDefectKeepMine"
+          ]
+        },
+        "bothDefectKeepMine": {
+          "kind": "set",
+          "selected": "playRandomNeighbor",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "bothDefectMine"
+          }
+        },
+        "bothDefectTheirs": {
+          "kind": "evaluate",
+          "selected": "opponent",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "payoffDD"
+            }
+          ],
+          "targets": [
+            "bothDefectKeepTheirs"
+          ]
+        },
+        "bothDefectKeepTheirs": {
+          "kind": "set",
+          "selected": "opponent",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "bothDefectTheirs"
+          }
+        },
+        "suckered": {
+          "kind": "all",
+          "selected": "opponent",
+          "targets": [
+            "suckeredMine",
+            "suckeredTheirs"
+          ]
+        },
+        "suckeredMine": {
+          "kind": "evaluate",
+          "selected": "playRandomNeighbor",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "payoffCD"
+            }
+          ],
+          "targets": [
+            "suckeredKeepMine"
+          ]
+        },
+        "suckeredKeepMine": {
+          "kind": "set",
+          "selected": "playRandomNeighbor",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "suckeredMine"
+          }
+        },
+        "suckeredTheirs": {
+          "kind": "evaluate",
+          "selected": "opponent",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "payoffDC"
+            }
+          ],
+          "targets": [
+            "suckeredKeepTheirs"
+          ]
+        },
+        "suckeredKeepTheirs": {
+          "kind": "set",
+          "selected": "opponent",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "suckeredTheirs"
+          }
+        },
+        "tempted": {
+          "kind": "all",
+          "selected": "opponent",
+          "targets": [
+            "temptedMine",
+            "temptedTheirs"
+          ]
+        },
+        "temptedMine": {
+          "kind": "evaluate",
+          "selected": "playRandomNeighbor",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "payoffDC"
+            }
+          ],
+          "targets": [
+            "temptedKeepMine"
+          ]
+        },
+        "temptedKeepMine": {
+          "kind": "set",
+          "selected": "playRandomNeighbor",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "temptedMine"
+          }
+        },
+        "temptedTheirs": {
+          "kind": "evaluate",
+          "selected": "opponent",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "payoffCD"
+            }
+          ],
+          "targets": [
+            "temptedKeepTheirs"
+          ]
+        },
+        "temptedKeepTheirs": {
+          "kind": "set",
+          "selected": "opponent",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "temptedTheirs"
+          }
+        },
+        "fissioning": {
+          "kind": "rule",
+          "space": "environment",
+          "description": "A player with more wealth than the fission wealth clones an offspring onto a random unoccupied neighbouring site, if there is one. The child has the inherited wealth, taken from the parent, and age 0, and copies its parent's strategy, or with the mutation rate draws one at random.",
+          "targets": [
+            "rich"
+          ]
+        },
+        "rich": {
+          "kind": "query",
+          "function": "greater",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "fissionWealth"
+            }
+          ],
+          "selected": "fissioning",
+          "targets": [
+            "birthSite"
+          ]
+        },
+        "birthSite": {
+          "kind": "select",
+          "agent": "site",
+          "space": "environment",
+          "selected": "fissioning",
+          "targets": [
+            "nextToParent",
+            "birthFree"
+          ]
+        },
+        "nextToParent": {
+          "kind": "query",
+          "function": "neighbor",
+          "selected": "birthSite",
+          "targets": [
+            "birthPlace"
+          ]
+        },
+        "birthFree": {
+          "kind": "query",
+          "function": "available",
+          "selected": "birthSite",
+          "targets": [
+            "birthPlace"
+          ]
+        },
+        "birthPlace": {
+          "kind": "all",
+          "selected": "birthSite",
+          "targets": [
+            "afterBirth",
+            "child"
+          ]
+        },
+        "afterBirth": {
+          "kind": "evaluate",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "player.wealth",
+              "selected": "fissioning"
+            },
+            {
+              "attribute": "inheritedWealth"
+            }
+          ],
+          "selected": "fissioning",
+          "targets": [
+            "pay"
+          ]
+        },
+        "pay": {
+          "kind": "set",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "afterBirth"
+          },
+          "selected": "fissioning"
+        },
+        "child": {
+          "kind": "create",
+          "agent": "player",
+          "agentCount": {
+            "literal": 1
+          },
+          "selected": "birthSite",
+          "targets": [
+            "childWealth",
+            "childArrives",
+            "mutationRoll",
+            "parentCooperates"
+          ]
+        },
+        "childWealth": {
+          "kind": "set",
+          "attribute": "player.wealth",
+          "parameter": {
+            "attribute": "inheritedWealth"
+          },
+          "selected": "child"
+        },
+        "childArrives": {
+          "kind": "move",
+          "destination": "birthSite",
+          "selected": "child"
+        },
+        "mutationRoll": {
+          "kind": "evaluate",
+          "function": "randomUnit",
+          "selected": "child",
+          "targets": [
+            "mutates"
+          ]
+        },
+        "mutates": {
+          "kind": "query",
+          "selected": "child",
+          "function": "lesser",
+          "inputs": [
+            {
+              "evaluate": "mutationRoll"
+            },
+            {
+              "attribute": "mutationRate"
+            }
+          ],
+          "targets": [
+            "inherits",
+            "mutantToss"
+          ]
+        },
+        "inherits": {
+          "kind": "none",
+          "selected": "child",
+          "targets": [
+            "copiesCooperator"
+          ]
+        },
+        "mutantToss": {
+          "kind": "evaluate",
+          "selected": "child",
+          "function": "randomIs",
+          "targets": [
+            "mutantCooperates"
+          ]
+        },
+        "mutantCooperates": {
+          "kind": "query",
+          "selected": "child",
+          "function": "identity",
+          "inputs": [
+            {
+              "evaluate": "mutantToss"
+            }
+          ],
+          "targets": [
+            "mutantCooperator",
+            "mutantDefects"
+          ]
+        },
+        "mutantCooperator": {
+          "kind": "set",
+          "selected": "child",
+          "attribute": "player.strategy",
+          "parameter": {
+            "option": "player.strategy.cooperate"
+          }
+        },
+        "mutantDefects": {
+          "kind": "none",
+          "selected": "child",
+          "targets": [
+            "mutantDefector"
+          ]
+        },
+        "mutantDefector": {
+          "kind": "set",
+          "selected": "child",
+          "attribute": "player.strategy",
+          "parameter": {
+            "option": "player.strategy.defect"
+          }
+        },
+        "parentCooperates": {
+          "kind": "query",
+          "selected": "child",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "player.strategy",
+              "selected": "fissioning"
+            },
+            {
+              "option": "player.strategy.cooperate"
+            }
+          ],
+          "targets": [
+            "copiesCooperator"
+          ]
+        },
+        "copiesCooperator": {
+          "kind": "all",
+          "selected": "child",
+          "targets": [
+            "inheritCooperator"
+          ]
+        },
+        "inheritCooperator": {
+          "kind": "set",
+          "selected": "child",
+          "attribute": "player.strategy",
+          "parameter": {
+            "option": "player.strategy.cooperate"
+          }
+        },
+        "update": {
+          "kind": "rule",
+          "space": "environment",
+          "description": "Housekeeping: one year older.",
+          "targets": [
+            "older"
+          ]
+        },
+        "older": {
+          "kind": "evaluate",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "player.age"
+            }
+          ],
+          "selected": "update",
+          "targets": [
+            "ages"
+          ]
+        },
+        "ages": {
+          "kind": "set",
+          "attribute": "player.age",
+          "parameter": {
+            "evaluate": "older"
+          },
+          "selected": "update"
+        },
+        "death": {
+          "kind": "rule",
+          "space": "environment",
+          "description": "A player dies when it is broke (negative wealth) or older than the death age. The legacy Die at death age flag is never read: players always die of old age.",
+          "targets": [
+            "broke",
+            "tooOld"
+          ]
+        },
+        "broke": {
+          "kind": "query",
+          "selected": "death",
+          "function": "lesser",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "constant": "zero"
+            }
+          ],
+          "targets": [
+            "dead"
+          ]
+        },
+        "tooOld": {
+          "kind": "query",
+          "selected": "death",
+          "function": "greater",
+          "inputs": [
+            {
+              "attribute": "player.age"
+            },
+            {
+              "attribute": "deathAge"
+            }
+          ],
+          "targets": [
+            "dead"
+          ]
+        },
+        "dead": {
+          "kind": "any",
+          "selected": "death",
+          "targets": [
+            "dies"
+          ]
+        },
+        "dies": {
+          "kind": "die",
+          "selected": "death"
+        }
+      },
+      "styles": {
+        "playerStyle": {
+          "kind": "2d",
+          "description": "A cooperator is a blue dot and a defector a red one.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "environment",
+              "targets": [
+                "cooperates"
+              ]
+            },
+            "cooperates": {
+              "kind": "query",
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "player.strategy"
+                },
+                {
+                  "option": "player.strategy.cooperate"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "blueColor",
+                "defects"
+              ]
+            },
+            "blueColor": {
+              "kind": "evaluate",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0.231,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.49,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.847,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "blueShape"
+              ]
+            },
+            "blueShape": {
+              "kind": "evaluate",
+              "function": "shapeOval",
+              "selected": "look",
+              "targets": [
+                "blueFill"
+              ]
+            },
+            "blueFill": {
+              "kind": "evaluate",
+              "function": "graphicFill",
+              "selected": "look"
+            },
+            "defects": {
+              "kind": "none",
+              "selected": "look",
+              "targets": [
+                "redColor"
+              ]
+            },
+            "redColor": {
+              "kind": "evaluate",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0.851,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.282,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.231,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "redShape"
+              ]
+            },
+            "redShape": {
+              "kind": "evaluate",
+              "function": "shapeOval",
+              "selected": "look",
+              "targets": [
+                "redFill"
+              ]
+            },
+            "redFill": {
+              "kind": "evaluate",
+              "function": "graphicFill",
+              "selected": "look"
+            }
+          }
+        }
+      },
+      "execution": {
+        "rules": [
+          "randomWalk",
+          "playRandomNeighbor",
+          "fissioning",
+          "update",
+          "death"
+        ]
+      }
+    }
+  }
+}

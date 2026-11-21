@@ -8,6 +8,7 @@ import type { Diagnostic } from '../metamodel/types';
 import {
   RUN_SPEC_SCHEMA_VERSION,
   type Constraint,
+  type StopCondition,
   type Measure,
   type Measurement,
   type RunParameter,
@@ -51,14 +52,26 @@ const runParameter: z.ZodType<RunParameter> = z.lazy(() =>
   ]),
 );
 
-const measure: z.ZodType<Measure> = z.enum(['count', 'average', 'sum', 'minimum', 'maximum']);
+const measure: z.ZodType<Measure> = z.enum([
+  'count',
+  'average',
+  'sum',
+  'minimum',
+  'maximum',
+  'variance',
+  'deviation',
+  'gini',
+]);
 
 /** The fields of a measurement, for schemas that extend it. */
 export const measurementShape = {
   measure,
-  agent: path,
+  agent: z.union([path, z.literal('.')]),
   attribute: id.optional(),
   qualifier: z.union([id, z.boolean()]).optional(),
+  where: z
+    .strictObject({ attribute: id, value: z.union([id, z.boolean()]), not: z.boolean().optional() })
+    .optional(),
 };
 export const measurementSchema: z.ZodType<Measurement> = z.strictObject(measurementShape);
 
@@ -68,6 +81,13 @@ const constraint: z.ZodType<Constraint> = z.strictObject({
   max: finite,
 });
 
+const stopCondition: z.ZodType<StopCondition> = z.union([
+  constraint,
+  z.strictObject({
+    all: z.array(constraint).min(2, 'Held together takes at least two constraints'),
+  }),
+]);
+
 export const runSpecSchema: z.ZodType<RunSpec> = z.strictObject({
   schemaVersion: z.literal(RUN_SPEC_SCHEMA_VERSION),
   id,
@@ -75,7 +95,7 @@ export const runSpecSchema: z.ZodType<RunSpec> = z.strictObject({
   model: id,
   incorporates: z.array(id).optional(),
   stopPeriod: z.number().int('A stop period is a whole number').optional(),
-  stopWhen: z.array(constraint).optional(),
+  stopWhen: z.array(stopCondition).optional(),
   parameters: z.array(runParameter).optional(),
 });
 

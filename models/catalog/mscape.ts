@@ -25,6 +25,8 @@ export interface CatalogEntry {
   readonly mview?: MView;
   /** Offered as the model's runs. */
   readonly runSpecs?: readonly RunSpec[];
+  /** The run the model runs by unless another is chosen: its values, stop period and stop conditions. */
+  readonly runSpec?: RunSpec;
   /** The implementations of the model's method acts, ported by hand (R21). */
   readonly methods?: MethodImplementations;
   /**
@@ -60,6 +62,7 @@ export function fromMscape(source: unknown, entry: CatalogEntry): Model {
   const options: CompileOptions = {
     ...(entry.mview && { mview: entry.mview }),
     ...(entry.runSpecs && { runSpecs: entry.runSpecs }),
+    ...(entry.runSpec && { runSpec: entry.runSpec }),
     ...(entry.methods && { methods: entry.methods }),
   };
   const compiled = compileModel(model, options);

@@ -1,0 +1,364 @@
+{
+  "schemaVersion": 2,
+  "id": "sugarscapeII8",
+  "extends": "sugarscapeII2",
+  "label": "Sugarscape II-8: Pollution",
+  "description": "Harvesting and metabolism pollute the landscape, pollution diffuses, and agents value a cell by its sugar divided by one plus its pollution.",
+  "replace": {
+    "agents.sugarAgent.acts.mostSugar.description": "The cell with the greatest perceived value: the sugar on it over one plus its pollution.",
+    "agents.sugarAgent.acts.mostSugar.inputs": [
+      {
+        "evaluate": "perceivedValue"
+      }
+    ],
+    "agents.sugarAgent.acts.keep.targets": [
+      "soil"
+    ]
+  },
+  "add": {
+    "attributes.maxPollution": {
+      "type": "real",
+      "label": "Highest pollution",
+      "description": "The most pollution any cell has had so far (at least 1), against which the pollution view is shaded.",
+      "default": 1
+    },
+    "agents.sugarAgent.acts.perceived": {
+      "kind": "evaluate",
+      "selected": "inSight",
+      "function": "add",
+      "inputs": [
+        {
+          "literal": 1,
+          "type": "real"
+        },
+        {
+          "attribute": "sugarCell.pollution"
+        }
+      ]
+    },
+    "agents.sugarAgent.acts.perceivedValue": {
+      "kind": "evaluate",
+      "selected": "inSight",
+      "function": "div",
+      "inputs": [
+        {
+          "attribute": "sugarCell.sugar"
+        },
+        {
+          "evaluate": "perceived"
+        }
+      ]
+    },
+    "agents.sugarAgent.acts.soil": {
+      "kind": "evaluate",
+      "selected": "underfoot",
+      "function": "mul",
+      "inputs": [
+        {
+          "attribute": "sugarCell.sugar"
+        },
+        {
+          "literal": 8,
+          "type": "real"
+        }
+      ],
+      "targets": [
+        "dirtier"
+      ],
+      "description": "Harvesting pollutes the cell by 8 for each unit of sugar taken from it."
+    },
+    "agents.sugarAgent.acts.dirtier": {
+      "kind": "evaluate",
+      "selected": "underfoot",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "sugarCell.pollution"
+        },
+        {
+          "evaluate": "soil"
+        }
+      ],
+      "targets": [
+        "soiled"
+      ]
+    },
+    "agents.sugarAgent.acts.soiled": {
+      "kind": "set",
+      "selected": "underfoot",
+      "attribute": "sugarCell.pollution",
+      "parameter": {
+        "evaluate": "dirtier"
+      },
+      "targets": [
+        "eaten"
+      ]
+    },
+    "agents.sugarAgent.acts.polluting": {
+      "kind": "rule",
+      "space": "lattice",
+      "description": "An agent pollutes the cell it stands on by 50 for each unit of sugar it metabolises, every period.",
+      "targets": [
+        "onCell"
+      ]
+    },
+    "agents.sugarAgent.acts.onCell": {
+      "kind": "select",
+      "selected": "polluting",
+      "agent": "sugarCell",
+      "space": "lattice",
+      "targets": [
+        "onHere"
+      ]
+    },
+    "agents.sugarAgent.acts.onHere": {
+      "kind": "query",
+      "selected": "onCell",
+      "function": "here",
+      "targets": [
+        "smoke"
+      ]
+    },
+    "agents.sugarAgent.acts.smoke": {
+      "kind": "evaluate",
+      "selected": "polluting",
+      "function": "mul",
+      "inputs": [
+        {
+          "attribute": "sugarAgent.sugarMetabolism"
+        },
+        {
+          "literal": 50,
+          "type": "real"
+        }
+      ],
+      "targets": [
+        "smokier"
+      ]
+    },
+    "agents.sugarAgent.acts.smokier": {
+      "kind": "evaluate",
+      "selected": "polluting",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "sugarCell.pollution",
+          "selected": "onCell"
+        },
+        {
+          "evaluate": "smoke"
+        }
+      ],
+      "targets": [
+        "smoked"
+      ]
+    },
+    "agents.sugarAgent.acts.smoked": {
+      "kind": "set",
+      "selected": "onCell",
+      "attribute": "sugarCell.pollution",
+      "parameter": {
+        "evaluate": "smokier"
+      }
+    },
+    "agents.sugarAgent.execution.rules": [
+      "movement",
+      "harvest",
+      "polluting",
+      "metabolism",
+      "starvation"
+    ],
+    "agents.sugarCell.attributes.pollution": {
+      "type": "real",
+      "label": "Pollution",
+      "description": "The pollution on the cell: 8 for each unit of sugar harvested from it and 50 for each unit of sugar metabolised by an agent on it, shared out among its neighbours each period.",
+      "default": 0
+    },
+    "agents.sugarCell.acts.diffusePollution": {
+      "kind": "diffuse",
+      "space": "lattice",
+      "diffused": "sugarCell.pollution",
+      "description": "Pollution diffuses: each period a cell takes the mean of its neighbours' pollution (Ascape's diffusion, with a rate of 1)."
+    },
+    "agents.sugarCell.acts.trackHighest": {
+      "kind": "rule",
+      "space": "lattice",
+      "description": "The highest pollution of any cell so far is kept, to shade the pollution view by.",
+      "targets": [
+        "higher"
+      ]
+    },
+    "agents.sugarCell.acts.higher": {
+      "kind": "query",
+      "selected": "trackHighest",
+      "function": "greater",
+      "inputs": [
+        {
+          "attribute": "sugarCell.pollution"
+        },
+        {
+          "attribute": "maxPollution"
+        }
+      ],
+      "targets": [
+        "keepHighest"
+      ]
+    },
+    "agents.sugarCell.acts.keepHighest": {
+      "kind": "set",
+      "selected": "trackHighest",
+      "attribute": "maxPollution",
+      "parameter": {
+        "attribute": "sugarCell.pollution"
+      }
+    },
+    "agents.sugarCell.styles.pollutionStyle": {
+      "kind": "2d",
+      "description": "Shades a cell from black to green by its pollution as a share of the highest so far.",
+      "acts": {
+        "look": {
+          "kind": "rule",
+          "space": "lattice",
+          "targets": [
+            "share"
+          ]
+        },
+        "share": {
+          "kind": "evaluate",
+          "function": "div",
+          "inputs": [
+            {
+              "attribute": "sugarCell.pollution"
+            },
+            {
+              "attribute": "maxPollution"
+            }
+          ],
+          "selected": "look",
+          "targets": [
+            "smogScaled"
+          ]
+        },
+        "smogScaled": {
+          "kind": "evaluate",
+          "function": "mul",
+          "inputs": [
+            {
+              "evaluate": "share"
+            },
+            {
+              "literal": 1,
+              "type": "real"
+            }
+          ],
+          "selected": "look",
+          "targets": [
+            "smogFrom0"
+          ]
+        },
+        "smogFrom0": {
+          "kind": "evaluate",
+          "function": "max",
+          "inputs": [
+            {
+              "evaluate": "smogScaled"
+            },
+            {
+              "literal": 0,
+              "type": "real"
+            }
+          ],
+          "selected": "look",
+          "targets": [
+            "smogStep0"
+          ]
+        },
+        "smogStep0": {
+          "kind": "evaluate",
+          "function": "min",
+          "inputs": [
+            {
+              "evaluate": "smogFrom0"
+            },
+            {
+              "literal": 1,
+              "type": "real"
+            }
+          ],
+          "selected": "look",
+          "targets": [
+            "smogG1"
+          ]
+        },
+        "smogG1": {
+          "kind": "evaluate",
+          "function": "mul",
+          "inputs": [
+            {
+              "evaluate": "smogStep0"
+            },
+            {
+              "literal": 1,
+              "type": "real"
+            }
+          ],
+          "selected": "look",
+          "targets": [
+            "smogGSum1"
+          ]
+        },
+        "smogGSum1": {
+          "kind": "evaluate",
+          "function": "add",
+          "inputs": [
+            {
+              "literal": 0,
+              "type": "real"
+            },
+            {
+              "evaluate": "smogG1"
+            }
+          ],
+          "selected": "look",
+          "targets": [
+            "smogColor"
+          ]
+        },
+        "smogColor": {
+          "kind": "evaluate",
+          "function": "colorRGB",
+          "inputs": [
+            {
+              "literal": 0,
+              "type": "real"
+            },
+            {
+              "evaluate": "smogGSum1"
+            },
+            {
+              "literal": 0,
+              "type": "real"
+            }
+          ],
+          "selected": "look",
+          "targets": [
+            "smogShape"
+          ]
+        },
+        "smogShape": {
+          "kind": "evaluate",
+          "function": "shapeRectangle",
+          "selected": "look",
+          "targets": [
+            "smogFill"
+          ]
+        },
+        "smogFill": {
+          "kind": "evaluate",
+          "function": "graphicFill",
+          "selected": "look"
+        }
+      }
+    }
+  }
+}

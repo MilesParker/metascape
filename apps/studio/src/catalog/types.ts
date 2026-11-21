@@ -26,6 +26,11 @@ export interface ManifestModel {
   readonly ruleCount: number;
   readonly authors?: string;
   readonly portedFrom?: string;
+  /**
+   * The id of the mscape model that replaces this coded one. The Library, search and command
+   * palette list only models without one; its address still opens it.
+   */
+  readonly replacedBy?: string;
   /** Pre-rendered picture of the model after a short run. */
   readonly thumb: {
     readonly file: string;

@@ -142,7 +142,7 @@ const negotiate = tradeT4 as (tally: TradeTally) => Rule<SpiceAgent>;
 /** Sugarscape IV-1. */
 export const gasIV1 = spiceModel({
   legacyClass: 'GAS_IV_1',
-  name: 'Sugarscape IV-1: Sugar and spice, no trade',
+  name: 'Sugarscape IV-1: Sugar and spice, no trade (coded)',
   description:
     'Agents need sugar and spice, which grow back one unit per period on separate peaks, and ' +
     'die when they run out of either. There is no trade.',
@@ -153,7 +153,7 @@ export const gasIV1 = spiceModel({
 export const gasIVa = {
   ...spiceModel({
     legacyClass: 'GAS_IV_a',
-    name: 'Sugarscape IV-a: Trade as in the book',
+    name: 'Sugarscape IV-a: Trade as in the book (coded)',
     description:
       'IV-1 plus trade as specified in Growing Artificial Societies: neighbors trade one unit ' +
       'at a time at the geometric mean of their MRSs until neither gains.',
@@ -177,7 +177,7 @@ export const gasIVa = {
 /** Sugarscape IV-b. */
 export const gasIVb = spiceModel({
   legacyClass: 'GAS_IV_b',
-  name: 'Sugarscape IV-b: One big trade',
+  name: 'Sugarscape IV-b: One big trade (coded)',
   description:
     'Trades like the book, except agents make one big trade with each neighbor instead of ' +
     'many little ones.',
@@ -188,7 +188,7 @@ export const gasIVb = spiceModel({
 /** Sugarscape IV-c. */
 export const gasIVc = spiceModel({
   legacyClass: 'GAS_IV_c',
-  name: 'Sugarscape IV-c: Best offer matched',
+  name: 'Sugarscape IV-c: Best offer matched (coded)',
   description:
     'Agents solicit offers from all neighbors, take the best, and offer the remaining ' +
     'neighbors the chance to trade on those same terms.',
@@ -200,7 +200,7 @@ export const gasIVc = spiceModel({
 /** Sugarscape IV-d. */
 export const gasIVd = spiceModel({
   legacyClass: 'GAS_IV_d',
-  name: 'Sugarscape IV-d: Negotiation',
+  name: 'Sugarscape IV-d: Negotiation (coded)',
   description:
     'Agents negotiate with offers and counter-offers based on their own MRSs, a negotiating ' +
     'factor and a personal limit on the number of offers.',
@@ -212,7 +212,7 @@ export const gasIVd = spiceModel({
 /** Sugarscape IV-e. */
 export const gasIVe = spiceModel({
   legacyClass: 'GAS_IV_e',
-  name: 'Sugarscape IV-e: Old age and reproduction, no trade',
+  name: 'Sugarscape IV-e: Old age and reproduction, no trade (coded)',
   description:
     'Sugar and spice agents that age, die and reproduce sexually, passing on vision and ' +
     'metabolisms. There is no trade.',
@@ -222,7 +222,7 @@ export const gasIVe = spiceModel({
 /** Sugarscape IV-f. */
 export const gasIVf = spiceModel({
   legacyClass: 'GAS_IV_f',
-  name: 'Sugarscape IV-f: Reproduction with trade as in the book',
+  name: 'Sugarscape IV-f: Reproduction with trade as in the book (coded)',
   description: 'IV-e plus trade as specified in Growing Artificial Societies.',
   create: createGasIVe,
   trade: tradeT,
@@ -231,7 +231,7 @@ export const gasIVf = spiceModel({
 /** Sugarscape IV-g. */
 export const gasIVg = spiceModel({
   legacyClass: 'GAS_IV_g',
-  name: 'Sugarscape IV-g: Reproduction with one big trade',
+  name: 'Sugarscape IV-g: Reproduction with one big trade (coded)',
   description: 'IV-e plus one big trade with each neighbor, like IV-b.',
   create: createGasIVe,
   trade: tradeT2,
@@ -240,7 +240,7 @@ export const gasIVg = spiceModel({
 /** Sugarscape IV-h. */
 export const gasIVh = spiceModel({
   legacyClass: 'GAS_IV_h',
-  name: 'Sugarscape IV-h: Reproduction with best offer matched',
+  name: 'Sugarscape IV-h: Reproduction with best offer matched (coded)',
   description: 'IV-e plus best-offer trading, like IV-c, with old age and reproduction.',
   note: 'With exactly one neighbor the legacy TradeT3 throws a ClassCastException; this port trades with that neighbor.',
   create: createGasIVe,
@@ -250,7 +250,7 @@ export const gasIVh = spiceModel({
 /** Sugarscape IV-i. */
 export const gasIVi = spiceModel({
   legacyClass: 'GAS_IV_i',
-  name: 'Sugarscape IV-i: Reproduction with negotiation',
+  name: 'Sugarscape IV-i: Reproduction with negotiation (coded)',
   description: 'IV-e plus negotiation, like IV-d, with old age and reproduction.',
   create: createGasIVe,
   trade: negotiate,

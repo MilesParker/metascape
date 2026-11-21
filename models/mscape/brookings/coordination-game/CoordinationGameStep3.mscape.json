@@ -1,0 +1,466 @@
+{
+  "schemaVersion": 2,
+  "id": "coordinationGameStep3",
+  "extends": "coordinationGameStep2",
+  "label": "Coordination Game: Step 3",
+  "description": "Players remember the colours of their last five partners and switch to the colour with the higher expected payoff against them (a best reply), choosing at random on ties or with the given error.",
+  "remove": [
+    "agents.player.acts.betterOne",
+    "agents.player.acts.inScope",
+    "agents.player.acts.bestScore",
+    "agents.player.acts.beatsMe",
+    "agents.player.acts.bestAndBetter",
+    "agents.player.acts.copyColor"
+  ],
+  "replace": {
+    "agents.player.acts.update.description": "Revises the colour once enough plays have been made (more than the five a player remembers). The player switches to the colour with the higher expected payoff against the colours of its last five partners (a best reply), choosing at random on a tie or, with the error chance, at random.",
+    "agents.player.acts.sensible.targets": [
+      "mistaken",
+      "blueTotal"
+    ],
+    "agents.player.acts.playRandomNeighbor.description": "Plays one randomly chosen neighbouring player, if there is one. The player scores the red score if both are red, the blue score if both are blue, and nothing otherwise, and remembers its last five scores; its total is their sum. Only the player who is playing scores. It also remembers the colours of its last five partners, as how many were red and how many blue.",
+    "agents.player.acts.adjacentPlayer.targets": [
+      "noScore",
+      "iAmRed",
+      "iAmBlue",
+      "partnerRed",
+      "partnerBlue",
+      "moreCount",
+      "shift1",
+      "shift2",
+      "shift3",
+      "shift4",
+      "shift5",
+      "sum2",
+      "shiftRed1",
+      "shiftBlue1",
+      "shiftRed2",
+      "shiftBlue2",
+      "shiftRed3",
+      "shiftBlue3",
+      "shiftRed4",
+      "shiftBlue4",
+      "newRed",
+      "newBlue",
+      "redSum2",
+      "blueSum2"
+    ],
+    "agents.player.acts.partnerRed.targets": [
+      "bothRed",
+      "sawRed"
+    ],
+    "agents.player.acts.partnerBlue.targets": [
+      "bothBlue",
+      "sawBlue"
+    ]
+  },
+  "add": {
+    "agents.player.attributes.red1": {
+      "type": "integer",
+      "label": "Red partner 1",
+      "description": "1 if the partner remembered in slot 1 played red (slot 1 is the oldest, slot 5 the latest).",
+      "default": 0
+    },
+    "agents.player.attributes.blue1": {
+      "type": "integer",
+      "label": "Blue partner 1",
+      "description": "1 if the partner remembered in slot 1 played blue.",
+      "default": 0
+    },
+    "agents.player.attributes.red2": {
+      "type": "integer",
+      "label": "Red partner 2",
+      "description": "1 if the partner remembered in slot 2 played red (slot 1 is the oldest, slot 5 the latest).",
+      "default": 0
+    },
+    "agents.player.attributes.blue2": {
+      "type": "integer",
+      "label": "Blue partner 2",
+      "description": "1 if the partner remembered in slot 2 played blue.",
+      "default": 0
+    },
+    "agents.player.attributes.red3": {
+      "type": "integer",
+      "label": "Red partner 3",
+      "description": "1 if the partner remembered in slot 3 played red (slot 1 is the oldest, slot 5 the latest).",
+      "default": 0
+    },
+    "agents.player.attributes.blue3": {
+      "type": "integer",
+      "label": "Blue partner 3",
+      "description": "1 if the partner remembered in slot 3 played blue.",
+      "default": 0
+    },
+    "agents.player.attributes.red4": {
+      "type": "integer",
+      "label": "Red partner 4",
+      "description": "1 if the partner remembered in slot 4 played red (slot 1 is the oldest, slot 5 the latest).",
+      "default": 0
+    },
+    "agents.player.attributes.blue4": {
+      "type": "integer",
+      "label": "Blue partner 4",
+      "description": "1 if the partner remembered in slot 4 played blue.",
+      "default": 0
+    },
+    "agents.player.attributes.red5": {
+      "type": "integer",
+      "label": "Red partner 5",
+      "description": "1 if the partner remembered in slot 5 played red (slot 1 is the oldest, slot 5 the latest).",
+      "default": 0
+    },
+    "agents.player.attributes.blue5": {
+      "type": "integer",
+      "label": "Blue partner 5",
+      "description": "1 if the partner remembered in slot 5 played blue.",
+      "default": 0
+    },
+    "agents.player.attributes.totalReds": {
+      "type": "integer",
+      "label": "Red partners",
+      "description": "How many of the last five partners played red.",
+      "default": 0
+    },
+    "agents.player.attributes.totalBlues": {
+      "type": "integer",
+      "label": "Blue partners",
+      "description": "How many of the last five partners played blue.",
+      "default": 0
+    },
+    "agents.player.acts.blueTotal": {
+      "kind": "evaluate",
+      "selected": "update",
+      "function": "mul",
+      "inputs": [
+        {
+          "attribute": "player.totalBlues"
+        },
+        {
+          "attribute": "blueScore"
+        }
+      ],
+      "targets": [
+        "redTotal"
+      ]
+    },
+    "agents.player.acts.redTotal": {
+      "kind": "evaluate",
+      "selected": "update",
+      "function": "mul",
+      "inputs": [
+        {
+          "attribute": "player.totalReds"
+        },
+        {
+          "attribute": "redScore"
+        }
+      ],
+      "targets": [
+        "redBetter",
+        "blueBetter"
+      ]
+    },
+    "agents.player.acts.redBetter": {
+      "kind": "query",
+      "selected": "update",
+      "function": "greater",
+      "inputs": [
+        {
+          "evaluate": "redTotal"
+        },
+        {
+          "evaluate": "blueTotal"
+        }
+      ],
+      "targets": [
+        "replyRed",
+        "level"
+      ]
+    },
+    "agents.player.acts.blueBetter": {
+      "kind": "query",
+      "selected": "update",
+      "function": "greater",
+      "inputs": [
+        {
+          "evaluate": "blueTotal"
+        },
+        {
+          "evaluate": "redTotal"
+        }
+      ],
+      "targets": [
+        "replyBlue",
+        "level"
+      ]
+    },
+    "agents.player.acts.replyRed": {
+      "kind": "set",
+      "selected": "update",
+      "attribute": "player.color",
+      "parameter": {
+        "option": "player.color.red"
+      }
+    },
+    "agents.player.acts.replyBlue": {
+      "kind": "set",
+      "selected": "update",
+      "attribute": "player.color",
+      "parameter": {
+        "option": "player.color.blue"
+      }
+    },
+    "agents.player.acts.level": {
+      "kind": "none",
+      "selected": "update",
+      "targets": [
+        "levelPick"
+      ]
+    },
+    "agents.player.acts.levelPick": {
+      "kind": "cause",
+      "selected": "update",
+      "result": "pickAtRandom"
+    },
+    "agents.player.acts.shiftRed1": {
+      "kind": "set",
+      "selected": "playRandomNeighbor",
+      "attribute": "player.red1",
+      "parameter": {
+        "attribute": "player.red2"
+      }
+    },
+    "agents.player.acts.shiftBlue1": {
+      "kind": "set",
+      "selected": "playRandomNeighbor",
+      "attribute": "player.blue1",
+      "parameter": {
+        "attribute": "player.blue2"
+      }
+    },
+    "agents.player.acts.shiftRed2": {
+      "kind": "set",
+      "selected": "playRandomNeighbor",
+      "attribute": "player.red2",
+      "parameter": {
+        "attribute": "player.red3"
+      }
+    },
+    "agents.player.acts.shiftBlue2": {
+      "kind": "set",
+      "selected": "playRandomNeighbor",
+      "attribute": "player.blue2",
+      "parameter": {
+        "attribute": "player.blue3"
+      }
+    },
+    "agents.player.acts.shiftRed3": {
+      "kind": "set",
+      "selected": "playRandomNeighbor",
+      "attribute": "player.red3",
+      "parameter": {
+        "attribute": "player.red4"
+      }
+    },
+    "agents.player.acts.shiftBlue3": {
+      "kind": "set",
+      "selected": "playRandomNeighbor",
+      "attribute": "player.blue3",
+      "parameter": {
+        "attribute": "player.blue4"
+      }
+    },
+    "agents.player.acts.shiftRed4": {
+      "kind": "set",
+      "selected": "playRandomNeighbor",
+      "attribute": "player.red4",
+      "parameter": {
+        "attribute": "player.red5"
+      }
+    },
+    "agents.player.acts.shiftBlue4": {
+      "kind": "set",
+      "selected": "playRandomNeighbor",
+      "attribute": "player.blue4",
+      "parameter": {
+        "attribute": "player.blue5"
+      }
+    },
+    "agents.player.acts.newRed": {
+      "kind": "set",
+      "selected": "playRandomNeighbor",
+      "attribute": "player.red5",
+      "parameter": {
+        "literal": 0
+      }
+    },
+    "agents.player.acts.newBlue": {
+      "kind": "set",
+      "selected": "playRandomNeighbor",
+      "attribute": "player.blue5",
+      "parameter": {
+        "literal": 0
+      }
+    },
+    "agents.player.acts.sawRed": {
+      "kind": "set",
+      "selected": "playRandomNeighbor",
+      "attribute": "player.red5",
+      "parameter": {
+        "literal": 1
+      }
+    },
+    "agents.player.acts.sawBlue": {
+      "kind": "set",
+      "selected": "playRandomNeighbor",
+      "attribute": "player.blue5",
+      "parameter": {
+        "literal": 1
+      }
+    },
+    "agents.player.acts.redSum2": {
+      "kind": "evaluate",
+      "selected": "playRandomNeighbor",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "player.red1"
+        },
+        {
+          "attribute": "player.red2"
+        }
+      ],
+      "targets": [
+        "redSum3"
+      ]
+    },
+    "agents.player.acts.redSum3": {
+      "kind": "evaluate",
+      "selected": "playRandomNeighbor",
+      "function": "add",
+      "inputs": [
+        {
+          "evaluate": "redSum2"
+        },
+        {
+          "attribute": "player.red3"
+        }
+      ],
+      "targets": [
+        "redSum4"
+      ]
+    },
+    "agents.player.acts.redSum4": {
+      "kind": "evaluate",
+      "selected": "playRandomNeighbor",
+      "function": "add",
+      "inputs": [
+        {
+          "evaluate": "redSum3"
+        },
+        {
+          "attribute": "player.red4"
+        }
+      ],
+      "targets": [
+        "redSum5"
+      ]
+    },
+    "agents.player.acts.redSum5": {
+      "kind": "evaluate",
+      "selected": "playRandomNeighbor",
+      "function": "add",
+      "inputs": [
+        {
+          "evaluate": "redSum4"
+        },
+        {
+          "attribute": "player.red5"
+        }
+      ],
+      "targets": [
+        "keepreds"
+      ]
+    },
+    "agents.player.acts.keepreds": {
+      "kind": "set",
+      "selected": "playRandomNeighbor",
+      "attribute": "player.totalReds",
+      "parameter": {
+        "evaluate": "redSum5"
+      }
+    },
+    "agents.player.acts.blueSum2": {
+      "kind": "evaluate",
+      "selected": "playRandomNeighbor",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "player.blue1"
+        },
+        {
+          "attribute": "player.blue2"
+        }
+      ],
+      "targets": [
+        "blueSum3"
+      ]
+    },
+    "agents.player.acts.blueSum3": {
+      "kind": "evaluate",
+      "selected": "playRandomNeighbor",
+      "function": "add",
+      "inputs": [
+        {
+          "evaluate": "blueSum2"
+        },
+        {
+          "attribute": "player.blue3"
+        }
+      ],
+      "targets": [
+        "blueSum4"
+      ]
+    },
+    "agents.player.acts.blueSum4": {
+      "kind": "evaluate",
+      "selected": "playRandomNeighbor",
+      "function": "add",
+      "inputs": [
+        {
+          "evaluate": "blueSum3"
+        },
+        {
+          "attribute": "player.blue4"
+        }
+      ],
+      "targets": [
+        "blueSum5"
+      ]
+    },
+    "agents.player.acts.blueSum5": {
+      "kind": "evaluate",
+      "selected": "playRandomNeighbor",
+      "function": "add",
+      "inputs": [
+        {
+          "evaluate": "blueSum4"
+        },
+        {
+          "attribute": "player.blue5"
+        }
+      ],
+      "targets": [
+        "keepblues"
+      ]
+    },
+    "agents.player.acts.keepblues": {
+      "kind": "set",
+      "selected": "playRandomNeighbor",
+      "attribute": "player.totalBlues",
+      "parameter": {
+        "evaluate": "blueSum5"
+      }
+    }
+  }
+}

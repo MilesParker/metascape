@@ -104,7 +104,7 @@ export function gasIII2Views(root: RootScape, world: SugarscapeWorld): ViewPlan 
 
 /** Sugarscape III-2. */
 export const gasIII2 = defineModel({
-  name: 'Sugarscape III-2: Sexual reproduction and vision',
+  name: 'Sugarscape III-2: Sexual reproduction and vision (coded)',
   description:
     'Agents of two sexes reproduce with fertile neighbors, passing on vision and metabolism, ' +
     'and die of starvation or old age; agents are coloured by vision to show its evolution.',
@@ -120,7 +120,7 @@ export const gasIII2 = defineModel({
 
 /** Sugarscape III-3. */
 export const gasIII3 = defineModel({
-  name: 'Sugarscape III-3: Sexual reproduction and metabolism',
+  name: 'Sugarscape III-3: Sexual reproduction and metabolism (coded)',
   description:
     'The III-2 model with agents coloured and counted by sugar metabolism, to show selection ' +
     'for low metabolism.',
@@ -146,7 +146,7 @@ export const gasIII3 = defineModel({
  * sexual reproduction and old age, and adds counts of agents per wealth decile.
  */
 export const gasII4 = defineModel({
-  name: 'Sugarscape II-4: Wealth deciles',
+  name: 'Sugarscape II-4: Wealth deciles (coded)',
   description:
     'The III-2 model (sexual reproduction and old age) with the population counted by ' +
     'decile of wealth, showing a skewed distribution of wealth.',
@@ -188,7 +188,7 @@ export const gasII4 = defineModel({
 
 /** Sugarscape III-6. */
 export const gasIII6 = defineModel({
-  name: 'Sugarscape III-6: Cultural transmission',
+  name: 'Sugarscape III-6: Cultural transmission (coded)',
   description:
     'Agents carry an 11-bit cultural tag; each period they flip one random bit of each ' +
     'neighbor to match their own, and children inherit the bits their parents share. Agents ' +

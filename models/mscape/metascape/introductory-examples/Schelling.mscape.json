@@ -1,0 +1,751 @@
+{
+  "schemaVersion": 2,
+  "id": "schelling",
+  "label": "Schelling segregation",
+  "description": "Thomas Schelling's segregation model ('Dynamic Models of Segregation', Journal of Mathematical Sociology, 1971). Residents of two groups live on a grid with some empty sites and move to a random vacancy whenever too small a share of their neighbors is like themselves. Even a mild preference for like neighbors drives strongly segregated neighborhoods that nobody intended.",
+  "language": "typescript",
+  "attributes": {
+    "density": {
+      "type": "real",
+      "label": "Density",
+      "description": "Fraction of sites that hold a resident.",
+      "default": 0.9,
+      "min": 0,
+      "max": 1
+    },
+    "ratio": {
+      "type": "real",
+      "label": "Group ratio",
+      "description": "Fraction of residents who belong to the first group.",
+      "default": 0.5,
+      "min": 0,
+      "max": 1
+    },
+    "tolerance": {
+      "type": "real",
+      "label": "Tolerance",
+      "description": "A resident is unhappy when the share of like neighbors is below this threshold.",
+      "default": 0.4,
+      "min": 0,
+      "max": 1
+    }
+  },
+  "spaces": {
+    "town": {
+      "kind": "grid",
+      "neighborhood": "moore",
+      "dimensions": [
+        "width",
+        "height"
+      ],
+      "label": "Town",
+      "description": "The sites the residents live on. A site has eight neighbours (Moore), fewer at the edge unless the town is periodic.",
+      "borderRule": {
+        "periodic": "periodic"
+      },
+      "attributes": {
+        "width": {
+          "type": "integer",
+          "label": "Width",
+          "description": "Number of columns.",
+          "default": 40,
+          "min": 3,
+          "max": 300
+        },
+        "height": {
+          "type": "integer",
+          "label": "Height",
+          "description": "Number of rows.",
+          "default": 40,
+          "min": 3,
+          "max": 300
+        },
+        "periodic": {
+          "type": "boolean",
+          "label": "Periodic",
+          "description": "Make the town periodic (its edges join up, like a torus) instead of having hard edges.",
+          "default": false
+        }
+      }
+    }
+  },
+  "acts": {
+    "setUp": {
+      "kind": "build",
+      "targets": [
+        "fillTown",
+        "sites"
+      ]
+    },
+    "fillTown": {
+      "kind": "buildGrid",
+      "space": "town",
+      "agents": [
+        "resident"
+      ],
+      "fillAgent": "site",
+      "selected": "setUp"
+    },
+    "sites": {
+      "kind": "evaluate",
+      "function": "mul",
+      "inputs": [
+        {
+          "attribute": "town.width"
+        },
+        {
+          "attribute": "town.height"
+        }
+      ],
+      "selected": "setUp",
+      "targets": [
+        "wanted"
+      ]
+    },
+    "wanted": {
+      "kind": "evaluate",
+      "function": "mul",
+      "inputs": [
+        {
+          "attribute": "density"
+        },
+        {
+          "evaluate": "sites"
+        }
+      ],
+      "selected": "setUp",
+      "targets": [
+        "headcount"
+      ]
+    },
+    "headcount": {
+      "kind": "evaluate",
+      "function": "rint",
+      "inputs": [
+        {
+          "evaluate": "wanted"
+        }
+      ],
+      "selected": "setUp",
+      "targets": [
+        "firstGroupShare",
+        "secondGroupSize"
+      ]
+    },
+    "firstGroupShare": {
+      "kind": "evaluate",
+      "function": "mul",
+      "inputs": [
+        {
+          "attribute": "ratio"
+        },
+        {
+          "evaluate": "headcount"
+        }
+      ],
+      "selected": "setUp",
+      "targets": [
+        "firstGroupSize"
+      ]
+    },
+    "firstGroupSize": {
+      "kind": "evaluate",
+      "function": "rint",
+      "inputs": [
+        {
+          "evaluate": "firstGroupShare"
+        }
+      ],
+      "selected": "setUp",
+      "targets": [
+        "createGroupA"
+      ]
+    },
+    "createGroupA": {
+      "kind": "create",
+      "agent": "resident",
+      "agentCount": {
+        "evaluate": "firstGroupSize"
+      },
+      "selected": "setUp",
+      "description": "The first group is the ratio of the residents, rounded; the others are the rest.",
+      "targets": [
+        "markGroupA"
+      ]
+    },
+    "markGroupA": {
+      "kind": "set",
+      "attribute": "resident.group",
+      "parameter": {
+        "option": "resident.group.groupA"
+      },
+      "selected": "createGroupA"
+    },
+    "secondGroupSize": {
+      "kind": "evaluate",
+      "function": "sub",
+      "inputs": [
+        {
+          "evaluate": "headcount"
+        },
+        {
+          "evaluate": "firstGroupSize"
+        }
+      ],
+      "selected": "setUp",
+      "targets": [
+        "createGroupB"
+      ]
+    },
+    "createGroupB": {
+      "kind": "create",
+      "agent": "resident",
+      "agentCount": {
+        "evaluate": "secondGroupSize"
+      },
+      "selected": "setUp",
+      "targets": [
+        "markGroupB"
+      ]
+    },
+    "markGroupB": {
+      "kind": "set",
+      "attribute": "resident.group",
+      "parameter": {
+        "option": "resident.group.groupB"
+      },
+      "selected": "createGroupB"
+    }
+  },
+  "agents": {
+    "site": {
+      "kind": "agent",
+      "label": "Site",
+      "pluralLabel": "Sites",
+      "description": "A site of the town, which holds at most one resident.",
+      "styles": {
+        "siteStyle": {
+          "kind": "2d",
+          "description": "An empty site is pale grey.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "town",
+              "targets": [
+                "emptyColor"
+              ]
+            },
+            "emptyColor": {
+              "kind": "evaluate",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0.925,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.925,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.933,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "emptyShape"
+              ]
+            },
+            "emptyShape": {
+              "kind": "evaluate",
+              "function": "shapeRectangle",
+              "selected": "look",
+              "targets": [
+                "emptyFill"
+              ]
+            },
+            "emptyFill": {
+              "kind": "evaluate",
+              "function": "graphicFill",
+              "selected": "look"
+            }
+          }
+        }
+      }
+    },
+    "resident": {
+      "kind": "agent",
+      "label": "Resident",
+      "pluralLabel": "Residents",
+      "description": "A resident of one of two groups, who wants at least the tolerance share of its neighbours to be of its own group and otherwise moves.",
+      "attributes": {
+        "group": {
+          "type": "state",
+          "options": {
+            "groupA": {
+              "label": "Group A",
+              "description": "The first group, drawn in blue."
+            },
+            "groupB": {
+              "label": "Group B",
+              "description": "The second group, drawn in orange."
+            }
+          },
+          "label": "Group",
+          "description": "Which of the two groups the resident belongs to. It never changes.",
+          "defaultOption": "groupA"
+        },
+        "likeShare": {
+          "type": "real",
+          "label": "Like neighbours",
+          "description": "The share of its occupied neighbouring sites that hold its own group; 1 when none are occupied. As of its last assessment.",
+          "gatherData": true,
+          "default": 1
+        },
+        "unhappy": {
+          "type": "boolean",
+          "label": "Unhappy",
+          "description": "Whether the like share is below the tolerance. As of its last assessment.",
+          "gatherData": true,
+          "default": false
+        },
+        "neighboursSeen": {
+          "type": "real",
+          "label": "Neighbours seen",
+          "description": "Scratch for the assessment: the occupied sites next to the resident, counted as they are met. Real so that the share is not truncated.",
+          "default": 0
+        },
+        "likeSeen": {
+          "type": "real",
+          "label": "Like neighbours seen",
+          "description": "Scratch for the assessment: how many of them hold its own group.",
+          "default": 0
+        }
+      },
+      "acts": {
+        "settle": {
+          "kind": "initialize",
+          "space": "town",
+          "description": "Each resident starts on a random empty site. As in the legacy model, there is room for every resident, since the density is at most one.",
+          "targets": [
+            "startSite"
+          ]
+        },
+        "startSite": {
+          "kind": "select",
+          "agent": "site",
+          "space": "town",
+          "selected": "settle",
+          "targets": [
+            "startFree"
+          ]
+        },
+        "startFree": {
+          "kind": "query",
+          "function": "available",
+          "selected": "startSite",
+          "targets": [
+            "startHere"
+          ]
+        },
+        "startHere": {
+          "kind": "move",
+          "destination": "startSite",
+          "selected": "settle"
+        },
+        "assess": {
+          "kind": "perform",
+          "space": "town",
+          "description": "Works out how happy the resident is where it stands: the share of its occupied neighbouring sites that hold its own group, or 1 when it has no neighbours at all (nothing to be unhappy about), and whether that is below its tolerance. Caused by the resident's own turn, and again after every turn, so the statistics describe the town as it is when the period ends.",
+          "targets": [
+            "noNeighboursYet",
+            "noLikeYet",
+            "around",
+            "hasNeighbours",
+            "hasNone",
+            "belowTolerance"
+          ]
+        },
+        "noNeighboursYet": {
+          "kind": "set",
+          "attribute": "resident.neighboursSeen",
+          "parameter": {
+            "constant": "zero"
+          },
+          "selected": "assess"
+        },
+        "noLikeYet": {
+          "kind": "set",
+          "attribute": "resident.likeSeen",
+          "parameter": {
+            "constant": "zero"
+          },
+          "selected": "assess"
+        },
+        "around": {
+          "kind": "select",
+          "agent": "resident",
+          "space": "town",
+          "selected": "assess",
+          "targets": [
+            "nextTo",
+            "everyone"
+          ]
+        },
+        "nextTo": {
+          "kind": "query",
+          "function": "neighbor",
+          "selected": "around",
+          "targets": [
+            "aroundWhere"
+          ]
+        },
+        "everyone": {
+          "kind": "query",
+          "function": "all",
+          "selected": "around",
+          "targets": [
+            "aroundWhere"
+          ]
+        },
+        "aroundWhere": {
+          "kind": "all",
+          "selected": "around",
+          "targets": [
+            "oneMoreNeighbour",
+            "sameGroup"
+          ]
+        },
+        "oneMoreNeighbour": {
+          "kind": "evaluate",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "resident.neighboursSeen",
+              "selected": "assess"
+            }
+          ],
+          "selected": "assess",
+          "targets": [
+            "countNeighbour"
+          ]
+        },
+        "countNeighbour": {
+          "kind": "set",
+          "attribute": "resident.neighboursSeen",
+          "parameter": {
+            "evaluate": "oneMoreNeighbour"
+          },
+          "selected": "assess"
+        },
+        "sameGroup": {
+          "kind": "query",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "resident.group"
+            },
+            {
+              "attribute": "resident.group",
+              "selected": "assess"
+            }
+          ],
+          "selected": "around",
+          "targets": [
+            "oneMoreLike"
+          ]
+        },
+        "oneMoreLike": {
+          "kind": "evaluate",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "resident.likeSeen",
+              "selected": "assess"
+            }
+          ],
+          "selected": "assess",
+          "targets": [
+            "countLike"
+          ]
+        },
+        "countLike": {
+          "kind": "set",
+          "attribute": "resident.likeSeen",
+          "parameter": {
+            "evaluate": "oneMoreLike"
+          },
+          "selected": "assess"
+        },
+        "hasNeighbours": {
+          "kind": "query",
+          "function": "greater",
+          "inputs": [
+            {
+              "attribute": "resident.neighboursSeen"
+            },
+            {
+              "constant": "zero"
+            }
+          ],
+          "selected": "assess",
+          "targets": [
+            "likeRatio"
+          ]
+        },
+        "likeRatio": {
+          "kind": "evaluate",
+          "function": "div",
+          "inputs": [
+            {
+              "attribute": "resident.likeSeen"
+            },
+            {
+              "attribute": "resident.neighboursSeen"
+            }
+          ],
+          "selected": "assess",
+          "targets": [
+            "setLikeShare"
+          ]
+        },
+        "setLikeShare": {
+          "kind": "set",
+          "attribute": "resident.likeShare",
+          "parameter": {
+            "evaluate": "likeRatio"
+          },
+          "selected": "assess"
+        },
+        "hasNone": {
+          "kind": "query",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "attribute": "resident.neighboursSeen"
+            },
+            {
+              "constant": "zero"
+            }
+          ],
+          "selected": "assess",
+          "targets": [
+            "alone"
+          ]
+        },
+        "alone": {
+          "kind": "set",
+          "attribute": "resident.likeShare",
+          "parameter": {
+            "literal": 1
+          },
+          "selected": "assess"
+        },
+        "belowTolerance": {
+          "kind": "evaluate",
+          "function": "lesser",
+          "inputs": [
+            {
+              "attribute": "resident.likeShare"
+            },
+            {
+              "attribute": "tolerance"
+            }
+          ],
+          "selected": "assess",
+          "targets": [
+            "setUnhappy"
+          ]
+        },
+        "setUnhappy": {
+          "kind": "set",
+          "attribute": "resident.unhappy",
+          "parameter": {
+            "evaluate": "belowTolerance"
+          },
+          "selected": "assess"
+        },
+        "relocate": {
+          "kind": "rule",
+          "space": "town",
+          "description": "A resident that is unhappy where it is moves to a random empty site, and its old site becomes empty. Whether it will be happy there is not looked at: only whether it is happy now.",
+          "targets": [
+            "judge"
+          ]
+        },
+        "judge": {
+          "kind": "cause",
+          "result": "assess",
+          "selected": "relocate",
+          "targets": [
+            "isUnhappy"
+          ]
+        },
+        "isUnhappy": {
+          "kind": "query",
+          "function": "identity",
+          "inputs": [
+            {
+              "attribute": "resident.unhappy"
+            }
+          ],
+          "selected": "relocate",
+          "targets": [
+            "newHome"
+          ]
+        },
+        "newHome": {
+          "kind": "select",
+          "agent": "site",
+          "space": "town",
+          "selected": "relocate",
+          "targets": [
+            "isEmpty"
+          ]
+        },
+        "isEmpty": {
+          "kind": "query",
+          "function": "available",
+          "selected": "newHome",
+          "targets": [
+            "moveOut"
+          ]
+        },
+        "moveOut": {
+          "kind": "move",
+          "destination": "newHome",
+          "selected": "relocate"
+        },
+        "record": {
+          "kind": "rule",
+          "space": "town",
+          "description": "Once every resident has had its turn, each assesses where it stands, so that the charts show the town at the end of the period rather than as each resident saw it on its turn.",
+          "targets": [
+            "judgeAgain"
+          ]
+        },
+        "judgeAgain": {
+          "kind": "cause",
+          "result": "assess",
+          "selected": "record"
+        }
+      },
+      "styles": {
+        "residentStyle": {
+          "kind": "2d",
+          "description": "Group A is drawn blue and group B orange, filling the site.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "town",
+              "targets": [
+                "inGroupA"
+              ]
+            },
+            "inGroupA": {
+              "kind": "query",
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "resident.group"
+                },
+                {
+                  "option": "resident.group.groupA"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "blueColor",
+                "inGroupB"
+              ]
+            },
+            "blueColor": {
+              "kind": "evaluate",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0.231,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.49,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.847,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "blueShape"
+              ]
+            },
+            "blueShape": {
+              "kind": "evaluate",
+              "function": "shapeRectangle",
+              "selected": "look",
+              "targets": [
+                "blueFill"
+              ]
+            },
+            "blueFill": {
+              "kind": "evaluate",
+              "function": "graphicFill",
+              "selected": "look"
+            },
+            "inGroupB": {
+              "kind": "none",
+              "selected": "look",
+              "targets": [
+                "orangeColor"
+              ]
+            },
+            "orangeColor": {
+              "kind": "evaluate",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0.91,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.514,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.227,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "orangeShape"
+              ]
+            },
+            "orangeShape": {
+              "kind": "evaluate",
+              "function": "shapeRectangle",
+              "selected": "look",
+              "targets": [
+                "orangeFill"
+              ]
+            },
+            "orangeFill": {
+              "kind": "evaluate",
+              "function": "graphicFill",
+              "selected": "look"
+            }
+          }
+        }
+      },
+      "execution": {
+        "rules": [
+          "relocate",
+          "record"
+        ]
+      }
+    }
+  }
+}

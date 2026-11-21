@@ -8,7 +8,15 @@ import type { Diagnostic, Model } from '../metamodel/types';
 import { agentAt, measuredAttribute, parameterAttribute, seriesOf } from './measure';
 import type { RunSpecLookup } from './runs';
 import { parseRunSpec, parseRunTest } from './schema';
-import type { Constraint, Measurement, RunParameter, RunSpec, RunTest, RunValue } from './types';
+import {
+  isAllOf,
+  type Constraint,
+  type Measurement,
+  type RunParameter,
+  type RunSpec,
+  type RunTest,
+  type RunValue,
+} from './types';
 
 export type Report = (path: string, severity: Diagnostic['severity'], message: string) => void;
 
@@ -87,13 +95,39 @@ export function checkMeasurement(
       report(`${path}.qualifier`, 'error', 'A count of a state attribute names the option counted');
     }
   }
+  if (m.where) {
+    const subject = agent.attributes?.[m.where.attribute];
+    if (m.measure === 'count') {
+      report(
+        `${path}.where`,
+        'error',
+        'Only a measure of a numeric attribute is of some of the agents',
+      );
+    } else if (!subject) {
+      report(
+        `${path}.where.attribute`,
+        'error',
+        `\`${m.agent}\` has no attribute \`${m.where.attribute}\``,
+      );
+    } else if (subject.type === 'state') {
+      if (typeof m.where.value !== 'string' || !subject.options[m.where.value]) {
+        report(
+          `${path}.where.value`,
+          'error',
+          `\`${m.where.attribute}\` has no option \`${String(m.where.value)}\``,
+        );
+      }
+    } else if (subject.type !== 'boolean' || typeof m.where.value !== 'boolean') {
+      report(`${path}.where`, 'error', 'The agents are chosen by a state or a boolean attribute');
+    }
+  }
   if (wrong) return;
   const series = seriesOf(model, m);
   if (!series) {
     report(
       path,
       'warning',
-      m.agent.includes('.')
+      m.agent.includes('.') && m.agent !== '.'
         ? 'Not recorded: statistics are collected for the agents of the root scape only'
         : 'Not recorded: the cells of a grid are not counted',
     );
@@ -215,7 +249,15 @@ export function checkRunSpec(spec: RunSpec, model: Model, lookup?: RunSpecLookup
   (spec.parameters ?? []).forEach((parameter, i) =>
     checkParameter(model, parameter, `parameters[${i}]`, seen, report),
   );
-  (spec.stopWhen ?? []).forEach((c, i) => checkConstraint(model, c, `stopWhen[${i}]`, report));
+  (spec.stopWhen ?? []).forEach((condition, i) => {
+    if (isAllOf(condition)) {
+      condition.all.forEach((c, j) =>
+        checkConstraint(model, c, `stopWhen[${i}].all[${j}]`, report),
+      );
+    } else {
+      checkConstraint(model, condition, `stopWhen[${i}]`, report);
+    }
+  });
   return diagnostics;
 }
 

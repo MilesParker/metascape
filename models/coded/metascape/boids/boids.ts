@@ -174,7 +174,7 @@ const headingColor = gradient(
  * Reynolds' boids: flocking from three local steering rules.
  */
 export const boids = defineModel({
-  name: 'Boids',
+  name: 'Boids (coded)',
   summary: 'Birds follow three local steering rules, and a flock forms with no leader.',
   tags: ['flocking', 'emergence'],
   description:

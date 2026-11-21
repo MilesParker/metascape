@@ -1,0 +1,1151 @@
+{
+  "schemaVersion": 2,
+  "id": "norms",
+  "label": "Norms",
+  "description": "A ring of agents, each holding a binary norm (such as driving on the left or the right) and a sampling radius. Agents adopt the majority norm within their radius and adjust the radius incrementally, so that the radius evolves with the stability of the norm.",
+  "language": "typescript",
+  "attributes": {
+    "ambientNoise": {
+      "type": "real",
+      "label": "Ambient noise",
+      "description": "Probability per update that an agent picks its norm at random.",
+      "default": 0.03,
+      "min": 0,
+      "max": 1
+    },
+    "tolerance": {
+      "type": "real",
+      "label": "Tolerance",
+      "description": "How different the norm average must be at the next radius to grow the radius.",
+      "default": 0.05,
+      "min": 0,
+      "max": 1
+    },
+    "initMaxRadius": {
+      "type": "integer",
+      "label": "Initial maximum radius",
+      "description": "Initial radii are drawn from 0 up to (not including) this value, and raised to at least 1.",
+      "default": 10,
+      "min": 1,
+      "max": 95
+    },
+    "lockIn": {
+      "type": "boolean",
+      "label": "Initial lock-in",
+      "description": "Start with every agent holding norm 0 (the case of Figure 1 in the paper) instead of random norms.",
+      "default": false
+    }
+  },
+  "spaces": {
+    "ring": {
+      "kind": "grid",
+      "neighborhood": "moore",
+      "dimensions": [
+        "width",
+        "height"
+      ],
+      "label": "Strategy",
+      "description": "A strip one agent high, 191 wide, whose ends join up: the ring of agents. Distance along it is distance along the ring. The legacy model fixes the number of agents, which is private there; here it is the width of the ring (and the height is 1).",
+      "borderRule": "periodic",
+      "attributes": {
+        "width": {
+          "type": "integer",
+          "label": "Agents",
+          "description": "Number of agents on the ring.",
+          "default": 191,
+          "min": 5,
+          "max": 1001
+        },
+        "height": {
+          "type": "integer",
+          "label": "Height",
+          "description": "The ring is one agent high.",
+          "default": 1,
+          "min": 1,
+          "max": 1
+        }
+      }
+    }
+  },
+  "acts": {
+    "setUp": {
+      "kind": "build",
+      "description": "Makes the ring of agents.",
+      "targets": [
+        "fillRing"
+      ]
+    },
+    "fillRing": {
+      "kind": "buildGrid",
+      "space": "ring",
+      "agents": [],
+      "fillAgent": "normCell",
+      "selected": "setUp"
+    }
+  },
+  "agents": {
+    "normCell": {
+      "kind": "agent",
+      "label": "Agent",
+      "pluralLabel": "Agents",
+      "description": "One agent on the ring: a binary norm and a sampling radius. Agents never move; they update norm and radius from the agents within their radius.",
+      "attributes": {
+        "strategy": {
+          "type": "state",
+          "options": {
+            "norm0": {
+              "label": "Holds norm 0"
+            },
+            "norm1": {
+              "label": "Holds norm 1"
+            }
+          },
+          "label": "Norm",
+          "description": "The norm the agent holds, 0 or 1 (such as driving on the left or the right). The legacy chart labels them the other way round; here 0 is blue.",
+          "gatherData": true,
+          "defaultOption": "norm0"
+        },
+        "radius": {
+          "type": "real",
+          "label": "Radius",
+          "description": "How many agents either side it samples to learn the norm, at least 1. Always a whole number; real because the library's min and max give real results.",
+          "gatherData": true,
+          "default": 1
+        },
+        "sampleRadius": {
+          "type": "real",
+          "label": "Sample radius",
+          "description": "Scratch for sampling: the radius a sample is taken at.",
+          "default": 0
+        },
+        "sampleCount": {
+          "type": "real",
+          "label": "Sample count",
+          "description": "Scratch for sampling: agents met.",
+          "default": 0
+        },
+        "sampleOnes": {
+          "type": "real",
+          "label": "Sample ones",
+          "description": "Scratch for sampling: of those, how many hold norm 1.",
+          "default": 0
+        },
+        "sampleAverage": {
+          "type": "real",
+          "label": "Sample average",
+          "description": "The share holding norm 1 in the last sample.",
+          "default": 0
+        },
+        "average": {
+          "type": "real",
+          "label": "Average",
+          "description": "The average norm within its own radius, as of this update.",
+          "default": 0
+        },
+        "averageFurther": {
+          "type": "real",
+          "label": "Average one further",
+          "description": "The average norm within one radius further, as of this update.",
+          "default": 0
+        }
+      },
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "space": "ring",
+          "description": "The agent starts holding norm 0 if the model starts locked in (the case of Figure 1 in the paper), and otherwise a norm drawn at random, and with a radius drawn from 0 up to, not including, the initial maximum radius, and then raised to at least 1.",
+          "targets": [
+            "lockedIn",
+            "drawRadius"
+          ]
+        },
+        "lockedIn": {
+          "kind": "query",
+          "function": "identity",
+          "inputs": [
+            {
+              "attribute": "lockIn"
+            }
+          ],
+          "selected": "start",
+          "targets": [
+            "free"
+          ]
+        },
+        "free": {
+          "kind": "none",
+          "selected": "start",
+          "targets": [
+            "startToss"
+          ]
+        },
+        "startToss": {
+          "kind": "evaluate",
+          "function": "randomIs",
+          "selected": "start",
+          "targets": [
+            "startsWithOne"
+          ]
+        },
+        "startsWithOne": {
+          "kind": "query",
+          "function": "identity",
+          "inputs": [
+            {
+              "evaluate": "startToss"
+            }
+          ],
+          "selected": "start",
+          "targets": [
+            "startWithOne"
+          ]
+        },
+        "startWithOne": {
+          "kind": "set",
+          "attribute": "normCell.strategy",
+          "parameter": {
+            "option": "normCell.strategy.norm1"
+          },
+          "selected": "start"
+        },
+        "drawRadius": {
+          "kind": "evaluate",
+          "function": "randomToLimit",
+          "inputs": [
+            {
+              "attribute": "initMaxRadius"
+            }
+          ],
+          "selected": "start",
+          "targets": [
+            "atLeastOne"
+          ]
+        },
+        "atLeastOne": {
+          "kind": "evaluate",
+          "function": "max",
+          "inputs": [
+            {
+              "evaluate": "drawRadius"
+            },
+            {
+              "literal": 1
+            }
+          ],
+          "selected": "start",
+          "targets": [
+            "startRadius"
+          ]
+        },
+        "startRadius": {
+          "kind": "set",
+          "attribute": "normCell.radius",
+          "parameter": {
+            "evaluate": "atLeastOne"
+          },
+          "selected": "start"
+        },
+        "sample": {
+          "kind": "perform",
+          "space": "ring",
+          "description": "The share of the agents within the sample radius (the agent itself included) that hold norm 1, as the sample average. Distance is along the ring, and a radius that reaches halfway round takes in every agent.",
+          "targets": [
+            "resetSeen",
+            "resetOnes",
+            "inRange",
+            "share"
+          ]
+        },
+        "resetSeen": {
+          "kind": "set",
+          "attribute": "normCell.sampleCount",
+          "parameter": {
+            "constant": "zero"
+          },
+          "selected": "sample"
+        },
+        "resetOnes": {
+          "kind": "set",
+          "attribute": "normCell.sampleOnes",
+          "parameter": {
+            "constant": "zero"
+          },
+          "selected": "sample"
+        },
+        "inRange": {
+          "kind": "select",
+          "agent": "normCell",
+          "space": "ring",
+          "selected": "sample",
+          "targets": [
+            "withinRadius",
+            "andMe",
+            "everyone"
+          ]
+        },
+        "withinRadius": {
+          "kind": "query",
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "normCell.sampleRadius",
+              "selected": "sample"
+            }
+          ],
+          "selected": "inRange",
+          "targets": [
+            "sampled"
+          ]
+        },
+        "andMe": {
+          "kind": "query",
+          "function": "includeSelf",
+          "selected": "inRange",
+          "targets": [
+            "sampled"
+          ]
+        },
+        "everyone": {
+          "kind": "query",
+          "function": "all",
+          "selected": "inRange",
+          "targets": [
+            "sampled"
+          ]
+        },
+        "sampled": {
+          "kind": "all",
+          "selected": "inRange",
+          "targets": [
+            "oneMoreSeen",
+            "holdsOne"
+          ]
+        },
+        "oneMoreSeen": {
+          "kind": "evaluate",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "normCell.sampleCount",
+              "selected": "sample"
+            }
+          ],
+          "selected": "sample",
+          "targets": [
+            "countSeen"
+          ]
+        },
+        "countSeen": {
+          "kind": "set",
+          "attribute": "normCell.sampleCount",
+          "parameter": {
+            "evaluate": "oneMoreSeen"
+          },
+          "selected": "sample"
+        },
+        "holdsOne": {
+          "kind": "query",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "normCell.strategy"
+            },
+            {
+              "option": "normCell.strategy.norm1"
+            }
+          ],
+          "selected": "inRange",
+          "targets": [
+            "oneMoreOne"
+          ]
+        },
+        "oneMoreOne": {
+          "kind": "evaluate",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "normCell.sampleOnes",
+              "selected": "sample"
+            }
+          ],
+          "selected": "sample",
+          "targets": [
+            "countOne"
+          ]
+        },
+        "countOne": {
+          "kind": "set",
+          "attribute": "normCell.sampleOnes",
+          "parameter": {
+            "evaluate": "oneMoreOne"
+          },
+          "selected": "sample"
+        },
+        "share": {
+          "kind": "evaluate",
+          "function": "div",
+          "inputs": [
+            {
+              "attribute": "normCell.sampleOnes"
+            },
+            {
+              "attribute": "normCell.sampleCount"
+            }
+          ],
+          "selected": "sample",
+          "targets": [
+            "setAverage"
+          ]
+        },
+        "setAverage": {
+          "kind": "set",
+          "attribute": "normCell.sampleAverage",
+          "parameter": {
+            "evaluate": "share"
+          },
+          "selected": "sample"
+        },
+        "update": {
+          "kind": "rule",
+          "space": "ring",
+          "description": "Update Radius & Strategy. The agent samples the average norm within its radius and within one more. If the average one further out is at least the tolerance away from the average at its own radius, in either direction, the radius grows by one, at most to the largest there is (half the ring). Otherwise it shrinks by one, but not below 1 (the legacy rule also tests the average one radius in, but that test always holds). Then it takes the majority norm within its new radius, or with the ambient noise probability a norm at random. Each agent acts once a period, in random order; the legacy model draws as many agents as there are with replacement.",
+          "targets": [
+            "sampleHere",
+            "oneFurther",
+            "lowerEdge",
+            "muchLower",
+            "muchHigher",
+            "sampleNew"
+          ]
+        },
+        "sampleHere": {
+          "kind": "set",
+          "attribute": "normCell.sampleRadius",
+          "parameter": {
+            "attribute": "normCell.radius"
+          },
+          "selected": "update",
+          "targets": [
+            "sampleAtRadius"
+          ]
+        },
+        "sampleAtRadius": {
+          "kind": "cause",
+          "result": "sample",
+          "selected": "update",
+          "targets": [
+            "keepAverage"
+          ]
+        },
+        "keepAverage": {
+          "kind": "set",
+          "attribute": "normCell.average",
+          "parameter": {
+            "attribute": "normCell.sampleAverage"
+          },
+          "selected": "update"
+        },
+        "oneFurther": {
+          "kind": "evaluate",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "normCell.radius"
+            }
+          ],
+          "selected": "update",
+          "targets": [
+            "sampleFurther"
+          ]
+        },
+        "sampleFurther": {
+          "kind": "set",
+          "attribute": "normCell.sampleRadius",
+          "parameter": {
+            "evaluate": "oneFurther"
+          },
+          "selected": "update",
+          "targets": [
+            "sampleAtFurther"
+          ]
+        },
+        "sampleAtFurther": {
+          "kind": "cause",
+          "result": "sample",
+          "selected": "update",
+          "targets": [
+            "keepFurther"
+          ]
+        },
+        "keepFurther": {
+          "kind": "set",
+          "attribute": "normCell.averageFurther",
+          "parameter": {
+            "attribute": "normCell.sampleAverage"
+          },
+          "selected": "update"
+        },
+        "lowerEdge": {
+          "kind": "evaluate",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "normCell.average"
+            },
+            {
+              "attribute": "tolerance"
+            }
+          ],
+          "selected": "update",
+          "targets": [
+            "upperEdge"
+          ]
+        },
+        "upperEdge": {
+          "kind": "evaluate",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "normCell.average"
+            },
+            {
+              "attribute": "tolerance"
+            }
+          ],
+          "selected": "update"
+        },
+        "muchLower": {
+          "kind": "query",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "attribute": "normCell.averageFurther"
+            },
+            {
+              "evaluate": "lowerEdge"
+            }
+          ],
+          "selected": "update",
+          "targets": [
+            "changes"
+          ]
+        },
+        "muchHigher": {
+          "kind": "query",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "normCell.averageFurther"
+            },
+            {
+              "evaluate": "upperEdge"
+            }
+          ],
+          "selected": "update",
+          "targets": [
+            "changes"
+          ]
+        },
+        "changes": {
+          "kind": "any",
+          "selected": "update",
+          "targets": [
+            "steady",
+            "widthLessOne"
+          ]
+        },
+        "steady": {
+          "kind": "none",
+          "selected": "update",
+          "targets": [
+            "shrunk"
+          ]
+        },
+        "widthLessOne": {
+          "kind": "evaluate",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "ring.width"
+            },
+            {
+              "literal": 1
+            }
+          ],
+          "selected": "update",
+          "targets": [
+            "largest"
+          ]
+        },
+        "largest": {
+          "kind": "evaluate",
+          "function": "div",
+          "inputs": [
+            {
+              "evaluate": "widthLessOne"
+            },
+            {
+              "literal": 2
+            }
+          ],
+          "selected": "update",
+          "targets": [
+            "grown"
+          ]
+        },
+        "grown": {
+          "kind": "evaluate",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "normCell.radius"
+            }
+          ],
+          "selected": "update",
+          "targets": [
+            "grownToMost"
+          ]
+        },
+        "grownToMost": {
+          "kind": "evaluate",
+          "function": "min",
+          "inputs": [
+            {
+              "evaluate": "grown"
+            },
+            {
+              "evaluate": "largest"
+            }
+          ],
+          "selected": "update",
+          "targets": [
+            "growRadius"
+          ]
+        },
+        "growRadius": {
+          "kind": "set",
+          "attribute": "normCell.radius",
+          "parameter": {
+            "evaluate": "grownToMost"
+          },
+          "selected": "update"
+        },
+        "shrunk": {
+          "kind": "evaluate",
+          "function": "decrement",
+          "inputs": [
+            {
+              "attribute": "normCell.radius"
+            }
+          ],
+          "selected": "update",
+          "targets": [
+            "shrunkToOne"
+          ]
+        },
+        "shrunkToOne": {
+          "kind": "evaluate",
+          "function": "max",
+          "inputs": [
+            {
+              "evaluate": "shrunk"
+            },
+            {
+              "literal": 1
+            }
+          ],
+          "selected": "update",
+          "targets": [
+            "shrinkRadius"
+          ]
+        },
+        "shrinkRadius": {
+          "kind": "set",
+          "attribute": "normCell.radius",
+          "parameter": {
+            "evaluate": "shrunkToOne"
+          },
+          "selected": "update"
+        },
+        "sampleNew": {
+          "kind": "set",
+          "selected": "update",
+          "attribute": "normCell.sampleRadius",
+          "parameter": {
+            "attribute": "normCell.radius"
+          },
+          "targets": [
+            "sampleAtNew"
+          ]
+        },
+        "sampleAtNew": {
+          "kind": "cause",
+          "selected": "update",
+          "result": "sample",
+          "targets": [
+            "roll"
+          ]
+        },
+        "roll": {
+          "kind": "evaluate",
+          "selected": "update",
+          "function": "randomUnit",
+          "targets": [
+            "listens"
+          ]
+        },
+        "listens": {
+          "kind": "query",
+          "selected": "update",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "roll"
+            },
+            {
+              "attribute": "ambientNoise"
+            }
+          ],
+          "targets": [
+            "minority",
+            "noisy"
+          ]
+        },
+        "minority": {
+          "kind": "query",
+          "selected": "update",
+          "function": "lesser",
+          "inputs": [
+            {
+              "attribute": "normCell.sampleAverage"
+            },
+            {
+              "literal": 0.5,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "takeZero",
+            "majority"
+          ]
+        },
+        "takeZero": {
+          "kind": "set",
+          "selected": "update",
+          "attribute": "normCell.strategy",
+          "parameter": {
+            "option": "normCell.strategy.norm0"
+          }
+        },
+        "majority": {
+          "kind": "none",
+          "selected": "update",
+          "targets": [
+            "takeOne"
+          ]
+        },
+        "takeOne": {
+          "kind": "set",
+          "selected": "update",
+          "attribute": "normCell.strategy",
+          "parameter": {
+            "option": "normCell.strategy.norm1"
+          }
+        },
+        "noisy": {
+          "kind": "none",
+          "selected": "update",
+          "targets": [
+            "noiseToss"
+          ]
+        },
+        "noiseToss": {
+          "kind": "evaluate",
+          "selected": "update",
+          "function": "randomIs",
+          "targets": [
+            "noiseOne"
+          ]
+        },
+        "noiseOne": {
+          "kind": "query",
+          "selected": "update",
+          "function": "identity",
+          "inputs": [
+            {
+              "evaluate": "noiseToss"
+            }
+          ],
+          "targets": [
+            "noiseTakesOne",
+            "noiseZero"
+          ]
+        },
+        "noiseTakesOne": {
+          "kind": "set",
+          "selected": "update",
+          "attribute": "normCell.strategy",
+          "parameter": {
+            "option": "normCell.strategy.norm1"
+          }
+        },
+        "noiseZero": {
+          "kind": "none",
+          "selected": "update",
+          "targets": [
+            "noiseTakesZero"
+          ]
+        },
+        "noiseTakesZero": {
+          "kind": "set",
+          "selected": "update",
+          "attribute": "normCell.strategy",
+          "parameter": {
+            "option": "normCell.strategy.norm0"
+          }
+        }
+      },
+      "styles": {
+        "strategyStyle": {
+          "kind": "2d",
+          "description": "Blue for norm 0, yellow for norm 1.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "ring",
+              "targets": [
+                "holdsZero"
+              ]
+            },
+            "holdsZero": {
+              "kind": "query",
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "normCell.strategy"
+                },
+                {
+                  "option": "normCell.strategy.norm0"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "blueColor",
+                "holdsOne"
+              ]
+            },
+            "blueColor": {
+              "kind": "evaluate",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0.231,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.49,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.847,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "blueShape"
+              ]
+            },
+            "blueShape": {
+              "kind": "evaluate",
+              "function": "shapeRectangle",
+              "selected": "look",
+              "targets": [
+                "blueFill"
+              ]
+            },
+            "blueFill": {
+              "kind": "evaluate",
+              "function": "graphicFill",
+              "selected": "look"
+            },
+            "holdsOne": {
+              "kind": "none",
+              "selected": "look",
+              "targets": [
+                "yellowColor"
+              ]
+            },
+            "yellowColor": {
+              "kind": "evaluate",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0.89,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.702,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.255,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "yellowShape"
+              ]
+            },
+            "yellowShape": {
+              "kind": "evaluate",
+              "function": "shapeRectangle",
+              "selected": "look",
+              "targets": [
+                "yellowFill"
+              ]
+            },
+            "yellowFill": {
+              "kind": "evaluate",
+              "function": "graphicFill",
+              "selected": "look"
+            }
+          }
+        },
+        "radiusStyle": {
+          "kind": "2d",
+          "description": "The radius, from white at 1 to black at 5 or more.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "ring",
+              "targets": [
+                "aboveOne"
+              ]
+            },
+            "aboveOne": {
+              "kind": "evaluate",
+              "function": "sub",
+              "inputs": [
+                {
+                  "attribute": "normCell.radius"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "fraction"
+              ]
+            },
+            "fraction": {
+              "kind": "evaluate",
+              "function": "div",
+              "inputs": [
+                {
+                  "evaluate": "aboveOne"
+                },
+                {
+                  "literal": 4,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "shadeScaled"
+              ]
+            },
+            "shadeScaled": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "fraction"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "shadeFrom0"
+              ]
+            },
+            "shadeFrom0": {
+              "kind": "evaluate",
+              "function": "max",
+              "inputs": [
+                {
+                  "evaluate": "shadeScaled"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "shadeStep0"
+              ]
+            },
+            "shadeStep0": {
+              "kind": "evaluate",
+              "function": "min",
+              "inputs": [
+                {
+                  "evaluate": "shadeFrom0"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "shadeR1"
+              ]
+            },
+            "shadeR1": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "shadeStep0"
+                },
+                {
+                  "literal": -1,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "shadeRSum1"
+              ]
+            },
+            "shadeRSum1": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "literal": 1,
+                  "type": "real"
+                },
+                {
+                  "evaluate": "shadeR1"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "shadeG1"
+              ]
+            },
+            "shadeG1": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "shadeStep0"
+                },
+                {
+                  "literal": -1,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "shadeGSum1"
+              ]
+            },
+            "shadeGSum1": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "literal": 1,
+                  "type": "real"
+                },
+                {
+                  "evaluate": "shadeG1"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "shadeB1"
+              ]
+            },
+            "shadeB1": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "shadeStep0"
+                },
+                {
+                  "literal": -1,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "shadeBSum1"
+              ]
+            },
+            "shadeBSum1": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "literal": 1,
+                  "type": "real"
+                },
+                {
+                  "evaluate": "shadeB1"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "shadeColor"
+              ]
+            },
+            "shadeColor": {
+              "kind": "evaluate",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "evaluate": "shadeRSum1"
+                },
+                {
+                  "evaluate": "shadeGSum1"
+                },
+                {
+                  "evaluate": "shadeBSum1"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "shadeShape"
+              ]
+            },
+            "shadeShape": {
+              "kind": "evaluate",
+              "function": "shapeRectangle",
+              "selected": "look",
+              "targets": [
+                "shadeFill"
+              ]
+            },
+            "shadeFill": {
+              "kind": "evaluate",
+              "function": "graphicFill",
+              "selected": "look"
+            }
+          }
+        }
+      }
+    }
+  }
+}

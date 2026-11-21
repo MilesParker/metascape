@@ -11,6 +11,30 @@ const byId = new Map(manifest.models.map((model) => [model.id, model]));
 const suiteById = new Map(manifest.suites.map((suite) => [suite.id, suite]));
 
 export const modelById = (id: string): ManifestModel | undefined => byId.get(id);
+
+/** Whether the Library lists a model: not one that an mscape model replaces (its address still opens it). */
+export const isListed = (model: ManifestModel): boolean => model.replacedBy === undefined;
+
+/** The models the Library, search and command palette list. */
+export const listedModels: readonly ManifestModel[] = manifest.models.filter(isListed);
+
+/** The listed models of a suite, in its order. */
+export const listedIn = (suite: ManifestSuite): ManifestModel[] =>
+  suite.models.map((id) => byId.get(id)!).filter(isListed);
+
+/** The suites with a listed model. */
+export const listedSuites: readonly ManifestSuite[] = manifest.suites.filter(
+  (suite) => listedIn(suite).length > 0,
+);
+
+/**
+ * The models of a suite to list beside `model`, as a menu or a path does: those the Library lists,
+ * and the model itself when it is one that an mscape model replaces.
+ */
+export const siblingsOf = (model: ManifestModel): ManifestModel[] =>
+  suiteOf(model)
+    .models.map((id) => byId.get(id)!)
+    .filter((m) => m === model || isListed(m));
 export const findSuite = (id: string): ManifestSuite | undefined => suiteById.get(id);
 export const suiteOf = (model: ManifestModel): ManifestSuite => suiteById.get(model.suiteId)!;
 
@@ -23,18 +47,18 @@ export function sourceOf(suite: ManifestSuite): string {
   return 'Metascape';
 }
 
-/** A model's place in its suite's path, when the suite is one. */
+/** A model's place in its suite's path, when the suite is one, among the models listed. */
 export function pathPosition(
   model: ManifestModel,
 ): { index: number; count: number; previous?: ManifestModel; next?: ManifestModel } | undefined {
-  const suite = suiteOf(model);
-  if (suite.models.length < 2) return undefined;
-  const index = suite.models.indexOf(model.id);
-  const previous = index > 0 ? byId.get(suite.models[index - 1]!) : undefined;
-  const next = byId.get(suite.models[index + 1] ?? '');
+  const siblings = siblingsOf(model);
+  if (siblings.length < 2) return undefined;
+  const index = siblings.indexOf(model);
+  const previous = siblings[index - 1];
+  const next = siblings[index + 1];
   return {
     index,
-    count: suite.models.length,
+    count: siblings.length,
     ...(previous && { previous }),
     ...(next && { next }),
   };
@@ -63,7 +87,7 @@ const words = (text: string): string[] =>
 export function searchModels(query: string): ManifestModel[] {
   const terms = words(query);
   const scored: [ManifestModel, number][] = [];
-  for (const model of manifest.models) {
+  for (const model of listedModels) {
     const suite = suiteOf(model);
     if (terms.length === 0) {
       scored.push([model, 0]);
@@ -97,7 +121,7 @@ export function searchModels(query: string): ManifestModel[] {
 /** Models to start with, in order; their suites come first in the Library. */
 export const introductory: readonly string[] = [
   'game-of-life',
-  'boids',
+  'boids-coded',
   'schelling-segregation',
   'epidemic-sir-on-a-small-world-network',
   'wolf-sheep-predation',
@@ -124,6 +148,6 @@ export function librarySuites(query: string): { suite: ManifestSuite; model: Man
     .map((id) => byId.get(id))
     .filter((model): model is ManifestModel => model !== undefined)
     .map((model) => suiteOf(model));
-  const order = [...new Set([...first, ...manifest.suites])];
-  return order.map((suite) => ({ suite, model: byId.get(suite.models[0]!)! }));
+  const order = [...new Set([...first, ...listedSuites])];
+  return order.map((suite) => ({ suite, model: listedIn(suite)[0]! }));
 }

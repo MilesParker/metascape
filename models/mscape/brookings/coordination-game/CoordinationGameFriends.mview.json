@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "coordinationGameFriends",
+  "extends": "coordinationGamePayoff",
+  "label": "Coordination Game with friends",
+  "description": "As the second step, with a view of the network of friends.",
+  "add": {
+    "views.friends": {
+      "kind": "space",
+      "description": "The players as the nodes of the network of their friends, coloured by what they play.",
+      "space": "friends",
+      "title": "Friends",
+      "legend": [
+        {
+          "color": "#d9483b",
+          "label": "Plays red"
+        },
+        {
+          "color": "#3b7dd8",
+          "label": "Plays blue"
+        }
+      ]
+    }
+  }
+}

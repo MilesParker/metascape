@@ -1,0 +1,896 @@
+{
+  "schemaVersion": 2,
+  "id": "coordinationGameStep1",
+  "label": "Coordination Game: Step 1",
+  "description": "Players on a lattice take random steps and play a coordination game with a random neighbor: matching on red or on blue pays the player. After a few plays each player copies the colour of any neighbor who is scoring better.",
+  "language": "typescript",
+  "attributes": {
+    "nPlayers": {
+      "type": "integer",
+      "label": "Players",
+      "description": "Number of players, placed on distinct cells of a 30 x 30 lattice.",
+      "default": 100,
+      "min": 1,
+      "max": 900
+    },
+    "redScore": {
+      "type": "integer",
+      "label": "Red score",
+      "description": "Payoff to a player who meets a partner of the same colour, red.",
+      "default": 1,
+      "min": 0,
+      "max": 10
+    },
+    "blueScore": {
+      "type": "integer",
+      "label": "Blue score",
+      "description": "Payoff to a player who meets a partner of the same colour, blue.",
+      "default": 1,
+      "min": 0,
+      "max": 10
+    }
+  },
+  "spaces": {
+    "lattice": {
+      "kind": "grid",
+      "neighborhood": "vonNeumann",
+      "dimensions": [
+        "width",
+        "height"
+      ],
+      "label": "Lattice",
+      "description": "The sites the players live on, 30 by 30: a von Neumann torus, whose sites have four neighbours and whose edges join up.",
+      "borderRule": "periodic",
+      "attributes": {
+        "width": {
+          "type": "integer",
+          "label": "Width",
+          "description": "Number of columns.",
+          "default": 30,
+          "min": 3,
+          "max": 200
+        },
+        "height": {
+          "type": "integer",
+          "label": "Height",
+          "description": "Number of rows.",
+          "default": 30,
+          "min": 3,
+          "max": 200
+        }
+      }
+    }
+  },
+  "acts": {
+    "setUp": {
+      "kind": "build",
+      "description": "Makes the players and the lattice they live on.",
+      "targets": [
+        "createPlayers",
+        "fillLattice"
+      ]
+    },
+    "createPlayers": {
+      "kind": "create",
+      "agent": "player",
+      "agentCount": {
+        "attribute": "nPlayers"
+      },
+      "selected": "setUp"
+    },
+    "fillLattice": {
+      "kind": "buildGrid",
+      "space": "lattice",
+      "agents": [
+        "player"
+      ],
+      "fillAgent": "site",
+      "selected": "setUp"
+    }
+  },
+  "agents": {
+    "site": {
+      "kind": "agent",
+      "label": "Site",
+      "pluralLabel": "Sites",
+      "description": "A site of the lattice, which holds at most one player.",
+      "styles": {
+        "siteStyle": {
+          "kind": "2d",
+          "description": "Sites are green.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "lattice",
+              "targets": [
+                "greenColor"
+              ]
+            },
+            "greenColor": {
+              "kind": "evaluate",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0.247,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.643,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.357,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "greenShape"
+              ]
+            },
+            "greenShape": {
+              "kind": "evaluate",
+              "function": "shapeRectangle",
+              "selected": "look",
+              "targets": [
+                "greenFill"
+              ]
+            },
+            "greenFill": {
+              "kind": "evaluate",
+              "function": "graphicFill",
+              "selected": "look"
+            }
+          }
+        }
+      }
+    },
+    "player": {
+      "kind": "agent",
+      "label": "Player",
+      "pluralLabel": "Players",
+      "description": "A player of the coordination game, standing on a lattice site.",
+      "attributes": {
+        "color": {
+          "type": "state",
+          "options": {
+            "red": {
+              "label": "Plays red"
+            },
+            "blue": {
+              "label": "Plays blue"
+            }
+          },
+          "label": "Colour",
+          "description": "The colour (convention) the player follows.",
+          "gatherData": true,
+          "defaultOption": "red"
+        },
+        "count": {
+          "type": "integer",
+          "label": "Plays",
+          "description": "Updates and plays counted since it started, or since it last reproduced; a player revises only once this is more than five.",
+          "default": 0
+        },
+        "latestScore": {
+          "type": "integer",
+          "label": "Latest score",
+          "description": "Scratch for playing: what the latest play paid.",
+          "default": 0
+        },
+        "play1": {
+          "type": "integer",
+          "label": "Play 1",
+          "description": "The oldest of the last five scores.",
+          "default": 0
+        },
+        "play2": {
+          "type": "integer",
+          "label": "Play 2",
+          "description": "The second-oldest of the last five scores.",
+          "default": 0
+        },
+        "play3": {
+          "type": "integer",
+          "label": "Play 3",
+          "description": "The middle of the last five scores.",
+          "default": 0
+        },
+        "play4": {
+          "type": "integer",
+          "label": "Play 4",
+          "description": "The second-newest of the last five scores.",
+          "default": 0
+        },
+        "play5": {
+          "type": "integer",
+          "label": "Play 5",
+          "description": "The latest of the last five scores.",
+          "default": 0
+        },
+        "totalScore": {
+          "type": "integer",
+          "label": "Recent score",
+          "description": "The sum of the last five scores.",
+          "default": 0
+        },
+        "payoff": {
+          "type": "real",
+          "label": "Payoff",
+          "description": "Ten times the recent score, as the legacy chart plots it.",
+          "default": 0
+        }
+      },
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "space": "lattice",
+          "description": "A player starts with a colour drawn at random, red or blue, and on a random empty site (a player that finds none is removed at once).",
+          "targets": [
+            "startToss",
+            "startSite"
+          ]
+        },
+        "startToss": {
+          "kind": "evaluate",
+          "function": "randomIs",
+          "selected": "start",
+          "targets": [
+            "startsBlue"
+          ]
+        },
+        "startsBlue": {
+          "kind": "query",
+          "function": "identity",
+          "inputs": [
+            {
+              "evaluate": "startToss"
+            }
+          ],
+          "selected": "start",
+          "targets": [
+            "startBlue"
+          ]
+        },
+        "startBlue": {
+          "kind": "set",
+          "attribute": "player.color",
+          "parameter": {
+            "option": "player.color.blue"
+          },
+          "selected": "start"
+        },
+        "startSite": {
+          "kind": "select",
+          "agent": "site",
+          "space": "lattice",
+          "selected": "start",
+          "targets": [
+            "startFree"
+          ]
+        },
+        "startFree": {
+          "kind": "query",
+          "function": "available",
+          "selected": "startSite",
+          "targets": [
+            "startHere"
+          ]
+        },
+        "startHere": {
+          "kind": "move",
+          "destination": "startSite",
+          "selected": "start"
+        },
+        "randomWalk": {
+          "kind": "rule",
+          "space": "lattice",
+          "description": "A player steps to a random neighbouring site if, and only if, that site is empty.",
+          "targets": [
+            "nextSite"
+          ]
+        },
+        "nextSite": {
+          "kind": "select",
+          "agent": "site",
+          "space": "lattice",
+          "selected": "randomWalk",
+          "targets": [
+            "adjacent"
+          ]
+        },
+        "adjacent": {
+          "kind": "query",
+          "function": "neighbor",
+          "selected": "nextSite",
+          "targets": [
+            "step"
+          ]
+        },
+        "step": {
+          "kind": "move",
+          "destination": "nextSite",
+          "selected": "randomWalk"
+        },
+        "pickAtRandom": {
+          "kind": "perform",
+          "space": "lattice",
+          "description": "Picks a colour at random, red or blue with equal chance (the legacy doRandom).",
+          "targets": [
+            "toss"
+          ]
+        },
+        "toss": {
+          "kind": "evaluate",
+          "function": "randomIs",
+          "selected": "pickAtRandom",
+          "targets": [
+            "tossBlue"
+          ]
+        },
+        "tossBlue": {
+          "kind": "query",
+          "function": "identity",
+          "inputs": [
+            {
+              "evaluate": "toss"
+            }
+          ],
+          "selected": "pickAtRandom",
+          "targets": [
+            "becomeBlue",
+            "tossRed"
+          ]
+        },
+        "becomeBlue": {
+          "kind": "set",
+          "attribute": "player.color",
+          "parameter": {
+            "option": "player.color.blue"
+          },
+          "selected": "pickAtRandom"
+        },
+        "tossRed": {
+          "kind": "none",
+          "selected": "pickAtRandom",
+          "targets": [
+            "becomeRed"
+          ]
+        },
+        "becomeRed": {
+          "kind": "set",
+          "attribute": "player.color",
+          "parameter": {
+            "option": "player.color.red"
+          },
+          "selected": "pickAtRandom"
+        },
+        "update": {
+          "kind": "rule",
+          "space": "lattice",
+          "description": "Revises the colour once enough plays have been made (more than the five a player remembers). The player copies the colour of the best-scoring neighbour who scores more than it does.",
+          "targets": [
+            "older"
+          ]
+        },
+        "older": {
+          "kind": "evaluate",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "player.count"
+            }
+          ],
+          "selected": "update",
+          "targets": [
+            "counts"
+          ]
+        },
+        "counts": {
+          "kind": "set",
+          "attribute": "player.count",
+          "parameter": {
+            "evaluate": "older"
+          },
+          "selected": "update",
+          "targets": [
+            "enoughPlays"
+          ]
+        },
+        "enoughPlays": {
+          "kind": "query",
+          "function": "greater",
+          "inputs": [
+            {
+              "attribute": "player.count"
+            },
+            {
+              "literal": 5
+            }
+          ],
+          "selected": "update",
+          "targets": [
+            "betterOne"
+          ]
+        },
+        "betterOne": {
+          "kind": "select",
+          "selected": "update",
+          "agent": "player",
+          "space": "lattice",
+          "targets": [
+            "inScope",
+            "bestScore",
+            "beatsMe"
+          ]
+        },
+        "inScope": {
+          "kind": "query",
+          "selected": "betterOne",
+          "function": "neighbor",
+          "targets": [
+            "bestAndBetter"
+          ]
+        },
+        "bestScore": {
+          "kind": "query",
+          "selected": "betterOne",
+          "function": "maximize",
+          "inputs": [
+            {
+              "attribute": "player.totalScore"
+            }
+          ],
+          "targets": [
+            "bestAndBetter"
+          ]
+        },
+        "beatsMe": {
+          "kind": "query",
+          "selected": "betterOne",
+          "function": "greater",
+          "inputs": [
+            {
+              "attribute": "player.totalScore"
+            },
+            {
+              "attribute": "player.totalScore",
+              "selected": "update"
+            }
+          ],
+          "targets": [
+            "bestAndBetter"
+          ]
+        },
+        "bestAndBetter": {
+          "kind": "all",
+          "selected": "betterOne",
+          "targets": [
+            "copyColor"
+          ]
+        },
+        "copyColor": {
+          "kind": "set",
+          "selected": "update",
+          "attribute": "player.color",
+          "parameter": {
+            "attribute": "player.color",
+            "selected": "betterOne"
+          }
+        },
+        "playRandomNeighbor": {
+          "kind": "rule",
+          "space": "lattice",
+          "description": "Plays one randomly chosen neighbouring player, if there is one. The player scores the red score if both are red, the blue score if both are blue, and nothing otherwise, and remembers its last five scores; its total is their sum. Only the player who is playing scores.",
+          "targets": [
+            "partner"
+          ]
+        },
+        "partner": {
+          "kind": "select",
+          "agent": "player",
+          "space": "lattice",
+          "selected": "playRandomNeighbor",
+          "targets": [
+            "adjacentPlayer"
+          ]
+        },
+        "adjacentPlayer": {
+          "kind": "query",
+          "function": "neighbor",
+          "selected": "partner",
+          "targets": [
+            "noScore",
+            "iAmRed",
+            "iAmBlue",
+            "partnerRed",
+            "partnerBlue",
+            "moreCount",
+            "shift1",
+            "shift2",
+            "shift3",
+            "shift4",
+            "shift5",
+            "sum2"
+          ]
+        },
+        "iAmRed": {
+          "kind": "query",
+          "selected": "playRandomNeighbor",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "player.color"
+            },
+            {
+              "option": "player.color.red"
+            }
+          ],
+          "targets": [
+            "bothRed"
+          ]
+        },
+        "iAmBlue": {
+          "kind": "query",
+          "selected": "playRandomNeighbor",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "player.color"
+            },
+            {
+              "option": "player.color.blue"
+            }
+          ],
+          "targets": [
+            "bothBlue"
+          ]
+        },
+        "partnerRed": {
+          "kind": "query",
+          "selected": "partner",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "player.color"
+            },
+            {
+              "option": "player.color.red"
+            }
+          ],
+          "targets": [
+            "bothRed"
+          ]
+        },
+        "partnerBlue": {
+          "kind": "query",
+          "selected": "partner",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "player.color"
+            },
+            {
+              "option": "player.color.blue"
+            }
+          ],
+          "targets": [
+            "bothBlue"
+          ]
+        },
+        "noScore": {
+          "kind": "set",
+          "selected": "playRandomNeighbor",
+          "attribute": "player.latestScore",
+          "parameter": {
+            "literal": 0
+          }
+        },
+        "bothRed": {
+          "kind": "all",
+          "selected": "partner",
+          "targets": [
+            "redPays"
+          ]
+        },
+        "bothBlue": {
+          "kind": "all",
+          "selected": "partner",
+          "targets": [
+            "bluePays"
+          ]
+        },
+        "redPays": {
+          "kind": "set",
+          "selected": "playRandomNeighbor",
+          "attribute": "player.latestScore",
+          "parameter": {
+            "attribute": "redScore"
+          }
+        },
+        "bluePays": {
+          "kind": "set",
+          "selected": "playRandomNeighbor",
+          "attribute": "player.latestScore",
+          "parameter": {
+            "attribute": "blueScore"
+          }
+        },
+        "moreCount": {
+          "kind": "evaluate",
+          "selected": "playRandomNeighbor",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "player.count"
+            }
+          ],
+          "targets": [
+            "countPlay"
+          ]
+        },
+        "countPlay": {
+          "kind": "set",
+          "selected": "playRandomNeighbor",
+          "attribute": "player.count",
+          "parameter": {
+            "evaluate": "moreCount"
+          }
+        },
+        "shift1": {
+          "kind": "set",
+          "selected": "playRandomNeighbor",
+          "attribute": "player.play1",
+          "parameter": {
+            "attribute": "player.play2"
+          }
+        },
+        "shift2": {
+          "kind": "set",
+          "selected": "playRandomNeighbor",
+          "attribute": "player.play2",
+          "parameter": {
+            "attribute": "player.play3"
+          }
+        },
+        "shift3": {
+          "kind": "set",
+          "selected": "playRandomNeighbor",
+          "attribute": "player.play3",
+          "parameter": {
+            "attribute": "player.play4"
+          }
+        },
+        "shift4": {
+          "kind": "set",
+          "selected": "playRandomNeighbor",
+          "attribute": "player.play4",
+          "parameter": {
+            "attribute": "player.play5"
+          }
+        },
+        "shift5": {
+          "kind": "set",
+          "selected": "playRandomNeighbor",
+          "attribute": "player.play5",
+          "parameter": {
+            "attribute": "player.latestScore"
+          }
+        },
+        "sum2": {
+          "kind": "evaluate",
+          "selected": "playRandomNeighbor",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "player.play1"
+            },
+            {
+              "attribute": "player.play2"
+            }
+          ],
+          "targets": [
+            "sum3"
+          ]
+        },
+        "sum3": {
+          "kind": "evaluate",
+          "selected": "playRandomNeighbor",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "sum2"
+            },
+            {
+              "attribute": "player.play3"
+            }
+          ],
+          "targets": [
+            "sum4"
+          ]
+        },
+        "sum4": {
+          "kind": "evaluate",
+          "selected": "playRandomNeighbor",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "sum3"
+            },
+            {
+              "attribute": "player.play4"
+            }
+          ],
+          "targets": [
+            "sum5"
+          ]
+        },
+        "sum5": {
+          "kind": "evaluate",
+          "selected": "playRandomNeighbor",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "sum4"
+            },
+            {
+              "attribute": "player.play5"
+            }
+          ],
+          "targets": [
+            "keepTotal",
+            "payoff"
+          ]
+        },
+        "keepTotal": {
+          "kind": "set",
+          "selected": "playRandomNeighbor",
+          "attribute": "player.totalScore",
+          "parameter": {
+            "evaluate": "sum5"
+          }
+        },
+        "payoff": {
+          "kind": "evaluate",
+          "selected": "playRandomNeighbor",
+          "function": "mul",
+          "inputs": [
+            {
+              "evaluate": "sum5"
+            },
+            {
+              "literal": 10
+            }
+          ],
+          "targets": [
+            "keepPayoff"
+          ]
+        },
+        "keepPayoff": {
+          "kind": "set",
+          "selected": "playRandomNeighbor",
+          "attribute": "player.payoff",
+          "parameter": {
+            "evaluate": "payoff"
+          }
+        }
+      },
+      "styles": {
+        "playerStyle": {
+          "kind": "2d",
+          "description": "A red player is a red dot and a blue player a blue one.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "lattice",
+              "targets": [
+                "isRed"
+              ]
+            },
+            "isRed": {
+              "kind": "query",
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "player.color"
+                },
+                {
+                  "option": "player.color.red"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "redColor",
+                "isBlue"
+              ]
+            },
+            "redColor": {
+              "kind": "evaluate",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0.851,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.282,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.231,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "redShape"
+              ]
+            },
+            "redShape": {
+              "kind": "evaluate",
+              "function": "shapeOval",
+              "selected": "look",
+              "targets": [
+                "redFill"
+              ]
+            },
+            "redFill": {
+              "kind": "evaluate",
+              "function": "graphicFill",
+              "selected": "look"
+            },
+            "isBlue": {
+              "kind": "none",
+              "selected": "look",
+              "targets": [
+                "blueColor"
+              ]
+            },
+            "blueColor": {
+              "kind": "evaluate",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0.231,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.49,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.847,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "blueShape"
+              ]
+            },
+            "blueShape": {
+              "kind": "evaluate",
+              "function": "shapeOval",
+              "selected": "look",
+              "targets": [
+                "blueFill"
+              ]
+            },
+            "blueFill": {
+              "kind": "evaluate",
+              "function": "graphicFill",
+              "selected": "look"
+            }
+          }
+        }
+      },
+      "execution": {
+        "rules": [
+          "randomWalk",
+          "update",
+          "playRandomNeighbor"
+        ]
+      }
+    }
+  }
+}

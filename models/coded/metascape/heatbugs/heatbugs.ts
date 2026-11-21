@@ -108,7 +108,7 @@ export class HeatBug extends CellOccupant<HeatCell> {
  * The Swarm "Heatbugs" model.
  */
 export const heatbugs = defineModel({
-  name: 'Heatbugs',
+  name: 'Heatbugs (coded)',
   summary:
     'Bugs that like a certain warmth give off heat and huddle into clusters that wander and dissolve.',
   tags: ['ecology', 'emergence'],

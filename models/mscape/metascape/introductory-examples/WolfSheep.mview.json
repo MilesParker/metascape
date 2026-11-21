@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "wolfSheep",
+  "label": "Wolf Sheep Predation",
+  "description": "How Wolf Sheep Predation is shown: the meadow with its animals, and the populations of sheep, wolves and grass.",
+  "summary": "Wolves eat sheep, sheep eat grass; populations boom and crash in predator-prey cycles.",
+  "views": {
+    "meadow": {
+      "kind": "space",
+      "description": "The meadow from above: grass or bare ground, and the animals on it.",
+      "space": "meadow",
+      "title": "Meadow",
+      "legend": [
+        {
+          "color": "#ffffff",
+          "label": "Sheep",
+          "mark": "agent"
+        },
+        {
+          "color": "#000000",
+          "label": "Wolf",
+          "mark": "agent"
+        },
+        {
+          "color": "#3fa45b",
+          "label": "Grass"
+        },
+        {
+          "color": "#8d6e53",
+          "label": "Bare ground"
+        }
+      ],
+      "occupantShape": "circle"
+    },
+    "populations": {
+      "kind": "chart",
+      "description": "How many sheep and wolves there are, and how many patches of grass are grown.",
+      "title": "Populations",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "sheep",
+          "label": "Sheep",
+          "color": "#3b7dd8"
+        },
+        {
+          "measure": "count",
+          "agent": "wolf",
+          "label": "Wolves",
+          "color": "#d9483b"
+        },
+        {
+          "measure": "count",
+          "agent": "patch",
+          "attribute": "grown",
+          "qualifier": true,
+          "label": "Grass",
+          "color": "#3fa45b"
+        }
+      ],
+      "yMin": 0
+    }
+  },
+  "explorations": {
+    "fastGrowingGrass": {
+      "description": "More food for sheep: do the wolves win or lose?",
+      "title": "Fast-growing grass",
+      "parameters": {
+        "grassRegrowth": 5
+      }
+    },
+    "leanWolves": {
+      "description": "Each sheep gives a wolf less energy. Can the wolves survive?",
+      "title": "Lean wolves",
+      "parameters": {
+        "wolfGain": 8
+      }
+    }
+  },
+  "live": [
+    "sheepGain",
+    "wolfGain",
+    "sheepReproduce",
+    "wolfReproduce",
+    "grassRegrowth"
+  ]
+}

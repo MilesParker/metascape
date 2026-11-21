@@ -109,7 +109,7 @@ function averageStrategy(cells: readonly NormCell[]): number {
 
 /** "Learning to be thoughtless": agents on a ring adapt both their norm and their sampling radius. */
 export const norms = defineModel({
-  name: 'Norms',
+  name: 'Norms (coded)',
   description:
     'A ring of agents, each holding a binary norm (such as driving on the left or the right) and a sampling radius. Agents adopt the majority norm within their radius and adjust the radius incrementally, so that the radius evolves with the stability of the norm.',
   provenance: {

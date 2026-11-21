@@ -13,7 +13,7 @@ const MODEL_I =
 
 /** `edu.brook.cv.CVModel`: the Model I base, with the legacy defaults. */
 export const cvModel = defineRebellionModel({
-  name: 'Civil Violence: Model I (CVModel)',
+  name: 'Civil Violence: Model I (CVModel) (coded)',
   description: MODEL_I,
   legacyClass: 'edu.brook.cv.CVModel',
   variant: { kind: 'rebellion' },
@@ -30,7 +30,7 @@ export const cvModelI = defineRebellionModel({
 /** `CVModelIRun1`: legitimacy 0.89, citizens do not move. */
 export const cvModelIRun1 = defineRebellionModel(
   {
-    name: 'Civil Violence: Model I, Run 1',
+    name: 'Civil Violence: Model I, Run 1 (coded)',
     description: MODEL_I + ' Citizens stay where they were placed; only cops move.',
     legacyClass: 'edu.brook.cv.paper.CVModelIRun1',
     variant: { kind: 'rebellion', citizensMove: false },
@@ -42,7 +42,7 @@ export const cvModelIRun1 = defineRebellionModel(
 /** `CVModelIRun2`: vision 7, legitimacy 0.82, jail term 30, 4% cops. */
 export const cvModelIRun2 = defineRebellionModel(
   {
-    name: 'Civil Violence: Model I, Run 2',
+    name: 'Civil Violence: Model I, Run 2 (coded)',
     description:
       MODEL_I + ' Long vision and a long jail term: rebellion arrives in punctuated outbursts.',
     legacyClass: 'edu.brook.cv.paper.CVModelIRun2',
@@ -62,7 +62,7 @@ const RUN_3_4_5 = {
 /** `CVModelIRun3and4and5`: the common base of Runs 3 to 5 (legitimacy 0.90, 7.4% cops, no release). */
 export const cvModelIRun3and4and5 = defineRebellionModel(
   {
-    name: 'Civil Violence: Model I, Runs 3-5 (base)',
+    name: 'Civil Violence: Model I, Runs 3-5 (base) (coded)',
     description: MODEL_I + ' Jailed citizens are never released; legitimacy is held at 0.90.',
     legacyClass: 'edu.brook.cv.paper.CVModelIRun3and4and5',
     variant: { kind: 'rebellion', chartExtra: 'legitimacy' },
@@ -74,7 +74,7 @@ export const cvModelIRun3and4and5 = defineRebellionModel(
 /** `CVModelIRun3`: legitimacy falls by 0.01 every third period. */
 export const cvModelIRun3 = defineRebellionModel(
   {
-    name: 'Civil Violence: Model I, Run 3',
+    name: 'Civil Violence: Model I, Run 3 (coded)',
     description:
       MODEL_I + ' Legitimacy erodes by 0.01 every third period while jailed citizens stay jailed.',
     legacyClass: 'edu.brook.cv.paper.CVModelIRun3',
@@ -94,7 +94,7 @@ export const cvModelIRun3 = defineRebellionModel(
 /** `CVModelIRun4`: legitimacy drops to 0.65 after period 75. */
 export const cvModelIRun4 = defineRebellionModel(
   {
-    name: 'Civil Violence: Model I, Run 4',
+    name: 'Civil Violence: Model I, Run 4 (coded)',
     description: MODEL_I + ' Legitimacy is cut from 0.90 to 0.65 after period 75.',
     legacyClass: 'edu.brook.cv.paper.CVModelIRun4',
     variant: {
@@ -112,7 +112,7 @@ export const cvModelIRun4 = defineRebellionModel(
 /** `CVModelIRun5`: legitimacy 0.80 and the cop target falls from 6% by 0.1 point per period. */
 export const cvModelIRun5 = defineRebellionModel(
   {
-    name: 'Civil Violence: Model I, Run 5',
+    name: 'Civil Violence: Model I, Run 5 (coded)',
     description: MODEL_I + ' The number of cops is steadily reduced from a 6% target down to none.',
     legacyClass: 'edu.brook.cv.paper.CVModelIRun5',
     variant: {

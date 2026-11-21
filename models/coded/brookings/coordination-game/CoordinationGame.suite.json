@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "brookings-coordination-game",
-  "name": "Coordination Game (Ascape manual tutorial)",
+  "id": "brookings-coordination-game-coded",
+  "name": "Coordination Game (Ascape manual tutorial) (coded)",
   "description": "The tutorial of the Ascape manual: a coordination game on a lattice, built up in five steps from imitation of neighbors to births, deaths and social networks.",
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",

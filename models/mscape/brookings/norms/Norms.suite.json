@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "brookings-norms",
+  "name": "Norms",
+  "description": "Learning to be thoughtless: a ring of agents who adopt a norm from their neighbors and adapt how many neighbors they consult.",
+  "organization": "Brookings Institution",
+  "collection": "Brookings Institution models (from Ascape)",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": [
+    "social norms"
+  ],
+  "provenance": {
+    "authors": "Joshua M. Epstein",
+    "citation": "Epstein, J. M. (2001). Learning to be thoughtless: Social norms and individual computation. Computational Economics, 18(1), 9-24.",
+    "portedFrom": "Ascape 5.6.1, edu.brook.norms.Norms",
+    "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.",
+    "note": "Implemented in Java by Miles Parker from a C++ model by Joshua M. Epstein. Written in mscape models from the coded port, which is beside it. The initial lock-in case of Figure 1 in the paper is the parameter lockIn. Each agent acts once a period, in random order, where the legacy model draws as many agents as there are with replacement."
+  },
+  "models": [
+    {
+      "file": "Norms.mscape.json",
+      "mview": "Norms.mview.json"
+    }
+  ]
+}

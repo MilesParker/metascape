@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 import {
   introductory,
   librarySuites,
+  listedModels,
+  listedSuites,
   manifest,
   modelById,
   pathPosition,
@@ -64,7 +66,7 @@ describe('the address', () => {
 
 describe('the catalogue', () => {
   it('finds models by name, topic, author and source, best first', () => {
-    expect(searchModels('boids')[0]!.id).toBe('boids');
+    expect(searchModels('boids')[0]!.id).toBe('boids-coded');
     expect(searchModels('epstein').length).toBeGreaterThan(5);
     expect(searchModels('epidemics').some((m) => m.tags.includes('epidemics'))).toBe(true);
     expect(searchModels('brookings').length).toBeGreaterThan(5);
@@ -73,11 +75,34 @@ describe('the catalogue', () => {
 
   it('lists every suite once, introductory ones first, and opens the best match', () => {
     const all = librarySuites('');
-    expect(all).toHaveLength(manifest.suites.length);
+    expect(all).toHaveLength(listedSuites.length);
     expect(new Set(all.map((f) => f.suite.id)).size).toBe(all.length);
     expect(all[0]!.model.id).toBe(modelById(introductory[0]!)!.id);
     const trade = librarySuites('trade as in the book');
-    expect(trade[0]!.model.id).toBe('sugarscape-iv-a-trade-as-in-the-book');
+    expect(trade[0]!.model.id).toBe('sugarscape-iv-a-trade-as-in-the-book-coded');
+  });
+
+  it('lists the mscape model and not the coded one it replaces, which its address still opens', () => {
+    const coded = modelById('schelling-segregation-coded')!;
+    expect(coded.replacedBy).toBe('schelling-segregation');
+    expect(searchModels('schelling').map((m) => m.id)).toContain('schelling-segregation');
+    expect(searchModels('schelling').map((m) => m.id)).not.toContain(coded.id);
+    expect(listedModels.some((m) => m.replacedBy)).toBe(false);
+    // the runs of a paper are run specs of its mscape model
+    expect(modelById('emergence-of-classes-figure-2-coded')!.replacedBy).toBe(
+      'emergence-of-classes-model-one',
+    );
+    expect(modelById('civil-violence-model-i-run-3-coded')!.replacedBy).toBe(
+      'civil-violence-model-i',
+    );
+    // what is not converted stays listed: system dynamics, data layers, and what is still coded
+    for (const id of ['sir-system-dynamics', 'artificial-anasazi-long-house-valley-lhv']) {
+      expect(listedModels.map((m) => m.id)).toContain(id);
+    }
+    expect(listedModels.map((m) => m.id)).toContain('boids-coded');
+    // a suite whose models are all replaced is not listed
+    expect(listedSuites.map((f) => f.id)).not.toContain('brookings-norms-coded');
+    expect(listedSuites.map((f) => f.id)).toContain('brookings-norms');
   });
 
   it('has every introductory model and every path in order', () => {

@@ -28,7 +28,7 @@ const parameters = pdParameters({ latticeWidth: 20, latticeHeight: 20 });
 
 /** `edu.brook.pd.PD2D`: a 20 x 20 von Neumann torus. */
 export const pd2d = defineModel({
-  name: 'Demographic PD: PD2D',
+  name: 'Demographic PD: PD2D (coded)',
   description: DESCRIPTION,
   provenance: provenance(
     'PD2D',
@@ -43,7 +43,7 @@ export const pd2d = defineModel({
  * out in the legacy source, so it is PD2D with a rebuilt (still von Neumann) lattice.
  */
 export const pd2dSmallWorld = defineModel({
-  name: 'Demographic PD: PD2DSmallWorld',
+  name: 'Demographic PD: PD2DSmallWorld (coded)',
   description: `${DESCRIPTION} (In the legacy source this variant still uses the von Neumann lattice.)`,
   provenance: provenance(
     'PD2DSmallWorld',
@@ -58,7 +58,7 @@ export const pd2dSmallWorld = defineModel({
  * `Array2DSmallWorld`, which is a bounded Moore lattice without rewired links.
  */
 export const pd2dCellular = defineModel({
-  name: 'Demographic PD: PD2DCellular',
+  name: 'Demographic PD: PD2DCellular (coded)',
   description: `${DESCRIPTION} This variant plays on a bounded 8-neighbor (Moore) lattice.`,
   provenance: provenance(
     'PD2DCellular',
@@ -74,7 +74,7 @@ export const pd2dCellular = defineModel({
  * intended model.
  */
 export const pd2dDemo = defineModel({
-  name: 'Demographic PD: PD2DDemo',
+  name: 'Demographic PD: PD2DDemo (coded)',
   description: DESCRIPTION,
   provenance: provenance(
     'PD2DDemo',

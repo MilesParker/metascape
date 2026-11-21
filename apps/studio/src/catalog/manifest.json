@@ -186,12 +186,16 @@
       "id": "brookings-civil-violence",
       "name": "Civil Violence",
       "collection": "Brookings Institution models (from Ascape)",
-      "description": "Joshua Epstein's civil violence model of rebellion against a central authority (Model I), written as an mscape model, with the runs of the paper.",
+      "description": "Joshua Epstein's civil violence models: rebellion against a central authority (Model I) and violence between two groups with cops as peacekeepers (Model II), written as mscape models, with the runs of the paper.",
       "tags": [
         "conflict"
       ],
       "models": [
-        "civil-violence-model-i"
+        "civil-violence-model-i",
+        "civil-violence-model-i-cvmodel",
+        "civil-violence-model-ii",
+        "civil-violence-model-ii-cvmodelintergroup",
+        "civil-violence-model-ii-with-retaliation-cvmodelintergroupretr"
       ]
     },
     {
@@ -203,33 +207,35 @@
         "conflict"
       ],
       "models": [
-        "civil-violence-model-i-cvmodel",
+        "civil-violence-model-i-cvmodel-coded",
         "civil-violence-model-i-coded",
-        "civil-violence-model-i-run-1",
-        "civil-violence-model-i-run-2",
-        "civil-violence-model-i-runs-3-5-base",
-        "civil-violence-model-i-run-3",
-        "civil-violence-model-i-run-4",
-        "civil-violence-model-i-run-5",
-        "civil-violence-model-ii-cvmodelintergroup",
-        "civil-violence-model-ii-with-retaliation-cvmodelintergroupretr",
-        "civil-violence-model-ii",
-        "civil-violence-model-ii-run-1",
-        "civil-violence-model-ii-runs-2-and-3",
-        "civil-violence-model-ii-runs-4a-and-4b"
+        "civil-violence-model-i-run-1-coded",
+        "civil-violence-model-i-run-2-coded",
+        "civil-violence-model-i-runs-3-5-base-coded",
+        "civil-violence-model-i-run-3-coded",
+        "civil-violence-model-i-run-4-coded",
+        "civil-violence-model-i-run-5-coded",
+        "civil-violence-model-ii-cvmodelintergroup-coded",
+        "civil-violence-model-ii-with-retaliation-cvmodelintergroupretr-coded",
+        "civil-violence-model-ii-coded",
+        "civil-violence-model-ii-run-1-coded",
+        "civil-violence-model-ii-runs-2-and-3-coded",
+        "civil-violence-model-ii-runs-4a-and-4b-coded"
       ]
     },
     {
       "id": "brookings-classes",
       "name": "Emergence of Classes",
       "collection": "Brookings Institution models (from Ascape)",
-      "description": "A multi-agent bargaining model in which conventions about fair shares emerge from local encounters, written as an mscape model.",
+      "description": "A multi-agent bargaining model in which conventions about fair shares, and between tagged groups unequal shares, emerge from local encounters, written as mscape models.",
       "tags": [
         "game theory",
         "economics"
       ],
       "models": [
-        "emergence-of-classes-model-one"
+        "emergence-of-classes-model-one",
+        "emergence-of-classes-model-two",
+        "emergence-of-classes-model-peyton"
       ]
     },
     {
@@ -243,14 +249,14 @@
       ],
       "models": [
         "emergence-of-classes-model-one-coded",
-        "emergence-of-classes-figure-2",
-        "emergence-of-classes-figure-3",
-        "emergence-of-classes-model-two",
-        "emergence-of-classes-figure-6",
-        "emergence-of-classes-figure-7",
-        "emergence-of-classes-figure-8",
-        "emergence-of-classes-figure-9",
-        "emergence-of-classes-model-peyton"
+        "emergence-of-classes-figure-2-coded",
+        "emergence-of-classes-figure-3-coded",
+        "emergence-of-classes-model-two-coded",
+        "emergence-of-classes-figure-6-coded",
+        "emergence-of-classes-figure-7-coded",
+        "emergence-of-classes-figure-8-coded",
+        "emergence-of-classes-figure-9-coded",
+        "emergence-of-classes-model-peyton-coded"
       ]
     },
     {
@@ -269,6 +275,24 @@
         "coordination-game-step-3",
         "coordination-game-step-4",
         "coordination-game-step-5"
+      ]
+    },
+    {
+      "id": "brookings-coordination-game-coded",
+      "name": "Coordination Game (Ascape manual tutorial) (coded)",
+      "collection": "Brookings Institution models (from Ascape)",
+      "description": "The tutorial of the Ascape manual: a coordination game on a lattice, built up in five steps from imitation of neighbors to births, deaths and social networks.",
+      "tags": [
+        "game theory",
+        "tutorial"
+      ],
+      "path": "tutorial",
+      "models": [
+        "coordination-game-step-1-coded",
+        "coordination-game-step-2-coded",
+        "coordination-game-step-3-coded",
+        "coordination-game-step-4-coded",
+        "coordination-game-step-5-coded"
       ]
     },
     {
@@ -358,6 +382,18 @@
       ]
     },
     {
+      "id": "brookings-norms-coded",
+      "name": "Norms (coded)",
+      "collection": "Brookings Institution models (from Ascape)",
+      "description": "Learning to be thoughtless: a ring of agents who adopt a norm from their neighbors and adapt how many neighbors they consult.",
+      "tags": [
+        "social norms"
+      ],
+      "models": [
+        "norms-coded"
+      ]
+    },
+    {
       "id": "brookings-prisoners-dilemma",
       "name": "Demographic Prisoner's Dilemma",
       "collection": "Brookings Institution models (from Ascape)",
@@ -371,6 +407,22 @@
         "demographic-pd-pd2dsmallworld",
         "demographic-pd-pd2dcellular",
         "demographic-pd-pd2ddemo"
+      ]
+    },
+    {
+      "id": "brookings-prisoners-dilemma-coded",
+      "name": "Demographic Prisoner's Dilemma (coded)",
+      "collection": "Brookings Institution models (from Ascape)",
+      "description": "Joshua Epstein's demographic Prisoner's Dilemma: fixed-strategy players move, play their neighbors, reproduce when rich and die when broke, and zones of cooperation emerge.",
+      "tags": [
+        "game theory",
+        "demography"
+      ],
+      "models": [
+        "demographic-pd-pd2d-coded",
+        "demographic-pd-pd2dsmallworld-coded",
+        "demographic-pd-pd2dcellular-coded",
+        "demographic-pd-pd2ddemo-coded"
       ]
     },
     {
@@ -436,7 +488,7 @@
       "id": "brookings-sugarscape",
       "name": "Sugarscape",
       "collection": "Brookings Institution models (from Ascape)",
-      "description": "Epstein and Axtell's Sugarscape as implemented in Ascape: foraging and growback (II-1 to II-3), written as mscape models.",
+      "description": "Epstein and Axtell's Sugarscape as implemented in Ascape: foraging and growback (II-1 to II-3), neighbour networks, migration, seasons and pollution (II-5 to II-8), written as mscape models.",
       "tags": [
         "resources",
         "economics",
@@ -446,7 +498,11 @@
       "models": [
         "sugarscape-ii-1-immediate-growback",
         "sugarscape-ii-2-unit-growback",
-        "sugarscape-ii-3-carrying-capacity"
+        "sugarscape-ii-3-carrying-capacity",
+        "sugarscape-ii-5-neighbor-networks",
+        "sugarscape-ii-6-migration-from-a-corner",
+        "sugarscape-ii-7-seasons",
+        "sugarscape-ii-8-pollution"
       ]
     },
     {
@@ -464,26 +520,26 @@
         "sugarscape-ii-1-immediate-growback-coded",
         "sugarscape-ii-2-unit-growback-coded",
         "sugarscape-ii-3-carrying-capacity-coded",
-        "sugarscape-ii-4-wealth-deciles",
-        "sugarscape-ii-5-neighbor-networks",
-        "sugarscape-ii-6-migration-from-a-corner",
-        "sugarscape-ii-7-seasons",
-        "sugarscape-ii-8-pollution",
-        "sugarscape-spice-ii-1-sugar-and-spice-immediate-growback",
-        "sugarscape-spice-ii-2-sugar-and-spice-unit-growback",
-        "sugarscape-iii-2-sexual-reproduction-and-vision",
-        "sugarscape-iii-3-sexual-reproduction-and-metabolism",
-        "sugarscape-iii-6-cultural-transmission",
-        "sugarscape-iv-1-sugar-and-spice-no-trade",
-        "sugarscape-iv-a-trade-as-in-the-book",
-        "sugarscape-iv-b-one-big-trade",
-        "sugarscape-iv-c-best-offer-matched",
-        "sugarscape-iv-d-negotiation",
-        "sugarscape-iv-e-old-age-and-reproduction-no-trade",
-        "sugarscape-iv-f-reproduction-with-trade-as-in-the-book",
-        "sugarscape-iv-g-reproduction-with-one-big-trade",
-        "sugarscape-iv-h-reproduction-with-best-offer-matched",
-        "sugarscape-iv-i-reproduction-with-negotiation"
+        "sugarscape-ii-4-wealth-deciles-coded",
+        "sugarscape-ii-5-neighbor-networks-coded",
+        "sugarscape-ii-6-migration-from-a-corner-coded",
+        "sugarscape-ii-7-seasons-coded",
+        "sugarscape-ii-8-pollution-coded",
+        "sugarscape-spice-ii-1-sugar-and-spice-immediate-growback-coded",
+        "sugarscape-spice-ii-2-sugar-and-spice-unit-growback-coded",
+        "sugarscape-iii-2-sexual-reproduction-and-vision-coded",
+        "sugarscape-iii-3-sexual-reproduction-and-metabolism-coded",
+        "sugarscape-iii-6-cultural-transmission-coded",
+        "sugarscape-iv-1-sugar-and-spice-no-trade-coded",
+        "sugarscape-iv-a-trade-as-in-the-book-coded",
+        "sugarscape-iv-b-one-big-trade-coded",
+        "sugarscape-iv-c-best-offer-matched-coded",
+        "sugarscape-iv-d-negotiation-coded",
+        "sugarscape-iv-e-old-age-and-reproduction-no-trade-coded",
+        "sugarscape-iv-f-reproduction-with-trade-as-in-the-book-coded",
+        "sugarscape-iv-g-reproduction-with-one-big-trade-coded",
+        "sugarscape-iv-h-reproduction-with-best-offer-matched-coded",
+        "sugarscape-iv-i-reproduction-with-negotiation-coded"
       ]
     },
     {
@@ -493,7 +549,13 @@
       "description": "Well-known models written afresh for Metascape as short, readable examples, as mscape models.",
       "tags": [],
       "models": [
-        "game-of-life"
+        "game-of-life",
+        "schelling-segregation",
+        "sugarscape",
+        "heatbugs",
+        "wolf-sheep-predation",
+        "demographic-prisoner-s-dilemma",
+        "epidemic-sir-on-a-small-world-network"
       ]
     },
     {
@@ -504,13 +566,13 @@
       "tags": [],
       "models": [
         "game-of-life-coded",
-        "schelling-segregation",
-        "sugarscape",
-        "heatbugs",
-        "wolf-sheep-predation",
-        "demographic-prisoner-s-dilemma",
-        "boids",
-        "epidemic-sir-on-a-small-world-network"
+        "schelling-segregation-coded",
+        "sugarscape-coded",
+        "heatbugs-coded",
+        "wolf-sheep-predation-coded",
+        "demographic-prisoner-s-dilemma-coded",
+        "boids-coded",
+        "epidemic-sir-on-a-small-world-network-coded"
       ]
     },
     {
@@ -1487,7 +1549,7 @@
       "id": "civil-violence-model-i",
       "name": "Civil Violence: Model I",
       "suiteId": "brookings-civil-violence",
-      "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
+      "summary": "Citizens rebel when their grievance outweighs their fear of arrest; cops jail the rebels they can see.",
       "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view.",
       "tags": [
         "conflict"
@@ -1509,6 +1571,98 @@
     {
       "id": "civil-violence-model-i-cvmodel",
       "name": "Civil Violence: Model I (CVModel)",
+      "suiteId": "brookings-civil-violence",
+      "summary": "Citizens rebel when their grievance outweighs their fear of arrest; cops jail the rebels they can see.",
+      "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view. This is the base class of Model I, with the settings of Model I of the paper.",
+      "tags": [
+        "conflict"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 15,
+      "ruleCount": 6,
+      "authors": "Joshua M. Epstein",
+      "portedFrom": "Ascape 5.6.1, edu.brook.cv.CVModel",
+      "thumb": {
+        "file": "thumbs/civil-violence-model-i-cvmodel.png",
+        "width": 40,
+        "height": 40,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "civil-violence-model-ii",
+      "name": "Civil Violence: Model II",
+      "suiteId": "brookings-civil-violence",
+      "summary": "Two groups of citizens multiply and die, and the rebels among them attack the other group.",
+      "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers.",
+      "tags": [
+        "conflict"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 22,
+      "ruleCount": 10,
+      "authors": "Joshua M. Epstein",
+      "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelII",
+      "thumb": {
+        "file": "thumbs/civil-violence-model-ii.png",
+        "width": 40,
+        "height": 40,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "civil-violence-model-ii-cvmodelintergroup",
+      "name": "Civil Violence: Model II (CVModelInterGroup)",
+      "suiteId": "brookings-civil-violence",
+      "summary": "Two groups of citizens multiply and die, and the rebels among them attack the other group.",
+      "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers. This is the base class of the model: no cops and legitimacy 0.80, as Model II of the paper.",
+      "tags": [
+        "conflict"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 22,
+      "ruleCount": 10,
+      "authors": "Joshua M. Epstein",
+      "portedFrom": "Ascape 5.6.1, edu.brook.cv.CVModelInterGroup",
+      "thumb": {
+        "file": "thumbs/civil-violence-model-ii-cvmodelintergroup.png",
+        "width": 40,
+        "height": 40,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "civil-violence-model-ii-with-retaliation-cvmodelintergroupretr",
+      "name": "Civil Violence: Model II with Retaliation (CVModelInterGroupRetr)",
+      "suiteId": "brookings-civil-violence",
+      "summary": "Two groups of citizens multiply and die, and the rebels among them attack the other group.",
+      "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers. Citizens also weigh the risk of retaliation by the other group.",
+      "tags": [
+        "conflict"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 22,
+      "ruleCount": 10,
+      "authors": "Joshua M. Epstein",
+      "portedFrom": "Ascape 5.6.1, edu.brook.cv.CVModelInterGroupRetr",
+      "thumb": {
+        "file": "thumbs/civil-violence-model-ii-with-retaliation-cvmodelintergroupretr.png",
+        "width": 40,
+        "height": 40,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "civil-violence-model-i-cvmodel-coded",
+      "name": "Civil Violence: Model I (CVModel) (coded)",
       "suiteId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
       "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view.",
@@ -1523,11 +1677,12 @@
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.cv.CVModel",
       "thumb": {
-        "file": "thumbs/civil-violence-model-i-cvmodel.png",
+        "file": "thumbs/civil-violence-model-i-cvmodel-coded.png",
         "width": 40,
         "height": 40,
         "pixelated": true
-      }
+      },
+      "replacedBy": "civil-violence-model-i-cvmodel"
     },
     {
       "id": "civil-violence-model-i-coded",
@@ -1550,11 +1705,12 @@
         "width": 40,
         "height": 40,
         "pixelated": true
-      }
+      },
+      "replacedBy": "civil-violence-model-i"
     },
     {
-      "id": "civil-violence-model-i-run-1",
-      "name": "Civil Violence: Model I, Run 1",
+      "id": "civil-violence-model-i-run-1-coded",
+      "name": "Civil Violence: Model I, Run 1 (coded)",
       "suiteId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
       "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view. Citizens stay where they were placed; only cops move.",
@@ -1569,15 +1725,16 @@
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelIRun1",
       "thumb": {
-        "file": "thumbs/civil-violence-model-i-run-1.png",
+        "file": "thumbs/civil-violence-model-i-run-1-coded.png",
         "width": 40,
         "height": 40,
         "pixelated": true
-      }
+      },
+      "replacedBy": "civil-violence-model-i"
     },
     {
-      "id": "civil-violence-model-i-run-2",
-      "name": "Civil Violence: Model I, Run 2",
+      "id": "civil-violence-model-i-run-2-coded",
+      "name": "Civil Violence: Model I, Run 2 (coded)",
       "suiteId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
       "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view. Long vision and a long jail term: rebellion arrives in punctuated outbursts.",
@@ -1592,15 +1749,16 @@
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelIRun2",
       "thumb": {
-        "file": "thumbs/civil-violence-model-i-run-2.png",
+        "file": "thumbs/civil-violence-model-i-run-2-coded.png",
         "width": 40,
         "height": 40,
         "pixelated": true
-      }
+      },
+      "replacedBy": "civil-violence-model-i"
     },
     {
-      "id": "civil-violence-model-i-runs-3-5-base",
-      "name": "Civil Violence: Model I, Runs 3-5 (base)",
+      "id": "civil-violence-model-i-runs-3-5-base-coded",
+      "name": "Civil Violence: Model I, Runs 3-5 (base) (coded)",
       "suiteId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
       "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view. Jailed citizens are never released; legitimacy is held at 0.90.",
@@ -1615,15 +1773,16 @@
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelIRun3and4and5",
       "thumb": {
-        "file": "thumbs/civil-violence-model-i-runs-3-5-base.png",
+        "file": "thumbs/civil-violence-model-i-runs-3-5-base-coded.png",
         "width": 40,
         "height": 40,
         "pixelated": true
-      }
+      },
+      "replacedBy": "civil-violence-model-i"
     },
     {
-      "id": "civil-violence-model-i-run-3",
-      "name": "Civil Violence: Model I, Run 3",
+      "id": "civil-violence-model-i-run-3-coded",
+      "name": "Civil Violence: Model I, Run 3 (coded)",
       "suiteId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
       "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view. Legitimacy erodes by 0.01 every third period while jailed citizens stay jailed.",
@@ -1638,15 +1797,16 @@
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelIRun3",
       "thumb": {
-        "file": "thumbs/civil-violence-model-i-run-3.png",
+        "file": "thumbs/civil-violence-model-i-run-3-coded.png",
         "width": 40,
         "height": 40,
         "pixelated": true
-      }
+      },
+      "replacedBy": "civil-violence-model-i"
     },
     {
-      "id": "civil-violence-model-i-run-4",
-      "name": "Civil Violence: Model I, Run 4",
+      "id": "civil-violence-model-i-run-4-coded",
+      "name": "Civil Violence: Model I, Run 4 (coded)",
       "suiteId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
       "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view. Legitimacy is cut from 0.90 to 0.65 after period 75.",
@@ -1661,15 +1821,16 @@
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelIRun4",
       "thumb": {
-        "file": "thumbs/civil-violence-model-i-run-4.png",
+        "file": "thumbs/civil-violence-model-i-run-4-coded.png",
         "width": 40,
         "height": 40,
         "pixelated": true
-      }
+      },
+      "replacedBy": "civil-violence-model-i"
     },
     {
-      "id": "civil-violence-model-i-run-5",
-      "name": "Civil Violence: Model I, Run 5",
+      "id": "civil-violence-model-i-run-5-coded",
+      "name": "Civil Violence: Model I, Run 5 (coded)",
       "suiteId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and…",
       "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view. The number of cops is steadily reduced from a 6% target down to none.",
@@ -1684,15 +1845,16 @@
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelIRun5",
       "thumb": {
-        "file": "thumbs/civil-violence-model-i-run-5.png",
+        "file": "thumbs/civil-violence-model-i-run-5-coded.png",
         "width": 40,
         "height": 40,
         "pixelated": true
-      }
+      },
+      "replacedBy": "civil-violence-model-i"
     },
     {
-      "id": "civil-violence-model-ii-cvmodelintergroup",
-      "name": "Civil Violence: Model II (CVModelInterGroup)",
+      "id": "civil-violence-model-ii-cvmodelintergroup-coded",
+      "name": "Civil Violence: Model II (CVModelInterGroup) (coded)",
       "suiteId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view,…",
       "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers.",
@@ -1707,15 +1869,16 @@
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.cv.CVModelInterGroup",
       "thumb": {
-        "file": "thumbs/civil-violence-model-ii-cvmodelintergroup.png",
+        "file": "thumbs/civil-violence-model-ii-cvmodelintergroup-coded.png",
         "width": 40,
         "height": 40,
         "pixelated": true
-      }
+      },
+      "replacedBy": "civil-violence-model-ii-cvmodelintergroup"
     },
     {
-      "id": "civil-violence-model-ii-with-retaliation-cvmodelintergroupretr",
-      "name": "Civil Violence: Model II with Retaliation (CVModelInterGroupRetr)",
+      "id": "civil-violence-model-ii-with-retaliation-cvmodelintergroupretr-coded",
+      "name": "Civil Violence: Model II with Retaliation (CVModelInterGroupRetr) (coded)",
       "suiteId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view,…",
       "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers. Citizens also weigh the risk of retaliation by the other group.",
@@ -1730,15 +1893,16 @@
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.cv.CVModelInterGroupRetr",
       "thumb": {
-        "file": "thumbs/civil-violence-model-ii-with-retaliation-cvmodelintergroupretr.png",
+        "file": "thumbs/civil-violence-model-ii-with-retaliation-cvmodelintergroupretr-coded.png",
         "width": 40,
         "height": 40,
         "pixelated": true
-      }
+      },
+      "replacedBy": "civil-violence-model-ii-with-retaliation-cvmodelintergroupretr"
     },
     {
-      "id": "civil-violence-model-ii",
-      "name": "Civil Violence: Model II",
+      "id": "civil-violence-model-ii-coded",
+      "name": "Civil Violence: Model II (coded)",
       "suiteId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view,…",
       "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers.",
@@ -1753,15 +1917,16 @@
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelII",
       "thumb": {
-        "file": "thumbs/civil-violence-model-ii.png",
+        "file": "thumbs/civil-violence-model-ii-coded.png",
         "width": 40,
         "height": 40,
         "pixelated": true
-      }
+      },
+      "replacedBy": "civil-violence-model-ii"
     },
     {
-      "id": "civil-violence-model-ii-run-1",
-      "name": "Civil Violence: Model II, Run 1",
+      "id": "civil-violence-model-ii-run-1-coded",
+      "name": "Civil Violence: Model II, Run 1 (coded)",
       "suiteId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view,…",
       "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers. High legitimacy and no cops.",
@@ -1776,15 +1941,16 @@
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelIIRun1",
       "thumb": {
-        "file": "thumbs/civil-violence-model-ii-run-1.png",
+        "file": "thumbs/civil-violence-model-ii-run-1-coded.png",
         "width": 40,
         "height": 40,
         "pixelated": true
-      }
+      },
+      "replacedBy": "civil-violence-model-ii"
     },
     {
-      "id": "civil-violence-model-ii-runs-2-and-3",
-      "name": "Civil Violence: Model II, Runs 2 and 3",
+      "id": "civil-violence-model-ii-runs-2-and-3-coded",
+      "name": "Civil Violence: Model II, Runs 2 and 3 (coded)",
       "suiteId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view,…",
       "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers. Lower legitimacy and no cops.",
@@ -1799,15 +1965,16 @@
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelIIRun2and3",
       "thumb": {
-        "file": "thumbs/civil-violence-model-ii-runs-2-and-3.png",
+        "file": "thumbs/civil-violence-model-ii-runs-2-and-3-coded.png",
         "width": 40,
         "height": 40,
         "pixelated": true
-      }
+      },
+      "replacedBy": "civil-violence-model-ii"
     },
     {
-      "id": "civil-violence-model-ii-runs-4a-and-4b",
-      "name": "Civil Violence: Model II, Runs 4a and 4b",
+      "id": "civil-violence-model-ii-runs-4a-and-4b-coded",
+      "name": "Civil Violence: Model II, Runs 4a and 4b (coded)",
       "suiteId": "brookings-civil-violence-coded",
       "summary": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view,…",
       "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers. Cops, 4% of sites, keep the peace.",
@@ -1822,11 +1989,12 @@
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelIIRun4aandb",
       "thumb": {
-        "file": "thumbs/civil-violence-model-ii-runs-4a-and-4b.png",
+        "file": "thumbs/civil-violence-model-ii-runs-4a-and-4b-coded.png",
         "width": 40,
         "height": 40,
         "pixelated": true
-      }
+      },
+      "replacedBy": "civil-violence-model-ii"
     },
     {
       "id": "emergence-of-classes-model-one",
@@ -1847,6 +2015,54 @@
       "portedFrom": "Ascape 5.6.1, edu.brook.classes.BargainingModelOne",
       "thumb": {
         "file": "thumbs/emergence-of-classes-model-one.png",
+        "width": 192,
+        "height": 119,
+        "pixelated": false
+      }
+    },
+    {
+      "id": "emergence-of-classes-model-two",
+      "name": "Emergence of Classes: Model Two",
+      "suiteId": "brookings-classes",
+      "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
+      "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Agents carry a light or dark tag and keep separate expectations about their own group and the other.",
+      "tags": [
+        "game theory",
+        "economics"
+      ],
+      "spaces": [
+        "charts"
+      ],
+      "parameterCount": 11,
+      "ruleCount": 1,
+      "authors": "Robert L. Axtell, Joshua M. Epstein and H. Peyton Young",
+      "portedFrom": "Ascape 5.6.1, edu.brook.classes.BargainingModelTwo",
+      "thumb": {
+        "file": "thumbs/emergence-of-classes-model-two.png",
+        "width": 192,
+        "height": 119,
+        "pixelated": false
+      }
+    },
+    {
+      "id": "emergence-of-classes-model-peyton",
+      "name": "Emergence of Classes: Model Peyton",
+      "suiteId": "brookings-classes",
+      "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
+      "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Two tagged groups playing a coordination game, where a demand pays only if the opponent's demand is complementary.",
+      "tags": [
+        "game theory",
+        "economics"
+      ],
+      "spaces": [
+        "charts"
+      ],
+      "parameterCount": 11,
+      "ruleCount": 1,
+      "authors": "Robert L. Axtell, Joshua M. Epstein and H. Peyton Young",
+      "portedFrom": "Ascape 5.6.1, edu.brook.classes.BargainingModelPeyton",
+      "thumb": {
+        "file": "thumbs/emergence-of-classes-model-peyton.png",
         "width": 192,
         "height": 119,
         "pixelated": false
@@ -1874,11 +2090,12 @@
         "width": 192,
         "height": 166,
         "pixelated": false
-      }
+      },
+      "replacedBy": "emergence-of-classes-model-one"
     },
     {
-      "id": "emergence-of-classes-figure-2",
-      "name": "Emergence of Classes: Figure 2",
+      "id": "emergence-of-classes-figure-2-coded",
+      "name": "Emergence of Classes: Figure 2 (coded)",
       "suiteId": "brookings-classes-coded",
       "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
       "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Every agent remembers exactly 20 encounters.",
@@ -1894,15 +2111,16 @@
       "authors": "Robert L. Axtell, Joshua M. Epstein and H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.classes.Figure2",
       "thumb": {
-        "file": "thumbs/emergence-of-classes-figure-2.png",
+        "file": "thumbs/emergence-of-classes-figure-2-coded.png",
         "width": 192,
         "height": 166,
         "pixelated": false
-      }
+      },
+      "replacedBy": "emergence-of-classes-model-one"
     },
     {
-      "id": "emergence-of-classes-figure-3",
-      "name": "Emergence of Classes: Figure 3",
+      "id": "emergence-of-classes-figure-3-coded",
+      "name": "Emergence of Classes: Figure 3 (coded)",
       "suiteId": "brookings-classes-coded",
       "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
       "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Every agent remembers exactly 20 encounters, initially all low or high demands.",
@@ -1918,15 +2136,16 @@
       "authors": "Robert L. Axtell, Joshua M. Epstein and H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.classes.Figure3",
       "thumb": {
-        "file": "thumbs/emergence-of-classes-figure-3.png",
+        "file": "thumbs/emergence-of-classes-figure-3-coded.png",
         "width": 192,
         "height": 166,
         "pixelated": false
-      }
+      },
+      "replacedBy": "emergence-of-classes-model-one"
     },
     {
-      "id": "emergence-of-classes-model-two",
-      "name": "Emergence of Classes: Model Two",
+      "id": "emergence-of-classes-model-two-coded",
+      "name": "Emergence of Classes: Model Two (coded)",
       "suiteId": "brookings-classes-coded",
       "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
       "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Agents carry a light or dark tag and keep separate expectations about their own group and the other.",
@@ -1942,15 +2161,16 @@
       "authors": "Robert L. Axtell, Joshua M. Epstein and H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.classes.BargainingModelTwo",
       "thumb": {
-        "file": "thumbs/emergence-of-classes-model-two.png",
+        "file": "thumbs/emergence-of-classes-model-two-coded.png",
         "width": 192,
         "height": 166,
         "pixelated": false
-      }
+      },
+      "replacedBy": "emergence-of-classes-model-two"
     },
     {
-      "id": "emergence-of-classes-figure-6",
-      "name": "Emergence of Classes: Figure 6",
+      "id": "emergence-of-classes-figure-6-coded",
+      "name": "Emergence of Classes: Figure 6 (coded)",
       "suiteId": "brookings-classes-coded",
       "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
       "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Two tagged groups with memories of 20 encounters and 5% random demands, starting from random memories.",
@@ -1966,15 +2186,16 @@
       "authors": "Robert L. Axtell, Joshua M. Epstein and H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.classes.Figure6",
       "thumb": {
-        "file": "thumbs/emergence-of-classes-figure-6.png",
+        "file": "thumbs/emergence-of-classes-figure-6-coded.png",
         "width": 192,
         "height": 166,
         "pixelated": false
-      }
+      },
+      "replacedBy": "emergence-of-classes-model-two"
     },
     {
-      "id": "emergence-of-classes-figure-7",
-      "name": "Emergence of Classes: Figure 7",
+      "id": "emergence-of-classes-figure-7-coded",
+      "name": "Emergence of Classes: Figure 7 (coded)",
       "suiteId": "brookings-classes-coded",
       "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
       "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Two tagged groups; light agents begin remembering only low or high demands from their own group.",
@@ -1990,15 +2211,16 @@
       "authors": "Robert L. Axtell, Joshua M. Epstein and H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.classes.Figure7",
       "thumb": {
-        "file": "thumbs/emergence-of-classes-figure-7.png",
+        "file": "thumbs/emergence-of-classes-figure-7-coded.png",
         "width": 192,
         "height": 166,
         "pixelated": false
-      }
+      },
+      "replacedBy": "emergence-of-classes-model-two"
     },
     {
-      "id": "emergence-of-classes-figure-8",
-      "name": "Emergence of Classes: Figure 8",
+      "id": "emergence-of-classes-figure-8-coded",
+      "name": "Emergence of Classes: Figure 8 (coded)",
       "suiteId": "brookings-classes-coded",
       "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
       "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Two tagged groups with 20% random demands; light agents begin expecting low demands from the dark group, dark agents high demands from the light group.",
@@ -2014,15 +2236,16 @@
       "authors": "Robert L. Axtell, Joshua M. Epstein and H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.classes.Figure8",
       "thumb": {
-        "file": "thumbs/emergence-of-classes-figure-8.png",
+        "file": "thumbs/emergence-of-classes-figure-8-coded.png",
         "width": 192,
         "height": 166,
         "pixelated": false
-      }
+      },
+      "replacedBy": "emergence-of-classes-model-two"
     },
     {
-      "id": "emergence-of-classes-figure-9",
-      "name": "Emergence of Classes: Figure 9",
+      "id": "emergence-of-classes-figure-9-coded",
+      "name": "Emergence of Classes: Figure 9 (coded)",
       "suiteId": "brookings-classes-coded",
       "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
       "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Two tagged groups; light agents begin with low expectations of the dark group and low or high expectations of their own, dark agents with high expectations of the light group.",
@@ -2038,15 +2261,16 @@
       "authors": "Robert L. Axtell, Joshua M. Epstein and H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.classes.Figure9",
       "thumb": {
-        "file": "thumbs/emergence-of-classes-figure-9.png",
+        "file": "thumbs/emergence-of-classes-figure-9-coded.png",
         "width": 192,
         "height": 166,
         "pixelated": false
-      }
+      },
+      "replacedBy": "emergence-of-classes-model-two"
     },
     {
-      "id": "emergence-of-classes-model-peyton",
-      "name": "Emergence of Classes: Model Peyton",
+      "id": "emergence-of-classes-model-peyton-coded",
+      "name": "Emergence of Classes: Model Peyton (coded)",
       "suiteId": "brookings-classes-coded",
       "summary": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents.",
       "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Two tagged groups playing a coordination game, where a demand pays only if the opponent's demand is complementary.",
@@ -2062,17 +2286,18 @@
       "authors": "Robert L. Axtell, Joshua M. Epstein and H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.classes.BargainingModelPeyton",
       "thumb": {
-        "file": "thumbs/emergence-of-classes-model-peyton.png",
+        "file": "thumbs/emergence-of-classes-model-peyton-coded.png",
         "width": 192,
         "height": 166,
         "pixelated": false
-      }
+      },
+      "replacedBy": "emergence-of-classes-model-peyton"
     },
     {
       "id": "coordination-game-step-1",
       "name": "Coordination Game: Step 1",
       "suiteId": "brookings-coordination-game",
-      "summary": "Players on a lattice take random steps and play a coordination game with a random neighbor: matching on red or on blue pays the player.",
+      "summary": "Players on a lattice coordinate on a colour, by imitation, best reply or selection.",
       "description": "Players on a lattice take random steps and play a coordination game with a random neighbor: matching on red or on blue pays the player. After a few plays each player copies the colour of any neighbor who is scoring better.",
       "tags": [
         "game theory",
@@ -2081,7 +2306,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 3,
+      "parameterCount": 5,
       "ruleCount": 3,
       "portedFrom": "Ascape 5.6.1, edu.brook.manual.model1.CoordinationGame",
       "thumb": {
@@ -2095,7 +2320,7 @@
       "id": "coordination-game-step-2",
       "name": "Coordination Game: Step 2",
       "suiteId": "brookings-coordination-game",
-      "summary": "Step 1 with errors: with a given chance a player picks a colour at random instead of imitating.",
+      "summary": "Players on a lattice coordinate on a colour, by imitation, best reply or selection.",
       "description": "Step 1 with errors: with a given chance a player picks a colour at random instead of imitating. The chart adds the average payoff.",
       "tags": [
         "game theory",
@@ -2104,7 +2329,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 4,
+      "parameterCount": 6,
       "ruleCount": 3,
       "portedFrom": "Ascape 5.6.1, edu.brook.manual.model2.CoordinationGame",
       "thumb": {
@@ -2118,7 +2343,7 @@
       "id": "coordination-game-step-3",
       "name": "Coordination Game: Step 3",
       "suiteId": "brookings-coordination-game",
-      "summary": "Players remember the colours of their last five partners and switch to the colour with the higher expected payoff against them (a best reply), choosing at…",
+      "summary": "Players on a lattice coordinate on a colour, by imitation, best reply or selection.",
       "description": "Players remember the colours of their last five partners and switch to the colour with the higher expected payoff against them (a best reply), choosing at random on ties or with the given error.",
       "tags": [
         "game theory",
@@ -2127,7 +2352,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 4,
+      "parameterCount": 6,
       "ruleCount": 3,
       "portedFrom": "Ascape 5.6.1, edu.brook.manual.model3.CoordinationGame",
       "thumb": {
@@ -2141,7 +2366,7 @@
       "id": "coordination-game-step-4",
       "name": "Coordination Game: Step 4",
       "suiteId": "brookings-coordination-game",
-      "summary": "Players no longer change colour.",
+      "summary": "Players on a lattice coordinate on a colour, by imitation, best reply or selection.",
       "description": "Players no longer change colour. A player whose last five plays score exactly the reproduction score has an offspring of the same colour on a free neighboring cell; a player with low score after enough plays dies. The population evolves by selection.",
       "tags": [
         "game theory",
@@ -2150,7 +2375,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 6,
+      "parameterCount": 8,
       "ruleCount": 3,
       "portedFrom": "Ascape 5.6.1, edu.brook.manual.model4.CoordinationGame",
       "thumb": {
@@ -2164,6 +2389,126 @@
       "id": "coordination-game-step-5",
       "name": "Coordination Game: Step 5",
       "suiteId": "brookings-coordination-game",
+      "summary": "Players on a lattice coordinate on a colour, by imitation, best reply or selection.",
+      "description": "Players play their lattice neighbors but imitate four randomly chosen friends anywhere on the lattice, so that conventions spread through a social network instead of through space.",
+      "tags": [
+        "game theory",
+        "tutorial"
+      ],
+      "spaces": [
+        "lattice",
+        "network"
+      ],
+      "parameterCount": 6,
+      "ruleCount": 3,
+      "portedFrom": "Ascape 5.6.1, edu.brook.manual.model5.CoordinationGame",
+      "thumb": {
+        "file": "thumbs/coordination-game-step-5.png",
+        "width": 30,
+        "height": 30,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "coordination-game-step-1-coded",
+      "name": "Coordination Game: Step 1 (coded)",
+      "suiteId": "brookings-coordination-game-coded",
+      "summary": "Players on a lattice take random steps and play a coordination game with a random neighbor: matching on red or on blue pays the player.",
+      "description": "Players on a lattice take random steps and play a coordination game with a random neighbor: matching on red or on blue pays the player. After a few plays each player copies the colour of any neighbor who is scoring better.",
+      "tags": [
+        "game theory",
+        "tutorial"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 3,
+      "ruleCount": 3,
+      "portedFrom": "Ascape 5.6.1, edu.brook.manual.model1.CoordinationGame",
+      "thumb": {
+        "file": "thumbs/coordination-game-step-1-coded.png",
+        "width": 30,
+        "height": 30,
+        "pixelated": true
+      },
+      "replacedBy": "coordination-game-step-1"
+    },
+    {
+      "id": "coordination-game-step-2-coded",
+      "name": "Coordination Game: Step 2 (coded)",
+      "suiteId": "brookings-coordination-game-coded",
+      "summary": "Step 1 with errors: with a given chance a player picks a colour at random instead of imitating.",
+      "description": "Step 1 with errors: with a given chance a player picks a colour at random instead of imitating. The chart adds the average payoff.",
+      "tags": [
+        "game theory",
+        "tutorial"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 4,
+      "ruleCount": 3,
+      "portedFrom": "Ascape 5.6.1, edu.brook.manual.model2.CoordinationGame",
+      "thumb": {
+        "file": "thumbs/coordination-game-step-2-coded.png",
+        "width": 30,
+        "height": 30,
+        "pixelated": true
+      },
+      "replacedBy": "coordination-game-step-2"
+    },
+    {
+      "id": "coordination-game-step-3-coded",
+      "name": "Coordination Game: Step 3 (coded)",
+      "suiteId": "brookings-coordination-game-coded",
+      "summary": "Players remember the colours of their last five partners and switch to the colour with the higher expected payoff against them (a best reply), choosing at…",
+      "description": "Players remember the colours of their last five partners and switch to the colour with the higher expected payoff against them (a best reply), choosing at random on ties or with the given error.",
+      "tags": [
+        "game theory",
+        "tutorial"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 4,
+      "ruleCount": 3,
+      "portedFrom": "Ascape 5.6.1, edu.brook.manual.model3.CoordinationGame",
+      "thumb": {
+        "file": "thumbs/coordination-game-step-3-coded.png",
+        "width": 30,
+        "height": 30,
+        "pixelated": true
+      },
+      "replacedBy": "coordination-game-step-3"
+    },
+    {
+      "id": "coordination-game-step-4-coded",
+      "name": "Coordination Game: Step 4 (coded)",
+      "suiteId": "brookings-coordination-game-coded",
+      "summary": "Players no longer change colour.",
+      "description": "Players no longer change colour. A player whose last five plays score exactly the reproduction score has an offspring of the same colour on a free neighboring cell; a player with low score after enough plays dies. The population evolves by selection.",
+      "tags": [
+        "game theory",
+        "tutorial"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 6,
+      "ruleCount": 3,
+      "portedFrom": "Ascape 5.6.1, edu.brook.manual.model4.CoordinationGame",
+      "thumb": {
+        "file": "thumbs/coordination-game-step-4-coded.png",
+        "width": 30,
+        "height": 30,
+        "pixelated": true
+      },
+      "replacedBy": "coordination-game-step-4"
+    },
+    {
+      "id": "coordination-game-step-5-coded",
+      "name": "Coordination Game: Step 5 (coded)",
+      "suiteId": "brookings-coordination-game-coded",
       "summary": "Players play their lattice neighbors but imitate four randomly chosen friends anywhere on the lattice, so that conventions spread through a social network…",
       "description": "Players play their lattice neighbors but imitate four randomly chosen friends anywhere on the lattice, so that conventions spread through a social network instead of through space.",
       "tags": [
@@ -2178,11 +2523,12 @@
       "ruleCount": 3,
       "portedFrom": "Ascape 5.6.1, edu.brook.manual.model5.CoordinationGame",
       "thumb": {
-        "file": "thumbs/coordination-game-step-5.png",
+        "file": "thumbs/coordination-game-step-5-coded.png",
         "width": 30,
         "height": 30,
         "pixelated": true
-      }
+      },
+      "replacedBy": "coordination-game-step-5"
     },
     {
       "id": "diffusion-ab-diffusion-model",
@@ -2326,7 +2672,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "diffusion-ab-diffusion-model"
     },
     {
       "id": "diffusion-abc-diffusion-model-coded",
@@ -2350,7 +2697,8 @@
         "width": 10,
         "height": 10,
         "pixelated": true
-      }
+      },
+      "replacedBy": "diffusion-abc-diffusion-model"
     },
     {
       "id": "diffusion-abcdef-diffusion-model-coded",
@@ -2374,7 +2722,8 @@
         "width": 10,
         "height": 10,
         "pixelated": true
-      }
+      },
+      "replacedBy": "diffusion-abcdef-diffusion-model"
     },
     {
       "id": "diffusion-big-abcdef-diffusion-model-coded",
@@ -2398,7 +2747,8 @@
         "width": 20,
         "height": 20,
         "pixelated": true
-      }
+      },
+      "replacedBy": "diffusion-big-abcdef-diffusion-model"
     },
     {
       "id": "diffusion-big-abcdef-diffusion-model-black-and-white-coded",
@@ -2422,7 +2772,8 @@
         "width": 20,
         "height": 20,
         "pixelated": true
-      }
+      },
+      "replacedBy": "diffusion-big-abcdef-diffusion-model-black-and-white"
     },
     {
       "id": "emergence-of-firms",
@@ -2537,7 +2888,8 @@
         "width": 60,
         "height": 60,
         "pixelated": true
-      }
+      },
+      "replacedBy": "conway-s-life-smallconwaylife"
     },
     {
       "id": "conway-s-life-conwaylife-coded",
@@ -2560,7 +2912,8 @@
         "width": 51,
         "height": 51,
         "pixelated": true
-      }
+      },
+      "replacedBy": "conway-s-life-conwaylife"
     },
     {
       "id": "conway-s-life-conwaylifesmallworld-coded",
@@ -2583,12 +2936,36 @@
         "width": 60,
         "height": 60,
         "pixelated": true
-      }
+      },
+      "replacedBy": "conway-s-life-conwaylifesmallworld"
     },
     {
       "id": "norms",
       "name": "Norms",
       "suiteId": "brookings-norms",
+      "summary": "Agents on a ring learn the norm of their neighbours and how many neighbours to listen to.",
+      "description": "A ring of agents, each holding a binary norm (such as driving on the left or the right) and a sampling radius. Agents adopt the majority norm within their radius and adjust the radius incrementally, so that the radius evolves with the stability of the norm.",
+      "tags": [
+        "social norms"
+      ],
+      "spaces": [
+        "strip"
+      ],
+      "parameterCount": 6,
+      "ruleCount": 1,
+      "authors": "Joshua M. Epstein",
+      "portedFrom": "Ascape 5.6.1, edu.brook.norms.Norms",
+      "thumb": {
+        "file": "thumbs/norms.png",
+        "width": 191,
+        "height": 160,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "norms-coded",
+      "name": "Norms (coded)",
+      "suiteId": "brookings-norms-coded",
       "summary": "A ring of agents, each holding a binary norm (such as driving on the left or the right) and a sampling radius.",
       "description": "A ring of agents, each holding a binary norm (such as driving on the left or the right) and a sampling radius. Agents adopt the majority norm within their radius and adjust the radius incrementally, so that the radius evolves with the stability of the norm.",
       "tags": [
@@ -2602,17 +2979,18 @@
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.norms.Norms",
       "thumb": {
-        "file": "thumbs/norms.png",
+        "file": "thumbs/norms-coded.png",
         "width": 191,
         "height": 160,
         "pixelated": true
-      }
+      },
+      "replacedBy": "norms"
     },
     {
       "id": "demographic-pd-pd2d",
       "name": "Demographic PD: PD2D",
       "suiteId": "brookings-prisoners-dilemma",
-      "summary": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors.",
+      "summary": "Cooperators and defectors play, breed and die on a lattice; zones of cooperation emerge.",
       "description": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge.",
       "tags": [
         "game theory",
@@ -2636,8 +3014,8 @@
       "id": "demographic-pd-pd2dsmallworld",
       "name": "Demographic PD: PD2DSmallWorld",
       "suiteId": "brookings-prisoners-dilemma",
-      "summary": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors.",
-      "description": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge. (In the legacy source this variant still uses the von Neumann lattice.)",
+      "summary": "Cooperators and defectors play, breed and die on a lattice; zones of cooperation emerge.",
+      "description": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge. (In the legacy source this variant still uses the von Neumann lattice: its small-world lattice line is commented out, so it is PD2D with a rebuilt lattice.)",
       "tags": [
         "game theory",
         "demography"
@@ -2660,8 +3038,8 @@
       "id": "demographic-pd-pd2dcellular",
       "name": "Demographic PD: PD2DCellular",
       "suiteId": "brookings-prisoners-dilemma",
-      "summary": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors.",
-      "description": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge. This variant plays on a bounded 8-neighbor (Moore) lattice.",
+      "summary": "Cooperators and defectors play, breed and die on a lattice; zones of cooperation emerge.",
+      "description": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge. This variant plays on a bounded 8-neighbor (Moore) lattice: Ascape's default Array2DSmallWorld, with radius 1, no random edges and edges that do not join up.",
       "tags": [
         "game theory",
         "demography"
@@ -2684,8 +3062,8 @@
       "id": "demographic-pd-pd2ddemo",
       "name": "Demographic PD: PD2DDemo",
       "suiteId": "brookings-prisoners-dilemma",
-      "summary": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors.",
-      "description": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge.",
+      "summary": "Cooperators and defectors play, breed and die on a lattice; zones of cooperation emerge.",
+      "description": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge. The same game on a 30 by 30 torus, with fewer statistics. (The legacy class throws a ClassCastException when run; this is the model it was meant to be.)",
       "tags": [
         "game theory",
         "demography"
@@ -2703,6 +3081,106 @@
         "height": 30,
         "pixelated": true
       }
+    },
+    {
+      "id": "demographic-pd-pd2d-coded",
+      "name": "Demographic PD: PD2D (coded)",
+      "suiteId": "brookings-prisoners-dilemma-coded",
+      "summary": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors.",
+      "description": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge.",
+      "tags": [
+        "game theory",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 13,
+      "ruleCount": 5,
+      "authors": "Joshua M. Epstein",
+      "portedFrom": "Ascape 5.6.1, edu.brook.pd.PD2D",
+      "thumb": {
+        "file": "thumbs/demographic-pd-pd2d-coded.png",
+        "width": 20,
+        "height": 20,
+        "pixelated": true
+      },
+      "replacedBy": "demographic-pd-pd2d"
+    },
+    {
+      "id": "demographic-pd-pd2dsmallworld-coded",
+      "name": "Demographic PD: PD2DSmallWorld (coded)",
+      "suiteId": "brookings-prisoners-dilemma-coded",
+      "summary": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors.",
+      "description": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge. (In the legacy source this variant still uses the von Neumann lattice.)",
+      "tags": [
+        "game theory",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 13,
+      "ruleCount": 5,
+      "authors": "Joshua M. Epstein",
+      "portedFrom": "Ascape 5.6.1, edu.brook.pd.PD2DSmallWorld",
+      "thumb": {
+        "file": "thumbs/demographic-pd-pd2dsmallworld-coded.png",
+        "width": 20,
+        "height": 20,
+        "pixelated": true
+      },
+      "replacedBy": "demographic-pd-pd2dsmallworld"
+    },
+    {
+      "id": "demographic-pd-pd2dcellular-coded",
+      "name": "Demographic PD: PD2DCellular (coded)",
+      "suiteId": "brookings-prisoners-dilemma-coded",
+      "summary": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors.",
+      "description": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge. This variant plays on a bounded 8-neighbor (Moore) lattice.",
+      "tags": [
+        "game theory",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 13,
+      "ruleCount": 5,
+      "authors": "Joshua M. Epstein",
+      "portedFrom": "Ascape 5.6.1, edu.brook.pd.PD2DCellular",
+      "thumb": {
+        "file": "thumbs/demographic-pd-pd2dcellular-coded.png",
+        "width": 20,
+        "height": 20,
+        "pixelated": true
+      },
+      "replacedBy": "demographic-pd-pd2dcellular"
+    },
+    {
+      "id": "demographic-pd-pd2ddemo-coded",
+      "name": "Demographic PD: PD2DDemo (coded)",
+      "suiteId": "brookings-prisoners-dilemma-coded",
+      "summary": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors.",
+      "description": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge.",
+      "tags": [
+        "game theory",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 13,
+      "ruleCount": 5,
+      "authors": "Joshua M. Epstein",
+      "portedFrom": "Ascape 5.6.1, edu.brook.pd.PD2DDemo",
+      "thumb": {
+        "file": "thumbs/demographic-pd-pd2ddemo-coded.png",
+        "width": 30,
+        "height": 30,
+        "pixelated": true
+      },
+      "replacedBy": "demographic-pd-pd2ddemo"
     },
     {
       "id": "retirement-small-world-population",
@@ -2818,7 +3296,8 @@
         "width": 30,
         "height": 30,
         "pixelated": true
-      }
+      },
+      "replacedBy": "simple"
     },
     {
       "id": "spatial-ipd-ga-pd2dga",
@@ -3088,6 +3567,107 @@
       }
     },
     {
+      "id": "sugarscape-ii-5-neighbor-networks",
+      "name": "Sugarscape II-5: Neighbor networks",
+      "suiteId": "brookings-sugarscape",
+      "summary": "The II-2 model in which each agent records the agents on its neighboring cells after it acts, giving a social network of neighbors that changes as agents move.",
+      "description": "The II-2 model in which each agent records the agents on its neighboring cells after it acts, giving a social network of neighbors that changes as agents move.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice",
+        "network"
+      ],
+      "parameterCount": 12,
+      "ruleCount": 6,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_5",
+      "thumb": {
+        "file": "thumbs/sugarscape-ii-5-neighbor-networks.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-ii-6-migration-from-a-corner",
+      "name": "Sugarscape II-6: Migration from a corner",
+      "suiteId": "brookings-sugarscape",
+      "summary": "Agents with long vision start packed into a 20 by 20 corner of a landscape with flatter peaks and migrate across it in waves; the run stops after 50 periods.",
+      "description": "Agents with long vision start packed into a 20 by 20 corner of a landscape with flatter peaks and migrate across it in waves; the run stops after 50 periods.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 12,
+      "ruleCount": 5,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_6",
+      "thumb": {
+        "file": "thumbs/sugarscape-ii-6-migration-from-a-corner.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-ii-7-seasons",
+      "name": "Sugarscape II-7: Seasons",
+      "suiteId": "brookings-sugarscape",
+      "summary": "Sugar grows back one unit per period in the summer half of the landscape and slowly in the winter half, the seasons alternating; agents with long vision…",
+      "description": "Sugar grows back one unit per period in the summer half of the landscape and slowly in the winter half, the seasons alternating; agents with long vision migrate between them.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 14,
+      "ruleCount": 5,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_7",
+      "thumb": {
+        "file": "thumbs/sugarscape-ii-7-seasons.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-ii-8-pollution",
+      "name": "Sugarscape II-8: Pollution",
+      "suiteId": "brookings-sugarscape",
+      "summary": "Harvesting and metabolism pollute the landscape, pollution diffuses, and agents value a cell by its sugar divided by one plus its pollution.",
+      "description": "Harvesting and metabolism pollute the landscape, pollution diffuses, and agents value a cell by its sugar divided by one plus its pollution.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 13,
+      "ruleCount": 8,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_8",
+      "thumb": {
+        "file": "thumbs/sugarscape-ii-8-pollution.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
       "id": "sugarscape-ii-1-immediate-growback-coded",
       "name": "Sugarscape II-1: Immediate growback (coded)",
       "suiteId": "brookings-sugarscape-coded",
@@ -3110,7 +3690,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-ii-1-immediate-growback"
     },
     {
       "id": "sugarscape-ii-2-unit-growback-coded",
@@ -3135,7 +3716,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-ii-2-unit-growback"
     },
     {
       "id": "sugarscape-ii-3-carrying-capacity-coded",
@@ -3160,11 +3742,12 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-ii-3-carrying-capacity"
     },
     {
-      "id": "sugarscape-ii-4-wealth-deciles",
-      "name": "Sugarscape II-4: Wealth deciles",
+      "id": "sugarscape-ii-4-wealth-deciles-coded",
+      "name": "Sugarscape II-4: Wealth deciles (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "The III-2 model (sexual reproduction and old age) with the population counted by decile of wealth, showing a skewed distribution of wealth.",
       "description": "The III-2 model (sexual reproduction and old age) with the population counted by decile of wealth, showing a skewed distribution of wealth.",
@@ -3181,15 +3764,15 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_4",
       "thumb": {
-        "file": "thumbs/sugarscape-ii-4-wealth-deciles.png",
+        "file": "thumbs/sugarscape-ii-4-wealth-deciles-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
       }
     },
     {
-      "id": "sugarscape-ii-5-neighbor-networks",
-      "name": "Sugarscape II-5: Neighbor networks",
+      "id": "sugarscape-ii-5-neighbor-networks-coded",
+      "name": "Sugarscape II-5: Neighbor networks (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "The II-2 model in which each agent records the agents on its neighboring cells after it acts, giving a social network of neighbors that changes as agents move.",
       "description": "The II-2 model in which each agent records the agents on its neighboring cells after it acts, giving a social network of neighbors that changes as agents move.",
@@ -3207,15 +3790,16 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_5",
       "thumb": {
-        "file": "thumbs/sugarscape-ii-5-neighbor-networks.png",
+        "file": "thumbs/sugarscape-ii-5-neighbor-networks-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-ii-5-neighbor-networks"
     },
     {
-      "id": "sugarscape-ii-6-migration-from-a-corner",
-      "name": "Sugarscape II-6: Migration from a corner",
+      "id": "sugarscape-ii-6-migration-from-a-corner-coded",
+      "name": "Sugarscape II-6: Migration from a corner (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "Agents with long vision start packed into a 20 by 20 corner of a landscape with flatter peaks and migrate across it in waves; the run stops after 50 periods.",
       "description": "Agents with long vision start packed into a 20 by 20 corner of a landscape with flatter peaks and migrate across it in waves; the run stops after 50 periods.",
@@ -3232,15 +3816,16 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_6",
       "thumb": {
-        "file": "thumbs/sugarscape-ii-6-migration-from-a-corner.png",
+        "file": "thumbs/sugarscape-ii-6-migration-from-a-corner-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-ii-6-migration-from-a-corner"
     },
     {
-      "id": "sugarscape-ii-7-seasons",
-      "name": "Sugarscape II-7: Seasons",
+      "id": "sugarscape-ii-7-seasons-coded",
+      "name": "Sugarscape II-7: Seasons (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "Sugar grows back one unit per period in the summer half of the landscape and slowly in the winter half, the seasons alternating; agents with long vision…",
       "description": "Sugar grows back one unit per period in the summer half of the landscape and slowly in the winter half, the seasons alternating; agents with long vision migrate between them.",
@@ -3257,15 +3842,16 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_7",
       "thumb": {
-        "file": "thumbs/sugarscape-ii-7-seasons.png",
+        "file": "thumbs/sugarscape-ii-7-seasons-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-ii-7-seasons"
     },
     {
-      "id": "sugarscape-ii-8-pollution",
-      "name": "Sugarscape II-8: Pollution",
+      "id": "sugarscape-ii-8-pollution-coded",
+      "name": "Sugarscape II-8: Pollution (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "Harvesting and metabolism pollute the landscape, pollution diffuses, and agents value a cell by its sugar divided by one plus its pollution.",
       "description": "Harvesting and metabolism pollute the landscape, pollution diffuses, and agents value a cell by its sugar divided by one plus its pollution.",
@@ -3282,15 +3868,16 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_8",
       "thumb": {
-        "file": "thumbs/sugarscape-ii-8-pollution.png",
+        "file": "thumbs/sugarscape-ii-8-pollution-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-ii-8-pollution"
     },
     {
-      "id": "sugarscape-spice-ii-1-sugar-and-spice-immediate-growback",
-      "name": "Sugarscape Spice II-1: Sugar and spice, immediate growback",
+      "id": "sugarscape-spice-ii-1-sugar-and-spice-immediate-growback-coded",
+      "name": "Sugarscape Spice II-1: Sugar and spice, immediate growback (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "A landscape with two sugar peaks and two spice peaks that grow back at once; agents need both goods and move to the cell that would most improve their welfare.",
       "description": "A landscape with two sugar peaks and two spice peaks that grow back at once; agents need both goods and move to the cell that would most improve their welfare.",
@@ -3307,15 +3894,15 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.Spice_II_1",
       "thumb": {
-        "file": "thumbs/sugarscape-spice-ii-1-sugar-and-spice-immediate-growback.png",
+        "file": "thumbs/sugarscape-spice-ii-1-sugar-and-spice-immediate-growback-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
       }
     },
     {
-      "id": "sugarscape-spice-ii-2-sugar-and-spice-unit-growback",
-      "name": "Sugarscape Spice II-2: Sugar and spice, unit growback",
+      "id": "sugarscape-spice-ii-2-sugar-and-spice-unit-growback-coded",
+      "name": "Sugarscape Spice II-2: Sugar and spice, unit growback (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "As Spice II-1, with the cell rules replaced by sugar growback of one unit per period; as in the legacy code, spice is not grown back at all.",
       "description": "As Spice II-1, with the cell rules replaced by sugar growback of one unit per period; as in the legacy code, spice is not grown back at all.",
@@ -3332,15 +3919,15 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.Spice_II_2",
       "thumb": {
-        "file": "thumbs/sugarscape-spice-ii-2-sugar-and-spice-unit-growback.png",
+        "file": "thumbs/sugarscape-spice-ii-2-sugar-and-spice-unit-growback-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
       }
     },
     {
-      "id": "sugarscape-iii-2-sexual-reproduction-and-vision",
-      "name": "Sugarscape III-2: Sexual reproduction and vision",
+      "id": "sugarscape-iii-2-sexual-reproduction-and-vision-coded",
+      "name": "Sugarscape III-2: Sexual reproduction and vision (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "Agents of two sexes reproduce with fertile neighbors, passing on vision and metabolism, and die of starvation or old age; agents are coloured by vision to show…",
       "description": "Agents of two sexes reproduce with fertile neighbors, passing on vision and metabolism, and die of starvation or old age; agents are coloured by vision to show its evolution.",
@@ -3357,15 +3944,15 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_III_2",
       "thumb": {
-        "file": "thumbs/sugarscape-iii-2-sexual-reproduction-and-vision.png",
+        "file": "thumbs/sugarscape-iii-2-sexual-reproduction-and-vision-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
       }
     },
     {
-      "id": "sugarscape-iii-3-sexual-reproduction-and-metabolism",
-      "name": "Sugarscape III-3: Sexual reproduction and metabolism",
+      "id": "sugarscape-iii-3-sexual-reproduction-and-metabolism-coded",
+      "name": "Sugarscape III-3: Sexual reproduction and metabolism (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "The III-2 model with agents coloured and counted by sugar metabolism, to show selection for low metabolism.",
       "description": "The III-2 model with agents coloured and counted by sugar metabolism, to show selection for low metabolism.",
@@ -3382,15 +3969,15 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_III_3",
       "thumb": {
-        "file": "thumbs/sugarscape-iii-3-sexual-reproduction-and-metabolism.png",
+        "file": "thumbs/sugarscape-iii-3-sexual-reproduction-and-metabolism-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
       }
     },
     {
-      "id": "sugarscape-iii-6-cultural-transmission",
-      "name": "Sugarscape III-6: Cultural transmission",
+      "id": "sugarscape-iii-6-cultural-transmission-coded",
+      "name": "Sugarscape III-6: Cultural transmission (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "Agents carry an 11-bit cultural tag; each period they flip one random bit of each neighbor to match their own, and children inherit the bits their parents share.",
       "description": "Agents carry an 11-bit cultural tag; each period they flip one random bit of each neighbor to match their own, and children inherit the bits their parents share. Agents are blue or red by the majority of their bits.",
@@ -3407,15 +3994,15 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_III_6",
       "thumb": {
-        "file": "thumbs/sugarscape-iii-6-cultural-transmission.png",
+        "file": "thumbs/sugarscape-iii-6-cultural-transmission-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
       }
     },
     {
-      "id": "sugarscape-iv-1-sugar-and-spice-no-trade",
-      "name": "Sugarscape IV-1: Sugar and spice, no trade",
+      "id": "sugarscape-iv-1-sugar-and-spice-no-trade-coded",
+      "name": "Sugarscape IV-1: Sugar and spice, no trade (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "Agents need sugar and spice, which grow back one unit per period on separate peaks, and die when they run out of either.",
       "description": "Agents need sugar and spice, which grow back one unit per period on separate peaks, and die when they run out of either. There is no trade.",
@@ -3432,15 +4019,15 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_1",
       "thumb": {
-        "file": "thumbs/sugarscape-iv-1-sugar-and-spice-no-trade.png",
+        "file": "thumbs/sugarscape-iv-1-sugar-and-spice-no-trade-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
       }
     },
     {
-      "id": "sugarscape-iv-a-trade-as-in-the-book",
-      "name": "Sugarscape IV-a: Trade as in the book",
+      "id": "sugarscape-iv-a-trade-as-in-the-book-coded",
+      "name": "Sugarscape IV-a: Trade as in the book (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "IV-1 plus trade as specified in Growing Artificial Societies: neighbors trade one unit at a time at the geometric mean of their MRSs until neither gains.",
       "description": "IV-1 plus trade as specified in Growing Artificial Societies: neighbors trade one unit at a time at the geometric mean of their MRSs until neither gains.",
@@ -3457,15 +4044,15 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_a",
       "thumb": {
-        "file": "thumbs/sugarscape-iv-a-trade-as-in-the-book.png",
+        "file": "thumbs/sugarscape-iv-a-trade-as-in-the-book-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
       }
     },
     {
-      "id": "sugarscape-iv-b-one-big-trade",
-      "name": "Sugarscape IV-b: One big trade",
+      "id": "sugarscape-iv-b-one-big-trade-coded",
+      "name": "Sugarscape IV-b: One big trade (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "Trades like the book, except agents make one big trade with each neighbor instead of many little ones.",
       "description": "Trades like the book, except agents make one big trade with each neighbor instead of many little ones.",
@@ -3482,15 +4069,15 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_b",
       "thumb": {
-        "file": "thumbs/sugarscape-iv-b-one-big-trade.png",
+        "file": "thumbs/sugarscape-iv-b-one-big-trade-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
       }
     },
     {
-      "id": "sugarscape-iv-c-best-offer-matched",
-      "name": "Sugarscape IV-c: Best offer matched",
+      "id": "sugarscape-iv-c-best-offer-matched-coded",
+      "name": "Sugarscape IV-c: Best offer matched (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "Agents solicit offers from all neighbors, take the best, and offer the remaining neighbors the chance to trade on those same terms.",
       "description": "Agents solicit offers from all neighbors, take the best, and offer the remaining neighbors the chance to trade on those same terms.",
@@ -3507,15 +4094,15 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_c",
       "thumb": {
-        "file": "thumbs/sugarscape-iv-c-best-offer-matched.png",
+        "file": "thumbs/sugarscape-iv-c-best-offer-matched-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
       }
     },
     {
-      "id": "sugarscape-iv-d-negotiation",
-      "name": "Sugarscape IV-d: Negotiation",
+      "id": "sugarscape-iv-d-negotiation-coded",
+      "name": "Sugarscape IV-d: Negotiation (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "Agents negotiate with offers and counter-offers based on their own MRSs, a negotiating factor and a personal limit on the number of offers.",
       "description": "Agents negotiate with offers and counter-offers based on their own MRSs, a negotiating factor and a personal limit on the number of offers.",
@@ -3532,15 +4119,15 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_d",
       "thumb": {
-        "file": "thumbs/sugarscape-iv-d-negotiation.png",
+        "file": "thumbs/sugarscape-iv-d-negotiation-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
       }
     },
     {
-      "id": "sugarscape-iv-e-old-age-and-reproduction-no-trade",
-      "name": "Sugarscape IV-e: Old age and reproduction, no trade",
+      "id": "sugarscape-iv-e-old-age-and-reproduction-no-trade-coded",
+      "name": "Sugarscape IV-e: Old age and reproduction, no trade (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "Sugar and spice agents that age, die and reproduce sexually, passing on vision and metabolisms.",
       "description": "Sugar and spice agents that age, die and reproduce sexually, passing on vision and metabolisms. There is no trade.",
@@ -3557,15 +4144,15 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_e",
       "thumb": {
-        "file": "thumbs/sugarscape-iv-e-old-age-and-reproduction-no-trade.png",
+        "file": "thumbs/sugarscape-iv-e-old-age-and-reproduction-no-trade-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
       }
     },
     {
-      "id": "sugarscape-iv-f-reproduction-with-trade-as-in-the-book",
-      "name": "Sugarscape IV-f: Reproduction with trade as in the book",
+      "id": "sugarscape-iv-f-reproduction-with-trade-as-in-the-book-coded",
+      "name": "Sugarscape IV-f: Reproduction with trade as in the book (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "IV-e plus trade as specified in Growing Artificial Societies.",
       "description": "IV-e plus trade as specified in Growing Artificial Societies.",
@@ -3582,15 +4169,15 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_f",
       "thumb": {
-        "file": "thumbs/sugarscape-iv-f-reproduction-with-trade-as-in-the-book.png",
+        "file": "thumbs/sugarscape-iv-f-reproduction-with-trade-as-in-the-book-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
       }
     },
     {
-      "id": "sugarscape-iv-g-reproduction-with-one-big-trade",
-      "name": "Sugarscape IV-g: Reproduction with one big trade",
+      "id": "sugarscape-iv-g-reproduction-with-one-big-trade-coded",
+      "name": "Sugarscape IV-g: Reproduction with one big trade (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "IV-e plus one big trade with each neighbor, like IV-b.",
       "description": "IV-e plus one big trade with each neighbor, like IV-b.",
@@ -3607,15 +4194,15 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_g",
       "thumb": {
-        "file": "thumbs/sugarscape-iv-g-reproduction-with-one-big-trade.png",
+        "file": "thumbs/sugarscape-iv-g-reproduction-with-one-big-trade-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
       }
     },
     {
-      "id": "sugarscape-iv-h-reproduction-with-best-offer-matched",
-      "name": "Sugarscape IV-h: Reproduction with best offer matched",
+      "id": "sugarscape-iv-h-reproduction-with-best-offer-matched-coded",
+      "name": "Sugarscape IV-h: Reproduction with best offer matched (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "IV-e plus best-offer trading, like IV-c, with old age and reproduction.",
       "description": "IV-e plus best-offer trading, like IV-c, with old age and reproduction.",
@@ -3632,15 +4219,15 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_h",
       "thumb": {
-        "file": "thumbs/sugarscape-iv-h-reproduction-with-best-offer-matched.png",
+        "file": "thumbs/sugarscape-iv-h-reproduction-with-best-offer-matched-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
       }
     },
     {
-      "id": "sugarscape-iv-i-reproduction-with-negotiation",
-      "name": "Sugarscape IV-i: Reproduction with negotiation",
+      "id": "sugarscape-iv-i-reproduction-with-negotiation-coded",
+      "name": "Sugarscape IV-i: Reproduction with negotiation (coded)",
       "suiteId": "brookings-sugarscape-coded",
       "summary": "IV-e plus negotiation, like IV-d, with old age and reproduction.",
       "description": "IV-e plus negotiation, like IV-d, with old age and reproduction.",
@@ -3657,7 +4244,7 @@
       "authors": "Joshua M. Epstein and Robert Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_i",
       "thumb": {
-        "file": "thumbs/sugarscape-iv-i-reproduction-with-negotiation.png",
+        "file": "thumbs/sugarscape-iv-i-reproduction-with-negotiation-coded.png",
         "width": 50,
         "height": 50,
         "pixelated": true
@@ -3686,31 +4273,9 @@
       }
     },
     {
-      "id": "game-of-life-coded",
-      "name": "Game of Life (coded)",
-      "suiteId": "metascape-examples-coded",
-      "summary": "Cells live or die by counting their neighbours; gliders and oscillators emerge from three simple rules.",
-      "description": "John Conway's Game of Life (Martin Gardner, Scientific American, October 1970): a two-dimensional cellular automaton in which a live cell survives with two or three live neighbors and a dead cell comes alive with exactly three. Simple local rules produce oscillators, gliders that travel across the lattice and long-lived chaotic growth, and it is the standard demonstration of emergence in agent-based systems.",
-      "tags": [
-        "cellular automata",
-        "emergence"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 5,
-      "ruleCount": 1,
-      "thumb": {
-        "file": "thumbs/game-of-life-coded.png",
-        "width": 60,
-        "height": 60,
-        "pixelated": true
-      }
-    },
-    {
       "id": "schelling-segregation",
       "name": "Schelling segregation",
-      "suiteId": "metascape-examples-coded",
+      "suiteId": "metascape-examples",
       "summary": "Residents who want only a few like neighbours still end up in sharply divided neighbourhoods.",
       "description": "Thomas Schelling's segregation model ('Dynamic Models of Segregation', Journal of Mathematical Sociology, 1971). Residents of two groups live on a grid with some empty sites and move to a random vacancy whenever too small a share of their neighbors is like themselves. Even a mild preference for like neighbors drives strongly segregated neighborhoods that nobody intended.",
       "tags": [
@@ -3721,7 +4286,7 @@
         "lattice"
       ],
       "parameterCount": 6,
-      "ruleCount": 1,
+      "ruleCount": 2,
       "thumb": {
         "file": "thumbs/schelling-segregation.png",
         "width": 40,
@@ -3732,7 +4297,7 @@
     {
       "id": "sugarscape",
       "name": "Sugarscape",
-      "suiteId": "metascape-examples-coded",
+      "suiteId": "metascape-examples",
       "summary": "Agents roam a landscape of sugar, eat to survive, and a skewed distribution of wealth emerges.",
       "description": "Joshua Epstein and Robert Axtell's Sugarscape, the basic model of chapter II of 'Growing Artificial Societies' (Brookings Institution Press and MIT Press, 1996). Agents with differing vision, metabolism and initial wealth forage for sugar on a landscape with two peaks. Death thins the population to the landscape's carrying capacity, the survivors are the best-adapted, and wealth ends up very unequally distributed even though the rules are identical for everyone.",
       "tags": [
@@ -3744,7 +4309,7 @@
         "lattice"
       ],
       "parameterCount": 13,
-      "ruleCount": 2,
+      "ruleCount": 6,
       "thumb": {
         "file": "thumbs/sugarscape.png",
         "width": 50,
@@ -3755,7 +4320,7 @@
     {
       "id": "heatbugs",
       "name": "Heatbugs",
-      "suiteId": "metascape-examples-coded",
+      "suiteId": "metascape-examples",
       "summary": "Bugs that like a certain warmth give off heat and huddle into clusters that wander and dissolve.",
       "description": "The Heatbugs model from the Swarm toolkit (Santa Fe Institute, Minar, Burkhart, Langton and Askenazi, 1996). Bugs radiate heat and try to sit at a preferred temperature, while the heat diffuses and evaporates across a torus. No bug is told to cluster, yet the swarm gathers into warm clumps that drift about as each bug seeks the right temperature, a standard illustration of self-organization from purely local rules.",
       "tags": [
@@ -3777,6 +4342,165 @@
     {
       "id": "wolf-sheep-predation",
       "name": "Wolf Sheep Predation",
+      "suiteId": "metascape-examples",
+      "summary": "Wolves eat sheep, sheep eat grass; populations boom and crash in predator-prey cycles.",
+      "description": "Wolf Sheep Predation (Wilensky, 1997, NetLogo Models Library), after the Lotka-Volterra predator-prey equations. Sheep wander a periodic grid eating grass, which regrows slowly; wolves wander and eat sheep. Animals pay energy to move, die when it runs out, and reproduce at random, splitting their energy with the offspring. The agent-based version shows what the equations cannot: oscillating populations that are driven by space, chance and local extinctions.",
+      "tags": [
+        "ecology",
+        "predator-prey"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 9,
+      "ruleCount": 9,
+      "thumb": {
+        "file": "thumbs/wolf-sheep-predation.png",
+        "width": 40,
+        "height": 40,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "demographic-prisoner-s-dilemma",
+      "name": "Demographic Prisoner's Dilemma",
+      "suiteId": "metascape-examples",
+      "summary": "Cooperators and defectors play, breed and die on a lattice; clusters of cooperation can survive.",
+      "description": "Joshua Epstein's Demographic Prisoner's Dilemma (Zones of Cooperation in Demographic Prisoner's Dilemma, Complexity, 1998). Fixed-strategy cooperators and defectors wander a torus, play a Prisoner's Dilemma with each neighbor, die when their wealth is negative or they are old, and reproduce when rich. Because play is local and offspring appear next to their parents, clusters of cooperators can survive and grow even though defection pays better in any single encounter.",
+      "tags": [
+        "game theory",
+        "cooperation"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 14,
+      "ruleCount": 2,
+      "thumb": {
+        "file": "thumbs/demographic-prisoner-s-dilemma.png",
+        "width": 30,
+        "height": 30,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "epidemic-sir-on-a-small-world-network",
+      "name": "Epidemic (SIR on a small-world network)",
+      "suiteId": "metascape-examples",
+      "summary": "An infection spreads over a small-world network of contacts until it burns out.",
+      "description": "A susceptible-infected-recovered epidemic spreading over a Watts-Strogatz small-world network (Watts and Strogatz, Nature, 1998) with the compartmental logic of Kermack and McKendrick (1927). Each susceptible person is infected with probability 1 - (1 - transmission)^n, where n is the number of infected neighbors; infected people recover after a fixed period and are immune, permanently or for a limited time. Updating is synchronous, so results do not depend on the order of agents. A few random shortcuts make the outbreak far faster than on a pure ring. The run stops once no one is infected. The people stand on a ring and are linked to their contacts; the size of the population is the length of the ring.",
+      "tags": [
+        "epidemics",
+        "networks"
+      ],
+      "spaces": [
+        "network"
+      ],
+      "parameterCount": 7,
+      "ruleCount": 3,
+      "thumb": {
+        "file": "thumbs/epidemic-sir-on-a-small-world-network.png",
+        "width": 192,
+        "height": 192,
+        "pixelated": false
+      }
+    },
+    {
+      "id": "game-of-life-coded",
+      "name": "Game of Life (coded)",
+      "suiteId": "metascape-examples-coded",
+      "summary": "Cells live or die by counting their neighbours; gliders and oscillators emerge from three simple rules.",
+      "description": "John Conway's Game of Life (Martin Gardner, Scientific American, October 1970): a two-dimensional cellular automaton in which a live cell survives with two or three live neighbors and a dead cell comes alive with exactly three. Simple local rules produce oscillators, gliders that travel across the lattice and long-lived chaotic growth, and it is the standard demonstration of emergence in agent-based systems.",
+      "tags": [
+        "cellular automata",
+        "emergence"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 5,
+      "ruleCount": 1,
+      "thumb": {
+        "file": "thumbs/game-of-life-coded.png",
+        "width": 60,
+        "height": 60,
+        "pixelated": true
+      },
+      "replacedBy": "game-of-life"
+    },
+    {
+      "id": "schelling-segregation-coded",
+      "name": "Schelling segregation (coded)",
+      "suiteId": "metascape-examples-coded",
+      "summary": "Residents who want only a few like neighbours still end up in sharply divided neighbourhoods.",
+      "description": "Thomas Schelling's segregation model ('Dynamic Models of Segregation', Journal of Mathematical Sociology, 1971). Residents of two groups live on a grid with some empty sites and move to a random vacancy whenever too small a share of their neighbors is like themselves. Even a mild preference for like neighbors drives strongly segregated neighborhoods that nobody intended.",
+      "tags": [
+        "segregation",
+        "social"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 6,
+      "ruleCount": 1,
+      "thumb": {
+        "file": "thumbs/schelling-segregation-coded.png",
+        "width": 40,
+        "height": 40,
+        "pixelated": true
+      },
+      "replacedBy": "schelling-segregation"
+    },
+    {
+      "id": "sugarscape-coded",
+      "name": "Sugarscape (coded)",
+      "suiteId": "metascape-examples-coded",
+      "summary": "Agents roam a landscape of sugar, eat to survive, and a skewed distribution of wealth emerges.",
+      "description": "Joshua Epstein and Robert Axtell's Sugarscape, the basic model of chapter II of 'Growing Artificial Societies' (Brookings Institution Press and MIT Press, 1996). Agents with differing vision, metabolism and initial wealth forage for sugar on a landscape with two peaks. Death thins the population to the landscape's carrying capacity, the survivors are the best-adapted, and wealth ends up very unequally distributed even though the rules are identical for everyone.",
+      "tags": [
+        "resources",
+        "economics",
+        "inequality"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 13,
+      "ruleCount": 2,
+      "thumb": {
+        "file": "thumbs/sugarscape-coded.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      },
+      "replacedBy": "sugarscape"
+    },
+    {
+      "id": "heatbugs-coded",
+      "name": "Heatbugs (coded)",
+      "suiteId": "metascape-examples-coded",
+      "summary": "Bugs that like a certain warmth give off heat and huddle into clusters that wander and dissolve.",
+      "description": "The Heatbugs model from the Swarm toolkit (Santa Fe Institute, Minar, Burkhart, Langton and Askenazi, 1996). Bugs radiate heat and try to sit at a preferred temperature, while the heat diffuses and evaporates across a torus. No bug is told to cluster, yet the swarm gathers into warm clumps that drift about as each bug seeks the right temperature, a standard illustration of self-organization from purely local rules.",
+      "tags": [
+        "ecology",
+        "emergence"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 11,
+      "ruleCount": 2,
+      "thumb": {
+        "file": "thumbs/heatbugs-coded.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      },
+      "replacedBy": "heatbugs"
+    },
+    {
+      "id": "wolf-sheep-predation-coded",
+      "name": "Wolf Sheep Predation (coded)",
       "suiteId": "metascape-examples-coded",
       "summary": "Wolves eat sheep, sheep eat grass; populations boom and crash in predator-prey cycles.",
       "description": "Wolf Sheep Predation (Wilensky, 1997, NetLogo Models Library), after the Lotka-Volterra predator-prey equations. Sheep wander a wrapped grid eating grass, which regrows slowly; wolves wander and eat sheep. Animals pay energy to move, die when it runs out, and reproduce at random, splitting their energy with the offspring. The agent-based version shows what the equations cannot: oscillating populations that are driven by space, chance and local extinctions.",
@@ -3790,15 +4514,16 @@
       "parameterCount": 9,
       "ruleCount": 3,
       "thumb": {
-        "file": "thumbs/wolf-sheep-predation.png",
+        "file": "thumbs/wolf-sheep-predation-coded.png",
         "width": 40,
         "height": 40,
         "pixelated": true
-      }
+      },
+      "replacedBy": "wolf-sheep-predation"
     },
     {
-      "id": "demographic-prisoner-s-dilemma",
-      "name": "Demographic Prisoner's Dilemma",
+      "id": "demographic-prisoner-s-dilemma-coded",
+      "name": "Demographic Prisoner's Dilemma (coded)",
       "suiteId": "metascape-examples-coded",
       "summary": "Cooperators and defectors play, breed and die on a lattice; clusters of cooperation can survive.",
       "description": "Joshua Epstein's Demographic Prisoner's Dilemma (Zones of Cooperation in Demographic Prisoner's Dilemma, Complexity, 1998). Fixed-strategy cooperators and defectors wander a torus, play a Prisoner's Dilemma with each neighbor, die when their wealth is negative or they are old, and reproduce when rich. Because play is local and offspring appear next to their parents, clusters of cooperators can survive and grow even though defection pays better in any single encounter.",
@@ -3812,15 +4537,16 @@
       "parameterCount": 13,
       "ruleCount": 1,
       "thumb": {
-        "file": "thumbs/demographic-prisoner-s-dilemma.png",
+        "file": "thumbs/demographic-prisoner-s-dilemma-coded.png",
         "width": 30,
         "height": 30,
         "pixelated": true
-      }
+      },
+      "replacedBy": "demographic-prisoner-s-dilemma"
     },
     {
-      "id": "boids",
-      "name": "Boids",
+      "id": "boids-coded",
+      "name": "Boids (coded)",
       "suiteId": "metascape-examples-coded",
       "summary": "Birds follow three local steering rules, and a flock forms with no leader.",
       "description": "Craig Reynolds' boids (1987): each bird steers by three local rules, separation from crowding neighbors, alignment with the mean velocity of neighbors in sight, and cohesion toward their center, yet the group flocks without any leader or global plan. The model runs in a wrapped square space with synchronous updating and tracks polarization (the length of the mean unit velocity, near 0 for disorder and 1 for perfect alignment) and the mean distance to the nearest neighbor.",
@@ -3834,15 +4560,15 @@
       "parameterCount": 9,
       "ruleCount": 1,
       "thumb": {
-        "file": "thumbs/boids.png",
+        "file": "thumbs/boids-coded.png",
         "width": 192,
         "height": 192,
         "pixelated": false
       }
     },
     {
-      "id": "epidemic-sir-on-a-small-world-network",
-      "name": "Epidemic (SIR on a small-world network)",
+      "id": "epidemic-sir-on-a-small-world-network-coded",
+      "name": "Epidemic (SIR on a small-world network) (coded)",
       "suiteId": "metascape-examples-coded",
       "summary": "An infection spreads over a small-world network of contacts until it burns out.",
       "description": "A susceptible-infected-recovered epidemic spreading over a Watts-Strogatz small-world network (Watts and Strogatz, Nature, 1998) with the compartmental logic of Kermack and McKendrick (1927). Each susceptible person is infected with probability 1 - (1 - transmission)^n, where n is the number of infected neighbors; infected people recover after a fixed period and are immune, permanently or for a limited time. Updating is synchronous, so results do not depend on the order of agents. A few random shortcuts make the outbreak far faster than on a pure ring.",
@@ -3856,11 +4582,12 @@
       "parameterCount": 7,
       "ruleCount": 1,
       "thumb": {
-        "file": "thumbs/epidemic-sir-on-a-small-world-network.png",
+        "file": "thumbs/epidemic-sir-on-a-small-world-network-coded.png",
         "width": 192,
         "height": 192,
         "pixelated": false
-      }
+      },
+      "replacedBy": "epidemic-sir-on-a-small-world-network"
     },
     {
       "id": "data-life",

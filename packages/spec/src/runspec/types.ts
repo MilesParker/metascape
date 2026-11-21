@@ -89,17 +89,24 @@ export interface RunSpec {
   /**
    * _Proposed_ (R24): conditions on the results that stop a run at the end of
    * the first period in which one of them holds, shaped like ATest
-   * constraints. Not in AMP.
+   * constraints, or several of them that hold together (`{ all: [...] }`,
+   * Wolf Sheep Predation stops when no sheep and no wolves are left). Not in AMP.
    */
-  stopWhen?: Constraint[] | undefined;
+  stopWhen?: StopCondition[] | undefined;
   /** In order. Sweeps and links cross with each other, the first varying slowest. */
   parameters?: RunParameter[] | undefined;
 }
 
 // ──────────────────────────── Run tests (ATest) ────────────────────────────
 
-/** A statistic of an attribute over a population. ATest's `Measure`. */
-export type Measure = 'count' | 'average' | 'sum' | 'minimum' | 'maximum';
+/**
+ * A statistic of an attribute over a population. ATest's `Measure`, and the
+ * variance and standard deviation of a numeric attribute, and its Gini
+ * coefficient (0 when everyone has the same, near 1 when one has everything),
+ * which are not in ATest.
+ */
+export type Measure =
+  'count' | 'average' | 'sum' | 'minimum' | 'maximum' | 'variance' | 'deviation' | 'gini';
 
 /**
  * A measure of an agent's attribute over every agent of its type, such as the
@@ -121,6 +128,13 @@ export interface Measurement {
    * option only.
    */
   qualifier?: OptionId | boolean | undefined;
+  /**
+   * With a measure other than a count: only the agents whose state or boolean attribute
+   * has this value (or, with `not`, any other value) are measured, as
+   * `Average(Player.Wealth | Player.Strategy=Cooperate)`. Not in ATest.
+   */
+  where?:
+    { attribute: AttributeId; value: OptionId | boolean; not?: boolean | undefined } | undefined;
 }
 
 /**
@@ -131,6 +145,16 @@ export interface Constraint extends Measurement {
   min: number;
   max: number;
 }
+
+/**
+ * When a run stops: a constraint that holds, or several that hold together
+ * (`all`). Not in AMP.
+ */
+export type StopCondition = Constraint | { all: Constraint[] };
+
+/** Whether a stop condition is several constraints held together. */
+export const isAllOf = (condition: StopCondition): condition is { all: Constraint[] } =>
+  'all' in condition;
 
 /**
  * Constraints a run's results should meet at its end, or a suite of other

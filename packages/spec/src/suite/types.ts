@@ -55,6 +55,13 @@ export interface MscapeEntry extends EntryBase {
   /** Offered as the model's runs: run spec files (`params/Name.run.json`), or run specs written here. */
   runSpecs?: (string | RunSpec)[] | undefined;
   /**
+   * The run spec the model runs by unless another is chosen: a file, or a run spec written here. Its
+   * values become the parameters' defaults, and its stop period and stop conditions the model's, so
+   * a model that stops when something is true (Schelling: nobody is unhappy) says so here. It
+   * describes one run, not a sweep, and is not also offered among `runSpecs` unless listed there.
+   */
+  runSpec?: string | RunSpec | undefined;
+  /**
    * The hand-written implementations of the model's method acts (R21), as
    * `file.ts#export`.
    */

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "brookings-norms",
-  "name": "Norms",
+  "id": "brookings-norms-coded",
+  "name": "Norms (coded)",
   "description": "Learning to be thoughtless: a ring of agents who adopt a norm from their neighbors and adapt how many neighbors they consult.",
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",

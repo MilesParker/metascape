@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 2,
+  "id": "coordinationGameStep4",
+  "extends": "coordinationGameStep1",
+  "label": "Coordination Game: Step 4",
+  "description": "Players no longer change colour. A player whose last five plays score exactly the reproduction score has an offspring of the same colour on a free neighboring cell; a player with low score after enough plays dies. The population evolves by selection.",
+  "remove": [
+    "agents.player.acts.pickAtRandom",
+    "agents.player.acts.toss",
+    "agents.player.acts.tossBlue",
+    "agents.player.acts.becomeBlue",
+    "agents.player.acts.tossRed",
+    "agents.player.acts.becomeRed",
+    "agents.player.acts.update",
+    "agents.player.acts.older",
+    "agents.player.acts.counts",
+    "agents.player.acts.enoughPlays",
+    "agents.player.acts.betterOne",
+    "agents.player.acts.inScope",
+    "agents.player.acts.bestScore",
+    "agents.player.acts.beatsMe",
+    "agents.player.acts.bestAndBetter",
+    "agents.player.acts.copyColor"
+  ],
+  "replace": {
+    "agents.player.execution.rules": [
+      "randomWalk",
+      "playRandomNeighbor",
+      "metabolism"
+    ]
+  },
+  "add": {
+    "attributes.turnsToDie": {
+      "type": "integer",
+      "label": "Turns to die",
+      "description": "Plays a player needs before it can die of a low score.",
+      "default": 5,
+      "min": 0,
+      "max": 1000
+    },
+    "attributes.repScore": {
+      "type": "integer",
+      "label": "Reproduction score",
+      "description": "A player reproduces when its recent score equals this exactly.",
+      "default": 5,
+      "min": 0,
+      "max": 100
+    },
+    "attributes.minDieScore": {
+      "type": "integer",
+      "label": "Minimum score to survive",
+      "description": "A player with a recent score at or below this dies, once it has played enough.",
+      "default": 3,
+      "min": -100,
+      "max": 100
+    },
+    "agents.player.acts.metabolism": {
+      "kind": "rule",
+      "space": "lattice",
+      "description": "A player whose last five plays score exactly the reproduction score starts counting its plays again, has an offspring of its colour on a random free neighbouring site (if there is one), and forgets all but its last play. Otherwise a player whose recent score is at or below the minimum, and that has played at least the turns to die, dies.",
+      "targets": [
+        "reproduces",
+        "doingBadly"
+      ]
+    },
+    "agents.player.acts.reproduces": {
+      "kind": "query",
+      "selected": "metabolism",
+      "function": "equal",
+      "inputs": [
+        {
+          "attribute": "player.totalScore"
+        },
+        {
+          "attribute": "repScore"
+        }
+      ],
+      "targets": [
+        "restartCount",
+        "forget1",
+        "forget2",
+        "forget3",
+        "forget4",
+        "doesNotReproduce"
+      ]
+    },
+    "agents.player.acts.restartCount": {
+      "kind": "set",
+      "selected": "metabolism",
+      "attribute": "player.count",
+      "parameter": {
+        "literal": 0
+      },
+      "targets": [
+        "freeSite"
+      ]
+    },
+    "agents.player.acts.freeSite": {
+      "kind": "select",
+      "selected": "metabolism",
+      "agent": "site",
+      "space": "lattice",
+      "targets": [
+        "nextToParent",
+        "birthFree"
+      ]
+    },
+    "agents.player.acts.nextToParent": {
+      "kind": "query",
+      "selected": "freeSite",
+      "function": "neighbor",
+      "targets": [
+        "birthPlace"
+      ]
+    },
+    "agents.player.acts.birthFree": {
+      "kind": "query",
+      "selected": "freeSite",
+      "function": "available",
+      "targets": [
+        "birthPlace"
+      ]
+    },
+    "agents.player.acts.birthPlace": {
+      "kind": "all",
+      "selected": "freeSite",
+      "targets": [
+        "baby"
+      ]
+    },
+    "agents.player.acts.baby": {
+      "kind": "create",
+      "selected": "freeSite",
+      "agent": "player",
+      "agentCount": {
+        "literal": 1
+      },
+      "targets": [
+        "babyScore",
+        "babyPayoff",
+        "babyCount",
+        "babyArrives",
+        "parentBlue"
+      ]
+    },
+    "agents.player.acts.babyScore": {
+      "kind": "set",
+      "selected": "baby",
+      "attribute": "player.totalScore",
+      "parameter": {
+        "attribute": "player.totalScore",
+        "selected": "metabolism"
+      }
+    },
+    "agents.player.acts.babyCount": {
+      "kind": "set",
+      "selected": "baby",
+      "attribute": "player.count",
+      "parameter": {
+        "attribute": "player.count",
+        "selected": "metabolism"
+      }
+    },
+    "agents.player.acts.babyArrives": {
+      "kind": "move",
+      "selected": "baby",
+      "destination": "freeSite"
+    },
+    "agents.player.acts.babyPayoff": {
+      "kind": "set",
+      "selected": "baby",
+      "attribute": "player.payoff",
+      "parameter": {
+        "attribute": "player.payoff",
+        "selected": "metabolism"
+      }
+    },
+    "agents.player.acts.parentBlue": {
+      "kind": "query",
+      "selected": "baby",
+      "function": "equal",
+      "inputs": [
+        {
+          "attribute": "player.color",
+          "selected": "metabolism"
+        },
+        {
+          "option": "player.color.blue"
+        }
+      ],
+      "targets": [
+        "babyBlue"
+      ]
+    },
+    "agents.player.acts.babyBlue": {
+      "kind": "set",
+      "selected": "baby",
+      "attribute": "player.color",
+      "parameter": {
+        "option": "player.color.blue"
+      }
+    },
+    "agents.player.acts.forget1": {
+      "kind": "set",
+      "selected": "metabolism",
+      "attribute": "player.play1",
+      "parameter": {
+        "literal": 0
+      }
+    },
+    "agents.player.acts.forget2": {
+      "kind": "set",
+      "selected": "metabolism",
+      "attribute": "player.play2",
+      "parameter": {
+        "literal": 0
+      }
+    },
+    "agents.player.acts.forget3": {
+      "kind": "set",
+      "selected": "metabolism",
+      "attribute": "player.play3",
+      "parameter": {
+        "literal": 0
+      }
+    },
+    "agents.player.acts.forget4": {
+      "kind": "set",
+      "selected": "metabolism",
+      "attribute": "player.play4",
+      "parameter": {
+        "literal": 0
+      }
+    },
+    "agents.player.acts.doesNotReproduce": {
+      "kind": "none",
+      "selected": "metabolism",
+      "targets": [
+        "fails"
+      ]
+    },
+    "agents.player.acts.doingBadly": {
+      "kind": "query",
+      "selected": "metabolism",
+      "function": "lesserorEqual",
+      "inputs": [
+        {
+          "attribute": "player.totalScore"
+        },
+        {
+          "attribute": "minDieScore"
+        }
+      ],
+      "targets": [
+        "playedEnough"
+      ]
+    },
+    "agents.player.acts.playedEnough": {
+      "kind": "query",
+      "selected": "metabolism",
+      "function": "greaterorEqual",
+      "inputs": [
+        {
+          "attribute": "player.count"
+        },
+        {
+          "attribute": "turnsToDie"
+        }
+      ],
+      "targets": [
+        "fails"
+      ]
+    },
+    "agents.player.acts.dies": {
+      "kind": "die",
+      "selected": "metabolism"
+    },
+    "agents.player.acts.fails": {
+      "kind": "all",
+      "selected": "metabolism",
+      "targets": [
+        "dies"
+      ]
+    }
+  }
+}

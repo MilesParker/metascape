@@ -41,7 +41,7 @@ const declare = (
   note?: string,
 ) =>
   bargainingModel({
-    name: `Emergence of Classes: ${name}`,
+    name: `Emergence of Classes: ${name} (coded)`,
     description,
     variant,
     provenance: {
@@ -57,7 +57,7 @@ const declare = (
 
 /** Untagged agents with memories of 20 to 100 encounters. */
 export const classesModelOne = declare(
-  'Model One (coded)',
+  'Model One',
   'BargainingModelOne',
   base,
   `${ABOUT} One population of identical agents.`,

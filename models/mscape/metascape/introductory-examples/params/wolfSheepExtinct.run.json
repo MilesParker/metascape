@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "wolfSheepExtinct",
+  "label": "Until all are gone",
+  "model": "wolfSheep",
+  "stopWhen": [
+    {
+      "all": [
+        { "measure": "count", "agent": "sheep", "min": 0, "max": 0 },
+        { "measure": "count", "agent": "wolf", "min": 0, "max": 0 }
+      ]
+    }
+  ]
+}

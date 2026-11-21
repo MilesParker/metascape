@@ -14,6 +14,7 @@ export {
 } from './measure';
 export {
   checkConstraints,
+  constraintsOf,
   lookupIn,
   resolveRunSpec,
   runSetups,

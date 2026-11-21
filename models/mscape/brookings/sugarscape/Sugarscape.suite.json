@@ -2,11 +2,15 @@
   "schemaVersion": 1,
   "id": "brookings-sugarscape",
   "name": "Sugarscape",
-  "description": "Epstein and Axtell's Sugarscape as implemented in Ascape: foraging and growback (II-1 to II-3), written as mscape models.",
+  "description": "Epstein and Axtell's Sugarscape as implemented in Ascape: foraging and growback (II-1 to II-3), neighbour networks, migration, seasons and pollution (II-5 to II-8), written as mscape models.",
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
-  "tags": ["resources", "economics", "demography"],
+  "tags": [
+    "resources",
+    "economics",
+    "demography"
+  ],
   "path": "book",
   "provenance": {
     "authors": "Joshua M. Epstein and Robert Axtell",
@@ -18,11 +22,15 @@
   "models": [
     {
       "file": "SugarscapeII1.mscape.json",
-      "provenance": { "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_1" }
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_1"
+      }
     },
     {
       "file": "SugarscapeII2.mscape.json",
-      "provenance": { "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_2" }
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_2"
+      }
     },
     {
       "file": "SugarscapeII3.mscape.json",
@@ -31,6 +39,36 @@
         "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_3",
         "note": "Written in mscape models and run by the interpreter; see the coded port beside it. Same rules as GAS_II_2; the legacy class only adds the population chart."
       }
+    },
+    {
+      "file": "SugarscapeII5.mscape.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_5"
+      },
+      "mview": "SugarscapeII5.mview.json"
+    },
+    {
+      "file": "SugarscapeII6.mscape.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_6",
+        "note": "Starts with 400 agents (GAS_Base.scapeSetup overrides the 350 set in createScape); the run stops after 50 periods. Written in mscape models and run by the interpreter; see the coded port beside it."
+      },
+      "runSpec": "params/II6.run.json"
+    },
+    {
+      "file": "SugarscapeII7.mscape.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_7"
+      },
+      "mview": "SugarscapeII7.mview.json"
+    },
+    {
+      "file": "SugarscapeII8.mscape.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_8",
+        "note": "Starts with 400 agents (GAS_Base.scapeSetup overrides the 300 set in createScape). Written in mscape models and run by the interpreter; see the coded port beside it."
+      },
+      "mview": "SugarscapeII8.mview.json"
     }
   ]
 }

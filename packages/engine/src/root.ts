@@ -270,6 +270,22 @@ export class RootScape<S extends ParameterSchema = ParameterSchema> extends Scap
       ...this.#parameters,
       [name]: value,
     } as Partial<ParameterValues<S>>);
+    const resolved = (this.#parameters as Record<string, number | string | boolean>)[name]!;
+    for (const listener of this.#parameterListeners) listener(name, resolved);
+  }
+
+  readonly #parameterListeners = new Set<
+    (name: string, value: number | string | boolean) => void
+  >();
+
+  /**
+   * Calls `listener` with the name and new value whenever a parameter is set with
+   * {@link setParameter}, for a model that keeps a copy of its parameters (a model
+   * written as an mscape model holds the model's attributes as values of its root
+   * scape) to keep it up to date, which is what makes a parameter live.
+   */
+  addParameterListener(listener: (name: string, value: number | string | boolean) => void): void {
+    this.#parameterListeners.add(listener);
   }
 
   /** The current period: the start period plus the iterations executed. */

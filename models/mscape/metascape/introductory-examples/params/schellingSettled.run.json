@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "schellingSettled",
+  "label": "Until settled",
+  "model": "schelling",
+  "stopWhen": [
+    {
+      "measure": "count",
+      "agent": "resident",
+      "attribute": "unhappy",
+      "qualifier": true,
+      "min": 0,
+      "max": 0
+    }
+  ]
+}

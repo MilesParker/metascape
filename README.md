@@ -7,17 +7,17 @@ Metascape is the successor to [Ascape](https://github.com/MilesParker/ascape) an
 [Eclipse Agent Modeling Platform](https://github.com/MilesParker/amp). It is a new design in
 TypeScript, not a port, and is not source-compatible with either.
 
-**Status:** early but working end to end. Studio runs 132 models: 127 written in TypeScript and
-5 written as data. Among them are the Brookings Institution models and the other examples
-from Ascape and Eclipse AMP, ported with their provenance. Open work is listed in
-[docs/roadmap.md](docs/roadmap.md).
+**Status:** early but working end to end. Studio's Library lists 114 models: 56 written as
+mscape models (data) and 58 still written in TypeScript. Among them are the Brookings Institution
+models and the other examples from Ascape and Eclipse AMP, with their provenance. Open work is
+listed in [docs/roadmap.md](docs/roadmap.md).
 
 ## Packages
 
 | Path              | Package             | Purpose                                                                               |
 | ----------------- | ------------------- | ------------------------------------------------------------------------------------- |
 | `packages/engine` | `@metascape/engine` | Headless engine: scapes and their spaces, rules, statistics, views, run control       |
-| `models`          | `@metascape/models` | The model catalogue: 32 suites, 141 models (see below)                                |
+| `models`          | `@metascape/models` | The model catalogue: 35 suites, 167 models (see below)                                |
 | `packages/spec`   | `@metascape/spec`   | Models as data: the mscape metamodel taken from MetaABM, checker and interpreter      |
 | `packages/react`  | `@metascape/react`  | Views, charts, run controls, rule and chart editing, a model runner                   |
 | `apps/studio`     | `@metascape/studio` | Browser app: a Library to find models and a Workbench to run, inspect and change them |
@@ -37,9 +37,9 @@ files and loads them.
 
 | Collection                              | Directory                  | Suites | Models |
 | --------------------------------------- | -------------------------- | ------ | ------ |
-| Introductory examples, mscape           | `models/mscape/metascape/` | 1      | 1      |
+| Introductory examples, mscape           | `models/mscape/metascape/` | 1      | 7      |
 | Introductory examples, coded            | `models/coded/metascape/`  | 1      | 8      |
-| Brookings Institution models, mscape    | `models/mscape/brookings/` | 6      | 14     |
+| Brookings Institution models, mscape    | `models/mscape/brookings/` | 9      | 34     |
 | Brookings Institution models, coded     | `models/coded/brookings/`  | 14     | 82     |
 | Ascape example models                   | `models/coded/ascape/`     | 3      | 23     |
 | Eclipse AMP example models, mscape      | `models/mscape/amp/`       | 6      | 12     |
@@ -49,6 +49,12 @@ The Brookings collection includes Sugarscape (every chapter II to IV variant), A
 Anasazi with the Long House Valley data, Civil Violence (every paper run), Norms, Retirement,
 Emergence of Classes, Emergence of Firms, the demographic and spatial Prisoner's Dilemmas,
 Diffusion, Conway's Life and others.
+
+Most of the introductory examples, Norms, the Coordination Game, the demographic Prisoner's
+Dilemma, Civil Violence, Emergence of Classes and Sugarscape II-1 to II-3 and II-5 to II-8 are
+written as mscape models as well; their coded versions stay for reference and speed, and Studio
+does not list a coded model that has an mscape version (its address still opens it). What is
+still only coded, and why, is in [docs/mscape-pilot/remaining-coded.md](docs/mscape-pilot/remaining-coded.md).
 
 Ported models are faithful to the legacy code, including its quirks and bugs: each suite's
 `README.md` lists every legacy class, how it was ported, and every kept bug or deviation. The

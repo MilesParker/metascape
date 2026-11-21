@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 2,
+  "id": "coordinationGameStep2",
+  "extends": "coordinationGameStep1",
+  "label": "Coordination Game: Step 2",
+  "description": "Step 1 with errors: with a given chance a player picks a colour at random instead of imitating. The chart adds the average payoff.",
+  "replace": {
+    "agents.player.acts.update.description": "Revises the colour once enough plays have been made (more than the five a player remembers). The player copies the colour of the best-scoring neighbour who scores more than it does, unless, with the error chance, it picks a colour at random.",
+    "agents.player.acts.enoughPlays.targets": [
+      "draw"
+    ]
+  },
+  "add": {
+    "attributes.error": {
+      "type": "integer",
+      "label": "Error (%)",
+      "description": "Chance in about 101 that a player picks a colour at random instead of revising by the rule.",
+      "default": 0,
+      "min": 0,
+      "max": 100
+    },
+    "agents.player.acts.draw": {
+      "kind": "evaluate",
+      "function": "randomInRange",
+      "inputs": [
+        {
+          "literal": 0
+        },
+        {
+          "literal": 100
+        }
+      ],
+      "selected": "update",
+      "targets": [
+        "sensible"
+      ]
+    },
+    "agents.player.acts.sensible": {
+      "kind": "query",
+      "function": "greaterorEqual",
+      "inputs": [
+        {
+          "evaluate": "draw"
+        },
+        {
+          "attribute": "error"
+        }
+      ],
+      "selected": "update",
+      "targets": [
+        "mistaken",
+        "betterOne"
+      ]
+    },
+    "agents.player.acts.mistaken": {
+      "kind": "none",
+      "selected": "update",
+      "targets": [
+        "mistake"
+      ]
+    },
+    "agents.player.acts.mistake": {
+      "kind": "cause",
+      "selected": "update",
+      "result": "pickAtRandom"
+    }
+  }
+}

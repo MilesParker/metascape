@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "prisonersDilemma",
+  "label": "Demographic Prisoner's Dilemma",
+  "description": "How the Demographic Prisoner's Dilemma is shown: the torus with its players, and their numbers by strategy.",
+  "summary": "Cooperators and defectors play, breed and die on a lattice; clusters of cooperation can survive.",
+  "views": {
+    "torus": {
+      "kind": "space",
+      "description": "The torus from above: a blue square for each cooperator and a red one for each defector.",
+      "space": "torus",
+      "title": "Torus",
+      "background": "#ffffff",
+      "legend": [
+        {
+          "color": "#3b7dd8",
+          "label": "Cooperator",
+          "mark": "agent"
+        },
+        {
+          "color": "#d9483b",
+          "label": "Defector",
+          "mark": "agent"
+        }
+      ],
+      "occupantShape": "square"
+    },
+    "population": {
+      "kind": "chart",
+      "description": "How many cooperators and defectors there are.",
+      "title": "Population by strategy",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "player",
+          "attribute": "strategy",
+          "qualifier": "cooperate",
+          "label": "Cooperators",
+          "color": "#3b7dd8"
+        },
+        {
+          "measure": "count",
+          "agent": "player",
+          "attribute": "strategy",
+          "qualifier": "defect",
+          "label": "Defectors",
+          "color": "#d9483b"
+        }
+      ],
+      "yMin": 0
+    },
+    "strategies": {
+      "kind": "chart",
+      "description": "The same numbers, as bars.",
+      "type": "bars",
+      "title": "Cooperators and defectors",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "player",
+          "attribute": "strategy",
+          "qualifier": "cooperate",
+          "label": "Cooperators",
+          "color": "#3b7dd8"
+        },
+        {
+          "measure": "count",
+          "agent": "player",
+          "attribute": "strategy",
+          "qualifier": "defect",
+          "label": "Defectors",
+          "color": "#d9483b"
+        }
+      ]
+    }
+  },
+  "measures": [
+    {
+      "measure": "average",
+      "agent": "player",
+      "attribute": "wealth"
+    }
+  ]
+}

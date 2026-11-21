@@ -2,7 +2,7 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { ChevronDown } from 'lucide-react';
 import type { ReactElement } from 'react';
-import { modelById, pathPosition, shortName, suiteOf, type ManifestModel } from '../catalog';
+import { pathPosition, shortName, siblingsOf, suiteOf, type ManifestModel } from '../catalog';
 import { cn } from '../lib/cn';
 import type { WorkbenchSearch } from '../lib/url-state';
 import {
@@ -69,6 +69,7 @@ export function ModelMenu({
   readonly mode: Mode;
 }): ReactElement {
   const suite = suiteOf(entry);
+  const siblings = siblingsOf(entry);
   const position = pathPosition(entry);
   const navigate = useNavigate();
   return (
@@ -80,14 +81,14 @@ export function ModelMenu({
             type="button"
             className="flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-[13px] hover:bg-panel"
           >
-            {suite.models.length > 1 && (
+            {siblings.length > 1 && (
               <span className="hidden max-w-[18ch] truncate text-muted lg:inline">
                 {suite.name}
                 <span className="text-faint"> /</span>
               </span>
             )}
             <h1 className="min-w-0 truncate font-semibold">
-              {suite.models.length > 1 ? shortName(entry) : entry.name}
+              {siblings.length > 1 ? shortName(entry) : entry.name}
             </h1>
             {position && (
               <span className="font-mono text-2xs text-faint tnum">
@@ -98,9 +99,9 @@ export function ModelMenu({
           </button>
         </MenuTrigger>
         <MenuContent align="start" className="max-h-[70vh] w-[min(92vw,380px)] overflow-auto">
-          {suite.models.length > 1 &&
-            suite.models.map((id, i) => {
-              const model = modelById(id)!;
+          {siblings.length > 1 &&
+            siblings.map((model, i) => {
+              const id = model.id;
               const current = id === entry.id;
               return (
                 <MenuItem
@@ -127,7 +128,7 @@ export function ModelMenu({
                 </MenuItem>
               );
             })}
-          {suite.models.length > 1 && <MenuSeparator />}
+          {siblings.length > 1 && <MenuSeparator />}
           <MenuItem onSelect={() => void navigate({ to: '/', search: {} })}>Library</MenuItem>
         </MenuContent>
       </Menu>

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "brookings-classes",
   "name": "Emergence of Classes",
-  "description": "A multi-agent bargaining model in which conventions about fair shares emerge from local encounters, written as an mscape model.",
+  "description": "A multi-agent bargaining model in which conventions about fair shares, and between tagged groups unequal shares, emerge from local encounters, written as mscape models.",
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
@@ -13,9 +13,8 @@
   "provenance": {
     "authors": "Robert L. Axtell, Joshua M. Epstein and H. Peyton Young",
     "citation": "Axtell, R. L., Epstein, J. M., & Young, H. P. (2001). The emergence of classes in a multi-agent bargaining model. In S. N. Durlauf & H. P. Young (Eds.), Social Dynamics. MIT Press.",
-    "portedFrom": "Ascape 5.6.1, edu.brook.classes.BargainingModelOne",
     "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.",
-    "note": "Written in mscape models from the coded port. Each memory is an agent held by its bargainer; there is no simplex view. Figures 2 and 3 are its runs."
+    "note": "Written in mscape models from the coded ports, which are beside them. Each memory is an agent held by its bargainer; there are no simplex views. The figures of the paper are run specs of the models, where the coded ports have a model for each figure."
   },
   "mview": "EmergenceOfClasses.mview.json",
   "models": [
@@ -24,7 +23,29 @@
       "runSpecs": [
         "params/figure2.run.json",
         "params/figure3.run.json"
+      ],
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.classes.BargainingModelOne"
+      }
+    },
+    {
+      "file": "ClassesModelTwo.mscape.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.classes.BargainingModelTwo"
+      },
+      "runSpecs": [
+        "params/figure6.run.json",
+        "params/figure7.run.json",
+        "params/figure8.run.json",
+        "params/figure9.run.json"
       ]
+    },
+    {
+      "file": "ClassesModelPeyton.mscape.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.classes.BargainingModelPeyton",
+        "note": "Demands are 0.1, 0.3 and 0.5 of the pie, as the legacy class sets them."
+      }
     }
   ]
 }

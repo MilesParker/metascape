@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "demographicPdDemo",
+  "extends": "demographicPd",
+  "label": "Demographic Prisoner's Dilemma (PD2DDemo)",
+  "description": "As the other models, but only the wealth statistics are recorded, as in the legacy PD2DDemo.",
+  "replace": {
+    "measures": [
+      {
+        "measure": "average",
+        "agent": "player",
+        "attribute": "wealth",
+        "where": {
+          "attribute": "strategy",
+          "value": "defect"
+        }
+      },
+      {
+        "measure": "average",
+        "agent": "player",
+        "attribute": "wealth",
+        "where": {
+          "attribute": "strategy",
+          "value": "cooperate"
+        }
+      },
+      {
+        "measure": "average",
+        "agent": "player",
+        "attribute": "wealth"
+      }
+    ]
+  }
+}

@@ -92,6 +92,10 @@ export async function loadSuite(found: SuiteSource): Promise<Suite> {
     }
     return found;
   };
+  const runSpecOf = async (entry: MscapeEntry): Promise<RunSpec | undefined> =>
+    typeof entry.runSpec === 'string'
+      ? parseRunSpec(await json(source, entry.runSpec))
+      : entry.runSpec;
   const runSpecsOf = (entry: MscapeEntry): Promise<RunSpec[]> =>
     Promise.all(
       (entry.runSpecs ?? []).map(async (spec) =>
@@ -114,10 +118,11 @@ export async function loadSuite(found: SuiteSource): Promise<Suite> {
           };
         }
         const mviewFile = entry.mview ?? suite.mview;
-        const [file, mview, runSpecs, methods] = await Promise.all([
+        const [file, mview, runSpecs, runSpec, methods] = await Promise.all([
           json(source, entry.file),
           mviewFile === undefined ? undefined : mviewIn(mviewFile),
           runSpecsOf(entry),
+          runSpecOf(entry),
           entry.methods === undefined
             ? undefined
             : (exported(source, entry.methods) as Promise<MethodImplementations>),
@@ -126,6 +131,7 @@ export async function loadSuite(found: SuiteSource): Promise<Suite> {
           provenance: provenanceOf(suite, entry),
           ...(mview && { mview }),
           ...(runSpecs.length > 0 && { runSpecs }),
+          ...(runSpec && { runSpec }),
           ...(methods && { methods }),
           ...(entry.tags && { tags: entry.tags }),
           bases: await basesFor(file),

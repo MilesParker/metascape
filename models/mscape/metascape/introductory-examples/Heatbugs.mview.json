@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "heatbugs",
+  "label": "Heatbugs",
+  "description": "How Heatbugs is shown: the heat of the lattice with the bugs on it, and the bugs' mean unhappiness.",
+  "summary": "Bugs that like a certain warmth give off heat and huddle into clusters that wander and dissolve.",
+  "views": {
+    "lattice": {
+      "kind": "space",
+      "description": "The lattice from above: sites shaded by their heat, and the bugs on them.",
+      "space": "lattice",
+      "title": "Heat and bugs",
+      "legend": [
+        {
+          "color": "#3fa45b",
+          "label": "Bug",
+          "mark": "agent"
+        },
+        {
+          "color": "#fff5c8",
+          "label": "Hottest"
+        },
+        {
+          "color": "#bf5127",
+          "label": "Warm"
+        },
+        {
+          "color": "#080810",
+          "label": "Cold"
+        }
+      ],
+      "occupantShape": "circle"
+    },
+    "unhappiness": {
+      "kind": "chart",
+      "description": "How far, on average, the bugs are from the temperature they like.",
+      "title": "Mean unhappiness",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "heatBug",
+          "attribute": "unhappiness",
+          "label": "Mean unhappiness",
+          "color": "#e8833a"
+        }
+      ]
+    }
+  },
+  "measures": [
+    {
+      "measure": "maximum",
+      "agent": "heatBug",
+      "attribute": "unhappiness"
+    },
+    {
+      "measure": "sum",
+      "agent": "heatCell",
+      "attribute": "heat"
+    }
+  ]
+}

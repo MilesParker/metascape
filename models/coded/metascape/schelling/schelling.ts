@@ -111,7 +111,7 @@ export class Resident extends CellOccupant<SchellingCell> {
  * Schelling's segregation model.
  */
 export const schelling = defineModel({
-  name: 'Schelling segregation',
+  name: 'Schelling segregation (coded)',
   summary:
     'Residents who want only a few like neighbours still end up in sharply divided neighbourhoods.',
   tags: ['segregation', 'social'],

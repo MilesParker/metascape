@@ -10,7 +10,7 @@ import { parseModel } from '../metamodel/schema';
 import type { Model } from '../metamodel/types';
 import { checkRunSpec, checkRunTest } from './check';
 import { describeConstraint, measurementLabel } from './measure';
-import { checkConstraints, lookupIn, resolveRunSpec, runsOf } from './runs';
+import { checkConstraints, lookupIn, resolveRunSpec, runsOf, stopConditions } from './runs';
 import { parseRunSpec, parseRunTest } from './schema';
 import type { RunSpec, RunTest } from './types';
 
@@ -175,6 +175,63 @@ describe('runs of a run spec', () => {
       'incorporates spec',
     );
     expect(() => resolveRunSpec(spec({ incorporates: ['x'] }))).toThrow('missing');
+  });
+});
+
+describe('stop conditions held together', () => {
+  const both = spec({
+    stopWhen: [
+      {
+        all: [
+          { measure: 'count', agent: 'walker', min: 0, max: 0 },
+          {
+            measure: 'count',
+            agent: 'walker',
+            attribute: 'awake',
+            qualifier: true,
+            min: 0,
+            max: 0,
+          },
+        ],
+      },
+    ],
+  });
+
+  it('parse, and are checked constraint by constraint', () => {
+    expect(parseRunSpec(JSON.parse(JSON.stringify(both)))).toEqual(both);
+    expect(checkRunSpec(both, model)).toEqual([]);
+    const wrong = spec({
+      stopWhen: [
+        {
+          all: [
+            { measure: 'count', agent: 'nobody', min: 0, max: 0 },
+            { measure: 'count', agent: 'walker', min: 0, max: 0 },
+          ],
+        },
+      ],
+    });
+    expect(checkRunSpec(wrong, model).map((d) => d.path)).toEqual(['stopWhen[0].all[0].agent']);
+    expect(() =>
+      parseRunSpec({
+        ...both,
+        stopWhen: [{ all: [{ measure: 'count', agent: 'walker', min: 0, max: 0 }] }],
+      }),
+    ).toThrow();
+  });
+
+  it('stop a run only when every constraint holds, and say why in both words', () => {
+    const [condition] = stopConditions(model, both.stopWhen!);
+    expect(condition!.reason).toContain(' and ');
+    const held = (a: number, b: number) =>
+      condition!.holds({
+        data: {
+          series: [{ id: 'walker.count' }, { id: 'walker.awake' }],
+          latest: (id: string) => (id === 'walker.count' ? a : b),
+        },
+      } as never);
+    expect(held(0, 0)).toBe(true);
+    expect(held(0, 3)).toBe(false);
+    expect(held(2, 0)).toBe(false);
   });
 });
 

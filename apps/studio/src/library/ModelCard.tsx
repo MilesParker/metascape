@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EPL-2.0
 import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
-import { sourceOf, type ManifestSuite, type ManifestModel } from '../catalog';
+import { listedIn, sourceOf, type ManifestSuite, type ManifestModel } from '../catalog';
 import { cn } from '../lib/cn';
 
 /** A model's pre-rendered picture, crisp for lattices, letterboxed in its box. */
@@ -50,7 +50,7 @@ export function SuiteCard({
   readonly suite: ManifestSuite;
   readonly model: ManifestModel;
 }): ReactElement {
-  const count = suite.models.length;
+  const count = listedIn(suite).length;
   const summary = count > 1 ? (suite.description ?? model.summary) : model.summary;
   return (
     <Link

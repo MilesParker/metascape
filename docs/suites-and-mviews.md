@@ -83,6 +83,7 @@ const mscapeEntry = z.strictObject({
   file: file('.mscape.json'),
   mview: file('.mview.json').optional(), // in place of the suite's
   runSpecs: z.array(z.union([file('.run.json'), runSpecSchema])).optional(), // files, or inline
+  runSpec: z.union([file('.run.json'), runSpecSchema]).optional(), // the run it runs by, unless another is chosen
   methods: moduleRef.optional(), // hand-written method implementations (R21)
 });
 
@@ -117,6 +118,13 @@ on and are edited like any other: `translate-examples` no longer overwrites a mo
 already there, nor a run spec or run test (it still writes the diagnostics), and the tests that held
 the files to the translation byte for byte are gone. So the labels of the run specs are in their
 files too (`"label": "Low transmission"`).
+
+A model that stops itself (Schelling once nobody is unhappy, Wolf Sheep Predation once no sheep and no
+wolves are left) names the run spec it runs by unless another is chosen, as `runSpec` in its entry: a
+file or a run spec written there. Its values become the parameters' defaults, and its stop period and
+`stopWhen` conditions the model's. `runSpecs` are the other runs it offers. A `stopWhen` condition is a
+constraint, or several that hold together (`{ "all": [...] }`); a run stops at the end of the first
+period in which one condition holds.
 
 There are no organization files: each suite states its organization, licence and provenance in full.
 Run specs are files (`params/Name.run.json`, as AMP kept them; the Brookings run specs are there too)
@@ -168,10 +176,25 @@ const spaceView = z.strictObject({
   hidden: z.boolean().optional(),
   legend: z.array(legendEntry).optional(),
   background: color.optional(),
+  style: id.optional(), // for a lattice: which of its agents' styles to draw with (default: the first)
   occupantShape: z.enum(['circle', 'square']).optional(), // default: from the occupants' style
 });
 
-const view = z.discriminatedUnion('kind', [chartView, spaceView]);
+/** A histogram of an attribute over the agents of a type, as of the latest period (Ascape's histogram chart). */
+const histogramView = z.strictObject({
+  kind: z.literal('histogram'),
+  description,
+  title: z.string(),
+  agent: path, // an agent type of the root scape
+  attribute: id, // a numeric attribute of it
+  bins: z.number().int().min(1),
+  min: finite, // values outside count in the first or last bin
+  max: finite,
+  color: color.optional(),
+  role,
+});
+
+const view = z.discriminatedUnion('kind', [chartView, histogramView, spaceView]);
 
 const periodView = z.strictObject({
   description,
@@ -209,18 +232,43 @@ export const mviewSchema = z.strictObject({
 });
 ```
 
+A measurement may also say `where: { attribute, value }`: a measure of a numeric attribute over only the
+agents whose state or boolean attribute has that value (the mean wealth of the cooperators), recorded as
+`agent.attribute@where=value.mean` (not in ATest; Brookings' Demographic Prisoner's Dilemma records
+wealth and age that way).
+
+`where` may say `not: true`, to measure the agents whose attribute has any other value (the means over the
+citizens who are not jailed).
+
+A chart series may instead be a **formula** worked out from measurements as the run goes:
+`{ "formula": { "ratio": [A, B] }, "label": "Quiescent ratio" }`, where A and B are measurements or
+formulas, and the other forms are `{ "product": [A, B] }`, `{ "sum": [A, B] }` and `{ "scale": A, "by": 1000 }`. A measurement's agent may be `.`, the root scape, for one of its attributes (a parameter, or a value the model's rules keep), such as the legitimacy a run changes as it goes; its series are named by the model's ID. A ratio is 0
+where its divisor is 0. A formula is recorded as a series named `formula.<view ID>.<index>`. (Civil
+Violence's Quiescent ratio and Tension, and its legitimacy scaled to chart beside the counts, are formulas
+or measures this way; the gap listed in the roadmap for them is closed.)
+
+A lattice may have several space views, each with the `style` it is drawn with (Norms shows its ring
+by norm and by radius, which are two styles of the one kind of agent); that settles the first half of
+question Q2 below.
+
+A series' measure is `count`, `average`, `sum`, `minimum`, `maximum`, `variance`, `deviation` (standard
+deviation) or `gini`. The last three are not in ATest: `variance` and `deviation` for Norms' sampling
+radius, `gini` for Sugarscape's wealth (the Gini coefficient of a numeric attribute, recorded as
+`agent.attribute.gini`).
+
 What each part becomes in Studio, through `compileModel(model, { mview })`:
 
-| mview          | engine model                                                                                           | Studio                     |
-| -------------- | ------------------------------------------------------------------------------------------------------ | -------------------------- |
-| chart views    | `views()`: time series or bars views                                                                   | charts                     |
-| space views    | the views the interpreter adds to each space: title, role, legend, background, occupant shape, or none | the stage and side views   |
-| `measures`     | recorded series                                                                                        | data, export               |
-| `period`       | `period` (`startOf` for a start held by a parameter)                                                   | the transport, chart axes  |
-| `explorations` | `explorations`; agent and act IDs become scape and rule names                                          | Things to try              |
-| `fields`       | `fields`, flattened to attribute IDs                                                                   | the inspector              |
-| `live`         | `live` on those parameters                                                                             | the parameter panel        |
-| `summary`      | `summary`                                                                                              | the Library, the workbench |
+| mview           | engine model                                                                                           | Studio                     |
+| --------------- | ------------------------------------------------------------------------------------------------------ | -------------------------- |
+| chart views     | `views()`: time series or bars views                                                                   | charts                     |
+| histogram views | `views()`: histogram views of a distribution the interpreter collects (`histogram.<view ID>`)          | histograms                 |
+| space views     | the views the interpreter adds to each space: title, role, legend, background, occupant shape, or none | the stage and side views   |
+| `measures`      | recorded series                                                                                        | data, export               |
+| `period`        | `period` (`startOf` for a start held by a parameter)                                                   | the transport, chart axes  |
+| `explorations`  | `explorations`; agent and act IDs become scape and rule names                                          | Things to try              |
+| `fields`        | `fields`, flattened to attribute IDs                                                                   | the inspector              |
+| `live`          | `live` on those parameters, which reach the model's attributes while it runs (`setParameter`)          | the parameter panel        |
+| `summary`       | `summary`                                                                                              | the Library, the workbench |
 
 Everything an mview names is an element of the model by its ID, as a run spec names it: agent types,
 attributes, spaces, rule acts, parameters (`maxVision`, `world.periodic`). So one mview serves every
@@ -279,6 +327,17 @@ types for it. A script that reads the whole catalogue no longer runs under `tsx`
 (`amp-…`, `ascape-…`, `brookings-…`, `metascape-…`), and puts each mscape suite just before its coded
 twin (`brookings-life`, `brookings-life-coded`). The Library still shows the introductory models first
 (Studio's `introductory` list). See question Q1.
+
+**Coded models that have an mscape version are not listed** (2026-11-21). The manifest generator
+(`apps/studio/src/catalog/manifest.test.ts`) gives a model `replacedBy`, the id of the mscape model, when
+its suite is the `-coded` twin of an mscape suite and its name without " (coded)" is the name of one of
+that suite's models, or is that model's name and the label of one of its runs (the paper's runs and
+figures, which are run specs of an mscape model, as `Civil Violence: Model I, Run 3` or
+`Emergence of Classes: Figure 2`). The Library, its search and the command palette list only models
+without one, and a suite with none is not listed; the address of a replaced model still opens it, and
+its menu lists it among the models of its suite. A coded suite that is only partly converted
+(Sugarscape from II-4 and the chapters after II, the introductory Boids) lists what is
+left. System dynamics (SIR) and the Anasazi models have no mscape version and stay listed.
 
 ## Where TypeScript remains
 

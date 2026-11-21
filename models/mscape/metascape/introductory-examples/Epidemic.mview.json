@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "id": "epidemic",
+  "label": "Epidemic (SIR on a small-world network)",
+  "description": "How the Epidemic is shown: the network of contacts, and the people who are susceptible, infected and recovered.",
+  "summary": "An infection spreads over a small-world network of contacts until it burns out.",
+  "views": {
+    "ring": {
+      "kind": "space",
+      "space": "ring",
+      "hidden": true
+    },
+    "contacts": {
+      "kind": "space",
+      "description": "The people as nodes, joined to their contacts, coloured by their condition.",
+      "space": "contacts",
+      "title": "Contact network",
+      "legend": [
+        {
+          "color": "#3b7dd8",
+          "label": "Susceptible",
+          "mark": "agent"
+        },
+        {
+          "color": "#d9483b",
+          "label": "Infected",
+          "mark": "agent"
+        },
+        {
+          "color": "#3fa45b",
+          "label": "Recovered",
+          "mark": "agent"
+        }
+      ]
+    },
+    "course": {
+      "kind": "chart",
+      "description": "How many people are susceptible, infected and recovered, period by period.",
+      "title": "S, I and R over time",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "person",
+          "attribute": "health",
+          "qualifier": "susceptible",
+          "label": "Susceptible",
+          "color": "#3b7dd8"
+        },
+        {
+          "measure": "count",
+          "agent": "person",
+          "attribute": "health",
+          "qualifier": "infected",
+          "label": "Infected",
+          "color": "#d9483b"
+        },
+        {
+          "measure": "count",
+          "agent": "person",
+          "attribute": "health",
+          "qualifier": "recovered",
+          "label": "Recovered",
+          "color": "#3fa45b"
+        }
+      ],
+      "yMin": 0
+    },
+    "now": {
+      "kind": "chart",
+      "type": "bars",
+      "description": "How many are susceptible, infected and recovered now.",
+      "title": "S, I and R now",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "person",
+          "attribute": "health",
+          "qualifier": "susceptible",
+          "label": "Susceptible",
+          "color": "#3b7dd8"
+        },
+        {
+          "measure": "count",
+          "agent": "person",
+          "attribute": "health",
+          "qualifier": "infected",
+          "label": "Infected",
+          "color": "#d9483b"
+        },
+        {
+          "measure": "count",
+          "agent": "person",
+          "attribute": "health",
+          "qualifier": "recovered",
+          "label": "Recovered",
+          "color": "#3fa45b"
+        }
+      ],
+      "yMin": 0
+    }
+  },
+  "explorations": {
+    "addShortcuts": {
+      "title": "Add shortcuts",
+      "description": "Rewire a fifth of the links at random: the outbreak no longer creeps round the ring.",
+      "parameters": {
+        "rewire": 0.2
+      }
+    },
+    "wearingOff": {
+      "title": "Immunity that wears off",
+      "description": "Recovered people become susceptible again after 20 periods; look for waves.",
+      "parameters": {
+        "immunityPeriod": 20
+      }
+    },
+    "lessCatching": {
+      "title": "A less catching disease",
+      "description": "Halve the transmission probability while it spreads.",
+      "parameters": {
+        "transmission": 0.05
+      }
+    }
+  },
+  "fields": {
+    "person": {
+      "timer": "Periods in this condition",
+      "everInfected": "Ever infected",
+      "infectedContacts": null,
+      "toInfected": null,
+      "toRecovered": null,
+      "toSusceptible": null,
+      "key": null,
+      "rank": null
+    }
+  },
+  "live": [
+    "transmission",
+    "infectiousPeriod",
+    "immunityPeriod"
+  ]
+}

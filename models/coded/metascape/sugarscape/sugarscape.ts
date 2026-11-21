@@ -164,7 +164,7 @@ export function gini(sorted: Float64Array, n: number): number {
  * Epstein and Axtell's basic Sugarscape.
  */
 export const sugarscape = defineModel({
-  name: 'Sugarscape',
+  name: 'Sugarscape (coded)',
   summary:
     'Agents roam a landscape of sugar, eat to survive, and a skewed distribution of wealth emerges.',
   tags: ['resources', 'economics', 'inequality'],

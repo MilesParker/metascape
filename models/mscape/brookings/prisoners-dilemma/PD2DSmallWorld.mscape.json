@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 2,
+  "id": "pd2dSmallWorld",
+  "extends": "pd2d",
+  "label": "Demographic PD: PD2DSmallWorld",
+  "description": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge. (In the legacy source this variant still uses the von Neumann lattice: its small-world lattice line is commented out, so it is PD2D with a rebuilt lattice.)"
+}

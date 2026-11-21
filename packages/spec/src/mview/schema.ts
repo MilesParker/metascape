@@ -15,7 +15,10 @@ import {
 import {
   MVIEW_SCHEMA_VERSION,
   type ChartSeries,
+  type Formula,
+  type FormulaSeries,
   type ChartView,
+  type HistogramView,
   type Exploration,
   type LegendEntry,
   type MView,
@@ -35,16 +38,45 @@ const chartSeries: z.ZodType<ChartSeries> = z.strictObject({
   color: color.optional(),
 });
 
+const formula: z.ZodType<Formula> = z.lazy(() =>
+  z.union([
+    measurementSchema,
+    z.strictObject({ ratio: z.tuple([formula, formula]) }),
+    z.strictObject({ product: z.tuple([formula, formula]) }),
+    z.strictObject({ sum: z.tuple([formula, formula]) }),
+    z.strictObject({ scale: formula, by: finite }),
+  ]),
+);
+
+const formulaSeries: z.ZodType<FormulaSeries> = z.strictObject({
+  formula,
+  label: z.string(),
+  color: color.optional(),
+});
+
 const chartView: z.ZodType<ChartView> = z.strictObject({
   kind: z.literal('chart'),
   description,
   type: z.enum(['timeSeries', 'bars']).optional(),
   title: z.string(),
-  series: z.array(chartSeries).min(1, 'A chart has at least one series'),
+  series: z.array(z.union([chartSeries, formulaSeries])).min(1, 'A chart has at least one series'),
   role,
   yMin: finite.optional(),
   yMax: finite.optional(),
   yLabel: z.string().optional(),
+});
+
+const histogramView: z.ZodType<HistogramView> = z.strictObject({
+  kind: z.literal('histogram'),
+  description,
+  title: z.string(),
+  agent: path,
+  attribute: id,
+  bins: z.number().int().min(1, 'A histogram has at least one bin'),
+  min: finite,
+  max: finite,
+  color: color.optional(),
+  role,
 });
 
 const legendEntry: z.ZodType<LegendEntry> = z.strictObject({
@@ -63,11 +95,13 @@ const spaceView: z.ZodType<SpaceView> = z.strictObject({
   hidden: z.boolean().optional(),
   legend: z.array(legendEntry).optional(),
   background: color.optional(),
+  style: id.optional(),
   occupantShape: z.enum(['circle', 'square']).optional(),
 });
 
 const view: z.ZodType<View> = z.discriminatedUnion('kind', [
   chartView as z.ZodType<ChartView> & z.ZodObject,
+  histogramView as z.ZodType<HistogramView> & z.ZodObject,
   spaceView as z.ZodType<SpaceView> & z.ZodObject,
 ]);
 

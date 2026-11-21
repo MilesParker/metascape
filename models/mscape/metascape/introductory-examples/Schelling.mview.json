@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "schelling",
+  "label": "Schelling segregation",
+  "description": "How Schelling is shown: the town, and a chart of how many residents are unhappy and how many of their neighbours are like themselves.",
+  "summary": "Residents who want only a few like neighbours still end up in sharply divided neighbourhoods.",
+  "views": {
+    "town": {
+      "kind": "space",
+      "description": "The town from above: each site holds a resident of one group or none.",
+      "space": "town",
+      "title": "Town",
+      "legend": [
+        {
+          "color": "#3b7dd8",
+          "label": "Group A",
+          "mark": "agent"
+        },
+        {
+          "color": "#e8833a",
+          "label": "Group B",
+          "mark": "agent"
+        },
+        {
+          "color": "#ececee",
+          "label": "Empty"
+        }
+      ],
+      "background": "#ececee",
+      "occupantShape": "square"
+    },
+    "unhappiness": {
+      "kind": "chart",
+      "description": "How many residents are unhappy where they are, and the average share of like neighbours, which rises as the groups separate.",
+      "title": "Unhappiness and segregation",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "resident",
+          "attribute": "unhappy",
+          "qualifier": true,
+          "label": "Unhappy",
+          "color": "#d9483b"
+        },
+        {
+          "measure": "average",
+          "agent": "resident",
+          "attribute": "likeShare",
+          "label": "Like neighbours",
+          "color": "#2a9d8f"
+        }
+      ]
+    }
+  },
+  "explorations": {
+    "veryTolerantResidents": {
+      "description": "Lower the share of like neighbours each resident wants. How low before the pattern fades?",
+      "title": "Very tolerant residents",
+      "parameters": {
+        "tolerance": 0.25
+      }
+    },
+    "aCrowdedCity": {
+      "description": "Fewer empty homes to move to: segregation forms more slowly, if at all.",
+      "title": "A crowded city",
+      "parameters": {
+        "density": 0.97
+      }
+    }
+  }
+}

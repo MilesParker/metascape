@@ -32,6 +32,38 @@ export interface Described {
 /** Where a tool puts a view: `stage` for the main picture of the model, `aside` for a supporting one. */
 export type ViewRole = 'stage' | 'aside';
 
+/**
+ * A value worked out from measurements, as a run goes: a measurement, the ratio of two
+ * (0 when the second is 0), their product, their sum, or one scaled by a number. Not in ATest.
+ */
+export type Formula =
+  | Measurement
+  | { ratio: [Formula, Formula] }
+  | { product: [Formula, Formula] }
+  | { sum: [Formula, Formula] }
+  | { scale: Formula; by: number };
+
+/** One line of a chart worked out from measurements, such as the share of the free who are quiescent. */
+export interface FormulaSeries {
+  formula: Formula;
+  /** Required: a formula has no name in the model's labels. */
+  label: string;
+  color?: ColorText | undefined;
+}
+
+/** Whether a series of a chart is a formula. */
+export const isFormulaSeries = (series: ChartSeries | FormulaSeries): series is FormulaSeries =>
+  'formula' in series;
+
+/** The measurements a formula is made of. */
+export function formulaMeasurements(formula: Formula): Measurement[] {
+  if ('measure' in formula) return [formula];
+  if ('ratio' in formula) return formula.ratio.flatMap(formulaMeasurements);
+  if ('product' in formula) return formula.product.flatMap(formulaMeasurements);
+  if ('sum' in formula) return formula.sum.flatMap(formulaMeasurements);
+  return formulaMeasurements(formula.scale);
+}
+
 /** One line of a chart: a measure, and how to show it. */
 export interface ChartSeries extends Measurement {
   /** Default: from the labels of the model (`Count(Individual.Status=Dead)` is "Dead"). */
@@ -48,12 +80,32 @@ export interface ChartView extends Described {
   /** Default `timeSeries`. */
   type?: 'timeSeries' | 'bars' | undefined;
   title: string;
-  series: ChartSeries[];
+  series: (ChartSeries | FormulaSeries)[];
   role?: ViewRole | undefined;
   yMin?: number | undefined;
   yMax?: number | undefined;
   /** What the y axis measures, such as "individuals". */
   yLabel?: string | undefined;
+}
+
+/**
+ * A histogram of an attribute over the agents of a type, as of the latest
+ * period (Ascape's histogram chart): how many have a value in each of equal
+ * bins from `min` to `max`. Values outside count in the first or last bin.
+ */
+export interface HistogramView extends Described {
+  kind: 'histogram';
+  title: string;
+  /** The agent type, by its path from the root scape. */
+  agent: AgentId;
+  /** A numeric attribute of the agent type. */
+  attribute: string;
+  /** The number of bins. */
+  bins: number;
+  min: number;
+  max: number;
+  color?: ColorText | undefined;
+  role?: ViewRole | undefined;
 }
 
 /** One entry of a view's colour key. */
@@ -87,12 +139,19 @@ export interface SpaceView extends Described {
   /** What the colours mean. Without it, tools show the colours present, unlabelled. */
   legend?: LegendEntry[] | undefined;
   background?: ColorText | undefined;
+  /**
+   * For a lattice: the ID of the style its agents (the cells, and whatever stands on them) are
+   * drawn with, where they have one of that ID, else their first. A lattice may have several
+   * views, each with a style of its own, such as a view of the norms its cells hold and another
+   * of their radii.
+   */
+  style?: string | undefined;
   /** For a lattice: the shape occupants are drawn as. Default: from their style. */
   occupantShape?: 'circle' | 'square' | undefined;
 }
 
 /** Any view of an mview. */
-export type View = ChartView | SpaceView;
+export type View = ChartView | HistogramView | SpaceView;
 
 /** What the model's periods are, such as years starting in AD 800. */
 export interface PeriodView extends Described {

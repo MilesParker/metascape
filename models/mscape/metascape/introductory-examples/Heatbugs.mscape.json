@@ -1,0 +1,1282 @@
+{
+  "schemaVersion": 2,
+  "id": "heatbugs",
+  "label": "Heatbugs",
+  "description": "The Heatbugs model from the Swarm toolkit (Santa Fe Institute, Minar, Burkhart, Langton and Askenazi, 1996). Bugs radiate heat and try to sit at a preferred temperature, while the heat diffuses and evaporates across a torus. No bug is told to cluster, yet the swarm gathers into warm clumps that drift about as each bug seeks the right temperature, a standard illustration of self-organization from purely local rules.",
+  "language": "typescript",
+  "attributes": {
+    "bugs": {
+      "type": "integer",
+      "label": "Bugs",
+      "description": "Number of heat bugs.",
+      "default": 200,
+      "min": 0,
+      "max": 5000
+    },
+    "idealMin": {
+      "type": "real",
+      "label": "Ideal min",
+      "description": "Lowest preferred temperature.",
+      "default": 12,
+      "min": 0,
+      "max": 200
+    },
+    "idealMax": {
+      "type": "real",
+      "label": "Ideal max",
+      "description": "Highest preferred temperature.",
+      "default": 40,
+      "min": 0,
+      "max": 200
+    },
+    "outputMin": {
+      "type": "real",
+      "label": "Output min",
+      "description": "Lowest heat a bug adds per period.",
+      "default": 3,
+      "min": 0,
+      "max": 50
+    },
+    "outputMax": {
+      "type": "real",
+      "label": "Output max",
+      "description": "Highest heat a bug adds per period.",
+      "default": 10,
+      "min": 0,
+      "max": 50
+    },
+    "diffusionRate": {
+      "type": "real",
+      "label": "Diffusion rate",
+      "description": "Fraction of its heat each cell shares with its neighbors per period.",
+      "default": 0.5,
+      "min": 0,
+      "max": 1
+    },
+    "evaporationRate": {
+      "type": "real",
+      "label": "Evaporation rate",
+      "description": "Fraction of heat lost from each cell per period.",
+      "default": 0.03,
+      "min": 0,
+      "max": 1
+    },
+    "randomMove": {
+      "type": "real",
+      "label": "Random move",
+      "description": "Probability that a bug moves to a random free neighbor instead.",
+      "default": 0.1,
+      "min": 0,
+      "max": 1
+    },
+    "maxHeat": {
+      "type": "real",
+      "label": "Display max heat",
+      "description": "The heat shown as brightest in the grid view.",
+      "default": 60,
+      "min": 1,
+      "max": 1000
+    }
+  },
+  "spaces": {
+    "lattice": {
+      "kind": "grid",
+      "neighborhood": "moore",
+      "dimensions": [
+        "width",
+        "height"
+      ],
+      "label": "Heat and bugs",
+      "description": "The sites the bugs live on and whose heat diffuses, 50 by 50 by default. The edges join up, so the lattice is a torus, and a site has eight neighbours.",
+      "borderRule": "periodic",
+      "attributes": {
+        "width": {
+          "type": "integer",
+          "label": "Width",
+          "description": "Number of columns.",
+          "default": 50,
+          "min": 5,
+          "max": 200
+        },
+        "height": {
+          "type": "integer",
+          "label": "Height",
+          "description": "Number of rows.",
+          "default": 50,
+          "min": 5,
+          "max": 200
+        }
+      }
+    }
+  },
+  "acts": {
+    "setUp": {
+      "kind": "build",
+      "description": "Makes the bugs and the lattice they live on.",
+      "targets": [
+        "createBugs",
+        "fillLattice"
+      ]
+    },
+    "createBugs": {
+      "kind": "create",
+      "agent": "heatBug",
+      "agentCount": {
+        "attribute": "bugs"
+      },
+      "selected": "setUp"
+    },
+    "fillLattice": {
+      "kind": "buildGrid",
+      "space": "lattice",
+      "agents": [
+        "heatBug"
+      ],
+      "fillAgent": "heatCell",
+      "selected": "setUp"
+    }
+  },
+  "agents": {
+    "heatCell": {
+      "kind": "agent",
+      "label": "Site",
+      "pluralLabel": "Sites",
+      "description": "A site of the lattice: it holds heat.",
+      "attributes": {
+        "heat": {
+          "type": "real",
+          "label": "Heat",
+          "description": "The heat on the site.",
+          "default": 0
+        }
+      },
+      "acts": {
+        "diffuseHeat": {
+          "kind": "diffuse",
+          "space": "lattice",
+          "diffused": "heatCell.heat",
+          "diffusionRate": "diffusionRate",
+          "evaporationRate": "evaporationRate",
+          "description": "Each period every site shares heat with its neighbours (the share is the diffusion rate) and loses a fraction to evaporation. All sites change at once, from the heat they had."
+        }
+      },
+      "styles": {
+        "cellStyle": {
+          "kind": "2d",
+          "description": "Heat shades a site from dark through red and orange to pale yellow: heat as a share of the display maximum.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "lattice",
+              "targets": [
+                "warmth"
+              ]
+            },
+            "warmth": {
+              "kind": "evaluate",
+              "function": "div",
+              "inputs": [
+                {
+                  "attribute": "heatCell.heat"
+                },
+                {
+                  "attribute": "maxHeat"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundScaled"
+              ]
+            },
+            "groundScaled": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "warmth"
+                },
+                {
+                  "literal": 3,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundFrom0"
+              ]
+            },
+            "groundFrom0": {
+              "kind": "evaluate",
+              "function": "max",
+              "inputs": [
+                {
+                  "evaluate": "groundScaled"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundStep0"
+              ]
+            },
+            "groundStep0": {
+              "kind": "evaluate",
+              "function": "min",
+              "inputs": [
+                {
+                  "evaluate": "groundFrom0"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundPast1"
+              ]
+            },
+            "groundPast1": {
+              "kind": "evaluate",
+              "function": "sub",
+              "inputs": [
+                {
+                  "evaluate": "groundScaled"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundFrom1"
+              ]
+            },
+            "groundFrom1": {
+              "kind": "evaluate",
+              "function": "max",
+              "inputs": [
+                {
+                  "evaluate": "groundPast1"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundStep1"
+              ]
+            },
+            "groundStep1": {
+              "kind": "evaluate",
+              "function": "min",
+              "inputs": [
+                {
+                  "evaluate": "groundFrom1"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundPast2"
+              ]
+            },
+            "groundPast2": {
+              "kind": "evaluate",
+              "function": "sub",
+              "inputs": [
+                {
+                  "evaluate": "groundScaled"
+                },
+                {
+                  "literal": 2,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundFrom2"
+              ]
+            },
+            "groundFrom2": {
+              "kind": "evaluate",
+              "function": "max",
+              "inputs": [
+                {
+                  "evaluate": "groundPast2"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundStep2"
+              ]
+            },
+            "groundStep2": {
+              "kind": "evaluate",
+              "function": "min",
+              "inputs": [
+                {
+                  "evaluate": "groundFrom2"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundR1"
+              ]
+            },
+            "groundR1": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "groundStep0"
+                },
+                {
+                  "literal": 0.5569,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundRSum1"
+              ]
+            },
+            "groundRSum1": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "literal": 0.0314,
+                  "type": "real"
+                },
+                {
+                  "evaluate": "groundR1"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundR2"
+              ]
+            },
+            "groundR2": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "groundStep1"
+                },
+                {
+                  "literal": 0.3216,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundRSum2"
+              ]
+            },
+            "groundRSum2": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "evaluate": "groundRSum1"
+                },
+                {
+                  "evaluate": "groundR2"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundR3"
+              ]
+            },
+            "groundR3": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "groundStep2"
+                },
+                {
+                  "literal": 0.0902,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundRSum3"
+              ]
+            },
+            "groundRSum3": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "evaluate": "groundRSum2"
+                },
+                {
+                  "evaluate": "groundR3"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundG1"
+              ]
+            },
+            "groundG1": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "groundStep0"
+                },
+                {
+                  "literal": 0.0863,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundGSum1"
+              ]
+            },
+            "groundGSum1": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "literal": 0.0314,
+                  "type": "real"
+                },
+                {
+                  "evaluate": "groundG1"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundG2"
+              ]
+            },
+            "groundG2": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "groundStep1"
+                },
+                {
+                  "literal": 0.3961,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundGSum2"
+              ]
+            },
+            "groundGSum2": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "evaluate": "groundGSum1"
+                },
+                {
+                  "evaluate": "groundG2"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundG3"
+              ]
+            },
+            "groundG3": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "groundStep2"
+                },
+                {
+                  "literal": 0.4471,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundGSum3"
+              ]
+            },
+            "groundGSum3": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "evaluate": "groundGSum2"
+                },
+                {
+                  "evaluate": "groundG3"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundB1"
+              ]
+            },
+            "groundB1": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "groundStep0"
+                },
+                {
+                  "literal": 0.0157,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundBSum1"
+              ]
+            },
+            "groundBSum1": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "literal": 0.0627,
+                  "type": "real"
+                },
+                {
+                  "evaluate": "groundB1"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundB2"
+              ]
+            },
+            "groundB2": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "groundStep1"
+                },
+                {
+                  "literal": 0.149,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundBSum2"
+              ]
+            },
+            "groundBSum2": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "evaluate": "groundBSum1"
+                },
+                {
+                  "evaluate": "groundB2"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundB3"
+              ]
+            },
+            "groundB3": {
+              "kind": "evaluate",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "groundStep2"
+                },
+                {
+                  "literal": 0.5569,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundBSum3"
+              ]
+            },
+            "groundBSum3": {
+              "kind": "evaluate",
+              "function": "add",
+              "inputs": [
+                {
+                  "evaluate": "groundBSum2"
+                },
+                {
+                  "evaluate": "groundB3"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundColor"
+              ]
+            },
+            "groundColor": {
+              "kind": "evaluate",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "evaluate": "groundRSum3"
+                },
+                {
+                  "evaluate": "groundGSum3"
+                },
+                {
+                  "evaluate": "groundBSum3"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "groundShape"
+              ]
+            },
+            "groundShape": {
+              "kind": "evaluate",
+              "function": "shapeRectangle",
+              "selected": "look",
+              "targets": [
+                "groundFill"
+              ]
+            },
+            "groundFill": {
+              "kind": "evaluate",
+              "function": "graphicFill",
+              "selected": "look"
+            }
+          }
+        }
+      }
+    },
+    "heatBug": {
+      "kind": "agent",
+      "label": "Heat bug",
+      "pluralLabel": "Heat bugs",
+      "description": "A heat bug: it radiates a fixed amount of heat into its site and prefers one particular temperature, moving about to reach it.",
+      "attributes": {
+        "ideal": {
+          "type": "real",
+          "label": "Ideal temperature",
+          "description": "The temperature this bug is happiest at.",
+          "default": 0
+        },
+        "output": {
+          "type": "real",
+          "label": "Heat output",
+          "description": "The heat it adds to its site each period.",
+          "default": 0
+        },
+        "unhappiness": {
+          "type": "real",
+          "label": "Unhappiness",
+          "description": "The distance between its site's heat and its ideal, as of its last turn.",
+          "gatherData": true,
+          "default": 0
+        }
+      },
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "space": "lattice",
+          "description": "Each bug draws the temperature it prefers and the heat it gives off, evenly between the lowest and the highest, and starts on a random empty site, where it is as unhappy as the site is far from its ideal.",
+          "targets": [
+            "drawIdeal",
+            "drawOutput",
+            "startSite"
+          ]
+        },
+        "drawIdeal": {
+          "kind": "evaluate",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "idealMin"
+            },
+            {
+              "attribute": "idealMax"
+            }
+          ],
+          "selected": "start",
+          "targets": [
+            "setIdeal"
+          ]
+        },
+        "setIdeal": {
+          "kind": "set",
+          "attribute": "heatBug.ideal",
+          "parameter": {
+            "evaluate": "drawIdeal"
+          },
+          "selected": "start"
+        },
+        "drawOutput": {
+          "kind": "evaluate",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "outputMin"
+            },
+            {
+              "attribute": "outputMax"
+            }
+          ],
+          "selected": "start",
+          "targets": [
+            "setOutput"
+          ]
+        },
+        "setOutput": {
+          "kind": "set",
+          "attribute": "heatBug.output",
+          "parameter": {
+            "evaluate": "drawOutput"
+          },
+          "selected": "start"
+        },
+        "startSite": {
+          "kind": "select",
+          "agent": "heatCell",
+          "space": "lattice",
+          "selected": "start",
+          "targets": [
+            "startFree"
+          ]
+        },
+        "startFree": {
+          "kind": "query",
+          "function": "available",
+          "selected": "startSite",
+          "targets": [
+            "startHere"
+          ]
+        },
+        "startHere": {
+          "kind": "move",
+          "destination": "startSite",
+          "selected": "start",
+          "targets": [
+            "startGap"
+          ]
+        },
+        "startGap": {
+          "kind": "evaluate",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "heatCell.heat",
+              "selected": "startSite"
+            },
+            {
+              "attribute": "heatBug.ideal",
+              "selected": "start"
+            }
+          ],
+          "selected": "start",
+          "targets": [
+            "startUnhappiness"
+          ]
+        },
+        "startUnhappiness": {
+          "kind": "evaluate",
+          "function": "abs",
+          "inputs": [
+            {
+              "evaluate": "startGap"
+            }
+          ],
+          "selected": "start",
+          "targets": [
+            "setStartUnhappiness"
+          ]
+        },
+        "setStartUnhappiness": {
+          "kind": "set",
+          "attribute": "heatBug.unhappiness",
+          "parameter": {
+            "evaluate": "startUnhappiness"
+          },
+          "selected": "start"
+        },
+        "seek": {
+          "kind": "rule",
+          "space": "lattice",
+          "description": "A bug heats the site it stands on, and works out how far that is from its ideal temperature: its unhappiness. If it is not content, it moves. With the random-move probability it steps to a random empty neighbour. Otherwise, if its site is too cold, it moves to the empty neighbour that is warmest but still no warmer than its ideal, and if too hot, to the one that is coolest but still no cooler, in either case only if that is closer to its ideal than where it stands. Neighbours on the other side of the ideal are not what it looks for. Ties are broken at random.",
+          "targets": [
+            "currentSite"
+          ]
+        },
+        "currentSite": {
+          "kind": "select",
+          "agent": "heatCell",
+          "space": "lattice",
+          "selected": "seek",
+          "targets": [
+            "hereQuery"
+          ]
+        },
+        "hereQuery": {
+          "kind": "query",
+          "function": "here",
+          "selected": "currentSite",
+          "targets": [
+            "heated"
+          ]
+        },
+        "heated": {
+          "kind": "evaluate",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "heatCell.heat",
+              "selected": "currentSite"
+            },
+            {
+              "attribute": "heatBug.output",
+              "selected": "seek"
+            }
+          ],
+          "selected": "seek",
+          "targets": [
+            "heatTheSite"
+          ]
+        },
+        "heatTheSite": {
+          "kind": "set",
+          "attribute": "heatCell.heat",
+          "parameter": {
+            "evaluate": "heated"
+          },
+          "selected": "currentSite",
+          "targets": [
+            "gap"
+          ]
+        },
+        "gap": {
+          "kind": "evaluate",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "heated"
+            },
+            {
+              "attribute": "heatBug.ideal",
+              "selected": "seek"
+            }
+          ],
+          "selected": "seek",
+          "targets": [
+            "unhappiness"
+          ]
+        },
+        "unhappiness": {
+          "kind": "evaluate",
+          "function": "abs",
+          "inputs": [
+            {
+              "evaluate": "gap"
+            }
+          ],
+          "selected": "seek",
+          "targets": [
+            "setUnhappiness"
+          ]
+        },
+        "setUnhappiness": {
+          "kind": "set",
+          "attribute": "heatBug.unhappiness",
+          "parameter": {
+            "evaluate": "unhappiness"
+          },
+          "selected": "seek",
+          "targets": [
+            "discontent"
+          ]
+        },
+        "discontent": {
+          "kind": "query",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "unhappiness"
+            },
+            {
+              "constant": "zero"
+            }
+          ],
+          "selected": "seek",
+          "description": "A bug with no unhappiness stays where it is.",
+          "targets": [
+            "chance"
+          ]
+        },
+        "chance": {
+          "kind": "evaluate",
+          "function": "randomUnit",
+          "selected": "seek",
+          "targets": [
+            "restless",
+            "tooCold"
+          ]
+        },
+        "restless": {
+          "kind": "query",
+          "function": "lesser",
+          "inputs": [
+            {
+              "evaluate": "chance"
+            },
+            {
+              "attribute": "randomMove"
+            }
+          ],
+          "selected": "seek",
+          "description": "With the random-move probability the bug steps at random.",
+          "targets": [
+            "anyNeighbour",
+            "calm"
+          ]
+        },
+        "anyNeighbour": {
+          "kind": "select",
+          "agent": "heatCell",
+          "space": "lattice",
+          "selected": "seek",
+          "targets": [
+            "nextDoor",
+            "isEmpty"
+          ]
+        },
+        "nextDoor": {
+          "kind": "query",
+          "function": "neighbor",
+          "selected": "anyNeighbour",
+          "targets": [
+            "randomStep"
+          ]
+        },
+        "isEmpty": {
+          "kind": "query",
+          "function": "available",
+          "selected": "anyNeighbour",
+          "targets": [
+            "randomStep"
+          ]
+        },
+        "randomStep": {
+          "kind": "all",
+          "selected": "anyNeighbour",
+          "targets": [
+            "stepAtRandom"
+          ]
+        },
+        "stepAtRandom": {
+          "kind": "move",
+          "destination": "anyNeighbour",
+          "selected": "seek"
+        },
+        "tooCold": {
+          "kind": "query",
+          "function": "lesser",
+          "inputs": [
+            {
+              "evaluate": "heated"
+            },
+            {
+              "attribute": "heatBug.ideal",
+              "selected": "seek"
+            }
+          ],
+          "selected": "seek",
+          "targets": [
+            "tooHot",
+            "calmAndCold"
+          ]
+        },
+        "calm": {
+          "kind": "none",
+          "selected": "seek",
+          "targets": [
+            "calmAndCold",
+            "calmAndHot"
+          ]
+        },
+        "tooHot": {
+          "kind": "none",
+          "selected": "seek",
+          "targets": [
+            "calmAndHot"
+          ]
+        },
+        "calmAndCold": {
+          "kind": "all",
+          "selected": "seek",
+          "targets": [
+            "warmer"
+          ]
+        },
+        "calmAndHot": {
+          "kind": "all",
+          "selected": "seek",
+          "targets": [
+            "cooler"
+          ]
+        },
+        "warmer": {
+          "kind": "select",
+          "agent": "heatCell",
+          "space": "lattice",
+          "selected": "seek",
+          "description": "The warmest empty neighbour that is warmer than the site, and no warmer than the ideal.",
+          "targets": [
+            "warmNeighbour",
+            "warmEmpty",
+            "warmest",
+            "warmerThanHere",
+            "notTooWarm"
+          ]
+        },
+        "warmNeighbour": {
+          "kind": "query",
+          "function": "neighbor",
+          "selected": "warmer",
+          "targets": [
+            "warmChoice"
+          ]
+        },
+        "warmEmpty": {
+          "kind": "query",
+          "function": "available",
+          "selected": "warmer",
+          "targets": [
+            "warmChoice"
+          ]
+        },
+        "warmest": {
+          "kind": "query",
+          "function": "maximize",
+          "inputs": [
+            {
+              "attribute": "heatCell.heat"
+            }
+          ],
+          "selected": "warmer",
+          "targets": [
+            "warmChoice"
+          ]
+        },
+        "warmerThanHere": {
+          "kind": "query",
+          "function": "greater",
+          "inputs": [
+            {
+              "attribute": "heatCell.heat"
+            },
+            {
+              "evaluate": "heated"
+            }
+          ],
+          "selected": "warmer",
+          "targets": [
+            "warmChoice"
+          ]
+        },
+        "notTooWarm": {
+          "kind": "query",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "attribute": "heatCell.heat"
+            },
+            {
+              "attribute": "heatBug.ideal",
+              "selected": "seek"
+            }
+          ],
+          "selected": "warmer",
+          "targets": [
+            "warmChoice"
+          ]
+        },
+        "warmChoice": {
+          "kind": "all",
+          "selected": "warmer",
+          "targets": [
+            "goWarmer"
+          ]
+        },
+        "goWarmer": {
+          "kind": "move",
+          "destination": "warmer",
+          "selected": "seek"
+        },
+        "cooler": {
+          "kind": "select",
+          "agent": "heatCell",
+          "space": "lattice",
+          "selected": "seek",
+          "description": "The coolest empty neighbour that is cooler than the site, and no cooler than the ideal.",
+          "targets": [
+            "coolNeighbour",
+            "coolEmpty",
+            "coolest",
+            "coolerThanHere",
+            "notTooCool"
+          ]
+        },
+        "coolNeighbour": {
+          "kind": "query",
+          "function": "neighbor",
+          "selected": "cooler",
+          "targets": [
+            "coolChoice"
+          ]
+        },
+        "coolEmpty": {
+          "kind": "query",
+          "function": "available",
+          "selected": "cooler",
+          "targets": [
+            "coolChoice"
+          ]
+        },
+        "coolest": {
+          "kind": "query",
+          "function": "minimize",
+          "inputs": [
+            {
+              "attribute": "heatCell.heat"
+            }
+          ],
+          "selected": "cooler",
+          "targets": [
+            "coolChoice"
+          ]
+        },
+        "coolerThanHere": {
+          "kind": "query",
+          "function": "lesser",
+          "inputs": [
+            {
+              "attribute": "heatCell.heat"
+            },
+            {
+              "evaluate": "heated"
+            }
+          ],
+          "selected": "cooler",
+          "targets": [
+            "coolChoice"
+          ]
+        },
+        "notTooCool": {
+          "kind": "query",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "heatCell.heat"
+            },
+            {
+              "attribute": "heatBug.ideal",
+              "selected": "seek"
+            }
+          ],
+          "selected": "cooler",
+          "targets": [
+            "coolChoice"
+          ]
+        },
+        "coolChoice": {
+          "kind": "all",
+          "selected": "cooler",
+          "targets": [
+            "goCooler"
+          ]
+        },
+        "goCooler": {
+          "kind": "move",
+          "destination": "cooler",
+          "selected": "seek"
+        }
+      },
+      "styles": {
+        "bugStyle": {
+          "kind": "2d",
+          "description": "A bug is a green dot.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "lattice",
+              "targets": [
+                "bugColor"
+              ]
+            },
+            "bugColor": {
+              "kind": "evaluate",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0.247,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.643,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.357,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "bugShape"
+              ]
+            },
+            "bugShape": {
+              "kind": "evaluate",
+              "function": "shapeOval",
+              "selected": "look",
+              "targets": [
+                "bugFill"
+              ]
+            },
+            "bugFill": {
+              "kind": "evaluate",
+              "function": "graphicFill",
+              "selected": "look"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "coordinationGame",
+  "label": "Coordination Game",
+  "description": "How the coordination game is shown: the lattice, the number of reds and blues over time, and as bars.",
+  "summary": "Players on a lattice coordinate on a colour, by imitation, best reply or selection.",
+  "views": {
+    "lattice": {
+      "kind": "space",
+      "description": "The lattice from above: a red or a blue dot for each player on a green lattice.",
+      "space": "lattice",
+      "title": "Lattice",
+      "background": "#3fa45b",
+      "legend": [
+        {
+          "color": "#d9483b",
+          "label": "Plays red",
+          "mark": "agent"
+        },
+        {
+          "color": "#3b7dd8",
+          "label": "Plays blue",
+          "mark": "agent"
+        },
+        {
+          "color": "#3fa45b",
+          "label": "Empty site"
+        }
+      ],
+      "occupantShape": "circle"
+    },
+    "players": {
+      "kind": "chart",
+      "description": "How many players play red and how many blue.",
+      "title": "Players",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "player",
+          "attribute": "color",
+          "qualifier": "red",
+          "label": "Reds",
+          "color": "#d9483b"
+        },
+        {
+          "measure": "count",
+          "agent": "player",
+          "attribute": "color",
+          "qualifier": "blue",
+          "label": "Blues",
+          "color": "#3b7dd8"
+        }
+      ],
+      "yMin": 0
+    },
+    "reds": {
+      "kind": "chart",
+      "description": "The same two numbers, as bars.",
+      "type": "bars",
+      "title": "Reds and blues",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "player",
+          "attribute": "color",
+          "qualifier": "red",
+          "label": "Reds",
+          "color": "#d9483b"
+        },
+        {
+          "measure": "count",
+          "agent": "player",
+          "attribute": "color",
+          "qualifier": "blue",
+          "label": "Blues",
+          "color": "#3b7dd8"
+        }
+      ]
+    }
+  }
+}

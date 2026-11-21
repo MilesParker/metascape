@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 2,
+  "id": "classesPeyton",
+  "extends": "classesTwo",
+  "label": "Emergence of Classes: Model Peyton",
+  "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Two tagged groups playing a coordination game, where a demand pays only if the opponent's demand is complementary.",
+  "replace": {
+    "attributes.lowPayoff.default": 0.1,
+    "attributes.mediumPayoff.default": 0.3,
+    "attributes.highPayoff.default": 0.5,
+    "agents.bargainer.acts.room.description": "Not used in this model: what a demand leaves of the pie does not matter, only whether it is complementary.",
+    "agents.bargainer.acts.fits.description": "In the coordination game a demand pays only against a complementary one, so what counts is the memories of exactly the complement: the high demand for a low one, the medium for a medium, the low for a high.",
+    "agents.bargainer.acts.fits.function": "identical",
+    "agents.bargainer.acts.fits.inputs": [
+      {
+        "attribute": "bargainer.memory.share"
+      },
+      {
+        "attribute": "demand.complement",
+        "selected": "weigh"
+      }
+    ]
+  },
+  "add": {
+    "acts.lowShare.targets": [
+      "lowComplement"
+    ],
+    "acts.mediumShare.targets": [
+      "mediumComplement"
+    ],
+    "acts.highShare.targets": [
+      "highComplement"
+    ],
+    "acts.lowComplement": {
+      "kind": "set",
+      "selected": "createLow",
+      "attribute": "demand.complement",
+      "parameter": {
+        "attribute": "highPayoff"
+      }
+    },
+    "acts.mediumComplement": {
+      "kind": "set",
+      "selected": "createMedium",
+      "attribute": "demand.complement",
+      "parameter": {
+        "attribute": "mediumPayoff"
+      }
+    },
+    "acts.highComplement": {
+      "kind": "set",
+      "selected": "createHigh",
+      "attribute": "demand.complement",
+      "parameter": {
+        "attribute": "lowPayoff"
+      }
+    },
+    "agents.demand.attributes.complement": {
+      "type": "real",
+      "label": "Complement",
+      "description": "The share of the demand that pays against this one: the high demand for the low, the medium for the medium, the low for the high."
+    }
+  }
+}

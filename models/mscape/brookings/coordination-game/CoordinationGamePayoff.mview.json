@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "coordinationGamePayoff",
+  "extends": "coordinationGame",
+  "label": "Coordination Game with payoff",
+  "description": "As the first step, with the average payoff on the chart of players.",
+  "replace": {
+    "views.players": {
+      "kind": "chart",
+      "description": "How many players play red and how many blue, and their average payoff.",
+      "title": "Players",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "player",
+          "attribute": "color",
+          "qualifier": "red",
+          "label": "Reds",
+          "color": "#d9483b"
+        },
+        {
+          "measure": "count",
+          "agent": "player",
+          "attribute": "color",
+          "qualifier": "blue",
+          "label": "Blues",
+          "color": "#3b7dd8"
+        },
+        {
+          "measure": "average",
+          "agent": "player",
+          "attribute": "payoff",
+          "label": "Payoff",
+          "color": "#000000"
+        }
+      ],
+      "yMin": 0
+    }
+  }
+}

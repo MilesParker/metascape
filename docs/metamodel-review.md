@@ -397,7 +397,9 @@ Every such measure is recorded whether or not the model gathers its attribute.
 
 Stopping on a condition (rather than at a period) has no counterpart in AMP. _Decided (owner, 2026-11-17):_ as
 implemented, it belongs in the run spec, beside the stop period, as `stopWhen`: constraints shaped
-like ATest's, and a run stops at the end of the first period in which one of them holds. How a
+like ATest's, and a run stops at the end of the first period in which one of them holds. A
+condition may also be several constraints that hold together, `{ "all": [...] }` (2026-11-20, for
+Wolf Sheep Predation: no sheep and no wolves). How a
 model is run stays out of the model, as AMP kept it, and the same measures serve tests, stopping
 and charts. A model can be compiled with a run spec of its own, which is how it runs unless
 another is chosen. Schelling's run stops once no resident is unhappy, and Foragers' once no
@@ -701,7 +703,7 @@ The examples written for Metascape (`packages/spec/src/metamodel/examples`), rew
 earlier schema. What that schema had and this one does not was not added; where an example
 needed it, the example was left out or does without, as listed:
 
-- **Left out: the small-world Epidemic.** Its network was made by a generator
+- **Left out: the small-world Epidemic.** (The introductory Epidemic, which has no daily swapping of contacts, is an mscape model since 2026-11-21, its network made by flows.) Its network was made by a generator
   (`initial: { topology: 'smallWorld', k, probability }`), which the mscape metamodel does not have: networks
   are built by connect acts (R20). Each day a few people dropped one contact and met a stranger;
   a disconnect removes every link of an agent (as `clearNeighbors` did), so dropping one link has

@@ -89,7 +89,7 @@ const stateColor = (person: Person): number =>
       : colors.blue;
 
 export const epidemic = defineModel({
-  name: 'Epidemic (SIR on a small-world network)',
+  name: 'Epidemic (SIR on a small-world network) (coded)',
   summary: 'An infection spreads over a small-world network of contacts until it burns out.',
   tags: ['epidemics', 'networks'],
   description:

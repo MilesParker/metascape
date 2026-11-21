@@ -461,6 +461,19 @@ describe('live parameters', () => {
     expect(root.parameters.rate).toBe(1);
   });
 
+  it('tells listeners of a parameter that is set, with the value as resolved', () => {
+    const root = new RootScape(model, { seed: 1 });
+    const heard: [string, unknown][] = [];
+    root.addParameterListener((name, value) => heard.push([name, value]));
+    root.setParameter('rate', 2);
+    expect(() => root.setParameter('rate', -1)).toThrow();
+    root.setParameter('size', 7);
+    expect(heard).toEqual([
+      ['rate', 2],
+      ['size', 7],
+    ]);
+  });
+
   it('counts periods from the start period of the model', () => {
     const root = new RootScape(model, { seed: 1 });
     expect(root.period).toBe(803);

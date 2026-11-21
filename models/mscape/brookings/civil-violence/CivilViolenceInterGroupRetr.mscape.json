@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 2,
+  "id": "civilViolenceInterGroupRetr",
+  "extends": "civilViolenceII",
+  "label": "Civil Violence: Model II with Retaliation (CVModelInterGroupRetr)",
+  "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers. Citizens also weigh the risk of retaliation by the other group.",
+  "remove": [
+    "agents.citizen.acts.activePlusOne"
+  ],
+  "replace": {
+    "agents.citizen.acts.notInJail.targets": [
+      "clearCops",
+      "clearActive",
+      "copsInView",
+      "activeInView",
+      "beforeClearOthers",
+      "beforeOthersInView",
+      "activePlusOneNow"
+    ],
+    "agents.citizen.acts.copsPerActive.inputs": [
+      {
+        "evaluate": "threat"
+      },
+      {
+        "evaluate": "activePlusOneNow"
+      }
+    ]
+  },
+  "add": {
+    "agents.citizen.acts.copsPerActive.description": "With retaliation the estimate is the cops in view plus half the citizens of the other group in view, over the active citizens in view plus one, in real numbers (the other estimate takes the whole number).",
+    "agents.citizen.acts.beforeClearOthers": {
+      "kind": "set",
+      "selected": "decide",
+      "attribute": "citizen.otherSeen",
+      "parameter": {
+        "literal": 0
+      }
+    },
+    "agents.citizen.acts.beforeOthersInView": {
+      "kind": "select",
+      "selected": "decide",
+      "agent": "citizen",
+      "space": "lattice",
+      "targets": [
+        "beforeOtherRange",
+        "beforeOtherEvery",
+        "beforeOtherGroup"
+      ]
+    },
+    "agents.citizen.acts.beforeOtherRange": {
+      "kind": "query",
+      "selected": "beforeOthersInView",
+      "function": "within",
+      "inputs": [
+        {
+          "attribute": "citizenVision",
+          "selected": "decide"
+        }
+      ],
+      "targets": [
+        "beforeOtherAll"
+      ]
+    },
+    "agents.citizen.acts.beforeOtherEvery": {
+      "kind": "query",
+      "selected": "beforeOthersInView",
+      "function": "all",
+      "targets": [
+        "beforeOtherAll"
+      ]
+    },
+    "agents.citizen.acts.beforeOtherGroup": {
+      "kind": "query",
+      "selected": "beforeOthersInView",
+      "function": "different",
+      "inputs": [
+        {
+          "attribute": "citizen.group"
+        },
+        {
+          "attribute": "citizen.group",
+          "selected": "decide"
+        }
+      ],
+      "targets": [
+        "beforeOtherAll"
+      ]
+    },
+    "agents.citizen.acts.beforeOtherAll": {
+      "kind": "all",
+      "selected": "beforeOthersInView",
+      "targets": [
+        "beforeOneMoreOther"
+      ]
+    },
+    "agents.citizen.acts.beforeOneMoreOther": {
+      "kind": "evaluate",
+      "selected": "decide",
+      "function": "increment",
+      "inputs": [
+        {
+          "attribute": "citizen.otherSeen"
+        }
+      ],
+      "targets": [
+        "beforeKeepOther"
+      ]
+    },
+    "agents.citizen.acts.beforeKeepOther": {
+      "kind": "set",
+      "selected": "decide",
+      "attribute": "citizen.otherSeen",
+      "parameter": {
+        "evaluate": "beforeOneMoreOther"
+      }
+    },
+    "agents.citizen.acts.activePlusOneNow": {
+      "kind": "evaluate",
+      "selected": "decide",
+      "function": "increment",
+      "inputs": [
+        {
+          "attribute": "citizen.activeSeen"
+        }
+      ],
+      "targets": [
+        "halfOthers"
+      ]
+    },
+    "agents.citizen.acts.halfOthers": {
+      "kind": "evaluate",
+      "selected": "decide",
+      "function": "mul",
+      "inputs": [
+        {
+          "attribute": "citizen.otherSeen"
+        },
+        {
+          "literal": 0.5,
+          "type": "real"
+        }
+      ],
+      "targets": [
+        "threat"
+      ]
+    },
+    "agents.citizen.acts.threat": {
+      "kind": "evaluate",
+      "selected": "decide",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "citizen.copsSeen"
+        },
+        {
+          "evaluate": "halfOthers"
+        }
+      ],
+      "targets": [
+        "copsPerActive"
+      ]
+    }
+  }
+}

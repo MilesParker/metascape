@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "figure8",
+  "label": "Figure 8",
+  "model": "classesTwo",
+  "incorporates": [
+    "figure6"
+  ],
+  "parameters": [
+    {
+      "kind": "single",
+      "attribute": "randomStrategyProbability",
+      "value": 0.2
+    },
+    {
+      "kind": "single",
+      "attribute": "lightInterLow",
+      "value": true
+    },
+    {
+      "kind": "single",
+      "attribute": "darkInterHigh",
+      "value": true
+    }
+  ]
+}

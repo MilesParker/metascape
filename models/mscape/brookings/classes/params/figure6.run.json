@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "figure6",
+  "label": "Figure 6",
+  "model": "classesTwo",
+  "parameters": [
+    {
+      "kind": "single",
+      "attribute": "minimumMemorySize",
+      "value": 20
+    },
+    {
+      "kind": "single",
+      "attribute": "maximumMemorySize",
+      "value": 20
+    },
+    {
+      "kind": "single",
+      "attribute": "randomStrategyProbability",
+      "value": 0.05
+    }
+  ]
+}

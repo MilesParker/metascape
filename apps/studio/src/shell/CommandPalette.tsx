@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { Command } from 'cmdk';
 import { Boxes, CornerDownLeft, Search } from 'lucide-react';
 import { useMemo, type ReactElement } from 'react';
-import { suiteOf, manifest } from '../catalog';
+import { listedModels, suiteOf } from '../catalog';
 import { allCommands, displayKeys, useCommandStore } from '../lib/commands';
 import { Dialog, DialogContent, DialogTitle, Kbd } from '../ui/primitives';
 import { useShell } from './shell-state';
@@ -63,7 +63,7 @@ export function CommandPalette(): ReactElement {
               </Command.Group>
             ))}
             <Command.Group heading="Models" className={heading}>
-              {manifest.models.map((model) => (
+              {listedModels.map((model) => (
                 <Command.Item
                   key={model.id}
                   value={`${model.name} ${suiteOf(model).name} ${model.tags.join(' ')} ${model.id}`}

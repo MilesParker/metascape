@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "sugarscapeII8",
+  "extends": "sugarscape",
+  "label": "Sugarscape II-8",
+  "description": "As the other models of the suite, with a second view of the lattice shaded by pollution and a chart of its mean.",
+  "add": {
+    "views.pollution": {
+      "kind": "space",
+      "description": "The lattice shaded by pollution, from black to green, as a share of the highest there has been, with the agents on it.",
+      "space": "lattice",
+      "title": "Pollution",
+      "style": "pollutionStyle",
+      "legend": [
+        {
+          "color": "#d9483b",
+          "label": "Agent",
+          "mark": "agent"
+        },
+        {
+          "color": "#00ff00",
+          "label": "Most pollution"
+        },
+        {
+          "color": "#008000",
+          "label": "Some pollution"
+        },
+        {
+          "color": "#000000",
+          "label": "No pollution"
+        }
+      ],
+      "occupantShape": "circle"
+    },
+    "views.meanPollution": {
+      "kind": "chart",
+      "description": "The pollution on the average cell.",
+      "title": "Mean pollution",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "sugarCell",
+          "attribute": "pollution",
+          "label": "Mean pollution"
+        }
+      ]
+    },
+    "measures": [
+      {
+        "measure": "sum",
+        "agent": "sugarCell",
+        "attribute": "pollution"
+      },
+      {
+        "measure": "maximum",
+        "agent": "sugarCell",
+        "attribute": "pollution"
+      }
+    ]
+  }
+}

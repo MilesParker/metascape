@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 2,
+  "id": "sugarscapeII5",
+  "extends": "sugarscapeII2",
+  "label": "Sugarscape II-5: Neighbor networks",
+  "description": "The II-2 model in which each agent records the agents on its neighboring cells after it acts, giving a social network of neighbors that changes as agents move.",
+  "replace": {
+    "acts.setUp.targets": [
+      "createAgents",
+      "fillLattice",
+      "fillNetwork"
+    ]
+  },
+  "add": {
+    "acts.fillNetwork": {
+      "kind": "buildNetwork",
+      "selected": "setUp",
+      "space": "neighbors",
+      "agents": [
+        "sugarAgent"
+      ]
+    },
+    "agents.sugarAgent.attributes.links": {
+      "type": "integer",
+      "label": "Links",
+      "description": "How many agents it was linked to when it last took its turn: its neighbours then. Their sum is the number of links of the network.",
+      "gatherData": true,
+      "default": 0
+    },
+    "agents.sugarAgent.acts.trackNeighbours": {
+      "kind": "rule",
+      "space": "lattice",
+      "description": "Track Social Network: after acting, the agent drops its old links and links to every agent on its neighbouring cells, as of now.",
+      "targets": [
+        "dropLinks",
+        "noLinksYet",
+        "neighbourhood"
+      ]
+    },
+    "agents.sugarAgent.acts.dropLinks": {
+      "kind": "disconnect",
+      "selected": "trackNeighbours",
+      "within": "neighbors"
+    },
+    "agents.sugarAgent.acts.noLinksYet": {
+      "kind": "set",
+      "selected": "trackNeighbours",
+      "attribute": "sugarAgent.links",
+      "parameter": {
+        "literal": 0
+      }
+    },
+    "agents.sugarAgent.acts.neighbourhood": {
+      "kind": "select",
+      "selected": "trackNeighbours",
+      "agent": "sugarAgent",
+      "space": "lattice",
+      "targets": [
+        "nextDoor",
+        "everyOne"
+      ]
+    },
+    "agents.sugarAgent.acts.nextDoor": {
+      "kind": "query",
+      "selected": "neighbourhood",
+      "function": "neighbor",
+      "targets": [
+        "neighbourly"
+      ]
+    },
+    "agents.sugarAgent.acts.everyOne": {
+      "kind": "query",
+      "selected": "neighbourhood",
+      "function": "all",
+      "targets": [
+        "neighbourly"
+      ]
+    },
+    "agents.sugarAgent.acts.neighbourly": {
+      "kind": "all",
+      "selected": "neighbourhood",
+      "targets": [
+        "linkUp",
+        "oneMoreLink"
+      ]
+    },
+    "agents.sugarAgent.acts.linkUp": {
+      "kind": "connect",
+      "selected": "trackNeighbours",
+      "destination": "neighbourhood",
+      "within": "neighbors",
+      "directed": true
+    },
+    "agents.sugarAgent.acts.oneMoreLink": {
+      "kind": "evaluate",
+      "selected": "trackNeighbours",
+      "function": "increment",
+      "inputs": [
+        {
+          "attribute": "sugarAgent.links"
+        }
+      ],
+      "targets": [
+        "countLink"
+      ]
+    },
+    "agents.sugarAgent.acts.countLink": {
+      "kind": "set",
+      "selected": "trackNeighbours",
+      "attribute": "sugarAgent.links",
+      "parameter": {
+        "evaluate": "oneMoreLink"
+      }
+    },
+    "agents.sugarAgent.execution.rules": [
+      "movement",
+      "harvest",
+      "metabolism",
+      "starvation",
+      "trackNeighbours"
+    ],
+    "spaces.neighbors": {
+      "kind": "network",
+      "directed": true,
+      "label": "Neighbors",
+      "description": "Each agent is linked to the agents on its neighbouring cells as of the last time it took its turn, so the network changes as agents move. A link from A to B means B was A's neighbour when A last ran the rule. The legacy network is per agent, and so directed."
+    }
+  }
+}

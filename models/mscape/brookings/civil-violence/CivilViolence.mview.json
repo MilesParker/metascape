@@ -2,45 +2,229 @@
   "schemaVersion": 1,
   "id": "civilViolence",
   "label": "Civil Violence",
-  "description": "How Model I is shown, as the coded port shows it: the lattice, the citizens by state, and their mean grievance and risk aversion.",
+  "description": "How Model I is shown, as the coded port shows it: the lattice by who is on it and by grievance, the citizens by state, and the measures of grievance, risk aversion, quiescence and tension.",
+  "summary": "Citizens rebel when their grievance outweighs their fear of arrest; cops jail the rebels they can see.",
+  "live": [
+    "copVision",
+    "citizenVision",
+    "legitimacy",
+    "activeThreshold",
+    "jailTerm"
+  ],
   "views": {
+    "agentView": {
+      "kind": "space",
+      "description": "The lattice from above: a dot for each citizen and cop, on the colour of paper.",
+      "space": "lattice",
+      "title": "Agent View",
+      "background": "#ede6d6",
+      "legend": [
+        {
+          "color": "#0000ff",
+          "label": "Quiet citizen",
+          "mark": "agent"
+        },
+        {
+          "color": "#ff0000",
+          "label": "Active (rebelling) citizen",
+          "mark": "agent"
+        },
+        {
+          "color": "#000000",
+          "label": "Cop",
+          "mark": "agent"
+        }
+      ],
+      "occupantShape": "circle"
+    },
+    "grievanceView": {
+      "kind": "space",
+      "description": "The same lattice, each citizen shaded by its grievance: the more, the redder.",
+      "space": "lattice",
+      "title": "Grievance View",
+      "style": "grievanceStyle",
+      "background": "#ede6d6",
+      "legend": [
+        {
+          "color": "#d9483b",
+          "label": "Citizen with full grievance"
+        },
+        {
+          "color": "#e39789",
+          "label": "Citizen with half grievance"
+        },
+        {
+          "color": "#000000",
+          "label": "Cop"
+        },
+        {
+          "color": "#ede6d6",
+          "label": "Empty"
+        }
+      ],
+      "occupantShape": "square"
+    },
     "populationChart": {
       "kind": "chart",
+      "description": "How many citizens are active, quiescent and jailed.",
       "title": "Population Chart",
       "series": [
         {
           "measure": "count",
           "agent": "citizen",
           "attribute": "state",
-          "qualifier": "active"
+          "qualifier": "active",
+          "label": "Active",
+          "color": "#ff0000"
         },
         {
           "measure": "count",
           "agent": "citizen",
           "attribute": "state",
-          "qualifier": "quiescent"
+          "qualifier": "quiescent",
+          "label": "Quiescent",
+          "color": "#0000ff"
         },
         {
           "measure": "count",
           "agent": "citizen",
           "attribute": "state",
-          "qualifier": "jailed"
+          "qualifier": "jailed",
+          "label": "Jailed",
+          "color": "#000000"
         }
       ]
     },
     "measuresChart": {
       "kind": "chart",
+      "description": "The mean grievance and risk aversion of the citizens, with and without those in jail; the share of the free who are quiescent; and the tension, which is the mean grievance of the free times that share, over their mean risk aversion.",
       "title": "Measures Chart",
       "series": [
         {
           "measure": "average",
           "agent": "citizen",
-          "attribute": "grievance"
+          "attribute": "grievance",
+          "where": {
+            "attribute": "state",
+            "value": "jailed",
+            "not": true
+          },
+          "label": "Non-Jailed Grievance",
+          "color": "#d9483b"
         },
         {
           "measure": "average",
           "agent": "citizen",
-          "attribute": "riskAversion"
+          "attribute": "grievance",
+          "label": "Grievance",
+          "color": "#e8833a"
+        },
+        {
+          "measure": "average",
+          "agent": "citizen",
+          "attribute": "riskAversion",
+          "where": {
+            "attribute": "state",
+            "value": "jailed",
+            "not": true
+          },
+          "label": "Non-Jailed Risk Aversion",
+          "color": "#3fa45b"
+        },
+        {
+          "measure": "average",
+          "agent": "citizen",
+          "attribute": "riskAversion",
+          "label": "Risk Aversion",
+          "color": "#2a9d8f"
+        },
+        {
+          "formula": {
+            "ratio": [
+              {
+                "measure": "count",
+                "agent": "citizen",
+                "attribute": "state",
+                "qualifier": "quiescent"
+              },
+              {
+                "sum": [
+                  {
+                    "measure": "count",
+                    "agent": "citizen",
+                    "attribute": "state",
+                    "qualifier": "active"
+                  },
+                  {
+                    "measure": "count",
+                    "agent": "citizen",
+                    "attribute": "state",
+                    "qualifier": "quiescent"
+                  }
+                ]
+              }
+            ]
+          },
+          "label": "Quiescent Ratio",
+          "color": "#3b7dd8"
+        },
+        {
+          "formula": {
+            "ratio": [
+              {
+                "product": [
+                  {
+                    "measure": "average",
+                    "agent": "citizen",
+                    "attribute": "grievance",
+                    "where": {
+                      "attribute": "state",
+                      "value": "jailed",
+                      "not": true
+                    }
+                  },
+                  {
+                    "ratio": [
+                      {
+                        "measure": "count",
+                        "agent": "citizen",
+                        "attribute": "state",
+                        "qualifier": "quiescent"
+                      },
+                      {
+                        "sum": [
+                          {
+                            "measure": "count",
+                            "agent": "citizen",
+                            "attribute": "state",
+                            "qualifier": "active"
+                          },
+                          {
+                            "measure": "count",
+                            "agent": "citizen",
+                            "attribute": "state",
+                            "qualifier": "quiescent"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "measure": "average",
+                "agent": "citizen",
+                "attribute": "riskAversion",
+                "where": {
+                  "attribute": "state",
+                  "value": "jailed",
+                  "not": true
+                }
+              }
+            ]
+          },
+          "label": "Tension",
+          "color": "#8a63d2"
         }
       ]
     }

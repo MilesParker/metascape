@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "id": "norms",
+  "label": "Norms",
+  "description": "How Norms is shown: the ring by norm and by radius, the sampling radius over time, and how many hold each norm.",
+  "summary": "Agents on a ring learn the norm of their neighbours and how many neighbours to listen to.",
+  "views": {
+    "strategy": {
+      "kind": "space",
+      "description": "The ring: blue where an agent holds norm 0, yellow where it holds norm 1.",
+      "space": "ring",
+      "title": "Strategy",
+      "style": "strategyStyle",
+      "legend": [
+        {
+          "color": "#3b7dd8",
+          "label": "Holds norm 0"
+        },
+        {
+          "color": "#e3b341",
+          "label": "Holds norm 1"
+        }
+      ]
+    },
+    "radius": {
+      "kind": "space",
+      "description": "The same ring, shaded by each agent's sampling radius.",
+      "space": "ring",
+      "title": "Radius",
+      "style": "radiusStyle",
+      "legend": [
+        {
+          "color": "#ffffff",
+          "label": "Radius 1"
+        },
+        {
+          "color": "#808080",
+          "label": "Radius 3"
+        },
+        {
+          "color": "#000000",
+          "label": "Radius 5 or more"
+        }
+      ]
+    },
+    "samplingRadius": {
+      "kind": "chart",
+      "description": "The sampling radius over the agents: its variance, deviation, least, mean and greatest.",
+      "title": "Sampling radius",
+      "series": [
+        {
+          "measure": "variance",
+          "agent": "normCell",
+          "attribute": "radius",
+          "label": "Variance",
+          "color": "#3b7dd8"
+        },
+        {
+          "measure": "deviation",
+          "agent": "normCell",
+          "attribute": "radius",
+          "label": "Deviation",
+          "color": "#e3b341"
+        },
+        {
+          "measure": "minimum",
+          "agent": "normCell",
+          "attribute": "radius",
+          "label": "Least",
+          "color": "#d9483b"
+        },
+        {
+          "measure": "average",
+          "agent": "normCell",
+          "attribute": "radius",
+          "label": "Mean",
+          "color": "#e8833a"
+        },
+        {
+          "measure": "maximum",
+          "agent": "normCell",
+          "attribute": "radius",
+          "label": "Greatest",
+          "color": "#d9483b"
+        }
+      ],
+      "yMin": 0
+    },
+    "norms": {
+      "kind": "chart",
+      "description": "How many agents hold each norm.",
+      "type": "bars",
+      "title": "Norms held",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "normCell",
+          "attribute": "strategy",
+          "qualifier": "norm0",
+          "label": "Norm 0",
+          "color": "#3b7dd8"
+        },
+        {
+          "measure": "count",
+          "agent": "normCell",
+          "attribute": "strategy",
+          "qualifier": "norm1",
+          "label": "Norm 1",
+          "color": "#e3b341"
+        }
+      ]
+    }
+  }
+}

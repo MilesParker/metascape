@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 2,
+  "id": "coordinationGameStep5",
+  "extends": "coordinationGameStep2",
+  "label": "Coordination Game: Step 5",
+  "description": "Players play their lattice neighbors but imitate four randomly chosen friends anywhere on the lattice, so that conventions spread through a social network instead of through space.",
+  "replace": {
+    "acts.setUp.description": "Makes the players and the lattice they live on, and the network of their friends.",
+    "acts.setUp.targets": [
+      "createPlayers",
+      "fillLattice",
+      "wireFriends"
+    ],
+    "agents.player.acts.start.description": "A player starts with a colour drawn at random, red or blue, and on a random empty site (a player that finds none is removed at once), with four friends drawn at random from all the players, with repetition, possibly itself.",
+    "agents.player.acts.start.targets": [
+      "startToss",
+      "startSite",
+      "friend1",
+      "friend2",
+      "friend3",
+      "friend4"
+    ],
+    "agents.player.acts.update.description": "Revises the colour once enough plays have been made (more than the five a player remembers). The player copies the colour of the best-scoring of its four friends who scores more than it does, unless, with the error chance, it picks a colour at random.",
+    "agents.player.acts.betterOne.space": "friends"
+  },
+  "add": {
+    "spaces.friends": {
+      "kind": "network",
+      "directed": true,
+      "label": "Friends",
+      "description": "Each player is linked to four friends drawn at random from all the players, with repetition, possibly itself. The legacy size of the network (four) is a public field, fixed here."
+    },
+    "acts.wireFriends": {
+      "kind": "buildNetwork",
+      "space": "friends",
+      "agents": [
+        "player"
+      ],
+      "selected": "setUp"
+    },
+    "agents.player.acts.friend1": {
+      "kind": "select",
+      "selected": "start",
+      "agent": "player",
+      "space": "friends",
+      "targets": [
+        "befriend1"
+      ]
+    },
+    "agents.player.acts.befriend1": {
+      "kind": "connect",
+      "selected": "start",
+      "destination": "friend1",
+      "within": "friends",
+      "directed": true
+    },
+    "agents.player.acts.friend2": {
+      "kind": "select",
+      "selected": "start",
+      "agent": "player",
+      "space": "friends",
+      "targets": [
+        "befriend2"
+      ]
+    },
+    "agents.player.acts.befriend2": {
+      "kind": "connect",
+      "selected": "start",
+      "destination": "friend2",
+      "within": "friends",
+      "directed": true
+    },
+    "agents.player.acts.friend3": {
+      "kind": "select",
+      "selected": "start",
+      "agent": "player",
+      "space": "friends",
+      "targets": [
+        "befriend3"
+      ]
+    },
+    "agents.player.acts.befriend3": {
+      "kind": "connect",
+      "selected": "start",
+      "destination": "friend3",
+      "within": "friends",
+      "directed": true
+    },
+    "agents.player.acts.friend4": {
+      "kind": "select",
+      "selected": "start",
+      "agent": "player",
+      "space": "friends",
+      "targets": [
+        "befriend4"
+      ]
+    },
+    "agents.player.acts.befriend4": {
+      "kind": "connect",
+      "selected": "start",
+      "destination": "friend4",
+      "within": "friends",
+      "directed": true
+    }
+  }
+}

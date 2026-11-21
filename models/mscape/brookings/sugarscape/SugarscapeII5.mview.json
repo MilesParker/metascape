@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "sugarscapeII5",
+  "extends": "sugarscape",
+  "label": "Sugarscape II-5",
+  "description": "As the other models of the suite, with the network of neighbours the agents keep, drawn as a network and counted in links.",
+  "add": {
+    "views.neighborNetwork": {
+      "kind": "space",
+      "description": "The agents as the nodes of the network of who was next to whom, each agent linked to those on its neighbouring cells the last time it took its turn.",
+      "space": "neighbors",
+      "title": "Neighbor network",
+      "legend": [
+        {
+          "color": "#d9483b",
+          "label": "Agent; links join neighbors"
+        }
+      ]
+    },
+    "views.networkLinks": {
+      "kind": "chart",
+      "description": "How many links the network has: the number of neighbours its agents last recorded, added up.",
+      "title": "Network links",
+      "series": [
+        {
+          "measure": "sum",
+          "agent": "sugarAgent",
+          "attribute": "links",
+          "label": "Network links"
+        }
+      ]
+    }
+  }
+}

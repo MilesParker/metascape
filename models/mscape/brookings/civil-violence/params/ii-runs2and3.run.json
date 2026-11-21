@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "iiRuns2and3",
+  "label": "Runs 2 and 3",
+  "model": "civilViolenceII",
+  "parameters": [
+    {
+      "kind": "single",
+      "attribute": "initialCopDensity",
+      "value": 0
+    },
+    {
+      "kind": "single",
+      "attribute": "legitimacy",
+      "value": 0.8
+    }
+  ]
+}

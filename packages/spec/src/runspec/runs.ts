@@ -3,10 +3,22 @@
 // Running a model as a run spec says, and checking a run's results against a
 // run test's constraints, as AMP's APar and ATest interpreters and Ascape's
 // sweeps did.
-import { range, type RootScape, type RunSetup, type StopCondition } from '@metascape/engine';
+import {
+  range,
+  type RootScape,
+  type RunSetup,
+  type StopCondition as EngineStopCondition,
+} from '@metascape/engine';
 import type { AttributeRef, Model } from '../metamodel/types';
 import { describeConstraint, measureValue } from './measure';
-import type { Constraint, RunParameter, RunSpec, RunValue } from './types';
+import {
+  isAllOf,
+  type Constraint,
+  type RunParameter,
+  type RunSpec,
+  type RunValue,
+  type StopCondition,
+} from './types';
 
 /** Finds a run spec by ID, such as one another incorporates. */
 export type RunSpecLookup = (id: string) => RunSpec | undefined;
@@ -20,7 +32,7 @@ export const lookupIn =
 /** A run spec with what it incorporates taken in. */
 export interface ResolvedRunSpec {
   readonly stopPeriod?: number;
-  readonly stopWhen: readonly Constraint[];
+  readonly stopWhen: readonly StopCondition[];
   readonly parameters: readonly RunParameter[];
 }
 
@@ -40,7 +52,7 @@ export function resolveRunSpec(
 ): ResolvedRunSpec {
   const set = new Set<string>();
   let stopPeriod: number | undefined;
-  let stopWhen: readonly Constraint[] | undefined;
+  let stopWhen: readonly StopCondition[] | undefined;
   const parameters: RunParameter[] = [];
   const keep = (parameter: RunParameter): RunParameter | undefined => {
     if (parameter.kind !== 'link') {
@@ -85,7 +97,7 @@ export interface Run {
   /** Values for the model's parameters, keyed as the interpreter names them (`individualCount`, `city.width`). */
   readonly parameters: Readonly<Record<AttributeRef, RunValue>>;
   readonly stopPeriod?: number;
-  readonly stopWhen: readonly Constraint[];
+  readonly stopWhen: readonly StopCondition[];
 }
 
 /** One dimension of a sweep: the settings of each of its steps. */
@@ -136,15 +148,32 @@ export function runsOf(spec: RunSpec, lookup?: RunSpecLookup): Run[] {
   }));
 }
 
-/** Stop conditions for the engine, one per constraint: a run stops once one holds. */
-export function stopConditions(model: Model, constraints: readonly Constraint[]): StopCondition[] {
-  return constraints.map((constraint) => ({
-    reason: describeConstraint(model, constraint),
-    holds: (root: RootScape) => {
-      const value = measureValue(root, model, constraint);
-      return value !== undefined && value >= constraint.min && value <= constraint.max;
-    },
-  }));
+/** The constraints a list of stop conditions is made of. */
+export const constraintsOf = (conditions: readonly StopCondition[]): Constraint[] =>
+  conditions.flatMap((condition) => (isAllOf(condition) ? condition.all : [condition]));
+
+/** Stop conditions for the engine, one per condition: a run stops once one holds. */
+export function stopConditions(
+  model: Model,
+  conditions: readonly StopCondition[],
+): EngineStopCondition[] {
+  const holds = (root: RootScape, constraint: Constraint) => {
+    const value = measureValue(root, model, constraint);
+    return value !== undefined && value >= constraint.min && value <= constraint.max;
+  };
+  return conditions.map((condition) =>
+    isAllOf(condition)
+      ? {
+          reason: condition.all
+            .map((constraint) => describeConstraint(model, constraint))
+            .join(' and '),
+          holds: (root: RootScape) => condition.all.every((constraint) => holds(root, constraint)),
+        }
+      : {
+          reason: describeConstraint(model, condition),
+          holds: (root: RootScape) => holds(root, condition),
+        },
+  );
 }
 
 /** The runs of run specs, as the engine offers them to choose from. */

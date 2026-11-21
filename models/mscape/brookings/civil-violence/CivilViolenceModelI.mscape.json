@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 2,
+  "id": "civilViolenceModel",
+  "extends": "civilViolenceI",
+  "label": "Civil Violence: Model I (CVModel)",
+  "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view. This is the base class of Model I, with the settings of Model I of the paper."
+}

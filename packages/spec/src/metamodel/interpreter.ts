@@ -8,6 +8,7 @@ import {
   Array2DMoore,
   Array2DVonNeumann,
   barsView,
+  histogramView,
   colors,
   Continuous2D,
   continuousView,
@@ -32,10 +33,25 @@ import {
   type ViewSpec,
 } from '@metascape/engine';
 import { checkMView } from '../mview/check';
-import type { ChartView, MView, SpaceView } from '../mview/types';
-import { assertNoErrors, checkRunSpec } from '../runspec/check';
-import { agentAt, measuredAttributes, measurementLabel, seriesOf } from '../runspec/measure';
 import {
+  formulaMeasurements,
+  isFormulaSeries,
+  type ChartView,
+  type Formula,
+  type HistogramView,
+  type MView,
+  type SpaceView,
+} from '../mview/types';
+import { assertNoErrors, checkRunSpec } from '../runspec/check';
+import {
+  agentAt,
+  measuredAttributes,
+  measurementLabel,
+  measureValue,
+  seriesOf,
+} from '../runspec/measure';
+import {
+  constraintsOf,
   lookupIn,
   resolveRunSpec,
   runSetups,
@@ -184,8 +200,13 @@ export function compileModel(model: Model, options: CompileOptions = {}): Engine
   const all = runSpec ? [...specs, runSpec] : specs;
   const lookup = options.runSpecLookup ?? lookupIn(all);
   if (mview) assertNoErrors(checkMView(mview, model));
-  const mviewCharts = Object.values(mview?.views ?? {}).filter(
-    (view): view is ChartView => view.kind === 'chart',
+  const chartEntries = Object.entries(mview?.views ?? {}).filter(
+    (entry): entry is [string, ChartView] => entry[1].kind === 'chart',
+  );
+  const mviewCharts = chartEntries.map(([, view]) => view);
+  const chartIds = chartEntries.map(([id]) => id);
+  const histograms = Object.entries(mview?.views ?? {}).filter(
+    (entry): entry is [string, HistogramView] => entry[1].kind === 'histogram',
   );
   for (const spec of all) assertNoErrors(checkRunSpec(spec, model, lookup));
   const own = runSpec && runsOf(runSpec, lookup);
@@ -193,17 +214,59 @@ export function compileModel(model: Model, options: CompileOptions = {}): Engine
     throw new Error(`The run spec ${runSpec.id} describes ${own?.length} runs, not one`);
   }
   const run = own?.[0];
-  const recorded = measuredAttributes([
+  const measured = [
     ...(mview?.measures ?? []),
-    ...mviewCharts.flatMap((chart) => chart.series),
-    ...specs.flatMap((spec) => resolveRunSpec(spec, lookup).stopWhen),
-    ...(run?.stopWhen ?? []),
-  ]);
-  const charts = mviewCharts;
+    ...mviewCharts.flatMap((chart) =>
+      chart.series.flatMap((s) => (isFormulaSeries(s) ? formulaMeasurements(s.formula) : [s])),
+    ),
+    ...constraintsOf(specs.flatMap((spec) => resolveRunSpec(spec, lookup).stopWhen)),
+    ...constraintsOf(run?.stopWhen ?? []),
+    // `.` is the root scape, whose series are named by the model's ID
+  ].map((m) => (m.agent === '.' ? { ...m, agent: model.id } : m));
+  const recorded = measuredAttributes(measured);
+  /** What the model's statistics are asked to collect besides the attributes' own. */
+  const collecting: Collecting = {
+    ginis: new Set(
+      measured.filter((m) => m.measure === 'gini').map((m) => `${m.agent}.${m.attribute}`),
+    ),
+    spreads: new Set(
+      measured
+        .filter((m) => m.measure === 'variance' || m.measure === 'deviation')
+        .map((m) => `${m.agent}.${m.attribute}`),
+    ),
+    histograms: histograms.map(([id, view]) => ({ id: histogramId(id), view })),
+    formulas: mviewCharts.flatMap((chart, c) =>
+      chart.series.flatMap((s, i) =>
+        isFormulaSeries(s) ? [{ id: formulaId(chartIds[c]!, i), formula: s.formula }] : [],
+      ),
+    ),
+    subsets: [
+      ...new Map(
+        measured.flatMap((m) =>
+          m.where && m.attribute !== undefined
+            ? [
+                [
+                  `${m.agent}.${m.attribute}@${m.where.attribute}${m.where.not ? '!=' : '='}${String(m.where.value)}`,
+                  { agent: m.agent, attribute: m.attribute, where: m.where },
+                ] as const,
+              ]
+            : [],
+        ),
+      ).values(),
+    ],
+  };
+  const charts = Object.entries(mview?.views ?? {}).flatMap(([id, view]) =>
+    view.kind === 'chart'
+      ? [chartSpec(model, view, id)]
+      : view.kind === 'histogram'
+        ? [histogramSpec(id, view)]
+        : [],
+  );
   const runs = runSetups(model, specs, lookup);
   const { compiled, report } = compileChecked(
     recorded.length > 0 ? gathering(model, recorded) : model,
     options,
+    collecting,
   );
   const result: EngineModel = {
     ...compiled,
@@ -219,7 +282,7 @@ export function compileModel(model: Model, options: CompileOptions = {}): Engine
     }),
     ...(runs.length > 0 && { runs }),
     ...(charts.length > 0 && {
-      views: () => charts.map((chart) => chartSpec(model, chart)),
+      views: () => charts,
     }),
     ...(mview && presentation(model, mview, compiled.parameters)),
   };
@@ -228,13 +291,17 @@ export function compileModel(model: Model, options: CompileOptions = {}): Engine
 }
 
 /** The engine view of a chart. */
-function chartSpec(model: Model, chart: ChartView): ViewSpec {
-  const ids = chart.series.map((m) => {
+function chartSpec(model: Model, chart: ChartView, viewId: string): ViewSpec {
+  const ids = chart.series.map((m, i) => {
+    if (isFormulaSeries(m)) return formulaId(viewId, i);
     const series = seriesOf(model, m);
     return series && 'id' in series ? series.id : '';
   });
   const labels = Object.fromEntries(
-    chart.series.map((m, i) => [ids[i]!, m.label ?? measurementLabel(model, m)]),
+    chart.series.map((m, i) => [
+      ids[i]!,
+      isFormulaSeries(m) ? m.label : (m.label ?? measurementLabel(model, m)),
+    ]),
   );
   const colored = chart.series.flatMap((m, i) =>
     m.color === undefined ? [] : [[ids[i]!, colorOf(m.color)] as const],
@@ -252,6 +319,68 @@ function chartSpec(model: Model, chart: ChartView): ViewSpec {
     ...(chart.yMin !== undefined && { yMin: chart.yMin }),
     ...(chart.yMax !== undefined && { yMax: chart.yMax }),
     ...(chart.yLabel !== undefined && { yLabel: chart.yLabel }),
+  });
+}
+
+/** What the statistics of a run are asked to collect besides the gathered attributes. */
+interface Collecting {
+  /** Attributes whose Gini coefficient is recorded, as `agent.attribute`. */
+  readonly ginis: ReadonlySet<string>;
+  /** Attributes whose variance or standard deviation is recorded too, as `agent.attribute`. */
+  readonly spreads: ReadonlySet<string>;
+  /** The formula series of the mview's charts, each recorded under its own name. */
+  readonly formulas: readonly { readonly id: string; readonly formula: Formula }[];
+  /** The histograms of the mview, each with the name of the distribution it shows. */
+  readonly histograms: readonly { readonly id: string; readonly view: HistogramView }[];
+  /** Statistics of an attribute over only the agents with a value of another: `Average(Wealth | Strategy=Cooperate)`. */
+  readonly subsets: readonly {
+    readonly agent: string;
+    readonly attribute: string;
+    readonly where: {
+      readonly attribute: string;
+      readonly value: string | boolean;
+      readonly not?: boolean | undefined;
+    };
+  }[];
+}
+
+/** The name of the series a formula of a chart is recorded as. */
+const formulaId = (viewId: string, index: number) => `formula.${viewId}.${index}`;
+
+/** The value of a formula in a run, as of the latest period; 0 where a measurement is not collected or a ratio's divisor is 0. */
+function formulaValue(root: RootScape, model: Model, formula: Formula): number {
+  if ('measure' in formula) return measureValue(root, model, formula) ?? 0;
+  if ('ratio' in formula) {
+    const [top, bottom] = formula.ratio.map((part) => formulaValue(root, model, part)) as [
+      number,
+      number,
+    ];
+    return bottom === 0 ? 0 : top / bottom;
+  }
+  if ('product' in formula) {
+    const [a, b] = formula.product.map((part) => formulaValue(root, model, part)) as [
+      number,
+      number,
+    ];
+    return a * b;
+  }
+  if ('sum' in formula) {
+    const [a, b] = formula.sum.map((part) => formulaValue(root, model, part)) as [number, number];
+    return a + b;
+  }
+  return formulaValue(root, model, formula.scale) * formula.by;
+}
+
+/** The name of the distribution a histogram view shows. */
+const histogramId = (viewId: string) => `histogram.${viewId}`;
+
+/** The engine view of a histogram. */
+function histogramSpec(viewId: string, histogram: HistogramView): ViewSpec {
+  return histogramView({
+    title: histogram.title,
+    distribution: histogramId(viewId),
+    ...(histogram.color !== undefined && { color: colorOf(histogram.color) }),
+    ...(histogram.role !== undefined && { role: histogram.role }),
   });
 }
 
@@ -348,6 +477,7 @@ function gathering(model: Model, refs: readonly AttributeRef[]): Model {
 function compileChecked(
   model: Model,
   options: CompileOptions,
+  collecting: Collecting,
 ): { compiled: EngineModel; report: GenerationReport | undefined } {
   const library = options.library ?? coreLibrary;
   const index = indexModel(model);
@@ -368,7 +498,8 @@ function compileChecked(
     name: model.label ?? model.id,
     ...(model.description !== undefined ? { description: model.description } : {}),
     parameters,
-    build: (root) => new World(index, root as RootScape, keepsOriginals, spaceViews).build(),
+    build: (root) =>
+      new World(index, root as RootScape, keepsOriginals, spaceViews, collecting).build(),
   };
   return { compiled, report };
 }
@@ -595,6 +726,19 @@ function engineParameters(index: ModelIndex): ParameterSchema {
   return result;
 }
 
+/** The Gini coefficient of non-negative values: 0 when all are equal, near 1 when one has everything. */
+export function gini(values: readonly number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const n = sorted.length;
+  let total = 0;
+  let weighted = 0;
+  sorted.forEach((x, i) => {
+    total += x;
+    weighted += (i + 1) * x;
+  });
+  return n === 0 || total === 0 ? 0 : (2 * weighted) / (n * total) - (n + 1) / n;
+}
+
 /** The colour and shape an agent is drawn with, from its first style; undefined if it has none. */
 export function styleOf(agent: Agent): readonly Mark[] | undefined {
   if (!isHolder(agent) || agent.info.kind === 'space') return undefined;
@@ -608,7 +752,10 @@ export function styleOf(agent: Agent): readonly Mark[] | undefined {
 class World {
   readonly state: RunState;
   readonly #watchers = new Map<AttributeInfo, ((holder: Holder) => void)[]>();
-  readonly #colors = new WeakMap<Agent, { version: number; color: Color | undefined }>();
+  readonly #colors = new WeakMap<
+    Agent,
+    Map<number, { version: number; color: Color | undefined }>
+  >();
   #diffusions = 0;
 
   constructor(
@@ -617,6 +764,13 @@ class World {
     keepsOriginals: boolean,
     /** How the mview changes the default views of spaces. */
     readonly spaceViews: readonly SpaceView[] = [],
+    readonly collecting: Collecting = {
+      ginis: new Set(),
+      spreads: new Set(),
+      histograms: [],
+      formulas: [],
+      subsets: [],
+    },
   ) {
     const behaviours: Behaviours = {
       watchers: (info, attribute) => {
@@ -652,11 +806,21 @@ class World {
         top.values[attribute.index] = root.parameters[attribute.id] as Datum;
     });
     state.scape = top;
+    // A parameter set while the model runs reaches the model's attributes, so that it can be live.
+    root.addParameterListener((name, value) => {
+      const attribute = index.root.attributes.find((a) => a.id === name && !a.decl.derived);
+      if (!attribute) return;
+      top.values[attribute.index] = value as Datum;
+      state.version++;
+    });
     root.add(top);
     this.#addRules(top, index.root);
     this.#instantiate(top, root);
     this.#runBuilds(top);
     this.#record(top);
+    for (const { id, formula } of this.collecting.formulas) {
+      root.addStatCollector(stat.value(id, () => formulaValue(root, index.model, formula)));
+    }
     if (state.keepsOriginals) {
       root.addScapeListener({ scapeInitialized: () => this.#keepOriginals(top) });
     }
@@ -919,7 +1083,20 @@ class World {
         const id = `${prefix}.${attribute.id}`;
         const value = (member: Agent) => state.read(member as unknown as Holder, attribute);
         if (attribute.type === 'integer' || attribute.type === 'real') {
-          scape.addStatCollector(stat.measure(id, (member) => num(value(member))));
+          scape.addStatCollector(
+            stat.measure(id, (member) => num(value(member)), {
+              statistics: this.collecting.spreads.has(id)
+                ? ['count', 'sum', 'mean', 'min', 'max', 'variance', 'stdDev']
+                : ['count', 'sum', 'mean', 'min', 'max'],
+            }),
+          );
+          if (this.collecting.ginis.has(id)) {
+            scape.addStatCollector(
+              stat.value(`${id}.gini`, () =>
+                gini(scape.members.map((member) => num(value(member as Agent)))),
+              ),
+            );
+          }
         } else if (attribute.type === 'boolean') {
           scape.addStatCollector(stat.count(id, (member) => value(member) === true));
         } else if (attribute.options) {
@@ -931,31 +1108,75 @@ class World {
         }
       }
     };
+    const subsetsOf = (scape: Scape<Agent>, agent: AgentInfo) => {
+      for (const subset of this.collecting.subsets) {
+        const measured = agent.attribute.get(subset.attribute);
+        const chosen = agent.attribute.get(subset.where.attribute);
+        if (subset.agent !== agent.id || !measured || !chosen) continue;
+        const id = `${agent.id}.${subset.attribute}@${subset.where.attribute}${subset.where.not ? '!=' : '='}${String(subset.where.value)}`;
+        scape.addStatCollector(
+          stat.measure(id, (member) => num(state.read(member as unknown as Holder, measured)), {
+            when: (member) =>
+              (state.read(member as unknown as Holder, chosen) === subset.where.value) !==
+              (subset.where.not === true),
+            statistics: ['count', 'sum', 'mean', 'min', 'max', 'variance', 'stdDev'],
+          }),
+        );
+      }
+    };
+    const distribute = (scape: Scape<Agent>, agent: AgentInfo) => {
+      for (const { id, view } of this.collecting.histograms) {
+        const attribute = agent.attributes.find((a) => a.id === view.attribute);
+        if (view.agent !== agent.id || !attribute) continue;
+        const { bins, min, max } = view;
+        scape.addStatCollector(
+          stat.distribution(
+            id,
+            (member) => num(state.read(member as unknown as Holder, attribute)),
+            { bins, min, max },
+          ),
+        );
+      }
+    };
     collect(top, this.index.root.id, this.index.root, false);
     for (const agent of this.index.root.agents) {
       if (agent.fills.length > 0) {
         const grid = top.spaces.get(agent.fills[0]!.id);
-        if (grid instanceof GridInstance)
+        if (grid instanceof GridInstance) {
           collect(grid.scape as Scape<Agent>, agent.id, agent, false);
+          distribute(grid.scape as Scape<Agent>, agent);
+          subsetsOf(grid.scape as Scape<Agent>, agent);
+        }
       } else {
         const population = top.populations.get(agent.id);
-        if (population) collect(population, agent.id, agent, true);
+        if (population) {
+          collect(population, agent.id, agent, true);
+          distribute(population, agent);
+          subsetsOf(population, agent);
+        }
       }
     }
   }
 
-  /** The colour an agent is drawn with: from its style, else its type's default colour. */
-  #color(agent: Agent): Color | undefined {
+  /**
+   * The colour an agent is drawn with: from its style (the one named, if it has one
+   * of that ID, else its first), else its type's default colour.
+   */
+  #color(agent: Agent, styleId?: string): Color | undefined {
     if (!isHolder(agent) || agent.info.kind === 'space') return undefined;
     const info = agent.info;
-    const style = info.styles[0];
+    const named = styleId === undefined ? -1 : Object.keys(info.decl.styles ?? {}).indexOf(styleId);
+    const at = Math.max(named, 0);
+    const style = info.styles[at];
     if (!style) return PALETTE[info.position % PALETTE.length];
-    const known = this.#colors.get(agent);
+    const known = this.#colors.get(agent)?.get(at);
     if (known && known.version === this.state.version) return known.color;
     const marks = style.style(agent, this.state).marks;
     const mark = marks.find((m) => m.fill) ?? marks[0];
     const color = mark?.color;
-    this.#colors.set(agent, { version: this.state.version, color });
+    let byStyle = this.#colors.get(agent);
+    if (!byStyle) this.#colors.set(agent, (byStyle = new Map()));
+    byStyle.set(at, { version: this.state.version, color });
     return color;
   }
 
@@ -964,7 +1185,9 @@ class World {
     for (const info of scape.info.spaces) {
       const instance = scape.spaces.get(info.id);
       const settings = this.spaceViews.filter((view) => view.space === info.path);
-      const general = settings.find((view) => view.agent === undefined);
+      /** A lattice or network may have several views, each drawn with a style of its own; the others have one. */
+      const generals = settings.filter((view) => view.agent === undefined);
+      const general = generals[0];
       /** What the mview changes of a space's default view, or undefined to leave it undrawn. */
       const adjust = (view: SpaceView | undefined, title: string) => {
         if (view?.hidden) return undefined;
@@ -982,25 +1205,27 @@ class World {
         };
       };
       if (instance instanceof GridInstance) {
-        const shown = adjust(general, info.label);
-        if (!shown) continue;
         const fill = info.fill;
         const shape = info.members
           .map((member) => member.styles[0]?.firstShape)
           .find((found) => found !== undefined);
-        const occupantShape =
-          general?.occupantShape ?? (shape ? (shape === 'oval' ? 'circle' : 'square') : undefined);
-        instance.scape.addView(
-          gridView({
-            ...shown,
-            scape: instance.scape,
-            ...(fill && fill.styles.length > 0
-              ? { cellColor: (cell: Cell) => this.#color(cell) ?? 0xeeeeee }
-              : {}),
-            occupantColor: (occupant) => this.#color(occupant),
-            ...(occupantShape ? { occupantShape } : {}),
-          }),
-        );
+        for (const view of generals.length > 0 ? generals : [undefined]) {
+          const shown = adjust(view, info.label);
+          if (!shown) continue;
+          const occupantShape =
+            view?.occupantShape ?? (shape ? (shape === 'oval' ? 'circle' : 'square') : undefined);
+          instance.scape.addView(
+            gridView({
+              ...shown,
+              scape: instance.scape,
+              ...(fill && fill.styles.length > 0
+                ? { cellColor: (cell: Cell) => this.#color(cell, view?.style) ?? 0xeeeeee }
+                : {}),
+              occupantColor: (occupant) => this.#color(occupant, view?.style),
+              ...(occupantShape ? { occupantShape } : {}),
+            }),
+          );
+        }
       } else if (instance instanceof NetworkInstance) {
         const shown = adjust(general, info.label);
         if (!shown) continue;

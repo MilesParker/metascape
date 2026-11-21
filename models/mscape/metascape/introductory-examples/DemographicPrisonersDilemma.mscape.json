@@ -1,0 +1,1155 @@
+{
+  "schemaVersion": 2,
+  "id": "prisonersDilemma",
+  "label": "Demographic Prisoner's Dilemma",
+  "description": "Joshua Epstein's Demographic Prisoner's Dilemma (Zones of Cooperation in Demographic Prisoner's Dilemma, Complexity, 1998). Fixed-strategy cooperators and defectors wander a torus, play a Prisoner's Dilemma with each neighbor, die when their wealth is negative or they are old, and reproduce when rich. Because play is local and offspring appear next to their parents, clusters of cooperators can survive and grow even though defection pays better in any single encounter.",
+  "language": "typescript",
+  "attributes": {
+    "initialAgents": {
+      "type": "integer",
+      "label": "Initial agents",
+      "description": "Number of agents at the start (capped at the number of cells).",
+      "default": 100,
+      "min": 1,
+      "max": 2000
+    },
+    "cooperatorShare": {
+      "type": "real",
+      "label": "Initial share of cooperators",
+      "description": "Probability that an initial agent is a cooperator.",
+      "default": 0.5,
+      "min": 0,
+      "max": 1
+    },
+    "initialWealth": {
+      "type": "real",
+      "label": "Initial wealth",
+      "description": "Wealth of each initial agent.",
+      "default": 6,
+      "min": 0,
+      "max": 100
+    },
+    "temptation": {
+      "type": "real",
+      "label": "T (temptation)",
+      "description": "Payoff to a defector against a cooperator.",
+      "default": 6,
+      "min": -100,
+      "max": 100
+    },
+    "reward": {
+      "type": "real",
+      "label": "R (reward)",
+      "description": "Payoff to each of two cooperators.",
+      "default": 5,
+      "min": -100,
+      "max": 100
+    },
+    "punishment": {
+      "type": "real",
+      "label": "P (punishment)",
+      "description": "Payoff to each of two defectors.",
+      "default": -5,
+      "min": -100,
+      "max": 100
+    },
+    "sucker": {
+      "type": "real",
+      "label": "S (sucker)",
+      "description": "Payoff to a cooperator against a defector.",
+      "default": -6,
+      "min": -100,
+      "max": 100
+    },
+    "birthThreshold": {
+      "type": "real",
+      "label": "Birth threshold",
+      "description": "An agent with more wealth than this reproduces.",
+      "default": 10,
+      "min": 0,
+      "max": 1000
+    },
+    "endowment": {
+      "type": "real",
+      "label": "Endowment",
+      "description": "Wealth passed from a parent to its child.",
+      "default": 6,
+      "min": 0,
+      "max": 100
+    },
+    "mutation": {
+      "type": "real",
+      "label": "Mutation",
+      "description": "Probability that a child has the opposite strategy to its parent.",
+      "default": 0.02,
+      "min": 0,
+      "max": 1
+    },
+    "maxAge": {
+      "type": "integer",
+      "label": "Maximum age",
+      "description": "Agents die of old age after this many periods; 0 means they never do.",
+      "default": 100,
+      "min": 0,
+      "max": 10000
+    },
+    "moves": {
+      "type": "boolean",
+      "label": "Agents move",
+      "description": "Whether agents move before playing.",
+      "default": true
+    }
+  },
+  "spaces": {
+    "torus": {
+      "kind": "grid",
+      "neighborhood": "vonNeumann",
+      "dimensions": [
+        "width",
+        "height"
+      ],
+      "label": "Torus",
+      "description": "The sites the players live on: 30 by 30 by default, a square whose edges join up, so it is a torus. A site has four neighbours (von Neumann). The coded model has one grid size, the side of the square; here the torus has a width and a height.",
+      "borderRule": "periodic",
+      "attributes": {
+        "width": {
+          "type": "integer",
+          "label": "Grid width",
+          "description": "Number of columns of the torus.",
+          "default": 30,
+          "min": 3,
+          "max": 200
+        },
+        "height": {
+          "type": "integer",
+          "label": "Grid height",
+          "description": "Number of rows of the torus.",
+          "default": 30,
+          "min": 3,
+          "max": 200
+        }
+      }
+    }
+  },
+  "acts": {
+    "setUp": {
+      "kind": "build",
+      "description": "Makes the players, no more than there are sites, and the torus they live on.",
+      "targets": [
+        "sites",
+        "fillTorus"
+      ]
+    },
+    "sites": {
+      "kind": "evaluate",
+      "function": "mul",
+      "inputs": [
+        {
+          "attribute": "torus.width"
+        },
+        {
+          "attribute": "torus.height"
+        }
+      ],
+      "selected": "setUp",
+      "targets": [
+        "startingPlayers"
+      ]
+    },
+    "startingPlayers": {
+      "kind": "evaluate",
+      "function": "min",
+      "inputs": [
+        {
+          "attribute": "initialAgents"
+        },
+        {
+          "evaluate": "sites"
+        }
+      ],
+      "selected": "setUp",
+      "targets": [
+        "createPlayers"
+      ]
+    },
+    "createPlayers": {
+      "kind": "create",
+      "agent": "player",
+      "agentCount": {
+        "evaluate": "startingPlayers"
+      },
+      "selected": "setUp"
+    },
+    "fillTorus": {
+      "kind": "buildGrid",
+      "space": "torus",
+      "agents": [
+        "player"
+      ],
+      "fillAgent": "site",
+      "selected": "setUp"
+    }
+  },
+  "agents": {
+    "site": {
+      "kind": "agent",
+      "label": "Site",
+      "pluralLabel": "Sites",
+      "description": "A site of the torus, which holds at most one player."
+    },
+    "player": {
+      "kind": "agent",
+      "label": "Player",
+      "pluralLabel": "Players",
+      "description": "A fixed-strategy player of the Demographic Prisoner's Dilemma: a cooperator or a defector for life.",
+      "attributes": {
+        "strategy": {
+          "type": "state",
+          "options": {
+            "cooperate": {
+              "label": "Cooperator",
+              "description": "Cooperates in every game."
+            },
+            "defect": {
+              "label": "Defector",
+              "description": "Defects in every game."
+            }
+          },
+          "label": "Strategy",
+          "description": "Cooperate, or defect. It is inherited (with possible mutation) and never changes.",
+          "gatherData": true,
+          "defaultOption": "defect"
+        },
+        "wealth": {
+          "type": "real",
+          "label": "Wealth",
+          "description": "Wealth: what the games have paid.",
+          "gatherData": true,
+          "default": 0
+        },
+        "age": {
+          "type": "integer",
+          "label": "Age",
+          "description": "Periods lived.",
+          "default": 0
+        }
+      },
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "space": "torus",
+          "description": "A starting player is a cooperator with the probability of the cooperator share, has the initial wealth, and starts on a random empty site. The strategy is inherited (with possible mutation) and never changes.",
+          "targets": [
+            "drawStrategy",
+            "startWealth",
+            "startSite"
+          ]
+        },
+        "drawStrategy": {
+          "kind": "evaluate",
+          "function": "randomUnit",
+          "selected": "start",
+          "targets": [
+            "cooperates"
+          ]
+        },
+        "cooperates": {
+          "kind": "query",
+          "function": "lesser",
+          "inputs": [
+            {
+              "evaluate": "drawStrategy"
+            },
+            {
+              "attribute": "cooperatorShare"
+            }
+          ],
+          "selected": "start",
+          "targets": [
+            "makeCooperator"
+          ]
+        },
+        "makeCooperator": {
+          "kind": "set",
+          "attribute": "player.strategy",
+          "parameter": {
+            "option": "player.strategy.cooperate"
+          },
+          "selected": "start"
+        },
+        "startWealth": {
+          "kind": "set",
+          "attribute": "player.wealth",
+          "parameter": {
+            "attribute": "initialWealth"
+          },
+          "selected": "start"
+        },
+        "startSite": {
+          "kind": "select",
+          "agent": "site",
+          "space": "torus",
+          "selected": "start",
+          "targets": [
+            "startFree"
+          ]
+        },
+        "startFree": {
+          "kind": "query",
+          "function": "available",
+          "selected": "startSite",
+          "targets": [
+            "startHere"
+          ]
+        },
+        "startHere": {
+          "kind": "move",
+          "destination": "startSite",
+          "selected": "start"
+        },
+        "play": {
+          "kind": "rule",
+          "space": "torus",
+          "description": "A player first moves to a random empty neighbouring site, if the agents move. Then it plays a Prisoner's Dilemma with each of its neighbours, and both take the payoff of the game: temptation to a defector against a cooperator, reward to two cooperators, punishment to two defectors, sucker to a cooperator against a defector. Every pair meets from both sides, once in each player's turn.",
+          "targets": [
+            "moving",
+            "opponent",
+            "iCooperate",
+            "iDefect"
+          ]
+        },
+        "moving": {
+          "kind": "query",
+          "function": "identity",
+          "inputs": [
+            {
+              "attribute": "moves"
+            }
+          ],
+          "selected": "play",
+          "targets": [
+            "nextSite"
+          ]
+        },
+        "nextSite": {
+          "kind": "select",
+          "agent": "site",
+          "space": "torus",
+          "selected": "play",
+          "targets": [
+            "adjacentSite",
+            "emptySite"
+          ]
+        },
+        "adjacentSite": {
+          "kind": "query",
+          "function": "neighbor",
+          "selected": "nextSite",
+          "targets": [
+            "movesTo"
+          ]
+        },
+        "emptySite": {
+          "kind": "query",
+          "function": "available",
+          "selected": "nextSite",
+          "targets": [
+            "movesTo"
+          ]
+        },
+        "movesTo": {
+          "kind": "all",
+          "selected": "nextSite",
+          "targets": [
+            "step"
+          ]
+        },
+        "step": {
+          "kind": "move",
+          "destination": "nextSite",
+          "selected": "play"
+        },
+        "opponent": {
+          "kind": "select",
+          "agent": "player",
+          "space": "torus",
+          "selected": "play",
+          "targets": [
+            "adjacentPlayer",
+            "everyOne"
+          ]
+        },
+        "adjacentPlayer": {
+          "kind": "query",
+          "function": "neighbor",
+          "selected": "opponent",
+          "targets": [
+            "opponents"
+          ]
+        },
+        "everyOne": {
+          "kind": "query",
+          "function": "all",
+          "selected": "opponent",
+          "targets": [
+            "opponents"
+          ]
+        },
+        "opponents": {
+          "kind": "all",
+          "selected": "opponent",
+          "targets": [
+            "theyCooperate",
+            "theyDefect"
+          ]
+        },
+        "iCooperate": {
+          "kind": "query",
+          "selected": "play",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "player.strategy"
+            },
+            {
+              "option": "player.strategy.cooperate"
+            }
+          ],
+          "targets": [
+            "bothCooperate",
+            "suckered"
+          ]
+        },
+        "iDefect": {
+          "kind": "query",
+          "selected": "play",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "player.strategy"
+            },
+            {
+              "option": "player.strategy.defect"
+            }
+          ],
+          "targets": [
+            "bothDefect",
+            "tempted"
+          ]
+        },
+        "theyCooperate": {
+          "kind": "query",
+          "selected": "opponent",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "player.strategy"
+            },
+            {
+              "option": "player.strategy.cooperate"
+            }
+          ],
+          "targets": [
+            "bothCooperate",
+            "tempted"
+          ]
+        },
+        "theyDefect": {
+          "kind": "query",
+          "selected": "opponent",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "player.strategy"
+            },
+            {
+              "option": "player.strategy.defect"
+            }
+          ],
+          "targets": [
+            "bothDefect",
+            "suckered"
+          ]
+        },
+        "bothCooperate": {
+          "kind": "all",
+          "selected": "opponent",
+          "targets": [
+            "bothCooperateMine",
+            "bothCooperateTheirs"
+          ]
+        },
+        "bothCooperateMine": {
+          "kind": "evaluate",
+          "selected": "play",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "reward"
+            }
+          ],
+          "targets": [
+            "bothCooperateKeepMine"
+          ]
+        },
+        "bothCooperateKeepMine": {
+          "kind": "set",
+          "selected": "play",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "bothCooperateMine"
+          }
+        },
+        "bothCooperateTheirs": {
+          "kind": "evaluate",
+          "selected": "opponent",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "reward"
+            }
+          ],
+          "targets": [
+            "bothCooperateKeepTheirs"
+          ]
+        },
+        "bothCooperateKeepTheirs": {
+          "kind": "set",
+          "selected": "opponent",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "bothCooperateTheirs"
+          }
+        },
+        "bothDefect": {
+          "kind": "all",
+          "selected": "opponent",
+          "targets": [
+            "bothDefectMine",
+            "bothDefectTheirs"
+          ]
+        },
+        "bothDefectMine": {
+          "kind": "evaluate",
+          "selected": "play",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "punishment"
+            }
+          ],
+          "targets": [
+            "bothDefectKeepMine"
+          ]
+        },
+        "bothDefectKeepMine": {
+          "kind": "set",
+          "selected": "play",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "bothDefectMine"
+          }
+        },
+        "bothDefectTheirs": {
+          "kind": "evaluate",
+          "selected": "opponent",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "punishment"
+            }
+          ],
+          "targets": [
+            "bothDefectKeepTheirs"
+          ]
+        },
+        "bothDefectKeepTheirs": {
+          "kind": "set",
+          "selected": "opponent",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "bothDefectTheirs"
+          }
+        },
+        "suckered": {
+          "kind": "all",
+          "selected": "opponent",
+          "targets": [
+            "suckeredMine",
+            "suckeredTheirs"
+          ]
+        },
+        "suckeredMine": {
+          "kind": "evaluate",
+          "selected": "play",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "sucker"
+            }
+          ],
+          "targets": [
+            "suckeredKeepMine"
+          ]
+        },
+        "suckeredKeepMine": {
+          "kind": "set",
+          "selected": "play",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "suckeredMine"
+          }
+        },
+        "suckeredTheirs": {
+          "kind": "evaluate",
+          "selected": "opponent",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "temptation"
+            }
+          ],
+          "targets": [
+            "suckeredKeepTheirs"
+          ]
+        },
+        "suckeredKeepTheirs": {
+          "kind": "set",
+          "selected": "opponent",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "suckeredTheirs"
+          }
+        },
+        "tempted": {
+          "kind": "all",
+          "selected": "opponent",
+          "targets": [
+            "temptedMine",
+            "temptedTheirs"
+          ]
+        },
+        "temptedMine": {
+          "kind": "evaluate",
+          "selected": "play",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "temptation"
+            }
+          ],
+          "targets": [
+            "temptedKeepMine"
+          ]
+        },
+        "temptedKeepMine": {
+          "kind": "set",
+          "selected": "play",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "temptedMine"
+          }
+        },
+        "temptedTheirs": {
+          "kind": "evaluate",
+          "selected": "opponent",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "sucker"
+            }
+          ],
+          "targets": [
+            "temptedKeepTheirs"
+          ]
+        },
+        "temptedKeepTheirs": {
+          "kind": "set",
+          "selected": "opponent",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "temptedTheirs"
+          }
+        },
+        "settle": {
+          "kind": "rule",
+          "space": "torus",
+          "description": "Deaths and births are settled once everyone has played, so that a neighbour's payoff from a later game still counts before a player is judged. A player is a period older. It dies when its wealth is negative or, if there is a maximum age, when it is older. A survivor with more wealth than the birth threshold passes the endowment to a child on a random empty neighbouring site, with the parent's strategy or, with the mutation probability, the opposite.",
+          "targets": [
+            "older",
+            "broke",
+            "mortal",
+            "rich"
+          ]
+        },
+        "older": {
+          "kind": "evaluate",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "player.age"
+            }
+          ],
+          "selected": "settle",
+          "targets": [
+            "ages"
+          ]
+        },
+        "ages": {
+          "kind": "set",
+          "attribute": "player.age",
+          "parameter": {
+            "evaluate": "older"
+          },
+          "selected": "settle"
+        },
+        "broke": {
+          "kind": "query",
+          "selected": "settle",
+          "function": "lesser",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "constant": "zero"
+            }
+          ],
+          "targets": [
+            "dead"
+          ]
+        },
+        "mortal": {
+          "kind": "query",
+          "selected": "settle",
+          "function": "greater",
+          "inputs": [
+            {
+              "attribute": "maxAge"
+            },
+            {
+              "constant": "zero"
+            }
+          ],
+          "targets": [
+            "tooOld"
+          ]
+        },
+        "tooOld": {
+          "kind": "query",
+          "selected": "settle",
+          "function": "greater",
+          "inputs": [
+            {
+              "attribute": "player.age"
+            },
+            {
+              "attribute": "maxAge"
+            }
+          ],
+          "targets": [
+            "dead"
+          ]
+        },
+        "dead": {
+          "kind": "any",
+          "selected": "settle",
+          "targets": [
+            "dies",
+            "survivor"
+          ]
+        },
+        "dies": {
+          "kind": "die",
+          "selected": "settle"
+        },
+        "survivor": {
+          "kind": "none",
+          "selected": "settle",
+          "targets": [
+            "breeds"
+          ]
+        },
+        "rich": {
+          "kind": "query",
+          "selected": "settle",
+          "function": "greater",
+          "inputs": [
+            {
+              "attribute": "player.wealth"
+            },
+            {
+              "attribute": "birthThreshold"
+            }
+          ],
+          "targets": [
+            "breeds"
+          ]
+        },
+        "breeds": {
+          "kind": "all",
+          "selected": "settle",
+          "targets": [
+            "birthSite"
+          ]
+        },
+        "birthSite": {
+          "kind": "select",
+          "agent": "site",
+          "space": "torus",
+          "selected": "settle",
+          "targets": [
+            "nextToParent",
+            "birthFree"
+          ]
+        },
+        "nextToParent": {
+          "kind": "query",
+          "function": "neighbor",
+          "selected": "birthSite",
+          "targets": [
+            "birthPlace"
+          ]
+        },
+        "birthFree": {
+          "kind": "query",
+          "function": "available",
+          "selected": "birthSite",
+          "targets": [
+            "birthPlace"
+          ]
+        },
+        "birthPlace": {
+          "kind": "all",
+          "selected": "birthSite",
+          "targets": [
+            "afterBirth",
+            "child"
+          ]
+        },
+        "afterBirth": {
+          "kind": "evaluate",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "player.wealth",
+              "selected": "settle"
+            },
+            {
+              "attribute": "endowment"
+            }
+          ],
+          "selected": "settle",
+          "targets": [
+            "pay"
+          ]
+        },
+        "pay": {
+          "kind": "set",
+          "attribute": "player.wealth",
+          "parameter": {
+            "evaluate": "afterBirth"
+          },
+          "selected": "settle"
+        },
+        "child": {
+          "kind": "create",
+          "agent": "player",
+          "agentCount": {
+            "literal": 1
+          },
+          "selected": "birthSite",
+          "targets": [
+            "childWealth",
+            "childArrives",
+            "mutationRoll",
+            "parentCooperates",
+            "parentDefects"
+          ]
+        },
+        "childWealth": {
+          "kind": "set",
+          "attribute": "player.wealth",
+          "parameter": {
+            "attribute": "endowment"
+          },
+          "selected": "child"
+        },
+        "childArrives": {
+          "kind": "move",
+          "destination": "birthSite",
+          "selected": "child"
+        },
+        "mutationRoll": {
+          "kind": "evaluate",
+          "function": "randomUnit",
+          "selected": "child",
+          "targets": [
+            "mutates"
+          ]
+        },
+        "mutates": {
+          "kind": "query",
+          "selected": "child",
+          "function": "lesser",
+          "inputs": [
+            {
+              "evaluate": "mutationRoll"
+            },
+            {
+              "attribute": "mutation"
+            }
+          ],
+          "targets": [
+            "inherits",
+            "parentCooperatesAndMutates",
+            "parentDefectsAndMutates"
+          ]
+        },
+        "inherits": {
+          "kind": "none",
+          "selected": "child",
+          "targets": [
+            "parentCooperatesAndInherits",
+            "parentDefectsAndInherits"
+          ]
+        },
+        "parentCooperates": {
+          "kind": "query",
+          "selected": "child",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "player.strategy",
+              "selected": "settle"
+            },
+            {
+              "option": "player.strategy.cooperate"
+            }
+          ],
+          "targets": [
+            "parentCooperatesAndMutates",
+            "parentCooperatesAndInherits"
+          ]
+        },
+        "parentDefects": {
+          "kind": "query",
+          "selected": "child",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "player.strategy",
+              "selected": "settle"
+            },
+            {
+              "option": "player.strategy.defect"
+            }
+          ],
+          "targets": [
+            "parentDefectsAndMutates",
+            "parentDefectsAndInherits"
+          ]
+        },
+        "parentCooperatesAndMutates": {
+          "kind": "all",
+          "selected": "child",
+          "targets": [
+            "parentCooperatesFlips"
+          ]
+        },
+        "parentCooperatesAndInherits": {
+          "kind": "all",
+          "selected": "child",
+          "targets": [
+            "parentCooperatesKeeps"
+          ]
+        },
+        "parentCooperatesFlips": {
+          "kind": "set",
+          "selected": "child",
+          "attribute": "player.strategy",
+          "parameter": {
+            "option": "player.strategy.defect"
+          }
+        },
+        "parentCooperatesKeeps": {
+          "kind": "set",
+          "selected": "child",
+          "attribute": "player.strategy",
+          "parameter": {
+            "option": "player.strategy.cooperate"
+          }
+        },
+        "parentDefectsAndMutates": {
+          "kind": "all",
+          "selected": "child",
+          "targets": [
+            "parentDefectsFlips"
+          ]
+        },
+        "parentDefectsAndInherits": {
+          "kind": "all",
+          "selected": "child",
+          "targets": [
+            "parentDefectsKeeps"
+          ]
+        },
+        "parentDefectsFlips": {
+          "kind": "set",
+          "selected": "child",
+          "attribute": "player.strategy",
+          "parameter": {
+            "option": "player.strategy.cooperate"
+          }
+        },
+        "parentDefectsKeeps": {
+          "kind": "set",
+          "selected": "child",
+          "attribute": "player.strategy",
+          "parameter": {
+            "option": "player.strategy.defect"
+          }
+        }
+      },
+      "styles": {
+        "playerStyle": {
+          "kind": "2d",
+          "description": "A cooperator is a blue square and a defector a red one.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "torus",
+              "targets": [
+                "isCooperator"
+              ]
+            },
+            "isCooperator": {
+              "kind": "query",
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "player.strategy"
+                },
+                {
+                  "option": "player.strategy.cooperate"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "blueColor",
+                "isDefector"
+              ]
+            },
+            "blueColor": {
+              "kind": "evaluate",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0.231,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.49,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.847,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "blueShape"
+              ]
+            },
+            "blueShape": {
+              "kind": "evaluate",
+              "function": "shapeRectangle",
+              "selected": "look",
+              "targets": [
+                "blueFill"
+              ]
+            },
+            "blueFill": {
+              "kind": "evaluate",
+              "function": "graphicFill",
+              "selected": "look"
+            },
+            "isDefector": {
+              "kind": "none",
+              "selected": "look",
+              "targets": [
+                "redColor"
+              ]
+            },
+            "redColor": {
+              "kind": "evaluate",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0.851,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.282,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.231,
+                  "type": "real"
+                }
+              ],
+              "selected": "look",
+              "targets": [
+                "redShape"
+              ]
+            },
+            "redShape": {
+              "kind": "evaluate",
+              "function": "shapeRectangle",
+              "selected": "look",
+              "targets": [
+                "redFill"
+              ]
+            },
+            "redFill": {
+              "kind": "evaluate",
+              "function": "graphicFill",
+              "selected": "look"
+            }
+          }
+        }
+      },
+      "execution": {
+        "rules": [
+          "play",
+          "settle"
+        ]
+      }
+    }
+  }
+}

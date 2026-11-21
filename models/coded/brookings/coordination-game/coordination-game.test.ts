@@ -5,7 +5,7 @@ import { step1, step2, step3, step4, step5 } from './steps';
 import { suiteLoaders } from '../../../catalog/suites';
 import { FRIENDS_SIZE, type Player } from './coordination-game';
 
-const suite = await suiteLoaders['brookings-coordination-game']!();
+const suite = await suiteLoaders['brookings-coordination-game-coded']!();
 
 const make = (model: Model, seed: number | string = 1, parameters: Record<string, number> = {}) =>
   new RootScape(model, { seed, parameters } as never);

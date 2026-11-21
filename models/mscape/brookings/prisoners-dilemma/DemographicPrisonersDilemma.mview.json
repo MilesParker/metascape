@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "id": "demographicPd",
+  "label": "Demographic Prisoner's Dilemma",
+  "description": "How the demographic Prisoner's Dilemma is shown: the players on the lattice, and their numbers by strategy. Wealth and age, overall and by strategy, are recorded too.",
+  "summary": "Cooperators and defectors play, breed and die on a lattice; zones of cooperation emerge.",
+  "views": {
+    "lattice": {
+      "kind": "space",
+      "description": "The lattice from above: a blue dot for each cooperator and a red one for each defector.",
+      "space": "environment",
+      "title": "Player's View",
+      "background": "#ffffff",
+      "legend": [
+        {
+          "color": "#3b7dd8",
+          "label": "Cooperates",
+          "mark": "agent"
+        },
+        {
+          "color": "#d9483b",
+          "label": "Defects",
+          "mark": "agent"
+        }
+      ],
+      "occupantShape": "circle"
+    },
+    "population": {
+      "kind": "chart",
+      "description": "How many cooperators and defectors there are.",
+      "title": "Population by strategy",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "player",
+          "attribute": "strategy",
+          "qualifier": "cooperate",
+          "label": "Cooperate",
+          "color": "#3b7dd8"
+        },
+        {
+          "measure": "count",
+          "agent": "player",
+          "attribute": "strategy",
+          "qualifier": "defect",
+          "label": "Defect",
+          "color": "#d9483b"
+        }
+      ],
+      "yMin": 0
+    },
+    "strategies": {
+      "kind": "chart",
+      "description": "The same numbers, as bars.",
+      "type": "bars",
+      "title": "Cooperators and defectors",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "player",
+          "attribute": "strategy",
+          "qualifier": "cooperate",
+          "label": "Cooperate",
+          "color": "#3b7dd8"
+        },
+        {
+          "measure": "count",
+          "agent": "player",
+          "attribute": "strategy",
+          "qualifier": "defect",
+          "label": "Defect",
+          "color": "#d9483b"
+        }
+      ]
+    }
+  },
+  "measures": [
+    {
+      "measure": "average",
+      "agent": "player",
+      "attribute": "wealth",
+      "where": {
+        "attribute": "strategy",
+        "value": "defect"
+      }
+    },
+    {
+      "measure": "average",
+      "agent": "player",
+      "attribute": "wealth",
+      "where": {
+        "attribute": "strategy",
+        "value": "cooperate"
+      }
+    },
+    {
+      "measure": "average",
+      "agent": "player",
+      "attribute": "wealth"
+    },
+    {
+      "measure": "average",
+      "agent": "player",
+      "attribute": "age",
+      "where": {
+        "attribute": "strategy",
+        "value": "cooperate"
+      }
+    },
+    {
+      "measure": "average",
+      "agent": "player",
+      "attribute": "age",
+      "where": {
+        "attribute": "strategy",
+        "value": "defect"
+      }
+    },
+    {
+      "measure": "average",
+      "agent": "player",
+      "attribute": "age"
+    }
+  ]
+}
