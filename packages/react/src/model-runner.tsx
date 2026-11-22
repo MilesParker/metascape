@@ -5,6 +5,7 @@ import {
   type Agent,
   type Model,
   type ParameterSchema,
+  sameValue,
   type ParameterValues,
   type Provenance,
   type RunnerOptions,
@@ -70,7 +71,7 @@ function moveTab(
 type Values = Readonly<Record<string, FormValue>>;
 
 const differs = (a: Values, b: Values): boolean =>
-  Object.keys({ ...a, ...b }).some((key) => a[key] !== b[key]);
+  Object.keys({ ...a, ...b }).some((key) => !sameValue(a[key], b[key]));
 
 /**
  * A complete runner for a model: controls, a parameter form (changes apply on

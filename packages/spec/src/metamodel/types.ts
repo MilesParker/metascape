@@ -115,12 +115,24 @@ export interface ValueAttribute extends AttributeBase {
   /**
    * The value an agent starts with. Default: false, 0 or the empty symbol.
    * MetaABM stores this as a string; the mscape metamodel stores a literal of the
-   * attribute's type.
+   * attribute's type. For a vector (`size`), one literal fills it, or a list
+   * gives each item, as many as the size.
    */
-  default?: LiteralValue | undefined;
-  /** Smallest sensible value, for numeric attributes (used by editors). Not in MetaABM. */
+  default?: LiteralValue | LiteralValue[] | undefined;
+  /**
+   * Makes the attribute a vector: this many items, each of `type`. MetaABM's
+   * `SAttributeArray` `size`. A vector is a value: setting it replaces all of it.
+   * The size is a number, or the reference of an integer attribute of the
+   * model (a parameter, or one derived from them) that holds it, read as the
+   * run is built: a chromosome whose length depends on a parameter. A vector
+   * sized by an attribute is not itself a parameter.
+   */
+  size?: number | AttributeRef | undefined;
+  /** Names of the items of a vector, in order, for display (such as the actions A to F). One for each item. */
+  itemLabels?: string[] | undefined;
+  /** Smallest sensible value, for numeric attributes or the items of a vector (used by editors). Not in MetaABM. */
   min?: number | undefined;
-  /** Largest sensible value, for numeric attributes (used by editors). Not in MetaABM. */
+  /** Largest sensible value, for numeric attributes or the items of a vector (used by editors). Not in MetaABM. */
   max?: number | undefined;
 }
 
@@ -171,7 +183,7 @@ interface DimensionalSpace extends SpaceBase {
   /**
    * The space's size attributes, in order, such as `['width', 'height']`.
    * Each is an attribute of this space. The number of dimensions is the length
-   * of this list.
+   * of this list. A square space may name one attribute twice (a single `size`).
    */
   dimensions: AttributeId[];
   /** Default `aperiodic`. */
@@ -191,11 +203,24 @@ export interface GridSpace extends DimensionalSpace {
   multiOccupant?: boolean | undefined;
 }
 
-/** A network of links between agents. MetaABM's `SNetwork`. */
+/**
+ * A network of links. MetaABM's `SNetwork`. Its nodes are the agents it holds,
+ * or, if it has a `size`, nodes of its own that the agents it holds stand on,
+ * as they stand on the cells of a grid: a small-world lattice is both, a space of
+ * sites that other agents occupy whose neighbours are given by links.
+ */
 export interface NetworkSpace extends SpaceBase {
   kind: 'network';
   /** Whether links have a direction. Default false. */
   directed?: boolean | undefined;
+  /**
+   * The number of nodes the network makes of its own, as a grid makes its cells:
+   * an integer attribute of this space. Without it, the agents the network holds
+   * are its nodes.
+   */
+  size?: AttributeId | undefined;
+  /** Whether a node may hold more than one occupant; only with a `size`. Default false. */
+  multiOccupant?: boolean | undefined;
 }
 
 /** A geographic space. MetaABM's `SGeography`. Not supported yet. */
@@ -316,9 +341,13 @@ export interface Model extends ScapeBase {
 /**
  * The type of a function's input or output. Besides the attribute types,
  * `numeric` is an integer or a real, and `generic` is any value (MetaABM's
- * `NUMERIC` and `UNDEFINED`).
+ * `NUMERIC` and `UNDEFINED`). `vector` is a vector of any type (MetaABM's
+ * `FArgumentArrayPrototype`): as an output, one of the type of the first
+ * vector input, or of the values listed if it has none. `element` is an
+ * output only: an item of the first vector input, and `same` the type of
+ * the first input.
  */
-export type PrototypeType = AttributeType | 'numeric' | 'generic';
+export type PrototypeType = AttributeType | 'numeric' | 'generic' | 'vector' | 'element' | 'same';
 
 /** An input or output of a function. MetaABM's `FArgumentPrototype`. */
 export interface Prototype extends Named {
@@ -571,11 +600,26 @@ export interface SetAct extends SelectedAct {
   parameter: Value;
 }
 
-/** Moves the agent bound by `selected` to the agent or location bound by `destination`. MetaABM's `AMove`. */
+/**
+ * Moves the agent bound by `selected` to the agent or location bound by
+ * `destination`, or by a heading. MetaABM's `AMove`, with `heading` and
+ * `distance` added for a continuous space, where agents move by a velocity.
+ */
 export interface MoveAct extends SelectedAct {
   kind: 'move';
-  /** A select upstream. */
-  destination: ActRef;
+  /** A select upstream: where to move, or toward or away from. One of this and `heading`. */
+  destination?: ActRef | undefined;
+  /**
+   * The direction to move in, in radians, as `atan2(dy, dx)` gives it: 0 is
+   * along the first axis. In a continuous space; the agent keeps to the space
+   * (it comes round again at the edge of a periodic one). One of this and `destination`.
+   */
+  heading?: Value | undefined;
+  /**
+   * How far to move, in a continuous space: along `heading`, or toward or away
+   * from the destination (toward never goes past it). Default 1.
+   */
+  distance?: Value | undefined;
 }
 
 /** Removes the agent bound by `selected` from its space. MetaABM's `ALeave`. */
@@ -598,10 +642,15 @@ export interface ConnectAct extends SelectedAct {
   directed?: boolean | undefined;
 }
 
-/** Removes every link of the agent bound by `selected`. MetaABM's `ADisconnect`. */
+/**
+ * Removes every link of the agent bound by `selected`, or with a `destination`
+ * only the link from it to that agent. MetaABM's `ADisconnect`, which has no
+ * destination.
+ */
 export interface DisconnectAct extends SelectedAct {
   kind: 'disconnect';
   within: SpaceRef;
+  destination?: ActRef | undefined;
 }
 
 /**
@@ -662,9 +711,14 @@ export interface BuildContinuousAct extends BuildSpaceBase {
   kind: 'buildSpace';
 }
 
-/** Builds a network. Its links are made by connect acts. MetaABM's `ABuildNetwork`. */
+/**
+ * Builds a network. Its links are made by connect acts. A network with a size
+ * has nodes of its own, filled with `fillAgent` as a grid's cells are, and the
+ * agents it holds stand on them. MetaABM's `ABuildNetwork`, which has no fill agent.
+ */
 export interface BuildNetworkAct extends BuildSpaceBase {
   kind: 'buildNetwork';
+  fillAgent?: AgentRef | undefined;
 }
 
 /** Builds a geography. MetaABM's `ABuildGeography`. Not supported yet. */

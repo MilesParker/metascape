@@ -1,5 +1,7 @@
 # Boids (Ascape example)
 
+This is the coded port, which stays beside the mscape model of it (`models/mscape/ascape/boids/`, suite `ascape-boids`), compared with it over many seeds.
+
 Craig Reynolds' Boids (1987), "the classic A-Life model, depicting flocking from simple rules", as implemented by Miles Parker for Ascape (org.ascape.examples.boids). Ported from Ascape 5.6.1.
 
 Citation: Reynolds, C. W. (1987). Flocks, herds, and schools: A distributed behavioral model. Computer Graphics, 21(4), 25-34.

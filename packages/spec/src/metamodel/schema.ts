@@ -90,7 +90,9 @@ const attribute: z.ZodType<Attribute> = z.discriminatedUnion('type', [
   z.strictObject({
     ...attributeBase,
     type: z.enum(['boolean', 'integer', 'real', 'symbol']),
-    default: literalValue.optional(),
+    default: z.union([literalValue, z.array(literalValue)]).optional(),
+    size: z.union([z.number().int().min(1), attributeRef]).optional(),
+    itemLabels: z.array(z.string()).optional(),
     min: z.number().optional(),
     max: z.number().optional(),
   }),
@@ -132,6 +134,8 @@ const space: z.ZodType<Space> = z.discriminatedUnion('kind', [
     attributes,
     kind: z.literal('network'),
     directed: z.boolean().optional(),
+    size: id.optional(),
+    multiOccupant: z.boolean().optional(),
   }),
   z.strictObject({ ...named, attributes, kind: z.literal('geography') }),
 ]);
@@ -228,7 +232,13 @@ const act: z.ZodType<Act> = z.discriminatedUnion('kind', [
     attribute: attributeRef,
     parameter: value,
   }),
-  z.strictObject({ ...selectedFlow, kind: z.literal('move'), destination: path }),
+  z.strictObject({
+    ...selectedFlow,
+    kind: z.literal('move'),
+    destination: path.optional(),
+    heading: value.optional(),
+    distance: value.optional(),
+  }),
   z.strictObject({ ...selectedFlow, kind: z.literal('leave') }),
   z.strictObject({ ...selectedFlow, kind: z.literal('die') }),
   z.strictObject({
@@ -238,7 +248,12 @@ const act: z.ZodType<Act> = z.discriminatedUnion('kind', [
     within: path,
     directed: z.boolean().optional(),
   }),
-  z.strictObject({ ...selectedFlow, kind: z.literal('disconnect'), within: path }),
+  z.strictObject({
+    ...selectedFlow,
+    kind: z.literal('disconnect'),
+    within: path,
+    destination: path.optional(),
+  }),
   z.strictObject({
     ...selectedFlow,
     kind: z.literal('replace'),
@@ -256,7 +271,7 @@ const act: z.ZodType<Act> = z.discriminatedUnion('kind', [
   }),
   z.strictObject({ ...buildSpace, kind: z.literal('buildGrid'), fillAgent: path.optional() }),
   z.strictObject({ ...buildSpace, kind: z.literal('buildSpace') }),
-  z.strictObject({ ...buildSpace, kind: z.literal('buildNetwork') }),
+  z.strictObject({ ...buildSpace, kind: z.literal('buildNetwork'), fillAgent: path.optional() }),
   z.strictObject({ ...buildSpace, kind: z.literal('buildGeography') }),
 ]);
 
@@ -323,6 +338,9 @@ const prototypeType: z.ZodType<PrototypeType> = z.enum([
   'symbol',
   'numeric',
   'generic',
+  'vector',
+  'element',
+  'same',
 ]);
 
 const prototype: z.ZodType<Prototype> = z.strictObject({

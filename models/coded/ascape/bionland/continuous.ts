@@ -134,7 +134,7 @@ export class Territory extends Continuous2D<FreeBion> {
 
 /** Step Q: the chase of Step D, but in continuous space with speeds. */
 export const stepQ = defineModel({
-  name: 'Bionland: Step Q',
+  name: 'Bionland: Step Q (coded)',
   description:
     'Red, orange and blue bions chase and flee each other across a continuous 600 x 600 space: each moves toward its nearest prey and away from its nearest predator within its vision, at its own speed.',
   provenance: {

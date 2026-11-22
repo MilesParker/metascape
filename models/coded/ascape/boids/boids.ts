@@ -361,7 +361,7 @@ export function placeObstacle(root: RootScape, x: number, y: number): Obstacle {
  * blue boids on a wrapped 50 by 50 plane, with optional obstacles.
  */
 export const boidsAscape = defineModel({
-  name: 'Boids (Ascape)',
+  name: 'Boids (Ascape) (coded)',
   description:
     "An implementation of Craig Reynolds' Boids (1987), the classic A-Life model of flocking from simple rules. Boids steer by priority: avoid obstacles, avoid collisions, head for the flock, then align with it.",
   provenance: {

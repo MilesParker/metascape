@@ -10,10 +10,13 @@ import type { Library } from './types';
  * evaluate) can name, with its typed input and output prototypes.
  *
  * This is the function library of AMP's `core_library.metaabm`, as data.
- * Implementations come with the interpreter. Left out, as decided in
- * docs/metamodel-review.md: the list functions `item` and `length` and the
- * random functions `randomMember` and `randomWeighted`, which take arrays
- * (R3); `withinBoundaries`, whose only input is an array; and `boundary2D`,
+ * Implementations come with the interpreter. The list functions `item` and
+ * `length` and the random functions `randomMember` and `randomWeighted` were
+ * left out with arrays (R3) and are back with them (docs/mscape-pilot/arrays.md),
+ * with `setItem`, `shift`, `sum`, `vector`, `optionIndex` and `optionAt`, and the bit functions `randomBits`, `mutate`,
+ * `hamming`, `binary` and `crossover`, which are new. Left out, as
+ * decided in docs/metamodel-review.md: `withinBoundaries`, whose only input is
+ * an array of four bounds, and `boundary2D`,
  * the only function with two outputs (R11). The other departures from the
  * original are listed under "Ambiguities" in that document: `not` takes a
  * boolean, `randomState` yields an option of its input state, the math
@@ -325,6 +328,13 @@ export const coreLibrary: Library = {
             "The second coordinate of the location the source agent is at in the selection's space: its cell's row in a grid. Not in the original library.",
           output: { type: 'integer', label: 'Y' },
         },
+        links: {
+          kind: 'genericFunction',
+          label: 'Links',
+          description:
+            "The number of links the agent this selection stands for has in the selection's network: the nodes it links to, where its node is the agent itself, or the node it stands on. Not in the original library: added to count the links of a network.",
+          output: { type: 'integer', label: 'Links' },
+        },
         away: {
           kind: 'genericLogical',
           label: 'Away',
@@ -424,6 +434,33 @@ export const coreLibrary: Library = {
           kind: 'genericLogical',
           label: 'Random Boolean',
           description: 'A value that is randomly true or false, i.e. a fair coin toss.',
+        },
+        randomMember: {
+          kind: 'genericFunction',
+          label: 'Random Member',
+          description: 'A random item of a vector, each item equally likely.',
+          inputs: {
+            list: { type: 'vector', label: 'List', description: 'The vector to take an item of.' },
+          },
+          output: { type: 'element', label: 'Member', description: 'The item at a random index.' },
+        },
+        randomWeighted: {
+          kind: 'genericFunction',
+          label: 'Random Weighted',
+          description:
+            'An index drawn in proportion to the weights: with weights {.1,.2,.7} the index 0 has 10% probability, 1 has 20% and 2 has 70%. The weights need not add up to 1: they are taken as shares of their total. When every weight is 0, the last index. Use it with Item to return a biased result from another vector. (In the original library the weights had to sum to 1.0.)',
+          inputs: {
+            weights: {
+              type: 'vector',
+              label: 'Weights',
+              description: 'The weight of each index, none negative.',
+            },
+          },
+          output: {
+            type: 'integer',
+            label: 'Result',
+            description: 'An index from 0 to the length of the weights less one.',
+          },
         },
         randomState: {
           kind: 'genericFunction',
@@ -822,6 +859,180 @@ export const coreLibrary: Library = {
             x: { type: 'real', label: 'X' },
           },
           output: { type: 'real', label: 'Result' },
+        },
+      },
+    },
+    list: {
+      label: 'List',
+      description:
+        'List functions are used for working with vectors: attributes with a size, which hold that many items. A vector is a value: these functions give a new vector, and a set act puts it in the attribute. A function of single values (such as add or exp) may also be given vectors, and then gives the vector of its result for each item; the vectors must have as many items.',
+      functions: {
+        item: {
+          kind: 'genericFunction',
+          label: 'Item',
+          description:
+            'The item at the index in the vector, counting from 0. Typically the items are integers or reals.',
+          inputs: {
+            list: { type: 'vector', label: 'List', description: 'The vector.' },
+            index: { type: 'integer', label: 'Index', description: 'Which item, from 0.' },
+          },
+          output: { type: 'element', label: 'Member', description: 'The item.' },
+        },
+        length: {
+          kind: 'genericFunction',
+          label: 'Length',
+          description: 'The number of items in the vector.',
+          inputs: { list: { type: 'vector', label: 'List', description: 'The vector.' } },
+          output: { type: 'integer', label: 'Value', description: 'The number of items.' },
+        },
+        setItem: {
+          kind: 'genericFunction',
+          label: 'Set Item',
+          description:
+            'The vector with the item at the index replaced. The vector given is not changed: set an attribute to the result.',
+          inputs: {
+            list: { type: 'vector', label: 'List', description: 'The vector.' },
+            index: { type: 'integer', label: 'Index', description: 'Which item, from 0.' },
+            value: { type: 'generic', label: 'Value', description: 'The new item.' },
+          },
+          output: { type: 'vector', label: 'Result', description: 'The new vector.' },
+        },
+        shift: {
+          kind: 'genericFunction',
+          label: 'Shift',
+          description:
+            'The vector without its first item and with the value added at the end: a memory of the latest values, the oldest forgotten.',
+          inputs: {
+            list: { type: 'vector', label: 'List', description: 'The vector.' },
+            value: { type: 'generic', label: 'Value', description: 'The item to add.' },
+          },
+          output: { type: 'vector', label: 'Result', description: 'The new vector.' },
+        },
+        sum: {
+          kind: 'genericFunction',
+          label: 'Sum',
+          description: 'The total of the items of a vector of numbers.',
+          inputs: { list: { type: 'vector', label: 'List', description: 'The vector.' } },
+          output: { type: 'numeric', label: 'Total', description: 'The total of the items.' },
+        },
+        randomBits: {
+          kind: 'genericFunction',
+          label: 'Random Bits',
+          description:
+            'A vector like the one given, each item 0 or 1 at random with equal chance: the start of a chromosome.',
+          inputs: {
+            list: { type: 'vector', label: 'List', description: 'The vector to be like.' },
+          },
+          output: { type: 'vector', label: 'Result', description: 'The random bits.' },
+        },
+        mutate: {
+          kind: 'genericFunction',
+          label: 'Mutate',
+          description:
+            'The vector of bits with each item flipped, 0 to 1 or 1 to 0, with the chance given, independently.',
+          inputs: {
+            list: { type: 'vector', label: 'List', description: 'The bits.' },
+            probability: {
+              type: 'real',
+              label: 'Probability',
+              description: 'The chance that each item flips.',
+            },
+          },
+          output: { type: 'vector', label: 'Result', description: 'The mutated bits.' },
+        },
+        binary: {
+          kind: 'genericFunction',
+          label: 'Binary',
+          description:
+            'The whole number that some bits of a vector make: the count of bits from the start, the first the least significant. Use it to read a field of a chromosome.',
+          inputs: {
+            list: { type: 'vector', label: 'List', description: 'The bits.' },
+            start: {
+              type: 'integer',
+              label: 'Start',
+              description: 'The first bit, counting from 0.',
+            },
+            count: { type: 'integer', label: 'Count', description: 'How many bits.' },
+          },
+          output: { type: 'integer', label: 'Value', description: 'The number the bits make.' },
+        },
+        hamming: {
+          kind: 'genericFunction',
+          label: 'Hamming Distance',
+          description:
+            'The share of places in which two bit strings differ: 0 for the same, 1 for opposites.',
+          inputs: {
+            list: { type: 'vector', label: 'List', description: 'One bit string.' },
+            other: {
+              type: 'vector',
+              label: 'Other',
+              description: 'The other, of as many bits.',
+            },
+          },
+          output: { type: 'real', label: 'Distance', description: 'The share that differ.' },
+        },
+        crossover: {
+          kind: 'genericFunction',
+          label: 'Crossover',
+          description:
+            'The vector with its first items, as many as the locus, taken from the other: one half of a crossover. The other half is the same with the two given the other way round.',
+          inputs: {
+            list: {
+              type: 'vector',
+              label: 'List',
+              description: 'The vector that keeps its later items.',
+            },
+            other: {
+              type: 'vector',
+              label: 'Other',
+              description: 'The vector the first items come from, of as many.',
+            },
+            locus: {
+              type: 'integer',
+              label: 'Locus',
+              description: 'How many items come from the other, from none to all.',
+            },
+          },
+          output: { type: 'vector', label: 'Result', description: 'The crossed vector.' },
+        },
+        optionIndex: {
+          kind: 'genericFunction',
+          label: 'Option Index',
+          description:
+            "The place of the state attribute's current option among its options, counting from 0: the first option is 0. Use it to take the item of a vector that belongs to an option.",
+          inputs: {
+            state: { type: 'generic', label: 'State', description: 'The state attribute.' },
+          },
+          output: { type: 'integer', label: 'Index', description: 'The place of the option.' },
+        },
+        optionAt: {
+          kind: 'genericFunction',
+          label: 'Option At',
+          description:
+            'The option of a state attribute at a place among its options, counting from 0: the reverse of Option Index. Use it to set a state attribute to the option an index (a weighted draw, say) gives.',
+          inputs: {
+            state: {
+              type: 'generic',
+              label: 'State',
+              description: 'The state attribute, whose options these are.',
+            },
+            index: { type: 'integer', label: 'Index', description: 'The place of the option.' },
+          },
+          output: { type: 'same', label: 'Option', description: 'The option.' },
+        },
+        vector: {
+          kind: 'genericFunction',
+          label: 'Vector',
+          description: 'A vector of the values of the attributes listed, in order.',
+          inputs: {
+            items: {
+              type: 'generic',
+              multiple: true,
+              label: 'Items',
+              description: 'The attributes whose values are the items.',
+            },
+          },
+          output: { type: 'vector', label: 'Result', description: 'The vector.' },
         },
       },
     },

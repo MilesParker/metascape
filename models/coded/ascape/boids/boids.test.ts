@@ -13,7 +13,7 @@ import {
 } from './boids';
 import { suiteLoaders } from '../../../catalog/suites';
 
-const suite = await suiteLoaders['ascape-boids']!();
+const suite = await suiteLoaders['ascape-boids-coded']!();
 
 const make = (seed: number | string = 1, parameters: Record<string, number> = {}) =>
   new RootScape(boidsAscape, { seed, parameters });
@@ -24,7 +24,7 @@ const boidsOf = (root: RootScape): Boid[] =>
 describe('Boids (Ascape)', () => {
   it('is registered in its suite', () => {
     expect(suite.models).toEqual([boidsAscape]);
-    expect(suite.id).toBe('ascape-boids');
+    expect(suite.id).toBe('ascape-boids-coded');
   });
 
   it('starts with 25 red and 25 blue boids, no obstacles, legacy defaults', () => {

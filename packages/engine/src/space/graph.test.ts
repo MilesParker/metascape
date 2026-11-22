@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: EPL-2.0
 import { describe, expect, it } from 'vitest';
-import { Agent, Random, RootScape, Scape, type Model, type ParameterSchema } from '../index';
+import {
+  Agent,
+  CellOccupant,
+  HostCell,
+  Random,
+  RootScape,
+  Scape,
+  type Model,
+  type ParameterSchema,
+} from '../index';
 import { connectRandom, connectRing, connectSmallWorld, Graph, type GraphOptions } from './index';
 
 function makeAgents(count: number, seed = 1): { agents: Agent[]; scape: Scape<Agent> } {
@@ -323,5 +332,120 @@ describe('Graph.neighbors caching', () => {
     expect(ids(after)).toEqual(ids([c]));
     expect(net.neighbors(a)).toBe(after);
     expect(net.neighbors(b)).toEqual([]);
+  });
+});
+
+describe('Graph as the space of host cells', () => {
+  /** Six nodes in a row, linked both ways, and a scape of occupants that stand on them. */
+  function row(options: GraphOptions = {}) {
+    const found = {} as { nodes: HostCell[]; links: Scape<HostCell>; walkers: Scape<CellOccupant> };
+    const model: Model<ParameterSchema> = {
+      name: 'row',
+      parameters: {},
+      build(root: RootScape) {
+        found.links = root.add(
+          new Scape<HostCell>({
+            name: 'nodes',
+            size: 6,
+            space: new Graph<HostCell>(options),
+            prototypeAgent: () => new HostCell(),
+          }),
+        );
+        found.walkers = root.add(
+          new Scape<CellOccupant>({
+            name: 'walkers',
+            size: 2,
+            prototypeAgent: () => new CellOccupant(),
+          }),
+        );
+      },
+    };
+    new RootScape(model, { seed: 4 });
+    found.nodes = [...found.links.members];
+    const net = found.links.space as Graph<HostCell>;
+    for (let i = 0; i + 1 < 6; i++) net.connect(found.nodes[i]!, found.nodes[i + 1]!);
+    const [first, second] = [...found.walkers.members];
+    for (const walker of [first!, second!]) walker.hostScape = found.links;
+    return { ...found, net, first: first!, second: second! };
+  }
+
+  /** A directed graph on six host cells, in a model so that it has a random stream. */
+  function directed() {
+    let links!: Scape<HostCell>;
+    const model: Model<ParameterSchema> = {
+      name: 'directed',
+      parameters: {},
+      build(root: RootScape) {
+        links = root.add(
+          new Scape<HostCell>({
+            name: 'nodes',
+            size: 6,
+            space: new Graph<HostCell>({ directed: true }),
+            prototypeAgent: () => new HostCell(),
+          }),
+        );
+      },
+    };
+    new RootScape(model, { seed: 4 });
+    return { net: links.space as Graph<HostCell>, nodes: [...links.members] };
+  }
+
+  it('lets agents stand on its nodes, one to a node unless it holds several', () => {
+    const { nodes, first, second } = row();
+    first.moveTo(nodes[2]!);
+    expect(nodes[2]!.occupant).toBe(first);
+    expect(nodes[2]!.isAvailable).toBe(false);
+    expect(() => second.moveTo(nodes[2]!)).toThrow(/occupied/);
+    const several = row({ multiOccupancy: true });
+    several.first.moveTo(several.nodes[2]!);
+    several.second.moveTo(several.nodes[2]!);
+    expect(several.nodes[2]!.occupants).toHaveLength(2);
+  });
+
+  it('steps along a link toward or away from another, if the node is free', () => {
+    const { nodes, first, second } = row();
+    first.moveTo(nodes[1]!);
+    second.moveTo(nodes[4]!);
+    expect(first.moveToward(second)).toBe(1);
+    expect(first.hostCell).toBe(nodes[2]);
+    expect(first.moveAway(second)).toBe(1);
+    expect(first.hostCell).toBe(nodes[1]);
+    first.moveTo(nodes[3]!);
+    expect(first.moveToward(second)).toBe(0);
+    expect(first.hostCell).toBe(nodes[3]);
+    expect(first.neighboringOccupants()).toEqual([second]);
+    expect(first.findWithin(2)).toEqual([second]);
+  });
+
+  it('goes toward the linked node with fewest links to the target, one that cannot reach it never counting', () => {
+    const { net: one, nodes } = directed();
+    const [a, b, c, d, e] = nodes as [HostCell, HostCell, HostCell, HostCell, HostCell];
+    // a links to b (b to d to e) and to c (which links nowhere).
+    one.connect(a, b);
+    one.connect(a, c);
+    one.connect(b, d);
+    one.connect(d, e);
+    expect(one.toward(a, e)).toBe(b);
+    expect(one.toward(e, a)).toBeUndefined();
+    expect(one.toward(c, e)).toBeUndefined();
+  });
+
+  it('goes away to the linked node with most links to the target, one that cannot reach it counting as none', () => {
+    const { net: one, nodes } = directed();
+    const [a, b, c, d, e] = nodes as [HostCell, HostCell, HostCell, HostCell, HostCell];
+    one.connect(a, b);
+    one.connect(a, c);
+    one.connect(b, d);
+    one.connect(d, e);
+    // b is 2 links from e, c cannot reach it: away from e is b.
+    expect(one.away(a, e)).toBe(b);
+    // Without a node that reaches it, all count as none, and one of them is chosen anyway.
+    const lonely = directed();
+    lonely.net.connect(lonely.nodes[0]!, lonely.nodes[2]!);
+    lonely.net.connect(lonely.nodes[0]!, lonely.nodes[5]!);
+    expect([lonely.nodes[2], lonely.nodes[5]]).toContain(
+      lonely.net.away(lonely.nodes[0]!, lonely.nodes[4]!),
+    );
+    expect(lonely.net.away(lonely.nodes[2]!, lonely.nodes[0]!)).toBeUndefined();
   });
 });

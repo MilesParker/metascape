@@ -69,11 +69,11 @@ ports are gone, except SIR's.
   recorded.
 - **Gaps of the mscape metamodel, to fill when a model needs them** (D4). Add each only for a model that
   needs it, as a core library function where possible:
-  - networks made by a generator (small-world and the like), and removing one link of an agent
-    (a disconnect removes every link); the introductory Epidemic works without them, by flows
+  - networks made by a generator (small-world and the like); removing one link of an agent is built
+    (**2026-11-22**: `disconnect` with a `destination`); the introductory Epidemic works without a generator, by flows
     (a ring of sites, each person linked to the k after it and each link redirected by chance),
     at the cost of a rewired link that may land on the person itself or an existing contact;
-  - moving by a heading and a speed in a continuous space, for Pursuit and Boids;
+  - moving by a heading and a speed in a continuous space (**built 2026-11-22**: `move` with `heading` and `distance`; Bionland Step Q and both Boids are mscape models; Pursuit could be);
   - hiding an agent by its style, for Foragers' "Show foragers" parameter.
 
   Pursuit is left out of the mscape metamodel until then (`docs/metamodel-review.md`,
@@ -128,15 +128,15 @@ A pilot (2026-11-17, reports in `docs/mscape-pilot/`) wrote Civil Violence Model
 as run specs), Sugarscape II-1 to II-3, and Emergence of Classes Model One (with Figures 2 and 3 as
 run specs). All three are pure spec, with no method acts, and match their ports over many seeds. They
 sit in the catalogue beside the coded models, which have "(coded)" in their names. The mscape metamodel gained `lineOfSight`,
-`locationX` and `locationY`. Memory as agents nested in the bargainer works, so R3 (no arrays)
-stands.
+`locationX` and `locationY`. Memory as agents nested in the bargainer works. (R3, no arrays, was
+reversed on 2026-11-21: `docs/mscape-pilot/arrays.md`.)
 
 First batch (2026-11-18, `docs/mscape-pilot/easy-models.md`): Simple, the three Brookings Life
 models, the introductory Game of Life and the Diffusion models (AB, ABC, ABCDEF, with Big ABCDEF and its
 black-and-white version as catalogue entries of ABCDEF) are mscape models, pure spec, with their
 port's and the legacy Java's comments in their descriptions, each compared with its port over many
-seeds. Kept apart from full equivalence: ConwayLifeSmallWorld lacks the port's rewiring parameters
-(see the gaps below), so that port cannot yet be retired (the introductory Life's Periodic is now an
+seeds. Kept apart from full equivalence: ConwayLifeSmallWorld lacks the coded port's rewiring parameters,
+which the legacy model does not have (see the gaps below), so that port cannot yet be retired (the introductory Life's Periodic is now an
 attribute of its lattice); the Diffusion charts count the cells of each action over the whole lattice,
 not by halves. Norms, the Coordination Game and the
 Prisoner's Dilemmas came in the second pass, below; Traffic did not.
@@ -204,15 +204,25 @@ Gaps found, to fill when a model needs them (D4):
   is a chance per cell; Classes and Norms found the same; Norms' tests start at period 20 for it);
   `cause` of an act of another agent type (it reaches only the causing agent's own acts);
   counting the agents that have two attributes at once, for a chart (Diffusion's cells of an
-  action in a half of the lattice); a small-world network generator also for ConwayLifeSmallWorld's
-  `radius` and `randomEdgeRatio`;
+  action in a half of the lattice); a small-world network generator, only if a model needs one
+  (ConwayLifeSmallWorld's `radius` and `randomEdgeRatio` are the coded port's own, not the legacy model's; flows build the small worlds of the Epidemic and of Bionland Step S);
 - found by the second pass: acts that add to a rule of the base model by an overlay come last in the
   file and so run last (a sibling's order is the order in the file, not `targets`), so a model that
   needs one earlier replaces and re-adds the acts after it (Civil Violence retaliation); a select
   with no `all` term picks one agent, and a query of another kind must be joined to it by an `all`
   to count in the region (the models say so in their descriptions);
-- gaps that keep models coded: see `docs/mscape-pilot/remaining-coded.md` (a network generator, a
-  move by a velocity in a continuous space, a region with a direction, arrays).
+- Bionland's lattice steps (A to M, P, the full model and its three data runs as run specs) are mscape models,
+  each step an overlay of the one before it and compared with its port over 20 seeds. They needed one change to
+  the engine: a lattice that is a torus steps toward and away as Ascape does (`docs/metamodel-review.md`),
+  which also changes how EpidemicPlague's fleas step toward a rat. Step Q, in a continuous space, is an mscape model too (a move can go a distance along a heading, and away follows Ascape's plain direction), and so are Steps R and S, on a network with nodes of its own that the bions stand on;
+- gaps that keep models coded: see `docs/mscape-pilot/remaining-coded.md` (a region with a direction, arrays);
+- **arrays** (owner, 2026-11-21: R3 was the wrong decision): the review of the models is in
+  `docs/mscape-pilot/arrays.md`. A vector attribute (`size`), the list functions and functions
+  applied to each item are built, and Diffusion ABC and ABCDEF and the Coordination Game use them.
+  Vector parameters are built (Diffusion's matrix is three of them), and so are the bit functions
+  and a vector sized by an attribute (Spatial IPD is mscape models, with its Memory size). A gap: a keyed
+  table, which the legacy Track all partners option of Spatial IPD (one play history for each partner,
+  shared by all players) needs. Sugarscape is on hold.
 
 The checker now takes an evaluate named in an input as a reference, worked out where it is named, so a
 query straight from a select can name one (`docs/metamodel-review.md`, "Evaluates are references");

@@ -1,0 +1,1200 @@
+{
+  "schemaVersion": 2,
+  "id": "bionlandQ",
+  "label": "Bionland: Step Q",
+  "description": "Red, orange and blue bions chase and flee each other across a continuous 600 x 600 space: each moves toward its nearest prey and away from its nearest predator within its vision, at its own speed. (Ascape org.ascape.examples.bionland.Model_Q. Step Q: moves the species chase of Step D, movement only, into a periodic continuous space. Authors and citation are not stated in the sources.)",
+  "language": "typescript",
+  "attributes": {
+    "initialPopulationSize": {
+      "type": "integer",
+      "label": "Initial population size",
+      "description": "Bions of each species at the start.",
+      "default": 40,
+      "min": 1,
+      "max": 200
+    },
+    "minimumVision": {
+      "type": "integer",
+      "label": "Minimum vision",
+      "description": "How far a bion can see, at least.",
+      "default": 60,
+      "min": 1,
+      "max": 600
+    },
+    "maximumVision": {
+      "type": "integer",
+      "label": "Maximum vision",
+      "description": "How far a bion can see, at most.",
+      "default": 100,
+      "min": 1,
+      "max": 600
+    },
+    "minVelocity": {
+      "type": "integer",
+      "label": "Minimum velocity",
+      "description": "How far a bion moves in a period, at least.",
+      "default": 7,
+      "min": 0,
+      "max": 100
+    },
+    "maxVelocity": {
+      "type": "integer",
+      "label": "Maximum velocity",
+      "description": "How far a bion moves in a period, at most.",
+      "default": 13,
+      "min": 0,
+      "max": 100
+    }
+  },
+  "spaces": {
+    "territory": {
+      "kind": "continuous",
+      "label": "Bionland",
+      "description": "A square plane, 600 by 600, with the edges joined up while Periodic is on.",
+      "borderRule": {
+        "periodic": "periodic"
+      },
+      "dimensions": [
+        "width",
+        "height"
+      ],
+      "attributes": {
+        "width": {
+          "type": "real",
+          "label": "Width",
+          "description": "How wide the plane is.",
+          "default": 600,
+          "min": 10,
+          "max": 2000
+        },
+        "height": {
+          "type": "real",
+          "label": "Height",
+          "description": "How high the plane is.",
+          "default": 600,
+          "min": 10,
+          "max": 2000
+        },
+        "periodic": {
+          "type": "boolean",
+          "label": "Periodic",
+          "description": "Whether the edges of the space join up.",
+          "default": true
+        }
+      }
+    }
+  },
+  "acts": {
+    "setUp": {
+      "kind": "build",
+      "description": "Makes the bions of each species and the plane they live on.",
+      "targets": [
+        "createRed",
+        "createOrange",
+        "createBlue",
+        "fillTerritory"
+      ]
+    },
+    "createRed": {
+      "kind": "create",
+      "selected": "setUp",
+      "agent": "red",
+      "agentCount": {
+        "attribute": "initialPopulationSize"
+      }
+    },
+    "createOrange": {
+      "kind": "create",
+      "selected": "setUp",
+      "agent": "orange",
+      "agentCount": {
+        "attribute": "initialPopulationSize"
+      }
+    },
+    "createBlue": {
+      "kind": "create",
+      "selected": "setUp",
+      "agent": "blue",
+      "agentCount": {
+        "attribute": "initialPopulationSize"
+      }
+    },
+    "fillTerritory": {
+      "kind": "buildSpace",
+      "selected": "setUp",
+      "space": "territory",
+      "agents": [
+        "red",
+        "orange",
+        "blue"
+      ]
+    }
+  },
+  "agents": {
+    "red": {
+      "kind": "agent",
+      "label": "Red",
+      "pluralLabel": "Red",
+      "description": "A red bion. It chases the orange ones and flees the blue ones.",
+      "attributes": {
+        "vision": {
+          "type": "integer",
+          "label": "Vision",
+          "description": "How far the bion can see, drawn at random from the vision range when it is made.",
+          "default": 80
+        },
+        "velocity": {
+          "type": "integer",
+          "label": "Velocity",
+          "description": "How far the bion moves in a period, drawn at random from the velocity range when it is made.",
+          "default": 10
+        },
+        "preyDistance": {
+          "type": "real",
+          "derived": true,
+          "label": "Distance to prey",
+          "description": "How far the nearest bion of the species it chases is."
+        }
+      },
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "space": "territory",
+          "description": "A starting bion draws its vision and its speed at random from their ranges.",
+          "targets": [
+            "drawVision",
+            "drawVelocity"
+          ]
+        },
+        "drawVision": {
+          "kind": "evaluate",
+          "description": "A vision drawn at random from the range.",
+          "selected": "start",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minimumVision"
+            },
+            {
+              "attribute": "maximumVision"
+            }
+          ],
+          "targets": [
+            "keepVision"
+          ]
+        },
+        "keepVision": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "red.vision",
+          "parameter": {
+            "evaluate": "drawVision"
+          }
+        },
+        "drawVelocity": {
+          "kind": "evaluate",
+          "description": "A speed drawn at random from the range.",
+          "selected": "start",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minVelocity"
+            },
+            {
+              "attribute": "maxVelocity"
+            }
+          ],
+          "targets": [
+            "keepVelocity"
+          ]
+        },
+        "keepVelocity": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "red.velocity",
+          "parameter": {
+            "evaluate": "drawVelocity"
+          }
+        },
+        "chase": {
+          "kind": "rule",
+          "label": "Chase",
+          "description": "Moves toward the nearest orange bion within its vision, its speed at most (the red bions prey on the orange ones). Ascape leaves out anything standing exactly where the bion stands.",
+          "space": "territory",
+          "targets": [
+            "chasePick"
+          ]
+        },
+        "chasePick": {
+          "kind": "select",
+          "selected": "chase",
+          "agent": "orange",
+          "space": "territory",
+          "targets": [
+            "chaseNearest",
+            "chaseWithin",
+            "chaseDirection",
+            "chaseApart"
+          ]
+        },
+        "chaseGap": {
+          "kind": "evaluate",
+          "description": "How far the other bion is.",
+          "selected": "chasePick",
+          "function": "distance"
+        },
+        "chaseNearest": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "nearest",
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseWithin": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "red.vision",
+              "selected": "chase"
+            }
+          ],
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseDirection": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "toward",
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseApart": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "chaseGap"
+            },
+            {
+              "literal": 0,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseSees": {
+          "kind": "all",
+          "selected": "chasePick",
+          "targets": [
+            "chaseStep"
+          ]
+        },
+        "chaseStep": {
+          "kind": "move",
+          "selected": "chase",
+          "destination": "chasePick",
+          "distance": {
+            "attribute": "red.velocity",
+            "selected": "chase"
+          }
+        },
+        "flee": {
+          "kind": "rule",
+          "label": "Flee",
+          "description": "Moves directly away from the nearest blue bion within its vision, by its speed, along the plain direction between them, not the shorter way round the edge. Ascape leaves out anything standing exactly where the bion stands.",
+          "space": "territory",
+          "targets": [
+            "fleePick"
+          ]
+        },
+        "fleePick": {
+          "kind": "select",
+          "selected": "flee",
+          "agent": "blue",
+          "space": "territory",
+          "targets": [
+            "fleeNearest",
+            "fleeWithin",
+            "fleeDirection",
+            "fleeApart"
+          ]
+        },
+        "fleeGap": {
+          "kind": "evaluate",
+          "description": "How far the other bion is.",
+          "selected": "fleePick",
+          "function": "distance"
+        },
+        "fleeNearest": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "nearest",
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeWithin": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "red.vision",
+              "selected": "flee"
+            }
+          ],
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeDirection": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "away",
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeApart": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "fleeGap"
+            },
+            {
+              "literal": 0,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeSees": {
+          "kind": "all",
+          "selected": "fleePick",
+          "targets": [
+            "fleeStep"
+          ]
+        },
+        "fleeStep": {
+          "kind": "move",
+          "selected": "flee",
+          "destination": "fleePick",
+          "distance": {
+            "attribute": "red.velocity",
+            "selected": "flee"
+          }
+        },
+        "deriveDistance": {
+          "kind": "derive",
+          "description": "How far the nearest bion of the species this one chases is.",
+          "attribute": "red.preyDistance",
+          "space": "territory",
+          "targets": [
+            "closest"
+          ]
+        },
+        "closest": {
+          "kind": "select",
+          "selected": "deriveDistance",
+          "agent": "orange",
+          "space": "territory",
+          "targets": [
+            "closestNearest"
+          ]
+        },
+        "closestNearest": {
+          "kind": "query",
+          "selected": "closest",
+          "function": "nearest",
+          "targets": [
+            "closestOne"
+          ]
+        },
+        "closestOne": {
+          "kind": "all",
+          "selected": "closest",
+          "targets": [
+            "closestDistance"
+          ]
+        },
+        "closestDistance": {
+          "kind": "evaluate",
+          "description": "The distance to it.",
+          "selected": "closest",
+          "function": "distance"
+        }
+      },
+      "styles": {
+        "look": {
+          "kind": "2d",
+          "description": "A red bion is drawn in its species' colour.",
+          "acts": {
+            "paint": {
+              "kind": "rule",
+              "space": "territory",
+              "targets": [
+                "colour"
+              ]
+            },
+            "colour": {
+              "kind": "evaluate",
+              "selected": "paint",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 1,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ],
+              "targets": [
+                "fill"
+              ]
+            },
+            "fill": {
+              "kind": "evaluate",
+              "selected": "paint",
+              "function": "graphicFill"
+            }
+          }
+        }
+      },
+      "execution": {
+        "order": "agent",
+        "rules": [
+          "chase",
+          "flee"
+        ]
+      }
+    },
+    "orange": {
+      "kind": "agent",
+      "label": "Orange",
+      "pluralLabel": "Orange",
+      "description": "A orange bion. It chases the blue ones and flees the red ones.",
+      "attributes": {
+        "vision": {
+          "type": "integer",
+          "label": "Vision",
+          "description": "How far the bion can see, drawn at random from the vision range when it is made.",
+          "default": 80
+        },
+        "velocity": {
+          "type": "integer",
+          "label": "Velocity",
+          "description": "How far the bion moves in a period, drawn at random from the velocity range when it is made.",
+          "default": 10
+        },
+        "preyDistance": {
+          "type": "real",
+          "derived": true,
+          "label": "Distance to prey",
+          "description": "How far the nearest bion of the species it chases is."
+        }
+      },
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "space": "territory",
+          "description": "A starting bion draws its vision and its speed at random from their ranges.",
+          "targets": [
+            "drawVision",
+            "drawVelocity"
+          ]
+        },
+        "drawVision": {
+          "kind": "evaluate",
+          "description": "A vision drawn at random from the range.",
+          "selected": "start",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minimumVision"
+            },
+            {
+              "attribute": "maximumVision"
+            }
+          ],
+          "targets": [
+            "keepVision"
+          ]
+        },
+        "keepVision": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "orange.vision",
+          "parameter": {
+            "evaluate": "drawVision"
+          }
+        },
+        "drawVelocity": {
+          "kind": "evaluate",
+          "description": "A speed drawn at random from the range.",
+          "selected": "start",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minVelocity"
+            },
+            {
+              "attribute": "maxVelocity"
+            }
+          ],
+          "targets": [
+            "keepVelocity"
+          ]
+        },
+        "keepVelocity": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "orange.velocity",
+          "parameter": {
+            "evaluate": "drawVelocity"
+          }
+        },
+        "chase": {
+          "kind": "rule",
+          "label": "Chase",
+          "description": "Moves toward the nearest blue bion within its vision, its speed at most (the orange bions prey on the blue ones). Ascape leaves out anything standing exactly where the bion stands.",
+          "space": "territory",
+          "targets": [
+            "chasePick"
+          ]
+        },
+        "chasePick": {
+          "kind": "select",
+          "selected": "chase",
+          "agent": "blue",
+          "space": "territory",
+          "targets": [
+            "chaseNearest",
+            "chaseWithin",
+            "chaseDirection",
+            "chaseApart"
+          ]
+        },
+        "chaseGap": {
+          "kind": "evaluate",
+          "description": "How far the other bion is.",
+          "selected": "chasePick",
+          "function": "distance"
+        },
+        "chaseNearest": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "nearest",
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseWithin": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "orange.vision",
+              "selected": "chase"
+            }
+          ],
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseDirection": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "toward",
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseApart": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "chaseGap"
+            },
+            {
+              "literal": 0,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseSees": {
+          "kind": "all",
+          "selected": "chasePick",
+          "targets": [
+            "chaseStep"
+          ]
+        },
+        "chaseStep": {
+          "kind": "move",
+          "selected": "chase",
+          "destination": "chasePick",
+          "distance": {
+            "attribute": "orange.velocity",
+            "selected": "chase"
+          }
+        },
+        "flee": {
+          "kind": "rule",
+          "label": "Flee",
+          "description": "Moves directly away from the nearest red bion within its vision, by its speed, along the plain direction between them, not the shorter way round the edge. Ascape leaves out anything standing exactly where the bion stands.",
+          "space": "territory",
+          "targets": [
+            "fleePick"
+          ]
+        },
+        "fleePick": {
+          "kind": "select",
+          "selected": "flee",
+          "agent": "red",
+          "space": "territory",
+          "targets": [
+            "fleeNearest",
+            "fleeWithin",
+            "fleeDirection",
+            "fleeApart"
+          ]
+        },
+        "fleeGap": {
+          "kind": "evaluate",
+          "description": "How far the other bion is.",
+          "selected": "fleePick",
+          "function": "distance"
+        },
+        "fleeNearest": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "nearest",
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeWithin": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "orange.vision",
+              "selected": "flee"
+            }
+          ],
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeDirection": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "away",
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeApart": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "fleeGap"
+            },
+            {
+              "literal": 0,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeSees": {
+          "kind": "all",
+          "selected": "fleePick",
+          "targets": [
+            "fleeStep"
+          ]
+        },
+        "fleeStep": {
+          "kind": "move",
+          "selected": "flee",
+          "destination": "fleePick",
+          "distance": {
+            "attribute": "orange.velocity",
+            "selected": "flee"
+          }
+        },
+        "deriveDistance": {
+          "kind": "derive",
+          "description": "How far the nearest bion of the species this one chases is.",
+          "attribute": "orange.preyDistance",
+          "space": "territory",
+          "targets": [
+            "closest"
+          ]
+        },
+        "closest": {
+          "kind": "select",
+          "selected": "deriveDistance",
+          "agent": "blue",
+          "space": "territory",
+          "targets": [
+            "closestNearest"
+          ]
+        },
+        "closestNearest": {
+          "kind": "query",
+          "selected": "closest",
+          "function": "nearest",
+          "targets": [
+            "closestOne"
+          ]
+        },
+        "closestOne": {
+          "kind": "all",
+          "selected": "closest",
+          "targets": [
+            "closestDistance"
+          ]
+        },
+        "closestDistance": {
+          "kind": "evaluate",
+          "description": "The distance to it.",
+          "selected": "closest",
+          "function": "distance"
+        }
+      },
+      "styles": {
+        "look": {
+          "kind": "2d",
+          "description": "A orange bion is drawn in its species' colour.",
+          "acts": {
+            "paint": {
+              "kind": "rule",
+              "space": "territory",
+              "targets": [
+                "colour"
+              ]
+            },
+            "colour": {
+              "kind": "evaluate",
+              "selected": "paint",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 1,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.7843137254901961,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ],
+              "targets": [
+                "fill"
+              ]
+            },
+            "fill": {
+              "kind": "evaluate",
+              "selected": "paint",
+              "function": "graphicFill"
+            }
+          }
+        }
+      },
+      "execution": {
+        "order": "agent",
+        "rules": [
+          "chase",
+          "flee"
+        ]
+      }
+    },
+    "blue": {
+      "kind": "agent",
+      "label": "Blue",
+      "pluralLabel": "Blue",
+      "description": "A blue bion. It chases the red ones and flees the orange ones.",
+      "attributes": {
+        "vision": {
+          "type": "integer",
+          "label": "Vision",
+          "description": "How far the bion can see, drawn at random from the vision range when it is made.",
+          "default": 80
+        },
+        "velocity": {
+          "type": "integer",
+          "label": "Velocity",
+          "description": "How far the bion moves in a period, drawn at random from the velocity range when it is made.",
+          "default": 10
+        },
+        "preyDistance": {
+          "type": "real",
+          "derived": true,
+          "label": "Distance to prey",
+          "description": "How far the nearest bion of the species it chases is."
+        }
+      },
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "space": "territory",
+          "description": "A starting bion draws its vision and its speed at random from their ranges.",
+          "targets": [
+            "drawVision",
+            "drawVelocity"
+          ]
+        },
+        "drawVision": {
+          "kind": "evaluate",
+          "description": "A vision drawn at random from the range.",
+          "selected": "start",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minimumVision"
+            },
+            {
+              "attribute": "maximumVision"
+            }
+          ],
+          "targets": [
+            "keepVision"
+          ]
+        },
+        "keepVision": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "blue.vision",
+          "parameter": {
+            "evaluate": "drawVision"
+          }
+        },
+        "drawVelocity": {
+          "kind": "evaluate",
+          "description": "A speed drawn at random from the range.",
+          "selected": "start",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minVelocity"
+            },
+            {
+              "attribute": "maxVelocity"
+            }
+          ],
+          "targets": [
+            "keepVelocity"
+          ]
+        },
+        "keepVelocity": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "blue.velocity",
+          "parameter": {
+            "evaluate": "drawVelocity"
+          }
+        },
+        "chase": {
+          "kind": "rule",
+          "label": "Chase",
+          "description": "Moves toward the nearest red bion within its vision, its speed at most (the blue bions prey on the red ones). Ascape leaves out anything standing exactly where the bion stands.",
+          "space": "territory",
+          "targets": [
+            "chasePick"
+          ]
+        },
+        "chasePick": {
+          "kind": "select",
+          "selected": "chase",
+          "agent": "red",
+          "space": "territory",
+          "targets": [
+            "chaseNearest",
+            "chaseWithin",
+            "chaseDirection",
+            "chaseApart"
+          ]
+        },
+        "chaseGap": {
+          "kind": "evaluate",
+          "description": "How far the other bion is.",
+          "selected": "chasePick",
+          "function": "distance"
+        },
+        "chaseNearest": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "nearest",
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseWithin": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "blue.vision",
+              "selected": "chase"
+            }
+          ],
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseDirection": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "toward",
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseApart": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "chaseGap"
+            },
+            {
+              "literal": 0,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseSees": {
+          "kind": "all",
+          "selected": "chasePick",
+          "targets": [
+            "chaseStep"
+          ]
+        },
+        "chaseStep": {
+          "kind": "move",
+          "selected": "chase",
+          "destination": "chasePick",
+          "distance": {
+            "attribute": "blue.velocity",
+            "selected": "chase"
+          }
+        },
+        "flee": {
+          "kind": "rule",
+          "label": "Flee",
+          "description": "Moves directly away from the nearest orange bion within its vision, by its speed, along the plain direction between them, not the shorter way round the edge. Ascape leaves out anything standing exactly where the bion stands.",
+          "space": "territory",
+          "targets": [
+            "fleePick"
+          ]
+        },
+        "fleePick": {
+          "kind": "select",
+          "selected": "flee",
+          "agent": "orange",
+          "space": "territory",
+          "targets": [
+            "fleeNearest",
+            "fleeWithin",
+            "fleeDirection",
+            "fleeApart"
+          ]
+        },
+        "fleeGap": {
+          "kind": "evaluate",
+          "description": "How far the other bion is.",
+          "selected": "fleePick",
+          "function": "distance"
+        },
+        "fleeNearest": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "nearest",
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeWithin": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "blue.vision",
+              "selected": "flee"
+            }
+          ],
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeDirection": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "away",
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeApart": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "fleeGap"
+            },
+            {
+              "literal": 0,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeSees": {
+          "kind": "all",
+          "selected": "fleePick",
+          "targets": [
+            "fleeStep"
+          ]
+        },
+        "fleeStep": {
+          "kind": "move",
+          "selected": "flee",
+          "destination": "fleePick",
+          "distance": {
+            "attribute": "blue.velocity",
+            "selected": "flee"
+          }
+        },
+        "deriveDistance": {
+          "kind": "derive",
+          "description": "How far the nearest bion of the species this one chases is.",
+          "attribute": "blue.preyDistance",
+          "space": "territory",
+          "targets": [
+            "closest"
+          ]
+        },
+        "closest": {
+          "kind": "select",
+          "selected": "deriveDistance",
+          "agent": "red",
+          "space": "territory",
+          "targets": [
+            "closestNearest"
+          ]
+        },
+        "closestNearest": {
+          "kind": "query",
+          "selected": "closest",
+          "function": "nearest",
+          "targets": [
+            "closestOne"
+          ]
+        },
+        "closestOne": {
+          "kind": "all",
+          "selected": "closest",
+          "targets": [
+            "closestDistance"
+          ]
+        },
+        "closestDistance": {
+          "kind": "evaluate",
+          "description": "The distance to it.",
+          "selected": "closest",
+          "function": "distance"
+        }
+      },
+      "styles": {
+        "look": {
+          "kind": "2d",
+          "description": "A blue bion is drawn in its species' colour.",
+          "acts": {
+            "paint": {
+              "kind": "rule",
+              "space": "territory",
+              "targets": [
+                "colour"
+              ]
+            },
+            "colour": {
+              "kind": "evaluate",
+              "selected": "paint",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                }
+              ],
+              "targets": [
+                "fill"
+              ]
+            },
+            "fill": {
+              "kind": "evaluate",
+              "selected": "paint",
+              "function": "graphicFill"
+            }
+          }
+        }
+      },
+      "execution": {
+        "order": "agent",
+        "rules": [
+          "chase",
+          "flee"
+        ]
+      }
+    }
+  }
+}

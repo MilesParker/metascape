@@ -388,7 +388,7 @@ function graphModel(settings: GraphSettings): Model {
 
 /** Step R: the species chase on a random graph whose links keep changing. */
 export const stepR = graphModel({
-  name: 'Bionland: Step R',
+  name: 'Bionland: Step R (coded)',
   legacy: 'Model_R',
   description:
     'Fifteen bions of three species chase and flee each other across a random directed graph of 50 nodes, whose links are occasionally rebuilt.',
@@ -398,7 +398,7 @@ export const stepR = graphModel({
 
 /** Step S: the same on a small-world graph. */
 export const stepS = graphModel({
-  name: 'Bionland: Step S',
+  name: 'Bionland: Step S (coded)',
   legacy: 'Model_S',
   description:
     'The species chase of Step R on a small-world graph: a ring of two-way links with a few random extra links.',

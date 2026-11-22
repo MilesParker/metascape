@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import type { Parameter } from '@metascape/engine';
+import type { Parameter, VectorParameter } from '@metascape/engine';
 import {
   formatNumber,
   groupParameters,
@@ -9,12 +9,20 @@ import {
   type ParameterInput,
 } from '@metascape/react';
 import { RotateCcw, Search } from 'lucide-react';
-import { useId, useMemo, useState, type ReactElement, type ReactNode } from 'react';
+import { Fragment, useId, useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { Button } from '../ui/button';
 import { Input, Segmented, Slider, Switch, Tip } from '../ui/primitives';
 
 const labelOf = (name: string, parameter: Parameter): string => parameter.label ?? humanize(name);
+
+/** A default value in words: numbers by {@link formatNumber}, a vector as its items. */
+const defaultTextOf = (value: ParameterInput): string =>
+  typeof value === 'number'
+    ? formatNumber(value)
+    : typeof value === 'object'
+      ? value.map((item) => formatNumber(item)).join(', ')
+      : String(value);
 
 /** A tidy slider step for a real range: 1, 2 or 5 times a power of ten, about a hundredth of it. */
 function niceStep(span: number): number {
@@ -36,6 +44,12 @@ function stepOf(parameter: Parameter): number {
 
 /** Characters the widest value of a numeric parameter takes. */
 function digits(parameter: Parameter): number | undefined {
+  if (parameter.type === 'vector') {
+    const ends = [parameter.min, parameter.max, ...parameter.default].filter(
+      (v): v is number => typeof v === 'number',
+    );
+    return ends.length > 0 ? Math.max(...ends.map((v) => String(v).length)) : undefined;
+  }
   if (parameter.type !== 'int' && parameter.type !== 'real') return undefined;
   const ends = [parameter.min, parameter.max, parameter.default].filter(
     (v): v is number => typeof v === 'number',
@@ -216,7 +230,7 @@ function ParameterField({
     label,
     changed,
     onReset: () => controller.reset(name),
-    defaultText: typeof fallback === 'number' ? formatNumber(fallback) : String(fallback),
+    defaultText: defaultTextOf(fallback),
     description: parameter.description,
     error,
     unit: parameter.unit,
@@ -326,6 +340,91 @@ function ParameterField({
   );
 }
 
+/** The vector parameters that make one table: the same size and item labels, one after another. */
+function VectorTable({
+  names,
+  controller,
+}: {
+  readonly names: readonly string[];
+  readonly controller: ParameterController;
+}): ReactElement {
+  const first = controller.schema[names[0]!] as VectorParameter;
+  const columns = first.labels ?? Array.from({ length: first.size }, (_, i) => String(i + 1));
+  const error = names.map((name) => controller.errors[name]).find((message) => message);
+  return (
+    <div className="py-1.5">
+      <div
+        className="grid items-center gap-x-1.5 gap-y-1 pl-3"
+        style={{ gridTemplateColumns: `minmax(0, 1fr) repeat(${columns.length}, auto) auto` }}
+      >
+        <span aria-hidden="true" />
+        {columns.map((column, at) => (
+          <span key={at} className="text-center text-2xs text-faint">
+            {column}
+          </span>
+        ))}
+        <span aria-hidden="true" />
+        {names.map((name) => {
+          const parameter = controller.schema[name] as VectorParameter;
+          const items = controller.values[name] as readonly number[];
+          const changed = controller.changed.includes(name);
+          const label = labelOf(name, parameter);
+          const hint = [
+            parameter.description,
+            changed ? `Default ${defaultTextOf(controller.defaults[name]!)}.` : undefined,
+          ]
+            .filter(Boolean)
+            .join(' ');
+          const heading = <span className="min-w-0 truncate text-[13px]">{label}</span>;
+          return (
+            <Fragment key={name}>
+              {hint ? (
+                <Tip label={hint} side="left">
+                  {heading}
+                </Tip>
+              ) : (
+                heading
+              )}
+              {items.map((item, at) => (
+                <NumberField
+                  key={at}
+                  label={`${label} ${columns[at]}`}
+                  value={item}
+                  integer={parameter.items === 'int'}
+                  chars={digits(parameter)}
+                  invalid={controller.errors[name] !== undefined}
+                  onCommit={(n) =>
+                    void controller.set(
+                      name,
+                      items.map((existing, i) => (i === at ? n : existing)),
+                    )
+                  }
+                />
+              ))}
+              {changed ? (
+                <Tip label={`Reset to ${defaultTextOf(controller.defaults[name]!)}`}>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="size-6"
+                    aria-label={`Reset ${label} to ${defaultTextOf(controller.defaults[name]!)}`}
+                    onClick={() => controller.reset(name)}
+                  >
+                    <RotateCcw className="!size-3" />
+                  </Button>
+                </Tip>
+              ) : (
+                <span aria-hidden="true" className="size-6" />
+              )}
+            </Fragment>
+          );
+        })}
+      </div>
+      {error && <p className="mt-1 pl-3 text-2xs leading-snug text-danger">{error}</p>}
+    </div>
+  );
+}
+
 /** A minimum and maximum parameter shown as one range with two thumbs. */
 function RangeField({
   low,
@@ -422,7 +521,9 @@ function RangeField({
 const LONG_LIST = 12;
 
 type Item =
-  { kind: 'one'; name: string } | { kind: 'range'; low: string; high: string; quantity: string };
+  | { kind: 'one'; name: string }
+  | { kind: 'range'; low: string; high: string; quantity: string }
+  | { kind: 'table'; names: string[] };
 
 function Section({
   title,
@@ -453,6 +554,8 @@ function Section({
             {groupItems.map((item) =>
               item.kind === 'one' ? (
                 <ParameterField key={item.name} name={item.name} controller={controller} />
+              ) : item.kind === 'table' ? (
+                <VectorTable key={item.names[0]} names={item.names} controller={controller} />
               ) : (
                 <RangeField key={item.low} {...item} controller={controller} />
               ),
@@ -518,7 +621,28 @@ export function ParametersPanel({
           }
           continue;
         }
-        if (matches(name)) items.push({ kind: 'one', name });
+        if (!matches(name)) continue;
+        const parameter = controller.schema[name]!;
+        const last = items.at(-1);
+        if (parameter.type === 'vector') {
+          // Vectors of the same size and item labels, one after another, are one table.
+          const above =
+            last?.kind === 'table'
+              ? (controller.schema[last.names[0]!] as VectorParameter)
+              : undefined;
+          if (
+            last?.kind === 'table' &&
+            above &&
+            above.size === parameter.size &&
+            JSON.stringify(above.labels) === JSON.stringify(parameter.labels)
+          ) {
+            last.names.push(name);
+          } else {
+            items.push({ kind: 'table', names: [name] });
+          }
+          continue;
+        }
+        items.push({ kind: 'one', name });
       }
       return { group, items };
     });

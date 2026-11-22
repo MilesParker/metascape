@@ -397,7 +397,7 @@ function schemaFor(config: LatticeConfig): ParameterSchema {
 /** Builds a tutorial step (or the full model) from its configuration. */
 export function latticeModel(config: LatticeConfig): Model {
   return {
-    name: config.name,
+    name: `${config.name} (coded)`,
     description: config.description,
     provenance: {
       portedFrom: `Ascape 5.6.1, org.ascape.examples.bionland.${config.legacy}`,

@@ -71,7 +71,7 @@ decided for each, under [Review items](#review-items); the owner decided the las
 | `SAttributed.attributes`                                       | `attributes` record                                                                                    |                                                                                                                                                                                               |
 | `SAttribute`                                                   | attribute: `type`, `default`, `gatherData`, `units`, `immutable`, `derived`                            | `defaultValue` is a string in the ecore; the mscape metamodel stores a typed literal. The earlier schema's `initial` expression goes, since initial values are set by Initialize acts.        |
 | `SAttributeType`                                               | `boolean`, `integer`, `real`, `symbol`                                                                 | `UNDEFINED` and `NUMERIC` are only for function prototypes (polymorphic arguments); models may not use them. `symbol` is new compared with the earlier schema (8 uses in the examples).       |
-| `SAttributeArray` (`size`)                                     | —                                                                                                      | No array type (**R3**).                                                                                                                                                                       |
+| `SAttributeArray` (`size`)                                     | attribute with a `size`: a vector                                                                      | R3 reversed: `default` is one value or a list; not yet a parameter.                                                                                                                           |
 | `SState`, `SStateValue`, `defaultOption`                       | state attribute with `options` (each labelled and described) and `defaultOption`                       |                                                                                                                                                                                               |
 | Context attributes                                             | the model's parameters                                                                                 | In MetaABM a context's attributes are its parameters. The earlier schema's separate `parameters` block goes. Its `min`/`max` (used by Studio's sliders) have no MetaABM counterpart (**R4**). |
 | `SAgent` (`attributes`, `rootActivity`, `styles`, `children`)  | agent: `attributes`, `acts` (a group), `styles`, `extensions`                                          | (**R5**)                                                                                                                                                                                      |
@@ -81,7 +81,7 @@ decided for each, under [Review items](#review-items); the owner decided the las
 | `SBorderRule`                                                  | `periodic`, `aperiodic`                                                                                | Strict and bouncy are Repast-only and dropped (**R6**).                                                                                                                                       |
 | `SContinuousSpace`                                             | continuous space                                                                                       |                                                                                                                                                                                               |
 | `SGrid` (`multiOccupant`, `neighborhood`)                      | grid                                                                                                   | `neighborhood`: `euclidean`, `moore`, `vonNeumann`. Euclidean is new compared with the earlier schema.                                                                                        |
-| `SNetwork` (`directed`)                                        | network                                                                                                |                                                                                                                                                                                               |
+| `SNetwork` (`directed`)                                        | network                                                                                                | A `size` (an integer attribute of the space) gives it nodes of its own that agents stand on, as on a grid's cells (below).                                                                    |
 | `SGeography`                                                   | geography                                                                                              | Not used by any example. Kept in the mscape metamodel; the interpreter rejects it for now (**R7**).                                                                                           |
 | `SValueLayer`                                                  | —                                                                                                      | Only a name, unused (**R7**).                                                                                                                                                                 |
 | `SStyle`, `SStyle2D`, `SStyleShape` (`shape`), `SStyle3D`      | style, with its own acts                                                                               | The acts declare how an agent looks (**R8**).                                                                                                                                                 |
@@ -100,7 +100,7 @@ fixes that gap. The earlier schema's `agent.space` and `as: cell | occupant` go.
 | `FLibrary` (`functions`, `subs`)                     | function library, as data     | The built-in functions are themselves a MetaABM model, `core_library.metaabm`. That moves over as the core library, with each function's arguments and outputs declared as data and its implementation in TypeScript, keyed by ID. |
 | `FFunction.inputPrototypes`                          | `inputs`                      |                                                                                                                                                                                                                                    |
 | `FArgumentPrototype` (type, `optional`)              | input or output prototype     |                                                                                                                                                                                                                                    |
-| `FArgumentArrayPrototype`, `FMultiArgumentPrototype` | array and variadic prototypes |                                                                                                                                                                                                                                    |
+| `FArgumentArrayPrototype`, `FMultiArgumentPrototype` | array and variadic prototypes | An array prototype is `vector` (R3 reversed); `element` and `same` are outputs only.                                                                                                                                               |
 | `FOperator` (`symbol`), `FLogicalOperator`           | operator                      | `arity` is derived.                                                                                                                                                                                                                |
 | `FGenericFunction` (`outputPrototypes`)              | function with outputs         | Some functions have more than one output (`location2D` gives X and Y) (**R11**).                                                                                                                                                   |
 | `FGenericLogical`                                    | logical function              | Boolean result; what queries use.                                                                                                                                                                                                  |
@@ -218,12 +218,34 @@ attributes by their path from the root scape.
 anticipated: "in future releases, we will probably refer to Contexts as 'Scapes'"). Other names
 follow the ecore without its prefix.
 
-**R3. Arrays.** _Decided:_ no array type. The only case for arrays is a fixed-size vector on an
-agent, and the guide itself says that usually means a new agent is wanted. Nothing in the examples
-uses one except the grid's automatic "Dimensions" array, and the array functions (`item`, `length`,
-`randomMember`, `randomWeighted`) go with it. A space's dimensions are an explicit part of its
-definition: an ordered list of size attributes (`width`, `height`), which are ordinary attributes, so
-they can be set like any parameter. Dimensionality is the length of that list.
+**R3. Arrays.** _Decided, then reversed (owner, 2026-11-21: "R3 was the wrong decision"; the case
+from the models is in `docs/mscape-pilot/arrays.md`)._ The first decision was no array type: the only
+case for arrays was thought to be a fixed-size vector on an agent, which the guide says usually means
+a new agent is wanted, and nothing in the examples used one except the grid's automatic
+"Dimensions" array. Diffusion (a payoff for each action) and the Coordination Game (the last five
+scores) showed otherwise. An attribute now has an optional `size`, which makes it a **vector**: that many
+items, each of the attribute's type, with a default that is one value (every item) or a list. A
+vector is a value, never changed in place: the functions `setItem`, `shift` and `vector` give a new
+one, which a set act puts in the attribute. The functions `item`, `length`, `randomMember` and
+`randomWeighted` (R3 removed them) are back with `sum`, and `optionIndex` and `optionAt`, which turn
+a state's option into a place among its options and back. A function of single values (`add`, `exp`,
+`greater`) may be given vectors, and gives the vector of its result for each item, a single value
+beside a vector standing for all of its items; the vectors must have as many items. A space's
+dimensions stay an ordered list of size attributes.
+
+A vector of integers or reals that is an attribute of the root scape or of a space is a vector
+parameter (the engine's `vector`, shown as a table by Studio); one of booleans or symbols cannot be.
+
+The bit functions are `randomBits` (each item 0 or 1 at random), `mutate` (each item flipped at a
+chance), `hamming` (the share of places that differ) and `crossover` (the first items from the other
+vector; the other half of a swap is the same with the two the other way round).
+
+A vector's `size` may instead be the reference of an integer attribute of the model (a parameter, or one
+derived from them): the vector is made as the run is built, as long as that attribute then says. Such a
+vector has no item labels or list of defaults and is not a parameter. `binary` reads the number some bits
+of a vector make.
+
+Not done yet: a series of one item in an mview, a run spec that sets a vector, and `withinBoundaries`.
 
 **R4. Parameter ranges.** _Decided:_ optional `min` and `max` on attributes, the only addition
 to the structure.
@@ -516,8 +538,9 @@ boolean1` for an attribute with no `sType`). The translation takes `integer`, ex
   extension element. Partial translation of SIR would leave something that can't run and is not
   SIR.
 - **Arrays.** The grid's automatic `Dimensions` array is dropped with a note. Any other array
-  attribute is dropped with a warning, and a reference to one is an error that leaves the act
-  using it in a state the checker rejects (the AMF spatial test, for `withinBoundaries`).
+  attribute becomes a vector of its size and type, its default list taken as the items; an array
+  with no size is an error (the AMF spatial test's arrays now translate, and its queries on
+  `withinBoundaries` do not).
 - **Dimensions of a space.** The ordered size attributes are the space's attributes with the IDs
   `width`, `height` and `depth`, in that order, as the examples name them. A warning if their
   number is not the `dimensionality`. The size attributes stay ordinary attributes of the space.
@@ -591,7 +614,17 @@ with one change made then: an attribute read with no selection named has no fall
 - **Euclidean grids** have Moore neighbours and measure straight-line distance, as Ascape's
   `Array2DEuclidian` (the generator names a class `Array2DEuclidean`, which does not exist).
 - **`toward` and `away`** change the move whose destination they choose: the mover steps one cell
-  (one unit in a continuous space) toward or away from the agent chosen, if that cell is free.
+  toward or away from the agent chosen, if that cell is free; in a continuous space it moves `distance`
+  (default 1; a value, so a bion's own speed) toward it, never past it, or directly away from it. Away
+  follows Ascape's `Continuous2D.moveAway`, the direction of the plain coordinates and not the shorter way
+  round the edge of a periodic space, so a bion fleeing something across the edge runs toward the edge. On a
+  lattice that is a torus the step is Ascape's `findCellToward` and `findCellAway`: a step along each axis
+  in which the two differ (the short way round for toward, and for away with the thresholds Ascape has
+  at half the way round), so that it goes straight or on one diagonal; from the cell itself, away is a
+  random neighbour; when the cell away is taken, the cells that step away along one axis are tried,
+  in random order. The engine's earlier step, to the neighbour with the greatest or least distance
+  with ties at random, made bions wander sideways, and the Bionland steps that follow energy did not
+  agree with their ports until it was replaced; a lattice that is not a torus keeps it.
 - **Queries and logic acts after a select's region** (gates). A query fires for every frame that
   reaches it, as a plain act; a query reached along two paths decides twice, each time with what
   has changed in between (EpidemicRegional's first individual marks its city as the origin, and
@@ -706,12 +739,38 @@ needed it, the example was left out or does without, as listed:
 - **Left out: the small-world Epidemic.** (The introductory Epidemic, which has no daily swapping of contacts, is an mscape model since 2026-11-21, its network made by flows.) Its network was made by a generator
   (`initial: { topology: 'smallWorld', k, probability }`), which the mscape metamodel does not have: networks
   are built by connect acts (R20). Each day a few people dropped one contact and met a stranger;
-  a disconnect removes every link of an agent (as `clearNeighbors` did), so dropping one link has
-  no counterpart either.
-- **Left out: Pursuit.** Prey and hunters in a continuous space moved by a heading and a speed
+  a disconnect removes every link of an agent (as `clearNeighbors` did); a disconnect with a destination
+  removes one link now, so that part of it could be written.
+- **Pursuit** (left out until 2026-11-22). Prey and hunters in a continuous space moved by a heading and a speed
   (`moveBy` with `dx` and `dy`, `moveToward` a given distance, fleeing as a negative distance).
-  A move goes to a chosen agent, or one unit toward or away from it (`toward`, `away`); there is
-  no move by a vector or a speed.
+  A move now goes `distance` along a `heading` as well (below), so it could be written; it has not been.
+- **A network with nodes of its own** (added 2026-11-22, for Bionland Steps R and S). A network's nodes were
+  the agents it held, linked to each other. A network with a `size` (an integer attribute of the space, as a
+  grid's dimensions are) makes its nodes itself, as a grid makes its cells: `buildNetwork` has a `fillAgent`,
+  the agent type of the nodes, and the `agents` it lists are occupants that stand on them, one to a node unless
+  the space is `multiOccupant`. A place in it is a node, `neighbor` is the nodes it links to, `within` and
+  `distance` count links, and a move toward or away from another agent steps along one link. So a network is
+  a space of sites as a grid is; a small-world lattice is a grid whose neighbours are given by links, and
+  both hold occupants in the engine (`Graph` is the space of a scape of host cells, as `Array2D` is). Without
+  a `size` nothing changes: the agents it holds are its nodes. `links` (a function, like `distance`) is how
+  many nodes a node links to. `disconnect` takes an optional `destination`, and then removes only the link to
+  that agent, so that a node can drop the links it makes and keep those made to it. In the engine
+  `Graph.toward` and `Graph.away` follow Ascape's breadth-first rule (`findCellTowardBFS` and
+  `findCellAwayBFS`): toward goes to the linked node with fewest links to the target, one that cannot reach it
+  never counting; away to the one with most, one that cannot reach it counting as none, and so a node no
+  farther than the one the bion is on may be chosen. Not in MetaABM, whose network had agents only.
+- **A square space** may name one attribute twice in its dimensions (`["size", "size"]`), which the checker
+  rejected before: the introductory Boids has a single "Space size" parameter, as the coded one does.
+- **A move by a heading** (added 2026-11-22, for Bionland Step Q and the Boids). `move` has either a
+  `destination` (an agent, a cell, or toward or away from one) or a `heading`, a value in radians as
+  `atan2(dy, dx)` gives it, and a `distance`, a value, default 1: in a continuous space the agent goes that far
+  that way, and the space takes it round the edge if it is periodic and stops it at the edge if not. Not in
+  MetaABM, whose move had a destination only. A speed and a heading are two attributes of the agent; what the
+  models need besides is functions that exist (`cos`, `sin`, `atan2`, `IEEEremainder` for the shorter way
+  round) and sets that add up over a selection. In a continuous space `locationX` and `locationY` are real
+  numbers (they were typed integer, as a cell's column and row are, so that the difference of two places was
+  cut to a whole number); the acts that use what a selection added up are listed after it, as the order flows
+  run puts them after (a rule's acts run upstream first, then in the order they are written).
 - **Aggregates** (`count`, `mean`, `max` over a selection) are flows: every agent of an `all`
   selection flows on to a set that adds one (Life's live neighbours, Schelling's neighbours and
   neighbours of the same group), after a set that clears the count. A share is one count over the
@@ -731,8 +790,8 @@ needed it, the example was left out or does without, as listed:
   only when a model needs it, and as functions of the core library where it can be, rather than
   as new kinds of act or structure. The cases found so far, none added yet, are listed in
   `docs/roadmap.md` as gaps of the mscape metamodel: networks made by a generator (small-world and the
-  like), moving by a heading and a speed in a continuous space, removing one link of an agent,
-  and hiding an agent by its style.
+  like), removing one link of an agent, and hiding an agent by its style. (Moving by a heading and a
+  speed in a continuous space was the third, and is added: see "A move by a heading".)
 - **Charts** of the examples are mviews (R24), held by Studio's "Written as data" suite
   (`apps/studio/src/catalog/data-suite.ts`), not by the model.
 - **Stopping** (R24, decided). Schelling and Foragers stop again, by their run specs.
@@ -744,12 +803,23 @@ Core library:
 
 - `not` takes a boolean. Its prototype has no type in `core_library.metaabm`, which makes it the
   ecore default, integer.
+- **Vectors** (R3 reversed, `docs/mscape-pilot/arrays.md`). `randomWeighted` takes its weights as
+  shares of their total: the library said they must sum to 1.0, and Diffusion's do not. It draws one
+  unit random number, takes the first index (before the last) whose running total passes the draw
+  times the total, and else the last index, so with every weight 0 it gives the last index (as the
+  legacy Diffusion draw does). `shift` drops the first item and adds the value at the end. `item`,
+  `setItem` and `optionAt` with an index that is not there are errors, not a clamp. A function of
+  single values given a vector works on each item (a lifted call): the result type is the vector of
+  its result type, a single value beside a vector goes with every item, and vectors of unlike
+  lengths are an error at the call. Integer arithmetic follows the items (integer vectors divide
+  as integers). A single value set to a vector attribute fills it. A vector is never changed in
+  place, so a vector read keeps its items when the attribute is set afterwards.
 - `randomState` yields an option of its input state. The library declares an integer output; the
   mscape metamodel gives it a generic one, whose type then follows the input.
 - `pow` is in the library twice (the operator `^` and Java's `Math.pow`). The math one is left
   out; the translation maps it onto the operator. Neither is used by the examples.
-- `withinBoundaries` is left out with the array functions (R3): its only input is an array of four
-  bounds.
+- `withinBoundaries` is left out: its only input is an array of four bounds, which a vector could
+  now be, but it needs a spatial term of its own.
 - `original`'s one input has no ID; it is called `value`.
 - Prototype types `UNDEFINED` and `NUMERIC` are `generic` and `numeric` (the generators'
   `typeLongName` calls the first "Generic"). `FMultiArgumentPrototype` is a prototype with

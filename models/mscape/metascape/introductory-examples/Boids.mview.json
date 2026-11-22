@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "id": "boids",
+  "label": "Boids",
+  "description": "The flock from above, with each boid coloured by its heading, a chart of how well they agree on a heading, and one of how far each is from its nearest neighbor.",
+  "summary": "Birds follow three local steering rules, and a flock forms with no leader.",
+  "views": {
+    "flock": {
+      "kind": "space",
+      "space": "world",
+      "title": "Flock",
+      "background": "#ffffff",
+      "legend": [
+        {
+          "color": "#73d60f",
+          "label": "Heading up",
+          "mark": "agent"
+        },
+        {
+          "color": "#e63939",
+          "label": "Heading right",
+          "mark": "agent"
+        },
+        {
+          "color": "#730fd6",
+          "label": "Heading down",
+          "mark": "agent"
+        },
+        {
+          "color": "#00acac",
+          "label": "Heading left",
+          "mark": "agent"
+        }
+      ]
+    },
+    "polarization": {
+      "kind": "chart",
+      "title": "Polarization",
+      "description": "The length of the mean of the headings, as vectors of length 1: near 0 for disorder and 1 for perfect alignment.",
+      "series": [
+        {
+          "formula": {
+            "root": {
+              "sum": [
+                {
+                  "product": [
+                    {
+                      "measure": "average",
+                      "agent": "boid",
+                      "attribute": "unitX"
+                    },
+                    {
+                      "measure": "average",
+                      "agent": "boid",
+                      "attribute": "unitX"
+                    }
+                  ]
+                },
+                {
+                  "product": [
+                    {
+                      "measure": "average",
+                      "agent": "boid",
+                      "attribute": "unitY"
+                    },
+                    {
+                      "measure": "average",
+                      "agent": "boid",
+                      "attribute": "unitY"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "label": "Polarization",
+          "color": "#3b7dd8"
+        }
+      ],
+      "yMin": 0,
+      "yMax": 1
+    },
+    "nearest": {
+      "kind": "chart",
+      "title": "Nearest-neighbor distance",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "boid",
+          "attribute": "nearestDistance",
+          "label": "Nearest-neighbor distance",
+          "color": "#e8833a"
+        }
+      ],
+      "yMin": 0
+    }
+  },
+  "explorations": {
+    "cohesionOnly": {
+      "title": "Cohesion only",
+      "description": "Switch off separation and alignment: the flock collapses into tight balls.",
+      "parameters": {
+        "separationWeight": 0,
+        "alignmentWeight": 0,
+        "cohesionWeight": 0.5
+      }
+    },
+    "noAlignment": {
+      "title": "No alignment",
+      "description": "Without matching headings, groups form but never travel together.",
+      "parameters": {
+        "alignmentWeight": 0
+      }
+    },
+    "nimbleBirds": {
+      "title": "Nimble birds",
+      "description": "Let them turn faster and watch the polarization chart.",
+      "parameters": {
+        "maxTurn": 1.2
+      }
+    }
+  },
+  "live": [
+    "minSeparation",
+    "separationWeight",
+    "alignmentWeight",
+    "cohesionWeight",
+    "maxSpeed",
+    "maxTurn"
+  ]
+}

@@ -41,7 +41,10 @@ const tally = (root: RootScape, agent: string, attribute: string) => {
     for (const member of scape.members) {
       if (!(member instanceof InterpAgent) || member.scape !== scape) continue;
       if (member.info.id !== agent) continue;
-      values.push(member.context.state.read(member, member.info.attribute.get(attribute)!));
+      values.push(
+        member.context.state.read(member, member.info.attribute.get(attribute)!) as
+          boolean | number | string,
+      );
     }
   }
   return values;

@@ -10,16 +10,20 @@ export {
   ParameterError,
   real,
   resolveParameters,
+  sameValue,
   text,
+  vector,
   type BooleanParameter,
   type ChoiceParameter,
   type IntParameter,
   type Parameter,
+  type ParameterInput,
   type ParameterSchema,
   type ParameterValue,
   type ParameterValues,
   type RealParameter,
   type TextParameter,
+  type VectorParameter,
 } from './parameters';
 export { Random, type RandomState } from './random';
 export {

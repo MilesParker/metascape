@@ -178,34 +178,11 @@
           "description": "Scratch for playing: what the latest play paid.",
           "default": 0
         },
-        "play1": {
+        "plays": {
           "type": "integer",
-          "label": "Play 1",
-          "description": "The oldest of the last five scores.",
-          "default": 0
-        },
-        "play2": {
-          "type": "integer",
-          "label": "Play 2",
-          "description": "The second-oldest of the last five scores.",
-          "default": 0
-        },
-        "play3": {
-          "type": "integer",
-          "label": "Play 3",
-          "description": "The middle of the last five scores.",
-          "default": 0
-        },
-        "play4": {
-          "type": "integer",
-          "label": "Play 4",
-          "description": "The second-newest of the last five scores.",
-          "default": 0
-        },
-        "play5": {
-          "type": "integer",
-          "label": "Play 5",
-          "description": "The latest of the last five scores.",
+          "size": 5,
+          "label": "Recent scores",
+          "description": "The last five scores, the oldest first and the latest last (the legacy array of the last five plays). A play shifts them along.",
           "default": 0
         },
         "totalScore": {
@@ -506,12 +483,7 @@
             "partnerRed",
             "partnerBlue",
             "moreCount",
-            "shift1",
-            "shift2",
-            "shift3",
-            "shift4",
-            "shift5",
-            "sum2"
+            "remember"
           ]
         },
         "iAmRed": {
@@ -637,104 +609,43 @@
             "evaluate": "moreCount"
           }
         },
-        "shift1": {
-          "kind": "set",
-          "selected": "playRandomNeighbor",
-          "attribute": "player.play1",
-          "parameter": {
-            "attribute": "player.play2"
-          }
-        },
-        "shift2": {
-          "kind": "set",
-          "selected": "playRandomNeighbor",
-          "attribute": "player.play2",
-          "parameter": {
-            "attribute": "player.play3"
-          }
-        },
-        "shift3": {
-          "kind": "set",
-          "selected": "playRandomNeighbor",
-          "attribute": "player.play3",
-          "parameter": {
-            "attribute": "player.play4"
-          }
-        },
-        "shift4": {
-          "kind": "set",
-          "selected": "playRandomNeighbor",
-          "attribute": "player.play4",
-          "parameter": {
-            "attribute": "player.play5"
-          }
-        },
-        "shift5": {
-          "kind": "set",
-          "selected": "playRandomNeighbor",
-          "attribute": "player.play5",
-          "parameter": {
-            "attribute": "player.latestScore"
-          }
-        },
-        "sum2": {
+        "remember": {
           "kind": "evaluate",
+          "label": "Remember",
+          "description": "The last five scores with the latest one added at the end and the oldest forgotten.",
           "selected": "playRandomNeighbor",
-          "function": "add",
+          "function": "shift",
           "inputs": [
             {
-              "attribute": "player.play1"
+              "attribute": "player.plays"
             },
             {
-              "attribute": "player.play2"
+              "attribute": "player.latestScore"
             }
           ],
           "targets": [
-            "sum3"
+            "keepPlays"
           ]
         },
-        "sum3": {
-          "kind": "evaluate",
+        "keepPlays": {
+          "kind": "set",
           "selected": "playRandomNeighbor",
-          "function": "add",
-          "inputs": [
-            {
-              "evaluate": "sum2"
-            },
-            {
-              "attribute": "player.play3"
-            }
-          ],
+          "attribute": "player.plays",
+          "parameter": {
+            "evaluate": "remember"
+          },
           "targets": [
-            "sum4"
+            "recent"
           ]
         },
-        "sum4": {
+        "recent": {
           "kind": "evaluate",
+          "description": "The sum of the last five scores.",
           "selected": "playRandomNeighbor",
-          "function": "add",
+          "function": "sum",
           "inputs": [
             {
-              "evaluate": "sum3"
-            },
-            {
-              "attribute": "player.play4"
-            }
-          ],
-          "targets": [
-            "sum5"
-          ]
-        },
-        "sum5": {
-          "kind": "evaluate",
-          "selected": "playRandomNeighbor",
-          "function": "add",
-          "inputs": [
-            {
-              "evaluate": "sum4"
-            },
-            {
-              "attribute": "player.play5"
+              "attribute": "player.plays"
             }
           ],
           "targets": [
@@ -747,7 +658,7 @@
           "selected": "playRandomNeighbor",
           "attribute": "player.totalScore",
           "parameter": {
-            "evaluate": "sum5"
+            "evaluate": "recent"
           }
         },
         "payoff": {
@@ -756,7 +667,7 @@
           "function": "mul",
           "inputs": [
             {
-              "evaluate": "sum5"
+              "evaluate": "recent"
             },
             {
               "literal": 10

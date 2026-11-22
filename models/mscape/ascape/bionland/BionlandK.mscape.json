@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "id": "bionlandK",
+  "extends": "bionlandJ",
+  "label": "Bionland: Step K",
+  "description": "Diffusion now has a diffusion constant and an evaporation rate. At the defaults (1 and 0) it is the same as Step J. (Ascape org.ascape.examples.bionland.Model_K. Step K: replaces plain diffusion with parameterized diffusion (diffusion constant, evaporation rate); the ball images return in the view. Authors and citation are not stated in the sources.)",
+  "replace": {
+    "agents.tile.acts.diffuseRed.description": "The red energy spreads by the diffusion constant and evaporates by the evaporation rate (Ascape's ParameterizedDiffusion).",
+    "agents.tile.acts.diffuseOrange.description": "The orange energy spreads by the diffusion constant and evaporates by the evaporation rate (Ascape's ParameterizedDiffusion).",
+    "agents.tile.acts.diffuseBlue.description": "The blue energy spreads by the diffusion constant and evaporates by the evaporation rate (Ascape's ParameterizedDiffusion)."
+  },
+  "add": {
+    "attributes.diffusionConstant": {
+      "type": "real",
+      "label": "Diffusion constant",
+      "description": "How far each tile moves toward the mean of its neighbors each period.",
+      "default": 1,
+      "min": 0,
+      "max": 1
+    },
+    "attributes.evaporationRate": {
+      "type": "real",
+      "label": "Evaporation rate",
+      "description": "Fraction of tile energy that disappears each period.",
+      "default": 0,
+      "min": 0,
+      "max": 0.2
+    },
+    "agents.tile.acts.diffuseRed.diffusionRate": "diffusionConstant",
+    "agents.tile.acts.diffuseRed.evaporationRate": "evaporationRate",
+    "agents.tile.acts.diffuseOrange.diffusionRate": "diffusionConstant",
+    "agents.tile.acts.diffuseOrange.evaporationRate": "evaporationRate",
+    "agents.tile.acts.diffuseBlue.diffusionRate": "diffusionConstant",
+    "agents.tile.acts.diffuseBlue.evaporationRate": "evaporationRate"
+  }
+}

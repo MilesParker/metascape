@@ -27,7 +27,7 @@ function ga(
   note?: string,
 ) {
   return defineModel({
-    name: `Spatial IPD (GA): ${legacyClass}`,
+    name: `Spatial IPD (GA): ${legacyClass} (coded)`,
     description: `${title} ${description}`,
     provenance: provenance(legacyClass, note),
     parameters: gaParameters,

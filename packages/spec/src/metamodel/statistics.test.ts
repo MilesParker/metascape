@@ -390,6 +390,7 @@ describe('a chart of values worked out from measurements', () => {
             },
             label: 'Left to right',
           },
+          { formula: { root: { product: [left, all] } }, label: 'Root' },
         ],
       },
       notLeft: {
@@ -432,6 +433,7 @@ describe('a chart of values worked out from measurements', () => {
     expect(root.data.latest('formula.shares.2')).toBeCloseTo(lefts * 5);
     const rights = root.data.latest('person.side.right');
     expect(root.data.latest('formula.shares.3')).toBeCloseTo(rights === 0 ? 0 : lefts / rights);
+    expect(root.data.latest('formula.shares.4')).toBeCloseTo(Math.sqrt(lefts * 5));
     const chart = root.allViews.find((v) => v.title === 'Shares') as unknown as {
       series: string[];
       labels: Record<string, string>;
@@ -441,6 +443,7 @@ describe('a chart of values worked out from measurements', () => {
       'formula.shares.1',
       'formula.shares.2',
       'formula.shares.3',
+      'formula.shares.4',
     ]);
     expect(chart.labels['formula.shares.0']).toBe('Left share');
     // the free: not on the left

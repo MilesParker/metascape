@@ -96,16 +96,15 @@ describe('the core library', () => {
     expect(used.filter((id) => !functions.has(id))).toEqual([]);
   });
 
-  it('leaves out the array functions and boundary2D (R3, R11)', () => {
-    for (const id of [
-      'item',
-      'length',
-      'randomMember',
-      'randomWeighted',
-      'withinBoundaries',
-      'boundary2D',
-    ]) {
+  it('leaves out withinBoundaries and boundary2D (R11)', () => {
+    for (const id of ['withinBoundaries', 'boundary2D']) {
       expect(functions.has(id), id).toBe(false);
+    }
+  });
+
+  it('has the array functions back with vectors (R3 reversed)', () => {
+    for (const id of ['item', 'length', 'randomMember', 'randomWeighted', 'setItem', 'shift']) {
+      expect(functions.has(id), id).toBe(true);
     }
   });
 
@@ -117,6 +116,7 @@ describe('the core library', () => {
       'graphic',
       'time',
       'math',
+      'list',
       'distribution',
     ]);
     expect(Object.keys(coreLibrary.subs?.operators?.subs ?? {})).toEqual([

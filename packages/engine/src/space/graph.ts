@@ -5,6 +5,8 @@ import { memberCount, Space, type FindOptions, type Geometry, type SpaceSetup } 
 export interface GraphOptions {
   /** True if a link from `a` to `b` is not also a link from `b` to `a`. Default false. */
   readonly directed?: boolean;
+  /** Whether a node that other agents stand on may hold more than one of them. Default false. */
+  readonly multiOccupancy?: boolean;
 }
 
 /**
@@ -16,6 +18,11 @@ export interface GraphOptions {
  * Links to or from an agent that is no longer alive are never reported and
  * are pruned the next time they are met. Neighbors come back in the order the
  * links were created, so iteration is deterministic.
+ *
+ * Like a lattice, a graph can be the space of a scape of host cells, and then
+ * other agents stand on its nodes and step along its links (a small-world
+ * lattice is one such space). Which node is next toward or away from another
+ * follows Ascape's breadth-first rule, see {@link toward} and {@link away}.
  */
 export class Graph<A extends Agent = Agent> extends Space<A> {
   readonly geometry: Geometry = 'graph';
@@ -24,11 +31,17 @@ export class Graph<A extends Agent = Agent> extends Space<A> {
   readonly #out = new Map<A, Set<A>>();
   readonly #in = new Map<A, Set<A>>();
   readonly #cache = new Map<A, readonly A[]>();
+  readonly #multiOccupancy: boolean;
   #count = 0;
 
   constructor(options: GraphOptions = {}) {
     super();
     this.directed = options.directed ?? false;
+    this.#multiOccupancy = options.multiOccupancy ?? false;
+  }
+
+  override get multiOccupancy(): boolean {
+    return this.#multiOccupancy;
   }
 
   protected override configure(setup: SpaceSetup): void {
@@ -165,6 +178,48 @@ export class Graph<A extends Agent = Agent> extends Space<A> {
       frontier = next;
     }
     return result;
+  }
+
+  /**
+   * The node `from` links to that has the fewest links to `to` (random among
+   * equals), as Ascape's `findCellTowardBFS` has it: a node that cannot reach
+   * `to` never counts, and the answer is `undefined` if none can.
+   */
+  override toward(from: A, to: A): A | undefined {
+    let best = Infinity;
+    let found: A[] = [];
+    for (const other of this.neighbors(from)) {
+      const d = this.distance(other, to);
+      if (d < best) {
+        best = d;
+        found = [other];
+      } else if (d === best && Number.isFinite(d)) {
+        found.push(other);
+      }
+    }
+    return found.length === 0 ? undefined : this.random.pick(found);
+  }
+
+  /**
+   * The node `from` links to that has the most links to `to` (random among
+   * equals), as Ascape's `findCellAwayBFS` has it: a node that cannot reach
+   * `to` counts as having none, and the node may be no farther than `from`
+   * is. `undefined` only if `from` links to nothing.
+   */
+  override away(from: A, to: A): A | undefined {
+    let farthest = 0;
+    let found: A[] = [];
+    for (const other of this.neighbors(from)) {
+      const d = this.distance(other, to);
+      const links = Number.isFinite(d) ? d : 0;
+      if (links > farthest) {
+        farthest = links;
+        found = [other];
+      } else if (links === farthest) {
+        found.push(other);
+      }
+    }
+    return found.length === 0 ? undefined : this.random.pick(found);
   }
 
   /** The fewest links from `a` to `b`, or `Infinity` if `b` cannot be reached. */

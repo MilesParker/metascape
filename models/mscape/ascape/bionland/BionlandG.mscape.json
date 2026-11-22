@@ -1,0 +1,797 @@
+{
+  "schemaVersion": 2,
+  "id": "bionlandG",
+  "extends": "bionlandF",
+  "label": "Bionland: Step G",
+  "description": "Bions now carry stored energy: they pay for living, gain what they eat, split in two when they hold more than 2 and die when they run out. (Ascape org.ascape.examples.bionland.Model_G. Step G: adds stored energy, the fissioning and death rules and the initial stored energy parameter. Vision is fixed at 8 regardless of the range. Authors and citation are not stated in the sources.)",
+  "remove": [
+    "agents.red.acts.drawVision",
+    "agents.red.acts.keepVision",
+    "agents.orange.acts.drawVision",
+    "agents.orange.acts.keepVision",
+    "agents.blue.acts.drawVision",
+    "agents.blue.acts.keepVision"
+  ],
+  "replace": {
+    "attributes.minimumVision.description": "How far a bion can see. Unused here, as in the original: vision is fixed at 8.",
+    "attributes.maximumVision.description": "How far a bion can see. Unused here, as in the original: vision is fixed at 8.",
+    "agents.red.attributes.vision.description": "How far the bion can see. It is 8 for every bion, as in the legacy steps from G on, whatever the vision parameters say.",
+    "agents.red.acts.start.targets": [
+      "startEnergy",
+      "startSite"
+    ],
+    "agents.red.acts.consumeOrange.description": "Eats up to the bion energy consumption of the orange energy on its tile, which the tile loses and the bion keeps.",
+    "agents.red.acts.consumeBlue.description": "Eats up to the bion energy consumption of the blue energy on its tile, which the tile loses and the bion keeps.",
+    "agents.red.acts.leaveEnergy.description": "Pays the leakage for living and leaves that energy of its own species on its tile, to a full tile of 1.",
+    "agents.red.acts.hereLeave.targets": [
+      "paid"
+    ],
+    "agents.red.execution.rules": [
+      "randomWalk",
+      "moveAwayBlue",
+      "consumeOrange",
+      "consumeBlue",
+      "leaveEnergy",
+      "fission",
+      "death"
+    ],
+    "agents.orange.attributes.vision.description": "How far the bion can see. It is 8 for every bion, as in the legacy steps from G on, whatever the vision parameters say.",
+    "agents.orange.acts.start.targets": [
+      "startEnergy",
+      "startSite"
+    ],
+    "agents.orange.acts.consumeRed.description": "Eats up to the bion energy consumption of the red energy on its tile, which the tile loses and the bion keeps.",
+    "agents.orange.acts.consumeBlue.description": "Eats up to the bion energy consumption of the blue energy on its tile, which the tile loses and the bion keeps.",
+    "agents.orange.acts.leaveEnergy.description": "Pays the leakage for living and leaves that energy of its own species on its tile, to a full tile of 1.",
+    "agents.orange.acts.hereLeave.targets": [
+      "paid"
+    ],
+    "agents.orange.execution.rules": [
+      "randomWalk",
+      "moveAwayRed",
+      "consumeRed",
+      "consumeBlue",
+      "leaveEnergy",
+      "fission",
+      "death"
+    ],
+    "agents.blue.attributes.vision.description": "How far the bion can see. It is 8 for every bion, as in the legacy steps from G on, whatever the vision parameters say.",
+    "agents.blue.acts.start.targets": [
+      "startEnergy",
+      "startSite"
+    ],
+    "agents.blue.acts.consumeRed.description": "Eats up to the bion energy consumption of the red energy on its tile, which the tile loses and the bion keeps.",
+    "agents.blue.acts.consumeOrange.description": "Eats up to the bion energy consumption of the orange energy on its tile, which the tile loses and the bion keeps.",
+    "agents.blue.acts.leaveEnergy.description": "Pays the leakage for living and leaves that energy of its own species on its tile, to a full tile of 1.",
+    "agents.blue.acts.hereLeave.targets": [
+      "paid"
+    ],
+    "agents.blue.execution.rules": [
+      "randomWalk",
+      "moveAwayOrange",
+      "consumeRed",
+      "consumeOrange",
+      "leaveEnergy",
+      "fission",
+      "death"
+    ]
+  },
+  "add": {
+    "attributes.initialStoredEnergy": {
+      "type": "real",
+      "label": "Initial stored energy",
+      "description": "Energy each bion starts with.",
+      "default": 1.5,
+      "min": 0.1,
+      "max": 5
+    },
+    "agents.red.attributes.storedEnergy": {
+      "type": "real",
+      "label": "Stored energy",
+      "description": "The energy the bion holds: it gains what it eats, pays for living, splits when it has enough and dies when it has none.",
+      "default": 0
+    },
+    "agents.red.acts.startEnergy": {
+      "kind": "set",
+      "description": "Starts with the initial stored energy.",
+      "selected": "start",
+      "attribute": "red.storedEnergy",
+      "parameter": {
+        "attribute": "initialStoredEnergy"
+      }
+    },
+    "agents.red.acts.keepLeftOrange.targets": [
+      "fedOrange"
+    ],
+    "agents.red.acts.fedOrange": {
+      "kind": "evaluate",
+      "selected": "consumeOrange",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "red.storedEnergy"
+        },
+        {
+          "evaluate": "eatenOrange"
+        }
+      ],
+      "targets": [
+        "keepFedOrange"
+      ]
+    },
+    "agents.red.acts.keepFedOrange": {
+      "kind": "set",
+      "selected": "consumeOrange",
+      "attribute": "red.storedEnergy",
+      "parameter": {
+        "evaluate": "fedOrange"
+      }
+    },
+    "agents.red.acts.keepLeftBlue.targets": [
+      "fedBlue"
+    ],
+    "agents.red.acts.fedBlue": {
+      "kind": "evaluate",
+      "selected": "consumeBlue",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "red.storedEnergy"
+        },
+        {
+          "evaluate": "eatenBlue"
+        }
+      ],
+      "targets": [
+        "keepFedBlue"
+      ]
+    },
+    "agents.red.acts.keepFedBlue": {
+      "kind": "set",
+      "selected": "consumeBlue",
+      "attribute": "red.storedEnergy",
+      "parameter": {
+        "evaluate": "fedBlue"
+      }
+    },
+    "agents.red.acts.paid": {
+      "kind": "evaluate",
+      "selected": "leaveEnergy",
+      "function": "sub",
+      "inputs": [
+        {
+          "attribute": "red.storedEnergy"
+        },
+        {
+          "attribute": "bionEnergyLeakage"
+        }
+      ],
+      "targets": [
+        "keepPaid"
+      ]
+    },
+    "agents.red.acts.keepPaid": {
+      "kind": "set",
+      "selected": "leaveEnergy",
+      "attribute": "red.storedEnergy",
+      "parameter": {
+        "evaluate": "paid"
+      },
+      "targets": [
+        "grown"
+      ]
+    },
+    "agents.red.acts.fission": {
+      "kind": "rule",
+      "label": "Fissioning",
+      "description": "Splits in two when its stored energy is more than 2 and a neighbouring site is free: the child takes a random free neighbour and half the energy. The child has the same vision.",
+      "space": "territory",
+      "targets": [
+        "strong"
+      ]
+    },
+    "agents.red.acts.strong": {
+      "kind": "query",
+      "selected": "fission",
+      "function": "greater",
+      "inputs": [
+        {
+          "attribute": "red.storedEnergy"
+        },
+        {
+          "literal": 2,
+          "type": "real"
+        }
+      ],
+      "targets": [
+        "room"
+      ]
+    },
+    "agents.red.acts.room": {
+      "kind": "select",
+      "selected": "fission",
+      "agent": "tile",
+      "space": "territory",
+      "targets": [
+        "nextTo",
+        "free"
+      ]
+    },
+    "agents.red.acts.nextTo": {
+      "kind": "query",
+      "selected": "room",
+      "function": "neighbor",
+      "targets": [
+        "roomFound"
+      ]
+    },
+    "agents.red.acts.free": {
+      "kind": "query",
+      "selected": "room",
+      "function": "available",
+      "targets": [
+        "roomFound"
+      ]
+    },
+    "agents.red.acts.roomFound": {
+      "kind": "all",
+      "selected": "room",
+      "targets": [
+        "half",
+        "child"
+      ]
+    },
+    "agents.red.acts.half": {
+      "kind": "evaluate",
+      "description": "Half of its energy, which parent and child each keep.",
+      "selected": "fission",
+      "function": "div",
+      "inputs": [
+        {
+          "attribute": "red.storedEnergy"
+        },
+        {
+          "literal": 2,
+          "type": "real"
+        }
+      ],
+      "targets": [
+        "keepHalf"
+      ]
+    },
+    "agents.red.acts.keepHalf": {
+      "kind": "set",
+      "selected": "fission",
+      "attribute": "red.storedEnergy",
+      "parameter": {
+        "evaluate": "half"
+      }
+    },
+    "agents.red.acts.child": {
+      "kind": "create",
+      "selected": "room",
+      "agent": "red",
+      "agentCount": {
+        "literal": 1
+      },
+      "targets": [
+        "childEnergy",
+        "childArrives"
+      ]
+    },
+    "agents.red.acts.childEnergy": {
+      "kind": "set",
+      "selected": "child",
+      "attribute": "red.storedEnergy",
+      "parameter": {
+        "evaluate": "half"
+      }
+    },
+    "agents.red.acts.childArrives": {
+      "kind": "move",
+      "selected": "child",
+      "destination": "room"
+    },
+    "agents.red.acts.death": {
+      "kind": "rule",
+      "label": "Death",
+      "description": "Dies when its stored energy has run out.",
+      "space": "territory",
+      "targets": [
+        "spent"
+      ]
+    },
+    "agents.red.acts.spent": {
+      "kind": "query",
+      "selected": "death",
+      "function": "lesserorEqual",
+      "inputs": [
+        {
+          "attribute": "red.storedEnergy"
+        },
+        {
+          "constant": "zero"
+        }
+      ],
+      "targets": [
+        "dies"
+      ]
+    },
+    "agents.red.acts.dies": {
+      "kind": "die",
+      "selected": "death"
+    },
+    "agents.orange.attributes.storedEnergy": {
+      "type": "real",
+      "label": "Stored energy",
+      "description": "The energy the bion holds: it gains what it eats, pays for living, splits when it has enough and dies when it has none.",
+      "default": 0
+    },
+    "agents.orange.acts.startEnergy": {
+      "kind": "set",
+      "description": "Starts with the initial stored energy.",
+      "selected": "start",
+      "attribute": "orange.storedEnergy",
+      "parameter": {
+        "attribute": "initialStoredEnergy"
+      }
+    },
+    "agents.orange.acts.keepLeftRed.targets": [
+      "fedRed"
+    ],
+    "agents.orange.acts.fedRed": {
+      "kind": "evaluate",
+      "selected": "consumeRed",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "orange.storedEnergy"
+        },
+        {
+          "evaluate": "eatenRed"
+        }
+      ],
+      "targets": [
+        "keepFedRed"
+      ]
+    },
+    "agents.orange.acts.keepFedRed": {
+      "kind": "set",
+      "selected": "consumeRed",
+      "attribute": "orange.storedEnergy",
+      "parameter": {
+        "evaluate": "fedRed"
+      }
+    },
+    "agents.orange.acts.keepLeftBlue.targets": [
+      "fedBlue"
+    ],
+    "agents.orange.acts.fedBlue": {
+      "kind": "evaluate",
+      "selected": "consumeBlue",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "orange.storedEnergy"
+        },
+        {
+          "evaluate": "eatenBlue"
+        }
+      ],
+      "targets": [
+        "keepFedBlue"
+      ]
+    },
+    "agents.orange.acts.keepFedBlue": {
+      "kind": "set",
+      "selected": "consumeBlue",
+      "attribute": "orange.storedEnergy",
+      "parameter": {
+        "evaluate": "fedBlue"
+      }
+    },
+    "agents.orange.acts.paid": {
+      "kind": "evaluate",
+      "selected": "leaveEnergy",
+      "function": "sub",
+      "inputs": [
+        {
+          "attribute": "orange.storedEnergy"
+        },
+        {
+          "attribute": "bionEnergyLeakage"
+        }
+      ],
+      "targets": [
+        "keepPaid"
+      ]
+    },
+    "agents.orange.acts.keepPaid": {
+      "kind": "set",
+      "selected": "leaveEnergy",
+      "attribute": "orange.storedEnergy",
+      "parameter": {
+        "evaluate": "paid"
+      },
+      "targets": [
+        "grown"
+      ]
+    },
+    "agents.orange.acts.fission": {
+      "kind": "rule",
+      "label": "Fissioning",
+      "description": "Splits in two when its stored energy is more than 2 and a neighbouring site is free: the child takes a random free neighbour and half the energy. The child has the same vision.",
+      "space": "territory",
+      "targets": [
+        "strong"
+      ]
+    },
+    "agents.orange.acts.strong": {
+      "kind": "query",
+      "selected": "fission",
+      "function": "greater",
+      "inputs": [
+        {
+          "attribute": "orange.storedEnergy"
+        },
+        {
+          "literal": 2,
+          "type": "real"
+        }
+      ],
+      "targets": [
+        "room"
+      ]
+    },
+    "agents.orange.acts.room": {
+      "kind": "select",
+      "selected": "fission",
+      "agent": "tile",
+      "space": "territory",
+      "targets": [
+        "nextTo",
+        "free"
+      ]
+    },
+    "agents.orange.acts.nextTo": {
+      "kind": "query",
+      "selected": "room",
+      "function": "neighbor",
+      "targets": [
+        "roomFound"
+      ]
+    },
+    "agents.orange.acts.free": {
+      "kind": "query",
+      "selected": "room",
+      "function": "available",
+      "targets": [
+        "roomFound"
+      ]
+    },
+    "agents.orange.acts.roomFound": {
+      "kind": "all",
+      "selected": "room",
+      "targets": [
+        "half",
+        "child"
+      ]
+    },
+    "agents.orange.acts.half": {
+      "kind": "evaluate",
+      "description": "Half of its energy, which parent and child each keep.",
+      "selected": "fission",
+      "function": "div",
+      "inputs": [
+        {
+          "attribute": "orange.storedEnergy"
+        },
+        {
+          "literal": 2,
+          "type": "real"
+        }
+      ],
+      "targets": [
+        "keepHalf"
+      ]
+    },
+    "agents.orange.acts.keepHalf": {
+      "kind": "set",
+      "selected": "fission",
+      "attribute": "orange.storedEnergy",
+      "parameter": {
+        "evaluate": "half"
+      }
+    },
+    "agents.orange.acts.child": {
+      "kind": "create",
+      "selected": "room",
+      "agent": "orange",
+      "agentCount": {
+        "literal": 1
+      },
+      "targets": [
+        "childEnergy",
+        "childArrives"
+      ]
+    },
+    "agents.orange.acts.childEnergy": {
+      "kind": "set",
+      "selected": "child",
+      "attribute": "orange.storedEnergy",
+      "parameter": {
+        "evaluate": "half"
+      }
+    },
+    "agents.orange.acts.childArrives": {
+      "kind": "move",
+      "selected": "child",
+      "destination": "room"
+    },
+    "agents.orange.acts.death": {
+      "kind": "rule",
+      "label": "Death",
+      "description": "Dies when its stored energy has run out.",
+      "space": "territory",
+      "targets": [
+        "spent"
+      ]
+    },
+    "agents.orange.acts.spent": {
+      "kind": "query",
+      "selected": "death",
+      "function": "lesserorEqual",
+      "inputs": [
+        {
+          "attribute": "orange.storedEnergy"
+        },
+        {
+          "constant": "zero"
+        }
+      ],
+      "targets": [
+        "dies"
+      ]
+    },
+    "agents.orange.acts.dies": {
+      "kind": "die",
+      "selected": "death"
+    },
+    "agents.blue.attributes.storedEnergy": {
+      "type": "real",
+      "label": "Stored energy",
+      "description": "The energy the bion holds: it gains what it eats, pays for living, splits when it has enough and dies when it has none.",
+      "default": 0
+    },
+    "agents.blue.acts.startEnergy": {
+      "kind": "set",
+      "description": "Starts with the initial stored energy.",
+      "selected": "start",
+      "attribute": "blue.storedEnergy",
+      "parameter": {
+        "attribute": "initialStoredEnergy"
+      }
+    },
+    "agents.blue.acts.keepLeftRed.targets": [
+      "fedRed"
+    ],
+    "agents.blue.acts.fedRed": {
+      "kind": "evaluate",
+      "selected": "consumeRed",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "blue.storedEnergy"
+        },
+        {
+          "evaluate": "eatenRed"
+        }
+      ],
+      "targets": [
+        "keepFedRed"
+      ]
+    },
+    "agents.blue.acts.keepFedRed": {
+      "kind": "set",
+      "selected": "consumeRed",
+      "attribute": "blue.storedEnergy",
+      "parameter": {
+        "evaluate": "fedRed"
+      }
+    },
+    "agents.blue.acts.keepLeftOrange.targets": [
+      "fedOrange"
+    ],
+    "agents.blue.acts.fedOrange": {
+      "kind": "evaluate",
+      "selected": "consumeOrange",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "blue.storedEnergy"
+        },
+        {
+          "evaluate": "eatenOrange"
+        }
+      ],
+      "targets": [
+        "keepFedOrange"
+      ]
+    },
+    "agents.blue.acts.keepFedOrange": {
+      "kind": "set",
+      "selected": "consumeOrange",
+      "attribute": "blue.storedEnergy",
+      "parameter": {
+        "evaluate": "fedOrange"
+      }
+    },
+    "agents.blue.acts.paid": {
+      "kind": "evaluate",
+      "selected": "leaveEnergy",
+      "function": "sub",
+      "inputs": [
+        {
+          "attribute": "blue.storedEnergy"
+        },
+        {
+          "attribute": "bionEnergyLeakage"
+        }
+      ],
+      "targets": [
+        "keepPaid"
+      ]
+    },
+    "agents.blue.acts.keepPaid": {
+      "kind": "set",
+      "selected": "leaveEnergy",
+      "attribute": "blue.storedEnergy",
+      "parameter": {
+        "evaluate": "paid"
+      },
+      "targets": [
+        "grown"
+      ]
+    },
+    "agents.blue.acts.fission": {
+      "kind": "rule",
+      "label": "Fissioning",
+      "description": "Splits in two when its stored energy is more than 2 and a neighbouring site is free: the child takes a random free neighbour and half the energy. The child has the same vision.",
+      "space": "territory",
+      "targets": [
+        "strong"
+      ]
+    },
+    "agents.blue.acts.strong": {
+      "kind": "query",
+      "selected": "fission",
+      "function": "greater",
+      "inputs": [
+        {
+          "attribute": "blue.storedEnergy"
+        },
+        {
+          "literal": 2,
+          "type": "real"
+        }
+      ],
+      "targets": [
+        "room"
+      ]
+    },
+    "agents.blue.acts.room": {
+      "kind": "select",
+      "selected": "fission",
+      "agent": "tile",
+      "space": "territory",
+      "targets": [
+        "nextTo",
+        "free"
+      ]
+    },
+    "agents.blue.acts.nextTo": {
+      "kind": "query",
+      "selected": "room",
+      "function": "neighbor",
+      "targets": [
+        "roomFound"
+      ]
+    },
+    "agents.blue.acts.free": {
+      "kind": "query",
+      "selected": "room",
+      "function": "available",
+      "targets": [
+        "roomFound"
+      ]
+    },
+    "agents.blue.acts.roomFound": {
+      "kind": "all",
+      "selected": "room",
+      "targets": [
+        "half",
+        "child"
+      ]
+    },
+    "agents.blue.acts.half": {
+      "kind": "evaluate",
+      "description": "Half of its energy, which parent and child each keep.",
+      "selected": "fission",
+      "function": "div",
+      "inputs": [
+        {
+          "attribute": "blue.storedEnergy"
+        },
+        {
+          "literal": 2,
+          "type": "real"
+        }
+      ],
+      "targets": [
+        "keepHalf"
+      ]
+    },
+    "agents.blue.acts.keepHalf": {
+      "kind": "set",
+      "selected": "fission",
+      "attribute": "blue.storedEnergy",
+      "parameter": {
+        "evaluate": "half"
+      }
+    },
+    "agents.blue.acts.child": {
+      "kind": "create",
+      "selected": "room",
+      "agent": "blue",
+      "agentCount": {
+        "literal": 1
+      },
+      "targets": [
+        "childEnergy",
+        "childArrives"
+      ]
+    },
+    "agents.blue.acts.childEnergy": {
+      "kind": "set",
+      "selected": "child",
+      "attribute": "blue.storedEnergy",
+      "parameter": {
+        "evaluate": "half"
+      }
+    },
+    "agents.blue.acts.childArrives": {
+      "kind": "move",
+      "selected": "child",
+      "destination": "room"
+    },
+    "agents.blue.acts.death": {
+      "kind": "rule",
+      "label": "Death",
+      "description": "Dies when its stored energy has run out.",
+      "space": "territory",
+      "targets": [
+        "spent"
+      ]
+    },
+    "agents.blue.acts.spent": {
+      "kind": "query",
+      "selected": "death",
+      "function": "lesserorEqual",
+      "inputs": [
+        {
+          "attribute": "blue.storedEnergy"
+        },
+        {
+          "constant": "zero"
+        }
+      ],
+      "targets": [
+        "dies"
+      ]
+    },
+    "agents.blue.acts.dies": {
+      "kind": "die",
+      "selected": "death"
+    }
+  }
+}

@@ -208,9 +208,15 @@ export class Continuous2D<A extends LocatedAgent = LocatedAgent> extends Space<A
     return distance;
   }
 
-  /** Moves an agent directly away from a target by `distance`. Returns the distance moved. */
+  /**
+   * Moves an agent directly away from a target by `distance`. Returns the
+   * distance moved. As Ascape's `Continuous2D.moveAway` does, the direction is
+   * that of the plain coordinates, not the shortest way round a periodic space:
+   * away from a target across the edge is toward the edge, and so toward it.
+   */
   override moveAway(agent: A, target: Point, distance: number): number {
-    const { dx, dy } = this.displacement(agent, target);
+    const dx = target.x - agent.x;
+    const dy = target.y - agent.y;
     const length = Math.hypot(dx, dy);
     if (length === 0) return 0;
     agent.moveBy((-dx / length) * distance, (-dy / length) * distance);

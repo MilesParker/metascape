@@ -129,6 +129,45 @@ export abstract class Array2D<C extends Cell = Cell> extends Space<C> {
     return true;
   }
 
+  /**
+   * On a torus, the cell one step toward another as Ascape's `findCellToward`
+   * has it: a step along each axis in which they differ, the short way round,
+   * so the path is straight along an axis or one diagonal. A lattice that is
+   * not a torus steps to the neighbor that brings it closest. Undefined when
+   * the two are the same.
+   */
+  override toward(from: C, to: C): C | undefined {
+    if (!this.periodic) return super.toward(from, to);
+    if (from === to) return undefined;
+    const x = stepToward(from.x, to.x, this.width);
+    const y = this.height === 1 ? 0 : stepToward(from.y, to.y, this.height);
+    const next = this.at(x, y);
+    return next === from ? undefined : next;
+  }
+
+  /**
+   * On a torus, the cell one step away from another as Ascape's `findCellAway`
+   * has it, with the thresholds it has (an axis is stepped away along only while
+   * the other is less than half the way round, less one). If that cell is taken,
+   * the cell that steps away along one axis only is tried, the two in random
+   * order. From the cell itself it is a random neighbor. A lattice that is not a
+   * torus steps to the neighbor that takes it farthest.
+   */
+  override away(from: C, to: C): C | undefined {
+    if (!this.periodic) return super.away(from, to);
+    if (from === to) return this.random.pick(this.neighbors(from) as readonly C[]);
+    const free = (cell: C | undefined): cell is C =>
+      cell !== undefined && (cell.isAvailable || this.multiOccupancy);
+    const ox = stepAway(from.x, to.x, this.width);
+    if (this.height === 1) return this.at(ox, 0);
+    const oy = stepAway(from.y, to.y, this.height);
+    const diagonal = this.at(ox, oy);
+    if (free(diagonal)) return diagonal;
+    const alternatives = [this.at(from.x, oy), this.at(ox, from.y)];
+    if (this.random.chance()) alternatives.reverse();
+    return alternatives.find(free) ?? diagonal;
+  }
+
   /** The metric used when none is given: chebyshev for moore, manhattan for vonNeumann. */
   get defaultMetric(): Metric {
     return this.neighborhood === 'moore' ? 'chebyshev' : 'manhattan';
@@ -390,4 +429,32 @@ export class Array2DMoore<C extends Cell = Cell> extends Array2D<C> {
 /** A lattice whose cells have the 4 orthogonal cells as neighbors. Distance is the sum of the row and column differences. */
 export class Array2DVonNeumann<C extends Cell = Cell> extends Array2D<C> {
   readonly neighborhood: Neighborhood = 'vonNeumann';
+}
+
+/** One axis of Ascape's periodic `findCellToward`: the step, the short way round. */
+function stepToward(o: number, t: number, e: number): number {
+  let next = o;
+  if (o > t) {
+    next = o - t < t + (e - o) ? o - 1 : o + 1;
+  } else if (o < t) {
+    next = t - o < o + (e - t) ? o + 1 : o - 1;
+  }
+  if (next >= e) next = 0;
+  else if (next < 0) next = e - 1;
+  return next;
+}
+
+/** One axis of Ascape's periodic `findCellAway`, kept as written, including its thresholds. */
+function stepAway(o: number, t: number, e: number): number {
+  const r = Math.floor(e / 2);
+  const d = t - o;
+  if (d > 0) {
+    if (d < r - 1) return o > 0 ? o - 1 : e - 1;
+    return o < e - 1 ? o + 1 : 0;
+  }
+  if (d < 0) {
+    if (d > -r - 1) return o < e - 1 ? o + 1 : 0;
+    return o > 0 ? o - 1 : e - 1;
+  }
+  return o;
 }

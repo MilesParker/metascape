@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "id": "pd2dgaMulti",
+  "extends": "pd2dga",
+  "label": "Spatial IPD (GA): PD2DGAMulti",
+  "description": "Batch variant that records the most common genomes of a finished run. Its dynamics equal PD2DGA; the legacy run-data export of the commonest genomes is not carried.",
+  "replace": {
+    "agents.player.execution.rules": [
+      "randomWalk",
+      "playRandomNeighbor",
+      "fissioning",
+      "update",
+      "death",
+      "crossover",
+      "mutation"
+    ]
+  }
+}

@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: EPL-2.0
-import { ParameterError, type ParameterSchema, type ParameterValues } from '../parameters';
+import {
+  ParameterError,
+  type ParameterInput,
+  type ParameterSchema,
+  type ParameterValues,
+} from '../parameters';
 import { RootScape, type Model, type StopCondition } from '../root';
 import { PerformanceClock, TimeoutScheduler, type Clock, type Scheduler } from './scheduler';
 
@@ -246,7 +251,7 @@ export class Runner<S extends ParameterSchema = ParameterSchema> {
    * `ParameterError`, changing nothing, if the parameter is not live or the
    * value does not fit. Frame listeners are called so views can update.
    */
-  setParameter(name: string, value: number | string | boolean): void {
+  setParameter(name: string, value: ParameterInput): void {
     if (this.#disposed) return;
     const parameter = (this.model.parameters as ParameterSchema)[name];
     if (parameter && !parameter.live) {

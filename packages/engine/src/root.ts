@@ -5,6 +5,7 @@ import type { StatCollector } from './data/stat-collector';
 import {
   ParameterError,
   resolveParameters,
+  type ParameterInput,
   type ParameterSchema,
   type ParameterValues,
 } from './parameters';
@@ -263,20 +264,18 @@ export class RootScape<S extends ParameterSchema = ParameterSchema> extends Scap
    * Throws a `ParameterError`, changing nothing, for an unknown parameter or
    * a value that does not fit.
    */
-  setParameter(name: string, value: number | string | boolean): void {
+  setParameter(name: string, value: ParameterInput): void {
     const parameter = (this.model.parameters as ParameterSchema)[name];
     if (!parameter) throw new ParameterError(`Unknown parameter "${name}"`);
     this.#parameters = resolveParameters(this.model.parameters, {
       ...this.#parameters,
       [name]: value,
     } as Partial<ParameterValues<S>>);
-    const resolved = (this.#parameters as Record<string, number | string | boolean>)[name]!;
+    const resolved = (this.#parameters as Record<string, ParameterInput>)[name]!;
     for (const listener of this.#parameterListeners) listener(name, resolved);
   }
 
-  readonly #parameterListeners = new Set<
-    (name: string, value: number | string | boolean) => void
-  >();
+  readonly #parameterListeners = new Set<(name: string, value: ParameterInput) => void>();
 
   /**
    * Calls `listener` with the name and new value whenever a parameter is set with
@@ -284,7 +283,7 @@ export class RootScape<S extends ParameterSchema = ParameterSchema> extends Scap
    * written as an mscape model holds the model's attributes as values of its root
    * scape) to keep it up to date, which is what makes a parameter live.
    */
-  addParameterListener(listener: (name: string, value: number | string | boolean) => void): void {
+  addParameterListener(listener: (name: string, value: ParameterInput) => void): void {
     this.#parameterListeners.add(listener);
   }
 

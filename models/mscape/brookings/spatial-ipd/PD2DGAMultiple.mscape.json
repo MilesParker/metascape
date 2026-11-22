@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 2,
+  "id": "pd2dgaMultiple",
+  "extends": "pd2dga",
+  "label": "Spatial IPD (GA): PD2DGAMultiple",
+  "description": "Batch variant (35 runs of 1000 periods in the legacy sweep) with random and preference play: unlike PD2DGA_PREFERENCE it leaves random play on.",
+  "add": {
+    "agents.player.acts.playPreference": {
+      "kind": "rule",
+      "description": "Plays the closest or the furthest occupied neighbour, as the preference gene of its chromosome says: 0 the closest, 1 the furthest. The legacy classes select this rule by a name no code defines, so there it throws when created; it is supplied from the legacy playPreference method.",
+      "space": "environment",
+      "targets": [
+        "preferenceLast"
+      ]
+    },
+    "agents.player.acts.preferenceLast": {
+      "kind": "evaluate",
+      "selected": "playPreference",
+      "function": "length",
+      "inputs": [
+        {
+          "attribute": "player.strategies",
+          "selected": "playPreference"
+        }
+      ],
+      "targets": [
+        "preferenceIndex"
+      ]
+    },
+    "agents.player.acts.preferenceIndex": {
+      "kind": "evaluate",
+      "description": "The preference gene is the last bit.",
+      "selected": "playPreference",
+      "function": "sub",
+      "inputs": [
+        {
+          "evaluate": "preferenceLast"
+        },
+        {
+          "literal": 1
+        }
+      ],
+      "targets": [
+        "preferenceGene"
+      ]
+    },
+    "agents.player.acts.preferenceGene": {
+      "kind": "evaluate",
+      "selected": "playPreference",
+      "function": "item",
+      "inputs": [
+        {
+          "attribute": "player.strategies",
+          "selected": "playPreference"
+        },
+        {
+          "evaluate": "preferenceIndex"
+        }
+      ],
+      "targets": [
+        "preferenceTwice"
+      ]
+    },
+    "agents.player.acts.preferenceTwice": {
+      "kind": "evaluate",
+      "selected": "playPreference",
+      "function": "mul",
+      "inputs": [
+        {
+          "evaluate": "preferenceGene"
+        },
+        {
+          "literal": 2
+        }
+      ],
+      "targets": [
+        "preferenceLean"
+      ]
+    },
+    "agents.player.acts.preferenceLean": {
+      "kind": "evaluate",
+      "description": "Plus 1 to look for the closest, minus 1 for the furthest.",
+      "selected": "playPreference",
+      "function": "sub",
+      "inputs": [
+        {
+          "literal": 1
+        },
+        {
+          "evaluate": "preferenceTwice"
+        }
+      ],
+      "targets": [
+        "keepLean"
+      ]
+    },
+    "agents.player.acts.keepLean": {
+      "kind": "set",
+      "selected": "playPreference",
+      "attribute": "player.bias",
+      "parameter": {
+        "evaluate": "preferenceLean"
+      },
+      "targets": [
+        "preferencePlays"
+      ]
+    },
+    "agents.player.acts.preferencePlays": {
+      "kind": "cause",
+      "selected": "playPreference",
+      "result": "play"
+    }
+  },
+  "replace": {
+    "agents.player.execution.rules": [
+      "randomWalk",
+      "playRandomNeighbor",
+      "fissioning",
+      "update",
+      "death",
+      "playPreference",
+      "crossover",
+      "mutation"
+    ]
+  }
+}

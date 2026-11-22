@@ -31,6 +31,8 @@ import {
 } from '@metascape/engine';
 import {
   combineTypes,
+  compileCall,
+  elementType,
   resultType,
   StyleAccumulator,
   type Argument,
@@ -64,12 +66,14 @@ import {
   ContinuousInstance,
   enclosing,
   GridInstance,
+  hasSites,
   InterpAgent,
   instancesOf,
   isHolder,
   NetworkInstance,
   type Holder,
   type RunState,
+  type SiteSpace,
   type SpaceInstance,
 } from './runtime';
 import {
@@ -263,7 +267,7 @@ function literalType(value: Datum): ValueType {
  * is an integer.
  */
 function withConstants(inputs: readonly Input[], types: readonly ValueType[]): ValueType[] {
-  const others = types.filter((_, i) => !('constant' in (inputs[i] ?? {})));
+  const others = types.filter((_, i) => !('constant' in (inputs[i] ?? {}))).map(elementType);
   const fitted: ValueType = others.includes('real')
     ? 'real'
     : others.includes('integer')
@@ -308,8 +312,22 @@ export function spaceAround(
 
 /** Where an agent is in a space: its cell in a grid, or itself. */
 export function locate(space: SpaceInstance | undefined, agent: Agent): Agent | undefined {
-  if (space instanceof GridInstance) return space.location(agent);
+  if (hasSites(space)) return space.location(agent);
   return agent;
+}
+
+/** How many nodes the agent's node links to in a network; 0 in any other space. */
+export function linksOf(space: SpaceInstance | undefined, agent: Agent): number {
+  if (!(space instanceof NetworkInstance)) return 0;
+  const at = locate(space, agent) ?? agent;
+  return space.graph.degree(at);
+}
+
+/** The cells next to a cell of a space of sites: by its neighbourhood on a grid, along its links in a network. */
+function cellsNextTo(space: SiteSpace, cell: Cell): readonly Cell[] {
+  return space instanceof GridInstance
+    ? space.grid.neighbors(cell)
+    : (space.graph.neighbors(cell) as readonly Cell[]);
 }
 
 /** The candidates of one selection: the frame it is made in, its origin and its space. */
@@ -389,11 +407,11 @@ export function isNeighbor(
   candidate: Agent,
 ): boolean {
   if (!space || !origin) return false;
-  if (space instanceof GridInstance) {
+  if (hasSites(space)) {
     const at = space.location(candidate);
     if (!from || !at) return false;
     if (includeSelf && at === from) return true;
-    return space.grid.neighbors(from as Cell).includes(at);
+    return cellsNextTo(space, from as Cell).includes(at);
   }
   if (space instanceof NetworkInstance) {
     if (includeSelf && candidate === origin) return true;
@@ -436,7 +454,7 @@ export function isHere(
   candidate: Agent,
 ): boolean {
   if (!space || !origin) return false;
-  if (space instanceof GridInstance) {
+  if (hasSites(space)) {
     const at = space.location(candidate);
     return at !== undefined && at === from;
   }
@@ -472,7 +490,7 @@ export function populationOf(type: AgentInfo, near: Agent, state: RunState): rea
     if (type.fills.length > 0) {
       for (const space of type.fills) {
         const grid = scape.spaces.get(space.id);
-        if (grid instanceof GridInstance) found.push(...grid.scape.members);
+        if (hasSites(grid)) found.push(...(grid.scape.members as readonly Agent[]));
       }
     } else {
       found.push(...(scape.populations.get(type.id)?.members ?? []));
@@ -533,10 +551,7 @@ export function searchesGrid(
   from: Agent | undefined,
 ): boolean {
   return (
-    exit.generator !== 'population' &&
-    origin !== undefined &&
-    from !== undefined &&
-    space instanceof GridInstance
+    exit.generator !== 'population' && origin !== undefined && from !== undefined && hasSites(space)
   );
 }
 
@@ -557,7 +572,7 @@ export function exitCandidates(
   at?: () => readonly [number, number],
 ): readonly Agent[] {
   const { type, generator, includeSelf } = exit;
-  const cellsWanted = space instanceof GridInstance && (!type || space.info.fill === type);
+  const cellsWanted = hasSites(space) && (!type || space.info.fill === type);
   const ofType = (agents: readonly Agent[]) =>
     type ? agents.filter((agent) => (agent as Partial<Holder>).info === type) : agents;
   /** The occupants of cells, of the type if one is named. */
@@ -572,27 +587,29 @@ export function exitCandidates(
     return found;
   };
   if (generator === 'population' || !origin) {
-    if (cellsWanted && at) {
+    if (cellsWanted && at && space instanceof GridInstance) {
       // Only the cell at the coordinates can pass `location2D`, which is still tested.
       const [x, y] = at();
-      const cell = (space as GridInstance).grid.at(x, y);
+      const cell = space.grid.at(x, y);
       return cell ? [cell] : [];
     }
-    if (cellsWanted) return (space as GridInstance).scape.members;
+    if (cellsWanted) return (space as SiteSpace).scape.members as readonly Agent[];
     return type ? populationOf(type, origin ?? root, state) : [];
   }
-  if (space instanceof GridInstance) {
+  if (hasSites(space)) {
     if (!from) return [];
     const cell = from as Cell;
     let cells: readonly Cell[];
     if (generator === 'here') cells = [cell];
     else if (generator === 'neighbor') {
-      cells = includeSelf ? [...space.grid.neighbors(cell), cell] : space.grid.neighbors(cell);
-    } else if (generator === 'sight') {
+      const around = cellsNextTo(space, cell);
+      cells = includeSelf ? [...around, cell] : around;
+    } else if (generator === 'sight' && space instanceof GridInstance) {
       const seen = space.grid.rays(cell, sight!());
       cells = includeSelf ? [cell, ...seen] : seen;
     } else {
-      cells = space.within(cell, radius!());
+      // A network has no lines of sight: it sees as far as it is within.
+      cells = space.within(cell, (generator === 'sight' ? sight : radius)!());
     }
     if (cellsWanted) return cells;
     return occupants(cells);
@@ -791,11 +808,24 @@ export class Behaviour {
     const types = withConstants(
       act.inputs ?? [],
       (act.inputs ?? []).map((input) =>
-        'multiValue' in input ? 'generic' : this.#valueType(input, seen),
+        'multiValue' in input
+          ? combineTypes(input.multiValue.map((ref) => this.index.attribute(ref).type))
+          : this.#valueType(input, seen),
       ),
     );
     if (act.function === 'randomState') return types[0] ?? 'generic';
+    if (act.function === 'locationX' || act.function === 'locationY') {
+      return this.#inContinuousSpace(act.selected) ? 'real' : resultType(entry.fn, types);
+    }
     return resultType(entry.fn, types);
+  }
+
+  /** Whether the space an act's selection is in is continuous, where a place is a real number and not a cell's column or row. */
+  #inContinuousSpace(selected: ActId): boolean {
+    const selection = this.#nodes.get(selected)?.act;
+    const space = selection && 'space' in selection ? selection.space : undefined;
+    const owner = space !== undefined ? this.index.owners.get(space) : undefined;
+    return owner?.kind === 'space' && owner.decl.kind === 'continuous';
   }
 
   #valueType(value: Value, seen = new Set<Node>()): ValueType {
@@ -947,7 +977,7 @@ export class Behaviour {
         inputs: inputs.map((input, i) => ({ ...input.info, type: types[i] ?? input.type })),
         optionsOf: (type) => this.index.optionsOf(type),
       };
-      found = { info, call: entry.impl.compile(info) };
+      found = { info, call: compileCall(entry.fn, entry.impl, info) };
       this.#compiled.set(node, found);
     }
     return found;
@@ -1005,6 +1035,11 @@ export class Behaviour {
       case 'lineOfSight':
         return (frame) =>
           envOf(frame).isInLine(frame.agentOf(selection.id), num(inputs[0]?.get(frame)));
+      case 'links':
+        return (frame) => {
+          const { space } = envOf(frame);
+          return linksOf(space, frame.agentOf(selection.id));
+        };
       case 'locationX':
       case 'locationY':
         return (frame) => {
@@ -1409,20 +1444,25 @@ export class Behaviour {
           this.#emit(node, frame);
         };
       }
-      case 'move':
+      case 'move': {
+        const heading = act.heading ? this.#value(act.heading, act.selected) : undefined;
+        const distance = act.distance ? this.#value(act.distance, act.selected) : undefined;
         return (frame) => {
-          const destination = frame.find(act.destination);
-          if (destination) {
+          const destination = act.destination ? frame.find(act.destination) : undefined;
+          if (destination || heading) {
             move(
               frame.agentOf(act.selected),
-              destination.agent,
-              destination.exit?.toward ?? false,
-              destination.exit?.away ?? false,
+              destination?.agent,
+              destination?.exit?.toward ?? false,
+              destination?.exit?.away ?? false,
               frame.state,
+              heading ? num(heading.get(frame)) : undefined,
+              distance ? num(distance.get(frame)) : undefined,
             );
           }
           this.#emit(node, frame);
         };
+      }
       case 'leave': {
         const space = this.leaveSpace(node);
         return (frame) => {
@@ -1440,10 +1480,16 @@ export class Behaviour {
       case 'disconnect': {
         const network = index.owners.get(act.within) as SpaceInfo;
         const directed = act.kind === 'disconnect' ? true : (act.directed ?? true);
+        const to = act.destination;
         return (frame) => {
           const agent = frame.agentOf(act.selected);
-          link(act.kind, agent, network, directed, frame.state, () =>
-            frame.agentOf((act as Extract<FlowAct, { destination: ActId }>).destination),
+          link(
+            act.kind,
+            agent,
+            network,
+            directed,
+            frame.state,
+            to === undefined ? undefined : () => frame.agentOf(to),
           );
           this.#emit(node, frame);
         };
@@ -1544,7 +1590,7 @@ function runUnits(units: readonly Unit[], frame: Frame): void {
 /** Takes an agent out of the space its selection is made in (a leave act). */
 export function leave(agent: Agent, space: SpaceInfo | undefined, state: RunState): void {
   const instance = space ? spaceAround(agent, space, state) : undefined;
-  if (instance instanceof NetworkInstance) {
+  if (instance instanceof NetworkInstance && !instance.sites) {
     instance.scape.remove(agent);
   } else if (agent instanceof CellOccupant && !(instance instanceof ContinuousInstance)) {
     agent.leave();
@@ -1570,14 +1616,20 @@ export function link(
   network: SpaceInfo,
   directed: boolean,
   state: RunState,
-  destination: () => Agent,
+  destination: (() => Agent) | undefined,
 ): void {
   const instance = spaceAround(agent, network, state);
   if (instance instanceof NetworkInstance && agent.alive) {
     const graph = instance.graph;
-    if (kind !== 'connect') graph.disconnectAll(agent);
-    if (kind !== 'disconnect') {
+    if (kind === 'disconnect' && destination) {
+      // Only the link between the two, not the others the agent has.
       const other = destination();
+      if (other.alive) graph.disconnect(agent, other);
+    } else if (kind === 'disconnect') {
+      graph.disconnectAll(agent);
+    } else {
+      if (kind === 'replace') graph.disconnectAll(agent);
+      const other = destination!();
       if (other.alive) {
         instance.enrol(agent);
         instance.enrol(other);
@@ -1591,22 +1643,34 @@ export function link(
 
 /**
  * Moves an agent to the agent or cell bound by a destination selection,
- * toward or away from it if the exit that chose it says so.
+ * toward or away from it if the exit that chose it says so; or, in a
+ * continuous space, `distance` along a `heading` (a step toward or away is
+ * `distance` long, one unit if none is given, as a step on a grid is one cell).
  */
 export function move(
   mover: Agent,
-  target: Agent,
+  target: Agent | undefined,
   toward: boolean,
   away: boolean,
   state: RunState,
+  heading?: number,
+  distance?: number,
 ): void {
-  if (!mover.alive || !target.alive || !(mover instanceof CellOccupant)) return;
+  if (!mover.alive || !(mover instanceof CellOccupant)) return;
+  if (heading !== undefined) {
+    if (mover instanceof InterpAgent && mover.info.continuous) {
+      const by = distance ?? 1;
+      mover.moveTo(mover.x + by * Math.cos(heading), mover.y + by * Math.sin(heading));
+      state.restructured();
+    }
+    return;
+  }
+  if (!target?.alive) return;
   if (mover instanceof InterpAgent && mover.info.continuous) {
     if (!(target instanceof LocatedAgent)) return;
-    // One unit of distance per move, as a step on a grid is one cell.
     const space = mover.scape.space;
-    if (toward) space.moveToward(mover, target, 1);
-    else if (away) space.moveAway(mover, target, 1);
+    if (toward) space.moveToward(mover, target, distance ?? 1);
+    else if (away) space.moveAway(mover, target, distance ?? 1);
     else mover.moveTo(target.x, target.y);
     state.restructured();
     return;

@@ -34,14 +34,16 @@ export type ViewRole = 'stage' | 'aside';
 
 /**
  * A value worked out from measurements, as a run goes: a measurement, the ratio of two
- * (0 when the second is 0), their product, their sum, or one scaled by a number. Not in ATest.
+ * (0 when the second is 0), their product, their sum, one scaled by a number, or the square root of one
+ * (0 if it is below 0), such as the length of a mean of two directions. Not in ATest.
  */
 export type Formula =
   | Measurement
   | { ratio: [Formula, Formula] }
   | { product: [Formula, Formula] }
   | { sum: [Formula, Formula] }
-  | { scale: Formula; by: number };
+  | { scale: Formula; by: number }
+  | { root: Formula };
 
 /** One line of a chart worked out from measurements, such as the share of the free who are quiescent. */
 export interface FormulaSeries {
@@ -61,6 +63,7 @@ export function formulaMeasurements(formula: Formula): Measurement[] {
   if ('ratio' in formula) return formula.ratio.flatMap(formulaMeasurements);
   if ('product' in formula) return formula.product.flatMap(formulaMeasurements);
   if ('sum' in formula) return formula.sum.flatMap(formulaMeasurements);
+  if ('root' in formula) return formulaMeasurements(formula.root);
   return formulaMeasurements(formula.scale);
 }
 
@@ -180,7 +183,7 @@ export interface Exploration extends Described {
    * Parameter values to set, by attribute (`maxVision`, `world.periodic`).
    * Those that are not live take effect on restart.
    */
-  parameters?: Record<AttributeRef, boolean | number | string> | undefined;
+  parameters?: Record<AttributeRef, boolean | number | string | number[]> | undefined;
   rules?: RuleSwitch[] | undefined;
 }
 

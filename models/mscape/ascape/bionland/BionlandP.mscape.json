@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 2,
+  "id": "bionlandP",
+  "extends": "bionlandM",
+  "label": "Bionland: Step P",
+  "description": "The lattice becomes a one-dimensional ring of 190 sites at 10% density, shown with pure red, orange and blue tile energies. (Ascape org.ascape.examples.bionland.Model_P. Step P: replaces the 2D lattice by a 1D ring (190 sites), lowers the density to 10% and colours tiles by the raw energies. Authors and citation are not stated in the sources.)",
+  "remove": [
+    "agents.tile.styles.tileStyle.acts.redAndOrange",
+    "agents.tile.styles.tileStyle.acts.orangeShade"
+  ],
+  "replace": {
+    "attributes.initialPopulationDensity.default": 0.1,
+    "spaces.territory.description": "A one-dimensional ring of sites, a row joined at its ends.",
+    "spaces.territory.attributes.width.label": "Sites",
+    "spaces.territory.attributes.width.description": "Number of sites of the ring.",
+    "spaces.territory.attributes.width.default": 190,
+    "spaces.territory.attributes.height.description": "The ring is one site high.",
+    "spaces.territory.attributes.height.default": 1,
+    "spaces.territory.attributes.height.max": 1,
+    "agents.tile.styles.tileStyle.acts.look.targets": [
+      "paint"
+    ],
+    "agents.tile.styles.tileStyle.acts.paint.inputs": [
+      {
+        "attribute": "tile.redEnergy"
+      },
+      {
+        "attribute": "tile.orangeEnergy"
+      },
+      {
+        "attribute": "tile.blueEnergy"
+      }
+    ]
+  }
+}

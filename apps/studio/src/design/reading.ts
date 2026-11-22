@@ -377,8 +377,17 @@ export class ActReader {
         );
         break;
       case 'move':
-        word('to');
-        push(this.#actRef('selection', act.destination, 'Selection'));
+        if (act.destination !== undefined) {
+          word('to');
+          push(this.#actRef('selection', act.destination, 'Selection'));
+        } else if (act.heading) {
+          word('along');
+          push(...this.#value(act.heading, selected, root));
+        }
+        if (act.distance) {
+          word('by');
+          push(...this.#value(act.distance, selected, root));
+        }
         break;
       case 'connect':
       case 'replace':
@@ -388,6 +397,10 @@ export class ActReader {
         push(this.#space(act.within));
         break;
       case 'disconnect':
+        if (act.destination !== undefined) {
+          word('from');
+          push(this.#actRef('selection', act.destination, 'Selection'));
+        }
         word('in');
         push(this.#space(act.within));
         break;
@@ -406,7 +419,7 @@ export class ActReader {
           word('of');
           for (const agent of act.agents) push(this.#agent(agent));
         }
-        if (act.kind === 'buildGrid' && act.fillAgent) {
+        if ((act.kind === 'buildGrid' || act.kind === 'buildNetwork') && act.fillAgent) {
           word('filled with');
           push(this.#agent(act.fillAgent));
         }

@@ -19,7 +19,7 @@ import {
   type Random,
   type RootScape,
 } from '@metascape/engine';
-import type { Datum, StyleAccumulator } from './functions';
+import type { Datum, Scalar, StyleAccumulator } from './functions';
 import type {
   AgentInfo,
   AttributeInfo,
@@ -58,6 +58,11 @@ export interface Holder {
   derived?: Map<number, DerivedValue> | undefined;
 }
 
+/** A single value as an attribute holds it: an integer attribute truncates. */
+function scalarValue(attribute: AttributeInfo, value: Datum): Datum {
+  return attribute.decl.type === 'integer' && typeof value === 'number' ? Math.trunc(value) : value;
+}
+
 export function isHolder(value: unknown): value is Holder {
   return (
     value instanceof InterpAgent ||
@@ -78,7 +83,7 @@ export class InterpAgent extends CellOccupant implements Holder {
     public context: InterpScape,
   ) {
     super();
-    this.values = info.attributes.map((attribute) => attribute.initial);
+    this.values = info.attributes.map((attribute) => context.state.initialOf(attribute));
   }
 }
 
@@ -95,7 +100,7 @@ export class InterpCell extends HostCell implements Holder {
     readonly context: InterpScape,
   ) {
     super();
-    this.values = info.attributes.map((attribute) => attribute.initial);
+    this.values = info.attributes.map((attribute) => context.state.initialOf(attribute));
   }
 }
 
@@ -128,7 +133,7 @@ export class InterpScape extends Scape<Agent> implements Holder {
       initialRulesAtStartOnly: true,
       executionOrder: info.execution.order === 'agent' ? 'byAgent' : 'byRule',
     });
-    this.values = info.attributes.map((attribute) => attribute.initial);
+    this.values = info.attributes.map((attribute) => state.initialOf(attribute));
   }
 }
 
@@ -227,12 +232,7 @@ export class GridInstance extends SpaceInstance {
 
   /** The cell an agent is at: itself if it is a cell of this grid, else the cell it stands on. */
   location(agent: Agent): Cell | undefined {
-    if (agent instanceof CellOccupant) {
-      const cell = agent.hostCell;
-      return cell && cell.scape === this.scape ? cell : undefined;
-    }
-    if (agent instanceof HostCell) return agent.scape === this.scape ? agent : undefined;
-    return undefined;
+    return locationIn(this.scape, agent);
   }
 
   distance(a: Agent, b: Agent): number | undefined {
@@ -276,8 +276,16 @@ export class ContinuousInstance extends SpaceInstance {
   }
 }
 
-/** A network: a scape whose members are the agents it links. */
+/**
+ * A network: a scape whose members are the agents it links, or, if the network
+ * has a size, nodes of its own (sites) that the agents it holds stand on, as they
+ * stand on the cells of a grid. Then a place is a node, a neighbour a node it
+ * links to, and a distance a number of links.
+ */
 export class NetworkInstance extends SpaceInstance {
+  /** Whether the network has nodes of its own, which agents stand on. */
+  readonly sites: boolean;
+
   constructor(
     info: SpaceInfo,
     context: InterpScape,
@@ -285,6 +293,7 @@ export class NetworkInstance extends SpaceInstance {
     readonly scape: Scape<Agent>,
   ) {
     super(info, context, values);
+    this.sites = info.decl.kind === 'network' && info.decl.size !== undefined;
   }
 
   get graph(): Graph<Agent> {
@@ -293,14 +302,55 @@ export class NetworkInstance extends SpaceInstance {
 
   /** Makes an agent a node of the network, if it is not one already. */
   enrol(agent: Agent): void {
-    if (agent.alive) this.scape.add(agent, false);
+    if (!this.sites && agent.alive) this.scape.add(agent, false);
+  }
+
+  /** The node an agent is at: itself if it is a node of this network, else the node it stands on. Sites only. */
+  location(agent: Agent): Cell | undefined {
+    return locationIn(this.scape as unknown as Scape<Cell>, agent);
+  }
+
+  /** The nodes within a number of links of a node, the node itself first. Sites only. */
+  within(node: Cell, links: number): readonly Cell[] {
+    return this.graph.findWithin(node, links, { includeSelf: true }) as Cell[];
+  }
+
+  get multiOccupant(): boolean {
+    return this.graph.multiOccupancy;
   }
 
   distance(a: Agent, b: Agent): number | undefined {
+    if (this.sites) {
+      const from = this.location(a);
+      const to = this.location(b);
+      if (!from || !to) return undefined;
+      return finite(this.graph.distance(from, to));
+    }
     if (a === b) return 0;
-    const hops = this.graph.distance(a, b);
-    return Number.isFinite(hops) ? hops : undefined;
+    return finite(this.graph.distance(a, b));
   }
+}
+
+function finite(hops: number): number | undefined {
+  return Number.isFinite(hops) ? hops : undefined;
+}
+
+/** The cell an agent is at in a scape of cells: itself if it is a cell of the scape, else the cell it stands on. */
+function locationIn(scape: Scape<Cell>, agent: Agent): Cell | undefined {
+  if (agent instanceof CellOccupant) {
+    const cell = agent.hostCell;
+    return cell && cell.scape === scape ? cell : undefined;
+  }
+  if (agent instanceof HostCell) return agent.scape === scape ? agent : undefined;
+  return undefined;
+}
+
+/** A space whose sites agents stand on: a grid, or a network with a size. */
+export type SiteSpace = GridInstance | NetworkInstance;
+
+/** Whether a space is one whose sites agents stand on. */
+export function hasSites(space: SpaceInstance | undefined): space is SiteSpace {
+  return space instanceof GridInstance || (space instanceof NetworkInstance && space.sites);
 }
 
 /** The scape instance an agent, cell or scape is in; for a scape instance, the scape itself. */
@@ -369,8 +419,8 @@ export class RunState {
   structure = 0;
   /** Changes whenever anything changes, for redrawing. */
   version = 0;
-  /** The grid instance of each grid's scape of cells. */
-  readonly grids = new Map<Scape<Cell>, GridInstance>();
+  /** The instance of each grid's, or sized network's, scape of sites. */
+  readonly grids = new Map<Scape<Cell>, SiteSpace>();
   /** Present while a style is being worked out. */
   style: StyleAccumulator | undefined;
   /** Present while a derived value is being worked out: the value of the last evaluate reached. */
@@ -393,6 +443,51 @@ export class RunState {
 
   get period(): number {
     return this.root.period;
+  }
+
+  readonly #made = new Map<AttributeInfo, Datum>();
+
+  /**
+   * The value an attribute starts with. A vector sized by an attribute of the
+   * model is made, once, when first asked for: as many items as that attribute
+   * says then, each the default.
+   */
+  initialOf(attribute: AttributeInfo): Datum {
+    if (attribute.sizeRef === undefined) return attribute.initial;
+    let made = this.#made.get(attribute);
+    if (made === undefined) {
+      const size = this.read(this.scape, this.index.attribute(attribute.sizeRef));
+      if (typeof size !== 'number' || !Number.isInteger(size) || size < 1) {
+        throw new RangeError(
+          `\`${attribute.sizeRef}\` is ${JSON.stringify(size)}, so \`${attribute.ref}\` cannot be a vector of that size: its size is a whole number, 1 or more`,
+        );
+      }
+      const fill = attribute.initial as Scalar;
+      made = Object.freeze(Array.from({ length: size }, () => fill));
+      this.#made.set(attribute, made);
+    }
+    return made;
+  }
+
+  /**
+   * A vector as a vector attribute holds it: as many items as its size, so a
+   * single value fills it. A vector is a value, never changed in place, so a
+   * vector given is kept as it is.
+   */
+  #vectorValue(attribute: AttributeInfo, value: Datum): Datum {
+    const size = attribute.size ?? (this.initialOf(attribute) as readonly Scalar[]).length;
+    if (!Array.isArray(value)) {
+      const item = scalarValue(attribute, value) as Scalar;
+      return Array.from({ length: size }, () => item);
+    }
+    if (value.length !== size) {
+      throw new RangeError(
+        `\`${attribute.ref}\` holds ${size} items, and ${value.length} were given`,
+      );
+    }
+    return attribute.decl.type === 'integer'
+      ? value.map((item) => scalarValue(attribute, item) as Scalar)
+      : value;
   }
 
   /** A name for a scape not yet used in this run. */
@@ -443,8 +538,9 @@ export class RunState {
     if (attribute.decl.derived) {
       throw new Error(`\`${attribute.ref}\` is derived, so it cannot be set`);
     }
-    holder.values[attribute.index] =
-      attribute.type === 'integer' && typeof value === 'number' ? Math.trunc(value) : value;
+    holder.values[attribute.index] = attribute.vector
+      ? this.#vectorValue(attribute, value)
+      : scalarValue(attribute, value);
     this.version++;
     if (holder.info.kind === 'space' || !attribute.watched) return;
     for (const watch of this.behaviours.watchers(holder.info, attribute)) {

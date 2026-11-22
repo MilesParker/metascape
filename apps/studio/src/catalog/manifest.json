@@ -99,7 +99,7 @@
       "id": "ascape-bionland",
       "name": "Bionland",
       "collection": "Ascape example models",
-      "description": "A step-by-step Ascape tutorial: a lattice with randomly placed bions gains movement, three species that chase one another, energy, reproduction, diffusion, statistics and other spaces, up to the full model.",
+      "description": "A step-by-step Ascape tutorial: a lattice with randomly placed bions gains movement, three species that chase one another, energy, reproduction, diffusion, statistics and other spaces, up to the full model. Steps A to M, P, Q (a continuous space), R and S (graphs) and the full model are here as mscape models.",
       "tags": [
         "tutorial",
         "ecology"
@@ -123,22 +123,65 @@
         "bionland-step-q",
         "bionland-step-r",
         "bionland-step-s",
-        "bionland-full-model",
-        "bionland-data-run-full-model",
-        "bionland-data-run-n",
-        "bionland-data-run-o"
+        "bionland-full-model"
+      ]
+    },
+    {
+      "id": "ascape-bionland-coded",
+      "name": "Bionland (coded)",
+      "collection": "Ascape example models",
+      "description": "A step-by-step Ascape tutorial: a lattice with randomly placed bions gains movement, three species that chase one another, energy, reproduction, diffusion, statistics and other spaces, up to the full model.",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "path": "tutorial",
+      "models": [
+        "bionland-step-a-coded",
+        "bionland-step-b-coded",
+        "bionland-step-c-coded",
+        "bionland-step-d-coded",
+        "bionland-step-e-coded",
+        "bionland-step-f-coded",
+        "bionland-step-g-coded",
+        "bionland-step-h-coded",
+        "bionland-step-i-coded",
+        "bionland-step-j-coded",
+        "bionland-step-k-coded",
+        "bionland-step-l-coded",
+        "bionland-step-m-coded",
+        "bionland-step-p-coded",
+        "bionland-step-q-coded",
+        "bionland-step-r-coded",
+        "bionland-step-s-coded",
+        "bionland-full-model-coded",
+        "bionland-data-run-full-model-coded",
+        "bionland-data-run-n-coded",
+        "bionland-data-run-o-coded"
       ]
     },
     {
       "id": "ascape-boids",
       "name": "Boids",
       "collection": "Ascape example models",
-      "description": "Craig Reynolds' Boids (1987) as implemented in Ascape: flocking in a wrapped plane from prioritized local steering rules, with a red team that only avoids obstacles and a blue team that flocks.",
+      "description": "Craig Reynolds' Boids (1987) as implemented in Ascape: flocking in a periodic plane from prioritized local steering rules, with a red team that only avoids obstacles and a blue team that flocks.",
       "tags": [
         "flocking"
       ],
       "models": [
         "boids-ascape"
+      ]
+    },
+    {
+      "id": "ascape-boids-coded",
+      "name": "Boids (coded)",
+      "collection": "Ascape example models",
+      "description": "Craig Reynolds' Boids (1987) as implemented in Ascape: flocking in a wrapped plane from prioritized local steering rules, with a red team that only avoids obstacles and a blue team that flocks.",
+      "tags": [
+        "flocking"
+      ],
+      "models": [
+        "boids-ascape-coded"
       ]
     },
     {
@@ -485,6 +528,26 @@
       ]
     },
     {
+      "id": "brookings-spatial-ipd-coded",
+      "name": "Spatial Iterated Prisoner's Dilemma (GA) (coded)",
+      "collection": "Brookings Institution models (from Ascape)",
+      "description": "Players on a lattice evolve memory-based strategies for the iterated Prisoner's Dilemma with mutation and crossover, choosing partners at random, by genetic similarity or by an evolved preference.",
+      "tags": [
+        "game theory",
+        "evolution"
+      ],
+      "models": [
+        "spatial-ipd-ga-pd2dga-coded",
+        "spatial-ipd-ga-pd2dga-random-coded",
+        "spatial-ipd-ga-pd2dga-closest-coded",
+        "spatial-ipd-ga-pd2dga-furthest-coded",
+        "spatial-ipd-ga-pd2dga-preference-coded",
+        "spatial-ipd-ga-pd2dgamulti-coded",
+        "spatial-ipd-ga-pd2dgamultiple-coded",
+        "spatial-ipd-ga-pd2dgamultipleto-coded"
+      ]
+    },
+    {
       "id": "brookings-sugarscape",
       "name": "Sugarscape",
       "collection": "Brookings Institution models (from Ascape)",
@@ -555,7 +618,8 @@
         "heatbugs",
         "wolf-sheep-predation",
         "demographic-prisoner-s-dilemma",
-        "epidemic-sir-on-a-small-world-network"
+        "epidemic-sir-on-a-small-world-network",
+        "boids"
       ]
     },
     {
@@ -899,8 +963,8 @@
       "id": "bionland-step-a",
       "name": "Bionland: Step A",
       "suiteId": "ascape-bionland",
-      "summary": "A bare 25 x 25 lattice with 100 bions dropped at random positions.",
-      "description": "A bare 25 x 25 lattice with 100 bions dropped at random positions. Nothing moves yet: the first step of the Bionland tutorial.",
+      "summary": "Bions of three species chase one another on a lattice.",
+      "description": "A bare 25 x 25 lattice with 100 bions dropped at random positions. Nothing moves yet: the first step of the Bionland tutorial. (Ascape org.ascape.examples.bionland.Model_A. Step A: the lattice and 100 randomly placed bions. Authors and citation are not stated in the sources.)",
       "tags": [
         "tutorial",
         "ecology"
@@ -908,7 +972,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 0,
+      "parameterCount": 2,
       "ruleCount": 0,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_A",
       "thumb": {
@@ -922,8 +986,8 @@
       "id": "bionland-step-b",
       "name": "Bionland: Step B",
       "suiteId": "ascape-bionland",
-      "summary": "The bions now take a random walk each period, one step to a random neighboring site when it is free, on light gray tiles.",
-      "description": "The bions now take a random walk each period, one step to a random neighboring site when it is free, on light gray tiles.",
+      "summary": "Bions of three species chase one another on a lattice.",
+      "description": "The bions now take a random walk each period, one step to a random neighboring site when it is free, on light gray tiles. (Ascape org.ascape.examples.bionland.Model_B. Step B: adds the random walk rule and light gray tiles. Authors and citation are not stated in the sources.)",
       "tags": [
         "tutorial",
         "ecology"
@@ -931,7 +995,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 0,
+      "parameterCount": 2,
       "ruleCount": 1,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_B",
       "thumb": {
@@ -945,8 +1009,8 @@
       "id": "bionland-step-c",
       "name": "Bionland: Step C",
       "suiteId": "ascape-bionland",
-      "summary": "Three species of bions (red, orange and blue) share the lattice at a chosen overall density and random-walk on black tiles.",
-      "description": "Three species of bions (red, orange and blue) share the lattice at a chosen overall density and random-walk on black tiles.",
+      "summary": "Bions of three species chase one another on a lattice.",
+      "description": "Three species of bions (red, orange and blue) share the lattice at a chosen overall density and random-walk on black tiles. (Ascape org.ascape.examples.bionland.Model_C. Step C: replaces the single population with three coloured species sized by an initial population density (28%). Authors and citation are not stated in the sources.)",
       "tags": [
         "tutorial",
         "ecology"
@@ -954,7 +1018,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 1,
+      "parameterCount": 3,
       "ruleCount": 3,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_C",
       "thumb": {
@@ -968,8 +1032,8 @@
       "id": "bionland-step-d",
       "name": "Bionland: Step D",
       "suiteId": "ascape-bionland",
-      "summary": "Bions can now see up to a vision distance and move away from the nearest bion of the species that preys on them (red from blue, orange from red, blue from…",
-      "description": "Bions can now see up to a vision distance and move away from the nearest bion of the species that preys on them (red from blue, orange from red, blue from orange), as well as walking at random.",
+      "summary": "Bions of three species chase one another on a lattice.",
+      "description": "Bions can now see up to a vision distance and move away from the nearest bion of the species that preys on them (red from blue, orange from red, blue from orange), as well as walking at random. (Ascape org.ascape.examples.bionland.Model_D. Step D: adds vision (minimum and maximum) and the \"move away from the nearest\" rules, selected as a cycle. Authors and citation are not stated in the sources.)",
       "tags": [
         "tutorial",
         "ecology"
@@ -977,7 +1041,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 3,
+      "parameterCount": 5,
       "ruleCount": 6,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_D",
       "thumb": {
@@ -991,8 +1055,8 @@
       "id": "bionland-step-e",
       "name": "Bionland: Step E",
       "suiteId": "ascape-bionland",
-      "summary": "Each species leaves a coloured energy on the tile it stands on, and eats the energy of the other two species from its tile; the tile colour mixes the three energies.",
-      "description": "Each species leaves a coloured energy on the tile it stands on, and eats the energy of the other two species from its tile; the tile colour mixes the three energies.",
+      "summary": "Bions of three species chase one another on a lattice.",
+      "description": "Each species leaves a coloured energy on the tile it stands on, and eats the energy of the other two species from its tile; the tile colour mixes the three energies. (Ascape org.ascape.examples.bionland.Model_E. Step E: adds tile energies, the leave-energy rule, consume-energy rules and the leakage and consumption parameters. Authors and citation are not stated in the sources.)",
       "tags": [
         "tutorial",
         "ecology"
@@ -1000,7 +1064,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 5,
+      "parameterCount": 7,
       "ruleCount": 15,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_E",
       "thumb": {
@@ -1014,8 +1078,8 @@
       "id": "bionland-step-f",
       "name": "Bionland: Step F",
       "suiteId": "ascape-bionland",
-      "summary": "The same model as Step E; only the way it is drawn changes (bions as balls rather than squares).",
-      "description": "The same model as Step E; only the way it is drawn changes (bions as balls rather than squares).",
+      "summary": "Bions of three species chase one another on a lattice.",
+      "description": "The same model as Step E; only the way it is drawn changes (bions as balls rather than squares). (Ascape org.ascape.examples.bionland.Model_F. Step F: only the overhead view changes, to ball images drawn in 15-pixel cells. Authors and citation are not stated in the sources.)",
       "tags": [
         "tutorial",
         "ecology"
@@ -1023,7 +1087,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 5,
+      "parameterCount": 7,
       "ruleCount": 15,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_F",
       "thumb": {
@@ -1037,8 +1101,8 @@
       "id": "bionland-step-g",
       "name": "Bionland: Step G",
       "suiteId": "ascape-bionland",
-      "summary": "Bions now carry stored energy: they pay for living, gain what they eat, split in two when they hold more than 2 and die when they run out.",
-      "description": "Bions now carry stored energy: they pay for living, gain what they eat, split in two when they hold more than 2 and die when they run out.",
+      "summary": "Bions of three species chase one another on a lattice.",
+      "description": "Bions now carry stored energy: they pay for living, gain what they eat, split in two when they hold more than 2 and die when they run out. (Ascape org.ascape.examples.bionland.Model_G. Step G: adds stored energy, the fissioning and death rules and the initial stored energy parameter. Vision is fixed at 8 regardless of the range. Authors and citation are not stated in the sources.)",
       "tags": [
         "tutorial",
         "ecology"
@@ -1046,7 +1110,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 6,
+      "parameterCount": 8,
       "ruleCount": 21,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_G",
       "thumb": {
@@ -1060,8 +1124,8 @@
       "id": "bionland-step-h",
       "name": "Bionland: Step H",
       "suiteId": "ascape-bionland",
-      "summary": "Bions now follow gradients of tile energy: toward the energy of the species they eat and away from the energy of the species that eats them.",
-      "description": "Bions now follow gradients of tile energy: toward the energy of the species they eat and away from the energy of the species that eats them. An energy gain parameter sets what energy is worth.",
+      "summary": "Bions of three species chase one another on a lattice.",
+      "description": "Bions now follow gradients of tile energy: toward the energy of the species they eat and away from the energy of the species that eats them. An energy gain parameter sets what energy is worth. (Ascape org.ascape.examples.bionland.Model_H. Step H: adds the \"move toward/away from maximum energy\" rules (which replace the move-away rules in use) and the bion energy gain parameter. Authors and citation are not stated in the sources.)",
       "tags": [
         "tutorial",
         "ecology"
@@ -1069,7 +1133,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 7,
+      "parameterCount": 9,
       "ruleCount": 24,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_H",
       "thumb": {
@@ -1083,8 +1147,8 @@
       "id": "bionland-step-i",
       "name": "Bionland: Step I",
       "suiteId": "ascape-bionland",
-      "summary": "As Step H, with statistics: the chart shows each species' average stored energy.",
-      "description": "As Step H, with statistics: the chart shows each species' average stored energy.",
+      "summary": "Bions of three species chase one another on a lattice.",
+      "description": "As Step H, with statistics: the chart shows each species' average stored energy. (Ascape org.ascape.examples.bionland.Model_I. Step I: adds a stored-energy statistic for each species and the chart of their averages. Authors and citation are not stated in the sources.)",
       "tags": [
         "tutorial",
         "ecology"
@@ -1092,7 +1156,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 7,
+      "parameterCount": 9,
       "ruleCount": 24,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_I",
       "thumb": {
@@ -1106,8 +1170,8 @@
       "id": "bionland-step-j",
       "name": "Bionland: Step J",
       "suiteId": "ascape-bionland",
-      "summary": "Tile energy now spreads: each tile takes the average of its neighbors every period.",
-      "description": "Tile energy now spreads: each tile takes the average of its neighbors every period. The chart now counts bions.",
+      "summary": "Bions of three species chase one another on a lattice.",
+      "description": "Tile energy now spreads: each tile takes the average of its neighbors every period. The chart now counts bions. (Ascape org.ascape.examples.bionland.Model_J. Step J: adds plain diffusion (each tile becomes the mean of its neighbors) of all three energies; the chart switches to bion counts; the ball images are commented out. Authors and citation are not stated in the sources.)",
       "tags": [
         "tutorial",
         "ecology"
@@ -1115,7 +1179,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 7,
+      "parameterCount": 9,
       "ruleCount": 27,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_J",
       "thumb": {
@@ -1129,8 +1193,8 @@
       "id": "bionland-step-k",
       "name": "Bionland: Step K",
       "suiteId": "ascape-bionland",
-      "summary": "Diffusion now has a diffusion constant and an evaporation rate.",
-      "description": "Diffusion now has a diffusion constant and an evaporation rate. At the defaults (1 and 0) it is the same as Step J.",
+      "summary": "Bions of three species chase one another on a lattice.",
+      "description": "Diffusion now has a diffusion constant and an evaporation rate. At the defaults (1 and 0) it is the same as Step J. (Ascape org.ascape.examples.bionland.Model_K. Step K: replaces plain diffusion with parameterized diffusion (diffusion constant, evaporation rate); the ball images return in the view. Authors and citation are not stated in the sources.)",
       "tags": [
         "tutorial",
         "ecology"
@@ -1138,7 +1202,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 9,
+      "parameterCount": 11,
       "ruleCount": 27,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_K",
       "thumb": {
@@ -1152,8 +1216,8 @@
       "id": "bionland-step-l",
       "name": "Bionland: Step L",
       "suiteId": "ascape-bionland",
-      "summary": "The lattice now has a von Neumann neighborhood (four neighbors) instead of Moore (eight), which changes walking, diffusion and how far bions can follow energy.",
-      "description": "The lattice now has a von Neumann neighborhood (four neighbors) instead of Moore (eight), which changes walking, diffusion and how far bions can follow energy.",
+      "summary": "Bions of three species chase one another on a lattice.",
+      "description": "The lattice now has a von Neumann neighborhood (four neighbors) instead of Moore (eight), which changes walking, diffusion and how far bions can follow energy. (Ascape org.ascape.examples.bionland.Model_L. Step L: switches the lattice to von Neumann and adds slider controls (not ported). Authors and citation are not stated in the sources.)",
       "tags": [
         "tutorial",
         "ecology"
@@ -1161,7 +1225,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 9,
+      "parameterCount": 11,
       "ruleCount": 27,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_L",
       "thumb": {
@@ -1175,8 +1239,8 @@
       "id": "bionland-step-m",
       "name": "Bionland: Step M",
       "suiteId": "ascape-bionland",
-      "summary": "Back on the Moore lattice, drawn with a ring around each bion that shrinks as its stored energy falls.",
-      "description": "Back on the Moore lattice, drawn with a ring around each bion that shrinks as its stored energy falls.",
+      "summary": "Bions of three species chase one another on a lattice.",
+      "description": "Back on the Moore lattice, drawn with a ring around each bion that shrinks as its stored energy falls. (Ascape org.ascape.examples.bionland.Model_M. Step M: returns to Moore and replaces the view with a custom draw (energy rings); the legacy chart is commented out. Authors and citation are not stated in the sources.)",
       "tags": [
         "tutorial",
         "ecology"
@@ -1184,7 +1248,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 9,
+      "parameterCount": 11,
       "ruleCount": 27,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_M",
       "thumb": {
@@ -1198,8 +1262,8 @@
       "id": "bionland-step-p",
       "name": "Bionland: Step P",
       "suiteId": "ascape-bionland",
-      "summary": "The lattice becomes a one-dimensional ring of 190 sites at 10% density, shown with pure red, orange and blue tile energies.",
-      "description": "The lattice becomes a one-dimensional ring of 190 sites at 10% density, shown with pure red, orange and blue tile energies.",
+      "summary": "Bions of three species chase one another on a lattice.",
+      "description": "The lattice becomes a one-dimensional ring of 190 sites at 10% density, shown with pure red, orange and blue tile energies. (Ascape org.ascape.examples.bionland.Model_P. Step P: replaces the 2D lattice by a 1D ring (190 sites), lowers the density to 10% and colours tiles by the raw energies. Authors and citation are not stated in the sources.)",
       "tags": [
         "tutorial",
         "ecology"
@@ -1207,7 +1271,7 @@
       "spaces": [
         "strip"
       ],
-      "parameterCount": 9,
+      "parameterCount": 11,
       "ruleCount": 27,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_P",
       "thumb": {
@@ -1221,8 +1285,8 @@
       "id": "bionland-step-q",
       "name": "Bionland: Step Q",
       "suiteId": "ascape-bionland",
-      "summary": "Red, orange and blue bions chase and flee each other across a continuous 600 x 600 space: each moves toward its nearest prey and away from its nearest predator…",
-      "description": "Red, orange and blue bions chase and flee each other across a continuous 600 x 600 space: each moves toward its nearest prey and away from its nearest predator within its vision, at its own speed.",
+      "summary": "Bions of three species chase one another across a plane.",
+      "description": "Red, orange and blue bions chase and flee each other across a continuous 600 x 600 space: each moves toward its nearest prey and away from its nearest predator within its vision, at its own speed. (Ascape org.ascape.examples.bionland.Model_Q. Step Q: moves the species chase of Step D, movement only, into a periodic continuous space. Authors and citation are not stated in the sources.)",
       "tags": [
         "tutorial",
         "ecology"
@@ -1230,8 +1294,8 @@
       "spaces": [
         "plane"
       ],
-      "parameterCount": 6,
-      "ruleCount": 0,
+      "parameterCount": 8,
+      "ruleCount": 6,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_Q",
       "thumb": {
         "file": "thumbs/bionland-step-q.png",
@@ -1244,8 +1308,8 @@
       "id": "bionland-step-r",
       "name": "Bionland: Step R",
       "suiteId": "ascape-bionland",
-      "summary": "Fifteen bions of three species chase and flee each other across a random directed graph of 50 nodes, whose links are occasionally rebuilt.",
-      "description": "Fifteen bions of three species chase and flee each other across a random directed graph of 50 nodes, whose links are occasionally rebuilt.",
+      "summary": "Bions of three species chase one another along the links of a random graph.",
+      "description": "Fifteen bions of three species chase and flee each other across a random directed graph of 50 nodes, whose links are occasionally rebuilt. (Ascape org.ascape.examples.bionland.Model_R. Step R: moves the movement rules of Step D onto a random graph (a node links to each other node with some probability). Authors and citation are not stated in the sources.)",
       "tags": [
         "tutorial",
         "ecology"
@@ -1267,8 +1331,8 @@
       "id": "bionland-step-s",
       "name": "Bionland: Step S",
       "suiteId": "ascape-bionland",
-      "summary": "The species chase of Step R on a small-world graph: a ring of two-way links with a few random extra links.",
-      "description": "The species chase of Step R on a small-world graph: a ring of two-way links with a few random extra links.",
+      "summary": "Bions of three species chase one another along the links of a small-world graph.",
+      "description": "The species chase of Step R on a small-world graph: a ring of two-way links with a few random extra links. (Ascape org.ascape.examples.bionland.Model_S. Step S: replaces the random graph of Step R by a small-world graph (ring plus random edge ratio). Authors and citation are not stated in the sources.)",
       "tags": [
         "tutorial",
         "ecology"
@@ -1290,6 +1354,437 @@
       "id": "bionland-full-model",
       "name": "Bionland: Full Model",
       "suiteId": "ascape-bionland",
+      "summary": "Bions of three species chase one another on a lattice.",
+      "description": "Three species chase each other along a ring of 190 sites, each eating the energy of the species it hunts, leaving its own behind, and splitting or dying with its stored energy. (Ascape org.ascape.examples.bionland.Model. Full model: no random walk, each species eats only its prey, random vision, a fission energy parameter, the energy gain scales what is left behind, and a different rule order (death, fission, leave). Authors and citation are not stated in the sources.)",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "strip"
+      ],
+      "parameterCount": 11,
+      "ruleCount": 21,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model",
+      "thumb": {
+        "file": "thumbs/bionland-full-model.png",
+        "width": 190,
+        "height": 160,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "bionland-step-a-coded",
+      "name": "Bionland: Step A (coded)",
+      "suiteId": "ascape-bionland-coded",
+      "summary": "A bare 25 x 25 lattice with 100 bions dropped at random positions.",
+      "description": "A bare 25 x 25 lattice with 100 bions dropped at random positions. Nothing moves yet: the first step of the Bionland tutorial.",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 0,
+      "ruleCount": 0,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_A",
+      "thumb": {
+        "file": "thumbs/bionland-step-a-coded.png",
+        "width": 25,
+        "height": 25,
+        "pixelated": true
+      },
+      "replacedBy": "bionland-step-a"
+    },
+    {
+      "id": "bionland-step-b-coded",
+      "name": "Bionland: Step B (coded)",
+      "suiteId": "ascape-bionland-coded",
+      "summary": "The bions now take a random walk each period, one step to a random neighboring site when it is free, on light gray tiles.",
+      "description": "The bions now take a random walk each period, one step to a random neighboring site when it is free, on light gray tiles.",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 0,
+      "ruleCount": 1,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_B",
+      "thumb": {
+        "file": "thumbs/bionland-step-b-coded.png",
+        "width": 25,
+        "height": 25,
+        "pixelated": true
+      },
+      "replacedBy": "bionland-step-b"
+    },
+    {
+      "id": "bionland-step-c-coded",
+      "name": "Bionland: Step C (coded)",
+      "suiteId": "ascape-bionland-coded",
+      "summary": "Three species of bions (red, orange and blue) share the lattice at a chosen overall density and random-walk on black tiles.",
+      "description": "Three species of bions (red, orange and blue) share the lattice at a chosen overall density and random-walk on black tiles.",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 1,
+      "ruleCount": 3,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_C",
+      "thumb": {
+        "file": "thumbs/bionland-step-c-coded.png",
+        "width": 25,
+        "height": 25,
+        "pixelated": true
+      },
+      "replacedBy": "bionland-step-c"
+    },
+    {
+      "id": "bionland-step-d-coded",
+      "name": "Bionland: Step D (coded)",
+      "suiteId": "ascape-bionland-coded",
+      "summary": "Bions can now see up to a vision distance and move away from the nearest bion of the species that preys on them (red from blue, orange from red, blue from…",
+      "description": "Bions can now see up to a vision distance and move away from the nearest bion of the species that preys on them (red from blue, orange from red, blue from orange), as well as walking at random.",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 3,
+      "ruleCount": 6,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_D",
+      "thumb": {
+        "file": "thumbs/bionland-step-d-coded.png",
+        "width": 25,
+        "height": 25,
+        "pixelated": true
+      },
+      "replacedBy": "bionland-step-d"
+    },
+    {
+      "id": "bionland-step-e-coded",
+      "name": "Bionland: Step E (coded)",
+      "suiteId": "ascape-bionland-coded",
+      "summary": "Each species leaves a coloured energy on the tile it stands on, and eats the energy of the other two species from its tile; the tile colour mixes the three energies.",
+      "description": "Each species leaves a coloured energy on the tile it stands on, and eats the energy of the other two species from its tile; the tile colour mixes the three energies.",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 5,
+      "ruleCount": 15,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_E",
+      "thumb": {
+        "file": "thumbs/bionland-step-e-coded.png",
+        "width": 25,
+        "height": 25,
+        "pixelated": true
+      },
+      "replacedBy": "bionland-step-e"
+    },
+    {
+      "id": "bionland-step-f-coded",
+      "name": "Bionland: Step F (coded)",
+      "suiteId": "ascape-bionland-coded",
+      "summary": "The same model as Step E; only the way it is drawn changes (bions as balls rather than squares).",
+      "description": "The same model as Step E; only the way it is drawn changes (bions as balls rather than squares).",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 5,
+      "ruleCount": 15,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_F",
+      "thumb": {
+        "file": "thumbs/bionland-step-f-coded.png",
+        "width": 25,
+        "height": 25,
+        "pixelated": true
+      },
+      "replacedBy": "bionland-step-f"
+    },
+    {
+      "id": "bionland-step-g-coded",
+      "name": "Bionland: Step G (coded)",
+      "suiteId": "ascape-bionland-coded",
+      "summary": "Bions now carry stored energy: they pay for living, gain what they eat, split in two when they hold more than 2 and die when they run out.",
+      "description": "Bions now carry stored energy: they pay for living, gain what they eat, split in two when they hold more than 2 and die when they run out.",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 6,
+      "ruleCount": 21,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_G",
+      "thumb": {
+        "file": "thumbs/bionland-step-g-coded.png",
+        "width": 25,
+        "height": 25,
+        "pixelated": true
+      },
+      "replacedBy": "bionland-step-g"
+    },
+    {
+      "id": "bionland-step-h-coded",
+      "name": "Bionland: Step H (coded)",
+      "suiteId": "ascape-bionland-coded",
+      "summary": "Bions now follow gradients of tile energy: toward the energy of the species they eat and away from the energy of the species that eats them.",
+      "description": "Bions now follow gradients of tile energy: toward the energy of the species they eat and away from the energy of the species that eats them. An energy gain parameter sets what energy is worth.",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 7,
+      "ruleCount": 24,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_H",
+      "thumb": {
+        "file": "thumbs/bionland-step-h-coded.png",
+        "width": 25,
+        "height": 25,
+        "pixelated": true
+      },
+      "replacedBy": "bionland-step-h"
+    },
+    {
+      "id": "bionland-step-i-coded",
+      "name": "Bionland: Step I (coded)",
+      "suiteId": "ascape-bionland-coded",
+      "summary": "As Step H, with statistics: the chart shows each species' average stored energy.",
+      "description": "As Step H, with statistics: the chart shows each species' average stored energy.",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 7,
+      "ruleCount": 24,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_I",
+      "thumb": {
+        "file": "thumbs/bionland-step-i-coded.png",
+        "width": 25,
+        "height": 25,
+        "pixelated": true
+      },
+      "replacedBy": "bionland-step-i"
+    },
+    {
+      "id": "bionland-step-j-coded",
+      "name": "Bionland: Step J (coded)",
+      "suiteId": "ascape-bionland-coded",
+      "summary": "Tile energy now spreads: each tile takes the average of its neighbors every period.",
+      "description": "Tile energy now spreads: each tile takes the average of its neighbors every period. The chart now counts bions.",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 7,
+      "ruleCount": 27,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_J",
+      "thumb": {
+        "file": "thumbs/bionland-step-j-coded.png",
+        "width": 25,
+        "height": 25,
+        "pixelated": true
+      },
+      "replacedBy": "bionland-step-j"
+    },
+    {
+      "id": "bionland-step-k-coded",
+      "name": "Bionland: Step K (coded)",
+      "suiteId": "ascape-bionland-coded",
+      "summary": "Diffusion now has a diffusion constant and an evaporation rate.",
+      "description": "Diffusion now has a diffusion constant and an evaporation rate. At the defaults (1 and 0) it is the same as Step J.",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 9,
+      "ruleCount": 27,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_K",
+      "thumb": {
+        "file": "thumbs/bionland-step-k-coded.png",
+        "width": 25,
+        "height": 25,
+        "pixelated": true
+      },
+      "replacedBy": "bionland-step-k"
+    },
+    {
+      "id": "bionland-step-l-coded",
+      "name": "Bionland: Step L (coded)",
+      "suiteId": "ascape-bionland-coded",
+      "summary": "The lattice now has a von Neumann neighborhood (four neighbors) instead of Moore (eight), which changes walking, diffusion and how far bions can follow energy.",
+      "description": "The lattice now has a von Neumann neighborhood (four neighbors) instead of Moore (eight), which changes walking, diffusion and how far bions can follow energy.",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 9,
+      "ruleCount": 27,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_L",
+      "thumb": {
+        "file": "thumbs/bionland-step-l-coded.png",
+        "width": 25,
+        "height": 25,
+        "pixelated": true
+      },
+      "replacedBy": "bionland-step-l"
+    },
+    {
+      "id": "bionland-step-m-coded",
+      "name": "Bionland: Step M (coded)",
+      "suiteId": "ascape-bionland-coded",
+      "summary": "Back on the Moore lattice, drawn with a ring around each bion that shrinks as its stored energy falls.",
+      "description": "Back on the Moore lattice, drawn with a ring around each bion that shrinks as its stored energy falls.",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 9,
+      "ruleCount": 27,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_M",
+      "thumb": {
+        "file": "thumbs/bionland-step-m-coded.png",
+        "width": 25,
+        "height": 25,
+        "pixelated": true
+      },
+      "replacedBy": "bionland-step-m"
+    },
+    {
+      "id": "bionland-step-p-coded",
+      "name": "Bionland: Step P (coded)",
+      "suiteId": "ascape-bionland-coded",
+      "summary": "The lattice becomes a one-dimensional ring of 190 sites at 10% density, shown with pure red, orange and blue tile energies.",
+      "description": "The lattice becomes a one-dimensional ring of 190 sites at 10% density, shown with pure red, orange and blue tile energies.",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "strip"
+      ],
+      "parameterCount": 9,
+      "ruleCount": 27,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_P",
+      "thumb": {
+        "file": "thumbs/bionland-step-p-coded.png",
+        "width": 190,
+        "height": 160,
+        "pixelated": true
+      },
+      "replacedBy": "bionland-step-p"
+    },
+    {
+      "id": "bionland-step-q-coded",
+      "name": "Bionland: Step Q (coded)",
+      "suiteId": "ascape-bionland-coded",
+      "summary": "Red, orange and blue bions chase and flee each other across a continuous 600 x 600 space: each moves toward its nearest prey and away from its nearest predator…",
+      "description": "Red, orange and blue bions chase and flee each other across a continuous 600 x 600 space: each moves toward its nearest prey and away from its nearest predator within its vision, at its own speed.",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "plane"
+      ],
+      "parameterCount": 6,
+      "ruleCount": 0,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_Q",
+      "thumb": {
+        "file": "thumbs/bionland-step-q-coded.png",
+        "width": 192,
+        "height": 192,
+        "pixelated": false
+      },
+      "replacedBy": "bionland-step-q"
+    },
+    {
+      "id": "bionland-step-r-coded",
+      "name": "Bionland: Step R (coded)",
+      "suiteId": "ascape-bionland-coded",
+      "summary": "Fifteen bions of three species chase and flee each other across a random directed graph of 50 nodes, whose links are occasionally rebuilt.",
+      "description": "Fifteen bions of three species chase and flee each other across a random directed graph of 50 nodes, whose links are occasionally rebuilt.",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "network"
+      ],
+      "parameterCount": 7,
+      "ruleCount": 7,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_R",
+      "thumb": {
+        "file": "thumbs/bionland-step-r-coded.png",
+        "width": 192,
+        "height": 192,
+        "pixelated": false
+      },
+      "replacedBy": "bionland-step-r"
+    },
+    {
+      "id": "bionland-step-s-coded",
+      "name": "Bionland: Step S (coded)",
+      "suiteId": "ascape-bionland-coded",
+      "summary": "The species chase of Step R on a small-world graph: a ring of two-way links with a few random extra links.",
+      "description": "The species chase of Step R on a small-world graph: a ring of two-way links with a few random extra links.",
+      "tags": [
+        "tutorial",
+        "ecology"
+      ],
+      "spaces": [
+        "network"
+      ],
+      "parameterCount": 8,
+      "ruleCount": 7,
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_S",
+      "thumb": {
+        "file": "thumbs/bionland-step-s-coded.png",
+        "width": 192,
+        "height": 192,
+        "pixelated": false
+      },
+      "replacedBy": "bionland-step-s"
+    },
+    {
+      "id": "bionland-full-model-coded",
+      "name": "Bionland: Full Model (coded)",
+      "suiteId": "ascape-bionland-coded",
       "summary": "Three species chase each other along a ring of 190 sites, each eating the energy of the species it hunts, leaving its own behind, and splitting or dying with…",
       "description": "Three species chase each other along a ring of 190 sites, each eating the energy of the species it hunts, leaving its own behind, and splitting or dying with its stored energy.",
       "tags": [
@@ -1303,16 +1798,17 @@
       "ruleCount": 21,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model",
       "thumb": {
-        "file": "thumbs/bionland-full-model.png",
+        "file": "thumbs/bionland-full-model-coded.png",
         "width": 190,
         "height": 160,
         "pixelated": true
-      }
+      },
+      "replacedBy": "bionland-full-model"
     },
     {
-      "id": "bionland-data-run-full-model",
-      "name": "Bionland: Data Run (Full Model)",
-      "suiteId": "ascape-bionland",
+      "id": "bionland-data-run-full-model-coded",
+      "name": "Bionland: Data Run (Full Model) (coded)",
+      "suiteId": "ascape-bionland-coded",
       "summary": "The full model, set to stop after 50 periods as the legacy data-collecting launcher did.",
       "description": "The full model, set to stop after 50 periods as the legacy data-collecting launcher did.",
       "tags": [
@@ -1326,16 +1822,17 @@
       "ruleCount": 21,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.ModelData",
       "thumb": {
-        "file": "thumbs/bionland-data-run-full-model.png",
+        "file": "thumbs/bionland-data-run-full-model-coded.png",
         "width": 190,
         "height": 51,
         "pixelated": true
-      }
+      },
+      "replacedBy": "bionland-full-model"
     },
     {
-      "id": "bionland-data-run-n",
-      "name": "Bionland: Data Run N",
-      "suiteId": "ascape-bionland",
+      "id": "bionland-data-run-n-coded",
+      "name": "Bionland: Data Run N (coded)",
+      "suiteId": "ascape-bionland-coded",
       "summary": "Step M on a 10 x 10 lattice, set to stop after 2000 periods as the legacy data-collecting launcher did.",
       "description": "Step M on a 10 x 10 lattice, set to stop after 2000 periods as the legacy data-collecting launcher did.",
       "tags": [
@@ -1349,16 +1846,17 @@
       "ruleCount": 27,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.ModelData_N",
       "thumb": {
-        "file": "thumbs/bionland-data-run-n.png",
+        "file": "thumbs/bionland-data-run-n-coded.png",
         "width": 10,
         "height": 10,
         "pixelated": true
-      }
+      },
+      "replacedBy": "bionland-step-m"
     },
     {
-      "id": "bionland-data-run-o",
-      "name": "Bionland: Data Run O",
-      "suiteId": "ascape-bionland",
+      "id": "bionland-data-run-o-coded",
+      "name": "Bionland: Data Run O (coded)",
+      "suiteId": "ascape-bionland-coded",
       "summary": "Step M on a 10 x 10 lattice, set to stop after 500 periods as the legacy data-collecting launcher did.",
       "description": "Step M on a 10 x 10 lattice, set to stop after 500 periods as the legacy data-collecting launcher did.",
       "tags": [
@@ -1372,16 +1870,40 @@
       "ruleCount": 27,
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.ModelData_O",
       "thumb": {
-        "file": "thumbs/bionland-data-run-o.png",
+        "file": "thumbs/bionland-data-run-o-coded.png",
         "width": 10,
         "height": 10,
         "pixelated": true
-      }
+      },
+      "replacedBy": "bionland-step-m"
     },
     {
       "id": "boids-ascape",
       "name": "Boids (Ascape)",
       "suiteId": "ascape-boids",
+      "summary": "Birds steer by priority, and a blue flock forms; red birds only steer around obstacles.",
+      "description": "An implementation of Craig Reynolds' Boids (1987), the classic A-Life model of flocking from simple rules. Boids steer by priority: avoid obstacles, avoid collisions, head for the flock, then align with it. (Ascape org.ascape.examples.boids.BaseModel.)",
+      "tags": [
+        "flocking"
+      ],
+      "spaces": [
+        "plane"
+      ],
+      "parameterCount": 11,
+      "ruleCount": 6,
+      "authors": "Craig W. Reynolds",
+      "portedFrom": "Ascape 5.6.1, org.ascape.examples.boids.BaseModel",
+      "thumb": {
+        "file": "thumbs/boids-ascape.png",
+        "width": 192,
+        "height": 192,
+        "pixelated": false
+      }
+    },
+    {
+      "id": "boids-ascape-coded",
+      "name": "Boids (Ascape) (coded)",
+      "suiteId": "ascape-boids-coded",
       "summary": "An implementation of Craig Reynolds' Boids (1987), the classic A-Life model of flocking from simple rules.",
       "description": "An implementation of Craig Reynolds' Boids (1987), the classic A-Life model of flocking from simple rules. Boids steer by priority: avoid obstacles, avoid collisions, head for the flock, then align with it.",
       "tags": [
@@ -1395,11 +1917,12 @@
       "authors": "Craig W. Reynolds",
       "portedFrom": "Ascape 5.6.1, org.ascape.examples.boids.BaseModel",
       "thumb": {
-        "file": "thumbs/boids-ascape.png",
+        "file": "thumbs/boids-ascape-coded.png",
         "width": 192,
         "height": 192,
         "pixelated": false
-      }
+      },
+      "replacedBy": "boids-ascape"
     },
     {
       "id": "traffic-model-ascape",
@@ -2559,7 +3082,7 @@
       "name": "Diffusion: ABC Diffusion Model",
       "suiteId": "brookings-diffusion",
       "summary": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local…",
-      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABC model (Ascape edu.brook.diffusion.ABCModel and ABCCell): cells on a Moore lattice choose among three actions, and differ in how much each action pays them, by their characteristic (high, medium or low); an action's weight also grows with the share of the eight neighbours taking it (gamma). Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The mscape metamodel has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the mscape metamodel cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
+      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABC model (Ascape edu.brook.diffusion.ABCModel and ABCCell): cells on a Moore lattice choose among three actions, and differ in how much each action pays them, by their characteristic (high, medium or low); an action's weight also grows with the share of the eight neighbours taking it (gamma). Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The mscape metamodel has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The matrix of the legacy model, 9 or 18 statics matrixHA to matrixLF, is three vectors here, matrixH, matrixM and matrixL, one item for each action (Studio shows them as a table). The payoffs, weights and neighbour counts of the three actions are vectors with an item for each action, A first, as the legacy arrays are (the action of a cell is a state, and Option Index and Option At turn it into an item's place and back); the colours of the actions are vectors too. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the mscape metamodel cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
       "tags": [
         "diffusion",
         "social norms"
@@ -2567,7 +3090,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 14,
+      "parameterCount": 8,
       "ruleCount": 1,
       "authors": "H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.ABCModel",
@@ -2583,7 +3106,7 @@
       "name": "Diffusion: ABCDEF Diffusion Model",
       "suiteId": "brookings-diffusion",
       "summary": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local…",
-      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABCDEF model (Ascape edu.brook.diffusion.ABCDEFModel and ABCDEFCell): the ABC model with six actions. Cells on a 10 by 10 lattice. BigABCDEFModel is the same model on a 20 by 20 lattice, and BigABCDEFModelBW draws that in black and white (the Black and white parameter, the legacy \"Black & White\" draw feature); the catalogue offers both as entries with those settings. Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The mscape metamodel has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. The legacy statistics name the six actions \".6\", \".5\", \".4\", \".9\", \".8\" and \".7\" (A to F). Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the mscape metamodel cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
+      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABCDEF model (Ascape edu.brook.diffusion.ABCDEFModel and ABCDEFCell): the ABC model with six actions. Cells on a 10 by 10 lattice. BigABCDEFModel is the same model on a 20 by 20 lattice, and BigABCDEFModelBW draws that in black and white (the Black and white parameter, the legacy \"Black & White\" draw feature); the catalogue offers both as entries with those settings. Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The mscape metamodel has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. The legacy statistics name the six actions \".6\", \".5\", \".4\", \".9\", \".8\" and \".7\" (A to F). Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The matrix of the legacy model, 9 or 18 statics matrixHA to matrixLF, is three vectors here, matrixH, matrixM and matrixL, one item for each action (Studio shows them as a table). The payoffs, weights and neighbour counts of the six actions are vectors with an item for each action, A first, as the legacy arrays are (the action of a cell is a state, and Option Index and Option At turn it into an item's place and back); the colours of the actions are vectors too. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the mscape metamodel cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
       "tags": [
         "diffusion",
         "social norms"
@@ -2591,7 +3114,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 24,
+      "parameterCount": 9,
       "ruleCount": 1,
       "authors": "H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.ABCDEFModel",
@@ -2607,7 +3130,7 @@
       "name": "Diffusion: Big ABCDEF Diffusion Model",
       "suiteId": "brookings-diffusion",
       "summary": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local…",
-      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABCDEF model (Ascape edu.brook.diffusion.ABCDEFModel and ABCDEFCell): the ABC model with six actions. Cells on a 10 by 10 lattice. BigABCDEFModel is the same model on a 20 by 20 lattice, and BigABCDEFModelBW draws that in black and white (the Black and white parameter, the legacy \"Black & White\" draw feature); the catalogue offers both as entries with those settings. Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The mscape metamodel has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. The legacy statistics name the six actions \".6\", \".5\", \".4\", \".9\", \".8\" and \".7\" (A to F). Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the mscape metamodel cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
+      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABCDEF model (Ascape edu.brook.diffusion.ABCDEFModel and ABCDEFCell): the ABC model with six actions. Cells on a 10 by 10 lattice. BigABCDEFModel is the same model on a 20 by 20 lattice, and BigABCDEFModelBW draws that in black and white (the Black and white parameter, the legacy \"Black & White\" draw feature); the catalogue offers both as entries with those settings. Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The mscape metamodel has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. The legacy statistics name the six actions \".6\", \".5\", \".4\", \".9\", \".8\" and \".7\" (A to F). Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The matrix of the legacy model, 9 or 18 statics matrixHA to matrixLF, is three vectors here, matrixH, matrixM and matrixL, one item for each action (Studio shows them as a table). The payoffs, weights and neighbour counts of the six actions are vectors with an item for each action, A first, as the legacy arrays are (the action of a cell is a state, and Option Index and Option At turn it into an item's place and back); the colours of the actions are vectors too. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the mscape metamodel cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
       "tags": [
         "diffusion",
         "social norms"
@@ -2615,7 +3138,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 24,
+      "parameterCount": 9,
       "ruleCount": 1,
       "authors": "H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.BigABCDEFModel",
@@ -2631,7 +3154,7 @@
       "name": "Diffusion: Big ABCDEF Diffusion Model (black and white)",
       "suiteId": "brookings-diffusion",
       "summary": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local…",
-      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABCDEF model (Ascape edu.brook.diffusion.ABCDEFModel and ABCDEFCell): the ABC model with six actions. Cells on a 10 by 10 lattice. BigABCDEFModel is the same model on a 20 by 20 lattice, and BigABCDEFModelBW draws that in black and white (the Black and white parameter, the legacy \"Black & White\" draw feature); the catalogue offers both as entries with those settings. Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The mscape metamodel has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. The legacy statistics name the six actions \".6\", \".5\", \".4\", \".9\", \".8\" and \".7\" (A to F). Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the mscape metamodel cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
+      "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABCDEF model (Ascape edu.brook.diffusion.ABCDEFModel and ABCDEFCell): the ABC model with six actions. Cells on a 10 by 10 lattice. BigABCDEFModel is the same model on a 20 by 20 lattice, and BigABCDEFModelBW draws that in black and white (the Black and white parameter, the legacy \"Black & White\" draw feature); the catalogue offers both as entries with those settings. Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The mscape metamodel has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. The legacy statistics name the six actions \".6\", \".5\", \".4\", \".9\", \".8\" and \".7\" (A to F). Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The matrix of the legacy model, 9 or 18 statics matrixHA to matrixLF, is three vectors here, matrixH, matrixM and matrixL, one item for each action (Studio shows them as a table). The payoffs, weights and neighbour counts of the six actions are vectors with an item for each action, A first, as the legacy arrays are (the action of a cell is a state, and Option Index and Option At turn it into an item's place and back); the colours of the actions are vectors too. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the mscape metamodel cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
       "tags": [
         "diffusion",
         "social norms"
@@ -2639,7 +3162,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 24,
+      "parameterCount": 9,
       "ruleCount": 1,
       "authors": "H. Peyton Young",
       "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.BigABCDEFModelBW",
@@ -3303,6 +3826,198 @@
       "id": "spatial-ipd-ga-pd2dga",
       "name": "Spatial IPD (GA): PD2DGA",
       "suiteId": "brookings-spatial-ipd",
+      "summary": "Players with evolving memory-based strategies play, breed and die on a lattice.",
+      "description": "Players on a lattice play an iterated Prisoner's Dilemma against neighbors with a genetic-algorithm strategy: each carries a chromosome that maps the remembered last round to a move. Rich players clone onto neighboring sites, and chromosomes mutate and cross over with neighbors. Random partners. (Ascape name.milesparker.spatialipd.PD2DGA, on Epstein's demographic game, edu.brook.pd.PD2D, with the settings PD2DGA makes: payoffs 3, -5, 6, -2, fission wealth 20, mutation rate 0, agent order.) Departures from the legacy model: the Track all partners option (one play history for each partner, shared by all players, a legacy quirk) is not carried: each player keeps one history. A child copies its parent's memory; in the legacy model it shares the parent's. A player's history starts from the round its chromosome assumes when it is created, where the legacy history starts at its first play. The lattice colours players by their current move, where the legacy view colours them by their genome. The cooperate and defect ratios are each player's last move, 0 or 1, as the legacy ratios of one play are.",
+      "tags": [
+        "game theory",
+        "evolution"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 16,
+      "ruleCount": 7,
+      "authors": "Miles T. Parker",
+      "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGA",
+      "thumb": {
+        "file": "thumbs/spatial-ipd-ga-pd2dga.png",
+        "width": 20,
+        "height": 20,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "spatial-ipd-ga-pd2dga-random",
+      "name": "Spatial IPD (GA): PD2DGA_RANDOM",
+      "suiteId": "brookings-spatial-ipd",
+      "summary": "Players with evolving memory-based strategies play, breed and die on a lattice.",
+      "description": "Random partners, as PD2DGA: the legacy class only selects the random-neighbor rule that is already on.",
+      "tags": [
+        "game theory",
+        "evolution"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 16,
+      "ruleCount": 7,
+      "authors": "Miles T. Parker",
+      "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGA_RANDOM",
+      "thumb": {
+        "file": "thumbs/spatial-ipd-ga-pd2dga-random.png",
+        "width": 20,
+        "height": 20,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "spatial-ipd-ga-pd2dga-closest",
+      "name": "Spatial IPD (GA): PD2DGA_CLOSEST",
+      "suiteId": "brookings-spatial-ipd",
+      "summary": "Players with evolving memory-based strategies play, breed and die on a lattice.",
+      "description": "Plays the closest neighbor: each player plays the neighbor whose chromosome is most like its own, in place of a random one.",
+      "tags": [
+        "game theory",
+        "evolution"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 16,
+      "ruleCount": 7,
+      "authors": "Miles T. Parker",
+      "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGA_CLOSEST",
+      "thumb": {
+        "file": "thumbs/spatial-ipd-ga-pd2dga-closest.png",
+        "width": 20,
+        "height": 20,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "spatial-ipd-ga-pd2dga-furthest",
+      "name": "Spatial IPD (GA): PD2DGA_FURTHEST",
+      "suiteId": "brookings-spatial-ipd",
+      "summary": "Players with evolving memory-based strategies play, breed and die on a lattice.",
+      "description": "Plays the furthest neighbor: each player plays the neighbor whose chromosome is least like its own.",
+      "tags": [
+        "game theory",
+        "evolution"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 16,
+      "ruleCount": 7,
+      "authors": "Miles T. Parker",
+      "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGA_FURTHEST",
+      "thumb": {
+        "file": "thumbs/spatial-ipd-ga-pd2dga-furthest.png",
+        "width": 20,
+        "height": 20,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "spatial-ipd-ga-pd2dga-preference",
+      "name": "Spatial IPD (GA): PD2DGA_PREFERENCE",
+      "suiteId": "brookings-spatial-ipd",
+      "summary": "Players with evolving memory-based strategies play, breed and die on a lattice.",
+      "description": "Plays the closest or furthest neighbor according to an evolved preference gene. The legacy class selects a rule \"Play Preference\" that no code defines, so it throws when created; the rule is supplied from the existing playPreference method.",
+      "tags": [
+        "game theory",
+        "evolution"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 16,
+      "ruleCount": 7,
+      "authors": "Miles T. Parker",
+      "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGA_PREFERENCE",
+      "thumb": {
+        "file": "thumbs/spatial-ipd-ga-pd2dga-preference.png",
+        "width": 20,
+        "height": 20,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "spatial-ipd-ga-pd2dgamulti",
+      "name": "Spatial IPD (GA): PD2DGAMulti",
+      "suiteId": "brookings-spatial-ipd",
+      "summary": "Players with evolving memory-based strategies play, breed and die on a lattice.",
+      "description": "Batch variant that records the most common genomes of a finished run. Its dynamics equal PD2DGA; the legacy run-data export of the commonest genomes is not carried.",
+      "tags": [
+        "game theory",
+        "evolution"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 16,
+      "ruleCount": 7,
+      "authors": "Miles T. Parker",
+      "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGAMulti",
+      "thumb": {
+        "file": "thumbs/spatial-ipd-ga-pd2dgamulti.png",
+        "width": 20,
+        "height": 20,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "spatial-ipd-ga-pd2dgamultiple",
+      "name": "Spatial IPD (GA): PD2DGAMultiple",
+      "suiteId": "brookings-spatial-ipd",
+      "summary": "Players with evolving memory-based strategies play, breed and die on a lattice.",
+      "description": "Batch variant (35 runs of 1000 periods in the legacy sweep) with random and preference play: unlike PD2DGA_PREFERENCE it leaves random play on.",
+      "tags": [
+        "game theory",
+        "evolution"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 16,
+      "ruleCount": 8,
+      "authors": "Miles T. Parker",
+      "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGAMultiple",
+      "thumb": {
+        "file": "thumbs/spatial-ipd-ga-pd2dgamultiple.png",
+        "width": 20,
+        "height": 20,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "spatial-ipd-ga-pd2dgamultipleto",
+      "name": "Spatial IPD (GA): PD2DGAMultipleTo",
+      "suiteId": "brookings-spatial-ipd",
+      "summary": "Players with evolving memory-based strategies play, breed and die on a lattice.",
+      "description": "Batch variant with random and closest play that stops when the population is extinct: unlike PD2DGA_CLOSEST it leaves random play on.",
+      "tags": [
+        "game theory",
+        "evolution"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 16,
+      "ruleCount": 8,
+      "authors": "Miles T. Parker",
+      "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGAMultipleTo",
+      "thumb": {
+        "file": "thumbs/spatial-ipd-ga-pd2dgamultipleto.png",
+        "width": 20,
+        "height": 20,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "spatial-ipd-ga-pd2dga-coded",
+      "name": "Spatial IPD (GA): PD2DGA (coded)",
+      "suiteId": "brookings-spatial-ipd-coded",
       "summary": "Random partners. Players on a lattice play an iterated Prisoner's Dilemma against neighbors with a genetic-algorithm strategy: each carries a chromosome that…",
       "description": "Random partners. Players on a lattice play an iterated Prisoner's Dilemma against neighbors with a genetic-algorithm strategy: each carries a chromosome that maps the remembered last rounds to a move. Rich players clone onto neighboring sites, and chromosomes mutate and cross over with neighbors.",
       "tags": [
@@ -3317,16 +4032,17 @@
       "authors": "Miles T. Parker",
       "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGA",
       "thumb": {
-        "file": "thumbs/spatial-ipd-ga-pd2dga.png",
+        "file": "thumbs/spatial-ipd-ga-pd2dga-coded.png",
         "width": 20,
         "height": 20,
         "pixelated": true
-      }
+      },
+      "replacedBy": "spatial-ipd-ga-pd2dga"
     },
     {
-      "id": "spatial-ipd-ga-pd2dga-random",
-      "name": "Spatial IPD (GA): PD2DGA_RANDOM",
-      "suiteId": "brookings-spatial-ipd",
+      "id": "spatial-ipd-ga-pd2dga-random-coded",
+      "name": "Spatial IPD (GA): PD2DGA_RANDOM (coded)",
+      "suiteId": "brookings-spatial-ipd-coded",
       "summary": "Random partners. Players on a lattice play an iterated Prisoner's Dilemma against neighbors with a genetic-algorithm strategy: each carries a chromosome that…",
       "description": "Random partners. Players on a lattice play an iterated Prisoner's Dilemma against neighbors with a genetic-algorithm strategy: each carries a chromosome that maps the remembered last rounds to a move. Rich players clone onto neighboring sites, and chromosomes mutate and cross over with neighbors.",
       "tags": [
@@ -3341,16 +4057,17 @@
       "authors": "Miles T. Parker",
       "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGA_RANDOM",
       "thumb": {
-        "file": "thumbs/spatial-ipd-ga-pd2dga-random.png",
+        "file": "thumbs/spatial-ipd-ga-pd2dga-random-coded.png",
         "width": 20,
         "height": 20,
         "pixelated": true
-      }
+      },
+      "replacedBy": "spatial-ipd-ga-pd2dga-random"
     },
     {
-      "id": "spatial-ipd-ga-pd2dga-closest",
-      "name": "Spatial IPD (GA): PD2DGA_CLOSEST",
-      "suiteId": "brookings-spatial-ipd",
+      "id": "spatial-ipd-ga-pd2dga-closest-coded",
+      "name": "Spatial IPD (GA): PD2DGA_CLOSEST (coded)",
+      "suiteId": "brookings-spatial-ipd-coded",
       "summary": "Plays the closest neighbor.",
       "description": "Plays the closest neighbor. Players on a lattice play an iterated Prisoner's Dilemma against neighbors with a genetic-algorithm strategy: each carries a chromosome that maps the remembered last rounds to a move. Rich players clone onto neighboring sites, and chromosomes mutate and cross over with neighbors.",
       "tags": [
@@ -3365,16 +4082,17 @@
       "authors": "Miles T. Parker",
       "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGA_CLOSEST",
       "thumb": {
-        "file": "thumbs/spatial-ipd-ga-pd2dga-closest.png",
+        "file": "thumbs/spatial-ipd-ga-pd2dga-closest-coded.png",
         "width": 20,
         "height": 20,
         "pixelated": true
-      }
+      },
+      "replacedBy": "spatial-ipd-ga-pd2dga-closest"
     },
     {
-      "id": "spatial-ipd-ga-pd2dga-furthest",
-      "name": "Spatial IPD (GA): PD2DGA_FURTHEST",
-      "suiteId": "brookings-spatial-ipd",
+      "id": "spatial-ipd-ga-pd2dga-furthest-coded",
+      "name": "Spatial IPD (GA): PD2DGA_FURTHEST (coded)",
+      "suiteId": "brookings-spatial-ipd-coded",
       "summary": "Plays the furthest neighbor.",
       "description": "Plays the furthest neighbor. Players on a lattice play an iterated Prisoner's Dilemma against neighbors with a genetic-algorithm strategy: each carries a chromosome that maps the remembered last rounds to a move. Rich players clone onto neighboring sites, and chromosomes mutate and cross over with neighbors.",
       "tags": [
@@ -3389,16 +4107,17 @@
       "authors": "Miles T. Parker",
       "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGA_FURTHEST",
       "thumb": {
-        "file": "thumbs/spatial-ipd-ga-pd2dga-furthest.png",
+        "file": "thumbs/spatial-ipd-ga-pd2dga-furthest-coded.png",
         "width": 20,
         "height": 20,
         "pixelated": true
-      }
+      },
+      "replacedBy": "spatial-ipd-ga-pd2dga-furthest"
     },
     {
-      "id": "spatial-ipd-ga-pd2dga-preference",
-      "name": "Spatial IPD (GA): PD2DGA_PREFERENCE",
-      "suiteId": "brookings-spatial-ipd",
+      "id": "spatial-ipd-ga-pd2dga-preference-coded",
+      "name": "Spatial IPD (GA): PD2DGA_PREFERENCE (coded)",
+      "suiteId": "brookings-spatial-ipd-coded",
       "summary": "Plays the closest or furthest neighbor according to an evolved preference gene.",
       "description": "Plays the closest or furthest neighbor according to an evolved preference gene. Players on a lattice play an iterated Prisoner's Dilemma against neighbors with a genetic-algorithm strategy: each carries a chromosome that maps the remembered last rounds to a move. Rich players clone onto neighboring sites, and chromosomes mutate and cross over with neighbors.",
       "tags": [
@@ -3413,16 +4132,17 @@
       "authors": "Miles T. Parker",
       "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGA_PREFERENCE",
       "thumb": {
-        "file": "thumbs/spatial-ipd-ga-pd2dga-preference.png",
+        "file": "thumbs/spatial-ipd-ga-pd2dga-preference-coded.png",
         "width": 20,
         "height": 20,
         "pixelated": true
-      }
+      },
+      "replacedBy": "spatial-ipd-ga-pd2dga-preference"
     },
     {
-      "id": "spatial-ipd-ga-pd2dgamulti",
-      "name": "Spatial IPD (GA): PD2DGAMulti",
-      "suiteId": "brookings-spatial-ipd",
+      "id": "spatial-ipd-ga-pd2dgamulti-coded",
+      "name": "Spatial IPD (GA): PD2DGAMulti (coded)",
+      "suiteId": "brookings-spatial-ipd-coded",
       "summary": "Batch variant that records the most common genomes of a finished run.",
       "description": "Batch variant that records the most common genomes of a finished run. Players on a lattice play an iterated Prisoner's Dilemma against neighbors with a genetic-algorithm strategy: each carries a chromosome that maps the remembered last rounds to a move. Rich players clone onto neighboring sites, and chromosomes mutate and cross over with neighbors.",
       "tags": [
@@ -3437,16 +4157,17 @@
       "authors": "Miles T. Parker",
       "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGAMulti",
       "thumb": {
-        "file": "thumbs/spatial-ipd-ga-pd2dgamulti.png",
+        "file": "thumbs/spatial-ipd-ga-pd2dgamulti-coded.png",
         "width": 20,
         "height": 20,
         "pixelated": true
-      }
+      },
+      "replacedBy": "spatial-ipd-ga-pd2dgamulti"
     },
     {
-      "id": "spatial-ipd-ga-pd2dgamultiple",
-      "name": "Spatial IPD (GA): PD2DGAMultiple",
-      "suiteId": "brookings-spatial-ipd",
+      "id": "spatial-ipd-ga-pd2dgamultiple-coded",
+      "name": "Spatial IPD (GA): PD2DGAMultiple (coded)",
+      "suiteId": "brookings-spatial-ipd-coded",
       "summary": "Batch variant (35 runs of 1000 periods in the legacy sweep) with random and preference play.",
       "description": "Batch variant (35 runs of 1000 periods in the legacy sweep) with random and preference play. Players on a lattice play an iterated Prisoner's Dilemma against neighbors with a genetic-algorithm strategy: each carries a chromosome that maps the remembered last rounds to a move. Rich players clone onto neighboring sites, and chromosomes mutate and cross over with neighbors.",
       "tags": [
@@ -3461,16 +4182,17 @@
       "authors": "Miles T. Parker",
       "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGAMultiple",
       "thumb": {
-        "file": "thumbs/spatial-ipd-ga-pd2dgamultiple.png",
+        "file": "thumbs/spatial-ipd-ga-pd2dgamultiple-coded.png",
         "width": 20,
         "height": 20,
         "pixelated": true
-      }
+      },
+      "replacedBy": "spatial-ipd-ga-pd2dgamultiple"
     },
     {
-      "id": "spatial-ipd-ga-pd2dgamultipleto",
-      "name": "Spatial IPD (GA): PD2DGAMultipleTo",
-      "suiteId": "brookings-spatial-ipd",
+      "id": "spatial-ipd-ga-pd2dgamultipleto-coded",
+      "name": "Spatial IPD (GA): PD2DGAMultipleTo (coded)",
+      "suiteId": "brookings-spatial-ipd-coded",
       "summary": "Batch variant with random and closest play that stops when the population is extinct.",
       "description": "Batch variant with random and closest play that stops when the population is extinct. Players on a lattice play an iterated Prisoner's Dilemma against neighbors with a genetic-algorithm strategy: each carries a chromosome that maps the remembered last rounds to a move. Rich players clone onto neighboring sites, and chromosomes mutate and cross over with neighbors.",
       "tags": [
@@ -3485,11 +4207,12 @@
       "authors": "Miles T. Parker",
       "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGAMultipleTo",
       "thumb": {
-        "file": "thumbs/spatial-ipd-ga-pd2dgamultipleto.png",
+        "file": "thumbs/spatial-ipd-ga-pd2dgamultipleto-coded.png",
         "width": 20,
         "height": 20,
         "pixelated": true
-      }
+      },
+      "replacedBy": "spatial-ipd-ga-pd2dgamultipleto"
     },
     {
       "id": "sugarscape-ii-1-immediate-growback",
@@ -4406,6 +5129,28 @@
       }
     },
     {
+      "id": "boids",
+      "name": "Boids",
+      "suiteId": "metascape-examples",
+      "summary": "Birds follow three local steering rules, and a flock forms with no leader.",
+      "description": "Craig Reynolds' boids (1987): each bird steers by three local rules, separation from crowding neighbors, alignment with the mean velocity of neighbors in sight, and cohesion toward their center, yet the group flocks without any leader or global plan. The model runs in a wrapped square space with synchronous updating and tracks polarization (the length of the mean unit velocity, near 0 for disorder and 1 for perfect alignment) and the mean distance to the nearest neighbor.",
+      "tags": [
+        "flocking",
+        "emergence"
+      ],
+      "spaces": [
+        "plane"
+      ],
+      "parameterCount": 9,
+      "ruleCount": 2,
+      "thumb": {
+        "file": "thumbs/boids.png",
+        "width": 192,
+        "height": 192,
+        "pixelated": false
+      }
+    },
+    {
       "id": "game-of-life-coded",
       "name": "Game of Life (coded)",
       "suiteId": "metascape-examples-coded",
@@ -4564,7 +5309,8 @@
         "width": 192,
         "height": 192,
         "pixelated": false
-      }
+      },
+      "replacedBy": "boids"
     },
     {
       "id": "epidemic-sir-on-a-small-world-network-coded",

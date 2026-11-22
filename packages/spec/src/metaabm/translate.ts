@@ -650,16 +650,6 @@ class Translator {
   private attributeNode(node: XNode, attribute: string, text: string): XNode | undefined {
     const target = this.local(node, attribute, text, ['attributes']);
     if (!target) return undefined;
-    if (this.type(target) === 'SAttributeArray') {
-      this.report(
-        node,
-        'error',
-        'unsupported',
-        `The reference \`${text}\` is to an array attribute. The mscape metamodel has no arrays.`,
-        attribute,
-      );
-      return undefined;
-    }
     return target;
   }
 
@@ -803,21 +793,40 @@ class Translator {
     const reader = new Reader(node, this);
     const type = this.type(node);
     const named = this.named(reader);
-    if (type === 'SAttributeArray') {
+    // The automatic `Dimensions` array of a space is the space's size attributes, listed as its dimensions.
+    if (
+      type === 'SAttributeArray' &&
+      node.parent?.tag === 'projections' &&
+      node.attrs['ID'] === 'dimensions'
+    ) {
       reader.attr('sType');
       reader.attr('size');
       reader.attr('defaultValue');
-      const automatic = node.parent?.tag === 'projections' && node.attrs['ID'] === 'dimensions';
       this.report(
         node,
-        automatic ? 'note' : 'warning',
-        automatic ? 'dropped' : 'unsupported',
-        automatic
-          ? 'The automatic Dimensions array of a space is not translated: the space lists its size attributes as dimensions.'
-          : 'The mscape metamodel has no array attributes, so this one is not translated.',
+        'note',
+        'dropped',
+        'The automatic Dimensions array of a space is not translated: the space lists its size attributes as dimensions.',
       );
       reader.finish();
       return undefined;
+    }
+    let size: number | undefined;
+    if (type === 'SAttributeArray') {
+      size = reader.integer('size');
+      if (size === undefined || size < 1) {
+        reader.attr('sType');
+        reader.attr('defaultValue');
+        this.report(
+          node,
+          'error',
+          'invalid',
+          'An array attribute has a size of at least 1, which is the number of items of the vector it becomes.',
+          'size',
+        );
+        reader.finish();
+        return undefined;
+      }
     }
     const gatherData = reader.flag('gatherData');
     const units = reader.attr('units');
@@ -911,8 +920,36 @@ class Translator {
     return clean<Attribute>({
       type: valueType,
       ...common,
-      default: this.defaultValue(node, valueType, defaultText),
+      ...(size !== undefined && { size }),
+      default:
+        size === undefined
+          ? this.defaultValue(node, valueType, defaultText)
+          : this.defaultValues(node, valueType, defaultText, size),
     });
+  }
+
+  /** The default of an array attribute, which XMI stores as its items separated by commas. */
+  private defaultValues(
+    node: XNode,
+    type: AttributeType,
+    text: string | undefined,
+    size: number,
+  ): LiteralValue | LiteralValue[] | undefined {
+    if (text === undefined || text.trim() === '') return undefined;
+    const parts = text.split(',').map((part) => part.trim());
+    if (parts.length === 1) return this.defaultValue(node, type, parts[0]);
+    const items = parts.map((part) => this.defaultValue(node, type, part));
+    if (items.length !== size || items.some((item) => item === undefined)) {
+      this.report(
+        node,
+        'error',
+        'invalid',
+        `The default \`${text}\` is not ${size} ${type} values, one for each item.`,
+        'defaultValue',
+      );
+      return undefined;
+    }
+    return items as LiteralValue[];
   }
 
   /** The default of an attribute, which XMI stores as a string, as a literal of the attribute's type. */

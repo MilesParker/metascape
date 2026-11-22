@@ -6,9 +6,11 @@ The five steps of the tutorial as mscape models, written from the coded ports in
 of step 2, and step 4 of step 1, so each file shows what its step changes. `mscape.test.ts`
 compares each step with its port over many seeds.
 
-- A player remembers its last five scores as five attributes, shifted along each play, and (step 3) its last
-  five partners' colours as ten, one for each colour and slot. They are fixed in number, as the legacy
-  arrays are.
+- A player remembers its last five scores as a vector (`plays`), shifted along at each play, and (step 3)
+  the colours of its last five partners as two vectors of 0 and 1 (`reds` and `blues`), as the legacy
+  arrays are. A step 4 player that reproduces keeps only its latest play, by a mask (`latestOnly`).
+  The partner's colour is tested after the vectors are shifted, so that the latest partner is the last
+  of the five: the version before vectors tested it before and so remembered four partners and an empty place.
 - Imitation is "the neighbour that scores most and more than I do", a selection with `maximize`, whose
   colour a set copies. The legacy code takes the first such neighbour in its list; here ties are random.
 - The friends of step 5 are four selections of any player (with repetition, possibly the player itself)

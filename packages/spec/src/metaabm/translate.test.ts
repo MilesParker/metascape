@@ -232,6 +232,25 @@ describe('translateMetaabm', () => {
     ).toEqual(['width', 'height']);
   });
 
+  it('translates an array attribute to a vector, with its default list', () => {
+    const { model, diagnostics } = translate({
+      attributes: `<attributes xsi:type="metaabm:SAttributeArray" label="Weights" ID="weights" sType="REAL" size="3" defaultValue="0.5,1,2"/>
+        <attributes xsi:type="metaabm:SAttributeArray" label="Seen" ID="seen" sType="INTEGER" size="2"/>
+        <attributes xsi:type="metaabm:SAttributeArray" label="Bad" ID="bad" sType="INTEGER"/>`,
+    });
+    expect(model?.attributes?.['weights']).toEqual({
+      type: 'real',
+      label: 'Weights',
+      size: 3,
+      default: [0.5, 1, 2],
+    });
+    expect(model?.attributes?.['seen']).toEqual({ type: 'integer', label: 'Seen', size: 2 });
+    expect(model?.attributes?.['bad']).toBeUndefined();
+    expect(diagnostics.filter((d) => d.severity === 'error').map((d) => d.path)).toEqual([
+      "//@attributes[ID='bad']/@size",
+    ]);
+  });
+
   it('gives an attribute with no type the ecore default, integer, and says so', () => {
     const { model, diagnostics } = translate({
       attributes: `<attributes label="N" ID="n" defaultValue="3"/>`,

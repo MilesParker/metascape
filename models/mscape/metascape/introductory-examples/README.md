@@ -14,8 +14,7 @@ seeds.
 | Wolf Sheep Predation           | `WolfSheep.mscape.json`                   | `WolfSheep.mview.json`                   | `wolfSheepExtinct`: no animals     |
 | Demographic Prisoner's Dilemma | `DemographicPrisonersDilemma.mscape.json` | `DemographicPrisonersDilemma.mview.json` | `pdExtinct`: no players            |
 | Epidemic (SIR, small world)    | `Epidemic.mscape.json`                    | `Epidemic.mview.json`                    | `epidemicOver`: no one is infected |
-
-Boids is still coded (see `docs/mscape-pilot/remaining-coded.md`).
+| Boids                          | `Boids.mscape.json`                       | `Boids.mview.json`                       |                                    |
 
 ## What differs from the coded models
 
@@ -43,3 +42,12 @@ Boids is still coded (see `docs/mscape-pilot/remaining-coded.md`).
   decides what it becomes, then everybody changes, so the order people act in does not matter.
 - Where a coded model stops itself when nothing is left to happen, the suite names a run spec (`runSpec`
   in the suite file), which the model runs by unless another is chosen.
+- **Boids** works in two phases, so that no boid sees another's new velocity: a rule `steer` works out every boid's
+  next velocity from the others' old ones (in `nextVx` and `nextVy`), and a rule `fly` then takes it and moves the boid
+  by a heading and a distance (`docs/metamodel-review.md`, "A move by a heading"). The neighbours in sight are summed by
+  `set`s inside the selection (their velocities, the ways to them, how many, and the push of those too close), and the
+  new velocity is worked out from the sums by the acts listed after the selection. The way to a neighbour is the
+  shorter way round the plane (`IEEEremainder`), and the plane is one `size`, named twice in its dimensions. The
+  boid's turn and speed are limited as in the coded model. A boid is coloured by its heading round a wheel of colours,
+  where the coded one has a gradient and a pointer. Polarization is the root of the sum of the squares of the mean
+  direction, a formula with `root`; the nearest-neighbor distance is an attribute worked out when read.

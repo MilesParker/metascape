@@ -66,7 +66,7 @@ describe('the address', () => {
 
 describe('the catalogue', () => {
   it('finds models by name, topic, author and source, best first', () => {
-    expect(searchModels('boids')[0]!.id).toBe('boids-coded');
+    expect(searchModels('boids')[0]!.id).toBe('boids');
     expect(searchModels('epstein').length).toBeGreaterThan(5);
     expect(searchModels('epidemics').some((m) => m.tags.includes('epidemics'))).toBe(true);
     expect(searchModels('brookings').length).toBeGreaterThan(5);
@@ -99,7 +99,7 @@ describe('the catalogue', () => {
     for (const id of ['sir-system-dynamics', 'artificial-anasazi-long-house-valley-lhv']) {
       expect(listedModels.map((m) => m.id)).toContain(id);
     }
-    expect(listedModels.map((m) => m.id)).toContain('boids-coded');
+    expect(listedModels.map((m) => m.id)).toContain('traffic-model-ascape');
     // a suite whose models are all replaced is not listed
     expect(listedSuites.map((f) => f.id)).not.toContain('brookings-norms-coded');
     expect(listedSuites.map((f) => f.id)).toContain('brookings-norms');

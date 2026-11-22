@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "bionlandQ",
+  "label": "Bionland: Step Q",
+  "description": "The plane with the bions of the three species, and a chart of how far each is from its prey.",
+  "summary": "Bions of three species chase one another across a plane.",
+  "views": {
+    "map": {
+      "kind": "space",
+      "space": "territory",
+      "title": "Map",
+      "background": "#ffffff",
+      "legend": [
+        {
+          "color": "#ff0000",
+          "label": "Red bion",
+          "mark": "agent"
+        },
+        {
+          "color": "#ffc800",
+          "label": "Orange bion",
+          "mark": "agent"
+        },
+        {
+          "color": "#0000ff",
+          "label": "Blue bion",
+          "mark": "agent"
+        }
+      ]
+    },
+    "chart": {
+      "kind": "chart",
+      "title": "Distance to prey",
+      "series": [
+        {
+          "formula": {
+            "scale": {
+              "sum": [
+                {
+                  "sum": [
+                    {
+                      "measure": "average",
+                      "agent": "red",
+                      "attribute": "preyDistance"
+                    },
+                    {
+                      "measure": "average",
+                      "agent": "orange",
+                      "attribute": "preyDistance"
+                    }
+                  ]
+                },
+                {
+                  "measure": "average",
+                  "agent": "blue",
+                  "attribute": "preyDistance"
+                }
+              ]
+            },
+            "by": 0.3333333333333333
+          },
+          "label": "Mean distance to prey",
+          "color": "#000000"
+        }
+      ],
+      "yMin": 0
+    }
+  }
+}

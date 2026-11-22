@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: EPL-2.0
 import {
   readScapeSettings,
+  sameValue,
   type Exploration,
+  type ParameterInput,
   type Provenance,
   type ScapeSettings,
 } from '@metascape/engine';
@@ -14,18 +16,20 @@ import { Button } from '../ui/button';
 import type { Session } from './session';
 import { useWorkbench, type Tried } from './store';
 
-type Value = number | string | boolean;
+type Value = ParameterInput;
 
 const show = (value: Value | undefined): string =>
   value === undefined
     ? '–'
-    : typeof value === 'boolean'
-      ? value
-        ? 'on'
-        : 'off'
-      : typeof value === 'number'
-        ? formatNumber(value)
-        : humanize(value);
+    : typeof value === 'object'
+      ? value.map((item) => formatNumber(item)).join(', ')
+      : typeof value === 'boolean'
+        ? value
+          ? 'on'
+          : 'off'
+        : typeof value === 'number'
+          ? formatNumber(value)
+          : humanize(value);
 
 /** The rules of a scape with a thing to try's switches applied. */
 function switched(settings: ScapeSettings, change: NonNullable<Exploration['rules']>[number]) {
@@ -75,7 +79,7 @@ export function describeExploration(
 function isApplied(session: Session, exploration: Exploration): boolean {
   const { parameters } = session;
   for (const [name, value] of Object.entries(exploration.parameters ?? {})) {
-    if (value !== undefined && parameters.values[name] !== value) return false;
+    if (value !== undefined && !sameValue(parameters.values[name], value)) return false;
   }
   for (const change of exploration.rules ?? []) {
     const settings = scapeSettings(session, change.scape);

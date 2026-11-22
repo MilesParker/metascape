@@ -1,0 +1,1510 @@
+{
+  "schemaVersion": 2,
+  "id": "bionlandS",
+  "label": "Bionland: Step S",
+  "description": "The species chase of Step R on a small-world graph: a ring of two-way links with a few random extra links. (Ascape org.ascape.examples.bionland.Model_S. Step S: replaces the random graph of Step R by a small-world graph (ring plus random edge ratio). Authors and citation are not stated in the sources.)",
+  "language": "typescript",
+  "attributes": {
+    "initialScapeSize": {
+      "type": "integer",
+      "label": "Initial scape size",
+      "description": "Bions of each species.",
+      "default": 5,
+      "min": 1,
+      "max": 16
+    },
+    "minVision": {
+      "type": "integer",
+      "label": "Minimum vision",
+      "description": "Links a bion can see along, at least.",
+      "default": 5,
+      "min": 1,
+      "max": 30
+    },
+    "maxVision": {
+      "type": "integer",
+      "label": "Maximum vision",
+      "description": "Links a bion can see along, at most.",
+      "default": 10,
+      "min": 1,
+      "max": 30
+    },
+    "directedGraph": {
+      "type": "boolean",
+      "label": "Directed graph",
+      "description": "Whether random links run one way only.",
+      "default": true
+    },
+    "probBuildLink": {
+      "type": "real",
+      "label": "Probability of building a link",
+      "description": "Chance of a link to each other node when a node (re)builds its links.",
+      "default": 0.1,
+      "min": 0,
+      "max": 1
+    },
+    "probChangeNeighbors": {
+      "type": "real",
+      "label": "Probability of changing neighbors",
+      "description": "Chance per period that a node drops its links and rebuilds them.",
+      "default": 0.01,
+      "min": 0,
+      "max": 1
+    },
+    "randomEdgeRatio": {
+      "type": "real",
+      "label": "Random edge ratio",
+      "description": "Chance that a node gets one extra random link on top of the ring.",
+      "default": 0.1,
+      "min": 0,
+      "max": 1
+    }
+  },
+  "spaces": {
+    "graph": {
+      "kind": "network",
+      "label": "Graph",
+      "description": "The nodes the bions stand on, and the links between them that the bions step along.",
+      "directed": true,
+      "size": "graphSize",
+      "attributes": {
+        "graphSize": {
+          "type": "integer",
+          "label": "Graph size",
+          "description": "Number of nodes.",
+          "default": 50,
+          "min": 6,
+          "max": 200
+        }
+      }
+    }
+  },
+  "acts": {
+    "setUp": {
+      "kind": "build",
+      "description": "Makes the bions of each species and the graph they live on.",
+      "targets": [
+        "createRed",
+        "createOrange",
+        "createBlue",
+        "fillGraph"
+      ]
+    },
+    "createRed": {
+      "kind": "create",
+      "selected": "setUp",
+      "agent": "red",
+      "agentCount": {
+        "attribute": "initialScapeSize"
+      }
+    },
+    "createOrange": {
+      "kind": "create",
+      "selected": "setUp",
+      "agent": "orange",
+      "agentCount": {
+        "attribute": "initialScapeSize"
+      }
+    },
+    "createBlue": {
+      "kind": "create",
+      "selected": "setUp",
+      "agent": "blue",
+      "agentCount": {
+        "attribute": "initialScapeSize"
+      }
+    },
+    "fillGraph": {
+      "kind": "buildNetwork",
+      "selected": "setUp",
+      "space": "graph",
+      "agents": [
+        "red",
+        "orange",
+        "blue"
+      ],
+      "fillAgent": "node"
+    }
+  },
+  "agents": {
+    "node": {
+      "kind": "agent",
+      "label": "Node",
+      "pluralLabel": "Nodes",
+      "description": "A node of the graph. At most one bion stands on it.",
+      "attributes": {
+        "links": {
+          "type": "integer",
+          "derived": true,
+          "label": "Links",
+          "description": "How many nodes this one links to."
+        },
+        "key": {
+          "type": "real",
+          "label": "Number",
+          "description": "A number drawn at random at the start, to put the nodes in a random order.",
+          "default": 0
+        },
+        "rank": {
+          "type": "integer",
+          "label": "Lower numbers",
+          "description": "How many nodes have a lower number than this one: its place in the ring.",
+          "default": 0
+        }
+      },
+      "acts": {
+        "drawKey": {
+          "kind": "initialize",
+          "space": "graph",
+          "description": "Each node draws a number at random, to put the nodes in a random order for the ring.",
+          "targets": [
+            "keyDraw"
+          ]
+        },
+        "keyDraw": {
+          "kind": "evaluate",
+          "selected": "drawKey",
+          "function": "randomUnit",
+          "targets": [
+            "keepKey"
+          ]
+        },
+        "keepKey": {
+          "kind": "set",
+          "selected": "drawKey",
+          "attribute": "node.key",
+          "parameter": {
+            "evaluate": "keyDraw"
+          }
+        },
+        "rankNodes": {
+          "kind": "initialize",
+          "space": "graph",
+          "description": "Each node counts how many have a lower number than its own: its place in the ring.",
+          "targets": [
+            "unranked",
+            "earlier"
+          ]
+        },
+        "unranked": {
+          "kind": "set",
+          "selected": "rankNodes",
+          "attribute": "node.rank",
+          "parameter": {
+            "literal": 0
+          }
+        },
+        "earlier": {
+          "kind": "select",
+          "selected": "rankNodes",
+          "agent": "node",
+          "space": "graph",
+          "targets": [
+            "everyone",
+            "lowerNumber"
+          ]
+        },
+        "everyone": {
+          "kind": "query",
+          "selected": "earlier",
+          "function": "all",
+          "targets": [
+            "earlierWhere"
+          ]
+        },
+        "lowerNumber": {
+          "kind": "query",
+          "selected": "earlier",
+          "function": "lesser",
+          "inputs": [
+            {
+              "attribute": "node.key"
+            },
+            {
+              "attribute": "node.key",
+              "selected": "rankNodes"
+            }
+          ],
+          "targets": [
+            "earlierWhere"
+          ]
+        },
+        "earlierWhere": {
+          "kind": "all",
+          "selected": "earlier",
+          "targets": [
+            "oneMoreEarlier"
+          ]
+        },
+        "oneMoreEarlier": {
+          "kind": "evaluate",
+          "selected": "rankNodes",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "node.rank",
+              "selected": "rankNodes"
+            }
+          ],
+          "targets": [
+            "countEarlier"
+          ]
+        },
+        "countEarlier": {
+          "kind": "set",
+          "selected": "rankNodes",
+          "attribute": "node.rank",
+          "parameter": {
+            "evaluate": "oneMoreEarlier"
+          }
+        },
+        "ring": {
+          "kind": "initialize",
+          "space": "graph",
+          "description": "Links each node to the one after it in the ring, both ways; the last is linked to the first (Ascape: the ring of GraphSmallWorld).",
+          "targets": [
+            "ringPick"
+          ]
+        },
+        "plusOne": {
+          "kind": "evaluate",
+          "selected": "ring",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "node.rank",
+              "selected": "ring"
+            }
+          ]
+        },
+        "nextRank": {
+          "kind": "evaluate",
+          "selected": "ring",
+          "function": "mod",
+          "inputs": [
+            {
+              "evaluate": "plusOne"
+            },
+            {
+              "attribute": "graph.graphSize"
+            }
+          ]
+        },
+        "ringPick": {
+          "kind": "select",
+          "selected": "ring",
+          "agent": "node",
+          "space": "graph",
+          "targets": [
+            "ringAll",
+            "ringIsNext"
+          ]
+        },
+        "ringAll": {
+          "kind": "query",
+          "selected": "ringPick",
+          "function": "all",
+          "targets": [
+            "ringWhere"
+          ]
+        },
+        "ringIsNext": {
+          "kind": "query",
+          "selected": "ringPick",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "node.rank"
+            },
+            {
+              "evaluate": "nextRank"
+            }
+          ],
+          "targets": [
+            "ringWhere"
+          ]
+        },
+        "ringWhere": {
+          "kind": "all",
+          "selected": "ringPick",
+          "targets": [
+            "ringLink"
+          ]
+        },
+        "ringLink": {
+          "kind": "connect",
+          "selected": "ring",
+          "destination": "ringPick",
+          "within": "graph",
+          "directed": false
+        },
+        "extra": {
+          "kind": "initialize",
+          "space": "graph",
+          "description": "With the random edge ratio as the chance, a node gets one more link, one way, to a node that it is not yet linked to (Ascape: the random edges of GraphSmallWorld).",
+          "targets": [
+            "extraDraw"
+          ]
+        },
+        "extraDraw": {
+          "kind": "evaluate",
+          "selected": "extra",
+          "function": "randomUnit",
+          "targets": [
+            "extraChance"
+          ]
+        },
+        "extraChance": {
+          "kind": "query",
+          "selected": "extra",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "evaluate": "extraDraw"
+            },
+            {
+              "attribute": "randomEdgeRatio"
+            }
+          ],
+          "targets": [
+            "extraPick"
+          ]
+        },
+        "extraPick": {
+          "kind": "select",
+          "selected": "extra",
+          "agent": "node",
+          "space": "graph",
+          "targets": [
+            "extraFar"
+          ]
+        },
+        "extraGap": {
+          "kind": "evaluate",
+          "selected": "extraPick",
+          "function": "distance",
+          "description": "How many links away the other node is."
+        },
+        "extraFar": {
+          "kind": "query",
+          "selected": "extraPick",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "extraGap"
+            },
+            {
+              "literal": 1
+            }
+          ],
+          "targets": [
+            "extraLink"
+          ],
+          "description": "Not itself (no links away) and not one it already links to (one link away)."
+        },
+        "extraLink": {
+          "kind": "connect",
+          "selected": "extra",
+          "destination": "extraPick",
+          "within": "graph",
+          "directed": true
+        },
+        "change": {
+          "kind": "rule",
+          "space": "graph",
+          "label": "Change Neighbors",
+          "description": "With the probability of changing neighbors, the node drops the links it makes and builds them anew, as when the graph was made.",
+          "targets": [
+            "changeDraw"
+          ]
+        },
+        "changeDraw": {
+          "kind": "evaluate",
+          "selected": "change",
+          "function": "randomUnit",
+          "targets": [
+            "changes"
+          ]
+        },
+        "changes": {
+          "kind": "query",
+          "selected": "change",
+          "function": "lesser",
+          "inputs": [
+            {
+              "evaluate": "changeDraw"
+            },
+            {
+              "attribute": "probChangeNeighbors"
+            }
+          ],
+          "targets": [
+            "linked",
+            "relinkPick"
+          ]
+        },
+        "linked": {
+          "kind": "select",
+          "selected": "change",
+          "agent": "node",
+          "space": "graph",
+          "targets": [
+            "linkedAll",
+            "linkedNext"
+          ]
+        },
+        "linkedAll": {
+          "kind": "query",
+          "selected": "linked",
+          "function": "all",
+          "targets": [
+            "linkedWhere"
+          ]
+        },
+        "linkedNext": {
+          "kind": "query",
+          "selected": "linked",
+          "function": "neighbor",
+          "targets": [
+            "linkedWhere"
+          ]
+        },
+        "linkedWhere": {
+          "kind": "all",
+          "selected": "linked",
+          "targets": [
+            "dropLink"
+          ]
+        },
+        "dropLink": {
+          "kind": "disconnect",
+          "selected": "change",
+          "destination": "linked",
+          "within": "graph",
+          "description": "Drops the link from this node, and not those to it."
+        },
+        "relinkPick": {
+          "kind": "select",
+          "selected": "change",
+          "agent": "node",
+          "space": "graph",
+          "targets": [
+            "relinkAll"
+          ]
+        },
+        "relinkAll": {
+          "kind": "query",
+          "selected": "relinkPick",
+          "function": "all",
+          "targets": [
+            "relinkWhere"
+          ]
+        },
+        "relinkWhere": {
+          "kind": "all",
+          "selected": "relinkPick",
+          "targets": [
+            "relinkDraw"
+          ]
+        },
+        "relinkDraw": {
+          "kind": "evaluate",
+          "selected": "relinkPick",
+          "function": "randomUnit",
+          "targets": [
+            "relinkChance"
+          ]
+        },
+        "relinkChance": {
+          "kind": "query",
+          "selected": "relinkPick",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "evaluate": "relinkDraw"
+            },
+            {
+              "attribute": "probBuildLink"
+            }
+          ],
+          "targets": [
+            "relinkOneWay",
+            "relinkTwoWay"
+          ]
+        },
+        "relinkOneWay": {
+          "kind": "query",
+          "selected": "relinkPick",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "directedGraph"
+            },
+            {
+              "literal": true
+            }
+          ],
+          "targets": [
+            "relinkOut"
+          ]
+        },
+        "relinkOut": {
+          "kind": "connect",
+          "selected": "change",
+          "destination": "relinkPick",
+          "within": "graph",
+          "directed": true,
+          "description": "A link from this node to the other."
+        },
+        "relinkTwoWay": {
+          "kind": "query",
+          "selected": "relinkPick",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "directedGraph"
+            },
+            {
+              "literal": false
+            }
+          ],
+          "targets": [
+            "relinkBoth"
+          ]
+        },
+        "relinkBoth": {
+          "kind": "connect",
+          "selected": "change",
+          "destination": "relinkPick",
+          "within": "graph",
+          "directed": false,
+          "description": "A link each way."
+        },
+        "deriveLinks": {
+          "kind": "derive",
+          "attribute": "node.links",
+          "space": "graph",
+          "description": "How many nodes this one links to.",
+          "targets": [
+            "ownNode"
+          ]
+        },
+        "ownNode": {
+          "kind": "select",
+          "selected": "deriveLinks",
+          "agent": "node",
+          "space": "graph",
+          "targets": [
+            "ownHere",
+            "ownSelf"
+          ]
+        },
+        "ownHere": {
+          "kind": "query",
+          "selected": "ownNode",
+          "function": "here",
+          "targets": [
+            "ownWhere"
+          ]
+        },
+        "ownSelf": {
+          "kind": "query",
+          "selected": "ownNode",
+          "function": "includeSelf",
+          "targets": [
+            "ownWhere"
+          ]
+        },
+        "ownWhere": {
+          "kind": "all",
+          "selected": "ownNode",
+          "targets": [
+            "countLinks"
+          ]
+        },
+        "countLinks": {
+          "kind": "evaluate",
+          "selected": "ownNode",
+          "function": "links",
+          "description": "The number of links it has."
+        }
+      },
+      "execution": {
+        "order": "rule",
+        "rules": [
+          "change"
+        ]
+      }
+    },
+    "red": {
+      "kind": "agent",
+      "label": "Red",
+      "pluralLabel": "Red",
+      "description": "A red bion. It chases the orange ones and flees the blue ones.",
+      "attributes": {
+        "vision": {
+          "type": "integer",
+          "label": "Vision",
+          "description": "How many links the bion can see along, drawn at random from the vision range when it is made.",
+          "default": 5
+        },
+        "preyDistance": {
+          "type": "real",
+          "derived": true,
+          "label": "Distance to prey",
+          "description": "How many links away the nearest bion of the species it chases is."
+        }
+      },
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "space": "graph",
+          "description": "A starting bion draws its vision at random from the range and takes a random unoccupied node (one that finds none is removed at once), as the legacy initial rule Move to random location does.",
+          "targets": [
+            "drawVision",
+            "startNode"
+          ]
+        },
+        "drawVision": {
+          "kind": "evaluate",
+          "selected": "start",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minVision"
+            },
+            {
+              "attribute": "maxVision"
+            }
+          ],
+          "targets": [
+            "keepVision"
+          ],
+          "description": "A vision drawn at random from the range."
+        },
+        "keepVision": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "red.vision",
+          "parameter": {
+            "evaluate": "drawVision"
+          }
+        },
+        "startNode": {
+          "kind": "select",
+          "selected": "start",
+          "agent": "node",
+          "space": "graph",
+          "targets": [
+            "startFree"
+          ]
+        },
+        "startFree": {
+          "kind": "query",
+          "selected": "startNode",
+          "function": "available",
+          "targets": [
+            "startHere"
+          ]
+        },
+        "startHere": {
+          "kind": "move",
+          "selected": "start",
+          "destination": "startNode"
+        },
+        "chase": {
+          "kind": "rule",
+          "space": "graph",
+          "label": "Chase",
+          "description": "Moves one link toward the nearest orange bion within its vision, if that node is free (the red bions prey on the orange ones).",
+          "targets": [
+            "chasePick"
+          ]
+        },
+        "chasePick": {
+          "kind": "select",
+          "selected": "chase",
+          "agent": "orange",
+          "space": "graph",
+          "targets": [
+            "chaseDirection",
+            "chaseNearest",
+            "chaseWithin"
+          ]
+        },
+        "chaseDirection": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "toward",
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseNearest": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "nearest",
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseWithin": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "red.vision",
+              "selected": "chase"
+            }
+          ],
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseSees": {
+          "kind": "all",
+          "selected": "chasePick",
+          "targets": [
+            "chaseStep"
+          ]
+        },
+        "chaseStep": {
+          "kind": "move",
+          "selected": "chase",
+          "destination": "chasePick"
+        },
+        "flee": {
+          "kind": "rule",
+          "space": "graph",
+          "label": "Flee",
+          "description": "Moves one link away from the nearest blue bion within its vision, if that node is free (the red bions are preyed on by the blue ones).",
+          "targets": [
+            "fleePick"
+          ]
+        },
+        "fleePick": {
+          "kind": "select",
+          "selected": "flee",
+          "agent": "blue",
+          "space": "graph",
+          "targets": [
+            "fleeDirection",
+            "fleeNearest",
+            "fleeWithin"
+          ]
+        },
+        "fleeDirection": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "away",
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeNearest": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "nearest",
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeWithin": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "red.vision",
+              "selected": "flee"
+            }
+          ],
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeSees": {
+          "kind": "all",
+          "selected": "fleePick",
+          "targets": [
+            "fleeStep"
+          ]
+        },
+        "fleeStep": {
+          "kind": "move",
+          "selected": "flee",
+          "destination": "fleePick"
+        },
+        "deriveDistance": {
+          "kind": "derive",
+          "attribute": "red.preyDistance",
+          "space": "graph",
+          "description": "How many links away the nearest orange bion is.",
+          "targets": [
+            "closest"
+          ]
+        },
+        "closest": {
+          "kind": "select",
+          "selected": "deriveDistance",
+          "agent": "orange",
+          "space": "graph",
+          "targets": [
+            "closestNearest"
+          ]
+        },
+        "closestNearest": {
+          "kind": "query",
+          "selected": "closest",
+          "function": "nearest",
+          "targets": [
+            "closestOne"
+          ]
+        },
+        "closestOne": {
+          "kind": "all",
+          "selected": "closest",
+          "targets": [
+            "closestDistance"
+          ]
+        },
+        "closestDistance": {
+          "kind": "evaluate",
+          "selected": "closest",
+          "function": "distance",
+          "description": "The number of links to it."
+        }
+      },
+      "styles": {
+        "look": {
+          "kind": "2d",
+          "description": "A red bion is drawn in its species' colour.",
+          "acts": {
+            "paint": {
+              "kind": "rule",
+              "space": "graph",
+              "targets": [
+                "colour"
+              ]
+            },
+            "colour": {
+              "kind": "evaluate",
+              "selected": "paint",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 1,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ],
+              "targets": [
+                "fill"
+              ]
+            },
+            "fill": {
+              "kind": "evaluate",
+              "selected": "paint",
+              "function": "graphicFill"
+            }
+          }
+        }
+      },
+      "execution": {
+        "order": "agent",
+        "rules": [
+          "chase",
+          "flee"
+        ]
+      }
+    },
+    "orange": {
+      "kind": "agent",
+      "label": "Orange",
+      "pluralLabel": "Orange",
+      "description": "A orange bion. It chases the blue ones and flees the red ones.",
+      "attributes": {
+        "vision": {
+          "type": "integer",
+          "label": "Vision",
+          "description": "How many links the bion can see along, drawn at random from the vision range when it is made.",
+          "default": 5
+        },
+        "preyDistance": {
+          "type": "real",
+          "derived": true,
+          "label": "Distance to prey",
+          "description": "How many links away the nearest bion of the species it chases is."
+        }
+      },
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "space": "graph",
+          "description": "A starting bion draws its vision at random from the range and takes a random unoccupied node (one that finds none is removed at once), as the legacy initial rule Move to random location does.",
+          "targets": [
+            "drawVision",
+            "startNode"
+          ]
+        },
+        "drawVision": {
+          "kind": "evaluate",
+          "selected": "start",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minVision"
+            },
+            {
+              "attribute": "maxVision"
+            }
+          ],
+          "targets": [
+            "keepVision"
+          ],
+          "description": "A vision drawn at random from the range."
+        },
+        "keepVision": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "orange.vision",
+          "parameter": {
+            "evaluate": "drawVision"
+          }
+        },
+        "startNode": {
+          "kind": "select",
+          "selected": "start",
+          "agent": "node",
+          "space": "graph",
+          "targets": [
+            "startFree"
+          ]
+        },
+        "startFree": {
+          "kind": "query",
+          "selected": "startNode",
+          "function": "available",
+          "targets": [
+            "startHere"
+          ]
+        },
+        "startHere": {
+          "kind": "move",
+          "selected": "start",
+          "destination": "startNode"
+        },
+        "chase": {
+          "kind": "rule",
+          "space": "graph",
+          "label": "Chase",
+          "description": "Moves one link toward the nearest blue bion within its vision, if that node is free (the orange bions prey on the blue ones).",
+          "targets": [
+            "chasePick"
+          ]
+        },
+        "chasePick": {
+          "kind": "select",
+          "selected": "chase",
+          "agent": "blue",
+          "space": "graph",
+          "targets": [
+            "chaseDirection",
+            "chaseNearest",
+            "chaseWithin"
+          ]
+        },
+        "chaseDirection": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "toward",
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseNearest": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "nearest",
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseWithin": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "orange.vision",
+              "selected": "chase"
+            }
+          ],
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseSees": {
+          "kind": "all",
+          "selected": "chasePick",
+          "targets": [
+            "chaseStep"
+          ]
+        },
+        "chaseStep": {
+          "kind": "move",
+          "selected": "chase",
+          "destination": "chasePick"
+        },
+        "flee": {
+          "kind": "rule",
+          "space": "graph",
+          "label": "Flee",
+          "description": "Moves one link away from the nearest red bion within its vision, if that node is free (the orange bions are preyed on by the red ones).",
+          "targets": [
+            "fleePick"
+          ]
+        },
+        "fleePick": {
+          "kind": "select",
+          "selected": "flee",
+          "agent": "red",
+          "space": "graph",
+          "targets": [
+            "fleeDirection",
+            "fleeNearest",
+            "fleeWithin"
+          ]
+        },
+        "fleeDirection": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "away",
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeNearest": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "nearest",
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeWithin": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "orange.vision",
+              "selected": "flee"
+            }
+          ],
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeSees": {
+          "kind": "all",
+          "selected": "fleePick",
+          "targets": [
+            "fleeStep"
+          ]
+        },
+        "fleeStep": {
+          "kind": "move",
+          "selected": "flee",
+          "destination": "fleePick"
+        },
+        "deriveDistance": {
+          "kind": "derive",
+          "attribute": "orange.preyDistance",
+          "space": "graph",
+          "description": "How many links away the nearest blue bion is.",
+          "targets": [
+            "closest"
+          ]
+        },
+        "closest": {
+          "kind": "select",
+          "selected": "deriveDistance",
+          "agent": "blue",
+          "space": "graph",
+          "targets": [
+            "closestNearest"
+          ]
+        },
+        "closestNearest": {
+          "kind": "query",
+          "selected": "closest",
+          "function": "nearest",
+          "targets": [
+            "closestOne"
+          ]
+        },
+        "closestOne": {
+          "kind": "all",
+          "selected": "closest",
+          "targets": [
+            "closestDistance"
+          ]
+        },
+        "closestDistance": {
+          "kind": "evaluate",
+          "selected": "closest",
+          "function": "distance",
+          "description": "The number of links to it."
+        }
+      },
+      "styles": {
+        "look": {
+          "kind": "2d",
+          "description": "A orange bion is drawn in its species' colour.",
+          "acts": {
+            "paint": {
+              "kind": "rule",
+              "space": "graph",
+              "targets": [
+                "colour"
+              ]
+            },
+            "colour": {
+              "kind": "evaluate",
+              "selected": "paint",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 1,
+                  "type": "real"
+                },
+                {
+                  "literal": 0.78,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ],
+              "targets": [
+                "fill"
+              ]
+            },
+            "fill": {
+              "kind": "evaluate",
+              "selected": "paint",
+              "function": "graphicFill"
+            }
+          }
+        }
+      },
+      "execution": {
+        "order": "agent",
+        "rules": [
+          "chase",
+          "flee"
+        ]
+      }
+    },
+    "blue": {
+      "kind": "agent",
+      "label": "Blue",
+      "pluralLabel": "Blue",
+      "description": "A blue bion. It chases the red ones and flees the orange ones.",
+      "attributes": {
+        "vision": {
+          "type": "integer",
+          "label": "Vision",
+          "description": "How many links the bion can see along, drawn at random from the vision range when it is made.",
+          "default": 5
+        },
+        "preyDistance": {
+          "type": "real",
+          "derived": true,
+          "label": "Distance to prey",
+          "description": "How many links away the nearest bion of the species it chases is."
+        }
+      },
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "space": "graph",
+          "description": "A starting bion draws its vision at random from the range and takes a random unoccupied node (one that finds none is removed at once), as the legacy initial rule Move to random location does.",
+          "targets": [
+            "drawVision",
+            "startNode"
+          ]
+        },
+        "drawVision": {
+          "kind": "evaluate",
+          "selected": "start",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minVision"
+            },
+            {
+              "attribute": "maxVision"
+            }
+          ],
+          "targets": [
+            "keepVision"
+          ],
+          "description": "A vision drawn at random from the range."
+        },
+        "keepVision": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "blue.vision",
+          "parameter": {
+            "evaluate": "drawVision"
+          }
+        },
+        "startNode": {
+          "kind": "select",
+          "selected": "start",
+          "agent": "node",
+          "space": "graph",
+          "targets": [
+            "startFree"
+          ]
+        },
+        "startFree": {
+          "kind": "query",
+          "selected": "startNode",
+          "function": "available",
+          "targets": [
+            "startHere"
+          ]
+        },
+        "startHere": {
+          "kind": "move",
+          "selected": "start",
+          "destination": "startNode"
+        },
+        "chase": {
+          "kind": "rule",
+          "space": "graph",
+          "label": "Chase",
+          "description": "Moves one link toward the nearest red bion within its vision, if that node is free (the blue bions prey on the red ones).",
+          "targets": [
+            "chasePick"
+          ]
+        },
+        "chasePick": {
+          "kind": "select",
+          "selected": "chase",
+          "agent": "red",
+          "space": "graph",
+          "targets": [
+            "chaseDirection",
+            "chaseNearest",
+            "chaseWithin"
+          ]
+        },
+        "chaseDirection": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "toward",
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseNearest": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "nearest",
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseWithin": {
+          "kind": "query",
+          "selected": "chasePick",
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "blue.vision",
+              "selected": "chase"
+            }
+          ],
+          "targets": [
+            "chaseSees"
+          ]
+        },
+        "chaseSees": {
+          "kind": "all",
+          "selected": "chasePick",
+          "targets": [
+            "chaseStep"
+          ]
+        },
+        "chaseStep": {
+          "kind": "move",
+          "selected": "chase",
+          "destination": "chasePick"
+        },
+        "flee": {
+          "kind": "rule",
+          "space": "graph",
+          "label": "Flee",
+          "description": "Moves one link away from the nearest orange bion within its vision, if that node is free (the blue bions are preyed on by the orange ones).",
+          "targets": [
+            "fleePick"
+          ]
+        },
+        "fleePick": {
+          "kind": "select",
+          "selected": "flee",
+          "agent": "orange",
+          "space": "graph",
+          "targets": [
+            "fleeDirection",
+            "fleeNearest",
+            "fleeWithin"
+          ]
+        },
+        "fleeDirection": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "away",
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeNearest": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "nearest",
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeWithin": {
+          "kind": "query",
+          "selected": "fleePick",
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "blue.vision",
+              "selected": "flee"
+            }
+          ],
+          "targets": [
+            "fleeSees"
+          ]
+        },
+        "fleeSees": {
+          "kind": "all",
+          "selected": "fleePick",
+          "targets": [
+            "fleeStep"
+          ]
+        },
+        "fleeStep": {
+          "kind": "move",
+          "selected": "flee",
+          "destination": "fleePick"
+        },
+        "deriveDistance": {
+          "kind": "derive",
+          "attribute": "blue.preyDistance",
+          "space": "graph",
+          "description": "How many links away the nearest red bion is.",
+          "targets": [
+            "closest"
+          ]
+        },
+        "closest": {
+          "kind": "select",
+          "selected": "deriveDistance",
+          "agent": "red",
+          "space": "graph",
+          "targets": [
+            "closestNearest"
+          ]
+        },
+        "closestNearest": {
+          "kind": "query",
+          "selected": "closest",
+          "function": "nearest",
+          "targets": [
+            "closestOne"
+          ]
+        },
+        "closestOne": {
+          "kind": "all",
+          "selected": "closest",
+          "targets": [
+            "closestDistance"
+          ]
+        },
+        "closestDistance": {
+          "kind": "evaluate",
+          "selected": "closest",
+          "function": "distance",
+          "description": "The number of links to it."
+        }
+      },
+      "styles": {
+        "look": {
+          "kind": "2d",
+          "description": "A blue bion is drawn in its species' colour.",
+          "acts": {
+            "paint": {
+              "kind": "rule",
+              "space": "graph",
+              "targets": [
+                "colour"
+              ]
+            },
+            "colour": {
+              "kind": "evaluate",
+              "selected": "paint",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                }
+              ],
+              "targets": [
+                "fill"
+              ]
+            },
+            "fill": {
+              "kind": "evaluate",
+              "selected": "paint",
+              "function": "graphicFill"
+            }
+          }
+        }
+      },
+      "execution": {
+        "order": "agent",
+        "rules": [
+          "chase",
+          "flee"
+        ]
+      }
+    }
+  }
+}

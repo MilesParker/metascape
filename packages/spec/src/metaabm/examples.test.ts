@@ -216,19 +216,13 @@ describe('the AMF test models', () => {
     expect(model?.agents?.['networkAgent']?.acts?.['goalinArea2']).toBeUndefined();
   });
 
-  it('TestSpatial translates except for its arrays, which the mscape metamodel does not have', () => {
+  it('TestSpatial translates its arrays as vectors, and not withinBoundaries', () => {
     const { diagnostics } = translate('TestSpatial');
-    expect(diagnostics.filter((d) => d.severity === 'error').map((d) => d.kind)).toEqual([
-      'unsupported',
-      'unsupported',
-      'unsupported',
-      'unsupported',
-    ]);
-    expect(
-      diagnostics.filter((d) => d.kind === 'unsupported' && d.severity === 'warning'),
-    ).toHaveLength(2);
-    // The queries using the arrays name withinBoundaries, which is left out of the library with
-    // arrays. Two sets read an evaluate that is not upstream of them, as the original has them,
+    expect(diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+    expect(diagnostics.filter((d) => d.kind === 'unsupported' && d.severity === 'warning')).toEqual(
+      [],
+    );
+    // The queries using the arrays name withinBoundaries, which is left out of the library. Two sets read an evaluate that is not upstream of them, as the original has them,
     // which is not an error: an evaluate named in an input is worked out where it is named.
     expect(errors('TestSpatial')).toEqual([
       'agents.complexMovementAgent.acts.testParallelRootWithin2DBoundary_WithinSpace_Query.function',

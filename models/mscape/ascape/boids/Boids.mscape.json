@@ -1,0 +1,1746 @@
+{
+  "schemaVersion": 2,
+  "id": "boidsAscape",
+  "label": "Boids (Ascape)",
+  "description": "An implementation of Craig Reynolds' Boids (1987), the classic A-Life model of flocking from simple rules. Boids steer by priority: avoid obstacles, avoid collisions, head for the flock, then align with it. (Ascape org.ascape.examples.boids.BaseModel.)",
+  "language": "typescript",
+  "attributes": {
+    "numRedBoids": {
+      "type": "integer",
+      "label": "Red boids",
+      "description": "Number of red boids. In this model red boids steer only around obstacles.",
+      "default": 25,
+      "min": 0,
+      "max": 500
+    },
+    "numBlueBoids": {
+      "type": "integer",
+      "label": "Blue boids",
+      "description": "Number of blue boids, which apply all four steering rules.",
+      "default": 25,
+      "min": 0,
+      "max": 500
+    },
+    "initialVelocity": {
+      "type": "real",
+      "label": "Initial velocity",
+      "description": "Distance each boid moves per period.",
+      "default": 1,
+      "min": 0,
+      "max": 10
+    },
+    "initialHeadingRange": {
+      "type": "real",
+      "label": "Heading range",
+      "description": "Team-mates within this distance are averaged for alignment.",
+      "default": 3.5,
+      "min": 0,
+      "max": 50
+    },
+    "initialObstacleAvoidanceRange": {
+      "type": "real",
+      "label": "Obstacle avoidance range",
+      "description": "A boid steers away from the nearest obstacle within this distance.",
+      "default": 2.5,
+      "min": 0,
+      "max": 50
+    },
+    "initialClumpingRange": {
+      "type": "real",
+      "label": "Clumping range",
+      "description": "A boid heads for its flock only if the flock center is farther away than this.",
+      "default": 8,
+      "min": 0,
+      "max": 50
+    },
+    "initialFlockRange": {
+      "type": "real",
+      "label": "Flock range",
+      "description": "Team-mates within this distance make up the flock whose center is sought.",
+      "default": 15,
+      "min": 0,
+      "max": 50
+    },
+    "initialCollisionRange": {
+      "type": "real",
+      "label": "Collision range",
+      "description": "A boid steers away from a team-mate closer than this.",
+      "default": 1,
+      "min": 0,
+      "max": 50
+    },
+    "numObstacles": {
+      "type": "integer",
+      "label": "Obstacles",
+      "description": "Obstacles at random places, which the boids steer away from. (Ascape has you place them by clicking in the view; there are none to start with.)",
+      "default": 0,
+      "min": 0,
+      "max": 50
+    }
+  },
+  "spaces": {
+    "world": {
+      "kind": "continuous",
+      "label": "World",
+      "description": "A square plane, 50 by 50, whose edges are joined up.",
+      "borderRule": "periodic",
+      "dimensions": [
+        "width",
+        "height"
+      ],
+      "attributes": {
+        "width": {
+          "type": "real",
+          "label": "Width",
+          "description": "How wide the plane is.",
+          "default": 50,
+          "min": 10,
+          "max": 500
+        },
+        "height": {
+          "type": "real",
+          "label": "Height",
+          "description": "How high the plane is.",
+          "default": 50,
+          "min": 10,
+          "max": 500
+        }
+      }
+    }
+  },
+  "acts": {
+    "setUp": {
+      "kind": "build",
+      "description": "Makes the red boids, the blue boids and the obstacles, and the plane they are on.",
+      "targets": [
+        "makeRed",
+        "makeBlue",
+        "makeObstacles",
+        "fillWorld"
+      ]
+    },
+    "makeRed": {
+      "kind": "create",
+      "selected": "setUp",
+      "agent": "boid",
+      "agentCount": {
+        "attribute": "numRedBoids"
+      },
+      "targets": [
+        "isRed"
+      ]
+    },
+    "isRed": {
+      "kind": "set",
+      "selected": "makeRed",
+      "attribute": "boid.team",
+      "parameter": {
+        "option": "boid.team.red"
+      }
+    },
+    "makeBlue": {
+      "kind": "create",
+      "selected": "setUp",
+      "agent": "boid",
+      "agentCount": {
+        "attribute": "numBlueBoids"
+      },
+      "targets": [
+        "isBlue"
+      ]
+    },
+    "isBlue": {
+      "kind": "set",
+      "selected": "makeBlue",
+      "attribute": "boid.team",
+      "parameter": {
+        "option": "boid.team.blue"
+      }
+    },
+    "makeObstacles": {
+      "kind": "create",
+      "selected": "setUp",
+      "agent": "obstacle",
+      "agentCount": {
+        "attribute": "numObstacles"
+      }
+    },
+    "fillWorld": {
+      "kind": "buildSpace",
+      "selected": "setUp",
+      "space": "world",
+      "agents": [
+        "boid",
+        "obstacle"
+      ]
+    }
+  },
+  "agents": {
+    "boid": {
+      "kind": "agent",
+      "label": "Boid",
+      "pluralLabel": "Boids",
+      "description": "A boid. Red boids steer only around obstacles; blue ones apply four steering rules in order of priority.",
+      "attributes": {
+        "team": {
+          "type": "state",
+          "label": "Team",
+          "description": "Red boids steer only around obstacles; blue boids also keep from colliding, head for their flock and align with it.",
+          "options": {
+            "red": {
+              "label": "Red"
+            },
+            "blue": {
+              "label": "Blue"
+            }
+          },
+          "defaultOption": "red"
+        },
+        "heading": {
+          "type": "real",
+          "label": "Heading",
+          "description": "The direction the boid is going, in radians.",
+          "default": 0
+        },
+        "velocity": {
+          "type": "real",
+          "label": "Velocity",
+          "description": "How far the boid moves each period.",
+          "default": 1
+        },
+        "prioritySet": {
+          "type": "boolean",
+          "label": "Steered",
+          "description": "Whether a rule has already steered the boid this period; the rules after it leave the heading alone.",
+          "default": false
+        },
+        "flockX": {
+          "type": "real",
+          "label": "Flock, first axis",
+          "description": "The sum of the ways to the team-mates in the flock, along the first axis.",
+          "default": 0
+        },
+        "flockY": {
+          "type": "real",
+          "label": "Flock, second axis",
+          "description": "The sum of the ways to the team-mates in the flock, along the second axis.",
+          "default": 0
+        },
+        "flockSize": {
+          "type": "integer",
+          "label": "Flock size",
+          "description": "How many team-mates are in the flock.",
+          "default": 0
+        },
+        "cosSum": {
+          "type": "real",
+          "label": "Heading cosines",
+          "description": "The sum of the cosines of the team-mates' headings.",
+          "default": 0
+        },
+        "sinSum": {
+          "type": "real",
+          "label": "Heading sines",
+          "description": "The sum of the sines of the team-mates' headings.",
+          "default": 0
+        },
+        "alignSize": {
+          "type": "integer",
+          "label": "Team-mates in sight",
+          "description": "How many team-mates are within the heading range.",
+          "default": 0
+        },
+        "mateDistance": {
+          "type": "real",
+          "derived": true,
+          "label": "Distance to nearest team-mate",
+          "description": "How far the nearest team-mate is."
+        },
+        "headingCos": {
+          "type": "real",
+          "derived": true,
+          "label": "Heading cosine",
+          "description": "The cosine of the heading."
+        },
+        "headingSin": {
+          "type": "real",
+          "derived": true,
+          "label": "Heading sine",
+          "description": "The sine of the heading."
+        }
+      },
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "space": "world",
+          "description": "A boid starts on a random heading, at the initial velocity.",
+          "targets": [
+            "aim",
+            "pace"
+          ]
+        },
+        "aim": {
+          "kind": "evaluate",
+          "description": "A heading drawn at random from a whole turn.",
+          "selected": "start",
+          "function": "randomToLimit",
+          "inputs": [
+            {
+              "literal": 6.283185307179586,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "keepAim"
+          ]
+        },
+        "keepAim": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "boid.heading",
+          "parameter": {
+            "evaluate": "aim"
+          }
+        },
+        "pace": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "boid.velocity",
+          "parameter": {
+            "attribute": "initialVelocity"
+          }
+        },
+        "iterate": {
+          "kind": "rule",
+          "label": "Iterate",
+          "description": "Clears the marker that a rule has already steered this boid.",
+          "space": "world",
+          "targets": [
+            "clear"
+          ]
+        },
+        "clear": {
+          "kind": "set",
+          "selected": "iterate",
+          "attribute": "boid.prioritySet",
+          "parameter": {
+            "literal": false
+          }
+        },
+        "avoidObstacles": {
+          "kind": "rule",
+          "label": "Avoid Obstacles Rule",
+          "description": "Finds the closest obstacle within range and heads directly away from it.",
+          "space": "world",
+          "targets": [
+            "nearObstacle"
+          ]
+        },
+        "nearObstacle": {
+          "kind": "select",
+          "selected": "avoidObstacles",
+          "agent": "obstacle",
+          "space": "world",
+          "targets": [
+            "nearObstacleNearest",
+            "nearObstacleWithin",
+            "nearObstacleApart"
+          ]
+        },
+        "nearObstacleGap": {
+          "kind": "evaluate",
+          "selected": "nearObstacle",
+          "function": "distance"
+        },
+        "nearObstacleNearest": {
+          "kind": "query",
+          "selected": "nearObstacle",
+          "function": "nearest",
+          "targets": [
+            "nearObstacleSees"
+          ]
+        },
+        "nearObstacleWithin": {
+          "kind": "query",
+          "selected": "nearObstacle",
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "initialObstacleAvoidanceRange"
+            }
+          ],
+          "targets": [
+            "nearObstacleSees"
+          ]
+        },
+        "nearObstacleApart": {
+          "kind": "query",
+          "selected": "nearObstacle",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "nearObstacleGap"
+            },
+            {
+              "literal": 0,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "nearObstacleSees"
+          ]
+        },
+        "nearObstacleSees": {
+          "kind": "all",
+          "selected": "nearObstacle",
+          "targets": [
+            "avoidObstaclesTurn"
+          ]
+        },
+        "avoidObstaclesPickX": {
+          "kind": "evaluate",
+          "selected": "nearObstacle",
+          "function": "locationX"
+        },
+        "avoidObstaclesPickY": {
+          "kind": "evaluate",
+          "selected": "nearObstacle",
+          "function": "locationY"
+        },
+        "avoidObstaclesMyX": {
+          "kind": "evaluate",
+          "selected": "avoidObstacles",
+          "function": "locationX"
+        },
+        "avoidObstaclesMyY": {
+          "kind": "evaluate",
+          "selected": "avoidObstacles",
+          "function": "locationY"
+        },
+        "avoidObstaclesDx": {
+          "kind": "evaluate",
+          "selected": "nearObstacle",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "avoidObstaclesPickX"
+            },
+            {
+              "evaluate": "avoidObstaclesMyX"
+            }
+          ]
+        },
+        "avoidObstaclesDy": {
+          "kind": "evaluate",
+          "selected": "nearObstacle",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "avoidObstaclesPickY"
+            },
+            {
+              "evaluate": "avoidObstaclesMyY"
+            }
+          ]
+        },
+        "avoidObstaclesAngle": {
+          "kind": "evaluate",
+          "selected": "nearObstacle",
+          "function": "atan2",
+          "inputs": [
+            {
+              "evaluate": "avoidObstaclesDy"
+            },
+            {
+              "evaluate": "avoidObstaclesDx"
+            }
+          ]
+        },
+        "avoidObstaclesAway": {
+          "kind": "evaluate",
+          "description": "The heading turned half a turn: straight away.",
+          "selected": "nearObstacle",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "avoidObstaclesAngle"
+            },
+            {
+              "literal": 3.141592653589793,
+              "type": "real"
+            }
+          ]
+        },
+        "avoidObstaclesTurn": {
+          "kind": "set",
+          "selected": "avoidObstacles",
+          "attribute": "boid.heading",
+          "parameter": {
+            "evaluate": "avoidObstaclesAway"
+          },
+          "targets": [
+            "avoidObstaclesClaim"
+          ]
+        },
+        "avoidObstaclesClaim": {
+          "kind": "set",
+          "description": "A higher-priority rule has acted: the ones after it leave the heading alone.",
+          "selected": "avoidObstacles",
+          "attribute": "boid.prioritySet",
+          "parameter": {
+            "literal": true
+          }
+        },
+        "avoidCollisions": {
+          "kind": "rule",
+          "label": "Avoid Collisions Rule",
+          "description": "If the closest team-mate is within the collision range, heads directly away from it.",
+          "space": "world",
+          "targets": [
+            "avoidCollisionsBlue",
+            "avoidCollisionsFree"
+          ]
+        },
+        "avoidCollisionsBlue": {
+          "kind": "query",
+          "selected": "avoidCollisions",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "boid.team",
+              "selected": "avoidCollisions"
+            },
+            {
+              "option": "boid.team.blue"
+            }
+          ],
+          "targets": [
+            "avoidCollisionsGo"
+          ]
+        },
+        "avoidCollisionsFree": {
+          "kind": "query",
+          "selected": "avoidCollisions",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "boid.prioritySet",
+              "selected": "avoidCollisions"
+            },
+            {
+              "literal": false
+            }
+          ],
+          "targets": [
+            "avoidCollisionsGo"
+          ]
+        },
+        "avoidCollisionsGo": {
+          "kind": "all",
+          "selected": "avoidCollisions",
+          "targets": [
+            "collider"
+          ]
+        },
+        "collider": {
+          "kind": "select",
+          "selected": "avoidCollisions",
+          "agent": "boid",
+          "space": "world",
+          "targets": [
+            "colliderWithin",
+            "colliderApart",
+            "colliderTeam",
+            "colliderNearest"
+          ]
+        },
+        "colliderGap": {
+          "kind": "evaluate",
+          "selected": "collider",
+          "function": "distance"
+        },
+        "colliderWithin": {
+          "kind": "query",
+          "selected": "collider",
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "initialCollisionRange"
+            }
+          ],
+          "targets": [
+            "colliderSees"
+          ]
+        },
+        "colliderApart": {
+          "kind": "query",
+          "selected": "collider",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "colliderGap"
+            },
+            {
+              "literal": 0,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "colliderSees"
+          ]
+        },
+        "colliderTeam": {
+          "kind": "query",
+          "selected": "collider",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "boid.team",
+              "selected": "collider"
+            },
+            {
+              "attribute": "boid.team",
+              "selected": "avoidCollisions"
+            }
+          ],
+          "targets": [
+            "colliderSees"
+          ]
+        },
+        "colliderNearest": {
+          "kind": "query",
+          "selected": "collider",
+          "function": "nearest",
+          "targets": [
+            "colliderSees"
+          ]
+        },
+        "colliderSees": {
+          "kind": "all",
+          "selected": "collider",
+          "targets": [
+            "avoidCollisionsTurn"
+          ]
+        },
+        "avoidCollisionsPickX": {
+          "kind": "evaluate",
+          "selected": "collider",
+          "function": "locationX"
+        },
+        "avoidCollisionsPickY": {
+          "kind": "evaluate",
+          "selected": "collider",
+          "function": "locationY"
+        },
+        "avoidCollisionsMyX": {
+          "kind": "evaluate",
+          "selected": "avoidCollisions",
+          "function": "locationX"
+        },
+        "avoidCollisionsMyY": {
+          "kind": "evaluate",
+          "selected": "avoidCollisions",
+          "function": "locationY"
+        },
+        "avoidCollisionsDx": {
+          "kind": "evaluate",
+          "selected": "collider",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "avoidCollisionsPickX"
+            },
+            {
+              "evaluate": "avoidCollisionsMyX"
+            }
+          ]
+        },
+        "avoidCollisionsDy": {
+          "kind": "evaluate",
+          "selected": "collider",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "avoidCollisionsPickY"
+            },
+            {
+              "evaluate": "avoidCollisionsMyY"
+            }
+          ]
+        },
+        "avoidCollisionsAngle": {
+          "kind": "evaluate",
+          "selected": "collider",
+          "function": "atan2",
+          "inputs": [
+            {
+              "evaluate": "avoidCollisionsDy"
+            },
+            {
+              "evaluate": "avoidCollisionsDx"
+            }
+          ]
+        },
+        "avoidCollisionsAway": {
+          "kind": "evaluate",
+          "description": "The heading turned half a turn: straight away.",
+          "selected": "collider",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "avoidCollisionsAngle"
+            },
+            {
+              "literal": 3.141592653589793,
+              "type": "real"
+            }
+          ]
+        },
+        "avoidCollisionsTurn": {
+          "kind": "set",
+          "selected": "avoidCollisions",
+          "attribute": "boid.heading",
+          "parameter": {
+            "evaluate": "avoidCollisionsAway"
+          },
+          "targets": [
+            "avoidCollisionsClaim"
+          ]
+        },
+        "avoidCollisionsClaim": {
+          "kind": "set",
+          "description": "A higher-priority rule has acted: the ones after it leave the heading alone.",
+          "selected": "avoidCollisions",
+          "attribute": "boid.prioritySet",
+          "parameter": {
+            "literal": true
+          }
+        },
+        "cohesion": {
+          "kind": "rule",
+          "label": "Cohesion Rule",
+          "description": "If the centre of the team-mates within the flock range is farther away than the clumping range, heads for it. Each mate's place is taken as the shorter way round the plane.",
+          "space": "world",
+          "targets": [
+            "cohesionBlue",
+            "cohesionFree"
+          ]
+        },
+        "cohesionBlue": {
+          "kind": "query",
+          "selected": "cohesion",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "boid.team",
+              "selected": "cohesion"
+            },
+            {
+              "option": "boid.team.blue"
+            }
+          ],
+          "targets": [
+            "cohesionGo"
+          ]
+        },
+        "cohesionFree": {
+          "kind": "query",
+          "selected": "cohesion",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "boid.prioritySet",
+              "selected": "cohesion"
+            },
+            {
+              "literal": false
+            }
+          ],
+          "targets": [
+            "cohesionGo"
+          ]
+        },
+        "cohesionGo": {
+          "kind": "all",
+          "selected": "cohesion",
+          "targets": [
+            "cohesionZeroX",
+            "cohesionAny"
+          ]
+        },
+        "cohesionZeroX": {
+          "kind": "set",
+          "selected": "cohesion",
+          "attribute": "boid.flockX",
+          "parameter": {
+            "literal": 0,
+            "type": "real"
+          },
+          "targets": [
+            "cohesionZeroY"
+          ]
+        },
+        "cohesionZeroY": {
+          "kind": "set",
+          "selected": "cohesion",
+          "attribute": "boid.flockY",
+          "parameter": {
+            "literal": 0,
+            "type": "real"
+          },
+          "targets": [
+            "cohesionZeroSize"
+          ]
+        },
+        "cohesionZeroSize": {
+          "kind": "set",
+          "selected": "cohesion",
+          "attribute": "boid.flockSize",
+          "parameter": {
+            "literal": 0
+          },
+          "targets": [
+            "flockmate"
+          ]
+        },
+        "flockmate": {
+          "kind": "select",
+          "selected": "cohesion",
+          "agent": "boid",
+          "space": "world",
+          "targets": [
+            "flockmateWithin",
+            "flockmateApart",
+            "flockmateTeam",
+            "flockmateEvery"
+          ]
+        },
+        "flockmateGap": {
+          "kind": "evaluate",
+          "selected": "flockmate",
+          "function": "distance"
+        },
+        "flockmateWithin": {
+          "kind": "query",
+          "selected": "flockmate",
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "initialFlockRange"
+            }
+          ],
+          "targets": [
+            "flockmateSees"
+          ]
+        },
+        "flockmateApart": {
+          "kind": "query",
+          "selected": "flockmate",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "flockmateGap"
+            },
+            {
+              "literal": 0,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "flockmateSees"
+          ]
+        },
+        "flockmateTeam": {
+          "kind": "query",
+          "selected": "flockmate",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "boid.team",
+              "selected": "flockmate"
+            },
+            {
+              "attribute": "boid.team",
+              "selected": "cohesion"
+            }
+          ],
+          "targets": [
+            "flockmateSees"
+          ]
+        },
+        "flockmateEvery": {
+          "kind": "query",
+          "selected": "flockmate",
+          "function": "all",
+          "targets": [
+            "flockmateSees"
+          ]
+        },
+        "flockmateSees": {
+          "kind": "all",
+          "selected": "flockmate",
+          "targets": [
+            "keepFlockX"
+          ]
+        },
+        "flockmateX": {
+          "kind": "evaluate",
+          "selected": "flockmate",
+          "function": "locationX"
+        },
+        "flockmateMyX": {
+          "kind": "evaluate",
+          "selected": "cohesion",
+          "function": "locationX"
+        },
+        "flockmateMyY": {
+          "kind": "evaluate",
+          "selected": "cohesion",
+          "function": "locationY"
+        },
+        "flockmateY": {
+          "kind": "evaluate",
+          "selected": "flockmate",
+          "function": "locationY"
+        },
+        "flockmateDx": {
+          "kind": "evaluate",
+          "selected": "flockmate",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "flockmateX"
+            },
+            {
+              "evaluate": "flockmateMyX"
+            }
+          ]
+        },
+        "flockmateDy": {
+          "kind": "evaluate",
+          "selected": "flockmate",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "flockmateY"
+            },
+            {
+              "evaluate": "flockmateMyY"
+            }
+          ]
+        },
+        "flockmateRelX": {
+          "kind": "evaluate",
+          "description": "The way to the mate along the first axis, the shorter way round the plane.",
+          "selected": "flockmate",
+          "function": "IEEEremainder",
+          "inputs": [
+            {
+              "evaluate": "flockmateDx"
+            },
+            {
+              "attribute": "world.width"
+            }
+          ]
+        },
+        "flockmateRelY": {
+          "kind": "evaluate",
+          "description": "The way to the mate along the second axis, the shorter way round the plane.",
+          "selected": "flockmate",
+          "function": "IEEEremainder",
+          "inputs": [
+            {
+              "evaluate": "flockmateDy"
+            },
+            {
+              "attribute": "world.height"
+            }
+          ]
+        },
+        "flockmateSumX": {
+          "kind": "evaluate",
+          "selected": "flockmate",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "boid.flockX",
+              "selected": "cohesion"
+            },
+            {
+              "evaluate": "flockmateRelX"
+            }
+          ]
+        },
+        "flockmateSumY": {
+          "kind": "evaluate",
+          "selected": "flockmate",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "boid.flockY",
+              "selected": "cohesion"
+            },
+            {
+              "evaluate": "flockmateRelY"
+            }
+          ]
+        },
+        "flockmateCount": {
+          "kind": "evaluate",
+          "selected": "flockmate",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "boid.flockSize",
+              "selected": "cohesion"
+            }
+          ]
+        },
+        "keepFlockX": {
+          "kind": "set",
+          "selected": "cohesion",
+          "attribute": "boid.flockX",
+          "parameter": {
+            "evaluate": "flockmateSumX"
+          },
+          "targets": [
+            "keepFlockY"
+          ]
+        },
+        "keepFlockY": {
+          "kind": "set",
+          "selected": "cohesion",
+          "attribute": "boid.flockY",
+          "parameter": {
+            "evaluate": "flockmateSumY"
+          },
+          "targets": [
+            "keepFlockSize"
+          ]
+        },
+        "keepFlockSize": {
+          "kind": "set",
+          "selected": "cohesion",
+          "attribute": "boid.flockSize",
+          "parameter": {
+            "evaluate": "flockmateCount"
+          }
+        },
+        "cohesionAny": {
+          "kind": "query",
+          "selected": "cohesion",
+          "function": "greater",
+          "inputs": [
+            {
+              "attribute": "boid.flockSize",
+              "selected": "cohesion"
+            },
+            {
+              "literal": 0
+            }
+          ],
+          "targets": [
+            "cohesionFar"
+          ]
+        },
+        "cohesionCx": {
+          "kind": "evaluate",
+          "description": "The centre of the flock, relative to the boid, along the first axis.",
+          "selected": "cohesion",
+          "function": "div",
+          "inputs": [
+            {
+              "attribute": "boid.flockX",
+              "selected": "cohesion"
+            },
+            {
+              "attribute": "boid.flockSize",
+              "selected": "cohesion"
+            }
+          ]
+        },
+        "cohesionCy": {
+          "kind": "evaluate",
+          "description": "The centre of the flock, relative to the boid, along the second axis.",
+          "selected": "cohesion",
+          "function": "div",
+          "inputs": [
+            {
+              "attribute": "boid.flockY",
+              "selected": "cohesion"
+            },
+            {
+              "attribute": "boid.flockSize",
+              "selected": "cohesion"
+            }
+          ]
+        },
+        "cohesionLength": {
+          "kind": "evaluate",
+          "description": "How far the centre of the flock is.",
+          "selected": "cohesion",
+          "function": "hypotuneuse",
+          "inputs": [
+            {
+              "evaluate": "cohesionCx"
+            },
+            {
+              "evaluate": "cohesionCy"
+            }
+          ]
+        },
+        "cohesionFar": {
+          "kind": "query",
+          "selected": "cohesion",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "cohesionLength"
+            },
+            {
+              "attribute": "initialClumpingRange"
+            }
+          ],
+          "targets": [
+            "cohesionHead"
+          ]
+        },
+        "cohesionAngle": {
+          "kind": "evaluate",
+          "selected": "cohesion",
+          "function": "atan2",
+          "inputs": [
+            {
+              "evaluate": "cohesionCy"
+            },
+            {
+              "evaluate": "cohesionCx"
+            }
+          ]
+        },
+        "cohesionHead": {
+          "kind": "set",
+          "selected": "cohesion",
+          "attribute": "boid.heading",
+          "parameter": {
+            "evaluate": "cohesionAngle"
+          },
+          "targets": [
+            "cohesionClaim"
+          ]
+        },
+        "cohesionClaim": {
+          "kind": "set",
+          "description": "A higher-priority rule has acted: the ones after it leave the heading alone.",
+          "selected": "cohesion",
+          "attribute": "boid.prioritySet",
+          "parameter": {
+            "literal": true
+          }
+        },
+        "alignHeading": {
+          "kind": "rule",
+          "label": "Alignment Rule",
+          "description": "Sets the heading to the mean of its own and the average heading of the team-mates within the heading range, and claims the turn whether or not there are any.",
+          "space": "world",
+          "targets": [
+            "alignHeadingBlue",
+            "alignHeadingFree"
+          ]
+        },
+        "alignHeadingBlue": {
+          "kind": "query",
+          "selected": "alignHeading",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "boid.team",
+              "selected": "alignHeading"
+            },
+            {
+              "option": "boid.team.blue"
+            }
+          ],
+          "targets": [
+            "alignHeadingGo"
+          ]
+        },
+        "alignHeadingFree": {
+          "kind": "query",
+          "selected": "alignHeading",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "boid.prioritySet",
+              "selected": "alignHeading"
+            },
+            {
+              "literal": false
+            }
+          ],
+          "targets": [
+            "alignHeadingGo"
+          ]
+        },
+        "alignHeadingGo": {
+          "kind": "all",
+          "selected": "alignHeading",
+          "targets": [
+            "alignZeroCos",
+            "alignAny",
+            "alignClaim"
+          ]
+        },
+        "alignZeroCos": {
+          "kind": "set",
+          "selected": "alignHeading",
+          "attribute": "boid.cosSum",
+          "parameter": {
+            "literal": 0,
+            "type": "real"
+          },
+          "targets": [
+            "alignZeroSin"
+          ]
+        },
+        "alignZeroSin": {
+          "kind": "set",
+          "selected": "alignHeading",
+          "attribute": "boid.sinSum",
+          "parameter": {
+            "literal": 0,
+            "type": "real"
+          },
+          "targets": [
+            "alignZeroSize"
+          ]
+        },
+        "alignZeroSize": {
+          "kind": "set",
+          "selected": "alignHeading",
+          "attribute": "boid.alignSize",
+          "parameter": {
+            "literal": 0
+          },
+          "targets": [
+            "flock"
+          ]
+        },
+        "flock": {
+          "kind": "select",
+          "selected": "alignHeading",
+          "agent": "boid",
+          "space": "world",
+          "targets": [
+            "flockWithin",
+            "flockApart",
+            "flockTeam",
+            "flockEvery"
+          ]
+        },
+        "flockGap": {
+          "kind": "evaluate",
+          "selected": "flock",
+          "function": "distance"
+        },
+        "flockWithin": {
+          "kind": "query",
+          "selected": "flock",
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "initialHeadingRange"
+            }
+          ],
+          "targets": [
+            "flockSees"
+          ]
+        },
+        "flockApart": {
+          "kind": "query",
+          "selected": "flock",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "flockGap"
+            },
+            {
+              "literal": 0,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "flockSees"
+          ]
+        },
+        "flockTeam": {
+          "kind": "query",
+          "selected": "flock",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "boid.team",
+              "selected": "flock"
+            },
+            {
+              "attribute": "boid.team",
+              "selected": "alignHeading"
+            }
+          ],
+          "targets": [
+            "flockSees"
+          ]
+        },
+        "flockEvery": {
+          "kind": "query",
+          "selected": "flock",
+          "function": "all",
+          "targets": [
+            "flockSees"
+          ]
+        },
+        "flockSees": {
+          "kind": "all",
+          "selected": "flock",
+          "targets": [
+            "keepCosSum",
+            "keepSinSum",
+            "keepAlignSize"
+          ]
+        },
+        "flockCos": {
+          "kind": "evaluate",
+          "selected": "flock",
+          "function": "cos",
+          "inputs": [
+            {
+              "attribute": "boid.heading",
+              "selected": "flock"
+            }
+          ]
+        },
+        "flockSin": {
+          "kind": "evaluate",
+          "selected": "flock",
+          "function": "sin",
+          "inputs": [
+            {
+              "attribute": "boid.heading",
+              "selected": "flock"
+            }
+          ]
+        },
+        "flockCosSum": {
+          "kind": "evaluate",
+          "selected": "flock",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "boid.cosSum",
+              "selected": "alignHeading"
+            },
+            {
+              "evaluate": "flockCos"
+            }
+          ]
+        },
+        "flockSinSum": {
+          "kind": "evaluate",
+          "selected": "flock",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "boid.sinSum",
+              "selected": "alignHeading"
+            },
+            {
+              "evaluate": "flockSin"
+            }
+          ]
+        },
+        "flockAlignCount": {
+          "kind": "evaluate",
+          "selected": "flock",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "boid.alignSize",
+              "selected": "alignHeading"
+            }
+          ]
+        },
+        "keepCosSum": {
+          "kind": "set",
+          "selected": "alignHeading",
+          "attribute": "boid.cosSum",
+          "parameter": {
+            "evaluate": "flockCosSum"
+          }
+        },
+        "keepSinSum": {
+          "kind": "set",
+          "selected": "alignHeading",
+          "attribute": "boid.sinSum",
+          "parameter": {
+            "evaluate": "flockSinSum"
+          }
+        },
+        "keepAlignSize": {
+          "kind": "set",
+          "selected": "alignHeading",
+          "attribute": "boid.alignSize",
+          "parameter": {
+            "evaluate": "flockAlignCount"
+          }
+        },
+        "alignAny": {
+          "kind": "query",
+          "selected": "alignHeading",
+          "function": "greater",
+          "inputs": [
+            {
+              "attribute": "boid.alignSize",
+              "selected": "alignHeading"
+            },
+            {
+              "literal": 0
+            }
+          ],
+          "targets": [
+            "alignKeep"
+          ]
+        },
+        "alignAverage": {
+          "kind": "evaluate",
+          "description": "The average heading of the flock: the angle of the sum of their unit vectors.",
+          "selected": "alignHeading",
+          "function": "atan2",
+          "inputs": [
+            {
+              "attribute": "boid.sinSum",
+              "selected": "alignHeading"
+            },
+            {
+              "attribute": "boid.cosSum",
+              "selected": "alignHeading"
+            }
+          ]
+        },
+        "alignSum": {
+          "kind": "evaluate",
+          "selected": "alignHeading",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "boid.heading",
+              "selected": "alignHeading"
+            },
+            {
+              "evaluate": "alignAverage"
+            }
+          ]
+        },
+        "alignHalf": {
+          "kind": "evaluate",
+          "description": "Half way between its own heading and the flock average.",
+          "selected": "alignHeading",
+          "function": "div",
+          "inputs": [
+            {
+              "evaluate": "alignSum"
+            },
+            {
+              "literal": 2,
+              "type": "real"
+            }
+          ]
+        },
+        "alignKeep": {
+          "kind": "set",
+          "selected": "alignHeading",
+          "attribute": "boid.heading",
+          "parameter": {
+            "evaluate": "alignHalf"
+          }
+        },
+        "alignClaim": {
+          "kind": "set",
+          "description": "Always claims the turn.",
+          "selected": "alignHeading",
+          "attribute": "boid.prioritySet",
+          "parameter": {
+            "literal": true
+          }
+        },
+        "movement": {
+          "kind": "rule",
+          "label": "Movement",
+          "description": "Moves the boid along its heading, by its velocity, round the edge of the plane.",
+          "space": "world",
+          "targets": [
+            "fly"
+          ]
+        },
+        "fly": {
+          "kind": "move",
+          "selected": "movement",
+          "heading": {
+            "attribute": "boid.heading",
+            "selected": "movement"
+          },
+          "distance": {
+            "attribute": "boid.velocity",
+            "selected": "movement"
+          }
+        },
+        "deriveMateDistance": {
+          "kind": "derive",
+          "description": "How far the nearest team-mate is.",
+          "attribute": "boid.mateDistance",
+          "space": "world",
+          "targets": [
+            "closestMate"
+          ]
+        },
+        "closestMate": {
+          "kind": "select",
+          "selected": "deriveMateDistance",
+          "agent": "boid",
+          "space": "world",
+          "targets": [
+            "closestMateNearest",
+            "closestMateTeam"
+          ]
+        },
+        "closestMateNearest": {
+          "kind": "query",
+          "selected": "closestMate",
+          "function": "nearest",
+          "targets": [
+            "closestMateOne"
+          ]
+        },
+        "closestMateTeam": {
+          "kind": "query",
+          "selected": "closestMate",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "boid.team",
+              "selected": "closestMate"
+            },
+            {
+              "attribute": "boid.team",
+              "selected": "deriveMateDistance"
+            }
+          ],
+          "targets": [
+            "closestMateOne"
+          ]
+        },
+        "closestMateOne": {
+          "kind": "all",
+          "selected": "closestMate",
+          "targets": [
+            "closestMateDistance"
+          ]
+        },
+        "closestMateDistance": {
+          "kind": "evaluate",
+          "selected": "closestMate",
+          "function": "distance"
+        },
+        "deriveCos": {
+          "kind": "derive",
+          "description": "The cosine of the heading.",
+          "attribute": "boid.headingCos",
+          "targets": [
+            "cosOfHeading"
+          ]
+        },
+        "cosOfHeading": {
+          "kind": "evaluate",
+          "selected": "deriveCos",
+          "function": "cos",
+          "inputs": [
+            {
+              "attribute": "boid.heading",
+              "selected": "deriveCos"
+            }
+          ]
+        },
+        "deriveSin": {
+          "kind": "derive",
+          "description": "The sine of the heading.",
+          "attribute": "boid.headingSin",
+          "targets": [
+            "sinOfHeading"
+          ]
+        },
+        "sinOfHeading": {
+          "kind": "evaluate",
+          "selected": "deriveSin",
+          "function": "sin",
+          "inputs": [
+            {
+              "attribute": "boid.heading",
+              "selected": "deriveSin"
+            }
+          ]
+        }
+      },
+      "styles": {
+        "teamStyle": {
+          "kind": "2d",
+          "description": "A blue boid is a blue dot and a red boid a red one.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "world",
+              "targets": [
+                "isBlueBoid"
+              ]
+            },
+            "isBlueBoid": {
+              "kind": "query",
+              "selected": "look",
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "boid.team"
+                },
+                {
+                  "option": "boid.team.blue"
+                }
+              ],
+              "targets": [
+                "blueColour",
+                "isRedBoid"
+              ]
+            },
+            "blueColour": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                }
+              ],
+              "targets": [
+                "blueFill"
+              ]
+            },
+            "blueFill": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "graphicFill"
+            },
+            "isRedBoid": {
+              "kind": "none",
+              "selected": "look",
+              "targets": [
+                "redColour"
+              ]
+            },
+            "redColour": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 1,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ],
+              "targets": [
+                "redFill"
+              ]
+            },
+            "redFill": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "graphicFill"
+            }
+          }
+        }
+      },
+      "execution": {
+        "order": "agent",
+        "rules": [
+          "iterate",
+          "avoidObstacles",
+          "avoidCollisions",
+          "cohesion",
+          "alignHeading",
+          "movement"
+        ]
+      }
+    },
+    "obstacle": {
+      "kind": "agent",
+      "label": "Obstacle",
+      "pluralLabel": "Obstacles",
+      "description": "A fixed obstacle that the boids steer away from.",
+      "styles": {
+        "obstacleStyle": {
+          "kind": "2d",
+          "description": "An obstacle is a black dot.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "world",
+              "targets": [
+                "black"
+              ]
+            },
+            "black": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ],
+              "targets": [
+                "fill"
+              ]
+            },
+            "fill": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "graphicFill"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -51,8 +51,35 @@ export interface TextParameter extends ParameterBase {
   readonly default: string;
 }
 
+/**
+ * A fixed number of numbers, such as the payoff of each action: one
+ * parameter that tools show as a row of fields (a table, for several of the
+ * same size and labels).
+ */
+export interface VectorParameter extends ParameterBase {
+  readonly type: 'vector';
+  /** Whether each item is a whole number or a real. */
+  readonly items: 'int' | 'real';
+  /** The number of items. */
+  readonly size: number;
+  readonly default: readonly number[];
+  /** Smallest and largest value of each item. */
+  readonly min?: number;
+  readonly max?: number;
+  /** Names of the items, in order, such as the actions A to F. */
+  readonly labels?: readonly string[];
+}
+
 export type Parameter =
-  IntParameter | RealParameter | BooleanParameter | ChoiceParameter | TextParameter;
+  | IntParameter
+  | RealParameter
+  | BooleanParameter
+  | ChoiceParameter
+  | TextParameter
+  | VectorParameter;
+
+/** A parameter value as a tool passes it: a number, text, a flag, or the numbers of a vector. */
+export type ParameterInput = number | string | boolean | readonly number[];
 
 /** The declared, typed parameters of a model, keyed by name. */
 export type ParameterSchema = Readonly<Record<string, Parameter>>;
@@ -65,7 +92,9 @@ export type ParameterValue<P extends Parameter> =
       ? boolean
       : P extends TextParameter
         ? string
-        : number;
+        : P extends VectorParameter
+          ? readonly number[]
+          : number;
 
 /** The resolved values for a schema: what a model reads while it runs. */
 export type ParameterValues<S extends ParameterSchema> = {
@@ -114,6 +143,28 @@ export const text = (defaultValue: string, options: ParameterBase = {}): TextPar
   ...options,
 });
 
+/** A parameter of a fixed number of numbers. */
+export const vector = (
+  defaultValue: readonly number[],
+  options: Omit<VectorParameter, 'type' | 'default' | 'size' | 'items'> & {
+    readonly items?: 'int' | 'real';
+  } = {},
+): VectorParameter => ({
+  type: 'vector',
+  items: 'real',
+  size: defaultValue.length,
+  default: Object.freeze([...defaultValue]),
+  ...options,
+});
+
+/** Whether two parameter values are the same: equal, or vectors of equal items. */
+export function sameValue(a: unknown, b: unknown): boolean {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((item, i) => item === b[i]);
+  }
+  return a === b;
+}
+
 /** Thrown when supplied parameter values do not fit a model's schema. */
 export class ParameterError extends Error {
   override readonly name = 'ParameterError';
@@ -143,6 +194,18 @@ function check(name: string, parameter: Parameter, value: unknown): void {
     case 'text':
       if (typeof value !== 'string') fail('text');
       return;
+    case 'vector': {
+      if (!Array.isArray(value) || value.length !== parameter.size) {
+        return fail(`${parameter.size} numbers`);
+      }
+      for (const item of value) {
+        if (typeof item !== 'number' || !Number.isFinite(item)) return fail('finite numbers');
+        if (parameter.items === 'int' && !Number.isInteger(item)) return fail('whole numbers');
+        if (parameter.min !== undefined && item < parameter.min) fail(`at least ${parameter.min}`);
+        if (parameter.max !== undefined && item > parameter.max) fail(`at most ${parameter.max}`);
+      }
+      return;
+    }
   }
 }
 
@@ -164,7 +227,7 @@ export function resolveParameters<S extends ParameterSchema>(
     const given = (supplied as Record<string, unknown>)[name];
     const value = given === undefined ? parameter.default : given;
     check(name, parameter, value);
-    values[name] = value;
+    values[name] = Array.isArray(value) ? Object.freeze([...value]) : value;
   }
   return Object.freeze(values) as ParameterValues<S>;
 }

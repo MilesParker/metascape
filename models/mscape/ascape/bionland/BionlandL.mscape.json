@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 2,
+  "id": "bionlandL",
+  "extends": "bionlandK",
+  "label": "Bionland: Step L",
+  "description": "The lattice now has a von Neumann neighborhood (four neighbors) instead of Moore (eight), which changes walking, diffusion and how far bions can follow energy. (Ascape org.ascape.examples.bionland.Model_L. Step L: switches the lattice to von Neumann and adds slider controls (not ported). Authors and citation are not stated in the sources.)",
+  "replace": {
+    "spaces.territory.description": "A von Neumann (four neighbours) lattice, joined at its edges into a torus.",
+    "spaces.territory.neighborhood": "vonNeumann"
+  }
+}

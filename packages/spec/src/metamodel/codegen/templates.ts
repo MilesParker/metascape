@@ -154,4 +154,13 @@ export const PURE_IMPLEMENTATIONS: ReadonlySet<string> = new Set([
   'ulp',
   'signum',
   'IEEEremainder',
+  'vector',
+  'length',
+  'item',
+  'setItem',
+  'shift',
+  'sum',
+  'hamming',
+  'binary',
+  'crossover',
 ]);

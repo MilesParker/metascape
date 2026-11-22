@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // SPDX-License-Identifier: EPL-2.0
-import { bool, choice, int, real, text } from '@metascape/engine';
+import { bool, choice, int, real, text, vector } from '@metascape/engine';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ParameterForm } from './parameter-form';
@@ -17,6 +17,21 @@ const schema = {
 const values = { count: 5, rate: 0.5, fast: false, mode: 'a', note: 'hi' };
 
 describe('ParameterForm', () => {
+  it('shows a vector as a field for each item, and reports the whole list', () => {
+    const onChange = vi.fn();
+    const vectors = {
+      payoff: vector([1, 2, 3], { label: 'Payoff', labels: ['A', 'B', 'C'], min: 0 }),
+    };
+    render(<ParameterForm schema={vectors} values={{ payoff: [1, 2, 3] }} onChange={onChange} />);
+    expect(screen.getByLabelText('Payoff B')).toHaveProperty('value', '2');
+    fireEvent.change(screen.getByLabelText('Payoff B'), { target: { value: '7' } });
+    expect(onChange).toHaveBeenLastCalledWith('payoff', [1, 7, 3]);
+    onChange.mockClear();
+    fireEvent.change(screen.getByLabelText('Payoff C'), { target: { value: '-1' } });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert').textContent).toMatch(/at least 0/);
+  });
+
   it('renders an input of the right type for each parameter, labelled', () => {
     render(<ParameterForm schema={schema} values={values} onChange={() => {}} />);
     expect(screen.getByLabelText('Count')).toHaveProperty('type', 'number');

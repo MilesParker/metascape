@@ -38,9 +38,9 @@ that effect is small at ABC's payoffs.
 2. **ConwayLifeSmallWorld.** Ascape's small-world lattice with its defaults (radius 1, no rewiring)
    is plain Moore Life with hard edges, which is what the legacy model runs and what is written. The
    coded port also made `radius` and `randomEdgeRatio` parameters, which the legacy model does not
-   have. They are not carried: rewiring needs a small-world network generator, which is on the roadmap's
-   list of gaps (for the small-world Epidemic). Retiring the coded port would drop those two
-   parameters.
+   have, so they are not carried (2026-11-22: the legacy model never sets them, so the mscape model is
+   the legacy model; the rewiring would be an addition, which flows could make now that a network can hold
+   a lattice's cells as nodes, but nothing needs it). Retiring the coded port would drop those two parameters.
 3. **Introductory Game of Life.** The random start and the three named patterns (placed at the middle
    with `location2D`, 13 selects) are in. The coded model's parameter for a periodic lattice was
    missing at first, since an mscape lattice's border rule was fixed in the model. Added afterwards

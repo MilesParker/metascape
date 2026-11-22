@@ -2,8 +2,10 @@
 import {
   readScapeSettings,
   resolveParameters,
+  sameValue,
   SettingsStore,
   type Model,
+  type ParameterInput,
   type ParameterSchema,
   type Runner,
   type ScapeSettings,
@@ -55,7 +57,7 @@ export interface Session {
   /** Applies pending parameter edits by restarting. */
   readonly apply: () => string | undefined;
   /** Restarts with these parameter values (and any pending ones). */
-  readonly restartWith: (values: Readonly<Record<string, number | string | boolean>>) => void;
+  readonly restartWith: (values: Readonly<Record<string, ParameterInput>>) => void;
   /** The model's runs, from its run specs, to choose from. */
   readonly runs: readonly RunSetup[];
   /** The name of the run last chosen; undefined for the model's defaults. */
@@ -76,8 +78,8 @@ const stopsFor = (setup: RunSetup | undefined) => ({
 function acceptedParameters(
   schema: ParameterSchema,
   given: WorkbenchSearch['p'],
-): Record<string, number | string | boolean> {
-  const accepted: Record<string, number | string | boolean> = {};
+): Record<string, ParameterInput> {
+  const accepted: Record<string, ParameterInput> = {};
   for (const [name, value] of Object.entries(given ?? {})) {
     if (schema[name] && validateParameter(schema, name, value) === undefined) {
       accepted[name] = value;
@@ -152,8 +154,8 @@ export function useSession(entry: ManifestModel, model: Model): Session {
   /** A run's parameter values, then those of the address, over the defaults. */
   const valuesFor = useCallback(
     (setup: RunSetup | undefined, p?: WorkbenchSearch['p']) => ({
-      ...(resolveParameters(schema) as Record<string, number | string | boolean>),
-      ...(setup?.parameters as Record<string, number | string | boolean> | undefined),
+      ...(resolveParameters(schema) as Record<string, ParameterInput>),
+      ...(setup?.parameters as Record<string, ParameterInput> | undefined),
       ...acceptedParameters(schema, p),
     }),
     [schema],
@@ -165,7 +167,7 @@ export function useSession(entry: ManifestModel, model: Model): Session {
     return {
       seed: search.seed ?? randomSeed(),
       parameters: {
-        ...(setup?.parameters as Record<string, number | string | boolean> | undefined),
+        ...(setup?.parameters as Record<string, ParameterInput> | undefined),
         ...acceptedParameters(schema, search.p),
       },
       ...(setup?.stopPeriod !== undefined && { stopPeriod: setup.stopPeriod }),
@@ -216,8 +218,10 @@ export function useSession(entry: ManifestModel, model: Model): Session {
   const currentSearch = useCallback(
     (extra: Partial<WorkbenchSearch> = {}): WorkbenchSearch => {
       const defaults = resolveParameters(schema) as Record<string, unknown>;
-      const live = runner.root.parameters as Record<string, number | string | boolean>;
-      const p = Object.fromEntries(Object.entries(live).filter(([n, v]) => defaults[n] !== v));
+      const live = runner.root.parameters as Record<string, ParameterInput>;
+      const p = Object.fromEntries(
+        Object.entries(live).filter(([n, v]) => !sameValue(defaults[n], v)),
+      );
       const c = extra.c ?? charts;
       return compact({
         seed: runner.root.seed,
@@ -333,7 +337,7 @@ export function useSession(entry: ManifestModel, model: Model): Session {
   const apply = parameters.apply;
 
   const restartWith = useCallback(
-    (values: Readonly<Record<string, number | string | boolean>>) => {
+    (values: Readonly<Record<string, ParameterInput>>) => {
       try {
         runner.restart({ parameters: { ...parameters.values, ...values } });
         parameters.discard();

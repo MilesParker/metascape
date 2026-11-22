@@ -3,6 +3,7 @@
 // The checker for the mscape model, which is derived from the
 // MetaABM metamodel (see ./types.ts for its provenance).
 import { coreLibrary } from './core-library';
+import { elementType, isLiftable, isVectorType, vectorOf, type VectorType } from './functions';
 import { formatPath, ModelFormatError, parseLibrary, parseModel } from './schema';
 import {
   ROOT_ACT_KINDS,
@@ -170,7 +171,7 @@ const isSpatial = (info: FunctionInfo) => info.libraries.includes('spatial');
  * prototypes, `state:owner.attribute` for the options of a state attribute, or
  * `none` for a function without a result.
  */
-type ValueType = PrototypeType | `state:${string}` | 'none';
+type ValueType = PrototypeType | `state:${string}` | VectorType | 'none';
 
 const isNumericType = (type: ValueType) =>
   type === 'integer' || type === 'real' || type === 'numeric';
@@ -179,6 +180,10 @@ const isNumericType = (type: ValueType) =>
 function fits(value: ValueType, expected: ValueType): boolean {
   if (value === 'none') return false;
   if (value === 'generic' || expected === 'generic') return true;
+  if (expected === 'vector') return isVectorType(value);
+  // A vector set to a vector attribute needs items that fit; a single value fills it.
+  if (isVectorType(expected)) return fits(elementType(value), elementType(expected));
+  if (isVectorType(value)) return false;
   switch (expected) {
     case 'numeric':
     case 'real':
@@ -207,6 +212,11 @@ function combine(types: readonly ValueType[]): ValueType {
 }
 
 function describeType(type: ValueType): string {
+  if (isVectorType(type))
+    return `a vector of ${describeType(elementType(type)).replace(/^an? /, '')}s`;
+  if (type === 'vector') return 'a vector';
+  if (type === 'element') return 'an item of a vector';
+  if (type === 'same') return "a value of the first input's type";
   if (type.startsWith('state:')) return `an option of \`${type.slice('state:'.length)}\``;
   switch (type) {
     case 'none':
@@ -302,7 +312,10 @@ class Checker {
       const visit = (members: Record<ActId, Act>) => {
         for (const act of Object.values(members)) {
           if (act.kind === 'group') visit(act.members);
-          else if (act.kind === 'buildGrid' && act.fillAgent !== undefined)
+          else if (
+            (act.kind === 'buildGrid' || act.kind === 'buildNetwork') &&
+            act.fillAgent !== undefined
+          )
             found.set(act.space, act.fillAgent);
         }
       };
@@ -466,15 +479,74 @@ class Checker {
         continue;
       }
       const numeric = attribute.type === 'integer' || attribute.type === 'real';
-      if (attribute.default !== undefined) {
-        const found = literalType(attribute.default);
-        if (!fits(found, attribute.type) || (attribute.type === 'integer' && found !== 'integer')) {
+      if (typeof attribute.size === 'string') {
+        const found = this.resolveAttribute(attribute.size, [...at, 'size']);
+        if (found) {
+          const sizing = found.attribute;
+          if (
+            sizing.type !== 'integer' ||
+            sizing.size !== undefined ||
+            attribute.size.includes('.')
+          ) {
+            this.error(
+              [...at, 'size'],
+              `The size of a vector is a number or an integer attribute of the model; \`${attribute.size}\` is ${attribute.size.includes('.') ? 'not of the model' : describeAttributeType(sizing)}.`,
+            );
+          }
+        }
+        if (attribute.itemLabels !== undefined || Array.isArray(attribute.default)) {
+          this.error(
+            [...at, attribute.itemLabels !== undefined ? 'itemLabels' : 'default'],
+            'A vector sized by an attribute has one default for every item, and no item labels, since its size is not known until the run is built.',
+          );
+        }
+      } else if (
+        attribute.itemLabels !== undefined &&
+        attribute.itemLabels.length !== (attribute.size ?? 0)
+      ) {
+        this.error(
+          [...at, 'itemLabels'],
+          attribute.size === undefined
+            ? 'Item labels are for a vector: give the attribute a `size`.'
+            : `The vector has ${attribute.size} items, and ${attribute.itemLabels.length} labels are given.`,
+        );
+      }
+      if (attribute.size !== undefined && attribute.gatherData) {
+        this.error(
+          [...at, 'gatherData'],
+          'A vector does not gather data: gather data on the single values worked out from it.',
+        );
+      }
+      const defaults = Array.isArray(attribute.default)
+        ? attribute.default
+        : attribute.default === undefined
+          ? []
+          : [attribute.default];
+      if (Array.isArray(attribute.default)) {
+        if (attribute.size === undefined) {
           this.error(
             [...at, 'default'],
-            `The default must be ${describeType(attribute.type)}; found ${JSON.stringify(attribute.default)}.`,
+            'A list of defaults is for a vector: give the attribute a `size`.',
+          );
+        } else if (
+          typeof attribute.size === 'number' &&
+          attribute.default.length !== attribute.size
+        ) {
+          this.error(
+            [...at, 'default'],
+            `The vector has ${attribute.size} items, and ${attribute.default.length} defaults are given.`,
           );
         }
       }
+      defaults.forEach((value, item) => {
+        const found = literalType(value);
+        if (!fits(found, attribute.type) || (attribute.type === 'integer' && found !== 'integer')) {
+          this.error(
+            Array.isArray(attribute.default) ? [...at, 'default', item] : [...at, 'default'],
+            `The default must be ${describeType(attribute.type)}; found ${JSON.stringify(value)}.`,
+          );
+        }
+      });
       for (const bound of ['min', 'max'] as const) {
         const limit = attribute[bound];
         if (limit === undefined) continue;
@@ -492,18 +564,13 @@ class Checker {
       if (min !== undefined && max !== undefined && min > max) {
         this.error([...at, 'max'], `\`max\` (${max}) is less than \`min\` (${min}).`);
       }
-      if (typeof attribute.default === 'number') {
-        if (min !== undefined && attribute.default < min) {
-          this.error(
-            [...at, 'default'],
-            `The default (${attribute.default}) is less than \`min\` (${min}).`,
-          );
+      for (const value of defaults) {
+        if (typeof value !== 'number') continue;
+        if (min !== undefined && value < min) {
+          this.error([...at, 'default'], `The default (${value}) is less than \`min\` (${min}).`);
         }
-        if (max !== undefined && attribute.default > max) {
-          this.error(
-            [...at, 'default'],
-            `The default (${attribute.default}) is more than \`max\` (${max}).`,
-          );
+        if (max !== undefined && value > max) {
+          this.error([...at, 'default'], `The default (${value}) is more than \`max\` (${max}).`);
         }
       }
     }
@@ -514,16 +581,32 @@ class Checker {
       this.warn(path, 'Geography spaces are not supported yet.');
       return;
     }
-    if (space.kind === 'network') return;
+    if (space.kind === 'network') {
+      const own = space.attributes ?? {};
+      if (space.size !== undefined) {
+        const attribute = own[space.size];
+        if (!attribute) {
+          this.error(
+            [...path, 'size'],
+            `\`${space.size}\` is not an attribute of this space. A size names one of the space's own attributes${suggestion(space.size, Object.keys(own))}.`,
+          );
+        } else if (attribute.type !== 'integer' || attribute.size !== undefined) {
+          this.error(
+            [...path, 'size'],
+            `The size \`${space.size}\` must be an integer; it is ${describeAttributeType(attribute)}.`,
+          );
+        }
+      } else if (space.multiOccupant !== undefined) {
+        this.error(
+          [...path, 'multiOccupant'],
+          'Only a network with a size has nodes of its own for agents to stand on.',
+        );
+      }
+      return;
+    }
     const attributes = space.attributes ?? {};
-    const seen = new Set<string>();
     space.dimensions.forEach((dimension, index) => {
       const at = [...path, 'dimensions', index];
-      if (seen.has(dimension)) {
-        this.error(at, `\`${dimension}\` is listed twice.`);
-        return;
-      }
-      seen.add(dimension);
       const attribute = attributes[dimension];
       if (!attribute) {
         this.error(
@@ -531,9 +614,10 @@ class Checker {
           `\`${dimension}\` is not an attribute of this space. A dimension names one of the space's own attributes${suggestion(dimension, Object.keys(attributes))}.`,
         );
       } else if (
-        space.kind === 'grid'
+        (attribute.type !== 'state' && attribute.size !== undefined) ||
+        (space.kind === 'grid'
           ? attribute.type !== 'integer'
-          : !isNumericType(attribute.type as ValueType)
+          : !isNumericType(attribute.type as ValueType))
       ) {
         this.error(
           at,
@@ -659,7 +743,8 @@ class Checker {
 
   /** The type of an attribute's values. */
   attributeType(ref: AttributeRef, attribute: Attribute): ValueType {
-    return attribute.type === 'state' ? `state:${ref}` : attribute.type;
+    if (attribute.type === 'state') return `state:${ref}`;
+    return attribute.size !== undefined ? vectorOf(attribute.type) : attribute.type;
   }
 }
 
@@ -818,7 +903,21 @@ class ActChecker {
         break;
       }
       case 'move':
-        this.resolveSelection(act.destination, [...path, 'destination']);
+        if (act.destination !== undefined) {
+          this.resolveSelection(act.destination, [...path, 'destination']);
+        }
+        if ((act.destination === undefined) === (act.heading === undefined)) {
+          checker.error(
+            path,
+            'A move has a destination to move to, or a heading to move along, and not both.',
+          );
+        }
+        if (act.heading !== undefined) {
+          this.checkValue(act.heading, [...path, 'heading'], 'numeric', 'The heading');
+        }
+        if (act.distance !== undefined) {
+          this.checkValue(act.distance, [...path, 'distance'], 'numeric', 'The distance');
+        }
         break;
       case 'connect':
       case 'replace':
@@ -827,6 +926,9 @@ class ActChecker {
         break;
       case 'disconnect':
         checker.resolveSpace(act.within, [...path, 'within'], 'network');
+        if (act.destination !== undefined) {
+          this.resolveSelection(act.destination, [...path, 'destination']);
+        }
         break;
       case 'cause': {
         const result = this.resolveAct(act.result, [...path, 'result']);
@@ -850,14 +952,28 @@ class ActChecker {
             buildGeography: 'geography',
           } as const
         )[act.kind];
-        checker.resolveSpace(act.space, [...path, 'space'], kind);
+        const built = checker.resolveSpace(act.space, [...path, 'space'], kind);
+        if (
+          act.kind === 'buildNetwork' &&
+          act.fillAgent !== undefined &&
+          built?.kind === 'network' &&
+          built.size === undefined
+        ) {
+          checker.error(
+            [...path, 'fillAgent'],
+            'Only a network with a size has nodes of its own to fill; without one its nodes are the agents it holds.',
+          );
+        }
         act.agents?.forEach((agentId, index) =>
           checker.resolveAgent(agentId, [...path, 'agents', index]),
         );
         act.attributes?.forEach((ref, index) =>
           checker.resolveAttribute(ref, [...path, 'attributes', index]),
         );
-        if (act.kind === 'buildGrid' && act.fillAgent !== undefined) {
+        if (
+          (act.kind === 'buildGrid' || act.kind === 'buildNetwork') &&
+          act.fillAgent !== undefined
+        ) {
           checker.resolveAgent(act.fillAgent, [...path, 'fillAgent']);
         }
         if (act.kind === 'buildGeography')
@@ -964,7 +1080,8 @@ class ActChecker {
       this.checkValue(input, path, 'generic', name);
       return;
     }
-    this.checkValue(input, path, prototype.type, name);
+    const fn = this.checker.functions.get(functionId)?.fn;
+    this.checkValue(input, path, prototype.type, name, fn !== undefined && isLiftable(fn));
   }
 
   // ───────────────────────────── Values ─────────────────────────────
@@ -973,11 +1090,19 @@ class ActChecker {
    * Resolves the references of a value and checks that its type fits
    * `expected`. `subject` names the place the value goes, for messages.
    */
-  private checkValue(value: Value, path: Path, expected: ValueType, subject: string): void {
-    const type = this.valueType(value, path, true);
+  private checkValue(
+    value: Value,
+    path: Path,
+    expected: ValueType,
+    subject: string,
+    lifted = false,
+  ): void {
+    const found = this.valueType(value, path, true);
     if ('attribute' in value && value.selected !== undefined) {
       this.resolveSelection(value.selected, [...path, 'selected']);
     }
+    // Where a function applies to each item of a vector, a vector fits for its items.
+    const type = lifted && found !== undefined ? elementType(found) : found;
     if (type === undefined || fits(type, expected)) return;
     this.checker.error(
       path,
@@ -1065,21 +1190,37 @@ class ActChecker {
     this.computing.add(info.id);
     const fn = this.checker.functions.get(info.act.function)?.fn;
     let type: ValueType;
-    if (!fn) type = 'generic';
-    else if (isLogicalFunction(fn)) type = 'boolean';
-    else if (fn.kind === 'genericFunction' && !fn.output) type = 'none';
-    else if (
-      fn.kind === 'genericFunction' &&
-      fn.output &&
-      fn.output.type !== 'numeric' &&
-      fn.output.type !== 'generic'
-    ) {
-      type = fn.output.type;
+    if (!fn) {
+      type = 'generic';
     } else {
-      const types = (info.act.inputs ?? [])
-        .filter((input): input is Value => !('multiValue' in input))
-        .map((input) => this.valueType(input, info.path, false) ?? 'generic');
-      type = combine(types);
+      const types = (info.act.inputs ?? []).map((input): ValueType => {
+        if (!('multiValue' in input)) return this.valueType(input, info.path, false) ?? 'generic';
+        return combine(
+          input.multiValue.map((ref) => {
+            const found = this.checker.findAttribute(ref);
+            return found ? this.checker.attributeType(ref, found.attribute) : 'generic';
+          }),
+        );
+      });
+      const first = types.find(isVectorType);
+      const output = fn.kind === 'genericFunction' ? fn.output : undefined;
+      if (output?.type === 'vector') {
+        type = first ?? vectorOf(combine(types));
+      } else if (output?.type === 'element') {
+        type = first ? elementType(first) : 'generic';
+      } else if (output?.type === 'same') {
+        type = types[0] ?? 'generic';
+      } else {
+        let single: ValueType;
+        if (isLogicalFunction(fn)) single = 'boolean';
+        else if (fn.kind === 'genericFunction' && !output) single = 'none';
+        else if (output && output.type !== 'numeric' && output.type !== 'generic') {
+          single = output.type;
+        } else {
+          single = combine(types.map(elementType));
+        }
+        type = first && single !== 'none' && isLiftable(fn) ? vectorOf(single) : single;
+      }
     }
     this.computing.delete(info.id);
     this.resultTypes.set(info.id, type);
@@ -1221,8 +1362,15 @@ class ActChecker {
         this.requireUpstream(id, value.selected, [...at, 'selected'], SELECTION);
       }
     }
-    if (act.kind === 'move' || act.kind === 'connect' || act.kind === 'replace') {
-      this.requireUpstream(id, act.destination, [...path, 'destination'], SELECTION);
+    if (
+      act.kind === 'move' ||
+      act.kind === 'connect' ||
+      act.kind === 'replace' ||
+      act.kind === 'disconnect'
+    ) {
+      if (act.destination !== undefined) {
+        this.requireUpstream(id, act.destination, [...path, 'destination'], SELECTION);
+      }
     }
     if (LOGIC_KINDS.has(act.kind)) {
       (this.sources.get(id) ?? []).forEach((source) => {
@@ -1269,6 +1417,10 @@ class ActChecker {
     if (act.kind === 'set') reads.push([act.parameter, [...path, 'parameter'], true]);
     if ((act.kind === 'create' || act.kind === 'load') && act.agentCount)
       reads.push([act.agentCount, [...path, 'agentCount'], false]);
+    if (act.kind === 'move') {
+      if (act.heading) reads.push([act.heading, [...path, 'heading'], false]);
+      if (act.distance) reads.push([act.distance, [...path, 'distance'], false]);
+    }
     if (act.kind === 'query' || act.kind === 'evaluate') {
       act.inputs?.forEach((input, index) => {
         if (!('multiValue' in input)) reads.push([input, [...path, 'inputs', index], false]);
@@ -1363,7 +1515,10 @@ function describeValue(value: Value): string {
 }
 
 function describeAttributeType(attribute: Attribute): string {
-  return attribute.type === 'state' ? 'a state' : describeType(attribute.type);
+  if (attribute.type === 'state') return 'a state';
+  return attribute.size !== undefined
+    ? describeType(vectorOf(attribute.type))
+    : describeType(attribute.type);
 }
 
 /** The path of a child: `region.farmer` from `region` and `farmer`. */
@@ -1423,6 +1578,10 @@ function valuesWithPaths(act: Act, path: Path): [Value, Path][] {
   if (act.kind === 'set') values.push([act.parameter, [...path, 'parameter']]);
   if ((act.kind === 'create' || act.kind === 'load') && act.agentCount) {
     values.push([act.agentCount, [...path, 'agentCount']]);
+  }
+  if (act.kind === 'move') {
+    if (act.heading) values.push([act.heading, [...path, 'heading']]);
+    if (act.distance) values.push([act.distance, [...path, 'distance']]);
   }
   if (act.kind === 'query' || act.kind === 'evaluate') {
     act.inputs?.forEach((input, index) => {

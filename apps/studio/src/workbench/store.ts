@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import type { Agent, ScapeSettings, RootScape } from '@metascape/engine';
+import type { Agent, ParameterInput, ScapeSettings, RootScape } from '@metascape/engine';
 import type { GhostRun } from '@metascape/react';
 import { create } from 'zustand';
 import { readLocal, writeLocal } from '../lib/storage';
@@ -36,7 +36,7 @@ interface Hover {
 /** What a thing to try changed, so it can be undone. */
 export interface Tried {
   readonly title: string;
-  readonly parameters: Readonly<Record<string, number | string | boolean>>;
+  readonly parameters: Readonly<Record<string, ParameterInput>>;
   readonly rules: Readonly<Record<string, ScapeSettings>>;
 }
 

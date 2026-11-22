@@ -5,11 +5,12 @@ import {
   type Parameter,
   type ParameterSchema,
   type ParameterValues,
+  type VectorParameter,
 } from '@metascape/engine';
 import { useId, useState, type ReactElement } from 'react';
 
 /** A parameter value as the form handles it. */
-export type FormValue = number | string | boolean;
+export type FormValue = number | string | boolean | readonly number[];
 
 /** Props of {@link ParameterForm}. */
 export interface ParameterFormProps {
@@ -41,6 +42,68 @@ interface FieldProps {
   readonly value: FormValue | undefined;
   readonly schema: ParameterSchema;
   readonly onChange: (name: string, value: FormValue) => void;
+}
+
+interface VectorInputsProps {
+  readonly id: string;
+  readonly label: string;
+  readonly parameter: VectorParameter;
+  readonly items: readonly number[];
+  readonly describedBy: string | undefined;
+  readonly invalid: boolean;
+  readonly commit: (next: readonly number[]) => boolean;
+  readonly report: (message: string | undefined) => void;
+}
+
+/** A row of number fields, one for each item of a vector, each named by its label. */
+function VectorInputs({
+  id,
+  label,
+  parameter,
+  items,
+  describedBy,
+  invalid,
+  commit,
+  report,
+}: VectorInputsProps): ReactElement {
+  const [drafts, setDrafts] = useState<Readonly<Record<number, string>>>({});
+  const integer = parameter.items === 'int';
+  return (
+    <span className="ms-vector">
+      {items.map((item, at) => (
+        <input
+          key={at}
+          id={at === 0 ? id : undefined}
+          type="number"
+          inputMode={integer ? 'numeric' : 'decimal'}
+          step={integer ? 1 : 'any'}
+          aria-label={`${label} ${parameter.labels?.[at] ?? at + 1}`}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
+          {...(parameter.min !== undefined && { min: parameter.min })}
+          {...(parameter.max !== undefined && { max: parameter.max })}
+          value={drafts[at] ?? String(item)}
+          onChange={(event) => {
+            const text = event.target.value;
+            setDrafts((previous) => ({ ...previous, [at]: text }));
+            const parsed = parseNumber(text);
+            if (Number.isNaN(parsed)) {
+              report(`Parameter "${label}": expected a number`);
+              return;
+            }
+            commit(items.map((existing, i) => (i === at ? parsed : existing)));
+          }}
+          onBlur={() => setDrafts((previous) => omit(previous, at))}
+        />
+      ))}
+    </span>
+  );
+}
+
+function omit(record: Readonly<Record<number, string>>, key: number): Record<number, string> {
+  const rest = { ...record };
+  delete rest[key];
+  return rest;
 }
 
 function Field({ name, parameter, value, schema, onChange }: FieldProps): ReactElement {
@@ -98,6 +161,19 @@ function Field({ name, parameter, value, schema, onChange }: FieldProps): ReactE
         value={String(current)}
         aria-describedby={describedBy}
         onChange={(event) => commit(event.target.value)}
+      />
+    );
+  } else if (parameter.type === 'vector') {
+    control = (
+      <VectorInputs
+        id={id}
+        label={label}
+        parameter={parameter}
+        items={current as readonly number[]}
+        describedBy={describedBy}
+        invalid={problem !== undefined}
+        commit={commit}
+        report={setProblem}
       />
     );
   } else {

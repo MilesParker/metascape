@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 2,
+  "id": "bionlandF",
+  "extends": "bionlandE",
+  "label": "Bionland: Step F",
+  "description": "The same model as Step E; only the way it is drawn changes (bions as balls rather than squares). (Ascape org.ascape.examples.bionland.Model_F. Step F: only the overhead view changes, to ball images drawn in 15-pixel cells. Authors and citation are not stated in the sources.)"
+}

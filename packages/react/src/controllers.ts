@@ -6,7 +6,9 @@ import {
   ruleKey,
   type Agent,
   type Model,
+  sameValue,
   type Parameter,
+  type ParameterInput as EngineParameterInput,
   type ParameterSchema,
   type ParameterValues,
   type Runner,
@@ -26,7 +28,7 @@ import { useRunnerState } from './hooks';
  */
 
 /** A parameter value as editors handle it. */
-export type ParameterInput = number | string | boolean;
+export type ParameterInput = EngineParameterInput;
 type Values = Readonly<Record<string, ParameterInput>>;
 
 /** The engine's complaint about a value, or undefined when it is acceptable. */
@@ -137,7 +139,7 @@ export interface ParameterControllerOptions {
   readonly onApply?: (values: Values) => void;
 }
 
-const differs = (a: unknown, b: unknown): boolean => a !== b;
+const differs = (a: unknown, b: unknown): boolean => !sameValue(a, b);
 
 /**
  * Edits a model's parameters against a runner: live parameters change the
@@ -191,7 +193,7 @@ export function useParameterController<S extends ParameterSchema>(
       }
       setDrafts((previous) => {
         const next = { ...previous };
-        if (applied[name] === value) delete next[name];
+        if (sameValue(applied[name], value)) delete next[name];
         else next[name] = value;
         return next;
       });

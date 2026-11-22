@@ -70,6 +70,14 @@
         "epidemics",
         "networks"
       ]
+    },
+    {
+      "file": "Boids.mscape.json",
+      "mview": "Boids.mview.json",
+      "tags": [
+        "flocking",
+        "emergence"
+      ]
     }
   ]
 }

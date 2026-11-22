@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 2,
+  "id": "pd2dgaFurthest",
+  "extends": "pd2dga",
+  "label": "Spatial IPD (GA): PD2DGA_FURTHEST",
+  "description": "Plays the furthest neighbor: each player plays the neighbor whose chromosome is least like its own.",
+  "remove": [
+    "agents.player.acts.playRandomNeighbor",
+    "agents.player.acts.playRandomNeighborBias",
+    "agents.player.acts.playRandomNeighborPlays"
+  ],
+  "add": {
+    "agents.player.acts.playFurthest": {
+      "kind": "rule",
+      "description": "Plays the occupied neighbour whose chromosome is furthest from its own by Hamming distance, the most differing; ties at random; no play if no neighbour is occupied. The rule comes after Death in the rule list, as in the legacy rule order.",
+      "space": "environment",
+      "targets": [
+        "playFurthestBias"
+      ]
+    },
+    "agents.player.acts.playFurthestBias": {
+      "kind": "set",
+      "selected": "playFurthest",
+      "attribute": "player.bias",
+      "parameter": {
+        "literal": -1
+      },
+      "targets": [
+        "playFurthestPlays"
+      ]
+    },
+    "agents.player.acts.playFurthestPlays": {
+      "kind": "cause",
+      "selected": "playFurthest",
+      "result": "play"
+    }
+  },
+  "replace": {
+    "agents.player.execution.rules": [
+      "randomWalk",
+      "fissioning",
+      "update",
+      "death",
+      "playFurthest",
+      "crossover",
+      "mutation"
+    ]
+  }
+}

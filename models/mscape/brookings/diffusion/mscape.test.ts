@@ -7,7 +7,9 @@ import {
   bigAbcdefDiffusion,
 } from '../../../coded/brookings/diffusion/abcdef-models';
 import { abDiffusion } from '../../../coded/brookings/diffusion/ab-model';
+import type { Params } from '../../../catalog/compare';
 import { suiteLoaders } from '../../../catalog/suites';
+import { styleOf } from '../../../../packages/spec/src/metamodel';
 
 const codedSuite = await suiteLoaders['brookings-diffusion-coded']!();
 const suite = await suiteLoaders['brookings-diffusion']!();
@@ -91,6 +93,55 @@ describe('Diffusion, as mscape models', () => {
     expect(cells(bw)).toHaveLength(400);
     expect(bw.parameters.blackAndWhite).toBe(true);
     expect(big.parameters.blackAndWhite).toBe(false);
+  });
+
+  it('has the payoff matrix as one vector parameter for each characteristic, an item for each action', () => {
+    for (const [model, labels] of [
+      [abcDiffusionMscape, ['A', 'B', 'C']],
+      [abcdefDiffusionMscape, ['A', 'B', 'C', 'D', 'E', 'F']],
+    ] as const) {
+      const parameters = model.parameters as unknown as Record<string, object>;
+      expect(Object.keys(parameters).filter((name) => name.startsWith('matrix'))).toEqual([
+        'matrixH',
+        'matrixM',
+        'matrixL',
+      ]);
+      expect(parameters['matrixH']).toMatchObject({ type: 'vector', size: labels.length, labels });
+    }
+    expect((abcDiffusionMscape.parameters as unknown as Params)['matrixH']!.default).toEqual([
+      34, 42.5, 51,
+    ]);
+    expect((abcdefDiffusionMscape.parameters as unknown as Params)['matrixL']!.default).toEqual([
+      24, 0, 0, 6, 12, 18,
+    ]);
+  });
+
+  it('uses the matrix it is given: with no payoff worth weighing, a cell that decides plays the last action', () => {
+    const none = [0, 0, 0];
+    const root = make(abcDiffusionMscape, 3, { matrixH: none, matrixM: none, matrixL: none });
+    root.run(30);
+    expect(root.data.latest('cell.action.a')).toBe(0);
+    expect(root.data.latest('cell.action.c')).toBeGreaterThan(20);
+  });
+
+  it('draws each action in its colour, or in a grey in black and white', () => {
+    const colours = [0xff0000, 0x00ff00, 0x0000ff, 0xff00ff, 0x00ffff, 0xffc800];
+    const greys = [0xffffff, 0x808080, 0x000000, 0xc0c0c0, 0x404040, 0xe0e0e0];
+    const options = ['a', 'b', 'c', 'd', 'e', 'f'];
+    for (const [model, expected] of [
+      [abcDiffusionMscape, colours.slice(0, 3)],
+      [abcdefDiffusionMscape, colours],
+      [bigAbcdefDiffusionBWMscape, greys],
+    ] as const) {
+      const cell = cells(make(model, 1))[0]!;
+      const at = cell.info.attributes.findIndex((a) => a.id === 'action');
+      expected.forEach((color, k) => {
+        cell.values[at] = options[k];
+        expect(styleOf(cell as never), `${options[k]}`).toEqual([
+          { shape: 'rectangle', color, fill: true, inset: 0 },
+        ]);
+      });
+    }
   });
 
   it('charts the actions it records', () => {

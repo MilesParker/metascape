@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "dataRunO",
+  "label": "Data Run O",
+  "model": "bionlandM",
+  "parameters": [
+    {
+      "kind": "single",
+      "attribute": "territory.width",
+      "value": 10
+    },
+    {
+      "kind": "single",
+      "attribute": "territory.height",
+      "value": 10
+    }
+  ],
+  "stopPeriod": 500
+}

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "bionlandF",
+  "extends": "bionlandE",
+  "label": "Bionland: Step F",
+  "description": "The map of the lattice, with the bions and the energy on the tiles, and a chart of the bions.",
+  "replace": {
+    "views.map.occupantShape": "circle"
+  }
+}

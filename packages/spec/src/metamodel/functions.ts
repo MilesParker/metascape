@@ -11,14 +11,36 @@ import type { Color, Random } from '@metascape/engine';
 import type { LibraryFunction, PrototypeType } from './types';
 
 /** A value that flows between acts: a boolean, a number, or a symbol or state option (a string). */
-export type Datum = boolean | number | string;
+export type Scalar = boolean | number | string;
+/** A vector: a fixed number of scalars. It is a value, never changed in place. */
+export type Vector = readonly Scalar[];
+export type Datum = Scalar | Vector;
 
 /**
  * The type of a value as the interpreter works it out before a model runs: a
  * prototype type, `state:owner.attribute` for an option of a state attribute,
  * or `none` for a function without a result.
  */
-export type ValueType = PrototypeType | `state:${string}` | 'none';
+export type ValueType = PrototypeType | `state:${string}` | VectorType | 'none';
+
+/** The type of a vector: its items' type, then `[]`. */
+export type VectorType = 'boolean[]' | 'integer[]' | 'real[]' | 'symbol[]';
+
+/** Whether a type is a vector's. */
+export const isVectorType = (type: ValueType): type is VectorType => type.endsWith('[]');
+
+/** The type of the items of a vector type; any other type is its own. */
+export const elementType = (type: ValueType): ValueType =>
+  isVectorType(type) ? (type.slice(0, -2) as ValueType) : type;
+
+/** The type of a vector of items of a type: a number of no more definite type is a real. */
+export function vectorOf(type: ValueType): ValueType {
+  if (isVectorType(type)) return type;
+  if (type === 'numeric') return 'real[]';
+  return type === 'boolean' || type === 'integer' || type === 'real' || type === 'symbol'
+    ? `${type}[]`
+    : 'generic';
+}
 
 /** What a function is told about one of its inputs before the model runs. */
 export interface InputInfo {
@@ -96,6 +118,7 @@ export type SpatialTerm =
   | 'distance'
   | 'locationX'
   | 'locationY'
+  | 'links'
   | 'away'
   | 'minimize'
   | 'maximize'
@@ -121,11 +144,40 @@ const integerCall = (inputs: readonly InputInfo[]) =>
   inputs.every((input) => isInteger(input.type) || input.type === 'numeric');
 
 /**
+ * Whether a function applies to each item of a vector given in place of a
+ * single value, giving a vector: every function whose inputs are single
+ * values and that has a value (so not a graphic function, nor one that takes
+ * or gives a vector itself).
+ */
+export function isLiftable(fn: LibraryFunction): boolean {
+  if (fn.kind === 'genericFunction' && (!fn.output || fn.output.type === 'vector')) return false;
+  if (
+    fn.kind === 'genericFunction' &&
+    (fn.output?.type === 'element' || fn.output?.type === 'same')
+  )
+    return false;
+  return Object.values(fn.inputs ?? {}).every(
+    (input) => input.type !== 'vector' && input.multiple !== true,
+  );
+}
+
+/**
  * The type of a function's result, as the generators work it out (`types.ext`,
  * `resultType`): a logical function gives a boolean; a function with a
- * concrete output type gives that; otherwise the inputs decide.
+ * concrete output type gives that; otherwise the inputs decide. A vector
+ * where a single value is taken gives a vector of the result for each item.
  */
 export function resultType(fn: LibraryFunction, inputs: readonly ValueType[]): ValueType {
+  const first = inputs.find(isVectorType);
+  const output = fn.kind === 'genericFunction' ? fn.output : undefined;
+  if (output?.type === 'vector') return first ?? vectorOf(combineTypes(inputs));
+  if (output?.type === 'element') return first ? elementType(first) : 'generic';
+  if (output?.type === 'same') return inputs[0] ?? 'generic';
+  const single = resultTypeOfItems(fn, inputs.map(elementType));
+  return first && isLiftable(fn) ? vectorOf(single) : single;
+}
+
+function resultTypeOfItems(fn: LibraryFunction, inputs: readonly ValueType[]): ValueType {
   if (fn.kind === 'logicalOperator' || fn.kind === 'genericLogical') return 'boolean';
   if (fn.kind === 'genericFunction') {
     const output = fn.output?.type;
@@ -150,6 +202,46 @@ export function combineTypes(types: readonly ValueType[]): ValueType {
   return 'numeric';
 }
 
+/**
+ * Makes the function that calls a library function's implementation. Where
+ * the implementation takes a single value and a vector is given, it is called
+ * for each item, the other inputs staying as they are (a vector must be as
+ * long as any other), and the results are a vector.
+ */
+export function compileCall(
+  fn: LibraryFunction,
+  implementation: Extract<FunctionImplementation, { kind: 'value' }>,
+  info: CallInfo,
+): Call {
+  const vectors = info.inputs.map((input) => isVectorType(input.type));
+  if (!vectors.some(Boolean) || !isLiftable(fn)) return implementation.compile(info);
+  const call = implementation.compile({
+    ...info,
+    inputs: info.inputs.map((input) => ({ ...input, type: elementType(input.type) })),
+  });
+  return (args, context) => {
+    let length = -1;
+    args.forEach((arg, i) => {
+      if (!vectors[i] || !Array.isArray(arg)) return;
+      if (length >= 0 && arg.length !== length) {
+        throw new RangeError(
+          `Vectors of ${length} and ${arg.length} items cannot be taken together`,
+        );
+      }
+      length = arg.length;
+    });
+    if (length < 0) return call(args, context);
+    return Array.from(
+      { length },
+      (_, item) =>
+        call(
+          args.map((arg, i) => (vectors[i] && Array.isArray(arg) ? arg[item]! : arg)),
+          context,
+        ) as Scalar,
+    );
+  };
+}
+
 // ───────────────────────────── Helpers ─────────────────────────────
 
 const num = (value: Argument | undefined): number => {
@@ -163,6 +255,15 @@ const bool = (value: Argument | undefined): boolean => {
   if (typeof value === 'number') return value !== 0;
   throw new TypeError(`Expected a boolean, found ${JSON.stringify(value)}`);
 };
+
+/** The items of a vector argument. */
+const items = (value: Argument | undefined): readonly Scalar[] => {
+  if (Array.isArray(value)) return value as readonly Scalar[];
+  throw new TypeError(`Expected a vector, found ${JSON.stringify(value)}`);
+};
+
+/** A whole number: an index. */
+const whole = (value: Argument | undefined): number => Math.trunc(num(value));
 
 const list = (value: Argument | undefined): readonly Datum[] =>
   Array.isArray(value) ? value : value === undefined ? [] : [value as Datum];
@@ -368,6 +469,7 @@ export const coreFunctions: Readonly<Record<string, FunctionImplementation>> = {
   distance: spatial('distance'),
   locationX: spatial('locationX'),
   locationY: spatial('locationY'),
+  links: spatial('links'),
   away: spatial('away'),
   minimize: spatial('minimize'),
   maximize: spatial('maximize'),
@@ -494,6 +596,135 @@ export const coreFunctions: Readonly<Record<string, FunctionImplementation>> = {
   hypotuneuse: math2(Math.hypot),
   expm1: math1(Math.expm1),
   log1p: math1(Math.log1p),
+
+  // Vectors (docs/mscape-pilot/arrays.md). A vector is a value: these give a new one.
+  vector: {
+    kind: 'value',
+    compile: () => (args) => [
+      ...(Array.isArray(args[0]) ? (args[0] as Vector) : [args[0] as Scalar]),
+    ],
+  },
+  length: pure((args) => items(args[0]).length),
+  item: pure((args) => {
+    const list = items(args[0]);
+    const index = whole(args[1]);
+    if (index < 0 || index >= list.length) {
+      throw new RangeError(`There is no item ${index} in a vector of ${list.length}`);
+    }
+    return list[index]!;
+  }),
+  setItem: pure((args) => {
+    const list = items(args[0]);
+    const index = whole(args[1]);
+    if (index < 0 || index >= list.length) {
+      throw new RangeError(`There is no item ${index} in a vector of ${list.length}`);
+    }
+    return list.map((item, at) => (at === index ? (args[2] as Scalar) : item));
+  }),
+  shift: pure((args) => [...items(args[0]).slice(1), args[1] as Scalar]),
+  sum: pure((args) => items(args[0]).reduce<number>((total, item) => total + num(item), 0)),
+  randomMember: {
+    kind: 'value',
+    compile:
+      () =>
+      (args, { random }) => {
+        const list = items(args[0]);
+        if (list.length === 0) throw new RangeError('There is no member of an empty vector');
+        return random.pick(list);
+      },
+  },
+  // Bit strings, the vectors of 0 and 1 of the genetic models (a chromosome).
+  randomBits: {
+    kind: 'value',
+    compile:
+      () =>
+      (args, { random }) =>
+        items(args[0]).map(() => (random.chance() ? 0 : 1)),
+  },
+  mutate: {
+    kind: 'value',
+    compile:
+      () =>
+      (args, { random }) => {
+        const chance = num(args[1]);
+        return items(args[0]).map((bit) =>
+          random.float() < chance ? (num(bit) === 1 ? 0 : 1) : bit,
+        );
+      },
+  },
+  binary: pure((args) => {
+    const bits = items(args[0]);
+    const start = whole(args[1]);
+    const count = whole(args[2]);
+    if (start < 0 || count < 0 || start + count > bits.length) {
+      throw new RangeError(`There are no bits ${start} to ${start + count} of ${bits.length}`);
+    }
+    let value = 0;
+    for (let at = 0; at < count; at++) value += num(bits[start + at]) * 2 ** at;
+    return value;
+  }),
+  hamming: pure((args) => {
+    const a = items(args[0]);
+    const b = items(args[1]);
+    if (a.length !== b.length) {
+      throw new RangeError(`Bit strings of ${a.length} and ${b.length} items have no distance`);
+    }
+    let differing = 0;
+    a.forEach((bit, at) => {
+      if (bit !== b[at]) differing++;
+    });
+    return a.length === 0 ? 0 : differing / a.length;
+  }),
+  crossover: pure((args) => {
+    const a = items(args[0]);
+    const b = items(args[1]);
+    if (a.length !== b.length) {
+      throw new RangeError(`Bit strings of ${a.length} and ${b.length} items cannot cross over`);
+    }
+    const locus = Math.max(0, Math.min(a.length, whole(args[2])));
+    return a.map((bit, at) => (at < locus ? b[at]! : bit));
+  }),
+  optionIndex: {
+    kind: 'value',
+    compile: (call) => {
+      const options = call.optionsOf(call.inputs[0]?.type ?? 'none');
+      if (!options) throw new TypeError('optionIndex takes the value of a state attribute');
+      return (args) => options.indexOf(String(args[0]));
+    },
+  },
+  optionAt: {
+    kind: 'value',
+    compile: (call) => {
+      const options = call.optionsOf(call.inputs[0]?.type ?? 'none');
+      if (!options) throw new TypeError('optionAt takes the value of a state attribute');
+      return (args) => {
+        const index = whole(args[1]);
+        const option = options[index];
+        if (option === undefined) {
+          throw new RangeError(`There is no option ${index} among ${options.length}`);
+        }
+        return option;
+      };
+    },
+  },
+  randomWeighted: {
+    kind: 'value',
+    compile:
+      () =>
+      (args, { random }) => {
+        const weights = items(args[0]).map(num);
+        if (weights.length === 0)
+          throw new RangeError('There is no weighted draw from an empty vector');
+        const total = weights.reduce((a, b) => a + b, 0);
+        const draw = random.float() * total;
+        let reached = 0;
+        for (let index = 0; index < weights.length - 1; index++) {
+          reached += weights[index]!;
+          if (draw < reached) return index;
+        }
+        return weights.length - 1;
+      },
+  },
 
   // Distributions (R22).
   uniformCrossDistribution: distribution(false, uniform),

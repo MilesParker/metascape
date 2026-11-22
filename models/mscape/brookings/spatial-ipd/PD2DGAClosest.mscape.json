@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 2,
+  "id": "pd2dgaClosest",
+  "extends": "pd2dga",
+  "label": "Spatial IPD (GA): PD2DGA_CLOSEST",
+  "description": "Plays the closest neighbor: each player plays the neighbor whose chromosome is most like its own, in place of a random one.",
+  "remove": [
+    "agents.player.acts.playRandomNeighbor",
+    "agents.player.acts.playRandomNeighborBias",
+    "agents.player.acts.playRandomNeighborPlays"
+  ],
+  "add": {
+    "agents.player.acts.playClosest": {
+      "kind": "rule",
+      "description": "Plays the occupied neighbour whose chromosome is closest to its own by Hamming distance, the least differing; ties at random; no play if no neighbour is occupied. The rule comes after Death in the rule list, as in the legacy rule order.",
+      "space": "environment",
+      "targets": [
+        "playClosestBias"
+      ]
+    },
+    "agents.player.acts.playClosestBias": {
+      "kind": "set",
+      "selected": "playClosest",
+      "attribute": "player.bias",
+      "parameter": {
+        "literal": 1
+      },
+      "targets": [
+        "playClosestPlays"
+      ]
+    },
+    "agents.player.acts.playClosestPlays": {
+      "kind": "cause",
+      "selected": "playClosest",
+      "result": "play"
+    }
+  },
+  "replace": {
+    "agents.player.execution.rules": [
+      "randomWalk",
+      "fissioning",
+      "update",
+      "death",
+      "playClosest",
+      "crossover",
+      "mutation"
+    ]
+  }
+}

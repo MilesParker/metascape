@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "bionlandB",
+  "extends": "bionlandA",
+  "label": "Bionland: Step B",
+  "description": "The map of the lattice, with the bions and the energy on the tiles, and a chart of the bions.",
+  "replace": {
+    "views.map.legend": [
+      {
+        "color": "#000000",
+        "label": "Bion",
+        "mark": "agent"
+      },
+      {
+        "color": "#c0c0c0",
+        "label": "Tile"
+      }
+    ]
+  }
+}

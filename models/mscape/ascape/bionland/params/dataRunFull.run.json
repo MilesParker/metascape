@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "dataRunFull",
+  "label": "Data Run (Full Model)",
+  "model": "bionlandFull",
+  "stopPeriod": 50
+}

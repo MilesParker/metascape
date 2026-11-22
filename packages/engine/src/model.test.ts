@@ -9,9 +9,11 @@ import {
   ParameterError,
   real,
   RootScape,
+  sameValue,
   Scape,
   Singleton,
   stat,
+  vector,
   type Model,
   type ParameterSchema,
 } from './index';
@@ -79,6 +81,61 @@ describe('parameters', () => {
     expect(run({ periodic: 'yes' })).toThrow(ParameterError);
     expect(run({ neighbourhood: 'hex' })).toThrow(ParameterError);
     expect(run({ height: 3 })).toThrow(ParameterError);
+  });
+});
+
+describe('vector parameters', () => {
+  const model = defineModel({
+    name: 'payoffs',
+    parameters: {
+      payoff: vector([34, 42.5, 51], { min: -200, max: 200, labels: ['A', 'B', 'C'] }),
+      steps: vector([1, 2], { items: 'int', min: 0 }),
+    },
+    build() {},
+  });
+
+  it('take a list of numbers, the default or one given, and keep it as it was given', () => {
+    const root = new RootScape(model, { parameters: { payoff: [1, 2, 3] } });
+    const payoff: readonly number[] = root.parameters.payoff;
+    expect(payoff).toEqual([1, 2, 3]);
+    expect(root.parameters.steps).toEqual([1, 2]);
+    expect(model.parameters.payoff).toMatchObject({ type: 'vector', size: 3, items: 'real' });
+    expect(Object.isFrozen(root.parameters.payoff)).toBe(true);
+  });
+
+  it('refuse a list of the wrong size, a value out of range or not whole, and anything but numbers', () => {
+    const run = (parameters: object) => () => new RootScape(model, { parameters } as never);
+    expect(run({ payoff: [1, 2] })).toThrow(/expected 3 numbers/);
+    expect(run({ payoff: 5 })).toThrow(ParameterError);
+    expect(run({ payoff: [1, 2, 300] })).toThrow(/at most 200/);
+    expect(run({ steps: [1, 2.5] })).toThrow(/whole numbers/);
+    expect(run({ steps: [1, -1] })).toThrow(/at least 0/);
+    expect(run({ payoff: [1, 2, 'x'] })).toThrow(/finite numbers/);
+    expect(run({ payoff: [1, 2, Number.NaN] })).toThrow(/finite numbers/);
+  });
+
+  it('are the same when their items are', () => {
+    expect(sameValue([1, 2], [1, 2])).toBe(true);
+    expect(sameValue([1, 2], [1, 3])).toBe(false);
+    expect(sameValue([1, 2], [1, 2, 3])).toBe(false);
+    expect(sameValue(1, 1)).toBe(true);
+    expect(sameValue('a', 'b')).toBe(false);
+  });
+
+  it('are set while running, and listeners hear the new list', () => {
+    const live = defineModel({
+      name: 'live',
+      parameters: { payoff: vector([1, 2], { live: true }) },
+      build() {},
+    });
+    const root = new RootScape(live);
+    const heard: unknown[] = [];
+    root.addParameterListener((name, value) => heard.push([name, value]));
+    root.setParameter('payoff', [5, 6]);
+    expect(heard).toEqual([['payoff', [5, 6]]]);
+    expect(root.parameters.payoff).toEqual([5, 6]);
+    expect(() => root.setParameter('payoff', [1])).toThrow(ParameterError);
+    expect(root.parameters.payoff).toEqual([5, 6]);
   });
 });
 

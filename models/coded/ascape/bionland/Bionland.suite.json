@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "ascape-bionland",
-  "name": "Bionland",
+  "id": "ascape-bionland-coded",
+  "name": "Bionland (coded)",
   "description": "A step-by-step Ascape tutorial: a lattice with randomly placed bions gains movement, three species that chase one another, energy, reproduction, diffusion, statistics and other spaces, up to the full model.",
   "organization": "Ascape",
   "collection": "Ascape example models",

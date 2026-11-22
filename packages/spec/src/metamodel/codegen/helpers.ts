@@ -17,6 +17,7 @@ import {
   isWithin,
   leave,
   link,
+  linksOf,
   locate,
   move,
   nearestCells,
@@ -107,6 +108,8 @@ function spatialValue(
       return isWithin(space, origin, bound, num(a));
     case 'lineOfSight':
       return isInLine(space, origin, from, false, bound, num(a));
+    case 'links':
+      return linksOf(space, bound);
     case 'locationX':
     case 'locationY': {
       const at = locate(space, bound);

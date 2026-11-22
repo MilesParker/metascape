@@ -197,6 +197,31 @@ describe('stop conditions held together', () => {
     ],
   });
 
+  it('cannot set, sweep or measure a vector', () => {
+    const withVectors: Model = {
+      ...model,
+      attributes: { ...model.attributes, weights: { type: 'real', size: 3 } },
+      agents: {
+        walker: {
+          ...model.agents!['walker']!,
+          attributes: {
+            ...(model.agents!['walker'] as { attributes: object }).attributes,
+            memory: { type: 'integer', size: 2 },
+          },
+        } as never,
+      },
+    };
+    const set = spec({
+      parameters: [{ kind: 'single', attribute: 'weights', value: 1 }],
+      stopWhen: [{ measure: 'average', agent: 'walker', attribute: 'memory', min: 0, max: 1 }],
+    });
+    const messages = checkRunSpec(set, withVectors).map((d) => `${d.path}: ${d.message}`);
+    expect(messages[0]).toMatch(/^parameters\[0\]\.attribute: `weights` is a vector/);
+    expect(
+      messages.some((message) => /`memory` is a vector, which cannot be measured/.test(message)),
+    ).toBe(true);
+  });
+
   it('parse, and are checked constraint by constraint', () => {
     expect(parseRunSpec(JSON.parse(JSON.stringify(both)))).toEqual(both);
     expect(checkRunSpec(both, model)).toEqual([]);

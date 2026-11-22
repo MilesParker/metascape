@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "bionlandI",
+  "extends": "bionlandH",
+  "label": "Bionland: Step I",
+  "description": "The map of the lattice, with the bions and the energy on the tiles, and a chart of the bions.",
+  "replace": {
+    "views.chart.title": "Average stored energy",
+    "views.chart.series": [
+      {
+        "measure": "average",
+        "agent": "red",
+        "attribute": "storedEnergy",
+        "label": "Red",
+        "color": "#ff0000"
+      },
+      {
+        "measure": "average",
+        "agent": "orange",
+        "attribute": "storedEnergy",
+        "label": "Orange",
+        "color": "#ffc800"
+      },
+      {
+        "measure": "average",
+        "agent": "blue",
+        "attribute": "storedEnergy",
+        "label": "Blue",
+        "color": "#0000ff"
+      }
+    ]
+  }
+}

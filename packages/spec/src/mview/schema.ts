@@ -45,6 +45,7 @@ const formula: z.ZodType<Formula> = z.lazy(() =>
     z.strictObject({ product: z.tuple([formula, formula]) }),
     z.strictObject({ sum: z.tuple([formula, formula]) }),
     z.strictObject({ scale: formula, by: finite }),
+    z.strictObject({ root: formula }),
   ]),
 );
 
@@ -121,7 +122,9 @@ const ruleSwitch: z.ZodType<RuleSwitch> = z.strictObject({
 const exploration: z.ZodType<Exploration> = z.strictObject({
   description,
   title: z.string(),
-  parameters: z.record(path, z.union([z.boolean(), finite, z.string()])).optional(),
+  parameters: z
+    .record(path, z.union([z.boolean(), finite, z.string(), z.array(finite)]))
+    .optional(),
   rules: z.array(ruleSwitch).optional(),
 });
 

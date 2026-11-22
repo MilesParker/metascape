@@ -5,7 +5,7 @@
 // attributes, and which agents each space holds. Built once per model and
 // shared by every run.
 import type { Behaviour } from './flows';
-import type { Datum, ValueType } from './functions';
+import { vectorOf, type Datum, type ValueType } from './functions';
 import type { Act, ActId, Agent, Attribute, ExecutionSettings, Model, Scape, Space } from './types';
 
 export interface AttributeInfo {
@@ -18,6 +18,12 @@ export interface AttributeInfo {
   readonly type: ValueType;
   /** The options of a state attribute. */
   readonly options: readonly string[] | undefined;
+  /** For a vector of a fixed size: the number of items. */
+  readonly size: number | undefined;
+  /** For a vector whose size an attribute of the model holds: that attribute's reference. */
+  readonly sizeRef: string | undefined;
+  /** Whether the attribute is a vector. */
+  readonly vector: boolean;
   /** The value an agent starts with. */
   readonly initial: Datum;
   readonly owner: OwnerInfo;
@@ -43,13 +49,13 @@ export interface AgentInfo extends OwnerBase {
   /** Position among the model's agent types, for default colours. */
   readonly position: number;
   readonly execution: ExecutionSettings;
-  /** The grids whose cells are agents of this type. */
+  /** The grids, and the networks with a size, whose sites are agents of this type. */
   readonly fills: SpaceInfo[];
-  /** The grid agents of this type stand on. */
-  grid: SpaceInfo | undefined;
+  /** The grid, or network with a size, whose sites agents of this type stand on. */
+  host: SpaceInfo | undefined;
   /** The continuous space agents of this type are in. */
   continuous: SpaceInfo | undefined;
-  /** The networks agents of this type are nodes of. */
+  /** The networks agents of this type are themselves nodes of. */
   readonly networks: SpaceInfo[];
   /** The agent's own acts, compiled. */
   behaviour: Behaviour | undefined;
@@ -67,9 +73,12 @@ export interface SpaceInfo extends OwnerBase {
   readonly kind: 'space';
   readonly decl: Space;
   readonly context: ScapeInfo;
-  /** For a grid: the agent type of its cells. */
+  /** For a grid, or a network with a size: the agent type of its sites. */
   fill: AgentInfo | undefined;
-  /** The agent types the space holds: a grid's occupants, a continuous space's or network's members. */
+  /**
+   * The agent types the space holds: the occupants of a grid's cells or of a sized
+   * network's nodes, the members of a continuous space, or a network's nodes.
+   */
   readonly members: AgentInfo[];
 }
 
@@ -143,15 +152,19 @@ function initialValue(attribute: Attribute): Datum {
   if (attribute.type === 'state') {
     return attribute.defaultOption ?? Object.keys(attribute.options)[0] ?? '';
   }
-  if (attribute.default !== undefined) return attribute.default;
-  switch (attribute.type) {
-    case 'boolean':
-      return false;
-    case 'symbol':
-      return '';
-    default:
-      return 0;
+  const fallback = attribute.type === 'boolean' ? false : attribute.type === 'symbol' ? '' : 0;
+  // A vector sized by an attribute is made, and filled with this, as a run is built.
+  if (typeof attribute.size === 'string')
+    return (attribute.default as Datum | undefined) ?? fallback;
+  if (attribute.size !== undefined) {
+    const given = attribute.default;
+    return Object.freeze(
+      Array.isArray(given)
+        ? [...given]
+        : Array.from({ length: attribute.size }, () => given ?? fallback),
+    );
   }
+  return (attribute.default as Datum | undefined) ?? fallback;
 }
 
 /** Indexes a checked model. Throws an {@link UnsupportedModelError} for what cannot run yet. */
@@ -168,14 +181,42 @@ export function indexModel(model: Model): ModelIndex {
         ref,
         index: owner.attributes.length,
         decl,
-        type: decl.type === 'state' ? `state:${ref}` : decl.type,
+        type:
+          decl.type === 'state'
+            ? `state:${ref}`
+            : decl.size !== undefined
+              ? vectorOf(decl.type)
+              : decl.type,
         options: decl.type === 'state' ? Object.keys(decl.options) : undefined,
+        size: decl.type === 'state' || typeof decl.size === 'string' ? undefined : decl.size,
+        sizeRef: decl.type !== 'state' && typeof decl.size === 'string' ? decl.size : undefined,
+        vector: decl.type !== 'state' && decl.size !== undefined,
         initial: initialValue(decl),
         owner,
       };
       owner.attributes.push(info);
       owner.attribute.set(id, info);
       if (decl.extensions?.length) unsupported.push(`extensions of attribute \`${ref}\``);
+      if (
+        decl.type !== 'state' &&
+        typeof decl.size === 'string' &&
+        (owner.kind === 'space' || (owner.kind === 'scape' && owner.path === ''))
+      ) {
+        unsupported.push(
+          `a vector sized by an attribute as an attribute of the model or of a space, which is a parameter (\`${ref}\`)`,
+        );
+      }
+      if (
+        decl.type !== 'state' &&
+        decl.size !== undefined &&
+        decl.type !== 'integer' &&
+        decl.type !== 'real' &&
+        (owner.kind === 'space' || (owner.kind === 'scape' && owner.path === ''))
+      ) {
+        unsupported.push(
+          `a vector of booleans or symbols as a parameter, which is an attribute of the model or of a space (\`${ref}\`)`,
+        );
+      }
     }
   };
 
@@ -198,7 +239,7 @@ export function indexModel(model: Model): ModelIndex {
       attributes: [],
       attribute: new Map<string, AttributeInfo>(),
       fills: [],
-      grid: undefined,
+      host: undefined,
       continuous: undefined,
       networks: [],
       behaviour: undefined,
@@ -272,7 +313,10 @@ export function indexModel(model: Model): ModelIndex {
       const space = owners.get(act.space) as SpaceInfo;
       const members = (act.agents ?? []).map((agentId) => owners.get(agentId) as AgentInfo);
       for (const member of members) if (!space.members.includes(member)) space.members.push(member);
-      if (act.kind === 'buildGrid' && act.fillAgent !== undefined) {
+      if (
+        (act.kind === 'buildGrid' || act.kind === 'buildNetwork') &&
+        act.fillAgent !== undefined
+      ) {
         const fill = owners.get(act.fillAgent) as AgentInfo;
         space.fill ??= fill;
         if (!fill.fills.includes(space)) fill.fills.push(space);
@@ -289,14 +333,14 @@ export function indexModel(model: Model): ModelIndex {
   for (const space of owners.values()) {
     if (space.kind !== 'space') continue;
     for (const member of space.members) {
-      if (space.decl.kind === 'grid') {
-        if (member.grid && member.grid !== space) {
-          unsupported.push(`\`${member.id}\` standing on two grids`);
+      if (space.decl.kind === 'grid' || (space.decl.kind === 'network' && space.decl.size)) {
+        if (member.host && member.host !== space) {
+          unsupported.push(`\`${member.id}\` standing on two grids or networks`);
         }
         if (member === space.fill) {
-          unsupported.push(`\`${member.id}\` as both the cells of \`${space.id}\` and an occupant`);
+          unsupported.push(`\`${member.id}\` as both the sites of \`${space.id}\` and an occupant`);
         }
-        member.grid = space;
+        member.host = space;
       } else if (space.decl.kind === 'continuous') {
         if (member.continuous && member.continuous !== space) {
           unsupported.push(`\`${member.id}\` in two continuous spaces`);
@@ -308,10 +352,10 @@ export function indexModel(model: Model): ModelIndex {
     }
   }
   for (const agent of agents) {
-    if (agent.grid && agent.continuous) {
+    if (agent.host && agent.continuous) {
       unsupported.push(`\`${agent.id}\` in both a grid and a continuous space`);
     }
-    if (agent.fills.length > 0 && (agent.grid || agent.continuous)) {
+    if (agent.fills.length > 0 && (agent.host || agent.continuous)) {
       unsupported.push(`\`${agent.id}\` as both grid cells and an agent placed in a space`);
     }
     if (agent.fills.length > 0 && agent.kind === 'scape') {

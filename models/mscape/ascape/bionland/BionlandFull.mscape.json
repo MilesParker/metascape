@@ -1,0 +1,519 @@
+{
+  "schemaVersion": 2,
+  "id": "bionlandFull",
+  "extends": "bionlandP",
+  "label": "Bionland: Full Model",
+  "description": "Three species chase each other along a ring of 190 sites, each eating the energy of the species it hunts, leaving its own behind, and splitting or dying with its stored energy. (Ascape org.ascape.examples.bionland.Model. Full model: no random walk, each species eats only its prey, random vision, a fission energy parameter, the energy gain scales what is left behind, and a different rule order (death, fission, leave). Authors and citation are not stated in the sources.)",
+  "remove": [
+    "attributes.initialPopulationDensity",
+    "attributes.minimumVision",
+    "attributes.maximumVision",
+    "attributes.initialStoredEnergy",
+    "attributes.bionEnergyGain",
+    "agents.red.acts.randomWalk",
+    "agents.red.acts.nextSite",
+    "agents.red.acts.adjacent",
+    "agents.red.acts.step",
+    "agents.red.acts.consumeBlue",
+    "agents.red.acts.underfootBlue",
+    "agents.red.acts.underfootBlueHere",
+    "agents.red.acts.eatenBlue",
+    "agents.red.acts.leftBlue",
+    "agents.red.acts.keepLeftBlue",
+    "agents.red.acts.fedBlue",
+    "agents.red.acts.keepFedBlue",
+    "agents.red.acts.cost",
+    "agents.red.acts.startEnergy.parameter.attribute",
+    "agents.orange.acts.randomWalk",
+    "agents.orange.acts.nextSite",
+    "agents.orange.acts.adjacent",
+    "agents.orange.acts.step",
+    "agents.orange.acts.consumeRed",
+    "agents.orange.acts.underfootRed",
+    "agents.orange.acts.underfootRedHere",
+    "agents.orange.acts.eatenRed",
+    "agents.orange.acts.leftRed",
+    "agents.orange.acts.keepLeftRed",
+    "agents.orange.acts.fedRed",
+    "agents.orange.acts.keepFedRed",
+    "agents.orange.acts.cost",
+    "agents.orange.acts.startEnergy.parameter.attribute",
+    "agents.blue.acts.randomWalk",
+    "agents.blue.acts.nextSite",
+    "agents.blue.acts.adjacent",
+    "agents.blue.acts.step",
+    "agents.blue.acts.consumeOrange",
+    "agents.blue.acts.underfootOrange",
+    "agents.blue.acts.underfootOrangeHere",
+    "agents.blue.acts.eatenOrange",
+    "agents.blue.acts.leftOrange",
+    "agents.blue.acts.keepLeftOrange",
+    "agents.blue.acts.fedOrange",
+    "agents.blue.acts.keepFedOrange",
+    "agents.blue.acts.cost",
+    "agents.blue.acts.startEnergy.parameter.attribute"
+  ],
+  "replace": {
+    "attributes.bionEnergyConsumption.default": 0.023,
+    "spaces.territory.label": "Map",
+    "acts.filled.inputs": [
+      {
+        "evaluate": "cells"
+      },
+      {
+        "attribute": "populationDensity"
+      }
+    ],
+    "agents.tile.styles.tileStyle.acts.look.targets": [
+      "redAndOrange"
+    ],
+    "agents.tile.styles.tileStyle.acts.paint.inputs": [
+      {
+        "evaluate": "redAndOrange"
+      },
+      {
+        "evaluate": "orangeShade"
+      },
+      {
+        "attribute": "tile.blueEnergy"
+      }
+    ],
+    "agents.red.attributes.vision.description": "How far the bion can see, drawn at random from the vision range when it is made.",
+    "agents.red.acts.start.targets": [
+      "drawVision",
+      "startEnergy",
+      "startSite"
+    ],
+    "agents.red.acts.fission.description": "Splits in two when its stored energy is at least the fission energy and a neighbouring site is free: the child takes a random free neighbour and half the energy. The child draws its own vision.",
+    "agents.red.acts.strong.function": "greaterorEqual",
+    "agents.red.acts.strong.inputs": [
+      {
+        "attribute": "red.storedEnergy"
+      },
+      {
+        "attribute": "fissionEnergy"
+      }
+    ],
+    "agents.red.acts.child.targets": [
+      "childEnergy",
+      "childArrives",
+      "childVision"
+    ],
+    "agents.red.acts.hereLeave.targets": [
+      "paid"
+    ],
+    "agents.red.acts.paid.inputs": [
+      {
+        "attribute": "red.storedEnergy"
+      },
+      {
+        "attribute": "bionEnergyLeakage"
+      }
+    ],
+    "agents.red.acts.keepPaid.targets": [
+      "deposit"
+    ],
+    "agents.red.acts.grown.inputs": [
+      {
+        "attribute": "tile.redEnergy",
+        "selected": "underfootLeave"
+      },
+      {
+        "evaluate": "deposit"
+      }
+    ],
+    "agents.red.execution.rules": [
+      "moveTowardOrangeEnergy",
+      "moveAwayBlueEnergy",
+      "consumeOrange",
+      "death",
+      "fission",
+      "leaveEnergy"
+    ],
+    "agents.orange.attributes.vision.description": "How far the bion can see, drawn at random from the vision range when it is made.",
+    "agents.orange.acts.start.targets": [
+      "drawVision",
+      "startEnergy",
+      "startSite"
+    ],
+    "agents.orange.acts.fission.description": "Splits in two when its stored energy is at least the fission energy and a neighbouring site is free: the child takes a random free neighbour and half the energy. The child draws its own vision.",
+    "agents.orange.acts.strong.function": "greaterorEqual",
+    "agents.orange.acts.strong.inputs": [
+      {
+        "attribute": "orange.storedEnergy"
+      },
+      {
+        "attribute": "fissionEnergy"
+      }
+    ],
+    "agents.orange.acts.child.targets": [
+      "childEnergy",
+      "childArrives",
+      "childVision"
+    ],
+    "agents.orange.acts.hereLeave.targets": [
+      "paid"
+    ],
+    "agents.orange.acts.paid.inputs": [
+      {
+        "attribute": "orange.storedEnergy"
+      },
+      {
+        "attribute": "bionEnergyLeakage"
+      }
+    ],
+    "agents.orange.acts.keepPaid.targets": [
+      "deposit"
+    ],
+    "agents.orange.acts.grown.inputs": [
+      {
+        "attribute": "tile.orangeEnergy",
+        "selected": "underfootLeave"
+      },
+      {
+        "evaluate": "deposit"
+      }
+    ],
+    "agents.orange.execution.rules": [
+      "moveTowardBlueEnergy",
+      "moveAwayRedEnergy",
+      "consumeBlue",
+      "death",
+      "fission",
+      "leaveEnergy"
+    ],
+    "agents.blue.attributes.vision.description": "How far the bion can see, drawn at random from the vision range when it is made.",
+    "agents.blue.acts.start.targets": [
+      "drawVision",
+      "startEnergy",
+      "startSite"
+    ],
+    "agents.blue.acts.fission.description": "Splits in two when its stored energy is at least the fission energy and a neighbouring site is free: the child takes a random free neighbour and half the energy. The child draws its own vision.",
+    "agents.blue.acts.strong.function": "greaterorEqual",
+    "agents.blue.acts.strong.inputs": [
+      {
+        "attribute": "blue.storedEnergy"
+      },
+      {
+        "attribute": "fissionEnergy"
+      }
+    ],
+    "agents.blue.acts.child.targets": [
+      "childEnergy",
+      "childArrives",
+      "childVision"
+    ],
+    "agents.blue.acts.hereLeave.targets": [
+      "paid"
+    ],
+    "agents.blue.acts.paid.inputs": [
+      {
+        "attribute": "blue.storedEnergy"
+      },
+      {
+        "attribute": "bionEnergyLeakage"
+      }
+    ],
+    "agents.blue.acts.keepPaid.targets": [
+      "deposit"
+    ],
+    "agents.blue.acts.grown.inputs": [
+      {
+        "attribute": "tile.blueEnergy",
+        "selected": "underfootLeave"
+      },
+      {
+        "evaluate": "deposit"
+      }
+    ],
+    "agents.blue.execution.rules": [
+      "moveTowardRedEnergy",
+      "moveAwayOrangeEnergy",
+      "consumeRed",
+      "death",
+      "fission",
+      "leaveEnergy"
+    ]
+  },
+  "add": {
+    "attributes.populationDensity": {
+      "type": "real",
+      "label": "Initial population density",
+      "description": "Fraction of sites that start occupied, shared between the three species.",
+      "default": 0.28,
+      "min": 0.01,
+      "max": 0.9
+    },
+    "attributes.minVision": {
+      "type": "integer",
+      "label": "Minimum vision",
+      "description": "How far a bion can see, at least. Searches reach at most about 8 sites.",
+      "default": 8,
+      "min": 1,
+      "max": 30
+    },
+    "attributes.maxVision": {
+      "type": "integer",
+      "label": "Maximum vision",
+      "description": "How far a bion can see, at most. Searches reach at most about 8 sites.",
+      "default": 8,
+      "min": 1,
+      "max": 30
+    },
+    "attributes.fissionEnergy": {
+      "type": "real",
+      "label": "Fission energy",
+      "description": "A bion splits in two when its stored energy reaches this.",
+      "default": 2,
+      "min": 0.5,
+      "max": 5
+    },
+    "attributes.energyGain": {
+      "type": "real",
+      "label": "Bion energy gain",
+      "description": "Scales the energy bions leave on their tiles.",
+      "default": 1,
+      "min": 0.8,
+      "max": 3
+    },
+    "agents.tile.styles.tileStyle.acts.redAndOrange": {
+      "kind": "evaluate",
+      "description": "Red energy and orange energy both make red; the colour clips at full.",
+      "selected": "look",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "tile.redEnergy"
+        },
+        {
+          "attribute": "tile.orangeEnergy"
+        }
+      ],
+      "targets": [
+        "orangeShade"
+      ]
+    },
+    "agents.tile.styles.tileStyle.acts.orangeShade": {
+      "kind": "evaluate",
+      "description": "Orange energy is drawn as 0.8 of the green.",
+      "selected": "look",
+      "function": "mul",
+      "inputs": [
+        {
+          "attribute": "tile.orangeEnergy"
+        },
+        {
+          "literal": 0.8,
+          "type": "real"
+        }
+      ],
+      "targets": [
+        "paint"
+      ]
+    },
+    "agents.red.acts.drawVision": {
+      "kind": "evaluate",
+      "description": "A vision drawn at random from the range (the legacy Bion.initialize).",
+      "selected": "start",
+      "function": "randomInRange",
+      "inputs": [
+        {
+          "attribute": "minVision"
+        },
+        {
+          "attribute": "maxVision"
+        }
+      ],
+      "targets": [
+        "keepVision"
+      ]
+    },
+    "agents.red.acts.keepVision": {
+      "kind": "set",
+      "selected": "start",
+      "attribute": "red.vision",
+      "parameter": {
+        "evaluate": "drawVision"
+      }
+    },
+    "agents.red.acts.startEnergy.parameter.literal": 1.5,
+    "agents.red.acts.startEnergy.parameter.type": "real",
+    "agents.red.acts.childVision": {
+      "kind": "evaluate",
+      "selected": "child",
+      "function": "randomInRange",
+      "inputs": [
+        {
+          "attribute": "minVision"
+        },
+        {
+          "attribute": "maxVision"
+        }
+      ],
+      "targets": [
+        "keepChildVision"
+      ]
+    },
+    "agents.red.acts.keepChildVision": {
+      "kind": "set",
+      "selected": "child",
+      "attribute": "red.vision",
+      "parameter": {
+        "evaluate": "childVision"
+      }
+    },
+    "agents.red.acts.deposit": {
+      "kind": "evaluate",
+      "description": "The leakage times the energy gain: what it leaves behind.",
+      "selected": "leaveEnergy",
+      "function": "mul",
+      "inputs": [
+        {
+          "attribute": "bionEnergyLeakage"
+        },
+        {
+          "attribute": "energyGain"
+        }
+      ],
+      "targets": [
+        "grown"
+      ]
+    },
+    "agents.orange.acts.drawVision": {
+      "kind": "evaluate",
+      "description": "A vision drawn at random from the range (the legacy Bion.initialize).",
+      "selected": "start",
+      "function": "randomInRange",
+      "inputs": [
+        {
+          "attribute": "minVision"
+        },
+        {
+          "attribute": "maxVision"
+        }
+      ],
+      "targets": [
+        "keepVision"
+      ]
+    },
+    "agents.orange.acts.keepVision": {
+      "kind": "set",
+      "selected": "start",
+      "attribute": "orange.vision",
+      "parameter": {
+        "evaluate": "drawVision"
+      }
+    },
+    "agents.orange.acts.startEnergy.parameter.literal": 1.5,
+    "agents.orange.acts.startEnergy.parameter.type": "real",
+    "agents.orange.acts.childVision": {
+      "kind": "evaluate",
+      "selected": "child",
+      "function": "randomInRange",
+      "inputs": [
+        {
+          "attribute": "minVision"
+        },
+        {
+          "attribute": "maxVision"
+        }
+      ],
+      "targets": [
+        "keepChildVision"
+      ]
+    },
+    "agents.orange.acts.keepChildVision": {
+      "kind": "set",
+      "selected": "child",
+      "attribute": "orange.vision",
+      "parameter": {
+        "evaluate": "childVision"
+      }
+    },
+    "agents.orange.acts.deposit": {
+      "kind": "evaluate",
+      "description": "The leakage times the energy gain: what it leaves behind.",
+      "selected": "leaveEnergy",
+      "function": "mul",
+      "inputs": [
+        {
+          "attribute": "bionEnergyLeakage"
+        },
+        {
+          "attribute": "energyGain"
+        }
+      ],
+      "targets": [
+        "grown"
+      ]
+    },
+    "agents.blue.acts.drawVision": {
+      "kind": "evaluate",
+      "description": "A vision drawn at random from the range (the legacy Bion.initialize).",
+      "selected": "start",
+      "function": "randomInRange",
+      "inputs": [
+        {
+          "attribute": "minVision"
+        },
+        {
+          "attribute": "maxVision"
+        }
+      ],
+      "targets": [
+        "keepVision"
+      ]
+    },
+    "agents.blue.acts.keepVision": {
+      "kind": "set",
+      "selected": "start",
+      "attribute": "blue.vision",
+      "parameter": {
+        "evaluate": "drawVision"
+      }
+    },
+    "agents.blue.acts.startEnergy.parameter.literal": 1.5,
+    "agents.blue.acts.startEnergy.parameter.type": "real",
+    "agents.blue.acts.childVision": {
+      "kind": "evaluate",
+      "selected": "child",
+      "function": "randomInRange",
+      "inputs": [
+        {
+          "attribute": "minVision"
+        },
+        {
+          "attribute": "maxVision"
+        }
+      ],
+      "targets": [
+        "keepChildVision"
+      ]
+    },
+    "agents.blue.acts.keepChildVision": {
+      "kind": "set",
+      "selected": "child",
+      "attribute": "blue.vision",
+      "parameter": {
+        "evaluate": "childVision"
+      }
+    },
+    "agents.blue.acts.deposit": {
+      "kind": "evaluate",
+      "description": "The leakage times the energy gain: what it leaves behind.",
+      "selected": "leaveEnergy",
+      "function": "mul",
+      "inputs": [
+        {
+          "attribute": "bionEnergyLeakage"
+        },
+        {
+          "attribute": "energyGain"
+        }
+      ],
+      "targets": [
+        "grown"
+      ]
+    }
+  }
+}

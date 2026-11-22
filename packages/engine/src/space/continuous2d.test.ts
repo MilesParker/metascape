@@ -391,3 +391,20 @@ describe('a flocking-like model', () => {
     expect(run(5)).not.toEqual(run(6));
   });
 });
+
+describe('moveAway across the edge of a periodic space', () => {
+  it('goes the plain way, as Ascape does, not the shortest way round', () => {
+    const scape = build({
+      width: 10,
+      height: 10,
+      periodic: true,
+      size: 1,
+      create: () => new LocatedAgent(1, 5),
+    }).scape;
+    const a = scape.members[0] as LocatedAgent;
+    // A target at 9 is 2 away across the edge, so "away" by the shortest way would be to the right;
+    // Ascape takes the plain direction, which is to the left of 9 (so toward the edge).
+    scape.moveAway(a, { x: 9, y: 5 }, 1);
+    expect([a.x, a.y]).toEqual([0, 5]);
+  });
+});

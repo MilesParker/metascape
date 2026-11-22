@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 2,
+  "id": "bionlandA",
+  "label": "Bionland: Step A",
+  "description": "A bare 25 x 25 lattice with 100 bions dropped at random positions. Nothing moves yet: the first step of the Bionland tutorial. (Ascape org.ascape.examples.bionland.Model_A. Step A: the lattice and 100 randomly placed bions. Authors and citation are not stated in the sources.)",
+  "language": "typescript",
+  "attributes": {},
+  "spaces": {
+    "territory": {
+      "kind": "grid",
+      "label": "Bionland",
+      "description": "A Moore (eight neighbours) lattice, joined at its edges into a torus.",
+      "neighborhood": "moore",
+      "borderRule": "periodic",
+      "dimensions": [
+        "width",
+        "height"
+      ],
+      "attributes": {
+        "width": {
+          "type": "integer",
+          "label": "Lattice width",
+          "description": "Number of columns.",
+          "default": 25,
+          "min": 2,
+          "max": 400
+        },
+        "height": {
+          "type": "integer",
+          "label": "Lattice height",
+          "description": "Number of rows.",
+          "default": 25,
+          "min": 1,
+          "max": 400
+        }
+      }
+    }
+  },
+  "acts": {
+    "setUp": {
+      "kind": "build",
+      "description": "Makes the bions and the lattice they live on.",
+      "targets": [
+        "createBions",
+        "fillTerritory"
+      ]
+    },
+    "createBions": {
+      "kind": "create",
+      "selected": "setUp",
+      "agent": "bion",
+      "agentCount": {
+        "literal": 100
+      }
+    },
+    "fillTerritory": {
+      "kind": "buildGrid",
+      "selected": "setUp",
+      "space": "territory",
+      "agents": [
+        "bion"
+      ],
+      "fillAgent": "tile"
+    }
+  },
+  "agents": {
+    "tile": {
+      "kind": "agent",
+      "label": "Tile",
+      "pluralLabel": "Tiles",
+      "description": "A site of Bionland. It holds the energy each species leaves behind.",
+      "styles": {
+        "tileStyle": {
+          "kind": "2d",
+          "description": "How a tile is coloured.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "territory",
+              "targets": [
+                "paint"
+              ]
+            },
+            "paint": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ],
+              "targets": [
+                "fill"
+              ]
+            },
+            "fill": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "graphicFill"
+            }
+          }
+        }
+      }
+    },
+    "bion": {
+      "kind": "agent",
+      "label": "Bion",
+      "pluralLabel": "Bions",
+      "description": "A bion.",
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "space": "territory",
+          "description": "A starting bion takes a random unoccupied site (one that finds none is removed at once), as the legacy initial rule Move to random location does, and its vision and energy.",
+          "targets": [
+            "startSite"
+          ]
+        },
+        "startSite": {
+          "kind": "select",
+          "selected": "start",
+          "agent": "tile",
+          "space": "territory",
+          "targets": [
+            "startFree"
+          ]
+        },
+        "startFree": {
+          "kind": "query",
+          "selected": "startSite",
+          "function": "available",
+          "targets": [
+            "startHere"
+          ]
+        },
+        "startHere": {
+          "kind": "move",
+          "selected": "start",
+          "destination": "startSite"
+        }
+      },
+      "styles": {
+        "bionStyle": {
+          "kind": "2d",
+          "description": "A bion is drawn in the colour of its species.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "territory",
+              "targets": [
+                "paint"
+              ]
+            },
+            "paint": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ],
+              "targets": [
+                "fill"
+              ]
+            },
+            "fill": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "graphicFill"
+            }
+          }
+        }
+      },
+      "execution": {
+        "order": "agent",
+        "rules": []
+      }
+    }
+  }
+}

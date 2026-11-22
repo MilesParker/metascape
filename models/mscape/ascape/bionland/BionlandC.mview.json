@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "bionlandC",
+  "extends": "bionlandB",
+  "label": "Bionland: Step C",
+  "description": "The map of the lattice, with the bions and the energy on the tiles, and a chart of the bions.",
+  "replace": {
+    "views.map.legend": [
+      {
+        "color": "#ff0000",
+        "label": "Red bion",
+        "mark": "agent"
+      },
+      {
+        "color": "#ffc800",
+        "label": "Orange bion",
+        "mark": "agent"
+      },
+      {
+        "color": "#0000ff",
+        "label": "Blue bion",
+        "mark": "agent"
+      },
+      {
+        "color": "#000000",
+        "label": "Tile"
+      }
+    ],
+    "views.chart.series": [
+      {
+        "measure": "count",
+        "agent": "red",
+        "label": "Red",
+        "color": "#ff0000"
+      },
+      {
+        "measure": "count",
+        "agent": "orange",
+        "label": "Orange",
+        "color": "#ffc800"
+      },
+      {
+        "measure": "count",
+        "agent": "blue",
+        "label": "Blue",
+        "color": "#0000ff"
+      }
+    ]
+  }
+}

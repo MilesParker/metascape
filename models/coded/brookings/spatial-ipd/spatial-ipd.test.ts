@@ -15,7 +15,7 @@ import { pd2dgaMultiDesign, pd2dgaMultipleDesign, pd2dgaMultipleToDesign } from 
 import { suiteLoaders } from '../../../catalog/suites';
 import { genomeColor, type GaPlayer } from './spatial-ipd';
 
-const suite = await suiteLoaders['brookings-spatial-ipd']!();
+const suite = await suiteLoaders['brookings-spatial-ipd-coded']!();
 
 const make = (model: Model, seed: number, parameters: Record<string, number> = {}) =>
   new RootScape(model as never, { seed, parameters: parameters as never });

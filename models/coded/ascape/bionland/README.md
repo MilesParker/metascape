@@ -6,6 +6,8 @@ A step-by-step tutorial from Ascape 5.6.1 (`org.ascape.examples.bionland`). Step
 - Authors and citation: not stated in the sources, so none are given.
 - Ids: suite `ascape-bionland`, collection "Ascape example models".
 
+Steps A to M, P, Q, R, S and the full model (and the three data runs) now also have mscape models, in `models/mscape/ascape/bionland/`, compared with these over many seeds; this suite (`ascape-bionland-coded`) keeps them for reference.
+
 ## Structure
 
 The Java steps are near-copies of each other. Here `lattice-model.ts` holds the shared behaviour once (bions, tiles, move, consume, leave-energy, fission, death, diffusion, statistics, views) and `steps.ts` states each step as its predecessor's `LatticeConfig` plus the few entries it changes, in the same order as the diffs below. `lattice-space.ts` ports the Ascape neighbour searches the steps depend on. Step Q (continuous space) and Steps R and S (graphs) are different worlds and live in `continuous.ts` and `graph.ts`.

@@ -3,6 +3,7 @@ import type {
   ExecutionOrder,
   ExecutionStyle,
   ModelSettings,
+  ParameterInput,
   ScapeSettings,
 } from '@metascape/engine';
 import type { ChartCustomizations } from '@metascape/react';
@@ -29,7 +30,7 @@ export interface WorkbenchSearch {
   /** The name of the run (of the model's runs) last chosen. */
   readonly run?: string | undefined;
   /** Parameter values that differ from the defaults. */
-  readonly p?: Readonly<Record<string, number | string | boolean>> | undefined;
+  readonly p?: Readonly<Record<string, ParameterInput>> | undefined;
   /** Rule settings of the scapes the user changed. */
   readonly r?: Readonly<Record<string, CompactScape>> | undefined;
   readonly c?: ChartCustomizations | undefined;
@@ -134,7 +135,9 @@ export function validateWorkbenchSearch(search: Record<string, unknown>): Workbe
           ([, v]) =>
             (typeof v === 'number' && Number.isFinite(v)) ||
             typeof v === 'string' ||
-            typeof v === 'boolean',
+            typeof v === 'boolean' ||
+            (Array.isArray(v) &&
+              v.every((item) => typeof item === 'number' && Number.isFinite(item))),
         ),
       )
     : undefined;

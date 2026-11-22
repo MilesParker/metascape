@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "bionlandJ",
+  "extends": "bionlandI",
+  "label": "Bionland: Step J",
+  "description": "The map of the lattice, with the bions and the energy on the tiles, and a chart of the bions.",
+  "replace": {
+    "views.map.occupantShape": "square",
+    "views.chart.title": "Population",
+    "views.chart.series": [
+      {
+        "measure": "count",
+        "agent": "red",
+        "label": "Red",
+        "color": "#ff0000"
+      },
+      {
+        "measure": "count",
+        "agent": "orange",
+        "label": "Orange",
+        "color": "#ffc800"
+      },
+      {
+        "measure": "count",
+        "agent": "blue",
+        "label": "Blue",
+        "color": "#0000ff"
+      }
+    ]
+  }
+}

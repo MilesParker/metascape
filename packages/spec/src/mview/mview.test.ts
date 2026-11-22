@@ -46,6 +46,23 @@ describe('mviews', () => {
     );
   });
 
+  it('may set a vector in a thing to try, of the size and kind of the attribute', () => {
+    const model = {
+      ...life,
+      attributes: { ...life.attributes, weights: { type: 'real', size: 2, min: 0 } },
+    } as typeof life;
+    const tries = (parameters: Record<string, boolean | number | string | number[]>): MView => ({
+      schemaVersion: 1,
+      id: 'tries',
+      explorations: { t: { title: 'T', parameters } },
+    });
+    expect(checkMView(tries({ weights: [1, 2] }), model)).toEqual([]);
+    expect(checkMView(tries({ weights: [1] }), model).map((d) => d.message)).toEqual([
+      `\`1\` is not a value of \`weights\` (in model \`${life.id}\`)`,
+    ]);
+    expect(checkMView(tries({ weights: 1 }), model)).toHaveLength(1);
+  });
+
   it('are checked against each model that uses them', () => {
     const wrong: MView = {
       schemaVersion: 1,

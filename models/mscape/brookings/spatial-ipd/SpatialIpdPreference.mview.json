@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "id": "spatialIpdPreference",
+  "label": "Spatial Iterated Prisoner's Dilemma",
+  "description": "As the Spatial IPD, with the sums split by the preference gene.",
+  "summary": "Players with evolving memory-based strategies play, breed and die on a lattice.",
+  "views": {
+    "lattice": {
+      "kind": "space",
+      "description": "The lattice from above: a blue dot for each player that cooperates in its latest round and a red one for each that defects.",
+      "space": "environment",
+      "title": "Player's View",
+      "background": "#ffffff",
+      "legend": [
+        {
+          "color": "#3b7dd8",
+          "label": "Cooperates",
+          "mark": "agent"
+        },
+        {
+          "color": "#d9483b",
+          "label": "Defects",
+          "mark": "agent"
+        }
+      ],
+      "occupantShape": "circle"
+    },
+    "ratios": {
+      "kind": "chart",
+      "description": "Players that cooperated, and that defected, in the last play they began, summed: the legacy cooperate and defect ratios.",
+      "title": "Cooperation and defection ratios",
+      "series": [
+        {
+          "measure": "sum",
+          "agent": "player",
+          "attribute": "cooperated",
+          "label": "Cooperate Ratio",
+          "color": "#3b7dd8"
+        },
+        {
+          "measure": "sum",
+          "agent": "player",
+          "attribute": "defected",
+          "label": "Defect Ratio",
+          "color": "#d9483b"
+        }
+      ],
+      "yMin": 0
+    },
+    "population": {
+      "kind": "chart",
+      "description": "How many cooperators and defectors there are.",
+      "title": "Population by strategy",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "player",
+          "attribute": "strategy",
+          "qualifier": "cooperate",
+          "label": "Cooperate",
+          "color": "#3b7dd8"
+        },
+        {
+          "measure": "count",
+          "agent": "player",
+          "attribute": "strategy",
+          "qualifier": "defect",
+          "label": "Defect",
+          "color": "#d9483b"
+        }
+      ],
+      "yMin": 0
+    },
+    "byPreference": {
+      "kind": "chart",
+      "description": "The same sums, split by the preference gene: closest (0) and furthest (1).",
+      "title": "Cooperation by preference",
+      "series": [
+        {
+          "measure": "sum",
+          "agent": "player",
+          "attribute": "cooperated",
+          "label": "Cooperate Closest",
+          "color": "#3b7dd8",
+          "where": {
+            "attribute": "prefersFurthest",
+            "value": false
+          }
+        },
+        {
+          "measure": "sum",
+          "agent": "player",
+          "attribute": "cooperated",
+          "label": "Cooperate Farthest",
+          "color": "#2fa84f",
+          "where": {
+            "attribute": "prefersFurthest",
+            "value": true
+          }
+        },
+        {
+          "measure": "sum",
+          "agent": "player",
+          "attribute": "defected",
+          "label": "Defect Closest",
+          "color": "#d9483b",
+          "where": {
+            "attribute": "prefersFurthest",
+            "value": false
+          }
+        },
+        {
+          "measure": "sum",
+          "agent": "player",
+          "attribute": "defected",
+          "label": "Defect Farthest",
+          "color": "#e8912d",
+          "where": {
+            "attribute": "prefersFurthest",
+            "value": true
+          }
+        }
+      ],
+      "yMin": 0
+    }
+  },
+  "measures": [
+    {
+      "measure": "average",
+      "agent": "player",
+      "attribute": "wealth",
+      "where": {
+        "attribute": "strategy",
+        "value": "defect"
+      }
+    },
+    {
+      "measure": "average",
+      "agent": "player",
+      "attribute": "wealth",
+      "where": {
+        "attribute": "strategy",
+        "value": "cooperate"
+      }
+    },
+    {
+      "measure": "average",
+      "agent": "player",
+      "attribute": "wealth"
+    },
+    {
+      "measure": "average",
+      "agent": "player",
+      "attribute": "age",
+      "where": {
+        "attribute": "strategy",
+        "value": "cooperate"
+      }
+    },
+    {
+      "measure": "average",
+      "agent": "player",
+      "attribute": "age",
+      "where": {
+        "attribute": "strategy",
+        "value": "defect"
+      }
+    },
+    {
+      "measure": "average",
+      "agent": "player",
+      "attribute": "age"
+    }
+  ]
+}

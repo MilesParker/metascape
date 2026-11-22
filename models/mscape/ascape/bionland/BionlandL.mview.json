@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "bionlandL",
+  "extends": "bionlandK",
+  "label": "Bionland: Step L",
+  "description": "The map of the lattice, with the bions and the energy on the tiles, and a chart of the bions."
+}

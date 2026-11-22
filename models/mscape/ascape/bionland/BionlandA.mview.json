@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "bionlandA",
+  "label": "Bionland: Step A",
+  "description": "The map of the lattice, with the bions and the energy on the tiles, and a chart of the bions.",
+  "summary": "Bions of three species chase one another on a lattice.",
+  "views": {
+    "map": {
+      "kind": "space",
+      "space": "territory",
+      "title": "Map",
+      "background": "#ffffff",
+      "occupantShape": "square",
+      "legend": [
+        {
+          "color": "#000000",
+          "label": "Bion",
+          "mark": "agent"
+        },
+        {
+          "color": "#00ff00",
+          "label": "Tile"
+        }
+      ]
+    },
+    "chart": {
+      "kind": "chart",
+      "title": "Population",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "bion",
+          "label": "Bions",
+          "color": "#000000"
+        }
+      ]
+    }
+  }
+}

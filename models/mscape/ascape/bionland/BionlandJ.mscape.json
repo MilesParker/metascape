@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 2,
+  "id": "bionlandJ",
+  "extends": "bionlandI",
+  "label": "Bionland: Step J",
+  "description": "Tile energy now spreads: each tile takes the average of its neighbors every period. The chart now counts bions. (Ascape org.ascape.examples.bionland.Model_J. Step J: adds plain diffusion (each tile becomes the mean of its neighbors) of all three energies; the chart switches to bion counts; the ball images are commented out. Authors and citation are not stated in the sources.)",
+  "add": {
+    "agents.tile.acts": {
+      "diffuseRed": {
+        "kind": "diffuse",
+        "space": "territory",
+        "diffused": "tile.redEnergy",
+        "description": "The red energy spreads: each tile takes the mean of its neighbours' (Ascape's Diffusion)."
+      },
+      "diffuseOrange": {
+        "kind": "diffuse",
+        "space": "territory",
+        "diffused": "tile.orangeEnergy",
+        "description": "The orange energy spreads: each tile takes the mean of its neighbours' (Ascape's Diffusion)."
+      },
+      "diffuseBlue": {
+        "kind": "diffuse",
+        "space": "territory",
+        "diffused": "tile.blueEnergy",
+        "description": "The blue energy spreads: each tile takes the mean of its neighbours' (Ascape's Diffusion)."
+      }
+    }
+  }
+}

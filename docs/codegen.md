@@ -46,7 +46,9 @@ it:
   (`templates.ts`), keyed by function ID and used only when the function's implementation is the
   core library's own. Each template evaluates every argument once, in order, as the interpreter
   does before a call. Any other function, including one given in `CompileOptions.functions`, is
-  called through the implementation the interpreter would call.
+  called through the implementation the interpreter would call. A call given a vector (a function of
+  single values applied to each item, or a function of vectors) is called the same way, never written
+  out by a template.
 - **Commands** (move, leave, die, connect, replace, disconnect) and the spatial tests call the same
   functions the interpreter calls (`flows.ts`, through `helpers.ts`); `set` calls `RunState.write`,
   so watches run as before; reads of derived attributes go through `RunState.read`. Reads of other

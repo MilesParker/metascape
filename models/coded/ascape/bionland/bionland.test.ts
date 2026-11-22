@@ -17,7 +17,7 @@ import { BionTile } from './lattice-model';
 import { stepConfigs } from './steps';
 import { GraphNode, nearestNode, nodeAway, nodeToward, pathLength } from './graph';
 
-const suite = await suiteLoaders['ascape-bionland']!();
+const suite = await suiteLoaders['ascape-bionland-coded']!();
 
 type Loose = Readonly<Record<string, unknown>>;
 
@@ -75,17 +75,17 @@ describe('initial conditions', () => {
   const byName = (name: string): Model => suite.models.find((m) => m.name === name) as Model;
 
   it('places 100 bions in Step A and Step B', () => {
-    expect(count(byName('Bionland: Step A'), 'Bions')).toBe(100);
-    expect(count(byName('Bionland: Step B'), 'Bions')).toBe(100);
+    expect(count(byName('Bionland: Step A (coded)'), 'Bions')).toBe(100);
+    expect(count(byName('Bionland: Step B (coded)'), 'Bions')).toBe(100);
   });
 
   it('sizes the three species from the density', () => {
     // floor(625 * 0.28 / 3) = 58, floor(190 * 0.10 / 3) = 6, floor(190 * 0.28 / 3) = 17
-    expect(count(byName('Bionland: Step C'), 'Red')).toBe(58);
-    expect(count(byName('Bionland: Step M'), 'Blue')).toBe(58);
-    expect(count(byName('Bionland: Step P'), 'Orange')).toBe(6);
-    expect(count(byName('Bionland: Full Model'), 'Red')).toBe(17);
-    expect(count(byName('Bionland: Data Run N'), 'Red')).toBe(9);
+    expect(count(byName('Bionland: Step C (coded)'), 'Red')).toBe(58);
+    expect(count(byName('Bionland: Step M (coded)'), 'Blue')).toBe(58);
+    expect(count(byName('Bionland: Step P (coded)'), 'Orange')).toBe(6);
+    expect(count(byName('Bionland: Full Model (coded)'), 'Red')).toBe(17);
+    expect(count(byName('Bionland: Data Run N (coded)'), 'Red')).toBe(9);
   });
 
   it('keeps single occupancy and places every bion', () => {
@@ -107,7 +107,9 @@ describe('initial conditions', () => {
 describe('energy', () => {
   it('keeps tile energy between 0 and 1', () => {
     for (const key of ['e', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'p', 'full'] as const) {
-      const model = suite.models.find((m) => m.name === stepConfigs[key].name) as Model;
+      const model = suite.models.find(
+        (m) => m.name === `${stepConfigs[key].name} (coded)`,
+      ) as Model;
       const root = run(model, 5, 60);
       for (const tile of grid(root, stepConfigs[key].territoryName).members) {
         for (const e of tile.energy) {
@@ -119,7 +121,11 @@ describe('energy', () => {
   });
 
   it('conserves tile energy under diffusion without evaporation or bions leaving any', () => {
-    for (const name of ['Bionland: Step J', 'Bionland: Step K', 'Bionland: Step L']) {
+    for (const name of [
+      'Bionland: Step J (coded)',
+      'Bionland: Step K (coded)',
+      'Bionland: Step L (coded)',
+    ]) {
       const model = suite.models.find((m) => m.name === name) as Model;
       const root = new RootScape(model, {
         seed: 2,
@@ -135,7 +141,7 @@ describe('energy', () => {
   });
 
   it('evaporation drains Step K tile energy', () => {
-    const model = suite.models.find((m) => m.name === 'Bionland: Step K') as Model;
+    const model = suite.models.find((m) => m.name === 'Bionland: Step K (coded)') as Model;
     const root = new RootScape(model, {
       seed: 2,
       parameters: { bionEnergyLeakage: 0, bionEnergyConsumption: 0, evaporationRate: 0.1 },
@@ -147,7 +153,7 @@ describe('energy', () => {
   });
 
   it('lets bions in Step G split (here from a high start), bounded by the lattice', () => {
-    const model = suite.models.find((m) => m.name === 'Bionland: Step G') as Model;
+    const model = suite.models.find((m) => m.name === 'Bionland: Step G (coded)') as Model;
     const root = new RootScape(model, { seed: 4, parameters: { initialStoredEnergy: 2.5 } });
     const start = root.scapes.slice(1).reduce((s, sc) => s + sc.size, 0);
     let changed = false;
@@ -162,7 +168,7 @@ describe('energy', () => {
 
   it("lets the full model's population change by fission and death", () => {
     const root = new RootScape(
-      suite.models.find((m) => m.name === 'Bionland: Full Model') as Model,
+      suite.models.find((m) => m.name === 'Bionland: Full Model (coded)') as Model,
       { seed: 4 },
     );
     const total = (): number => root.scapes.slice(1).reduce((n, sc) => n + sc.size, 0);
@@ -173,9 +179,11 @@ describe('energy', () => {
   });
 
   it('stops the data runs at their legacy periods', () => {
-    const model = suite.models.find((m) => m.name === 'Bionland: Data Run (Full Model)') as Model;
+    const model = suite.models.find(
+      (m) => m.name === 'Bionland: Data Run (Full Model) (coded)',
+    ) as Model;
     expect(new RootScape(model, { seed: 1 }).run(1000)).toBe(50);
-    const o = suite.models.find((m) => m.name === 'Bionland: Data Run O') as Model;
+    const o = suite.models.find((m) => m.name === 'Bionland: Data Run O (coded)') as Model;
     expect(new RootScape(o, { seed: 1 }).run(1000)).toBe(500);
   });
 });
@@ -245,7 +253,7 @@ describe('movement rules', () => {
 
 describe('graph steps', () => {
   it('Step S starts with a ring, so every node has at least two links', () => {
-    const model = suite.models.find((m) => m.name === 'Bionland: Step S') as Model;
+    const model = suite.models.find((m) => m.name === 'Bionland: Step S (coded)') as Model;
     const root = new RootScape(model, { seed: 3 });
     expect(root.data.latest('Links')).toBeGreaterThanOrEqual(100);
   });

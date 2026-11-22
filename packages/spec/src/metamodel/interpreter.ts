@@ -14,6 +14,7 @@ import {
   continuousView,
   Graph,
   gridView,
+  HostCell,
   ListSpace,
   networkView,
   Scape,
@@ -82,6 +83,7 @@ import {
   ContinuousInstance,
   enclosing,
   GridInstance,
+  hasSites,
   InterpAgent,
   InterpCell,
   InterpScape,
@@ -368,6 +370,7 @@ function formulaValue(root: RootScape, model: Model, formula: Formula): number {
     const [a, b] = formula.sum.map((part) => formulaValue(root, model, part)) as [number, number];
     return a + b;
   }
+  if ('root' in formula) return Math.sqrt(Math.max(0, formulaValue(root, model, formula.root)));
   return formulaValue(root, model, formula.scale) * formula.by;
 }
 
@@ -691,6 +694,19 @@ function engineParameters(index: ModelIndex): ParameterSchema {
       };
       return;
     }
+    if (attribute.size !== undefined && (decl.type === 'integer' || decl.type === 'real')) {
+      result[key] = {
+        type: 'vector',
+        items: decl.type === 'integer' ? 'int' : 'real',
+        size: attribute.size,
+        default: attribute.initial as readonly number[],
+        ...(decl.min !== undefined ? { min: decl.min } : {}),
+        ...(decl.max !== undefined ? { max: decl.max } : {}),
+        ...(decl.itemLabels !== undefined ? { labels: decl.itemLabels } : {}),
+        ...extra,
+      };
+      return;
+    }
     switch (decl.type) {
       case 'integer':
       case 'real':
@@ -862,6 +878,31 @@ class World {
         if (fill) this.#addRules(cells as unknown as Scape<Agent>, fill);
         container.add(cells);
         cells.populate();
+      } else if (decl.kind === 'network' && decl.size !== undefined) {
+        // A network with nodes of its own, which the agents it holds stand on as they do on a grid's cells.
+        const fill = space.fill;
+        const nodes = new Scape<Cell>({
+          name,
+          space: new Graph<Cell>({
+            directed: decl.directed ?? false,
+            multiOccupancy: decl.multiOccupant ?? false,
+          }),
+          size: num(values[space.attribute.get(decl.size)!.index]!),
+          prototypeAgent: () => (fill ? new InterpCell(fill, scape) : new HostCell()),
+          executionOrder: fill?.execution.order === 'agent' ? 'byAgent' : 'byRule',
+          initialRulesAtStartOnly: true,
+        });
+        const instance = new NetworkInstance(
+          space,
+          scape,
+          values,
+          nodes as unknown as Scape<Agent>,
+        );
+        state.grids.set(nodes, instance);
+        scape.spaces.set(space.id, instance);
+        if (fill) this.#addRules(nodes as unknown as Scape<Agent>, fill);
+        container.add(nodes);
+        nodes.populate();
       } else if (decl.kind === 'network') {
         const links = new Scape<Agent>({
           name,
@@ -944,9 +985,9 @@ class World {
       agent = new InterpAgent(type, scape);
       population.add(agent);
     }
-    if (type.grid) {
-      const grid = this.#spaceIn(scape, type.grid);
-      if (grid instanceof GridInstance) agent.hostScape = grid.scape as never;
+    if (type.host) {
+      const host = this.#spaceIn(scape, type.host);
+      if (hasSites(host)) agent.hostScape = host.scape as never;
     }
     for (const network of type.networks) {
       const instance = this.#spaceIn(scape, network);
@@ -1142,7 +1183,7 @@ class World {
     for (const agent of this.index.root.agents) {
       if (agent.fills.length > 0) {
         const grid = top.spaces.get(agent.fills[0]!.id);
-        if (grid instanceof GridInstance) {
+        if (hasSites(grid)) {
           collect(grid.scape as Scape<Agent>, agent.id, agent, false);
           distribute(grid.scape as Scape<Agent>, agent);
           subsetsOf(grid.scape as Scape<Agent>, agent);
@@ -1234,7 +1275,18 @@ class World {
             ...shown,
             nodes: instance.scape,
             graph: instance.graph,
-            color: (agent) => this.#color(agent) ?? colors.gray,
+            color: (agent) => {
+              if (!instance.sites) return this.#color(agent) ?? colors.gray;
+              // A node of its own is drawn in the colour of whoever stands on it, else in its own
+              // style's colour, else as a grid's empty cell is.
+              const occupant = agent instanceof HostCell ? agent.occupant : undefined;
+              const fill = info.fill;
+              return (
+                (occupant && this.#color(occupant)) ??
+                (fill && fill.styles.length > 0 ? this.#color(agent) : undefined) ??
+                0xeeeeee
+              );
+            },
           }),
         );
       } else if (instance instanceof ContinuousInstance) {
@@ -1262,7 +1314,7 @@ class World {
   #keepOriginals(scape: InterpScape): void {
     scape.originals = [...scape.values];
     for (const instance of scape.spaces.values()) {
-      if (instance instanceof GridInstance) {
+      if (hasSites(instance)) {
         for (const cell of instance.scape.members) {
           if (isHolder(cell)) cell.originals ??= [...cell.values];
         }

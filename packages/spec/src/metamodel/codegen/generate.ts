@@ -18,7 +18,7 @@
 // interpreter, and the reason kept (`Behaviour.interpretedBecause`).
 import type { Agent } from '@metascape/engine';
 import type { Behaviour, Exit, Node, Unit } from '../flows';
-import { coreFunctions } from '../functions';
+import { coreFunctions, isVectorType } from '../functions';
 import type { AgentInfo, AttributeInfo, ScapeInfo, SpaceInfo } from '../model-index';
 import type { RunState } from '../runtime';
 import type { ActId, Input, SelectAct, Value } from '../types';
@@ -367,7 +367,14 @@ ${this.#declarations(scope)}${body}}
       throw new NotGenerated(String(error));
     }
     const args = inputs.map((input) => this.#input(input, act.selected, scope));
-    if (template && template.arity === args.length) return template.emit(args, info);
+    // A template writes the call for single values: a vector goes through the implementation.
+    if (
+      template &&
+      template.arity === args.length &&
+      !info.inputs.some((i) => isVectorType(i.type))
+    ) {
+      return template.emit(args, info);
+    }
     if (isCore && act.function === 'randomState' && args.length <= 1) {
       const options = info.optionsOf(info.inputs[0]?.type ?? 'none');
       if (options && options.length > 0) {
@@ -735,10 +742,17 @@ ${after()}}
 `;
       }
       case 'move': {
-        const destination = this.#find(scope, act.destination);
-        const move = destination
-          ? code`H.move(${this.#agentOf(scope, act.selected)}, ${destination.agent}, ${boolean(destination.exit?.toward ?? false)}, ${boolean(destination.exit?.away ?? false)}, S);\n`
-          : code``;
+        const destination = act.destination ? this.#find(scope, act.destination) : undefined;
+        const heading = act.heading
+          ? code`N(${this.#value(act.heading, act.selected, scope)})`
+          : code`undefined`;
+        const distance = act.distance
+          ? code`N(${this.#value(act.distance, act.selected, scope)})`
+          : code`undefined`;
+        const move =
+          destination || act.heading
+            ? code`H.move(${this.#agentOf(scope, act.selected)}, ${destination ? destination.agent : code`undefined`}, ${boolean(destination?.exit?.toward ?? false)}, ${boolean(destination?.exit?.away ?? false)}, S, ${heading}, ${distance});\n`
+            : code``;
         return code`${move}${after()}`;
       }
       case 'leave': {
@@ -754,10 +768,10 @@ ${after()}}
         if (!network) throw new NotGenerated(`no network \`${act.within}\``);
         const directed = act.kind === 'disconnect' ? true : (act.directed ?? true);
         const destination =
-          act.kind === 'disconnect'
+          act.destination === undefined
             ? code`undefined`
-            : this.#agentOf(scope, (act as Extract<FlowAct, { destination: ActId }>).destination);
-        return code`H.link(${string(act.kind)}, ${this.#agentOf(scope, act.selected)}, ${this.#space(network)}, ${boolean(directed)}, S, () => ${destination});\n${after()}`;
+            : code`() => ${this.#agentOf(scope, act.destination)}`;
+        return code`H.link(${string(act.kind)}, ${this.#agentOf(scope, act.selected)}, ${this.#space(network)}, ${boolean(directed)}, S, ${destination});\n${after()}`;
       }
       case 'cause': {
         const agent = this.#local('C');

@@ -10,7 +10,15 @@ import { parseMView } from './schema';
 import { formulaMeasurements, isFormulaSeries, type MView } from './types';
 
 /** Whether a value can be given to an attribute. */
-function fits(attribute: Attribute, value: boolean | number | string): boolean {
+function fits(attribute: Attribute, value: boolean | number | string | number[]): boolean {
+  if (attribute.type !== 'state' && attribute.size !== undefined) {
+    return (
+      Array.isArray(value) &&
+      value.length === attribute.size &&
+      value.every((item) => fits({ ...attribute, size: undefined }, item))
+    );
+  }
+  if (Array.isArray(value)) return false;
   switch (attribute.type) {
     case 'boolean':
       return typeof value === 'boolean';
@@ -125,7 +133,11 @@ export function checkMView(mview: MView, model: Model): Diagnostic[] {
   const start = mview.period?.start;
   if (typeof start === 'object') {
     const attribute = parameterAttribute(model, start.parameter);
-    if (!attribute || (attribute.type !== 'integer' && attribute.type !== 'real')) {
+    if (
+      !attribute ||
+      (attribute.type !== 'integer' && attribute.type !== 'real') ||
+      attribute.size !== undefined
+    ) {
       report(
         'period.start.parameter',
         'error',

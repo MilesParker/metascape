@@ -77,10 +77,7 @@
       ],
       "targets": [
         "restartCount",
-        "forget1",
-        "forget2",
-        "forget3",
-        "forget4",
+        "forgotten",
         "doesNotReproduce"
       ]
     },
@@ -200,36 +197,30 @@
         "option": "player.color.blue"
       }
     },
-    "agents.player.acts.forget1": {
-      "kind": "set",
+    "agents.player.acts.forgotten": {
+      "kind": "evaluate",
+      "label": "Forgotten",
+      "description": "The last five scores with all but the latest set to 0: each times 0, but the latest times 1 (the mask `latestOnly`).",
       "selected": "metabolism",
-      "attribute": "player.play1",
-      "parameter": {
-        "literal": 0
-      }
+      "function": "mul",
+      "inputs": [
+        {
+          "attribute": "player.plays"
+        },
+        {
+          "attribute": "player.latestOnly"
+        }
+      ],
+      "targets": [
+        "forget"
+      ]
     },
-    "agents.player.acts.forget2": {
+    "agents.player.acts.forget": {
       "kind": "set",
       "selected": "metabolism",
-      "attribute": "player.play2",
+      "attribute": "player.plays",
       "parameter": {
-        "literal": 0
-      }
-    },
-    "agents.player.acts.forget3": {
-      "kind": "set",
-      "selected": "metabolism",
-      "attribute": "player.play3",
-      "parameter": {
-        "literal": 0
-      }
-    },
-    "agents.player.acts.forget4": {
-      "kind": "set",
-      "selected": "metabolism",
-      "attribute": "player.play4",
-      "parameter": {
-        "literal": 0
+        "evaluate": "forgotten"
       }
     },
     "agents.player.acts.doesNotReproduce": {
@@ -281,6 +272,20 @@
       "targets": [
         "dies"
       ]
+    },
+    "agents.player.attributes.latestOnly": {
+      "type": "integer",
+      "size": 5,
+      "immutable": true,
+      "default": [
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "label": "Latest only",
+      "description": "A mask of the last five scores that a player keeps when it forgets all but its last play: 1 for the latest, 0 for the rest. Every player has the same."
     }
   }
 }

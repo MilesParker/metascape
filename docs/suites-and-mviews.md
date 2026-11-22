@@ -242,7 +242,7 @@ citizens who are not jailed).
 
 A chart series may instead be a **formula** worked out from measurements as the run goes:
 `{ "formula": { "ratio": [A, B] }, "label": "Quiescent ratio" }`, where A and B are measurements or
-formulas, and the other forms are `{ "product": [A, B] }`, `{ "sum": [A, B] }` and `{ "scale": A, "by": 1000 }`. A measurement's agent may be `.`, the root scape, for one of its attributes (a parameter, or a value the model's rules keep), such as the legitimacy a run changes as it goes; its series are named by the model's ID. A ratio is 0
+formulas, and the other forms are `{ "product": [A, B] }`, `{ "sum": [A, B] }`, `{ "scale": A, "by": 1000 }` and `{ "root": A }`, the square root (0 below 0), for the length of a mean of directions. A measurement's agent may be `.`, the root scape, for one of its attributes (a parameter, or a value the model's rules keep), such as the legitimacy a run changes as it goes; its series are named by the model's ID. A ratio is 0
 where its divisor is 0. A formula is recorded as a series named `formula.<view ID>.<index>`. (Civil
 Violence's Quiescent ratio and Tension, and its legitimacy scaled to chart beside the counts, are formulas
 or measures this way; the gap listed in the roadmap for them is closed.)

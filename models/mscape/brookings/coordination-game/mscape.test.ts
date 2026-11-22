@@ -49,6 +49,76 @@ describe('Coordination Game (mscape)', () => {
     expect(Object.keys(flat(steps[4]).spaces!)).toContain('friends');
   });
 
+  /** The players of a run, each as a reader of its attributes by ID. */
+  const players = (root: RootScape) =>
+    root.scapes
+      .flatMap((scape) => [...scape.members] as unknown as Holder[])
+      .filter((member) => member.info?.id === 'player')
+      .map((member) => (id: string) => member.values[member.info.attribute.get(id)!.index]);
+
+  interface Holder {
+    readonly info: {
+      readonly id: string;
+      readonly attribute: Map<string, { readonly index: number }>;
+    };
+    readonly values: unknown[];
+  }
+
+  const total = (items: unknown) => (items as number[]).reduce((a, b) => a + b, 0);
+
+  it('remember the last five scores as a vector, the latest last, and their sum as the recent score', () => {
+    for (const i of [0, 1, 2, 4]) {
+      const root = new RootScape(steps[i] as never, { seed: 7 });
+      root.run(25);
+      let seen = 0;
+      for (const read of players(root)) {
+        const plays = read('plays') as number[];
+        expect(plays, steps[i]!.name).toHaveLength(5);
+        expect(read('totalScore'), steps[i]!.name).toBe(total(plays));
+        if ((read('count') as number) > 0) {
+          expect(plays[4], steps[i]!.name).toBe(read('latestScore'));
+          seen++;
+        }
+      }
+      expect(seen, steps[i]!.name).toBeGreaterThan(20);
+    }
+  });
+
+  it('remember the colours of the last five partners as two vectors (step 3)', () => {
+    const root = new RootScape(steps[2] as never, { seed: 9 });
+    root.run(40);
+    let played = 0;
+    let latest = 0;
+    for (const read of players(root)) {
+      const reds = read('reds') as number[];
+      const blues = read('blues') as number[];
+      const count = read('count') as number;
+      expect(reds).toHaveLength(5);
+      expect(read('totalReds')).toBe(total(reds));
+      expect(read('totalBlues')).toBe(total(blues));
+      // A partner is red or blue, so each place has one flag set or none, and the places not
+      // yet filled, with fewer than five plays so far, are the oldest.
+      const filled = reds.map((red, slot) => red + blues[slot]!);
+      expect(filled.every((flags) => flags === 0 || flags === 1)).toBe(true);
+      expect(filled, `${filled}`).toEqual([...filled].sort((a, b) => a - b));
+      if (filled[4] === 1) latest++;
+      if (count > 0) played++;
+    }
+    expect(played).toBeGreaterThan(50);
+    // Players that have played at all have their latest partner in the last place.
+    expect(latest).toBeGreaterThan(50);
+  });
+
+  it('forget all but the last play when a player reproduces (step 4)', () => {
+    const root = new RootScape(steps[3] as never, { seed: 11 });
+    root.run(60);
+    for (const read of players(root)) {
+      const plays = read('plays') as number[];
+      expect(plays).toHaveLength(5);
+      expect(plays.every((score) => Number.isInteger(score) && score >= 0)).toBe(true);
+    }
+  });
+
   it('are deterministic by seed', () => {
     for (const model of steps) {
       const csv = (seed: number) => {

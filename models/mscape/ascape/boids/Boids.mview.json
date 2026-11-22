@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "id": "boidsAscape",
+  "label": "Boids (Ascape)",
+  "description": "The plane with the boids, the obstacles if there are any, a chart of how well each team agrees on a heading, and one of how far each boid is from its nearest team-mate.",
+  "summary": "Birds steer by priority, and a blue flock forms; red birds only steer around obstacles.",
+  "views": {
+    "overhead": {
+      "kind": "space",
+      "space": "world",
+      "agent": "boid",
+      "title": "Continuous Overhead View",
+      "background": "#ffffff",
+      "legend": [
+        {
+          "color": "#ff0000",
+          "label": "Red boid",
+          "mark": "agent"
+        },
+        {
+          "color": "#0000ff",
+          "label": "Blue boid",
+          "mark": "agent"
+        }
+      ]
+    },
+    "obstacles": {
+      "kind": "space",
+      "space": "world",
+      "agent": "obstacle",
+      "title": "Obstacles",
+      "role": "aside",
+      "background": "#ffffff",
+      "description": "Where the obstacles are, if the Obstacles parameter is above 0.",
+      "legend": [
+        {
+          "color": "#000000",
+          "label": "Obstacle",
+          "mark": "agent"
+        }
+      ]
+    },
+    "agreement": {
+      "kind": "chart",
+      "title": "Heading agreement",
+      "description": "The length of the mean of the headings of a team, as unit vectors: 0 where they point every way, 1 where they all point the same way.",
+      "series": [
+        {
+          "formula": {
+            "root": {
+              "sum": [
+                {
+                  "product": [
+                    {
+                      "measure": "average",
+                      "agent": "boid",
+                      "attribute": "headingCos",
+                      "where": {
+                        "attribute": "team",
+                        "value": "red"
+                      }
+                    },
+                    {
+                      "measure": "average",
+                      "agent": "boid",
+                      "attribute": "headingCos",
+                      "where": {
+                        "attribute": "team",
+                        "value": "red"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "product": [
+                    {
+                      "measure": "average",
+                      "agent": "boid",
+                      "attribute": "headingSin",
+                      "where": {
+                        "attribute": "team",
+                        "value": "red"
+                      }
+                    },
+                    {
+                      "measure": "average",
+                      "agent": "boid",
+                      "attribute": "headingSin",
+                      "where": {
+                        "attribute": "team",
+                        "value": "red"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "label": "Red",
+          "color": "#ff0000"
+        },
+        {
+          "formula": {
+            "root": {
+              "sum": [
+                {
+                  "product": [
+                    {
+                      "measure": "average",
+                      "agent": "boid",
+                      "attribute": "headingCos",
+                      "where": {
+                        "attribute": "team",
+                        "value": "blue"
+                      }
+                    },
+                    {
+                      "measure": "average",
+                      "agent": "boid",
+                      "attribute": "headingCos",
+                      "where": {
+                        "attribute": "team",
+                        "value": "blue"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "product": [
+                    {
+                      "measure": "average",
+                      "agent": "boid",
+                      "attribute": "headingSin",
+                      "where": {
+                        "attribute": "team",
+                        "value": "blue"
+                      }
+                    },
+                    {
+                      "measure": "average",
+                      "agent": "boid",
+                      "attribute": "headingSin",
+                      "where": {
+                        "attribute": "team",
+                        "value": "blue"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "label": "Blue",
+          "color": "#0000ff"
+        }
+      ],
+      "yMin": 0,
+      "yMax": 1
+    },
+    "nearest": {
+      "kind": "chart",
+      "title": "Distance to nearest team-mate",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "boid",
+          "attribute": "mateDistance",
+          "where": {
+            "attribute": "team",
+            "value": "red"
+          },
+          "label": "Red",
+          "color": "#ff0000"
+        },
+        {
+          "measure": "average",
+          "agent": "boid",
+          "attribute": "mateDistance",
+          "where": {
+            "attribute": "team",
+            "value": "blue"
+          },
+          "label": "Blue",
+          "color": "#0000ff"
+        }
+      ],
+      "yMin": 0
+    }
+  }
+}

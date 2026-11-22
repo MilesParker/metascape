@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "id": "pd2dgaMultipleTo",
+  "extends": "pd2dga",
+  "label": "Spatial IPD (GA): PD2DGAMultipleTo",
+  "description": "Batch variant with random and closest play that stops when the population is extinct: unlike PD2DGA_CLOSEST it leaves random play on.",
+  "add": {
+    "agents.player.acts.playClosest": {
+      "kind": "rule",
+      "description": "Plays the occupied neighbour whose chromosome is closest to its own by Hamming distance, the least differing; ties at random; no play if no neighbour is occupied. The rule comes after Death in the rule list, as in the legacy rule order.",
+      "space": "environment",
+      "targets": [
+        "playClosestBias"
+      ]
+    },
+    "agents.player.acts.playClosestBias": {
+      "kind": "set",
+      "selected": "playClosest",
+      "attribute": "player.bias",
+      "parameter": {
+        "literal": 1
+      },
+      "targets": [
+        "playClosestPlays"
+      ]
+    },
+    "agents.player.acts.playClosestPlays": {
+      "kind": "cause",
+      "selected": "playClosest",
+      "result": "play"
+    }
+  },
+  "replace": {
+    "agents.player.execution.rules": [
+      "randomWalk",
+      "playRandomNeighbor",
+      "fissioning",
+      "update",
+      "death",
+      "playClosest",
+      "crossover",
+      "mutation"
+    ]
+  }
+}

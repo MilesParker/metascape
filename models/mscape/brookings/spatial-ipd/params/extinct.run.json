@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "extinct",
+  "label": "Until extinct",
+  "model": "pd2dgaMultipleTo",
+  "stopWhen": [
+    {
+      "measure": "count",
+      "agent": "player",
+      "min": 0,
+      "max": 0
+    }
+  ]
+}

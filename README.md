@@ -7,8 +7,8 @@ Metascape is the successor to [Ascape](https://github.com/MilesParker/ascape) an
 [Eclipse Agent Modeling Platform](https://github.com/MilesParker/amp). It is a new design in
 TypeScript, not a port, and is not source-compatible with either.
 
-**Status:** early but working end to end. Studio's Library lists 114 models: 56 written as
-mscape models (data) and 58 still written in TypeScript. Among them are the Brookings Institution
+**Status:** early but working end to end. Studio's Library lists 114 models: 81 written as
+mscape models (data) and 33 still written in TypeScript. Among them are the Brookings Institution
 models and the other examples from Ascape and Eclipse AMP, with their provenance. Open work is
 listed in [docs/roadmap.md](docs/roadmap.md).
 
@@ -17,7 +17,7 @@ listed in [docs/roadmap.md](docs/roadmap.md).
 | Path              | Package             | Purpose                                                                               |
 | ----------------- | ------------------- | ------------------------------------------------------------------------------------- |
 | `packages/engine` | `@metascape/engine` | Headless engine: scapes and their spaces, rules, statistics, views, run control       |
-| `models`          | `@metascape/models` | The model catalogue: 35 suites, 167 models (see below)                                |
+| `models`          | `@metascape/models` | The model catalogue: 38 suites, 195 models (see below)                                |
 | `packages/spec`   | `@metascape/spec`   | Models as data: the mscape metamodel taken from MetaABM, checker and interpreter      |
 | `packages/react`  | `@metascape/react`  | Views, charts, run controls, rule and chart editing, a model runner                   |
 | `apps/studio`     | `@metascape/studio` | Browser app: a Library to find models and a Workbench to run, inspect and change them |
@@ -37,11 +37,12 @@ files and loads them.
 
 | Collection                              | Directory                  | Suites | Models |
 | --------------------------------------- | -------------------------- | ------ | ------ |
-| Introductory examples, mscape           | `models/mscape/metascape/` | 1      | 7      |
+| Introductory examples, mscape           | `models/mscape/metascape/` | 1      | 8      |
 | Introductory examples, coded            | `models/coded/metascape/`  | 1      | 8      |
-| Brookings Institution models, mscape    | `models/mscape/brookings/` | 9      | 34     |
+| Brookings Institution models, mscape    | `models/mscape/brookings/` | 10     | 42     |
 | Brookings Institution models, coded     | `models/coded/brookings/`  | 14     | 82     |
-| Ascape example models                   | `models/coded/ascape/`     | 3      | 23     |
+| Ascape example models, mscape           | `models/mscape/ascape/`    | 2      | 19     |
+| Ascape example models, coded            | `models/coded/ascape/`     | 3      | 23     |
 | Eclipse AMP example models, mscape      | `models/mscape/amp/`       | 6      | 12     |
 | Eclipse AMP example models, coded (SIR) | `models/coded/amp/`        | 1      | 1      |
 

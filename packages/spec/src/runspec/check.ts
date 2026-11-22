@@ -69,6 +69,14 @@ export function checkMeasurement(
       report(`${path}.attribute`, 'error', `\`${m.agent}\` has no attribute \`${m.attribute}\``);
       return;
     }
+    if (attribute.type !== 'state' && attribute.size !== undefined) {
+      report(
+        `${path}.attribute`,
+        'error',
+        `\`${m.attribute}\` is a vector, which cannot be measured: measure a single value worked out from it`,
+      );
+      return;
+    }
     const numeric = attribute.type === 'integer' || attribute.type === 'real';
     if (m.measure !== 'count' && !numeric) {
       report(`${path}.measure`, 'error', `${m.measure} needs a numeric attribute`);
@@ -109,6 +117,8 @@ export function checkMeasurement(
         'error',
         `\`${m.agent}\` has no attribute \`${m.where.attribute}\``,
       );
+    } else if (subject.type !== 'state' && subject.size !== undefined) {
+      report(`${path}.where.attribute`, 'error', `\`${m.where.attribute}\` is a vector`);
     } else if (subject.type === 'state') {
       if (typeof m.where.value !== 'string' || !subject.options[m.where.value]) {
         report(
@@ -193,6 +203,14 @@ function checkParameter(
   if (seen.has(ref))
     report(`${path}.attribute`, 'warning', `\`${ref}\` is set more than once; the first is used`);
   seen.add(ref);
+  if (attribute.type !== 'state' && attribute.size !== undefined) {
+    report(
+      `${path}.attribute`,
+      'error',
+      `\`${ref}\` is a vector, which a run spec cannot set yet: set it in a thing to try`,
+    );
+    return;
+  }
   if (parameter.kind === 'single') {
     const expected = valueFits(model, ref, parameter.value);
     if (expected) report(`${path}.value`, 'error', `\`${ref}\` takes ${expected}`);
