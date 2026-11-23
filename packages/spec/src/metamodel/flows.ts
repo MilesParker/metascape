@@ -310,6 +310,17 @@ export function spaceAround(
   return enclosing(bound, space.context, state)?.spaces.get(space.id);
 }
 
+/**
+ * The agent a selection searches from: the agent it is bound to, or, when it
+ * selects agents of a scape type that encloses that agent, the enclosing one,
+ * as AMF's generator did (`locationAgent`). An individual of a city searching
+ * the regional map for cities searches from its own city.
+ */
+export function searchOrigin(bound: Agent, type: AgentInfo | undefined, state: RunState): Agent {
+  if (type?.kind !== 'scape') return bound;
+  return enclosing(bound, type as ScapeInfo, state) ?? bound;
+}
+
 /** Where an agent is in a space: its cell in a grid, or itself. */
 export function locate(space: SpaceInstance | undefined, agent: Agent): Agent | undefined {
   if (hasSites(space)) return space.location(agent);
@@ -1381,10 +1392,12 @@ export class Behaviour {
     const region = node.region!;
     const space =
       act.space !== undefined ? (this.index.owners.get(act.space) as SpaceInfo) : undefined;
+    const type =
+      act.agent !== undefined ? (this.index.owners.get(act.agent) as AgentInfo) : undefined;
     return (frame) => {
       const state = frame.state;
       state.looked();
-      const origin = frame.agentOf(act.selected);
+      const origin = searchOrigin(frame.agentOf(act.selected), type, state);
       const instance = space ? spaceAround(origin, space, state) : undefined;
       for (const exit of region.exits) {
         const env = new Env(frame, node.id, exit, origin, instance, exit.includeSelf);

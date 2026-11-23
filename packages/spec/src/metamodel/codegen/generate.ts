@@ -483,12 +483,16 @@ ${this.#declarations(scope)}${body}}
       act.space !== undefined
         ? (this.behaviour.index.owners.get(act.space) as SpaceInfo | undefined)
         : undefined;
+    const type =
+      act.agent !== undefined
+        ? (this.behaviour.index.owners.get(act.agent) as AgentInfo | undefined)
+        : undefined;
     const origin = this.#local('O');
     const space = this.#local('Sp');
     const exits = region.exits.map((exit, i) => this.#exit(node, exit, i, scope, origin, space));
     return code`{
 S.looked();
-const ${origin} = ${this.#agentOf(scope, act.selected)};
+const ${origin} = ${type?.kind === 'scape' ? code`H.searchOrigin(${this.#agentOf(scope, act.selected)}, ${this.#agentType(type)}, S)` : this.#agentOf(scope, act.selected)};
 const ${space} = ${spaceInfo ? code`H.spaceAround(${origin}, ${this.#space(spaceInfo)}, S)` : code`undefined`};
 ${exits}}
 `;

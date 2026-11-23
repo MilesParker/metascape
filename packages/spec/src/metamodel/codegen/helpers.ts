@@ -23,6 +23,7 @@ import {
   nearestCells,
   searchesGrid,
   searchesRanks,
+  searchOrigin,
   spaceAround,
 } from '../flows';
 import type { Argument, Datum, SpatialTerm } from '../functions';
@@ -148,6 +149,7 @@ export const HELPERS = Object.freeze({
   isAt,
   searchesGrid,
   searchesRanks,
+  searchOrigin,
   nearestCells,
   exitCandidates,
   populationOf,

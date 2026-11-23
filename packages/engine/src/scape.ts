@@ -200,7 +200,16 @@ export class Scape<A extends Agent = Agent> extends CellOccupant implements Iter
       // A new array, so that a loop over the previous one is not disturbed.
       // An agent removed here may have joined another scape since, so check where it lives.
       const self = this as unknown as Scape<Agent>;
-      this.#members = this.#members.filter((agent) => isMember(agent, self));
+      // One that left and came back before this sweep is listed twice: keep it where it rejoined.
+      const seen = new Set<A>();
+      const kept: A[] = [];
+      for (let i = this.#members.length - 1; i >= 0; i--) {
+        const agent = this.#members[i]!;
+        if (seen.has(agent) || !isMember(agent, self)) continue;
+        seen.add(agent);
+        kept.push(agent);
+      }
+      this.#members = kept.reverse();
       this.#dead = 0;
     }
     return this.#members;
