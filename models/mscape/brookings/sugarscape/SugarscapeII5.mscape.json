@@ -5,20 +5,14 @@
   "label": "Sugarscape II-5: Neighbor networks",
   "description": "The II-2 model in which each agent records the agents on its neighboring cells after it acts, giving a social network of neighbors that changes as agents move.",
   "replace": {
-    "acts.setUp.targets": [
-      "createAgents",
-      "fillLattice",
-      "fillNetwork"
-    ]
+    "acts.setUp.targets": ["createAgents", "fillLattice", "fillNetwork"]
   },
   "add": {
     "acts.fillNetwork": {
       "kind": "buildNetwork",
       "selected": "setUp",
       "space": "neighbors",
-      "agents": [
-        "sugarAgent"
-      ]
+      "agents": ["sugarAgent"]
     },
     "agents.sugarAgent.attributes.links": {
       "type": "integer",
@@ -31,11 +25,7 @@
       "kind": "rule",
       "space": "lattice",
       "description": "Track Social Network: after acting, the agent drops its old links and links to every agent on its neighbouring cells, as of now.",
-      "targets": [
-        "dropLinks",
-        "noLinksYet",
-        "neighbourhood"
-      ]
+      "targets": ["dropLinks", "noLinksYet", "neighbourhood"]
     },
     "agents.sugarAgent.acts.dropLinks": {
       "kind": "disconnect",
@@ -55,34 +45,24 @@
       "selected": "trackNeighbours",
       "agent": "sugarAgent",
       "space": "lattice",
-      "targets": [
-        "nextDoor",
-        "everyOne"
-      ]
+      "targets": ["nextDoor", "everyOne"]
     },
     "agents.sugarAgent.acts.nextDoor": {
       "kind": "query",
       "selected": "neighbourhood",
       "function": "neighbor",
-      "targets": [
-        "neighbourly"
-      ]
+      "targets": ["neighbourly"]
     },
     "agents.sugarAgent.acts.everyOne": {
       "kind": "query",
       "selected": "neighbourhood",
       "function": "all",
-      "targets": [
-        "neighbourly"
-      ]
+      "targets": ["neighbourly"]
     },
     "agents.sugarAgent.acts.neighbourly": {
       "kind": "all",
       "selected": "neighbourhood",
-      "targets": [
-        "linkUp",
-        "oneMoreLink"
-      ]
+      "targets": ["linkUp", "oneMoreLink"]
     },
     "agents.sugarAgent.acts.linkUp": {
       "kind": "connect",
@@ -100,9 +80,7 @@
           "attribute": "sugarAgent.links"
         }
       ],
-      "targets": [
-        "countLink"
-      ]
+      "targets": ["countLink"]
     },
     "agents.sugarAgent.acts.countLink": {
       "kind": "set",

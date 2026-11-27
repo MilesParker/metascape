@@ -6,9 +6,7 @@
   "description": "Step 1 with errors: with a given chance a player picks a colour at random instead of imitating. The chart adds the average payoff.",
   "replace": {
     "agents.player.acts.update.description": "Revises the colour once enough plays have been made (more than the five a player remembers). The player copies the colour of the best-scoring neighbour who scores more than it does, unless, with the error chance, it picks a colour at random.",
-    "agents.player.acts.enoughPlays.targets": [
-      "draw"
-    ]
+    "agents.player.acts.enoughPlays.targets": ["draw"]
   },
   "add": {
     "attributes.error": {
@@ -31,9 +29,7 @@
         }
       ],
       "selected": "update",
-      "targets": [
-        "sensible"
-      ]
+      "targets": ["sensible"]
     },
     "agents.player.acts.sensible": {
       "kind": "query",
@@ -47,17 +43,12 @@
         }
       ],
       "selected": "update",
-      "targets": [
-        "mistaken",
-        "betterOne"
-      ]
+      "targets": ["mistaken", "betterOne"]
     },
     "agents.player.acts.mistaken": {
       "kind": "none",
       "selected": "update",
-      "targets": [
-        "mistake"
-      ]
+      "targets": ["mistake"]
     },
     "agents.player.acts.mistake": {
       "kind": "cause",

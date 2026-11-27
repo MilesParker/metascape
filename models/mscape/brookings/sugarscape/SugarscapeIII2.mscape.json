@@ -12,9 +12,7 @@
   "replace": {
     "acts.createAgents.agent": "sexualAgent",
     "acts.createAgents.description": "Creates the initial population of sexual agents. Each places itself on a free cell and draws its traits in its Initialize act.",
-    "acts.fillLattice.agents": [
-      "sexualAgent"
-    ],
+    "acts.fillLattice.agents": ["sexualAgent"],
     "agents.sugarAgent.description": "The basic Sugarscape agent of Epstein and Axtell (1996), Growing Artificial Societies, Brookings Institution Press and MIT Press, chapter II (legacy SugarAgent): vision, a sugar metabolism, a sugar stock, an age and a death age. Here it is only inherited from: the sexual agent extends it, and a selection of sugar agents would not find sexual agents. Its death rule is the sexual agent's, which adds old age. Each period the agents act in a fresh random order, each running all its rules before the next (Ascape's agent order)."
   },
   "add": {
@@ -49,15 +47,7 @@
           "type": "real",
           "size": 7,
           "immutable": true,
-          "default": [
-            1.0,
-            0.0,
-            0.302,
-            0.6,
-            1.0,
-            1.0,
-            1.0
-          ],
+          "default": [1.0, 0.0, 0.302, 0.6, 1.0, 1.0, 1.0],
           "label": "Red of each vision",
           "description": "The red of the colour an agent of each vision is drawn in, from 0 to 1, an item for each vision from 0 (the legacy GAS_III_2.colorForVision; every agent has the same). The first item is white: the legacy table leaves that place unused."
         },
@@ -65,15 +55,7 @@
           "type": "real",
           "size": 7,
           "immutable": true,
-          "default": [
-            1.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0
-          ],
+          "default": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
           "label": "Green of each vision",
           "description": "The green of the colour an agent of each vision is drawn in, from 0 to 1, an item for each vision from 0 (the legacy GAS_III_2.colorForVision; every agent has the same). The first item is white: the legacy table leaves that place unused."
         },
@@ -81,27 +63,13 @@
           "type": "real",
           "size": 7,
           "immutable": true,
-          "default": [
-            1.0,
-            1.0,
-            1.0,
-            1.0,
-            0.6,
-            0.302,
-            0.0
-          ],
+          "default": [1.0, 1.0, 1.0, 1.0, 0.6, 0.302, 0.0],
           "label": "Blue of each vision",
           "description": "The blue of the colour an agent of each vision is drawn in, from 0 to 1, an item for each vision from 0 (the legacy GAS_III_2.colorForVision; every agent has the same). The first item is white: the legacy table leaves that place unused."
         }
       },
       "execution": {
-        "rules": [
-          "movement",
-          "harvest",
-          "metabolism",
-          "reproduction",
-          "death"
-        ]
+        "rules": ["movement", "harvest", "metabolism", "reproduction", "death"]
       },
       "acts": {
         "initialize": {
@@ -125,9 +93,7 @@
           "parameter": {
             "evaluate": "drawSugar"
           },
-          "targets": [
-            "keepEndowment"
-          ]
+          "targets": ["keepEndowment"]
         },
         "keepEndowment": {
           "kind": "set",
@@ -143,9 +109,7 @@
           "description": "Female or male, with equal chance.",
           "selected": "initialize",
           "function": "randomIs",
-          "targets": [
-            "setSex"
-          ]
+          "targets": ["setSex"]
         },
         "setSex": {
           "kind": "set",
@@ -154,9 +118,7 @@
           "parameter": {
             "evaluate": "drawSex"
           },
-          "targets": [
-            "isFemale"
-          ]
+          "targets": ["isFemale"]
         },
         "isFemale": {
           "kind": "query",
@@ -170,10 +132,7 @@
               "constant": "true"
             }
           ],
-          "targets": [
-            "drawFemaleEnd",
-            "isMale"
-          ]
+          "targets": ["drawFemaleEnd", "isMale"]
         },
         "drawFemaleEnd": {
           "kind": "evaluate",
@@ -188,9 +147,7 @@
               "literal": 50
             }
           ],
-          "targets": [
-            "setFemaleEnd"
-          ]
+          "targets": ["setFemaleEnd"]
         },
         "setFemaleEnd": {
           "kind": "set",
@@ -203,9 +160,7 @@
         "isMale": {
           "kind": "none",
           "selected": "initialize",
-          "targets": [
-            "drawMaleEnd"
-          ]
+          "targets": ["drawMaleEnd"]
         },
         "drawMaleEnd": {
           "kind": "evaluate",
@@ -220,9 +175,7 @@
               "literal": 60
             }
           ],
-          "targets": [
-            "setMaleEnd"
-          ]
+          "targets": ["setMaleEnd"]
         },
         "setMaleEnd": {
           "kind": "set",
@@ -245,9 +198,7 @@
               "literal": 15
             }
           ],
-          "targets": [
-            "setBegin"
-          ]
+          "targets": ["setBegin"]
         },
         "setBegin": {
           "kind": "set",
@@ -261,9 +212,7 @@
           "kind": "rule",
           "description": "Promiscuous reproduction (legacy PromiscuousReprod, 'Promiscuous Reproduction'; Epstein and Axtell's rule S): the agent has a child with every fertile neighbour of the other sex, for as long as it is itself fertile, provided that it or the mate has a free neighbouring cell for the child. A fertile agent holds at least its initial sugar endowment and is between the ages it is fertile from and to. The legacy rule visits the neighbours in a random order; here they are taken in the order of the lattice's neighbourhood, which matters only when the agent stops being fertile part way.",
           "space": "lattice",
-          "targets": [
-            "mates"
-          ]
+          "targets": ["mates"]
         },
         "mates": {
           "kind": "select",
@@ -285,18 +234,14 @@
           "description": "On one of the four cells around the agent.",
           "selected": "mates",
           "function": "neighbor",
-          "targets": [
-            "mateEligible"
-          ]
+          "targets": ["mateEligible"]
         },
         "mateEach": {
           "kind": "query",
           "description": "Every such agent, not one of them.",
           "selected": "mates",
           "function": "all",
-          "targets": [
-            "mateEligible"
-          ]
+          "targets": ["mateEligible"]
         },
         "otherSex": {
           "kind": "query",
@@ -313,9 +258,7 @@
               "selected": "reproduction"
             }
           ],
-          "targets": [
-            "mateEligible"
-          ]
+          "targets": ["mateEligible"]
         },
         "mateRich": {
           "kind": "query",
@@ -332,9 +275,7 @@
               "selected": "mates"
             }
           ],
-          "targets": [
-            "mateEligible"
-          ]
+          "targets": ["mateEligible"]
         },
         "mateOldEnough": {
           "kind": "query",
@@ -351,9 +292,7 @@
               "selected": "mates"
             }
           ],
-          "targets": [
-            "mateEligible"
-          ]
+          "targets": ["mateEligible"]
         },
         "mateYoungEnough": {
           "kind": "query",
@@ -370,19 +309,13 @@
               "selected": "mates"
             }
           ],
-          "targets": [
-            "mateEligible"
-          ]
+          "targets": ["mateEligible"]
         },
         "mateEligible": {
           "kind": "all",
           "description": "A mate is all of these. The flow goes on for each mate in turn.",
           "selected": "mates",
-          "targets": [
-            "stillRich",
-            "stillOldEnough",
-            "stillYoungEnough"
-          ]
+          "targets": ["stillRich", "stillOldEnough", "stillYoungEnough"]
         },
         "stillRich": {
           "kind": "query",
@@ -399,9 +332,7 @@
               "selected": "reproduction"
             }
           ],
-          "targets": [
-            "stillFertile"
-          ]
+          "targets": ["stillFertile"]
         },
         "stillOldEnough": {
           "kind": "query",
@@ -417,9 +348,7 @@
               "selected": "reproduction"
             }
           ],
-          "targets": [
-            "stillFertile"
-          ]
+          "targets": ["stillFertile"]
         },
         "stillYoungEnough": {
           "kind": "query",
@@ -435,17 +364,13 @@
               "selected": "reproduction"
             }
           ],
-          "targets": [
-            "stillFertile"
-          ]
+          "targets": ["stillFertile"]
         },
         "stillFertile": {
           "kind": "all",
           "description": "The agent is fertile itself; the legacy rule stops at the first mate for which it is not.",
           "selected": "reproduction",
-          "targets": [
-            "roomHere"
-          ]
+          "targets": ["roomHere"]
         },
         "roomHere": {
           "kind": "select",
@@ -453,34 +378,25 @@
           "selected": "reproduction",
           "agent": "sugarCell",
           "space": "lattice",
-          "targets": [
-            "roomHereNear"
-          ]
+          "targets": ["roomHereNear"]
         },
         "roomHereNear": {
           "kind": "query",
           "selected": "roomHere",
           "function": "neighbor",
-          "targets": [
-            "roomHereFree"
-          ]
+          "targets": ["roomHereFree"]
         },
         "roomHereFree": {
           "kind": "query",
           "selected": "roomHere",
           "function": "available",
-          "targets": [
-            "birth",
-            "noRoomHere"
-          ]
+          "targets": ["birth", "noRoomHere"]
         },
         "noRoomHere": {
           "kind": "none",
           "description": "The select's else: the agent has no free cell around it, so the mate's are looked at.",
           "selected": "roomHere",
-          "targets": [
-            "roomThere"
-          ]
+          "targets": ["roomThere"]
         },
         "roomThere": {
           "kind": "select",
@@ -488,25 +404,19 @@
           "selected": "mates",
           "agent": "sugarCell",
           "space": "lattice",
-          "targets": [
-            "roomThereNear"
-          ]
+          "targets": ["roomThereNear"]
         },
         "roomThereNear": {
           "kind": "query",
           "selected": "roomThere",
           "function": "neighbor",
-          "targets": [
-            "roomThereFree"
-          ]
+          "targets": ["roomThereFree"]
         },
         "roomThereFree": {
           "kind": "query",
           "selected": "roomThere",
           "function": "available",
-          "targets": [
-            "birth"
-          ]
+          "targets": ["birth"]
         },
         "birth": {
           "kind": "create",
@@ -544,10 +454,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "mateLeft",
-            "childSugar"
-          ]
+          "targets": ["mateLeft", "childSugar"]
         },
         "childSugar": {
           "kind": "set",
@@ -571,9 +478,7 @@
               "evaluate": "mateShare"
             }
           ],
-          "targets": [
-            "matePays"
-          ]
+          "targets": ["matePays"]
         },
         "matePays": {
           "kind": "set",
@@ -599,9 +504,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "selfLeft"
-          ]
+          "targets": ["selfLeft"]
         },
         "selfLeft": {
           "kind": "evaluate",
@@ -616,9 +519,7 @@
               "evaluate": "selfShare"
             }
           ],
-          "targets": [
-            "selfPays"
-          ]
+          "targets": ["selfPays"]
         },
         "selfPays": {
           "kind": "set",
@@ -650,9 +551,7 @@
               "attribute": "maxDeathAge"
             }
           ],
-          "targets": [
-            "setChildDeathAge"
-          ]
+          "targets": ["setChildDeathAge"]
         },
         "setChildDeathAge": {
           "kind": "set",
@@ -666,9 +565,7 @@
           "kind": "evaluate",
           "selected": "birth",
           "function": "randomIs",
-          "targets": [
-            "setChildSex"
-          ]
+          "targets": ["setChildSex"]
         },
         "setChildSex": {
           "kind": "set",
@@ -677,9 +574,7 @@
           "parameter": {
             "evaluate": "childSex"
           },
-          "targets": [
-            "childIsFemale"
-          ]
+          "targets": ["childIsFemale"]
         },
         "childIsFemale": {
           "kind": "query",
@@ -694,10 +589,7 @@
               "constant": "true"
             }
           ],
-          "targets": [
-            "childFemaleEnd",
-            "childIsMale"
-          ]
+          "targets": ["childFemaleEnd", "childIsMale"]
         },
         "childFemaleEnd": {
           "kind": "evaluate",
@@ -711,9 +603,7 @@
               "literal": 50
             }
           ],
-          "targets": [
-            "setChildFemaleEnd"
-          ]
+          "targets": ["setChildFemaleEnd"]
         },
         "setChildFemaleEnd": {
           "kind": "set",
@@ -726,9 +616,7 @@
         "childIsMale": {
           "kind": "none",
           "selected": "birth",
-          "targets": [
-            "childMaleEnd"
-          ]
+          "targets": ["childMaleEnd"]
         },
         "childMaleEnd": {
           "kind": "evaluate",
@@ -742,9 +630,7 @@
               "literal": 60
             }
           ],
-          "targets": [
-            "setChildMaleEnd"
-          ]
+          "targets": ["setChildMaleEnd"]
         },
         "setChildMaleEnd": {
           "kind": "set",
@@ -766,9 +652,7 @@
               "literal": 15
             }
           ],
-          "targets": [
-            "setChildBegin"
-          ]
+          "targets": ["setChildBegin"]
         },
         "setChildBegin": {
           "kind": "set",
@@ -791,9 +675,7 @@
               "attribute": "maxInitialSugar"
             }
           ],
-          "targets": [
-            "setChildEndowment"
-          ]
+          "targets": ["setChildEndowment"]
         },
         "setChildEndowment": {
           "kind": "set",
@@ -808,10 +690,7 @@
           "description": "The child's vision is one parent's, either with equal chance.",
           "selected": "birth",
           "function": "randomIs",
-          "targets": [
-            "visionOfSelf",
-            "visionOfMateInstead"
-          ]
+          "targets": ["visionOfSelf", "visionOfMateInstead"]
         },
         "visionOfSelf": {
           "kind": "set",
@@ -825,9 +704,7 @@
         "visionOfMateInstead": {
           "kind": "none",
           "selected": "birth",
-          "targets": [
-            "visionOfMate"
-          ]
+          "targets": ["visionOfMate"]
         },
         "visionOfMate": {
           "kind": "set",
@@ -843,10 +720,7 @@
           "description": "The child's sugar metabolism is one parent's, either with equal chance, drawn apart from the vision.",
           "selected": "birth",
           "function": "randomIs",
-          "targets": [
-            "metabolismOfSelf",
-            "metabolismOfMateInstead"
-          ]
+          "targets": ["metabolismOfSelf", "metabolismOfMateInstead"]
         },
         "metabolismOfSelf": {
           "kind": "set",
@@ -860,9 +734,7 @@
         "metabolismOfMateInstead": {
           "kind": "none",
           "selected": "birth",
-          "targets": [
-            "metabolismOfMate"
-          ]
+          "targets": ["metabolismOfMate"]
         },
         "metabolismOfMate": {
           "kind": "set",
@@ -879,26 +751,19 @@
           "selected": "reproduction",
           "agent": "sugarCell",
           "space": "lattice",
-          "targets": [
-            "placeHereNear"
-          ]
+          "targets": ["placeHereNear"]
         },
         "placeHereNear": {
           "kind": "query",
           "selected": "placeHere",
           "function": "neighbor",
-          "targets": [
-            "placeHereFree"
-          ]
+          "targets": ["placeHereFree"]
         },
         "placeHereFree": {
           "kind": "query",
           "selected": "placeHere",
           "function": "available",
-          "targets": [
-            "arriveHere",
-            "nothingHere"
-          ]
+          "targets": ["arriveHere", "nothingHere"]
         },
         "arriveHere": {
           "kind": "move",
@@ -910,9 +775,7 @@
           "kind": "none",
           "description": "The select's else: no free cell by the agent, so the child is put by the mate.",
           "selected": "placeHere",
-          "targets": [
-            "placeThere"
-          ]
+          "targets": ["placeThere"]
         },
         "placeThere": {
           "kind": "select",
@@ -920,25 +783,19 @@
           "selected": "mates",
           "agent": "sugarCell",
           "space": "lattice",
-          "targets": [
-            "placeThereNear"
-          ]
+          "targets": ["placeThereNear"]
         },
         "placeThereNear": {
           "kind": "query",
           "selected": "placeThere",
           "function": "neighbor",
-          "targets": [
-            "placeThereFree"
-          ]
+          "targets": ["placeThereFree"]
         },
         "placeThereFree": {
           "kind": "query",
           "selected": "placeThere",
           "function": "available",
-          "targets": [
-            "arriveThere"
-          ]
+          "targets": ["arriveThere"]
         },
         "arriveThere": {
           "kind": "move",
@@ -949,10 +806,7 @@
         "death": {
           "kind": "rule",
           "description": "Death Starvation or Old Age (legacy DEATH_STARVATION_OLD_AGE_RULE): the agent dies when it has no sugar left or has reached its death age.",
-          "targets": [
-            "noSugar",
-            "tooOld"
-          ]
+          "targets": ["noSugar", "tooOld"]
         },
         "noSugar": {
           "kind": "query",
@@ -967,9 +821,7 @@
               "constant": "zero"
             }
           ],
-          "targets": [
-            "starveOrOld"
-          ]
+          "targets": ["starveOrOld"]
         },
         "tooOld": {
           "kind": "query",
@@ -984,16 +836,12 @@
               "attribute": "sexualAgent.deathAge"
             }
           ],
-          "targets": [
-            "starveOrOld"
-          ]
+          "targets": ["starveOrOld"]
         },
         "starveOrOld": {
           "kind": "any",
           "selected": "death",
-          "targets": [
-            "dies"
-          ]
+          "targets": ["dies"]
         },
         "dies": {
           "kind": "die",
@@ -1010,9 +858,7 @@
               "kind": "rule",
               "description": "Draws an agent as an oval of the colour of its vision.",
               "space": "lattice",
-              "targets": [
-                "inTable"
-              ]
+              "targets": ["inTable"]
             },
             "inTable": {
               "kind": "query",
@@ -1028,10 +874,7 @@
                   "type": "integer"
                 }
               ],
-              "targets": [
-                "red",
-                "pastTable"
-              ]
+              "targets": ["red", "pastTable"]
             },
             "red": {
               "kind": "evaluate",
@@ -1045,9 +888,7 @@
                   "attribute": "sexualAgent.vision"
                 }
               ],
-              "targets": [
-                "green"
-              ]
+              "targets": ["green"]
             },
             "green": {
               "kind": "evaluate",
@@ -1061,9 +902,7 @@
                   "attribute": "sexualAgent.vision"
                 }
               ],
-              "targets": [
-                "blue"
-              ]
+              "targets": ["blue"]
             },
             "blue": {
               "kind": "evaluate",
@@ -1077,9 +916,7 @@
                   "attribute": "sexualAgent.vision"
                 }
               ],
-              "targets": [
-                "colour"
-              ]
+              "targets": ["colour"]
             },
             "colour": {
               "kind": "evaluate",
@@ -1096,33 +933,25 @@
                   "evaluate": "blue"
                 }
               ],
-              "targets": [
-                "circle"
-              ]
+              "targets": ["circle"]
             },
             "pastTable": {
               "kind": "none",
               "description": "Any other vision is drawn white, as the coded port draws it (the legacy table would throw).",
               "selected": "look",
-              "targets": [
-                "white"
-              ]
+              "targets": ["white"]
             },
             "white": {
               "kind": "evaluate",
               "selected": "look",
               "function": "colorWhite",
-              "targets": [
-                "circle"
-              ]
+              "targets": ["circle"]
             },
             "circle": {
               "kind": "evaluate",
               "selected": "look",
               "function": "shapeOval",
-              "targets": [
-                "fill"
-              ]
+              "targets": ["fill"]
             },
             "fill": {
               "kind": "evaluate",

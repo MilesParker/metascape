@@ -6,11 +6,7 @@
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
-  "tags": [
-    "resources",
-    "economics",
-    "demography"
-  ],
+  "tags": ["resources", "economics", "demography"],
   "path": "book",
   "provenance": {
     "authors": "Joshua M. Epstein and Robert Axtell",

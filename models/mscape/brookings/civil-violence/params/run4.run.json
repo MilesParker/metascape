@@ -3,9 +3,7 @@
   "id": "run4",
   "label": "Run 4",
   "model": "civilViolenceI",
-  "incorporates": [
-    "runs345"
-  ],
+  "incorporates": ["runs345"],
   "parameters": [
     {
       "kind": "single",

@@ -23,11 +23,7 @@
     "agents.player.acts.copyColor"
   ],
   "replace": {
-    "agents.player.execution.rules": [
-      "randomWalk",
-      "playRandomNeighbor",
-      "metabolism"
-    ]
+    "agents.player.execution.rules": ["randomWalk", "playRandomNeighbor", "metabolism"]
   },
   "add": {
     "attributes.turnsToDie": {
@@ -58,10 +54,7 @@
       "kind": "rule",
       "space": "lattice",
       "description": "A player whose last five plays score exactly the reproduction score starts counting its plays again, has an offspring of its colour on a random free neighbouring site (if there is one), and forgets all but its last play. Otherwise a player whose recent score is at or below the minimum, and that has played at least the turns to die, dies.",
-      "targets": [
-        "reproduces",
-        "doingBadly"
-      ]
+      "targets": ["reproduces", "doingBadly"]
     },
     "agents.player.acts.reproduces": {
       "kind": "query",
@@ -75,11 +68,7 @@
           "attribute": "repScore"
         }
       ],
-      "targets": [
-        "restartCount",
-        "forgotten",
-        "doesNotReproduce"
-      ]
+      "targets": ["restartCount", "forgotten", "doesNotReproduce"]
     },
     "agents.player.acts.restartCount": {
       "kind": "set",
@@ -88,42 +77,31 @@
       "parameter": {
         "literal": 0
       },
-      "targets": [
-        "freeSite"
-      ]
+      "targets": ["freeSite"]
     },
     "agents.player.acts.freeSite": {
       "kind": "select",
       "selected": "metabolism",
       "agent": "site",
       "space": "lattice",
-      "targets": [
-        "nextToParent",
-        "birthFree"
-      ]
+      "targets": ["nextToParent", "birthFree"]
     },
     "agents.player.acts.nextToParent": {
       "kind": "query",
       "selected": "freeSite",
       "function": "neighbor",
-      "targets": [
-        "birthPlace"
-      ]
+      "targets": ["birthPlace"]
     },
     "agents.player.acts.birthFree": {
       "kind": "query",
       "selected": "freeSite",
       "function": "available",
-      "targets": [
-        "birthPlace"
-      ]
+      "targets": ["birthPlace"]
     },
     "agents.player.acts.birthPlace": {
       "kind": "all",
       "selected": "freeSite",
-      "targets": [
-        "baby"
-      ]
+      "targets": ["baby"]
     },
     "agents.player.acts.baby": {
       "kind": "create",
@@ -132,13 +110,7 @@
       "agentCount": {
         "literal": 1
       },
-      "targets": [
-        "babyScore",
-        "babyPayoff",
-        "babyCount",
-        "babyArrives",
-        "parentBlue"
-      ]
+      "targets": ["babyScore", "babyPayoff", "babyCount", "babyArrives", "parentBlue"]
     },
     "agents.player.acts.babyScore": {
       "kind": "set",
@@ -185,9 +157,7 @@
           "option": "player.color.blue"
         }
       ],
-      "targets": [
-        "babyBlue"
-      ]
+      "targets": ["babyBlue"]
     },
     "agents.player.acts.babyBlue": {
       "kind": "set",
@@ -211,9 +181,7 @@
           "attribute": "player.latestOnly"
         }
       ],
-      "targets": [
-        "forget"
-      ]
+      "targets": ["forget"]
     },
     "agents.player.acts.forget": {
       "kind": "set",
@@ -226,9 +194,7 @@
     "agents.player.acts.doesNotReproduce": {
       "kind": "none",
       "selected": "metabolism",
-      "targets": [
-        "fails"
-      ]
+      "targets": ["fails"]
     },
     "agents.player.acts.doingBadly": {
       "kind": "query",
@@ -242,9 +208,7 @@
           "attribute": "minDieScore"
         }
       ],
-      "targets": [
-        "playedEnough"
-      ]
+      "targets": ["playedEnough"]
     },
     "agents.player.acts.playedEnough": {
       "kind": "query",
@@ -258,9 +222,7 @@
           "attribute": "turnsToDie"
         }
       ],
-      "targets": [
-        "fails"
-      ]
+      "targets": ["fails"]
     },
     "agents.player.acts.dies": {
       "kind": "die",
@@ -269,21 +231,13 @@
     "agents.player.acts.fails": {
       "kind": "all",
       "selected": "metabolism",
-      "targets": [
-        "dies"
-      ]
+      "targets": ["dies"]
     },
     "agents.player.attributes.latestOnly": {
       "type": "integer",
       "size": 5,
       "immutable": true,
-      "default": [
-        0,
-        0,
-        0,
-        0,
-        1
-      ],
+      "default": [0, 0, 0, 0, 1],
       "label": "Latest only",
       "description": "A mask of the last five scores that a player keeps when it forgets all but its last play: 1 for the latest, 0 for the rest. Every player has the same."
     }

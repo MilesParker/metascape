@@ -23,11 +23,7 @@
       "kind": "rule",
       "description": "TradeT, the legacy rule of IV-a: trade as specified in Growing Artificial Societies. The agent trades with each neighbour in turn, one unit of the dearer good at a time, at the geometric mean of the two MRSs worked out again before each unit, until the neighbour refuses (SpiceAgent.acceptOffer): when a trade would not make both better off or would make their MRSs cross. The bargain is the value method trade; these acts choose the partners, read what it needs and set what it returns. Installed after the rules of IV-1, so the agent trades last in its turn.",
       "space": "lattice",
-      "targets": [
-        "noTradesYet",
-        "noPricesYet",
-        "partners"
-      ]
+      "targets": ["noTradesYet", "noPricesYet", "partners"]
     },
     "agents.spiceAgent.acts.noTradesYet": {
       "kind": "set",
@@ -55,35 +51,26 @@
       "selected": "trade",
       "agent": "spiceAgent",
       "space": "lattice",
-      "targets": [
-        "partnerNear",
-        "partnerEach"
-      ]
+      "targets": ["partnerNear", "partnerEach"]
     },
     "agents.spiceAgent.acts.partnerNear": {
       "kind": "query",
       "description": "On a neighbouring cell.",
       "selected": "partners",
       "function": "neighbor",
-      "targets": [
-        "partner"
-      ]
+      "targets": ["partner"]
     },
     "agents.spiceAgent.acts.partnerEach": {
       "kind": "query",
       "description": "Every one of them, each a partner of its own.",
       "selected": "partners",
       "function": "all",
-      "targets": [
-        "partner"
-      ]
+      "targets": ["partner"]
     },
     "agents.spiceAgent.acts.partner": {
       "kind": "all",
       "selected": "partners",
-      "targets": [
-        "bargain"
-      ]
+      "targets": ["bargain"]
     },
     "agents.spiceAgent.acts.bargain": {
       "kind": "evaluate",
@@ -124,14 +111,7 @@
           "selected": "partners"
         }
       ],
-      "targets": [
-        "ownSugar",
-        "ownSpice",
-        "theirSugar",
-        "theirSpice",
-        "made",
-        "logged"
-      ]
+      "targets": ["ownSugar", "ownSpice", "theirSugar", "theirSpice", "made", "logged"]
     },
     "agents.spiceAgent.acts.ownSugar": {
       "kind": "evaluate",
@@ -146,9 +126,7 @@
           "literal": 0
         }
       ],
-      "targets": [
-        "setOwnSugar"
-      ]
+      "targets": ["setOwnSugar"]
     },
     "agents.spiceAgent.acts.setOwnSugar": {
       "kind": "set",
@@ -171,9 +149,7 @@
           "literal": 1
         }
       ],
-      "targets": [
-        "setOwnSpice"
-      ]
+      "targets": ["setOwnSpice"]
     },
     "agents.spiceAgent.acts.setOwnSpice": {
       "kind": "set",
@@ -196,9 +172,7 @@
           "literal": 2
         }
       ],
-      "targets": [
-        "setTheirSugar"
-      ]
+      "targets": ["setTheirSugar"]
     },
     "agents.spiceAgent.acts.setTheirSugar": {
       "kind": "set",
@@ -221,9 +195,7 @@
           "literal": 3
         }
       ],
-      "targets": [
-        "setTheirSpice"
-      ]
+      "targets": ["setTheirSpice"]
     },
     "agents.spiceAgent.acts.setTheirSpice": {
       "kind": "set",
@@ -246,9 +218,7 @@
           "literal": 4
         }
       ],
-      "targets": [
-        "tradesSoFar"
-      ]
+      "targets": ["tradesSoFar"]
     },
     "agents.spiceAgent.acts.tradesSoFar": {
       "kind": "evaluate",
@@ -264,9 +234,7 @@
           "evaluate": "made"
         }
       ],
-      "targets": [
-        "countTrades"
-      ]
+      "targets": ["countTrades"]
     },
     "agents.spiceAgent.acts.countTrades": {
       "kind": "set",
@@ -289,9 +257,7 @@
           "literal": 5
         }
       ],
-      "targets": [
-        "pricesSoFar"
-      ]
+      "targets": ["pricesSoFar"]
     },
     "agents.spiceAgent.acts.pricesSoFar": {
       "kind": "evaluate",
@@ -307,9 +273,7 @@
           "evaluate": "logged"
         }
       ],
-      "targets": [
-        "sumPrices"
-      ]
+      "targets": ["sumPrices"]
     },
     "agents.spiceAgent.acts.sumPrices": {
       "kind": "set",

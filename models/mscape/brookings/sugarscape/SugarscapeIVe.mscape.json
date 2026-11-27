@@ -7,9 +7,7 @@
   "replace": {
     "acts.createAgents.agent": "sexualSpiceAgent",
     "acts.createAgents.description": "Creates the initial population of sexual spice agents. Each places itself on a free cell and draws its traits in its Initialize act.",
-    "acts.fillLattice.agents": [
-      "sexualSpiceAgent"
-    ],
+    "acts.fillLattice.agents": ["sexualSpiceAgent"],
     "agents.spiceAgent.description": "The basic spice agent of Epstein and Axtell (1996), Growing Artificial Societies, chapter IV (legacy SpiceAgent, which extends SugarAgent): vision, a sugar and a spice metabolism, sugar and spice stocks, an age and a death age. Here it is only inherited from: the negotiating agent extends it, and the sexual spice agent the negotiating agent, and a selection of spice agents would not find sexual spice agents. Each period the agents act in a fresh random order, each running all its rules before the next (Ascape's agent order)."
   },
   "add": {
@@ -70,9 +68,7 @@
               "literal": 10
             }
           ],
-          "targets": [
-            "setMaxOffers"
-          ]
+          "targets": ["setMaxOffers"]
         },
         "setMaxOffers": {
           "kind": "set",
@@ -117,13 +113,7 @@
         }
       },
       "execution": {
-        "rules": [
-          "movement",
-          "harvest",
-          "starvation",
-          "metabolism",
-          "reproduction"
-        ]
+        "rules": ["movement", "harvest", "starvation", "metabolism", "reproduction"]
       },
       "acts": {
         "initialize": {
@@ -150,9 +140,7 @@
           "parameter": {
             "evaluate": "drawSugar"
           },
-          "targets": [
-            "keepSugarEndowment"
-          ]
+          "targets": ["keepSugarEndowment"]
         },
         "keepSugarEndowment": {
           "kind": "set",
@@ -169,9 +157,7 @@
           "parameter": {
             "evaluate": "drawSpice"
           },
-          "targets": [
-            "keepSpiceEndowment"
-          ]
+          "targets": ["keepSpiceEndowment"]
         },
         "keepSpiceEndowment": {
           "kind": "set",
@@ -185,9 +171,7 @@
           "kind": "evaluate",
           "selected": "initialize",
           "function": "randomIs",
-          "targets": [
-            "setSex"
-          ]
+          "targets": ["setSex"]
         },
         "setSex": {
           "kind": "set",
@@ -196,9 +180,7 @@
           "parameter": {
             "evaluate": "drawSex"
           },
-          "targets": [
-            "isFemale"
-          ]
+          "targets": ["isFemale"]
         },
         "isFemale": {
           "kind": "query",
@@ -212,10 +194,7 @@
               "constant": "true"
             }
           ],
-          "targets": [
-            "drawFemaleEnd",
-            "isMale"
-          ]
+          "targets": ["drawFemaleEnd", "isMale"]
         },
         "drawFemaleEnd": {
           "kind": "evaluate",
@@ -229,9 +208,7 @@
               "literal": 50
             }
           ],
-          "targets": [
-            "setFemaleEnd"
-          ]
+          "targets": ["setFemaleEnd"]
         },
         "setFemaleEnd": {
           "kind": "set",
@@ -244,9 +221,7 @@
         "isMale": {
           "kind": "none",
           "selected": "initialize",
-          "targets": [
-            "drawMaleEnd"
-          ]
+          "targets": ["drawMaleEnd"]
         },
         "drawMaleEnd": {
           "kind": "evaluate",
@@ -260,9 +235,7 @@
               "literal": 60
             }
           ],
-          "targets": [
-            "setMaleEnd"
-          ]
+          "targets": ["setMaleEnd"]
         },
         "setMaleEnd": {
           "kind": "set",
@@ -284,9 +257,7 @@
               "literal": 15
             }
           ],
-          "targets": [
-            "setBegin"
-          ]
+          "targets": ["setBegin"]
         },
         "setBegin": {
           "kind": "set",
@@ -299,11 +270,7 @@
         "starvation": {
           "kind": "rule",
           "description": "Death From Starvation and/or Old Age (legacy DEATH_STARVATION_OLD_AGE_SPICE_RULE): the agent dies when it has no sugar or no spice left, or at its death age. GAS_IV_e installs it before the metabolism rule.",
-          "targets": [
-            "noSugar",
-            "noSpice",
-            "tooOld"
-          ]
+          "targets": ["noSugar", "noSpice", "tooOld"]
         },
         "tooOld": {
           "kind": "query",
@@ -318,17 +285,13 @@
               "attribute": "sexualSpiceAgent.deathAge"
             }
           ],
-          "targets": [
-            "eitherGone"
-          ]
+          "targets": ["eitherGone"]
         },
         "reproduction": {
           "kind": "rule",
           "description": "PromiscuousSpiceReprod, the legacy 'Promiscuous Spice Rule': the agent has a child with each fertile neighbour of the other sex, as long as it is still fertile itself, provided it or the mate has a free cell around it. Each parent pays half its initial sugar and spice endowments, and the child keeps the mate's shares alone: the legacy rule sets the child's sugar, then its spice, twice, the second time to the mate's share, so the agent's share is paid and lost (kept, the coded port's README, item 3). Written as III-2's reproduction is, with spice besides.",
           "space": "lattice",
-          "targets": [
-            "mates"
-          ]
+          "targets": ["mates"]
         },
         "mates": {
           "kind": "select",
@@ -350,17 +313,13 @@
           "kind": "query",
           "selected": "mates",
           "function": "neighbor",
-          "targets": [
-            "mateEligible"
-          ]
+          "targets": ["mateEligible"]
         },
         "mateEach": {
           "kind": "query",
           "selected": "mates",
           "function": "all",
-          "targets": [
-            "mateEligible"
-          ]
+          "targets": ["mateEligible"]
         },
         "otherSex": {
           "kind": "query",
@@ -377,9 +336,7 @@
               "selected": "reproduction"
             }
           ],
-          "targets": [
-            "mateEligible"
-          ]
+          "targets": ["mateEligible"]
         },
         "mateRich": {
           "kind": "query",
@@ -396,9 +353,7 @@
               "selected": "mates"
             }
           ],
-          "targets": [
-            "mateEligible"
-          ]
+          "targets": ["mateEligible"]
         },
         "mateSpicy": {
           "kind": "query",
@@ -415,9 +370,7 @@
               "selected": "mates"
             }
           ],
-          "targets": [
-            "mateEligible"
-          ]
+          "targets": ["mateEligible"]
         },
         "mateOldEnough": {
           "kind": "query",
@@ -434,9 +387,7 @@
               "selected": "mates"
             }
           ],
-          "targets": [
-            "mateEligible"
-          ]
+          "targets": ["mateEligible"]
         },
         "mateYoungEnough": {
           "kind": "query",
@@ -453,20 +404,13 @@
               "selected": "mates"
             }
           ],
-          "targets": [
-            "mateEligible"
-          ]
+          "targets": ["mateEligible"]
         },
         "mateEligible": {
           "kind": "all",
           "description": "A fertile mate (SexualSpiceAgent.isFertile).",
           "selected": "mates",
-          "targets": [
-            "stillRich",
-            "stillSpicy",
-            "stillOldEnough",
-            "stillYoungEnough"
-          ]
+          "targets": ["stillRich", "stillSpicy", "stillOldEnough", "stillYoungEnough"]
         },
         "stillRich": {
           "kind": "query",
@@ -483,9 +427,7 @@
               "selected": "reproduction"
             }
           ],
-          "targets": [
-            "stillFertile"
-          ]
+          "targets": ["stillFertile"]
         },
         "stillSpicy": {
           "kind": "query",
@@ -502,9 +444,7 @@
               "selected": "reproduction"
             }
           ],
-          "targets": [
-            "stillFertile"
-          ]
+          "targets": ["stillFertile"]
         },
         "stillOldEnough": {
           "kind": "query",
@@ -521,9 +461,7 @@
               "selected": "reproduction"
             }
           ],
-          "targets": [
-            "stillFertile"
-          ]
+          "targets": ["stillFertile"]
         },
         "stillYoungEnough": {
           "kind": "query",
@@ -540,17 +478,13 @@
               "selected": "reproduction"
             }
           ],
-          "targets": [
-            "stillFertile"
-          ]
+          "targets": ["stillFertile"]
         },
         "stillFertile": {
           "kind": "all",
           "description": "The agent is asked again for each mate whether it is still fertile, since each child costs it sugar and spice: the legacy rule stops when it is not.",
           "selected": "reproduction",
-          "targets": [
-            "roomHere"
-          ]
+          "targets": ["roomHere"]
         },
         "roomHere": {
           "kind": "select",
@@ -558,34 +492,25 @@
           "selected": "reproduction",
           "agent": "spiceCell",
           "space": "lattice",
-          "targets": [
-            "roomHereNear"
-          ]
+          "targets": ["roomHereNear"]
         },
         "roomHereNear": {
           "kind": "query",
           "selected": "roomHere",
           "function": "neighbor",
-          "targets": [
-            "roomHereFree"
-          ]
+          "targets": ["roomHereFree"]
         },
         "roomHereFree": {
           "kind": "query",
           "selected": "roomHere",
           "function": "available",
-          "targets": [
-            "birth",
-            "noRoomHere"
-          ]
+          "targets": ["birth", "noRoomHere"]
         },
         "noRoomHere": {
           "kind": "none",
           "description": "Else, when the agent has no free cell around it: the select's else.",
           "selected": "roomHere",
-          "targets": [
-            "roomThere"
-          ]
+          "targets": ["roomThere"]
         },
         "roomThere": {
           "kind": "select",
@@ -593,25 +518,19 @@
           "selected": "mates",
           "agent": "spiceCell",
           "space": "lattice",
-          "targets": [
-            "roomThereNear"
-          ]
+          "targets": ["roomThereNear"]
         },
         "roomThereNear": {
           "kind": "query",
           "selected": "roomThere",
           "function": "neighbor",
-          "targets": [
-            "roomThereFree"
-          ]
+          "targets": ["roomThereFree"]
         },
         "roomThereFree": {
           "kind": "query",
           "selected": "roomThere",
           "function": "available",
-          "targets": [
-            "birth"
-          ]
+          "targets": ["birth"]
         },
         "birth": {
           "kind": "create",
@@ -653,10 +572,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "mateSugarLeft",
-            "childSugar"
-          ]
+          "targets": ["mateSugarLeft", "childSugar"]
         },
         "mateSugarLeft": {
           "kind": "evaluate",
@@ -671,9 +587,7 @@
               "evaluate": "mateSugarShare"
             }
           ],
-          "targets": [
-            "matePaysSugar"
-          ]
+          "targets": ["matePaysSugar"]
         },
         "matePaysSugar": {
           "kind": "set",
@@ -708,9 +622,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "selfSugarLeft"
-          ]
+          "targets": ["selfSugarLeft"]
         },
         "selfSugarLeft": {
           "kind": "evaluate",
@@ -725,9 +637,7 @@
               "evaluate": "selfSugarShare"
             }
           ],
-          "targets": [
-            "selfPaysSugar"
-          ]
+          "targets": ["selfPaysSugar"]
         },
         "selfPaysSugar": {
           "kind": "set",
@@ -753,10 +663,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "mateSpiceLeft",
-            "childSpice"
-          ]
+          "targets": ["mateSpiceLeft", "childSpice"]
         },
         "mateSpiceLeft": {
           "kind": "evaluate",
@@ -771,9 +678,7 @@
               "evaluate": "mateSpiceShare"
             }
           ],
-          "targets": [
-            "matePaysSpice"
-          ]
+          "targets": ["matePaysSpice"]
         },
         "matePaysSpice": {
           "kind": "set",
@@ -808,9 +713,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "selfSpiceLeft"
-          ]
+          "targets": ["selfSpiceLeft"]
         },
         "selfSpiceLeft": {
           "kind": "evaluate",
@@ -825,9 +728,7 @@
               "evaluate": "selfSpiceShare"
             }
           ],
-          "targets": [
-            "selfPaysSpice"
-          ]
+          "targets": ["selfPaysSpice"]
         },
         "selfPaysSpice": {
           "kind": "set",
@@ -858,9 +759,7 @@
               "attribute": "maxDeathAge"
             }
           ],
-          "targets": [
-            "setChildDeathAge"
-          ]
+          "targets": ["setChildDeathAge"]
         },
         "setChildDeathAge": {
           "kind": "set",
@@ -874,9 +773,7 @@
           "kind": "evaluate",
           "selected": "birth",
           "function": "randomIs",
-          "targets": [
-            "setChildSex"
-          ]
+          "targets": ["setChildSex"]
         },
         "setChildSex": {
           "kind": "set",
@@ -885,9 +782,7 @@
           "parameter": {
             "evaluate": "childSex"
           },
-          "targets": [
-            "childIsFemale"
-          ]
+          "targets": ["childIsFemale"]
         },
         "childIsFemale": {
           "kind": "query",
@@ -902,10 +797,7 @@
               "constant": "true"
             }
           ],
-          "targets": [
-            "childFemaleEnd",
-            "childIsMale"
-          ]
+          "targets": ["childFemaleEnd", "childIsMale"]
         },
         "childFemaleEnd": {
           "kind": "evaluate",
@@ -919,9 +811,7 @@
               "literal": 50
             }
           ],
-          "targets": [
-            "setChildFemaleEnd"
-          ]
+          "targets": ["setChildFemaleEnd"]
         },
         "setChildFemaleEnd": {
           "kind": "set",
@@ -934,9 +824,7 @@
         "childIsMale": {
           "kind": "none",
           "selected": "birth",
-          "targets": [
-            "childMaleEnd"
-          ]
+          "targets": ["childMaleEnd"]
         },
         "childMaleEnd": {
           "kind": "evaluate",
@@ -950,9 +838,7 @@
               "literal": 60
             }
           ],
-          "targets": [
-            "setChildMaleEnd"
-          ]
+          "targets": ["setChildMaleEnd"]
         },
         "setChildMaleEnd": {
           "kind": "set",
@@ -974,9 +860,7 @@
               "literal": 15
             }
           ],
-          "targets": [
-            "setChildBegin"
-          ]
+          "targets": ["setChildBegin"]
         },
         "setChildBegin": {
           "kind": "set",
@@ -999,9 +883,7 @@
               "literal": 30
             }
           ],
-          "targets": [
-            "setChildSugarEndowment"
-          ]
+          "targets": ["setChildSugarEndowment"]
         },
         "setChildSugarEndowment": {
           "kind": "set",
@@ -1024,9 +906,7 @@
               "attribute": "maxInitialSugar"
             }
           ],
-          "targets": [
-            "setChildSpiceEndowment"
-          ]
+          "targets": ["setChildSpiceEndowment"]
         },
         "setChildSpiceEndowment": {
           "kind": "set",
@@ -1049,9 +929,7 @@
               "literal": 10
             }
           ],
-          "targets": [
-            "setChildMaxOffers"
-          ]
+          "targets": ["setChildMaxOffers"]
         },
         "setChildMaxOffers": {
           "kind": "set",
@@ -1066,10 +944,7 @@
           "description": "The vision of one parent or the other, at even chances. Every agent of the spice models sees 10 cells, so it is 10.",
           "selected": "birth",
           "function": "randomIs",
-          "targets": [
-            "visionOfSelf",
-            "visionOfMateInstead"
-          ]
+          "targets": ["visionOfSelf", "visionOfMateInstead"]
         },
         "visionOfSelf": {
           "kind": "set",
@@ -1083,9 +958,7 @@
         "visionOfMateInstead": {
           "kind": "none",
           "selected": "birth",
-          "targets": [
-            "visionOfMate"
-          ]
+          "targets": ["visionOfMate"]
         },
         "visionOfMate": {
           "kind": "set",
@@ -1101,11 +974,7 @@
           "description": "Both metabolisms of one parent or the other, at even chances.",
           "selected": "birth",
           "function": "randomIs",
-          "targets": [
-            "metabolismOfSelf",
-            "spiceMetabolismOfSelf",
-            "metabolismOfMateInstead"
-          ]
+          "targets": ["metabolismOfSelf", "spiceMetabolismOfSelf", "metabolismOfMateInstead"]
         },
         "metabolismOfSelf": {
           "kind": "set",
@@ -1128,10 +997,7 @@
         "metabolismOfMateInstead": {
           "kind": "none",
           "selected": "birth",
-          "targets": [
-            "metabolismOfMate",
-            "spiceMetabolismOfMate"
-          ]
+          "targets": ["metabolismOfMate", "spiceMetabolismOfMate"]
         },
         "metabolismOfMate": {
           "kind": "set",
@@ -1157,26 +1023,19 @@
           "selected": "reproduction",
           "agent": "spiceCell",
           "space": "lattice",
-          "targets": [
-            "placeHereNear"
-          ]
+          "targets": ["placeHereNear"]
         },
         "placeHereNear": {
           "kind": "query",
           "selected": "placeHere",
           "function": "neighbor",
-          "targets": [
-            "placeHereFree"
-          ]
+          "targets": ["placeHereFree"]
         },
         "placeHereFree": {
           "kind": "query",
           "selected": "placeHere",
           "function": "available",
-          "targets": [
-            "arriveHere",
-            "nothingHere"
-          ]
+          "targets": ["arriveHere", "nothingHere"]
         },
         "arriveHere": {
           "kind": "move",
@@ -1188,9 +1047,7 @@
           "kind": "none",
           "description": "Else: the agent has no free cell around it.",
           "selected": "placeHere",
-          "targets": [
-            "placeThere"
-          ]
+          "targets": ["placeThere"]
         },
         "placeThere": {
           "kind": "select",
@@ -1198,25 +1055,19 @@
           "selected": "mates",
           "agent": "spiceCell",
           "space": "lattice",
-          "targets": [
-            "placeThereNear"
-          ]
+          "targets": ["placeThereNear"]
         },
         "placeThereNear": {
           "kind": "query",
           "selected": "placeThere",
           "function": "neighbor",
-          "targets": [
-            "placeThereFree"
-          ]
+          "targets": ["placeThereFree"]
         },
         "placeThereFree": {
           "kind": "query",
           "selected": "placeThere",
           "function": "available",
-          "targets": [
-            "arriveThere"
-          ]
+          "targets": ["arriveThere"]
         },
         "arriveThere": {
           "kind": "move",

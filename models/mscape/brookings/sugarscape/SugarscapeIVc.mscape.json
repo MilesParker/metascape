@@ -30,11 +30,7 @@
       "kind": "rule",
       "description": "TradeT3, the legacy rule of IV-c: the agent asks every neighbour for an offer and trades with the one whose price is farthest from its own MRS, then offers that price to the others. Deviation kept from the coded port: with exactly one neighbour the legacy rule casts the list of neighbours to an agent and throws a ClassCastException; here, as in the port, the agent trades with that neighbour. The bargains are the value methods oneTrade and tradeAtPrice; these acts choose the partners, read what the bargains need and set what they return.",
       "space": "lattice",
-      "targets": [
-        "noTradesYet",
-        "noPricesYet",
-        "bestPartner"
-      ]
+      "targets": ["noTradesYet", "noPricesYet", "bestPartner"]
     }
   },
   "add": {
@@ -44,19 +40,14 @@
       "selected": "trade",
       "agent": "spiceAgent",
       "space": "lattice",
-      "targets": [
-        "bestNear",
-        "widestGap"
-      ]
+      "targets": ["bestNear", "widestGap"]
     },
     "agents.spiceAgent.acts.bestNear": {
       "kind": "query",
       "description": "On a neighbouring cell.",
       "selected": "bestPartner",
       "function": "neighbor",
-      "targets": [
-        "bestFound"
-      ]
+      "targets": ["bestFound"]
     },
     "agents.spiceAgent.acts.widestGap": {
       "kind": "query",
@@ -68,9 +59,7 @@
           "evaluate": "offerGap"
         }
       ],
-      "targets": [
-        "bestFound"
-      ]
+      "targets": ["bestFound"]
     },
     "agents.spiceAgent.acts.mrsProduct": {
       "kind": "evaluate",
@@ -148,9 +137,7 @@
     "agents.spiceAgent.acts.bestFound": {
       "kind": "all",
       "selected": "bestPartner",
-      "targets": [
-        "bestPrice"
-      ]
+      "targets": ["bestPrice"]
     },
     "agents.spiceAgent.acts.bestPrice": {
       "kind": "evaluate",
@@ -162,10 +149,7 @@
           "evaluate": "offered"
         }
       ],
-      "targets": [
-        "firstTrade",
-        "others"
-      ]
+      "targets": ["firstTrade", "others"]
     },
     "agents.spiceAgent.acts.firstTrade": {
       "kind": "evaluate",
@@ -228,9 +212,7 @@
           "literal": 0
         }
       ],
-      "targets": [
-        "firstSetOwnSugar"
-      ]
+      "targets": ["firstSetOwnSugar"]
     },
     "agents.spiceAgent.acts.firstSetOwnSugar": {
       "kind": "set",
@@ -253,9 +235,7 @@
           "literal": 1
         }
       ],
-      "targets": [
-        "firstSetOwnSpice"
-      ]
+      "targets": ["firstSetOwnSpice"]
     },
     "agents.spiceAgent.acts.firstSetOwnSpice": {
       "kind": "set",
@@ -278,9 +258,7 @@
           "literal": 2
         }
       ],
-      "targets": [
-        "firstSetTheirSugar"
-      ]
+      "targets": ["firstSetTheirSugar"]
     },
     "agents.spiceAgent.acts.firstSetTheirSugar": {
       "kind": "set",
@@ -303,9 +281,7 @@
           "literal": 3
         }
       ],
-      "targets": [
-        "firstSetTheirSpice"
-      ]
+      "targets": ["firstSetTheirSpice"]
     },
     "agents.spiceAgent.acts.firstSetTheirSpice": {
       "kind": "set",
@@ -328,9 +304,7 @@
           "literal": 4
         }
       ],
-      "targets": [
-        "firstTradesSoFar"
-      ]
+      "targets": ["firstTradesSoFar"]
     },
     "agents.spiceAgent.acts.firstTradesSoFar": {
       "kind": "evaluate",
@@ -346,9 +320,7 @@
           "evaluate": "firstMade"
         }
       ],
-      "targets": [
-        "firstCountTrades"
-      ]
+      "targets": ["firstCountTrades"]
     },
     "agents.spiceAgent.acts.firstCountTrades": {
       "kind": "set",
@@ -371,9 +343,7 @@
           "literal": 5
         }
       ],
-      "targets": [
-        "firstPricesSoFar"
-      ]
+      "targets": ["firstPricesSoFar"]
     },
     "agents.spiceAgent.acts.firstPricesSoFar": {
       "kind": "evaluate",
@@ -389,9 +359,7 @@
           "evaluate": "firstLogged"
         }
       ],
-      "targets": [
-        "firstSumPrices"
-      ]
+      "targets": ["firstSumPrices"]
     },
     "agents.spiceAgent.acts.firstSumPrices": {
       "kind": "set",
@@ -407,29 +375,21 @@
       "selected": "trade",
       "agent": "spiceAgent",
       "space": "lattice",
-      "targets": [
-        "otherNear",
-        "otherEach",
-        "notTheBest"
-      ]
+      "targets": ["otherNear", "otherEach", "notTheBest"]
     },
     "agents.spiceAgent.acts.otherNear": {
       "kind": "query",
       "description": "On a neighbouring cell.",
       "selected": "others",
       "function": "neighbor",
-      "targets": [
-        "other"
-      ]
+      "targets": ["other"]
     },
     "agents.spiceAgent.acts.otherEach": {
       "kind": "query",
       "description": "Every one of them.",
       "selected": "others",
       "function": "all",
-      "targets": [
-        "other"
-      ]
+      "targets": ["other"]
     },
     "agents.spiceAgent.acts.notTheBest": {
       "kind": "query",
@@ -444,9 +404,7 @@
           "evaluate": "bestSite"
         }
       ],
-      "targets": [
-        "other"
-      ]
+      "targets": ["other"]
     },
     "agents.spiceAgent.acts.otherRow": {
       "kind": "evaluate",
@@ -525,9 +483,7 @@
     "agents.spiceAgent.acts.other": {
       "kind": "all",
       "selected": "others",
-      "targets": [
-        "otherTrade"
-      ]
+      "targets": ["otherTrade"]
     },
     "agents.spiceAgent.acts.otherTrade": {
       "kind": "evaluate",
@@ -593,9 +549,7 @@
           "literal": 0
         }
       ],
-      "targets": [
-        "otherSetOwnSugar"
-      ]
+      "targets": ["otherSetOwnSugar"]
     },
     "agents.spiceAgent.acts.otherSetOwnSugar": {
       "kind": "set",
@@ -618,9 +572,7 @@
           "literal": 1
         }
       ],
-      "targets": [
-        "otherSetOwnSpice"
-      ]
+      "targets": ["otherSetOwnSpice"]
     },
     "agents.spiceAgent.acts.otherSetOwnSpice": {
       "kind": "set",
@@ -643,9 +595,7 @@
           "literal": 2
         }
       ],
-      "targets": [
-        "otherSetTheirSugar"
-      ]
+      "targets": ["otherSetTheirSugar"]
     },
     "agents.spiceAgent.acts.otherSetTheirSugar": {
       "kind": "set",
@@ -668,9 +618,7 @@
           "literal": 3
         }
       ],
-      "targets": [
-        "otherSetTheirSpice"
-      ]
+      "targets": ["otherSetTheirSpice"]
     },
     "agents.spiceAgent.acts.otherSetTheirSpice": {
       "kind": "set",
@@ -693,9 +641,7 @@
           "literal": 4
         }
       ],
-      "targets": [
-        "otherTradesSoFar"
-      ]
+      "targets": ["otherTradesSoFar"]
     },
     "agents.spiceAgent.acts.otherTradesSoFar": {
       "kind": "evaluate",
@@ -711,9 +657,7 @@
           "evaluate": "otherMade"
         }
       ],
-      "targets": [
-        "otherCountTrades"
-      ]
+      "targets": ["otherCountTrades"]
     },
     "agents.spiceAgent.acts.otherCountTrades": {
       "kind": "set",
@@ -736,9 +680,7 @@
           "literal": 5
         }
       ],
-      "targets": [
-        "otherPricesSoFar"
-      ]
+      "targets": ["otherPricesSoFar"]
     },
     "agents.spiceAgent.acts.otherPricesSoFar": {
       "kind": "evaluate",
@@ -754,9 +696,7 @@
           "evaluate": "otherLogged"
         }
       ],
-      "targets": [
-        "otherSumPrices"
-      ]
+      "targets": ["otherSumPrices"]
     },
     "agents.spiceAgent.acts.otherSumPrices": {
       "kind": "set",

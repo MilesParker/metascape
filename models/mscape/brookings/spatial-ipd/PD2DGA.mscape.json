@@ -126,10 +126,7 @@
     "environment": {
       "kind": "grid",
       "neighborhood": "vonNeumann",
-      "dimensions": [
-        "width",
-        "height"
-      ],
+      "dimensions": ["width", "height"],
       "label": "Player's View",
       "description": "The lattice, 20 by 20 by default: a von Neumann torus, whose sites have four neighbours and whose edges join up. (In the legacy model, changing its size after the model was created had no effect.)",
       "borderRule": "periodic",
@@ -157,10 +154,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the players and the lattice they live on.",
-      "targets": [
-        "createPlayers",
-        "fillEnvironment"
-      ]
+      "targets": ["createPlayers", "fillEnvironment"]
     },
     "createPlayers": {
       "kind": "create",
@@ -173,9 +167,7 @@
     "fillEnvironment": {
       "kind": "buildGrid",
       "space": "environment",
-      "agents": [
-        "player"
-      ],
+      "agents": ["player"],
       "fillAgent": "site",
       "selected": "setUp"
     },
@@ -183,9 +175,7 @@
       "kind": "derive",
       "description": "The length of a chromosome: 4^m + 2m + 1 for the memory size m.",
       "attribute": "chromosomeBits",
-      "targets": [
-        "bitsOfResponses"
-      ]
+      "targets": ["bitsOfResponses"]
     },
     "bitsOfResponses": {
       "kind": "evaluate",
@@ -199,9 +189,7 @@
           "attribute": "memorySize"
         }
       ],
-      "targets": [
-        "bitsOfHistory"
-      ]
+      "targets": ["bitsOfHistory"]
     },
     "bitsOfHistory": {
       "kind": "evaluate",
@@ -215,9 +203,7 @@
           "attribute": "memorySize"
         }
       ],
-      "targets": [
-        "bitsWithHistory"
-      ]
+      "targets": ["bitsWithHistory"]
     },
     "bitsWithHistory": {
       "kind": "evaluate",
@@ -231,9 +217,7 @@
           "evaluate": "bitsOfHistory"
         }
       ],
-      "targets": [
-        "bitsInAll"
-      ]
+      "targets": ["bitsInAll"]
     },
     "bitsInAll": {
       "kind": "evaluate",
@@ -336,21 +320,13 @@
           "kind": "initialize",
           "space": "environment",
           "description": "A starting player has a random strategy, an age drawn at random up to the death age, the initial wealth, and a random unoccupied site (a player that finds none is removed at once). It also draws its chromosome at random, and takes as its first remembered round the one its chromosome assumes (the two bits after the responses).",
-          "targets": [
-            "drawStrategy",
-            "startWealth",
-            "drawAge",
-            "startSite",
-            "drawBits"
-          ]
+          "targets": ["drawStrategy", "startWealth", "drawAge", "startSite", "drawBits"]
         },
         "drawStrategy": {
           "kind": "evaluate",
           "function": "randomIs",
           "selected": "start",
-          "targets": [
-            "startsCooperating"
-          ]
+          "targets": ["startsCooperating"]
         },
         "startsCooperating": {
           "kind": "query",
@@ -361,9 +337,7 @@
             }
           ],
           "selected": "start",
-          "targets": [
-            "startCooperator"
-          ]
+          "targets": ["startCooperator"]
         },
         "startCooperator": {
           "kind": "set",
@@ -393,9 +367,7 @@
             }
           ],
           "selected": "start",
-          "targets": [
-            "startAge"
-          ]
+          "targets": ["startAge"]
         },
         "startAge": {
           "kind": "set",
@@ -410,17 +382,13 @@
           "agent": "site",
           "space": "environment",
           "selected": "start",
-          "targets": [
-            "startFree"
-          ]
+          "targets": ["startFree"]
         },
         "startFree": {
           "kind": "query",
           "function": "available",
           "selected": "startSite",
-          "targets": [
-            "startHere"
-          ]
+          "targets": ["startHere"]
         },
         "startHere": {
           "kind": "move",
@@ -438,9 +406,7 @@
               "selected": "start"
             }
           ],
-          "targets": [
-            "keepBits"
-          ]
+          "targets": ["keepBits"]
         },
         "keepBits": {
           "kind": "set",
@@ -449,9 +415,7 @@
           "parameter": {
             "evaluate": "drawBits"
           },
-          "targets": [
-            "responses"
-          ]
+          "targets": ["responses"]
         },
         "responses": {
           "kind": "evaluate",
@@ -466,9 +430,7 @@
               "attribute": "memorySize"
             }
           ],
-          "targets": [
-            "memoryBits"
-          ]
+          "targets": ["memoryBits"]
         },
         "memoryBits": {
           "kind": "evaluate",
@@ -482,9 +444,7 @@
               "attribute": "memorySize"
             }
           ],
-          "targets": [
-            "firstRound"
-          ]
+          "targets": ["firstRound"]
         },
         "firstRound": {
           "kind": "evaluate",
@@ -503,9 +463,7 @@
               "evaluate": "memoryBits"
             }
           ],
-          "targets": [
-            "keepFirstRound"
-          ]
+          "targets": ["keepFirstRound"]
         },
         "keepFirstRound": {
           "kind": "set",
@@ -519,26 +477,20 @@
           "kind": "rule",
           "space": "environment",
           "description": "A player steps to a random neighbouring site if, and only if, that site is unoccupied.",
-          "targets": [
-            "nextSite"
-          ]
+          "targets": ["nextSite"]
         },
         "nextSite": {
           "kind": "select",
           "agent": "site",
           "space": "environment",
           "selected": "randomWalk",
-          "targets": [
-            "adjacent"
-          ]
+          "targets": ["adjacent"]
         },
         "adjacent": {
           "kind": "query",
           "function": "neighbor",
           "selected": "nextSite",
-          "targets": [
-            "step"
-          ]
+          "targets": ["step"]
         },
         "step": {
           "kind": "move",
@@ -549,9 +501,7 @@
           "kind": "rule",
           "description": "Plays one randomly chosen occupied neighbour, if there is one (the play flow, with no preference for a partner).",
           "space": "environment",
-          "targets": [
-            "playRandomNeighborBias"
-          ]
+          "targets": ["playRandomNeighborBias"]
         },
         "playRandomNeighborBias": {
           "kind": "set",
@@ -560,9 +510,7 @@
           "parameter": {
             "literal": 0
           },
-          "targets": [
-            "playRandomNeighborPlays"
-          ]
+          "targets": ["playRandomNeighborPlays"]
         },
         "playRandomNeighborPlays": {
           "kind": "cause",
@@ -573,27 +521,20 @@
           "kind": "perform",
           "description": "Plays one occupied neighbour, if there is one: the one with the least of the player's bias times the Hamming distance between their chromosomes, so any neighbour at random when the bias is 0, the closest for 1 and the furthest for -1 (ties at random). Each player chooses its move from its chromosome, by the round it remembers: the response bit of the last round, its own move and the partner's. Payoffs accumulate as wealth on both sides, as in the demographic game. Each remembers the round, and the player that looked for the partner notes whether it cooperated. A player's history is kept as a number, as the legacy history is: the last rounds, the newest in the lowest places.",
           "space": "environment",
-          "targets": [
-            "opponent"
-          ]
+          "targets": ["opponent"]
         },
         "opponent": {
           "kind": "select",
           "selected": "play",
           "agent": "player",
           "space": "environment",
-          "targets": [
-            "adjacentPlayer",
-            "leastBias"
-          ]
+          "targets": ["adjacentPlayer", "leastBias"]
         },
         "adjacentPlayer": {
           "kind": "query",
           "selected": "opponent",
           "function": "neighbor",
-          "targets": [
-            "chosen"
-          ]
+          "targets": ["chosen"]
         },
         "distance": {
           "kind": "evaluate",
@@ -635,16 +576,12 @@
               "evaluate": "biased"
             }
           ],
-          "targets": [
-            "chosen"
-          ]
+          "targets": ["chosen"]
         },
         "chosen": {
           "kind": "all",
           "selected": "opponent",
-          "targets": [
-            "myBit"
-          ]
+          "targets": ["myBit"]
         },
         "myBit": {
           "kind": "evaluate",
@@ -661,9 +598,7 @@
               "selected": "play"
             }
           ],
-          "targets": [
-            "theirBit"
-          ]
+          "targets": ["theirBit"]
         },
         "theirBit": {
           "kind": "evaluate",
@@ -679,9 +614,7 @@
               "selected": "opponent"
             }
           ],
-          "targets": [
-            "myMove"
-          ]
+          "targets": ["myMove"]
         },
         "myMove": {
           "kind": "evaluate",
@@ -696,9 +629,7 @@
               "evaluate": "myBit"
             }
           ],
-          "targets": [
-            "setMine"
-          ]
+          "targets": ["setMine"]
         },
         "setMine": {
           "kind": "set",
@@ -707,9 +638,7 @@
           "parameter": {
             "evaluate": "myMove"
           },
-          "targets": [
-            "theirMove"
-          ]
+          "targets": ["theirMove"]
         },
         "theirMove": {
           "kind": "evaluate",
@@ -724,9 +653,7 @@
               "evaluate": "theirBit"
             }
           ],
-          "targets": [
-            "setTheirs"
-          ]
+          "targets": ["setTheirs"]
         },
         "setTheirs": {
           "kind": "set",
@@ -735,9 +662,7 @@
           "parameter": {
             "evaluate": "theirMove"
           },
-          "targets": [
-            "lastRound"
-          ]
+          "targets": ["lastRound"]
         },
         "lastRound": {
           "kind": "evaluate",
@@ -751,9 +676,7 @@
               "literal": 1
             }
           ],
-          "targets": [
-            "top"
-          ]
+          "targets": ["top"]
         },
         "top": {
           "kind": "evaluate",
@@ -768,9 +691,7 @@
               "evaluate": "lastRound"
             }
           ],
-          "targets": [
-            "ownWeight"
-          ]
+          "targets": ["ownWeight"]
         },
         "ownWeight": {
           "kind": "evaluate",
@@ -784,9 +705,7 @@
               "evaluate": "top"
             }
           ],
-          "targets": [
-            "theirWeight"
-          ]
+          "targets": ["theirWeight"]
         },
         "theirWeight": {
           "kind": "evaluate",
@@ -800,9 +719,7 @@
               "literal": 2
             }
           ],
-          "targets": [
-            "myKept"
-          ]
+          "targets": ["myKept"]
         },
         "myKept": {
           "kind": "evaluate",
@@ -818,9 +735,7 @@
               "literal": 4
             }
           ],
-          "targets": [
-            "myOwn"
-          ]
+          "targets": ["myOwn"]
         },
         "myOwn": {
           "kind": "evaluate",
@@ -834,9 +749,7 @@
               "evaluate": "ownWeight"
             }
           ],
-          "targets": [
-            "myTheirs"
-          ]
+          "targets": ["myTheirs"]
         },
         "myTheirs": {
           "kind": "evaluate",
@@ -850,9 +763,7 @@
               "evaluate": "theirWeight"
             }
           ],
-          "targets": [
-            "myOlder"
-          ]
+          "targets": ["myOlder"]
         },
         "myOlder": {
           "kind": "evaluate",
@@ -867,9 +778,7 @@
               "evaluate": "myOwn"
             }
           ],
-          "targets": [
-            "myNext"
-          ]
+          "targets": ["myNext"]
         },
         "myNext": {
           "kind": "evaluate",
@@ -883,9 +792,7 @@
               "evaluate": "myTheirs"
             }
           ],
-          "targets": [
-            "keepMine"
-          ]
+          "targets": ["keepMine"]
         },
         "keepMine": {
           "kind": "set",
@@ -894,9 +801,7 @@
           "parameter": {
             "evaluate": "myNext"
           },
-          "targets": [
-            "theirKept"
-          ]
+          "targets": ["theirKept"]
         },
         "theirKept": {
           "kind": "evaluate",
@@ -911,9 +816,7 @@
               "literal": 4
             }
           ],
-          "targets": [
-            "theirOwn"
-          ]
+          "targets": ["theirOwn"]
         },
         "theirOwn": {
           "kind": "evaluate",
@@ -927,9 +830,7 @@
               "evaluate": "ownWeight"
             }
           ],
-          "targets": [
-            "theirTheirs"
-          ]
+          "targets": ["theirTheirs"]
         },
         "theirTheirs": {
           "kind": "evaluate",
@@ -943,9 +844,7 @@
               "evaluate": "theirWeight"
             }
           ],
-          "targets": [
-            "theirOlder"
-          ]
+          "targets": ["theirOlder"]
         },
         "theirOlder": {
           "kind": "evaluate",
@@ -959,9 +858,7 @@
               "evaluate": "theirOwn"
             }
           ],
-          "targets": [
-            "theirNext"
-          ]
+          "targets": ["theirNext"]
         },
         "theirNext": {
           "kind": "evaluate",
@@ -975,9 +872,7 @@
               "evaluate": "theirTheirs"
             }
           ],
-          "targets": [
-            "keepTheirs"
-          ]
+          "targets": ["keepTheirs"]
         },
         "keepTheirs": {
           "kind": "set",
@@ -986,9 +881,7 @@
           "parameter": {
             "evaluate": "theirNext"
           },
-          "targets": [
-            "iCooperated"
-          ]
+          "targets": ["iCooperated"]
         },
         "iCooperated": {
           "kind": "evaluate",
@@ -1002,9 +895,7 @@
               "evaluate": "myBit"
             }
           ],
-          "targets": [
-            "keepCooperated"
-          ]
+          "targets": ["keepCooperated"]
         },
         "keepCooperated": {
           "kind": "set",
@@ -1013,9 +904,7 @@
           "parameter": {
             "evaluate": "iCooperated"
           },
-          "targets": [
-            "keepDefected"
-          ]
+          "targets": ["keepDefected"]
         },
         "keepDefected": {
           "kind": "set",
@@ -1024,12 +913,7 @@
           "parameter": {
             "evaluate": "myBit"
           },
-          "targets": [
-            "iCooperate",
-            "iDefect",
-            "theyCooperate",
-            "theyDefect"
-          ]
+          "targets": ["iCooperate", "iDefect", "theyCooperate", "theyDefect"]
         },
         "iCooperate": {
           "kind": "query",
@@ -1043,10 +927,7 @@
               "option": "player.strategy.cooperate"
             }
           ],
-          "targets": [
-            "bothCooperate",
-            "suckered"
-          ]
+          "targets": ["bothCooperate", "suckered"]
         },
         "iDefect": {
           "kind": "query",
@@ -1060,10 +941,7 @@
               "option": "player.strategy.defect"
             }
           ],
-          "targets": [
-            "bothDefect",
-            "tempted"
-          ]
+          "targets": ["bothDefect", "tempted"]
         },
         "theyCooperate": {
           "kind": "query",
@@ -1077,10 +955,7 @@
               "option": "player.strategy.cooperate"
             }
           ],
-          "targets": [
-            "bothCooperate",
-            "tempted"
-          ]
+          "targets": ["bothCooperate", "tempted"]
         },
         "theyDefect": {
           "kind": "query",
@@ -1094,18 +969,12 @@
               "option": "player.strategy.defect"
             }
           ],
-          "targets": [
-            "bothDefect",
-            "suckered"
-          ]
+          "targets": ["bothDefect", "suckered"]
         },
         "bothCooperate": {
           "kind": "all",
           "selected": "opponent",
-          "targets": [
-            "bothCooperateMine",
-            "bothCooperateTheirs"
-          ]
+          "targets": ["bothCooperateMine", "bothCooperateTheirs"]
         },
         "bothCooperateMine": {
           "kind": "evaluate",
@@ -1119,9 +988,7 @@
               "attribute": "payoffCC"
             }
           ],
-          "targets": [
-            "bothCooperateKeepMine"
-          ]
+          "targets": ["bothCooperateKeepMine"]
         },
         "bothCooperateKeepMine": {
           "kind": "set",
@@ -1143,9 +1010,7 @@
               "attribute": "payoffCC"
             }
           ],
-          "targets": [
-            "bothCooperateKeepTheirs"
-          ]
+          "targets": ["bothCooperateKeepTheirs"]
         },
         "bothCooperateKeepTheirs": {
           "kind": "set",
@@ -1158,10 +1023,7 @@
         "bothDefect": {
           "kind": "all",
           "selected": "opponent",
-          "targets": [
-            "bothDefectMine",
-            "bothDefectTheirs"
-          ]
+          "targets": ["bothDefectMine", "bothDefectTheirs"]
         },
         "bothDefectMine": {
           "kind": "evaluate",
@@ -1175,9 +1037,7 @@
               "attribute": "payoffDD"
             }
           ],
-          "targets": [
-            "bothDefectKeepMine"
-          ]
+          "targets": ["bothDefectKeepMine"]
         },
         "bothDefectKeepMine": {
           "kind": "set",
@@ -1199,9 +1059,7 @@
               "attribute": "payoffDD"
             }
           ],
-          "targets": [
-            "bothDefectKeepTheirs"
-          ]
+          "targets": ["bothDefectKeepTheirs"]
         },
         "bothDefectKeepTheirs": {
           "kind": "set",
@@ -1214,10 +1072,7 @@
         "suckered": {
           "kind": "all",
           "selected": "opponent",
-          "targets": [
-            "suckeredMine",
-            "suckeredTheirs"
-          ]
+          "targets": ["suckeredMine", "suckeredTheirs"]
         },
         "suckeredMine": {
           "kind": "evaluate",
@@ -1231,9 +1086,7 @@
               "attribute": "payoffCD"
             }
           ],
-          "targets": [
-            "suckeredKeepMine"
-          ]
+          "targets": ["suckeredKeepMine"]
         },
         "suckeredKeepMine": {
           "kind": "set",
@@ -1255,9 +1108,7 @@
               "attribute": "payoffDC"
             }
           ],
-          "targets": [
-            "suckeredKeepTheirs"
-          ]
+          "targets": ["suckeredKeepTheirs"]
         },
         "suckeredKeepTheirs": {
           "kind": "set",
@@ -1270,10 +1121,7 @@
         "tempted": {
           "kind": "all",
           "selected": "opponent",
-          "targets": [
-            "temptedMine",
-            "temptedTheirs"
-          ]
+          "targets": ["temptedMine", "temptedTheirs"]
         },
         "temptedMine": {
           "kind": "evaluate",
@@ -1287,9 +1135,7 @@
               "attribute": "payoffDC"
             }
           ],
-          "targets": [
-            "temptedKeepMine"
-          ]
+          "targets": ["temptedKeepMine"]
         },
         "temptedKeepMine": {
           "kind": "set",
@@ -1311,9 +1157,7 @@
               "attribute": "payoffCD"
             }
           ],
-          "targets": [
-            "temptedKeepTheirs"
-          ]
+          "targets": ["temptedKeepTheirs"]
         },
         "temptedKeepTheirs": {
           "kind": "set",
@@ -1327,9 +1171,7 @@
           "kind": "rule",
           "space": "environment",
           "description": "A player with more wealth than the fission wealth clones an offspring onto a random unoccupied neighbouring site, if there is one. The child has the inherited wealth, taken from the parent, and age 0, and copies its parent's strategy, or with the mutation rate draws one at random. The child copies its parent's chromosome and what the parent remembers and last did, and its age is drawn at random, from 0 to the death age. (In the legacy model parent and child share one object that holds that memory, so their histories move together; here each has its own.)",
-          "targets": [
-            "rich"
-          ]
+          "targets": ["rich"]
         },
         "rich": {
           "kind": "query",
@@ -1343,43 +1185,31 @@
             }
           ],
           "selected": "fissioning",
-          "targets": [
-            "birthSite"
-          ]
+          "targets": ["birthSite"]
         },
         "birthSite": {
           "kind": "select",
           "agent": "site",
           "space": "environment",
           "selected": "fissioning",
-          "targets": [
-            "nextToParent",
-            "birthFree"
-          ]
+          "targets": ["nextToParent", "birthFree"]
         },
         "nextToParent": {
           "kind": "query",
           "function": "neighbor",
           "selected": "birthSite",
-          "targets": [
-            "birthPlace"
-          ]
+          "targets": ["birthPlace"]
         },
         "birthFree": {
           "kind": "query",
           "function": "available",
           "selected": "birthSite",
-          "targets": [
-            "birthPlace"
-          ]
+          "targets": ["birthPlace"]
         },
         "birthPlace": {
           "kind": "all",
           "selected": "birthSite",
-          "targets": [
-            "afterBirth",
-            "child"
-          ]
+          "targets": ["afterBirth", "child"]
         },
         "afterBirth": {
           "kind": "evaluate",
@@ -1394,9 +1224,7 @@
             }
           ],
           "selected": "fissioning",
-          "targets": [
-            "pay"
-          ]
+          "targets": ["pay"]
         },
         "pay": {
           "kind": "set",
@@ -1442,9 +1270,7 @@
           "kind": "evaluate",
           "function": "randomUnit",
           "selected": "child",
-          "targets": [
-            "mutates"
-          ]
+          "targets": ["mutates"]
         },
         "mutates": {
           "kind": "query",
@@ -1458,25 +1284,18 @@
               "attribute": "mutationRate"
             }
           ],
-          "targets": [
-            "inherits",
-            "mutantToss"
-          ]
+          "targets": ["inherits", "mutantToss"]
         },
         "inherits": {
           "kind": "none",
           "selected": "child",
-          "targets": [
-            "copiesCooperator"
-          ]
+          "targets": ["copiesCooperator"]
         },
         "mutantToss": {
           "kind": "evaluate",
           "selected": "child",
           "function": "randomIs",
-          "targets": [
-            "mutantCooperates"
-          ]
+          "targets": ["mutantCooperates"]
         },
         "mutantCooperates": {
           "kind": "query",
@@ -1487,10 +1306,7 @@
               "evaluate": "mutantToss"
             }
           ],
-          "targets": [
-            "mutantCooperator",
-            "mutantDefects"
-          ]
+          "targets": ["mutantCooperator", "mutantDefects"]
         },
         "mutantCooperator": {
           "kind": "set",
@@ -1503,9 +1319,7 @@
         "mutantDefects": {
           "kind": "none",
           "selected": "child",
-          "targets": [
-            "mutantDefector"
-          ]
+          "targets": ["mutantDefector"]
         },
         "mutantDefector": {
           "kind": "set",
@@ -1528,16 +1342,12 @@
               "option": "player.strategy.cooperate"
             }
           ],
-          "targets": [
-            "copiesCooperator"
-          ]
+          "targets": ["copiesCooperator"]
         },
         "copiesCooperator": {
           "kind": "all",
           "selected": "child",
-          "targets": [
-            "inheritCooperator"
-          ]
+          "targets": ["inheritCooperator"]
         },
         "inheritCooperator": {
           "kind": "set",
@@ -1569,9 +1379,7 @@
               "attribute": "deathAge"
             }
           ],
-          "targets": [
-            "childAgeSet"
-          ]
+          "targets": ["childAgeSet"]
         },
         "childAgeSet": {
           "kind": "set",
@@ -1612,9 +1420,7 @@
           "kind": "rule",
           "space": "environment",
           "description": "Housekeeping: one year older.",
-          "targets": [
-            "older"
-          ]
+          "targets": ["older"]
         },
         "older": {
           "kind": "evaluate",
@@ -1625,9 +1431,7 @@
             }
           ],
           "selected": "update",
-          "targets": [
-            "ages"
-          ]
+          "targets": ["ages"]
         },
         "ages": {
           "kind": "set",
@@ -1641,10 +1445,7 @@
           "kind": "rule",
           "space": "environment",
           "description": "A player dies when it is broke (negative wealth) or older than the death age. The legacy Die at death age flag is never read: players always die of old age.",
-          "targets": [
-            "broke",
-            "tooOld"
-          ]
+          "targets": ["broke", "tooOld"]
         },
         "broke": {
           "kind": "query",
@@ -1658,9 +1459,7 @@
               "constant": "zero"
             }
           ],
-          "targets": [
-            "dead"
-          ]
+          "targets": ["dead"]
         },
         "tooOld": {
           "kind": "query",
@@ -1674,16 +1473,12 @@
               "attribute": "deathAge"
             }
           ],
-          "targets": [
-            "dead"
-          ]
+          "targets": ["dead"]
         },
         "dead": {
           "kind": "any",
           "selected": "death",
-          "targets": [
-            "dies"
-          ]
+          "targets": ["dies"]
         },
         "dies": {
           "kind": "die",
@@ -1693,18 +1488,14 @@
           "kind": "rule",
           "description": "With the crossover probability, swaps a prefix of its chromosome, as many bits as a locus drawn at random from 0 to the last bit, with a random occupied neighbour (and does nothing if there is none).",
           "space": "environment",
-          "targets": [
-            "crossRoll"
-          ]
+          "targets": ["crossRoll"]
         },
         "crossRoll": {
           "kind": "evaluate",
           "selected": "crossover",
           "function": "randomUnit",
           "inputs": [],
-          "targets": [
-            "crosses"
-          ]
+          "targets": ["crosses"]
         },
         "crosses": {
           "kind": "query",
@@ -1718,26 +1509,20 @@
               "attribute": "crossoverProbability"
             }
           ],
-          "targets": [
-            "mate"
-          ]
+          "targets": ["mate"]
         },
         "mate": {
           "kind": "select",
           "selected": "crossover",
           "agent": "player",
           "space": "environment",
-          "targets": [
-            "nextDoor"
-          ]
+          "targets": ["nextDoor"]
         },
         "nextDoor": {
           "kind": "query",
           "selected": "mate",
           "function": "neighbor",
-          "targets": [
-            "lastBit"
-          ]
+          "targets": ["lastBit"]
         },
         "lastBit": {
           "kind": "evaluate",
@@ -1749,9 +1534,7 @@
               "selected": "crossover"
             }
           ],
-          "targets": [
-            "lastIndex"
-          ]
+          "targets": ["lastIndex"]
         },
         "lastIndex": {
           "kind": "evaluate",
@@ -1765,9 +1548,7 @@
               "literal": 1
             }
           ],
-          "targets": [
-            "locus"
-          ]
+          "targets": ["locus"]
         },
         "locus": {
           "kind": "evaluate",
@@ -1782,9 +1563,7 @@
               "evaluate": "lastIndex"
             }
           ],
-          "targets": [
-            "crossedMine"
-          ]
+          "targets": ["crossedMine"]
         },
         "crossedMine": {
           "kind": "evaluate",
@@ -1803,9 +1582,7 @@
               "evaluate": "locus"
             }
           ],
-          "targets": [
-            "crossedTheirs"
-          ]
+          "targets": ["crossedTheirs"]
         },
         "crossedTheirs": {
           "kind": "evaluate",
@@ -1824,9 +1601,7 @@
               "evaluate": "locus"
             }
           ],
-          "targets": [
-            "keepCrossedMine"
-          ]
+          "targets": ["keepCrossedMine"]
         },
         "keepCrossedMine": {
           "kind": "set",
@@ -1835,9 +1610,7 @@
           "parameter": {
             "evaluate": "crossedMine"
           },
-          "targets": [
-            "keepCrossedTheirs"
-          ]
+          "targets": ["keepCrossedTheirs"]
         },
         "keepCrossedTheirs": {
           "kind": "set",
@@ -1851,9 +1624,7 @@
           "kind": "rule",
           "description": "Flips each bit of its chromosome with the mutation probability.",
           "space": "environment",
-          "targets": [
-            "mutated"
-          ]
+          "targets": ["mutated"]
         },
         "mutated": {
           "kind": "evaluate",
@@ -1868,9 +1639,7 @@
               "attribute": "mutationProbability"
             }
           ],
-          "targets": [
-            "keepMutated"
-          ]
+          "targets": ["keepMutated"]
         },
         "keepMutated": {
           "kind": "set",
@@ -1884,9 +1653,7 @@
           "kind": "derive",
           "description": "Whether the preference gene, the last bit, is 1: it prefers the furthest partner.",
           "attribute": "player.prefersFurthest",
-          "targets": [
-            "chromosomeLength"
-          ]
+          "targets": ["chromosomeLength"]
         },
         "chromosomeLength": {
           "kind": "evaluate",
@@ -1898,9 +1665,7 @@
               "selected": "derivePreference"
             }
           ],
-          "targets": [
-            "geneIndex"
-          ]
+          "targets": ["geneIndex"]
         },
         "geneIndex": {
           "kind": "evaluate",
@@ -1914,9 +1679,7 @@
               "literal": 1
             }
           ],
-          "targets": [
-            "preferenceBit"
-          ]
+          "targets": ["preferenceBit"]
         },
         "preferenceBit": {
           "kind": "evaluate",
@@ -1931,9 +1694,7 @@
               "evaluate": "geneIndex"
             }
           ],
-          "targets": [
-            "preferenceIsFurthest"
-          ]
+          "targets": ["preferenceIsFurthest"]
         },
         "preferenceIsFurthest": {
           "kind": "evaluate",
@@ -1957,9 +1718,7 @@
             "look": {
               "kind": "rule",
               "space": "environment",
-              "targets": [
-                "cooperates"
-              ]
+              "targets": ["cooperates"]
             },
             "cooperates": {
               "kind": "query",
@@ -1973,10 +1732,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "blueColor",
-                "defects"
-              ]
+              "targets": ["blueColor", "defects"]
             },
             "blueColor": {
               "kind": "evaluate",
@@ -1996,17 +1752,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "blueShape"
-              ]
+              "targets": ["blueShape"]
             },
             "blueShape": {
               "kind": "evaluate",
               "function": "shapeOval",
               "selected": "look",
-              "targets": [
-                "blueFill"
-              ]
+              "targets": ["blueFill"]
             },
             "blueFill": {
               "kind": "evaluate",
@@ -2016,9 +1768,7 @@
             "defects": {
               "kind": "none",
               "selected": "look",
-              "targets": [
-                "redColor"
-              ]
+              "targets": ["redColor"]
             },
             "redColor": {
               "kind": "evaluate",
@@ -2038,17 +1788,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "redShape"
-              ]
+              "targets": ["redShape"]
             },
             "redShape": {
               "kind": "evaluate",
               "function": "shapeOval",
               "selected": "look",
-              "targets": [
-                "redFill"
-              ]
+              "targets": ["redFill"]
             },
             "redFill": {
               "kind": "evaluate",

@@ -6,10 +6,7 @@
   "organization": "Eclipse AMP",
   "collection": "Eclipse AMP example models",
   "license": "EPL-2.0",
-  "tags": [
-    "markets",
-    "economics"
-  ],
+  "tags": ["markets", "economics"],
   "provenance": {
     "portedFrom": "Eclipse AMP, Markets.metaabm",
     "copyright": "Copyright (c) Metascape LLC and others, made available under the Eclipse Public License",

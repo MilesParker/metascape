@@ -58,9 +58,7 @@
     "ring": {
       "kind": "grid",
       "neighborhood": "moore",
-      "dimensions": [
-        "population"
-      ],
+      "dimensions": ["population"],
       "label": "Ring",
       "description": "The people in a row whose ends join up: a ring. Its length is the population.",
       "borderRule": "periodic",
@@ -86,11 +84,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the people, the ring of sites they stand on, and the network of their contacts.",
-      "targets": [
-        "createPeople",
-        "fillRing",
-        "wireContacts"
-      ]
+      "targets": ["createPeople", "fillRing", "wireContacts"]
     },
     "createPeople": {
       "kind": "create",
@@ -103,18 +97,14 @@
     "fillRing": {
       "kind": "buildGrid",
       "space": "ring",
-      "agents": [
-        "person"
-      ],
+      "agents": ["person"],
       "fillAgent": "site",
       "selected": "setUp"
     },
     "wireContacts": {
       "kind": "buildNetwork",
       "space": "contacts",
-      "agents": [
-        "person"
-      ],
+      "agents": ["person"],
       "selected": "setUp"
     }
   },
@@ -132,9 +122,7 @@
             "look": {
               "kind": "rule",
               "space": "ring",
-              "targets": [
-                "emptyColor"
-              ]
+              "targets": ["emptyColor"]
             },
             "emptyColor": {
               "kind": "evaluate",
@@ -154,17 +142,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "emptyShape"
-              ]
+              "targets": ["emptyShape"]
             },
             "emptyShape": {
               "kind": "evaluate",
               "function": "shapeRectangle",
               "selected": "look",
-              "targets": [
-                "emptyFill"
-              ]
+              "targets": ["emptyFill"]
             },
             "emptyFill": {
               "kind": "evaluate",
@@ -257,26 +241,20 @@
           "kind": "initialize",
           "space": "ring",
           "description": "Each person starts on a random empty site of the ring, so that the ring is full and in no order.",
-          "targets": [
-            "startSite"
-          ]
+          "targets": ["startSite"]
         },
         "startSite": {
           "kind": "select",
           "agent": "site",
           "space": "ring",
           "selected": "settle",
-          "targets": [
-            "startFree"
-          ]
+          "targets": ["startFree"]
         },
         "startFree": {
           "kind": "query",
           "function": "available",
           "selected": "startSite",
-          "targets": [
-            "startHere"
-          ]
+          "targets": ["startHere"]
         },
         "startHere": {
           "kind": "move",
@@ -287,17 +265,13 @@
           "kind": "initialize",
           "space": "ring",
           "description": "Each person draws a number at random. The people with the lowest numbers are the first to be infected (see \"seed\"): a way to pick any given number of people at random, each set of that size equally likely, without a list.",
-          "targets": [
-            "keyDraw"
-          ]
+          "targets": ["keyDraw"]
         },
         "keyDraw": {
           "kind": "evaluate",
           "function": "randomUnit",
           "selected": "drawKey",
-          "targets": [
-            "keepKey"
-          ]
+          "targets": ["keepKey"]
         },
         "keepKey": {
           "kind": "set",
@@ -360,29 +334,20 @@
           "kind": "initialize",
           "space": "ring",
           "description": "Links each person to the k people after it on the ring (the ring joins up), which makes every person's contacts the k on each side. Each of those links is, with the rewiring probability, redirected instead to a person chosen at random from everybody (Watts and Strogatz, 'Collective dynamics of small-world networks', Nature, 1998): the few shortcuts that make the outbreak fast. The legacy generator never redirects to the person itself or to an existing contact, which here can happen, with a chance of about the number of contacts over the population.",
-          "targets": [
-            "ringNext"
-          ]
+          "targets": ["ringNext"]
         },
         "ringNext": {
           "kind": "select",
           "agent": "person",
           "space": "ring",
           "selected": "wire",
-          "targets": [
-            "everyoneAhead",
-            "reach",
-            "isAfter",
-            "notFar"
-          ]
+          "targets": ["everyoneAhead", "reach", "isAfter", "notFar"]
         },
         "everyoneAhead": {
           "kind": "query",
           "function": "all",
           "selected": "ringNext",
-          "targets": [
-            "ringNextWhere"
-          ]
+          "targets": ["ringNextWhere"]
         },
         "reach": {
           "kind": "query",
@@ -393,9 +358,7 @@
             }
           ],
           "selected": "ringNext",
-          "targets": [
-            "ringNextWhere"
-          ]
+          "targets": ["ringNextWhere"]
         },
         "isAfter": {
           "kind": "query",
@@ -409,9 +372,7 @@
             }
           ],
           "selected": "ringNext",
-          "targets": [
-            "ringNextWhere"
-          ]
+          "targets": ["ringNextWhere"]
         },
         "notFar": {
           "kind": "query",
@@ -425,25 +386,18 @@
             }
           ],
           "selected": "ringNext",
-          "targets": [
-            "ringNextWhere"
-          ]
+          "targets": ["ringNextWhere"]
         },
         "ringNextWhere": {
           "kind": "all",
           "selected": "ringNext",
-          "targets": [
-            "draw"
-          ]
+          "targets": ["draw"]
         },
         "draw": {
           "kind": "evaluate",
           "function": "randomUnit",
           "selected": "ringNext",
-          "targets": [
-            "rewires",
-            "keeps"
-          ]
+          "targets": ["rewires", "keeps"]
         },
         "rewires": {
           "kind": "query",
@@ -457,18 +411,14 @@
             }
           ],
           "selected": "ringNext",
-          "targets": [
-            "stranger"
-          ]
+          "targets": ["stranger"]
         },
         "stranger": {
           "kind": "select",
           "agent": "person",
           "space": "contacts",
           "selected": "wire",
-          "targets": [
-            "rewireLink"
-          ]
+          "targets": ["rewireLink"]
         },
         "rewireLink": {
           "kind": "connect",
@@ -489,9 +439,7 @@
             }
           ],
           "selected": "ringNext",
-          "targets": [
-            "ringLink"
-          ]
+          "targets": ["ringLink"]
         },
         "ringLink": {
           "kind": "connect",
@@ -504,11 +452,7 @@
           "kind": "initialize",
           "space": "ring",
           "description": "Infects the people with the lowest numbers, as many as the initially infected (all of them, if there are fewer people). Each counts how many have a lower number than its own, and those that count fewer than the number to infect are infected.",
-          "targets": [
-            "unranked",
-            "earlier",
-            "isFirst"
-          ]
+          "targets": ["unranked", "earlier", "isFirst"]
         },
         "unranked": {
           "kind": "set",
@@ -523,18 +467,13 @@
           "agent": "person",
           "space": "ring",
           "selected": "seed",
-          "targets": [
-            "everyone",
-            "lowerNumber"
-          ]
+          "targets": ["everyone", "lowerNumber"]
         },
         "everyone": {
           "kind": "query",
           "function": "all",
           "selected": "earlier",
-          "targets": [
-            "earlierWhere"
-          ]
+          "targets": ["earlierWhere"]
         },
         "lowerNumber": {
           "kind": "query",
@@ -549,16 +488,12 @@
             }
           ],
           "selected": "earlier",
-          "targets": [
-            "earlierWhere"
-          ]
+          "targets": ["earlierWhere"]
         },
         "earlierWhere": {
           "kind": "all",
           "selected": "earlier",
-          "targets": [
-            "oneMoreEarlier"
-          ]
+          "targets": ["oneMoreEarlier"]
         },
         "oneMoreEarlier": {
           "kind": "evaluate",
@@ -570,9 +505,7 @@
             }
           ],
           "selected": "seed",
-          "targets": [
-            "countEarlier"
-          ]
+          "targets": ["countEarlier"]
         },
         "countEarlier": {
           "kind": "set",
@@ -594,9 +527,7 @@
             }
           ],
           "selected": "seed",
-          "targets": [
-            "infectFirst"
-          ]
+          "targets": ["infectFirst"]
         },
         "infectFirst": {
           "kind": "set",
@@ -605,9 +536,7 @@
             "option": "person.health.infected"
           },
           "selected": "seed",
-          "targets": [
-            "markFirst"
-          ]
+          "targets": ["markFirst"]
         },
         "markFirst": {
           "kind": "set",
@@ -621,10 +550,7 @@
           "kind": "rule",
           "space": "contacts",
           "description": "Each person counts the infected people among its contacts. Every person counts before any changes, so that the epidemic does not depend on the order people act in: the count is of the period's start.",
-          "targets": [
-            "clearCount",
-            "contact"
-          ]
+          "targets": ["clearCount", "contact"]
         },
         "clearCount": {
           "kind": "set",
@@ -639,27 +565,19 @@
           "agent": "person",
           "space": "contacts",
           "selected": "countInfected",
-          "targets": [
-            "everyoneLinked",
-            "linked",
-            "isInfected"
-          ]
+          "targets": ["everyoneLinked", "linked", "isInfected"]
         },
         "everyoneLinked": {
           "kind": "query",
           "function": "all",
           "selected": "contact",
-          "targets": [
-            "contactWhere"
-          ]
+          "targets": ["contactWhere"]
         },
         "linked": {
           "kind": "query",
           "function": "neighbor",
           "selected": "contact",
-          "targets": [
-            "contactWhere"
-          ]
+          "targets": ["contactWhere"]
         },
         "isInfected": {
           "kind": "query",
@@ -673,16 +591,12 @@
             }
           ],
           "selected": "contact",
-          "targets": [
-            "contactWhere"
-          ]
+          "targets": ["contactWhere"]
         },
         "contactWhere": {
           "kind": "all",
           "selected": "contact",
-          "targets": [
-            "oneMoreContact"
-          ]
+          "targets": ["oneMoreContact"]
         },
         "oneMoreContact": {
           "kind": "evaluate",
@@ -694,9 +608,7 @@
             }
           ],
           "selected": "countInfected",
-          "targets": [
-            "countContact"
-          ]
+          "targets": ["countContact"]
         },
         "countContact": {
           "kind": "set",
@@ -768,12 +680,7 @@
           "kind": "rule",
           "space": "contacts",
           "description": "What each person will become, by its condition, worked out for everybody before anybody changes (see \"apply\"). A susceptible person is infected with chance 1 - (1 - transmission)^n, where n is the number of infected contacts (each infects independently). An infected person recovers once it has been infected for the infectious period. A recovered person is susceptible again once it has been recovered for the immunity period; with an immunity period of 0 it stays immune. Anybody else stays as it is.",
-          "targets": [
-            "clearInfected",
-            "isSusceptible",
-            "isInfectedNow",
-            "isRecovered"
-          ]
+          "targets": ["clearInfected", "isSusceptible", "isInfectedNow", "isRecovered"]
         },
         "clearInfected": {
           "kind": "set",
@@ -782,9 +689,7 @@
             "literal": false
           },
           "selected": "decide",
-          "targets": [
-            "clearRecovered"
-          ]
+          "targets": ["clearRecovered"]
         },
         "clearRecovered": {
           "kind": "set",
@@ -793,9 +698,7 @@
             "literal": false
           },
           "selected": "decide",
-          "targets": [
-            "clearSusceptible"
-          ]
+          "targets": ["clearSusceptible"]
         },
         "clearSusceptible": {
           "kind": "set",
@@ -817,9 +720,7 @@
             }
           ],
           "selected": "decide",
-          "targets": [
-            "catches"
-          ]
+          "targets": ["catches"]
         },
         "catches": {
           "kind": "query",
@@ -833,9 +734,7 @@
             }
           ],
           "selected": "decide",
-          "targets": [
-            "fallIll"
-          ]
+          "targets": ["fallIll"]
         },
         "fallIll": {
           "kind": "set",
@@ -844,9 +743,7 @@
             "literal": true
           },
           "selected": "decide",
-          "targets": [
-            "markInfected"
-          ]
+          "targets": ["markInfected"]
         },
         "markInfected": {
           "kind": "set",
@@ -868,9 +765,7 @@
             }
           ],
           "selected": "decide",
-          "targets": [
-            "runsOut"
-          ]
+          "targets": ["runsOut"]
         },
         "runsOut": {
           "kind": "query",
@@ -884,9 +779,7 @@
             }
           ],
           "selected": "decide",
-          "targets": [
-            "recover"
-          ]
+          "targets": ["recover"]
         },
         "recover": {
           "kind": "set",
@@ -908,9 +801,7 @@
             }
           ],
           "selected": "decide",
-          "targets": [
-            "canWane"
-          ]
+          "targets": ["canWane"]
         },
         "canWane": {
           "kind": "query",
@@ -924,9 +815,7 @@
             }
           ],
           "selected": "decide",
-          "targets": [
-            "wanes"
-          ]
+          "targets": ["wanes"]
         },
         "wanes": {
           "kind": "query",
@@ -940,9 +829,7 @@
             }
           ],
           "selected": "decide",
-          "targets": [
-            "loseImmunity"
-          ]
+          "targets": ["loseImmunity"]
         },
         "loseImmunity": {
           "kind": "set",
@@ -977,9 +864,7 @@
             }
           ],
           "selected": "apply",
-          "targets": [
-            "staysSame"
-          ]
+          "targets": ["staysSame"]
         },
         "notRecovering": {
           "kind": "query",
@@ -993,9 +878,7 @@
             }
           ],
           "selected": "apply",
-          "targets": [
-            "staysSame"
-          ]
+          "targets": ["staysSame"]
         },
         "notWaning": {
           "kind": "query",
@@ -1009,16 +892,12 @@
             }
           ],
           "selected": "apply",
-          "targets": [
-            "staysSame"
-          ]
+          "targets": ["staysSame"]
         },
         "staysSame": {
           "kind": "all",
           "selected": "apply",
-          "targets": [
-            "olderStill"
-          ]
+          "targets": ["olderStill"]
         },
         "olderStill": {
           "kind": "evaluate",
@@ -1030,9 +909,7 @@
             }
           ],
           "selected": "apply",
-          "targets": [
-            "growOlder"
-          ]
+          "targets": ["growOlder"]
         },
         "growOlder": {
           "kind": "set",
@@ -1051,9 +928,7 @@
             }
           ],
           "selected": "apply",
-          "targets": [
-            "turnInfected"
-          ]
+          "targets": ["turnInfected"]
         },
         "turnInfected": {
           "kind": "set",
@@ -1062,9 +937,7 @@
             "option": "person.health.infected"
           },
           "selected": "apply",
-          "targets": [
-            "startInfected"
-          ]
+          "targets": ["startInfected"]
         },
         "startInfected": {
           "kind": "set",
@@ -1083,9 +956,7 @@
             }
           ],
           "selected": "apply",
-          "targets": [
-            "turnRecovered"
-          ]
+          "targets": ["turnRecovered"]
         },
         "turnRecovered": {
           "kind": "set",
@@ -1094,9 +965,7 @@
             "option": "person.health.recovered"
           },
           "selected": "apply",
-          "targets": [
-            "startRecovered"
-          ]
+          "targets": ["startRecovered"]
         },
         "startRecovered": {
           "kind": "set",
@@ -1115,9 +984,7 @@
             }
           ],
           "selected": "apply",
-          "targets": [
-            "turnSusceptible"
-          ]
+          "targets": ["turnSusceptible"]
         },
         "turnSusceptible": {
           "kind": "set",
@@ -1126,9 +993,7 @@
             "option": "person.health.susceptible"
           },
           "selected": "apply",
-          "targets": [
-            "startSusceptible"
-          ]
+          "targets": ["startSusceptible"]
         },
         "startSusceptible": {
           "kind": "set",
@@ -1147,11 +1012,7 @@
             "look": {
               "kind": "rule",
               "space": "contacts",
-              "targets": [
-                "lookSusceptible",
-                "lookInfected",
-                "lookRecovered"
-              ]
+              "targets": ["lookSusceptible", "lookInfected", "lookRecovered"]
             },
             "lookSusceptible": {
               "kind": "query",
@@ -1165,9 +1026,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "blueColor"
-              ]
+              "targets": ["blueColor"]
             },
             "blueColor": {
               "kind": "evaluate",
@@ -1187,17 +1046,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "blueShape"
-              ]
+              "targets": ["blueShape"]
             },
             "blueShape": {
               "kind": "evaluate",
               "function": "shapeOval",
               "selected": "look",
-              "targets": [
-                "blueFill"
-              ]
+              "targets": ["blueFill"]
             },
             "blueFill": {
               "kind": "evaluate",
@@ -1216,9 +1071,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "redColor"
-              ]
+              "targets": ["redColor"]
             },
             "redColor": {
               "kind": "evaluate",
@@ -1238,17 +1091,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "redShape"
-              ]
+              "targets": ["redShape"]
             },
             "redShape": {
               "kind": "evaluate",
               "function": "shapeOval",
               "selected": "look",
-              "targets": [
-                "redFill"
-              ]
+              "targets": ["redFill"]
             },
             "redFill": {
               "kind": "evaluate",
@@ -1267,9 +1116,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "greenColor"
-              ]
+              "targets": ["greenColor"]
             },
             "greenColor": {
               "kind": "evaluate",
@@ -1289,17 +1136,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "greenShape"
-              ]
+              "targets": ["greenShape"]
             },
             "greenShape": {
               "kind": "evaluate",
               "function": "shapeOval",
               "selected": "look",
-              "targets": [
-                "greenFill"
-              ]
+              "targets": ["greenFill"]
             },
             "greenFill": {
               "kind": "evaluate",
@@ -1310,11 +1153,7 @@
         }
       },
       "execution": {
-        "rules": [
-          "countInfected",
-          "decide",
-          "apply"
-        ]
+        "rules": ["countInfected", "decide", "apply"]
       }
     }
   }

@@ -23,9 +23,27 @@
       "description": "How many people are working, retired and dead.",
       "title": "Working, retired and dead",
       "series": [
-        { "measure": "count", "agent": "person", "attribute": "status", "qualifier": "working", "color": "#3b7dd8" },
-        { "measure": "count", "agent": "person", "attribute": "status", "qualifier": "retired", "color": "#d9483b" },
-        { "measure": "count", "agent": "person", "attribute": "status", "qualifier": "dead", "color": "#808080" }
+        {
+          "measure": "count",
+          "agent": "person",
+          "attribute": "status",
+          "qualifier": "working",
+          "color": "#3b7dd8"
+        },
+        {
+          "measure": "count",
+          "agent": "person",
+          "attribute": "status",
+          "qualifier": "retired",
+          "color": "#d9483b"
+        },
+        {
+          "measure": "count",
+          "agent": "person",
+          "attribute": "status",
+          "qualifier": "dead",
+          "color": "#808080"
+        }
       ],
       "yMin": 0
     },
@@ -34,7 +52,14 @@
       "description": "The mean age of the retired.",
       "title": "Mean age of the retired",
       "series": [
-        { "measure": "average", "agent": "person", "attribute": "age", "where": { "attribute": "status", "value": "retired" }, "label": "Mean age", "color": "#d9483b" }
+        {
+          "measure": "average",
+          "agent": "person",
+          "attribute": "age",
+          "where": { "attribute": "status", "value": "retired" },
+          "label": "Mean age",
+          "color": "#d9483b"
+        }
       ]
     }
   },

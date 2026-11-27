@@ -84,10 +84,7 @@
       "label": "World",
       "description": "A square plane, 50 by 50, whose edges are joined up.",
       "borderRule": "periodic",
-      "dimensions": [
-        "width",
-        "height"
-      ],
+      "dimensions": ["width", "height"],
       "attributes": {
         "width": {
           "type": "real",
@@ -112,12 +109,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the red boids, the blue boids and the obstacles, and the plane they are on.",
-      "targets": [
-        "makeRed",
-        "makeBlue",
-        "makeObstacles",
-        "fillWorld"
-      ]
+      "targets": ["makeRed", "makeBlue", "makeObstacles", "fillWorld"]
     },
     "makeRed": {
       "kind": "create",
@@ -126,9 +118,7 @@
       "agentCount": {
         "attribute": "numRedBoids"
       },
-      "targets": [
-        "isRed"
-      ]
+      "targets": ["isRed"]
     },
     "isRed": {
       "kind": "set",
@@ -145,9 +135,7 @@
       "agentCount": {
         "attribute": "numBlueBoids"
       },
-      "targets": [
-        "isBlue"
-      ]
+      "targets": ["isBlue"]
     },
     "isBlue": {
       "kind": "set",
@@ -169,10 +157,7 @@
       "kind": "buildSpace",
       "selected": "setUp",
       "space": "world",
-      "agents": [
-        "boid",
-        "obstacle"
-      ]
+      "agents": ["boid", "obstacle"]
     }
   },
   "agents": {
@@ -274,10 +259,7 @@
           "kind": "initialize",
           "space": "world",
           "description": "A boid starts on a random heading, at the initial velocity.",
-          "targets": [
-            "aim",
-            "pace"
-          ]
+          "targets": ["aim", "pace"]
         },
         "aim": {
           "kind": "evaluate",
@@ -290,9 +272,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "keepAim"
-          ]
+          "targets": ["keepAim"]
         },
         "keepAim": {
           "kind": "set",
@@ -315,9 +295,7 @@
           "label": "Iterate",
           "description": "Clears the marker that a rule has already steered this boid.",
           "space": "world",
-          "targets": [
-            "clear"
-          ]
+          "targets": ["clear"]
         },
         "clear": {
           "kind": "set",
@@ -332,20 +310,14 @@
           "label": "Avoid Obstacles Rule",
           "description": "Finds the closest obstacle within range and heads directly away from it.",
           "space": "world",
-          "targets": [
-            "nearObstacle"
-          ]
+          "targets": ["nearObstacle"]
         },
         "nearObstacle": {
           "kind": "select",
           "selected": "avoidObstacles",
           "agent": "obstacle",
           "space": "world",
-          "targets": [
-            "nearObstacleNearest",
-            "nearObstacleWithin",
-            "nearObstacleApart"
-          ]
+          "targets": ["nearObstacleNearest", "nearObstacleWithin", "nearObstacleApart"]
         },
         "nearObstacleGap": {
           "kind": "evaluate",
@@ -356,9 +328,7 @@
           "kind": "query",
           "selected": "nearObstacle",
           "function": "nearest",
-          "targets": [
-            "nearObstacleSees"
-          ]
+          "targets": ["nearObstacleSees"]
         },
         "nearObstacleWithin": {
           "kind": "query",
@@ -369,9 +339,7 @@
               "attribute": "initialObstacleAvoidanceRange"
             }
           ],
-          "targets": [
-            "nearObstacleSees"
-          ]
+          "targets": ["nearObstacleSees"]
         },
         "nearObstacleApart": {
           "kind": "query",
@@ -386,16 +354,12 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "nearObstacleSees"
-          ]
+          "targets": ["nearObstacleSees"]
         },
         "nearObstacleSees": {
           "kind": "all",
           "selected": "nearObstacle",
-          "targets": [
-            "avoidObstaclesTurn"
-          ]
+          "targets": ["avoidObstaclesTurn"]
         },
         "avoidObstaclesPickX": {
           "kind": "evaluate",
@@ -478,9 +442,7 @@
           "parameter": {
             "evaluate": "avoidObstaclesAway"
           },
-          "targets": [
-            "avoidObstaclesClaim"
-          ]
+          "targets": ["avoidObstaclesClaim"]
         },
         "avoidObstaclesClaim": {
           "kind": "set",
@@ -496,10 +458,7 @@
           "label": "Avoid Collisions Rule",
           "description": "If the closest team-mate is within the collision range, heads directly away from it.",
           "space": "world",
-          "targets": [
-            "avoidCollisionsBlue",
-            "avoidCollisionsFree"
-          ]
+          "targets": ["avoidCollisionsBlue", "avoidCollisionsFree"]
         },
         "avoidCollisionsBlue": {
           "kind": "query",
@@ -514,9 +473,7 @@
               "option": "boid.team.blue"
             }
           ],
-          "targets": [
-            "avoidCollisionsGo"
-          ]
+          "targets": ["avoidCollisionsGo"]
         },
         "avoidCollisionsFree": {
           "kind": "query",
@@ -531,28 +488,19 @@
               "literal": false
             }
           ],
-          "targets": [
-            "avoidCollisionsGo"
-          ]
+          "targets": ["avoidCollisionsGo"]
         },
         "avoidCollisionsGo": {
           "kind": "all",
           "selected": "avoidCollisions",
-          "targets": [
-            "collider"
-          ]
+          "targets": ["collider"]
         },
         "collider": {
           "kind": "select",
           "selected": "avoidCollisions",
           "agent": "boid",
           "space": "world",
-          "targets": [
-            "colliderWithin",
-            "colliderApart",
-            "colliderTeam",
-            "colliderNearest"
-          ]
+          "targets": ["colliderWithin", "colliderApart", "colliderTeam", "colliderNearest"]
         },
         "colliderGap": {
           "kind": "evaluate",
@@ -568,9 +516,7 @@
               "attribute": "initialCollisionRange"
             }
           ],
-          "targets": [
-            "colliderSees"
-          ]
+          "targets": ["colliderSees"]
         },
         "colliderApart": {
           "kind": "query",
@@ -585,9 +531,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "colliderSees"
-          ]
+          "targets": ["colliderSees"]
         },
         "colliderTeam": {
           "kind": "query",
@@ -603,24 +547,18 @@
               "selected": "avoidCollisions"
             }
           ],
-          "targets": [
-            "colliderSees"
-          ]
+          "targets": ["colliderSees"]
         },
         "colliderNearest": {
           "kind": "query",
           "selected": "collider",
           "function": "nearest",
-          "targets": [
-            "colliderSees"
-          ]
+          "targets": ["colliderSees"]
         },
         "colliderSees": {
           "kind": "all",
           "selected": "collider",
-          "targets": [
-            "avoidCollisionsTurn"
-          ]
+          "targets": ["avoidCollisionsTurn"]
         },
         "avoidCollisionsPickX": {
           "kind": "evaluate",
@@ -703,9 +641,7 @@
           "parameter": {
             "evaluate": "avoidCollisionsAway"
           },
-          "targets": [
-            "avoidCollisionsClaim"
-          ]
+          "targets": ["avoidCollisionsClaim"]
         },
         "avoidCollisionsClaim": {
           "kind": "set",
@@ -721,10 +657,7 @@
           "label": "Cohesion Rule",
           "description": "If the centre of the team-mates within the flock range is farther away than the clumping range, heads for it. Each mate's place is taken as the shorter way round the plane.",
           "space": "world",
-          "targets": [
-            "cohesionBlue",
-            "cohesionFree"
-          ]
+          "targets": ["cohesionBlue", "cohesionFree"]
         },
         "cohesionBlue": {
           "kind": "query",
@@ -739,9 +672,7 @@
               "option": "boid.team.blue"
             }
           ],
-          "targets": [
-            "cohesionGo"
-          ]
+          "targets": ["cohesionGo"]
         },
         "cohesionFree": {
           "kind": "query",
@@ -756,17 +687,12 @@
               "literal": false
             }
           ],
-          "targets": [
-            "cohesionGo"
-          ]
+          "targets": ["cohesionGo"]
         },
         "cohesionGo": {
           "kind": "all",
           "selected": "cohesion",
-          "targets": [
-            "cohesionZeroX",
-            "cohesionAny"
-          ]
+          "targets": ["cohesionZeroX", "cohesionAny"]
         },
         "cohesionZeroX": {
           "kind": "set",
@@ -776,9 +702,7 @@
             "literal": 0,
             "type": "real"
           },
-          "targets": [
-            "cohesionZeroY"
-          ]
+          "targets": ["cohesionZeroY"]
         },
         "cohesionZeroY": {
           "kind": "set",
@@ -788,9 +712,7 @@
             "literal": 0,
             "type": "real"
           },
-          "targets": [
-            "cohesionZeroSize"
-          ]
+          "targets": ["cohesionZeroSize"]
         },
         "cohesionZeroSize": {
           "kind": "set",
@@ -799,21 +721,14 @@
           "parameter": {
             "literal": 0
           },
-          "targets": [
-            "flockmate"
-          ]
+          "targets": ["flockmate"]
         },
         "flockmate": {
           "kind": "select",
           "selected": "cohesion",
           "agent": "boid",
           "space": "world",
-          "targets": [
-            "flockmateWithin",
-            "flockmateApart",
-            "flockmateTeam",
-            "flockmateEvery"
-          ]
+          "targets": ["flockmateWithin", "flockmateApart", "flockmateTeam", "flockmateEvery"]
         },
         "flockmateGap": {
           "kind": "evaluate",
@@ -829,9 +744,7 @@
               "attribute": "initialFlockRange"
             }
           ],
-          "targets": [
-            "flockmateSees"
-          ]
+          "targets": ["flockmateSees"]
         },
         "flockmateApart": {
           "kind": "query",
@@ -846,9 +759,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "flockmateSees"
-          ]
+          "targets": ["flockmateSees"]
         },
         "flockmateTeam": {
           "kind": "query",
@@ -864,24 +775,18 @@
               "selected": "cohesion"
             }
           ],
-          "targets": [
-            "flockmateSees"
-          ]
+          "targets": ["flockmateSees"]
         },
         "flockmateEvery": {
           "kind": "query",
           "selected": "flockmate",
           "function": "all",
-          "targets": [
-            "flockmateSees"
-          ]
+          "targets": ["flockmateSees"]
         },
         "flockmateSees": {
           "kind": "all",
           "selected": "flockmate",
-          "targets": [
-            "keepFlockX"
-          ]
+          "targets": ["keepFlockX"]
         },
         "flockmateX": {
           "kind": "evaluate",
@@ -1003,9 +908,7 @@
           "parameter": {
             "evaluate": "flockmateSumX"
           },
-          "targets": [
-            "keepFlockY"
-          ]
+          "targets": ["keepFlockY"]
         },
         "keepFlockY": {
           "kind": "set",
@@ -1014,9 +917,7 @@
           "parameter": {
             "evaluate": "flockmateSumY"
           },
-          "targets": [
-            "keepFlockSize"
-          ]
+          "targets": ["keepFlockSize"]
         },
         "keepFlockSize": {
           "kind": "set",
@@ -1039,9 +940,7 @@
               "literal": 0
             }
           ],
-          "targets": [
-            "cohesionFar"
-          ]
+          "targets": ["cohesionFar"]
         },
         "cohesionCx": {
           "kind": "evaluate",
@@ -1101,9 +1000,7 @@
               "attribute": "initialClumpingRange"
             }
           ],
-          "targets": [
-            "cohesionHead"
-          ]
+          "targets": ["cohesionHead"]
         },
         "cohesionAngle": {
           "kind": "evaluate",
@@ -1125,9 +1022,7 @@
           "parameter": {
             "evaluate": "cohesionAngle"
           },
-          "targets": [
-            "cohesionClaim"
-          ]
+          "targets": ["cohesionClaim"]
         },
         "cohesionClaim": {
           "kind": "set",
@@ -1143,10 +1038,7 @@
           "label": "Alignment Rule",
           "description": "Sets the heading to the mean of its own and the average heading of the team-mates within the heading range, and claims the turn whether or not there are any.",
           "space": "world",
-          "targets": [
-            "alignHeadingBlue",
-            "alignHeadingFree"
-          ]
+          "targets": ["alignHeadingBlue", "alignHeadingFree"]
         },
         "alignHeadingBlue": {
           "kind": "query",
@@ -1161,9 +1053,7 @@
               "option": "boid.team.blue"
             }
           ],
-          "targets": [
-            "alignHeadingGo"
-          ]
+          "targets": ["alignHeadingGo"]
         },
         "alignHeadingFree": {
           "kind": "query",
@@ -1178,18 +1068,12 @@
               "literal": false
             }
           ],
-          "targets": [
-            "alignHeadingGo"
-          ]
+          "targets": ["alignHeadingGo"]
         },
         "alignHeadingGo": {
           "kind": "all",
           "selected": "alignHeading",
-          "targets": [
-            "alignZeroCos",
-            "alignAny",
-            "alignClaim"
-          ]
+          "targets": ["alignZeroCos", "alignAny", "alignClaim"]
         },
         "alignZeroCos": {
           "kind": "set",
@@ -1199,9 +1083,7 @@
             "literal": 0,
             "type": "real"
           },
-          "targets": [
-            "alignZeroSin"
-          ]
+          "targets": ["alignZeroSin"]
         },
         "alignZeroSin": {
           "kind": "set",
@@ -1211,9 +1093,7 @@
             "literal": 0,
             "type": "real"
           },
-          "targets": [
-            "alignZeroSize"
-          ]
+          "targets": ["alignZeroSize"]
         },
         "alignZeroSize": {
           "kind": "set",
@@ -1222,21 +1102,14 @@
           "parameter": {
             "literal": 0
           },
-          "targets": [
-            "flock"
-          ]
+          "targets": ["flock"]
         },
         "flock": {
           "kind": "select",
           "selected": "alignHeading",
           "agent": "boid",
           "space": "world",
-          "targets": [
-            "flockWithin",
-            "flockApart",
-            "flockTeam",
-            "flockEvery"
-          ]
+          "targets": ["flockWithin", "flockApart", "flockTeam", "flockEvery"]
         },
         "flockGap": {
           "kind": "evaluate",
@@ -1252,9 +1125,7 @@
               "attribute": "initialHeadingRange"
             }
           ],
-          "targets": [
-            "flockSees"
-          ]
+          "targets": ["flockSees"]
         },
         "flockApart": {
           "kind": "query",
@@ -1269,9 +1140,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "flockSees"
-          ]
+          "targets": ["flockSees"]
         },
         "flockTeam": {
           "kind": "query",
@@ -1287,26 +1156,18 @@
               "selected": "alignHeading"
             }
           ],
-          "targets": [
-            "flockSees"
-          ]
+          "targets": ["flockSees"]
         },
         "flockEvery": {
           "kind": "query",
           "selected": "flock",
           "function": "all",
-          "targets": [
-            "flockSees"
-          ]
+          "targets": ["flockSees"]
         },
         "flockSees": {
           "kind": "all",
           "selected": "flock",
-          "targets": [
-            "keepCosSum",
-            "keepSinSum",
-            "keepAlignSize"
-          ]
+          "targets": ["keepCosSum", "keepSinSum", "keepAlignSize"]
         },
         "flockCos": {
           "kind": "evaluate",
@@ -1406,9 +1267,7 @@
               "literal": 0
             }
           ],
-          "targets": [
-            "alignKeep"
-          ]
+          "targets": ["alignKeep"]
         },
         "alignAverage": {
           "kind": "evaluate",
@@ -1477,9 +1336,7 @@
           "label": "Movement",
           "description": "Moves the boid along its heading, by its velocity, round the edge of the plane.",
           "space": "world",
-          "targets": [
-            "fly"
-          ]
+          "targets": ["fly"]
         },
         "fly": {
           "kind": "move",
@@ -1498,27 +1355,20 @@
           "description": "How far the nearest team-mate is.",
           "attribute": "boid.mateDistance",
           "space": "world",
-          "targets": [
-            "closestMate"
-          ]
+          "targets": ["closestMate"]
         },
         "closestMate": {
           "kind": "select",
           "selected": "deriveMateDistance",
           "agent": "boid",
           "space": "world",
-          "targets": [
-            "closestMateNearest",
-            "closestMateTeam"
-          ]
+          "targets": ["closestMateNearest", "closestMateTeam"]
         },
         "closestMateNearest": {
           "kind": "query",
           "selected": "closestMate",
           "function": "nearest",
-          "targets": [
-            "closestMateOne"
-          ]
+          "targets": ["closestMateOne"]
         },
         "closestMateTeam": {
           "kind": "query",
@@ -1534,16 +1384,12 @@
               "selected": "deriveMateDistance"
             }
           ],
-          "targets": [
-            "closestMateOne"
-          ]
+          "targets": ["closestMateOne"]
         },
         "closestMateOne": {
           "kind": "all",
           "selected": "closestMate",
-          "targets": [
-            "closestMateDistance"
-          ]
+          "targets": ["closestMateDistance"]
         },
         "closestMateDistance": {
           "kind": "evaluate",
@@ -1554,9 +1400,7 @@
           "kind": "derive",
           "description": "The cosine of the heading.",
           "attribute": "boid.headingCos",
-          "targets": [
-            "cosOfHeading"
-          ]
+          "targets": ["cosOfHeading"]
         },
         "cosOfHeading": {
           "kind": "evaluate",
@@ -1573,9 +1417,7 @@
           "kind": "derive",
           "description": "The sine of the heading.",
           "attribute": "boid.headingSin",
-          "targets": [
-            "sinOfHeading"
-          ]
+          "targets": ["sinOfHeading"]
         },
         "sinOfHeading": {
           "kind": "evaluate",
@@ -1597,9 +1439,7 @@
             "look": {
               "kind": "rule",
               "space": "world",
-              "targets": [
-                "isBlueBoid"
-              ]
+              "targets": ["isBlueBoid"]
             },
             "isBlueBoid": {
               "kind": "query",
@@ -1613,10 +1453,7 @@
                   "option": "boid.team.blue"
                 }
               ],
-              "targets": [
-                "blueColour",
-                "isRedBoid"
-              ]
+              "targets": ["blueColour", "isRedBoid"]
             },
             "blueColour": {
               "kind": "evaluate",
@@ -1636,9 +1473,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "blueFill"
-              ]
+              "targets": ["blueFill"]
             },
             "blueFill": {
               "kind": "evaluate",
@@ -1648,9 +1483,7 @@
             "isRedBoid": {
               "kind": "none",
               "selected": "look",
-              "targets": [
-                "redColour"
-              ]
+              "targets": ["redColour"]
             },
             "redColour": {
               "kind": "evaluate",
@@ -1670,9 +1503,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "redFill"
-              ]
+              "targets": ["redFill"]
             },
             "redFill": {
               "kind": "evaluate",
@@ -1707,9 +1538,7 @@
             "look": {
               "kind": "rule",
               "space": "world",
-              "targets": [
-                "black"
-              ]
+              "targets": ["black"]
             },
             "black": {
               "kind": "evaluate",
@@ -1729,9 +1558,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "fill"
-              ]
+              "targets": ["fill"]
             },
             "fill": {
               "kind": "evaluate",

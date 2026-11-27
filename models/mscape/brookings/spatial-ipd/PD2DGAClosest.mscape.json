@@ -14,9 +14,7 @@
       "kind": "rule",
       "description": "Plays the occupied neighbour whose chromosome is closest to its own by Hamming distance, the least differing; ties at random; no play if no neighbour is occupied. The rule comes after Death in the rule list, as in the legacy rule order.",
       "space": "environment",
-      "targets": [
-        "playClosestBias"
-      ]
+      "targets": ["playClosestBias"]
     },
     "agents.player.acts.playClosestBias": {
       "kind": "set",
@@ -25,9 +23,7 @@
       "parameter": {
         "literal": 1
       },
-      "targets": [
-        "playClosestPlays"
-      ]
+      "targets": ["playClosestPlays"]
     },
     "agents.player.acts.playClosestPlays": {
       "kind": "cause",

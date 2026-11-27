@@ -6,11 +6,7 @@
   "description": "Players play their lattice neighbors but imitate four randomly chosen friends anywhere on the lattice, so that conventions spread through a social network instead of through space.",
   "replace": {
     "acts.setUp.description": "Makes the players and the lattice they live on, and the network of their friends.",
-    "acts.setUp.targets": [
-      "createPlayers",
-      "fillLattice",
-      "wireFriends"
-    ],
+    "acts.setUp.targets": ["createPlayers", "fillLattice", "wireFriends"],
     "agents.player.acts.start.description": "A player starts with a colour drawn at random, red or blue, and on a random empty site (a player that finds none is removed at once), with four friends drawn at random from all the players, with repetition, possibly itself.",
     "agents.player.acts.start.targets": [
       "startToss",
@@ -33,9 +29,7 @@
     "acts.wireFriends": {
       "kind": "buildNetwork",
       "space": "friends",
-      "agents": [
-        "player"
-      ],
+      "agents": ["player"],
       "selected": "setUp"
     },
     "agents.player.acts.friend1": {
@@ -43,9 +37,7 @@
       "selected": "start",
       "agent": "player",
       "space": "friends",
-      "targets": [
-        "befriend1"
-      ]
+      "targets": ["befriend1"]
     },
     "agents.player.acts.befriend1": {
       "kind": "connect",
@@ -59,9 +51,7 @@
       "selected": "start",
       "agent": "player",
       "space": "friends",
-      "targets": [
-        "befriend2"
-      ]
+      "targets": ["befriend2"]
     },
     "agents.player.acts.befriend2": {
       "kind": "connect",
@@ -75,9 +65,7 @@
       "selected": "start",
       "agent": "player",
       "space": "friends",
-      "targets": [
-        "befriend3"
-      ]
+      "targets": ["befriend3"]
     },
     "agents.player.acts.befriend3": {
       "kind": "connect",
@@ -91,9 +79,7 @@
       "selected": "start",
       "agent": "player",
       "space": "friends",
-      "targets": [
-        "befriend4"
-      ]
+      "targets": ["befriend4"]
     },
     "agents.player.acts.befriend4": {
       "kind": "connect",

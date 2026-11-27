@@ -134,9 +134,5 @@
       "rank": null
     }
   },
-  "live": [
-    "transmission",
-    "infectiousPeriod",
-    "immunityPeriod"
-  ]
+  "live": ["transmission", "infectiousPeriod", "immunityPeriod"]
 }

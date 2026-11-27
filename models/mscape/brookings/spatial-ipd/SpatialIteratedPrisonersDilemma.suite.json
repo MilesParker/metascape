@@ -6,10 +6,7 @@
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
-  "tags": [
-    "game theory",
-    "evolution"
-  ],
+  "tags": ["game theory", "evolution"],
   "provenance": {
     "authors": "Miles T. Parker",
     "copyright": "Copyright 2000 Miles T. Parker."

@@ -69,14 +69,7 @@
           "selected": "partners"
         }
       ],
-      "targets": [
-        "ownSugar",
-        "ownSpice",
-        "theirSugar",
-        "theirSpice",
-        "made",
-        "logged"
-      ]
+      "targets": ["ownSugar", "ownSpice", "theirSugar", "theirSpice", "made", "logged"]
     }
   }
 }

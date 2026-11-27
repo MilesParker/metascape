@@ -17,9 +17,7 @@
   "replace": {
     "acts.createAgents.agent": "negotiatingAgent",
     "acts.createAgents.description": "Creates the initial population of negotiating agents. Each places itself on a free cell and draws its traits in its Initialize act.",
-    "acts.fillLattice.agents": [
-      "negotiatingAgent"
-    ],
+    "acts.fillLattice.agents": ["negotiatingAgent"],
     "agents.spiceAgent.description": "The basic spice agent of Epstein and Axtell (1996), Growing Artificial Societies, chapter IV (legacy SpiceAgent, which extends SugarAgent): vision, a sugar and a spice metabolism, sugar and spice stocks, an age and a death age. Here it is only inherited from: the negotiating agent extends it, and a selection of spice agents would not find negotiating agents. Each period the agents act in a fresh random order, each running all its rules before the next (Ascape's agent order)."
   },
   "add": {
@@ -79,9 +77,7 @@
               "literal": 10
             }
           ],
-          "targets": [
-            "setMaxOffers"
-          ]
+          "targets": ["setMaxOffers"]
         },
         "setMaxOffers": {
           "kind": "set",
@@ -95,11 +91,7 @@
           "kind": "rule",
           "description": "TradeT4, the legacy rule of IV-d and IV-i: the agent negotiates with each neighbour in turn. It opens with its first offer, its MRS divided or multiplied by its first-offer factor, and the two make counter-offers by turns until one is accepted or rejected (NegotiatingAgent.counterOffer and offerResponse). The negotiation is the value method negotiation; these acts choose the partners, read what it needs and set what it returns.",
           "space": "lattice",
-          "targets": [
-            "noTradesYet",
-            "noPricesYet",
-            "partners"
-          ]
+          "targets": ["noTradesYet", "noPricesYet", "partners"]
         },
         "partners": {
           "kind": "select",
@@ -107,10 +99,7 @@
           "selected": "trade",
           "agent": "negotiatingAgent",
           "space": "lattice",
-          "targets": [
-            "partnerNear",
-            "partnerEach"
-          ]
+          "targets": ["partnerNear", "partnerEach"]
         },
         "bargain": {
           "kind": "evaluate",
@@ -175,24 +164,11 @@
               "selected": "partners"
             }
           ],
-          "targets": [
-            "ownSugar",
-            "ownSpice",
-            "theirSugar",
-            "theirSpice",
-            "made",
-            "logged"
-          ]
+          "targets": ["ownSugar", "ownSpice", "theirSugar", "theirSpice", "made", "logged"]
         }
       },
       "execution": {
-        "rules": [
-          "movement",
-          "harvest",
-          "starvation",
-          "metabolism",
-          "trade"
-        ]
+        "rules": ["movement", "harvest", "starvation", "metabolism", "trade"]
       }
     }
   }

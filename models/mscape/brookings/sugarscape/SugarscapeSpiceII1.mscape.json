@@ -31,9 +31,7 @@
     },
     "acts.createAgents.agent": "spiceAgent",
     "acts.createAgents.description": "Creates the initial population of spice agents. Each places itself on a free cell and draws its traits in its Initialize act.",
-    "acts.fillLattice.agents": [
-      "spiceAgent"
-    ],
+    "acts.fillLattice.agents": ["spiceAgent"],
     "acts.fillLattice.fillAgent": "spiceCell",
     "acts.fillLattice.description": "Fills the lattice with a spice cell in every site, one agent at most to a cell. The coded port's lattice is a constant 50 by 50; here the size is a parameter and the peaks of both landscapes scale with it.",
     "spaces.lattice.label": "Sugar and Spice Lattice",
@@ -129,9 +127,7 @@
           "selected": "initialize",
           "agent": "spiceCell",
           "space": "lattice",
-          "targets": [
-            "homeIsFree"
-          ]
+          "targets": ["homeIsFree"]
         },
         "setVision": {
           "kind": "set",
@@ -155,9 +151,7 @@
               "literal": 3
             }
           ],
-          "targets": [
-            "setMetabolism"
-          ]
+          "targets": ["setMetabolism"]
         },
         "drawSugar": {
           "kind": "evaluate",
@@ -172,9 +166,7 @@
               "literal": 30
             }
           ],
-          "targets": [
-            "setSugar"
-          ]
+          "targets": ["setSugar"]
         },
         "drawSpiceMetabolism": {
           "kind": "evaluate",
@@ -189,9 +181,7 @@
               "attribute": "maxSpiceMetabolism"
             }
           ],
-          "targets": [
-            "setSpiceMetabolism"
-          ]
+          "targets": ["setSpiceMetabolism"]
         },
         "setSpiceMetabolism": {
           "kind": "set",
@@ -214,9 +204,7 @@
               "attribute": "maxInitialSugar"
             }
           ],
-          "targets": [
-            "setSpice"
-          ]
+          "targets": ["setSpice"]
         },
         "setSpice": {
           "kind": "set",
@@ -230,9 +218,7 @@
           "kind": "rule",
           "description": "SpiceAgent.movement: of the free cells along the four lattice directions within its vision, the agent finds the best welfare it could have, (sugar held + sugar there) / sugar metabolism times (spice held + spice there) / spice metabolism (SpiceCell.getPotentialValue). If that beats the welfare of its own cell, it moves to the nearest free cell that gives it, at random among the nearest; otherwise it stays. The legacy code tries the four directions at each distance in a random order, which is the same as a random choice among the nearest. Written as three selections, as the introductory Sugarscape moves: the best free cell in sight, its own cell to compare with, and the nearest free cell as good as the best.",
           "space": "lattice",
-          "targets": [
-            "bestInSight"
-          ]
+          "targets": ["bestInSight"]
         },
         "bestInSight": {
           "kind": "select",
@@ -240,11 +226,7 @@
           "selected": "movement",
           "agent": "spiceCell",
           "space": "lattice",
-          "targets": [
-            "inSight",
-            "freeInSight",
-            "mostWelfare"
-          ]
+          "targets": ["inSight", "freeInSight", "mostWelfare"]
         },
         "inSight": {
           "kind": "query",
@@ -257,18 +239,14 @@
               "selected": "movement"
             }
           ],
-          "targets": [
-            "best"
-          ]
+          "targets": ["best"]
         },
         "freeInSight": {
           "kind": "query",
           "description": "Only free cells count: the legacy code compares a cell only if it isAvailable.",
           "selected": "bestInSight",
           "function": "available",
-          "targets": [
-            "best"
-          ]
+          "targets": ["best"]
         },
         "mostWelfare": {
           "kind": "query",
@@ -280,9 +258,7 @@
               "evaluate": "thereWelfare"
             }
           ],
-          "targets": [
-            "best"
-          ]
+          "targets": ["best"]
         },
         "thereSugar": {
           "kind": "evaluate",
@@ -361,9 +337,7 @@
         "best": {
           "kind": "all",
           "selected": "bestInSight",
-          "targets": [
-            "whereItStands"
-          ]
+          "targets": ["whereItStands"]
         },
         "whereItStands": {
           "kind": "select",
@@ -371,17 +345,13 @@
           "selected": "movement",
           "agent": "spiceCell",
           "space": "lattice",
-          "targets": [
-            "standingHere"
-          ]
+          "targets": ["standingHere"]
         },
         "standingHere": {
           "kind": "query",
           "selected": "whereItStands",
           "function": "here",
-          "targets": [
-            "worthMoving"
-          ]
+          "targets": ["worthMoving"]
         },
         "hereSugar": {
           "kind": "evaluate",
@@ -470,9 +440,7 @@
               "evaluate": "hereWelfare"
             }
           ],
-          "targets": [
-            "nearestAsGood"
-          ]
+          "targets": ["nearestAsGood"]
         },
         "nearestAsGood": {
           "kind": "select",
@@ -480,12 +448,7 @@
           "selected": "movement",
           "agent": "spiceCell",
           "space": "lattice",
-          "targets": [
-            "alsoInSight",
-            "alsoFree",
-            "nearestOne",
-            "asGood"
-          ]
+          "targets": ["alsoInSight", "alsoFree", "nearestOne", "asGood"]
         },
         "alsoInSight": {
           "kind": "query",
@@ -497,25 +460,19 @@
               "selected": "movement"
             }
           ],
-          "targets": [
-            "closest"
-          ]
+          "targets": ["closest"]
         },
         "alsoFree": {
           "kind": "query",
           "selected": "nearestAsGood",
           "function": "available",
-          "targets": [
-            "closest"
-          ]
+          "targets": ["closest"]
         },
         "nearestOne": {
           "kind": "query",
           "selected": "nearestAsGood",
           "function": "nearest",
-          "targets": [
-            "closest"
-          ]
+          "targets": ["closest"]
         },
         "alsoSugar": {
           "kind": "evaluate",
@@ -604,16 +561,12 @@
               "evaluate": "thereWelfare"
             }
           ],
-          "targets": [
-            "closest"
-          ]
+          "targets": ["closest"]
         },
         "closest": {
           "kind": "all",
           "selected": "nearestAsGood",
-          "targets": [
-            "goThere"
-          ]
+          "targets": ["goThere"]
         },
         "goThere": {
           "kind": "move",
@@ -625,9 +578,7 @@
           "kind": "rule",
           "description": "Takes all the sugar and all the spice on the agent's cell (SpiceAgent.harvest).",
           "space": "lattice",
-          "targets": [
-            "underfoot"
-          ]
+          "targets": ["underfoot"]
         },
         "underfoot": {
           "kind": "select",
@@ -635,9 +586,7 @@
           "selected": "harvest",
           "agent": "spiceCell",
           "space": "lattice",
-          "targets": [
-            "here"
-          ]
+          "targets": ["here"]
         },
         "gather": {
           "kind": "evaluate",
@@ -652,9 +601,7 @@
               "selected": "underfoot"
             }
           ],
-          "targets": [
-            "keep"
-          ]
+          "targets": ["keep"]
         },
         "eaten": {
           "kind": "set",
@@ -664,9 +611,7 @@
           "parameter": {
             "literal": 0
           },
-          "targets": [
-            "gatherSpice"
-          ]
+          "targets": ["gatherSpice"]
         },
         "gatherSpice": {
           "kind": "evaluate",
@@ -682,9 +627,7 @@
               "selected": "underfoot"
             }
           ],
-          "targets": [
-            "keepSpice"
-          ]
+          "targets": ["keepSpice"]
         },
         "keepSpice": {
           "kind": "set",
@@ -693,9 +636,7 @@
           "parameter": {
             "evaluate": "gatherSpice"
           },
-          "targets": [
-            "spiceEaten"
-          ]
+          "targets": ["spiceEaten"]
         },
         "spiceEaten": {
           "kind": "set",
@@ -709,11 +650,7 @@
         "metabolism": {
           "kind": "rule",
           "description": "Pays the sugar and the spice metabolism out of the agent's stocks and ages it (SpiceAgent.metabolism). The agent ages two periods each period: the legacy code increments the age in SpiceAgent.metabolism and again in the SugarAgent.metabolism it calls. Kept; no rule of these models reads the age.",
-          "targets": [
-            "spend",
-            "older",
-            "spendSpice"
-          ]
+          "targets": ["spend", "older", "spendSpice"]
         },
         "older": {
           "kind": "evaluate",
@@ -728,9 +665,7 @@
               "literal": 2
             }
           ],
-          "targets": [
-            "aged"
-          ]
+          "targets": ["aged"]
         },
         "spendSpice": {
           "kind": "evaluate",
@@ -744,9 +679,7 @@
               "attribute": "spiceAgent.spiceMetabolism"
             }
           ],
-          "targets": [
-            "paidSpice"
-          ]
+          "targets": ["paidSpice"]
         },
         "paidSpice": {
           "kind": "set",
@@ -761,10 +694,7 @@
           "label": "MRS",
           "description": "The agent's marginal rate of substitution of spice for sugar now (SpiceAgent.calculateMRS): 100000 (the legacy aBigNumber) with no sugar; else 1/100000 with less than no spice; else sugar metabolism times spice over spice metabolism times sugar. The legacy test for spice is < 0, not <= 0, so an agent with no spice has an MRS of 0. Only the MRS chart reads it.",
           "attribute": "spiceAgent.mrs",
-          "targets": [
-            "noSugarHeld",
-            "spiceBelowZero"
-          ]
+          "targets": ["noSugarHeld", "spiceBelowZero"]
         },
         "noSugarHeld": {
           "kind": "query",
@@ -779,10 +709,7 @@
               "constant": "zero"
             }
           ],
-          "targets": [
-            "bigNumber",
-            "someSugarHeld"
-          ]
+          "targets": ["bigNumber", "someSugarHeld"]
         },
         "bigNumber": {
           "kind": "evaluate",
@@ -800,10 +727,7 @@
           "kind": "none",
           "description": "The agent has some sugar.",
           "selected": "mrsOf",
-          "targets": [
-            "lowSpice",
-            "enoughOfBoth"
-          ]
+          "targets": ["lowSpice", "enoughOfBoth"]
         },
         "spiceBelowZero": {
           "kind": "query",
@@ -818,25 +742,18 @@
               "constant": "zero"
             }
           ],
-          "targets": [
-            "lowSpice",
-            "spiceNotBelowZero"
-          ]
+          "targets": ["lowSpice", "spiceNotBelowZero"]
         },
         "spiceNotBelowZero": {
           "kind": "none",
           "selected": "mrsOf",
-          "targets": [
-            "enoughOfBoth"
-          ]
+          "targets": ["enoughOfBoth"]
         },
         "lowSpice": {
           "kind": "all",
           "description": "Some sugar, and less than no spice.",
           "selected": "mrsOf",
-          "targets": [
-            "smallNumber"
-          ]
+          "targets": ["smallNumber"]
         },
         "smallNumber": {
           "kind": "evaluate",
@@ -858,9 +775,7 @@
           "kind": "all",
           "description": "Some sugar, and no less than no spice.",
           "selected": "mrsOf",
-          "targets": [
-            "spiceWorth"
-          ]
+          "targets": ["spiceWorth"]
         },
         "spiceWorth": {
           "kind": "evaluate",
@@ -875,9 +790,7 @@
               "attribute": "spiceAgent.spice"
             }
           ],
-          "targets": [
-            "sugarWorth"
-          ]
+          "targets": ["sugarWorth"]
         },
         "sugarWorth": {
           "kind": "evaluate",
@@ -892,9 +805,7 @@
               "attribute": "spiceAgent.sugar"
             }
           ],
-          "targets": [
-            "rate"
-          ]
+          "targets": ["rate"]
         },
         "rate": {
           "kind": "evaluate",
@@ -943,9 +854,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "fall1"
-          ]
+          "targets": ["fall1"]
         },
         "scaled2": {
           "kind": "evaluate",
@@ -961,9 +870,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "fall2"
-          ]
+          "targets": ["fall2"]
         },
         "fillUp": {
           "kind": "set",
@@ -973,9 +880,7 @@
           "parameter": {
             "attribute": "spiceCell.capacity"
           },
-          "targets": [
-            "spicePeakX1"
-          ]
+          "targets": ["spicePeakX1"]
         },
         "spicePeakX1": {
           "kind": "evaluate",
@@ -991,9 +896,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "spicePeakY1"
-          ]
+          "targets": ["spicePeakY1"]
         },
         "spicePeakY1": {
           "kind": "evaluate",
@@ -1009,9 +912,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "spiceAcross1"
-          ]
+          "targets": ["spiceAcross1"]
         },
         "spiceAcross1": {
           "kind": "evaluate",
@@ -1025,9 +926,7 @@
               "evaluate": "spicePeakX1"
             }
           ],
-          "targets": [
-            "spiceDown1"
-          ]
+          "targets": ["spiceDown1"]
         },
         "spiceDown1": {
           "kind": "evaluate",
@@ -1041,9 +940,7 @@
               "evaluate": "spicePeakY1"
             }
           ],
-          "targets": [
-            "spiceAway1"
-          ]
+          "targets": ["spiceAway1"]
         },
         "spiceAway1": {
           "kind": "evaluate",
@@ -1057,9 +954,7 @@
               "evaluate": "spiceDown1"
             }
           ],
-          "targets": [
-            "spiceSquared1"
-          ]
+          "targets": ["spiceSquared1"]
         },
         "spiceSquared1": {
           "kind": "evaluate",
@@ -1073,9 +968,7 @@
               "evaluate": "spiceAway1"
             }
           ],
-          "targets": [
-            "spiceScaled1"
-          ]
+          "targets": ["spiceScaled1"]
         },
         "spiceScaled1": {
           "kind": "evaluate",
@@ -1089,9 +982,7 @@
               "attribute": "spiceMoundness"
             }
           ],
-          "targets": [
-            "spiceFall1"
-          ]
+          "targets": ["spiceFall1"]
         },
         "spiceFall1": {
           "kind": "evaluate",
@@ -1102,9 +993,7 @@
               "evaluate": "spiceScaled1"
             }
           ],
-          "targets": [
-            "spiceHeight1"
-          ]
+          "targets": ["spiceHeight1"]
         },
         "spiceHeight1": {
           "kind": "evaluate",
@@ -1116,9 +1005,7 @@
               "evaluate": "spiceFall1"
             }
           ],
-          "targets": [
-            "spicePeakX2"
-          ]
+          "targets": ["spicePeakX2"]
         },
         "spicePeakX2": {
           "kind": "evaluate",
@@ -1134,9 +1021,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "spicePeakY2"
-          ]
+          "targets": ["spicePeakY2"]
         },
         "spicePeakY2": {
           "kind": "evaluate",
@@ -1152,9 +1037,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "spiceAcross2"
-          ]
+          "targets": ["spiceAcross2"]
         },
         "spiceAcross2": {
           "kind": "evaluate",
@@ -1168,9 +1051,7 @@
               "evaluate": "spicePeakX2"
             }
           ],
-          "targets": [
-            "spiceDown2"
-          ]
+          "targets": ["spiceDown2"]
         },
         "spiceDown2": {
           "kind": "evaluate",
@@ -1184,9 +1065,7 @@
               "evaluate": "spicePeakY2"
             }
           ],
-          "targets": [
-            "spiceAway2"
-          ]
+          "targets": ["spiceAway2"]
         },
         "spiceAway2": {
           "kind": "evaluate",
@@ -1200,9 +1079,7 @@
               "evaluate": "spiceDown2"
             }
           ],
-          "targets": [
-            "spiceSquared2"
-          ]
+          "targets": ["spiceSquared2"]
         },
         "spiceSquared2": {
           "kind": "evaluate",
@@ -1216,9 +1093,7 @@
               "evaluate": "spiceAway2"
             }
           ],
-          "targets": [
-            "spiceScaled2"
-          ]
+          "targets": ["spiceScaled2"]
         },
         "spiceScaled2": {
           "kind": "evaluate",
@@ -1232,9 +1107,7 @@
               "attribute": "spiceMoundness"
             }
           ],
-          "targets": [
-            "spiceFall2"
-          ]
+          "targets": ["spiceFall2"]
         },
         "spiceFall2": {
           "kind": "evaluate",
@@ -1245,9 +1118,7 @@
               "evaluate": "spiceScaled2"
             }
           ],
-          "targets": [
-            "spiceHeight2"
-          ]
+          "targets": ["spiceHeight2"]
         },
         "spiceHeight2": {
           "kind": "evaluate",
@@ -1259,9 +1130,7 @@
               "evaluate": "spiceFall2"
             }
           ],
-          "targets": [
-            "spiceBothPeaks"
-          ]
+          "targets": ["spiceBothPeaks"]
         },
         "spiceBothPeaks": {
           "kind": "evaluate",
@@ -1276,9 +1145,7 @@
               "evaluate": "spiceHeight2"
             }
           ],
-          "targets": [
-            "spiceUpToOne"
-          ]
+          "targets": ["spiceUpToOne"]
         },
         "spiceUpToOne": {
           "kind": "evaluate",
@@ -1294,9 +1161,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "spiceToCapacity"
-          ]
+          "targets": ["spiceToCapacity"]
         },
         "spiceToCapacity": {
           "kind": "evaluate",
@@ -1311,9 +1176,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "spiceRoundUp"
-          ]
+          "targets": ["spiceRoundUp"]
         },
         "spiceRoundUp": {
           "kind": "evaluate",
@@ -1328,9 +1191,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "spiceRounded"
-          ]
+          "targets": ["spiceRounded"]
         },
         "spiceRounded": {
           "kind": "evaluate",
@@ -1342,9 +1203,7 @@
               "evaluate": "spiceRoundUp"
             }
           ],
-          "targets": [
-            "spiceSetCapacity"
-          ]
+          "targets": ["spiceSetCapacity"]
         },
         "spiceSetCapacity": {
           "kind": "set",
@@ -1354,9 +1213,7 @@
           "parameter": {
             "evaluate": "spiceRounded"
           },
-          "targets": [
-            "spiceFillUp"
-          ]
+          "targets": ["spiceFillUp"]
         },
         "spiceFillUp": {
           "kind": "set",
@@ -1371,10 +1228,7 @@
           "kind": "rule",
           "description": "Sugar and spice grow back to capacity at once (legacy SUGAR_SPICE_GROW_BACK_INF_RULE, 'Spice Grow Back Infinte').",
           "space": "lattice",
-          "targets": [
-            "toCapacityAtOnce",
-            "spiceToCapacityAtOnce"
-          ]
+          "targets": ["toCapacityAtOnce", "spiceToCapacityAtOnce"]
         },
         "spiceToCapacityAtOnce": {
           "kind": "set",
@@ -1395,9 +1249,7 @@
               "kind": "rule",
               "description": "Draws a cell as a square: pink by its spice where it has more spice than sugar, else yellow by its sugar.",
               "space": "lattice",
-              "targets": [
-                "moreSpice"
-              ]
+              "targets": ["moreSpice"]
             },
             "moreSpice": {
               "kind": "query",
@@ -1411,17 +1263,12 @@
                   "attribute": "spiceCell.sugar"
                 }
               ],
-              "targets": [
-                "spiceShare",
-                "notMoreSpice"
-              ]
+              "targets": ["spiceShare", "notMoreSpice"]
             },
             "notMoreSpice": {
               "kind": "none",
               "selected": "look",
-              "targets": [
-                "sugarShare"
-              ]
+              "targets": ["sugarShare"]
             },
             "spiceShare": {
               "kind": "evaluate",
@@ -1437,9 +1284,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "spiceShade"
-              ]
+              "targets": ["spiceShade"]
             },
             "spiceShade": {
               "kind": "evaluate",
@@ -1455,9 +1300,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "pink"
-              ]
+              "targets": ["pink"]
             },
             "pink": {
               "kind": "evaluate",
@@ -1474,9 +1317,7 @@
                   "evaluate": "spiceShade"
                 }
               ],
-              "targets": [
-                "square"
-              ]
+              "targets": ["square"]
             },
             "sugarShare": {
               "kind": "evaluate",
@@ -1492,9 +1333,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "yellow"
-              ]
+              "targets": ["yellow"]
             },
             "yellow": {
               "kind": "evaluate",
@@ -1511,17 +1350,13 @@
                   "constant": "zero"
                 }
               ],
-              "targets": [
-                "square"
-              ]
+              "targets": ["square"]
             },
             "square": {
               "kind": "evaluate",
               "selected": "look",
               "function": "shapeRectangle",
-              "targets": [
-                "fill"
-              ]
+              "targets": ["fill"]
             },
             "fill": {
               "kind": "evaluate",

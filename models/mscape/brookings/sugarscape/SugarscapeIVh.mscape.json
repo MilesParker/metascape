@@ -30,11 +30,7 @@
       "kind": "rule",
       "description": "TradeT3, the legacy rule of IV-h: the agent asks every neighbour for an offer and trades with the one whose price is farthest from its own MRS, then offers that price to the others. Deviation kept from the coded port: with exactly one neighbour the legacy rule casts the list of neighbours to an agent and throws a ClassCastException; here, as in the port, the agent trades with that neighbour. The bargains are the value methods negotiatorsOneTrade and tradeAtPrice; these acts choose the partners, read what the bargains need and set what they return. The agents are negotiating agents, so the offers are each agent's own MRS over or times its first-offer factor, all about as far from its MRS in log; which is farthest is a matter of rounding, and here of a random choice among exact ties.",
       "space": "lattice",
-      "targets": [
-        "noTradesYet",
-        "noPricesYet",
-        "bestPartner"
-      ]
+      "targets": ["noTradesYet", "noPricesYet", "bestPartner"]
     }
   },
   "add": {
@@ -44,19 +40,14 @@
       "selected": "trade",
       "agent": "sexualSpiceAgent",
       "space": "lattice",
-      "targets": [
-        "bestNear",
-        "widestGap"
-      ]
+      "targets": ["bestNear", "widestGap"]
     },
     "agents.sexualSpiceAgent.acts.bestNear": {
       "kind": "query",
       "description": "On a neighbouring cell.",
       "selected": "bestPartner",
       "function": "neighbor",
-      "targets": [
-        "bestFound"
-      ]
+      "targets": ["bestFound"]
     },
     "agents.sexualSpiceAgent.acts.widestGap": {
       "kind": "query",
@@ -68,9 +59,7 @@
           "evaluate": "offerGap"
         }
       ],
-      "targets": [
-        "bestFound"
-      ]
+      "targets": ["bestFound"]
     },
     "agents.sexualSpiceAgent.acts.offered": {
       "kind": "evaluate",
@@ -141,9 +130,7 @@
     "agents.sexualSpiceAgent.acts.bestFound": {
       "kind": "all",
       "selected": "bestPartner",
-      "targets": [
-        "bestPrice"
-      ]
+      "targets": ["bestPrice"]
     },
     "agents.sexualSpiceAgent.acts.bestPrice": {
       "kind": "evaluate",
@@ -155,10 +142,7 @@
           "evaluate": "offered"
         }
       ],
-      "targets": [
-        "firstTrade",
-        "others"
-      ]
+      "targets": ["firstTrade", "others"]
     },
     "agents.sexualSpiceAgent.acts.firstTrade": {
       "kind": "evaluate",
@@ -225,9 +209,7 @@
           "literal": 0
         }
       ],
-      "targets": [
-        "firstSetOwnSugar"
-      ]
+      "targets": ["firstSetOwnSugar"]
     },
     "agents.sexualSpiceAgent.acts.firstSetOwnSugar": {
       "kind": "set",
@@ -250,9 +232,7 @@
           "literal": 1
         }
       ],
-      "targets": [
-        "firstSetOwnSpice"
-      ]
+      "targets": ["firstSetOwnSpice"]
     },
     "agents.sexualSpiceAgent.acts.firstSetOwnSpice": {
       "kind": "set",
@@ -275,9 +255,7 @@
           "literal": 2
         }
       ],
-      "targets": [
-        "firstSetTheirSugar"
-      ]
+      "targets": ["firstSetTheirSugar"]
     },
     "agents.sexualSpiceAgent.acts.firstSetTheirSugar": {
       "kind": "set",
@@ -300,9 +278,7 @@
           "literal": 3
         }
       ],
-      "targets": [
-        "firstSetTheirSpice"
-      ]
+      "targets": ["firstSetTheirSpice"]
     },
     "agents.sexualSpiceAgent.acts.firstSetTheirSpice": {
       "kind": "set",
@@ -325,9 +301,7 @@
           "literal": 4
         }
       ],
-      "targets": [
-        "firstTradesSoFar"
-      ]
+      "targets": ["firstTradesSoFar"]
     },
     "agents.sexualSpiceAgent.acts.firstTradesSoFar": {
       "kind": "evaluate",
@@ -343,9 +317,7 @@
           "evaluate": "firstMade"
         }
       ],
-      "targets": [
-        "firstCountTrades"
-      ]
+      "targets": ["firstCountTrades"]
     },
     "agents.sexualSpiceAgent.acts.firstCountTrades": {
       "kind": "set",
@@ -368,9 +340,7 @@
           "literal": 5
         }
       ],
-      "targets": [
-        "firstPricesSoFar"
-      ]
+      "targets": ["firstPricesSoFar"]
     },
     "agents.sexualSpiceAgent.acts.firstPricesSoFar": {
       "kind": "evaluate",
@@ -386,9 +356,7 @@
           "evaluate": "firstLogged"
         }
       ],
-      "targets": [
-        "firstSumPrices"
-      ]
+      "targets": ["firstSumPrices"]
     },
     "agents.sexualSpiceAgent.acts.firstSumPrices": {
       "kind": "set",
@@ -404,29 +372,21 @@
       "selected": "trade",
       "agent": "sexualSpiceAgent",
       "space": "lattice",
-      "targets": [
-        "otherNear",
-        "otherEach",
-        "notTheBest"
-      ]
+      "targets": ["otherNear", "otherEach", "notTheBest"]
     },
     "agents.sexualSpiceAgent.acts.otherNear": {
       "kind": "query",
       "description": "On a neighbouring cell.",
       "selected": "others",
       "function": "neighbor",
-      "targets": [
-        "other"
-      ]
+      "targets": ["other"]
     },
     "agents.sexualSpiceAgent.acts.otherEach": {
       "kind": "query",
       "description": "Every one of them.",
       "selected": "others",
       "function": "all",
-      "targets": [
-        "other"
-      ]
+      "targets": ["other"]
     },
     "agents.sexualSpiceAgent.acts.notTheBest": {
       "kind": "query",
@@ -441,9 +401,7 @@
           "evaluate": "bestSite"
         }
       ],
-      "targets": [
-        "other"
-      ]
+      "targets": ["other"]
     },
     "agents.sexualSpiceAgent.acts.otherRow": {
       "kind": "evaluate",
@@ -522,9 +480,7 @@
     "agents.sexualSpiceAgent.acts.other": {
       "kind": "all",
       "selected": "others",
-      "targets": [
-        "otherTrade"
-      ]
+      "targets": ["otherTrade"]
     },
     "agents.sexualSpiceAgent.acts.otherTrade": {
       "kind": "evaluate",
@@ -590,9 +546,7 @@
           "literal": 0
         }
       ],
-      "targets": [
-        "otherSetOwnSugar"
-      ]
+      "targets": ["otherSetOwnSugar"]
     },
     "agents.sexualSpiceAgent.acts.otherSetOwnSugar": {
       "kind": "set",
@@ -615,9 +569,7 @@
           "literal": 1
         }
       ],
-      "targets": [
-        "otherSetOwnSpice"
-      ]
+      "targets": ["otherSetOwnSpice"]
     },
     "agents.sexualSpiceAgent.acts.otherSetOwnSpice": {
       "kind": "set",
@@ -640,9 +592,7 @@
           "literal": 2
         }
       ],
-      "targets": [
-        "otherSetTheirSugar"
-      ]
+      "targets": ["otherSetTheirSugar"]
     },
     "agents.sexualSpiceAgent.acts.otherSetTheirSugar": {
       "kind": "set",
@@ -665,9 +615,7 @@
           "literal": 3
         }
       ],
-      "targets": [
-        "otherSetTheirSpice"
-      ]
+      "targets": ["otherSetTheirSpice"]
     },
     "agents.sexualSpiceAgent.acts.otherSetTheirSpice": {
       "kind": "set",
@@ -690,9 +638,7 @@
           "literal": 4
         }
       ],
-      "targets": [
-        "otherTradesSoFar"
-      ]
+      "targets": ["otherTradesSoFar"]
     },
     "agents.sexualSpiceAgent.acts.otherTradesSoFar": {
       "kind": "evaluate",
@@ -708,9 +654,7 @@
           "evaluate": "otherMade"
         }
       ],
-      "targets": [
-        "otherCountTrades"
-      ]
+      "targets": ["otherCountTrades"]
     },
     "agents.sexualSpiceAgent.acts.otherCountTrades": {
       "kind": "set",
@@ -733,9 +677,7 @@
           "literal": 5
         }
       ],
-      "targets": [
-        "otherPricesSoFar"
-      ]
+      "targets": ["otherPricesSoFar"]
     },
     "agents.sexualSpiceAgent.acts.otherPricesSoFar": {
       "kind": "evaluate",
@@ -751,9 +693,7 @@
           "evaluate": "otherLogged"
         }
       ],
-      "targets": [
-        "otherSumPrices"
-      ]
+      "targets": ["otherSumPrices"]
     },
     "agents.sexualSpiceAgent.acts.otherSumPrices": {
       "kind": "set",

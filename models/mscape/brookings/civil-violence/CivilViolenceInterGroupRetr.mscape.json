@@ -4,9 +4,7 @@
   "extends": "civilViolenceII",
   "label": "Civil Violence: Model II with Retaliation (CVModelInterGroupRetr)",
   "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers. Citizens also weigh the risk of retaliation by the other group.",
-  "remove": [
-    "agents.citizen.acts.activePlusOne"
-  ],
+  "remove": ["agents.citizen.acts.activePlusOne"],
   "replace": {
     "agents.citizen.acts.notInJail.targets": [
       "clearCops",
@@ -41,11 +39,7 @@
       "selected": "decide",
       "agent": "citizen",
       "space": "lattice",
-      "targets": [
-        "beforeOtherRange",
-        "beforeOtherEvery",
-        "beforeOtherGroup"
-      ]
+      "targets": ["beforeOtherRange", "beforeOtherEvery", "beforeOtherGroup"]
     },
     "agents.citizen.acts.beforeOtherRange": {
       "kind": "query",
@@ -57,17 +51,13 @@
           "selected": "decide"
         }
       ],
-      "targets": [
-        "beforeOtherAll"
-      ]
+      "targets": ["beforeOtherAll"]
     },
     "agents.citizen.acts.beforeOtherEvery": {
       "kind": "query",
       "selected": "beforeOthersInView",
       "function": "all",
-      "targets": [
-        "beforeOtherAll"
-      ]
+      "targets": ["beforeOtherAll"]
     },
     "agents.citizen.acts.beforeOtherGroup": {
       "kind": "query",
@@ -82,16 +72,12 @@
           "selected": "decide"
         }
       ],
-      "targets": [
-        "beforeOtherAll"
-      ]
+      "targets": ["beforeOtherAll"]
     },
     "agents.citizen.acts.beforeOtherAll": {
       "kind": "all",
       "selected": "beforeOthersInView",
-      "targets": [
-        "beforeOneMoreOther"
-      ]
+      "targets": ["beforeOneMoreOther"]
     },
     "agents.citizen.acts.beforeOneMoreOther": {
       "kind": "evaluate",
@@ -102,9 +88,7 @@
           "attribute": "citizen.otherSeen"
         }
       ],
-      "targets": [
-        "beforeKeepOther"
-      ]
+      "targets": ["beforeKeepOther"]
     },
     "agents.citizen.acts.beforeKeepOther": {
       "kind": "set",
@@ -123,9 +107,7 @@
           "attribute": "citizen.activeSeen"
         }
       ],
-      "targets": [
-        "halfOthers"
-      ]
+      "targets": ["halfOthers"]
     },
     "agents.citizen.acts.halfOthers": {
       "kind": "evaluate",
@@ -140,9 +122,7 @@
           "type": "real"
         }
       ],
-      "targets": [
-        "threat"
-      ]
+      "targets": ["threat"]
     },
     "agents.citizen.acts.threat": {
       "kind": "evaluate",
@@ -156,9 +136,7 @@
           "evaluate": "halfOthers"
         }
       ],
-      "targets": [
-        "copsPerActive"
-      ]
+      "targets": ["copsPerActive"]
     }
   }
 }

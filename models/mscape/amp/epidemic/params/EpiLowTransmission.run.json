@@ -3,9 +3,7 @@
   "id": "EpiLowTransmission",
   "label": "Low transmission",
   "model": "epidemic",
-  "incorporates": [
-    "EpiBase"
-  ],
+  "incorporates": ["EpiBase"],
   "parameters": [
     {
       "kind": "single",

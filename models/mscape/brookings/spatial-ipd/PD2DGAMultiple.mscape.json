@@ -9,9 +9,7 @@
       "kind": "rule",
       "description": "Plays the closest or the furthest occupied neighbour, as the preference gene of its chromosome says: 0 the closest, 1 the furthest. The legacy classes select this rule by a name no code defines, so there it throws when created; it is supplied from the legacy playPreference method.",
       "space": "environment",
-      "targets": [
-        "preferenceLast"
-      ]
+      "targets": ["preferenceLast"]
     },
     "agents.player.acts.preferenceLast": {
       "kind": "evaluate",
@@ -23,9 +21,7 @@
           "selected": "playPreference"
         }
       ],
-      "targets": [
-        "preferenceIndex"
-      ]
+      "targets": ["preferenceIndex"]
     },
     "agents.player.acts.preferenceIndex": {
       "kind": "evaluate",
@@ -40,9 +36,7 @@
           "literal": 1
         }
       ],
-      "targets": [
-        "preferenceGene"
-      ]
+      "targets": ["preferenceGene"]
     },
     "agents.player.acts.preferenceGene": {
       "kind": "evaluate",
@@ -57,9 +51,7 @@
           "evaluate": "preferenceIndex"
         }
       ],
-      "targets": [
-        "preferenceTwice"
-      ]
+      "targets": ["preferenceTwice"]
     },
     "agents.player.acts.preferenceTwice": {
       "kind": "evaluate",
@@ -73,9 +65,7 @@
           "literal": 2
         }
       ],
-      "targets": [
-        "preferenceLean"
-      ]
+      "targets": ["preferenceLean"]
     },
     "agents.player.acts.preferenceLean": {
       "kind": "evaluate",
@@ -90,9 +80,7 @@
           "evaluate": "preferenceTwice"
         }
       ],
-      "targets": [
-        "keepLean"
-      ]
+      "targets": ["keepLean"]
     },
     "agents.player.acts.keepLean": {
       "kind": "set",
@@ -101,9 +89,7 @@
       "parameter": {
         "evaluate": "preferenceLean"
       },
-      "targets": [
-        "preferencePlays"
-      ]
+      "targets": ["preferencePlays"]
     },
     "agents.player.acts.preferencePlays": {
       "kind": "cause",

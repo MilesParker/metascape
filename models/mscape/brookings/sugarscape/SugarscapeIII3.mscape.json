@@ -18,9 +18,7 @@
           "kind": "rule",
           "description": "Draws an agent as an oval of the colour of its sugar metabolism.",
           "space": "lattice",
-          "targets": [
-            "inTable"
-          ]
+          "targets": ["inTable"]
         },
         "inTable": {
           "kind": "query",
@@ -36,10 +34,7 @@
               "type": "integer"
             }
           ],
-          "targets": [
-            "red",
-            "pastTable"
-          ]
+          "targets": ["red", "pastTable"]
         },
         "red": {
           "kind": "evaluate",
@@ -53,9 +48,7 @@
               "attribute": "sexualAgent.sugarMetabolism"
             }
           ],
-          "targets": [
-            "green"
-          ]
+          "targets": ["green"]
         },
         "green": {
           "kind": "evaluate",
@@ -69,9 +62,7 @@
               "attribute": "sexualAgent.sugarMetabolism"
             }
           ],
-          "targets": [
-            "blue"
-          ]
+          "targets": ["blue"]
         },
         "blue": {
           "kind": "evaluate",
@@ -85,9 +76,7 @@
               "attribute": "sexualAgent.sugarMetabolism"
             }
           ],
-          "targets": [
-            "colour"
-          ]
+          "targets": ["colour"]
         },
         "colour": {
           "kind": "evaluate",
@@ -104,33 +93,25 @@
               "evaluate": "blue"
             }
           ],
-          "targets": [
-            "circle"
-          ]
+          "targets": ["circle"]
         },
         "pastTable": {
           "kind": "none",
           "description": "Any other sugar metabolism is drawn white, as the coded port draws it (the legacy table would throw).",
           "selected": "look",
-          "targets": [
-            "white"
-          ]
+          "targets": ["white"]
         },
         "white": {
           "kind": "evaluate",
           "selected": "look",
           "function": "colorWhite",
-          "targets": [
-            "circle"
-          ]
+          "targets": ["circle"]
         },
         "circle": {
           "kind": "evaluate",
           "selected": "look",
           "function": "shapeOval",
-          "targets": [
-            "fill"
-          ]
+          "targets": ["fill"]
         },
         "fill": {
           "kind": "evaluate",
@@ -145,13 +126,7 @@
       "type": "real",
       "size": 5,
       "immutable": true,
-      "default": [
-        1.0,
-        0.0,
-        0.6,
-        1.0,
-        1.0
-      ],
+      "default": [1.0, 0.0, 0.6, 1.0, 1.0],
       "label": "Red of each sugar metabolism",
       "description": "The red of the colour an agent of each sugar metabolism is drawn in, from 0 to 1, an item for each sugar metabolism from 0 (the legacy GAS_III_3.colorForMetabolism; every agent has the same). The first item is white: the legacy table leaves that place unused."
     },
@@ -159,13 +134,7 @@
       "type": "real",
       "size": 5,
       "immutable": true,
-      "default": [
-        1.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0
-      ],
+      "default": [1.0, 0.0, 0.0, 0.0, 0.0],
       "label": "Green of each sugar metabolism",
       "description": "The green of the colour an agent of each sugar metabolism is drawn in, from 0 to 1, an item for each sugar metabolism from 0 (the legacy GAS_III_3.colorForMetabolism; every agent has the same). The first item is white: the legacy table leaves that place unused."
     },
@@ -173,13 +142,7 @@
       "type": "real",
       "size": 5,
       "immutable": true,
-      "default": [
-        1.0,
-        1.0,
-        1.0,
-        0.6,
-        0.0
-      ],
+      "default": [1.0, 1.0, 1.0, 0.6, 0.0],
       "label": "Blue of each sugar metabolism",
       "description": "The blue of the colour an agent of each sugar metabolism is drawn in, from 0 to 1, an item for each sugar metabolism from 0 (the legacy GAS_III_3.colorForMetabolism; every agent has the same). The first item is white: the legacy table leaves that place unused."
     }

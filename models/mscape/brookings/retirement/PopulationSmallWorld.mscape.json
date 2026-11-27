@@ -43,11 +43,7 @@
       "agent": "person",
       "space": "population",
       "description": "Each of the 24 neighbours within two sites who has retired.",
-      "targets": [
-        "pollMember",
-        "pollEvery",
-        "pollRetired"
-      ]
+      "targets": ["pollMember", "pollEvery", "pollRetired"]
     },
     "agents.person.acts.pollMember": {
       "kind": "query",
@@ -59,9 +55,7 @@
         }
       ],
       "description": "The 24 people within two sites on the lattice (chebyshev distance), its ends joined: Ascape's Array2DSmallWorld of radius 2 with no random edges.",
-      "targets": [
-        "pollCounted"
-      ]
+      "targets": ["pollCounted"]
     },
     "agents.person.acts.sampled": {
       "kind": "select",
@@ -69,12 +63,7 @@
       "agent": "person",
       "space": "population",
       "description": "Each of the 24 neighbours within two sites who is eligible and not dead.",
-      "targets": [
-        "sampleMember",
-        "sampleEvery",
-        "sampleEligible",
-        "sampleAlive"
-      ]
+      "targets": ["sampleMember", "sampleEvery", "sampleEligible", "sampleAlive"]
     },
     "agents.person.acts.sampleMember": {
       "kind": "query",
@@ -86,9 +75,7 @@
         }
       ],
       "description": "The 24 people within two sites on the lattice (chebyshev distance), its ends joined: Ascape's Array2DSmallWorld of radius 2 with no random edges.",
-      "targets": [
-        "sampleCounted"
-      ]
+      "targets": ["sampleCounted"]
     }
   }
 }

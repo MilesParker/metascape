@@ -61,10 +61,7 @@
       "kind": "build",
       "label": "Build Heatbugs",
       "pluralLabel": "Build Heatbugss",
-      "targets": [
-        "createHeatBugs",
-        "buildGrids"
-      ]
+      "targets": ["createHeatBugs", "buildGrids"]
     },
     "createHeatBugs": {
       "kind": "create",
@@ -80,9 +77,7 @@
       "label": "Build Grids",
       "pluralLabel": "Build Gridss",
       "selected": "buildHeatbugs",
-      "agents": [
-        "heatBug"
-      ],
+      "agents": ["heatBug"],
       "space": "heatGrid",
       "fillAgent": "heatCell"
     }
@@ -117,9 +112,7 @@
           "kind": "initialize",
           "label": "Initialize",
           "pluralLabel": "Initializes",
-          "targets": [
-            "heatBug"
-          ]
+          "targets": ["heatBug"]
         },
         "heatBug": {
           "kind": "select",
@@ -127,18 +120,14 @@
           "selected": "initialize",
           "agent": "heatCell",
           "space": "heatGrid",
-          "targets": [
-            "availableQuery"
-          ]
+          "targets": ["availableQuery"]
         },
         "availableQuery": {
           "kind": "query",
           "label": "Available() Query",
           "selected": "heatBug",
           "function": "available",
-          "targets": [
-            "moveHeatBug"
-          ]
+          "targets": ["moveHeatBug"]
         },
         "moveHeatBug": {
           "kind": "move",
@@ -150,9 +139,7 @@
           "kind": "rule",
           "label": "Seek Heat Rule",
           "pluralLabel": "Seek Heat Rules",
-          "targets": [
-            "currentLocation"
-          ]
+          "targets": ["currentLocation"]
         },
         "idealHeat": {
           "kind": "select",
@@ -172,18 +159,14 @@
           "label": "Available() Query Copy",
           "selected": "idealHeat",
           "function": "available",
-          "targets": [
-            "_And_AvailableQueryCopy"
-          ]
+          "targets": ["_And_AvailableQueryCopy"]
         },
         "neighborQuery": {
           "kind": "query",
           "label": "Neighbor() Query",
           "selected": "idealHeat",
           "function": "neighbor",
-          "targets": [
-            "_And_AvailableQueryCopy"
-          ]
+          "targets": ["_And_AvailableQueryCopy"]
         },
         "maximize_Heat_Query": {
           "kind": "query",
@@ -195,17 +178,13 @@
               "attribute": "heatCell.heat"
             }
           ],
-          "targets": [
-            "_And_AvailableQueryCopy"
-          ]
+          "targets": ["_And_AvailableQueryCopy"]
         },
         "_And_AvailableQueryCopy": {
           "kind": "all",
           "label": "(&) Available() Query Copy",
           "selected": "idealHeat",
-          "targets": [
-            "moveHeatBugCopy"
-          ]
+          "targets": ["moveHeatBugCopy"]
         },
         "moveHeatBugCopy": {
           "kind": "move",
@@ -218,10 +197,7 @@
           "label": "Initialize State",
           "pluralLabel": "Initialize States",
           "space": "heatGrid",
-          "targets": [
-            "idealTemperatureDraw",
-            "outputHeatDraw"
-          ]
+          "targets": ["idealTemperatureDraw", "outputHeatDraw"]
         },
         "idealTemperatureDraw": {
           "kind": "evaluate",
@@ -233,19 +209,13 @@
               "multiValue": []
             },
             {
-              "multiValue": [
-                "idealTemperatureDrawMinimum"
-              ]
+              "multiValue": ["idealTemperatureDrawMinimum"]
             },
             {
-              "multiValue": [
-                "idealTemperatureDrawMaximum"
-              ]
+              "multiValue": ["idealTemperatureDrawMaximum"]
             }
           ],
-          "targets": [
-            "setIdealTemperatureToIdealTemperatureDraw"
-          ]
+          "targets": ["setIdealTemperatureToIdealTemperatureDraw"]
         },
         "setIdealTemperatureToIdealTemperatureDraw": {
           "kind": "set",
@@ -266,19 +236,13 @@
               "multiValue": []
             },
             {
-              "multiValue": [
-                "outputHeatDrawMinimum"
-              ]
+              "multiValue": ["outputHeatDrawMinimum"]
             },
             {
-              "multiValue": [
-                "outputHeatDrawMaximum"
-              ]
+              "multiValue": ["outputHeatDrawMaximum"]
             }
           ],
-          "targets": [
-            "setOutputHeatToOutputHeatDraw"
-          ]
+          "targets": ["setOutputHeatToOutputHeatDraw"]
         },
         "setOutputHeatToOutputHeatDraw": {
           "kind": "set",
@@ -303,10 +267,7 @@
               "selected": "seekHeatRule"
             }
           ],
-          "targets": [
-            "idealHeat",
-            "not__Or_HeatLesserIdealTemperatureQuery_"
-          ]
+          "targets": ["idealHeat", "not__Or_HeatLesserIdealTemperatureQuery_"]
         },
         "currentLocation": {
           "kind": "select",
@@ -314,27 +275,20 @@
           "selected": "seekHeatRule",
           "agent": "heatCell",
           "space": "heatGrid",
-          "targets": [
-            "hereQuery"
-          ]
+          "targets": ["hereQuery"]
         },
         "hereQuery": {
           "kind": "query",
           "label": "Here() Query",
           "selected": "currentLocation",
           "function": "here",
-          "targets": [
-            "heatLesserIdealTemperatureQuery",
-            "heatAddOutputHeat"
-          ]
+          "targets": ["heatLesserIdealTemperatureQuery", "heatAddOutputHeat"]
         },
         "not__Or_HeatLesserIdealTemperatureQuery_": {
           "kind": "none",
           "label": "!((|) Heat Lesser Ideal Temperature Query)",
           "selected": "currentLocation",
-          "targets": [
-            "idealCool"
-          ]
+          "targets": ["idealCool"]
         },
         "idealCool": {
           "kind": "select",
@@ -385,9 +339,7 @@
           "kind": "all",
           "label": "(Minimize Heat & Minimize Available & Minimize Neighbor & Include Self() Query Copy)",
           "selected": "idealCool",
-          "targets": [
-            "moveHeatCell"
-          ]
+          "targets": ["moveHeatCell"]
         },
         "moveHeatCell": {
           "kind": "move",
@@ -409,9 +361,7 @@
               "selected": "seekHeatRule"
             }
           ],
-          "targets": [
-            "setHeatToHeatAddOutputHeat"
-          ]
+          "targets": ["setHeatToHeatAddOutputHeat"]
         },
         "setHeatToHeatAddOutputHeat": {
           "kind": "set",
@@ -427,9 +377,7 @@
           "label": "Include Self() Query",
           "selected": "idealHeat",
           "function": "includeSelf",
-          "targets": [
-            "_And_AvailableQueryCopy"
-          ]
+          "targets": ["_And_AvailableQueryCopy"]
         },
         "includeSelfQueryCopy": {
           "kind": "query",
@@ -444,9 +392,7 @@
           "kind": "derive",
           "label": "Derive Unhappiness",
           "attribute": "heatBug.unhappiness",
-          "targets": [
-            "currentHeatCell"
-          ]
+          "targets": ["currentHeatCell"]
         },
         "currentHeatCell": {
           "kind": "select",
@@ -454,18 +400,14 @@
           "selected": "deriveUnhappiness",
           "agent": "heatCell",
           "space": "heatGrid",
-          "targets": [
-            "currentHere"
-          ]
+          "targets": ["currentHere"]
         },
         "currentHere": {
           "kind": "query",
           "label": "Current Here",
           "selected": "currentHeatCell",
           "function": "here",
-          "targets": [
-            "heatSubtractIdealTemperatureQuery"
-          ]
+          "targets": ["heatSubtractIdealTemperatureQuery"]
         },
         "heatSubtractIdealTemperatureQuery": {
           "kind": "evaluate",
@@ -481,9 +423,7 @@
               "attribute": "heatBug.idealTemperature"
             }
           ],
-          "targets": [
-            "absoluteValue_HeatSubtractIdealTemperatureQuery_"
-          ]
+          "targets": ["absoluteValue_HeatSubtractIdealTemperatureQuery_"]
         },
         "absoluteValue_HeatSubtractIdealTemperatureQuery_": {
           "kind": "evaluate",
@@ -508,27 +448,21 @@
               "label": "Heat Bug Rule",
               "pluralLabel": "Heat Bug Rules",
               "space": "heatGrid",
-              "targets": [
-                "colorGreen"
-              ]
+              "targets": ["colorGreen"]
             },
             "colorGreen": {
               "kind": "evaluate",
               "label": "Color Green()",
               "selected": "heatBugRule",
               "function": "colorGreen",
-              "targets": [
-                "shapeOval"
-              ]
+              "targets": ["shapeOval"]
             },
             "shapeOval": {
               "kind": "evaluate",
               "label": "Shape Oval()",
               "selected": "heatBugRule",
               "function": "shapeOval",
-              "targets": [
-                "graphicFill"
-              ]
+              "targets": ["graphicFill"]
             },
             "graphicFill": {
               "kind": "evaluate",
@@ -564,9 +498,7 @@
           "label": "Watch Heat",
           "space": "heatGrid",
           "attribute": "heatCell.heat",
-          "targets": [
-            "heatGreaterMaximumHeatQuery"
-          ]
+          "targets": ["heatGreaterMaximumHeatQuery"]
         },
         "heatGreaterMaximumHeatQuery": {
           "kind": "query",
@@ -581,9 +513,7 @@
               "attribute": "maximumHeat"
             }
           ],
-          "targets": [
-            "setHeatToMaximumHeat"
-          ]
+          "targets": ["setHeatToMaximumHeat"]
         },
         "setHeatToMaximumHeat": {
           "kind": "set",
@@ -606,9 +536,7 @@
               "label": "Heat Cell Rule",
               "pluralLabel": "Heat Cell Rules",
               "space": "heatGrid",
-              "targets": [
-                "heatDivideHeatDivideMaximumHeat"
-              ]
+              "targets": ["heatDivideHeatDivideMaximumHeat"]
             },
             "colorRGB_HeatDivideHeatDivideMaximumHeatZeroZero_": {
               "kind": "evaluate",
@@ -626,18 +554,14 @@
                   "constant": "zero"
                 }
               ],
-              "targets": [
-                "shapeRectangle"
-              ]
+              "targets": ["shapeRectangle"]
             },
             "shapeRectangle": {
               "kind": "evaluate",
               "label": "Shape Rectangle()",
               "selected": "heatCellRule",
               "function": "shapeRectangle",
-              "targets": [
-                "graphicFill"
-              ]
+              "targets": ["graphicFill"]
             },
             "graphicFill": {
               "kind": "evaluate",
@@ -658,9 +582,7 @@
                   "attribute": "maximumHeat"
                 }
               ],
-              "targets": [
-                "colorRGB_HeatDivideHeatDivideMaximumHeatZeroZero_"
-              ]
+              "targets": ["colorRGB_HeatDivideHeatDivideMaximumHeatZeroZero_"]
             }
           }
         }
@@ -673,10 +595,7 @@
       "label": "Heat Grid",
       "pluralLabel": "Heat Grids",
       "neighborhood": "moore",
-      "dimensions": [
-        "width",
-        "height"
-      ],
+      "dimensions": ["width", "height"],
       "attributes": {
         "width": {
           "type": "integer",

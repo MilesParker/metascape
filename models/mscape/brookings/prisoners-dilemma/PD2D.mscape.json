@@ -96,10 +96,7 @@
     "environment": {
       "kind": "grid",
       "neighborhood": "vonNeumann",
-      "dimensions": [
-        "width",
-        "height"
-      ],
+      "dimensions": ["width", "height"],
       "label": "Player's View",
       "description": "The lattice, 20 by 20 by default: a von Neumann torus, whose sites have four neighbours and whose edges join up. (In the legacy model, changing its size after the model was created had no effect.)",
       "borderRule": "periodic",
@@ -127,10 +124,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the players and the lattice they live on.",
-      "targets": [
-        "createPlayers",
-        "fillEnvironment"
-      ]
+      "targets": ["createPlayers", "fillEnvironment"]
     },
     "createPlayers": {
       "kind": "create",
@@ -143,9 +137,7 @@
     "fillEnvironment": {
       "kind": "buildGrid",
       "space": "environment",
-      "agents": [
-        "player"
-      ],
+      "agents": ["player"],
       "fillAgent": "site",
       "selected": "setUp"
     }
@@ -198,20 +190,13 @@
           "kind": "initialize",
           "space": "environment",
           "description": "A starting player has a random strategy, an age drawn at random up to the death age, the initial wealth, and a random unoccupied site (a player that finds none is removed at once).",
-          "targets": [
-            "drawStrategy",
-            "startWealth",
-            "drawAge",
-            "startSite"
-          ]
+          "targets": ["drawStrategy", "startWealth", "drawAge", "startSite"]
         },
         "drawStrategy": {
           "kind": "evaluate",
           "function": "randomIs",
           "selected": "start",
-          "targets": [
-            "startsCooperating"
-          ]
+          "targets": ["startsCooperating"]
         },
         "startsCooperating": {
           "kind": "query",
@@ -222,9 +207,7 @@
             }
           ],
           "selected": "start",
-          "targets": [
-            "startCooperator"
-          ]
+          "targets": ["startCooperator"]
         },
         "startCooperator": {
           "kind": "set",
@@ -254,9 +237,7 @@
             }
           ],
           "selected": "start",
-          "targets": [
-            "startAge"
-          ]
+          "targets": ["startAge"]
         },
         "startAge": {
           "kind": "set",
@@ -271,17 +252,13 @@
           "agent": "site",
           "space": "environment",
           "selected": "start",
-          "targets": [
-            "startFree"
-          ]
+          "targets": ["startFree"]
         },
         "startFree": {
           "kind": "query",
           "function": "available",
           "selected": "startSite",
-          "targets": [
-            "startHere"
-          ]
+          "targets": ["startHere"]
         },
         "startHere": {
           "kind": "move",
@@ -292,26 +269,20 @@
           "kind": "rule",
           "space": "environment",
           "description": "A player steps to a random neighbouring site if, and only if, that site is unoccupied.",
-          "targets": [
-            "nextSite"
-          ]
+          "targets": ["nextSite"]
         },
         "nextSite": {
           "kind": "select",
           "agent": "site",
           "space": "environment",
           "selected": "randomWalk",
-          "targets": [
-            "adjacent"
-          ]
+          "targets": ["adjacent"]
         },
         "adjacent": {
           "kind": "query",
           "function": "neighbor",
           "selected": "nextSite",
-          "targets": [
-            "step"
-          ]
+          "targets": ["step"]
         },
         "step": {
           "kind": "move",
@@ -322,29 +293,20 @@
           "kind": "rule",
           "space": "environment",
           "description": "Plays one randomly chosen occupied neighbour, if there is one. Payoffs accumulate as wealth on both sides: the temptation to a defector against a cooperator, the sucker payoff to the cooperator, the reward to two cooperators, the punishment to two defectors.",
-          "targets": [
-            "opponent",
-            "iCooperate",
-            "iDefect"
-          ]
+          "targets": ["opponent", "iCooperate", "iDefect"]
         },
         "opponent": {
           "kind": "select",
           "agent": "player",
           "space": "environment",
           "selected": "playRandomNeighbor",
-          "targets": [
-            "adjacentPlayer"
-          ]
+          "targets": ["adjacentPlayer"]
         },
         "adjacentPlayer": {
           "kind": "query",
           "function": "neighbor",
           "selected": "opponent",
-          "targets": [
-            "theyCooperate",
-            "theyDefect"
-          ]
+          "targets": ["theyCooperate", "theyDefect"]
         },
         "iCooperate": {
           "kind": "query",
@@ -358,10 +320,7 @@
               "option": "player.strategy.cooperate"
             }
           ],
-          "targets": [
-            "bothCooperate",
-            "suckered"
-          ]
+          "targets": ["bothCooperate", "suckered"]
         },
         "iDefect": {
           "kind": "query",
@@ -375,10 +334,7 @@
               "option": "player.strategy.defect"
             }
           ],
-          "targets": [
-            "bothDefect",
-            "tempted"
-          ]
+          "targets": ["bothDefect", "tempted"]
         },
         "theyCooperate": {
           "kind": "query",
@@ -392,10 +348,7 @@
               "option": "player.strategy.cooperate"
             }
           ],
-          "targets": [
-            "bothCooperate",
-            "tempted"
-          ]
+          "targets": ["bothCooperate", "tempted"]
         },
         "theyDefect": {
           "kind": "query",
@@ -409,18 +362,12 @@
               "option": "player.strategy.defect"
             }
           ],
-          "targets": [
-            "bothDefect",
-            "suckered"
-          ]
+          "targets": ["bothDefect", "suckered"]
         },
         "bothCooperate": {
           "kind": "all",
           "selected": "opponent",
-          "targets": [
-            "bothCooperateMine",
-            "bothCooperateTheirs"
-          ]
+          "targets": ["bothCooperateMine", "bothCooperateTheirs"]
         },
         "bothCooperateMine": {
           "kind": "evaluate",
@@ -434,9 +381,7 @@
               "attribute": "payoffCC"
             }
           ],
-          "targets": [
-            "bothCooperateKeepMine"
-          ]
+          "targets": ["bothCooperateKeepMine"]
         },
         "bothCooperateKeepMine": {
           "kind": "set",
@@ -458,9 +403,7 @@
               "attribute": "payoffCC"
             }
           ],
-          "targets": [
-            "bothCooperateKeepTheirs"
-          ]
+          "targets": ["bothCooperateKeepTheirs"]
         },
         "bothCooperateKeepTheirs": {
           "kind": "set",
@@ -473,10 +416,7 @@
         "bothDefect": {
           "kind": "all",
           "selected": "opponent",
-          "targets": [
-            "bothDefectMine",
-            "bothDefectTheirs"
-          ]
+          "targets": ["bothDefectMine", "bothDefectTheirs"]
         },
         "bothDefectMine": {
           "kind": "evaluate",
@@ -490,9 +430,7 @@
               "attribute": "payoffDD"
             }
           ],
-          "targets": [
-            "bothDefectKeepMine"
-          ]
+          "targets": ["bothDefectKeepMine"]
         },
         "bothDefectKeepMine": {
           "kind": "set",
@@ -514,9 +452,7 @@
               "attribute": "payoffDD"
             }
           ],
-          "targets": [
-            "bothDefectKeepTheirs"
-          ]
+          "targets": ["bothDefectKeepTheirs"]
         },
         "bothDefectKeepTheirs": {
           "kind": "set",
@@ -529,10 +465,7 @@
         "suckered": {
           "kind": "all",
           "selected": "opponent",
-          "targets": [
-            "suckeredMine",
-            "suckeredTheirs"
-          ]
+          "targets": ["suckeredMine", "suckeredTheirs"]
         },
         "suckeredMine": {
           "kind": "evaluate",
@@ -546,9 +479,7 @@
               "attribute": "payoffCD"
             }
           ],
-          "targets": [
-            "suckeredKeepMine"
-          ]
+          "targets": ["suckeredKeepMine"]
         },
         "suckeredKeepMine": {
           "kind": "set",
@@ -570,9 +501,7 @@
               "attribute": "payoffDC"
             }
           ],
-          "targets": [
-            "suckeredKeepTheirs"
-          ]
+          "targets": ["suckeredKeepTheirs"]
         },
         "suckeredKeepTheirs": {
           "kind": "set",
@@ -585,10 +514,7 @@
         "tempted": {
           "kind": "all",
           "selected": "opponent",
-          "targets": [
-            "temptedMine",
-            "temptedTheirs"
-          ]
+          "targets": ["temptedMine", "temptedTheirs"]
         },
         "temptedMine": {
           "kind": "evaluate",
@@ -602,9 +528,7 @@
               "attribute": "payoffDC"
             }
           ],
-          "targets": [
-            "temptedKeepMine"
-          ]
+          "targets": ["temptedKeepMine"]
         },
         "temptedKeepMine": {
           "kind": "set",
@@ -626,9 +550,7 @@
               "attribute": "payoffCD"
             }
           ],
-          "targets": [
-            "temptedKeepTheirs"
-          ]
+          "targets": ["temptedKeepTheirs"]
         },
         "temptedKeepTheirs": {
           "kind": "set",
@@ -642,9 +564,7 @@
           "kind": "rule",
           "space": "environment",
           "description": "A player with more wealth than the fission wealth clones an offspring onto a random unoccupied neighbouring site, if there is one. The child has the inherited wealth, taken from the parent, and age 0, and copies its parent's strategy, or with the mutation rate draws one at random.",
-          "targets": [
-            "rich"
-          ]
+          "targets": ["rich"]
         },
         "rich": {
           "kind": "query",
@@ -658,43 +578,31 @@
             }
           ],
           "selected": "fissioning",
-          "targets": [
-            "birthSite"
-          ]
+          "targets": ["birthSite"]
         },
         "birthSite": {
           "kind": "select",
           "agent": "site",
           "space": "environment",
           "selected": "fissioning",
-          "targets": [
-            "nextToParent",
-            "birthFree"
-          ]
+          "targets": ["nextToParent", "birthFree"]
         },
         "nextToParent": {
           "kind": "query",
           "function": "neighbor",
           "selected": "birthSite",
-          "targets": [
-            "birthPlace"
-          ]
+          "targets": ["birthPlace"]
         },
         "birthFree": {
           "kind": "query",
           "function": "available",
           "selected": "birthSite",
-          "targets": [
-            "birthPlace"
-          ]
+          "targets": ["birthPlace"]
         },
         "birthPlace": {
           "kind": "all",
           "selected": "birthSite",
-          "targets": [
-            "afterBirth",
-            "child"
-          ]
+          "targets": ["afterBirth", "child"]
         },
         "afterBirth": {
           "kind": "evaluate",
@@ -709,9 +617,7 @@
             }
           ],
           "selected": "fissioning",
-          "targets": [
-            "pay"
-          ]
+          "targets": ["pay"]
         },
         "pay": {
           "kind": "set",
@@ -728,12 +634,7 @@
             "literal": 1
           },
           "selected": "birthSite",
-          "targets": [
-            "childWealth",
-            "childArrives",
-            "mutationRoll",
-            "parentCooperates"
-          ]
+          "targets": ["childWealth", "childArrives", "mutationRoll", "parentCooperates"]
         },
         "childWealth": {
           "kind": "set",
@@ -752,9 +653,7 @@
           "kind": "evaluate",
           "function": "randomUnit",
           "selected": "child",
-          "targets": [
-            "mutates"
-          ]
+          "targets": ["mutates"]
         },
         "mutates": {
           "kind": "query",
@@ -768,25 +667,18 @@
               "attribute": "mutationRate"
             }
           ],
-          "targets": [
-            "inherits",
-            "mutantToss"
-          ]
+          "targets": ["inherits", "mutantToss"]
         },
         "inherits": {
           "kind": "none",
           "selected": "child",
-          "targets": [
-            "copiesCooperator"
-          ]
+          "targets": ["copiesCooperator"]
         },
         "mutantToss": {
           "kind": "evaluate",
           "selected": "child",
           "function": "randomIs",
-          "targets": [
-            "mutantCooperates"
-          ]
+          "targets": ["mutantCooperates"]
         },
         "mutantCooperates": {
           "kind": "query",
@@ -797,10 +689,7 @@
               "evaluate": "mutantToss"
             }
           ],
-          "targets": [
-            "mutantCooperator",
-            "mutantDefects"
-          ]
+          "targets": ["mutantCooperator", "mutantDefects"]
         },
         "mutantCooperator": {
           "kind": "set",
@@ -813,9 +702,7 @@
         "mutantDefects": {
           "kind": "none",
           "selected": "child",
-          "targets": [
-            "mutantDefector"
-          ]
+          "targets": ["mutantDefector"]
         },
         "mutantDefector": {
           "kind": "set",
@@ -838,16 +725,12 @@
               "option": "player.strategy.cooperate"
             }
           ],
-          "targets": [
-            "copiesCooperator"
-          ]
+          "targets": ["copiesCooperator"]
         },
         "copiesCooperator": {
           "kind": "all",
           "selected": "child",
-          "targets": [
-            "inheritCooperator"
-          ]
+          "targets": ["inheritCooperator"]
         },
         "inheritCooperator": {
           "kind": "set",
@@ -861,9 +744,7 @@
           "kind": "rule",
           "space": "environment",
           "description": "Housekeeping: one year older.",
-          "targets": [
-            "older"
-          ]
+          "targets": ["older"]
         },
         "older": {
           "kind": "evaluate",
@@ -874,9 +755,7 @@
             }
           ],
           "selected": "update",
-          "targets": [
-            "ages"
-          ]
+          "targets": ["ages"]
         },
         "ages": {
           "kind": "set",
@@ -890,10 +769,7 @@
           "kind": "rule",
           "space": "environment",
           "description": "A player dies when it is broke (negative wealth) or older than the death age. The legacy Die at death age flag is never read: players always die of old age.",
-          "targets": [
-            "broke",
-            "tooOld"
-          ]
+          "targets": ["broke", "tooOld"]
         },
         "broke": {
           "kind": "query",
@@ -907,9 +783,7 @@
               "constant": "zero"
             }
           ],
-          "targets": [
-            "dead"
-          ]
+          "targets": ["dead"]
         },
         "tooOld": {
           "kind": "query",
@@ -923,16 +797,12 @@
               "attribute": "deathAge"
             }
           ],
-          "targets": [
-            "dead"
-          ]
+          "targets": ["dead"]
         },
         "dead": {
           "kind": "any",
           "selected": "death",
-          "targets": [
-            "dies"
-          ]
+          "targets": ["dies"]
         },
         "dies": {
           "kind": "die",
@@ -947,9 +817,7 @@
             "look": {
               "kind": "rule",
               "space": "environment",
-              "targets": [
-                "cooperates"
-              ]
+              "targets": ["cooperates"]
             },
             "cooperates": {
               "kind": "query",
@@ -963,10 +831,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "blueColor",
-                "defects"
-              ]
+              "targets": ["blueColor", "defects"]
             },
             "blueColor": {
               "kind": "evaluate",
@@ -986,17 +851,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "blueShape"
-              ]
+              "targets": ["blueShape"]
             },
             "blueShape": {
               "kind": "evaluate",
               "function": "shapeOval",
               "selected": "look",
-              "targets": [
-                "blueFill"
-              ]
+              "targets": ["blueFill"]
             },
             "blueFill": {
               "kind": "evaluate",
@@ -1006,9 +867,7 @@
             "defects": {
               "kind": "none",
               "selected": "look",
-              "targets": [
-                "redColor"
-              ]
+              "targets": ["redColor"]
             },
             "redColor": {
               "kind": "evaluate",
@@ -1028,17 +887,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "redShape"
-              ]
+              "targets": ["redShape"]
             },
             "redShape": {
               "kind": "evaluate",
               "function": "shapeOval",
               "selected": "look",
-              "targets": [
-                "redFill"
-              ]
+              "targets": ["redFill"]
             },
             "redFill": {
               "kind": "evaluate",
@@ -1049,13 +904,7 @@
         }
       },
       "execution": {
-        "rules": [
-          "randomWalk",
-          "playRandomNeighbor",
-          "fissioning",
-          "update",
-          "death"
-        ]
+        "rules": ["randomWalk", "playRandomNeighbor", "fissioning", "update", "death"]
       }
     }
   }

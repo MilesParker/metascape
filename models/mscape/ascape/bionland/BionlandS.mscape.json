@@ -83,12 +83,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the bions of each species and the graph they live on.",
-      "targets": [
-        "createRed",
-        "createOrange",
-        "createBlue",
-        "fillGraph"
-      ]
+      "targets": ["createRed", "createOrange", "createBlue", "fillGraph"]
     },
     "createRed": {
       "kind": "create",
@@ -118,11 +113,7 @@
       "kind": "buildNetwork",
       "selected": "setUp",
       "space": "graph",
-      "agents": [
-        "red",
-        "orange",
-        "blue"
-      ],
+      "agents": ["red", "orange", "blue"],
       "fillAgent": "node"
     }
   },
@@ -157,17 +148,13 @@
           "kind": "initialize",
           "space": "graph",
           "description": "Each node draws a number at random, to put the nodes in a random order for the ring.",
-          "targets": [
-            "keyDraw"
-          ]
+          "targets": ["keyDraw"]
         },
         "keyDraw": {
           "kind": "evaluate",
           "selected": "drawKey",
           "function": "randomUnit",
-          "targets": [
-            "keepKey"
-          ]
+          "targets": ["keepKey"]
         },
         "keepKey": {
           "kind": "set",
@@ -181,10 +168,7 @@
           "kind": "initialize",
           "space": "graph",
           "description": "Each node counts how many have a lower number than its own: its place in the ring.",
-          "targets": [
-            "unranked",
-            "earlier"
-          ]
+          "targets": ["unranked", "earlier"]
         },
         "unranked": {
           "kind": "set",
@@ -199,18 +183,13 @@
           "selected": "rankNodes",
           "agent": "node",
           "space": "graph",
-          "targets": [
-            "everyone",
-            "lowerNumber"
-          ]
+          "targets": ["everyone", "lowerNumber"]
         },
         "everyone": {
           "kind": "query",
           "selected": "earlier",
           "function": "all",
-          "targets": [
-            "earlierWhere"
-          ]
+          "targets": ["earlierWhere"]
         },
         "lowerNumber": {
           "kind": "query",
@@ -225,16 +204,12 @@
               "selected": "rankNodes"
             }
           ],
-          "targets": [
-            "earlierWhere"
-          ]
+          "targets": ["earlierWhere"]
         },
         "earlierWhere": {
           "kind": "all",
           "selected": "earlier",
-          "targets": [
-            "oneMoreEarlier"
-          ]
+          "targets": ["oneMoreEarlier"]
         },
         "oneMoreEarlier": {
           "kind": "evaluate",
@@ -246,9 +221,7 @@
               "selected": "rankNodes"
             }
           ],
-          "targets": [
-            "countEarlier"
-          ]
+          "targets": ["countEarlier"]
         },
         "countEarlier": {
           "kind": "set",
@@ -262,9 +235,7 @@
           "kind": "initialize",
           "space": "graph",
           "description": "Links each node to the one after it in the ring, both ways; the last is linked to the first (Ascape: the ring of GraphSmallWorld).",
-          "targets": [
-            "ringPick"
-          ]
+          "targets": ["ringPick"]
         },
         "plusOne": {
           "kind": "evaluate",
@@ -295,18 +266,13 @@
           "selected": "ring",
           "agent": "node",
           "space": "graph",
-          "targets": [
-            "ringAll",
-            "ringIsNext"
-          ]
+          "targets": ["ringAll", "ringIsNext"]
         },
         "ringAll": {
           "kind": "query",
           "selected": "ringPick",
           "function": "all",
-          "targets": [
-            "ringWhere"
-          ]
+          "targets": ["ringWhere"]
         },
         "ringIsNext": {
           "kind": "query",
@@ -320,16 +286,12 @@
               "evaluate": "nextRank"
             }
           ],
-          "targets": [
-            "ringWhere"
-          ]
+          "targets": ["ringWhere"]
         },
         "ringWhere": {
           "kind": "all",
           "selected": "ringPick",
-          "targets": [
-            "ringLink"
-          ]
+          "targets": ["ringLink"]
         },
         "ringLink": {
           "kind": "connect",
@@ -342,17 +304,13 @@
           "kind": "initialize",
           "space": "graph",
           "description": "With the random edge ratio as the chance, a node gets one more link, one way, to a node that it is not yet linked to (Ascape: the random edges of GraphSmallWorld).",
-          "targets": [
-            "extraDraw"
-          ]
+          "targets": ["extraDraw"]
         },
         "extraDraw": {
           "kind": "evaluate",
           "selected": "extra",
           "function": "randomUnit",
-          "targets": [
-            "extraChance"
-          ]
+          "targets": ["extraChance"]
         },
         "extraChance": {
           "kind": "query",
@@ -366,18 +324,14 @@
               "attribute": "randomEdgeRatio"
             }
           ],
-          "targets": [
-            "extraPick"
-          ]
+          "targets": ["extraPick"]
         },
         "extraPick": {
           "kind": "select",
           "selected": "extra",
           "agent": "node",
           "space": "graph",
-          "targets": [
-            "extraFar"
-          ]
+          "targets": ["extraFar"]
         },
         "extraGap": {
           "kind": "evaluate",
@@ -397,9 +351,7 @@
               "literal": 1
             }
           ],
-          "targets": [
-            "extraLink"
-          ],
+          "targets": ["extraLink"],
           "description": "Not itself (no links away) and not one it already links to (one link away)."
         },
         "extraLink": {
@@ -414,17 +366,13 @@
           "space": "graph",
           "label": "Change Neighbors",
           "description": "With the probability of changing neighbors, the node drops the links it makes and builds them anew, as when the graph was made.",
-          "targets": [
-            "changeDraw"
-          ]
+          "targets": ["changeDraw"]
         },
         "changeDraw": {
           "kind": "evaluate",
           "selected": "change",
           "function": "randomUnit",
-          "targets": [
-            "changes"
-          ]
+          "targets": ["changes"]
         },
         "changes": {
           "kind": "query",
@@ -438,43 +386,31 @@
               "attribute": "probChangeNeighbors"
             }
           ],
-          "targets": [
-            "linked",
-            "relinkPick"
-          ]
+          "targets": ["linked", "relinkPick"]
         },
         "linked": {
           "kind": "select",
           "selected": "change",
           "agent": "node",
           "space": "graph",
-          "targets": [
-            "linkedAll",
-            "linkedNext"
-          ]
+          "targets": ["linkedAll", "linkedNext"]
         },
         "linkedAll": {
           "kind": "query",
           "selected": "linked",
           "function": "all",
-          "targets": [
-            "linkedWhere"
-          ]
+          "targets": ["linkedWhere"]
         },
         "linkedNext": {
           "kind": "query",
           "selected": "linked",
           "function": "neighbor",
-          "targets": [
-            "linkedWhere"
-          ]
+          "targets": ["linkedWhere"]
         },
         "linkedWhere": {
           "kind": "all",
           "selected": "linked",
-          "targets": [
-            "dropLink"
-          ]
+          "targets": ["dropLink"]
         },
         "dropLink": {
           "kind": "disconnect",
@@ -488,32 +424,24 @@
           "selected": "change",
           "agent": "node",
           "space": "graph",
-          "targets": [
-            "relinkAll"
-          ]
+          "targets": ["relinkAll"]
         },
         "relinkAll": {
           "kind": "query",
           "selected": "relinkPick",
           "function": "all",
-          "targets": [
-            "relinkWhere"
-          ]
+          "targets": ["relinkWhere"]
         },
         "relinkWhere": {
           "kind": "all",
           "selected": "relinkPick",
-          "targets": [
-            "relinkDraw"
-          ]
+          "targets": ["relinkDraw"]
         },
         "relinkDraw": {
           "kind": "evaluate",
           "selected": "relinkPick",
           "function": "randomUnit",
-          "targets": [
-            "relinkChance"
-          ]
+          "targets": ["relinkChance"]
         },
         "relinkChance": {
           "kind": "query",
@@ -527,10 +455,7 @@
               "attribute": "probBuildLink"
             }
           ],
-          "targets": [
-            "relinkOneWay",
-            "relinkTwoWay"
-          ]
+          "targets": ["relinkOneWay", "relinkTwoWay"]
         },
         "relinkOneWay": {
           "kind": "query",
@@ -544,9 +469,7 @@
               "literal": true
             }
           ],
-          "targets": [
-            "relinkOut"
-          ]
+          "targets": ["relinkOut"]
         },
         "relinkOut": {
           "kind": "connect",
@@ -568,9 +491,7 @@
               "literal": false
             }
           ],
-          "targets": [
-            "relinkBoth"
-          ]
+          "targets": ["relinkBoth"]
         },
         "relinkBoth": {
           "kind": "connect",
@@ -585,42 +506,31 @@
           "attribute": "node.links",
           "space": "graph",
           "description": "How many nodes this one links to.",
-          "targets": [
-            "ownNode"
-          ]
+          "targets": ["ownNode"]
         },
         "ownNode": {
           "kind": "select",
           "selected": "deriveLinks",
           "agent": "node",
           "space": "graph",
-          "targets": [
-            "ownHere",
-            "ownSelf"
-          ]
+          "targets": ["ownHere", "ownSelf"]
         },
         "ownHere": {
           "kind": "query",
           "selected": "ownNode",
           "function": "here",
-          "targets": [
-            "ownWhere"
-          ]
+          "targets": ["ownWhere"]
         },
         "ownSelf": {
           "kind": "query",
           "selected": "ownNode",
           "function": "includeSelf",
-          "targets": [
-            "ownWhere"
-          ]
+          "targets": ["ownWhere"]
         },
         "ownWhere": {
           "kind": "all",
           "selected": "ownNode",
-          "targets": [
-            "countLinks"
-          ]
+          "targets": ["countLinks"]
         },
         "countLinks": {
           "kind": "evaluate",
@@ -631,9 +541,7 @@
       },
       "execution": {
         "order": "rule",
-        "rules": [
-          "change"
-        ]
+        "rules": ["change"]
       }
     },
     "red": {
@@ -660,10 +568,7 @@
           "kind": "initialize",
           "space": "graph",
           "description": "A starting bion draws its vision at random from the range and takes a random unoccupied node (one that finds none is removed at once), as the legacy initial rule Move to random location does.",
-          "targets": [
-            "drawVision",
-            "startNode"
-          ]
+          "targets": ["drawVision", "startNode"]
         },
         "drawVision": {
           "kind": "evaluate",
@@ -677,9 +582,7 @@
               "attribute": "maxVision"
             }
           ],
-          "targets": [
-            "keepVision"
-          ],
+          "targets": ["keepVision"],
           "description": "A vision drawn at random from the range."
         },
         "keepVision": {
@@ -695,17 +598,13 @@
           "selected": "start",
           "agent": "node",
           "space": "graph",
-          "targets": [
-            "startFree"
-          ]
+          "targets": ["startFree"]
         },
         "startFree": {
           "kind": "query",
           "selected": "startNode",
           "function": "available",
-          "targets": [
-            "startHere"
-          ]
+          "targets": ["startHere"]
         },
         "startHere": {
           "kind": "move",
@@ -717,36 +616,26 @@
           "space": "graph",
           "label": "Chase",
           "description": "Moves one link toward the nearest orange bion within its vision, if that node is free (the red bions prey on the orange ones).",
-          "targets": [
-            "chasePick"
-          ]
+          "targets": ["chasePick"]
         },
         "chasePick": {
           "kind": "select",
           "selected": "chase",
           "agent": "orange",
           "space": "graph",
-          "targets": [
-            "chaseDirection",
-            "chaseNearest",
-            "chaseWithin"
-          ]
+          "targets": ["chaseDirection", "chaseNearest", "chaseWithin"]
         },
         "chaseDirection": {
           "kind": "query",
           "selected": "chasePick",
           "function": "toward",
-          "targets": [
-            "chaseSees"
-          ]
+          "targets": ["chaseSees"]
         },
         "chaseNearest": {
           "kind": "query",
           "selected": "chasePick",
           "function": "nearest",
-          "targets": [
-            "chaseSees"
-          ]
+          "targets": ["chaseSees"]
         },
         "chaseWithin": {
           "kind": "query",
@@ -758,16 +647,12 @@
               "selected": "chase"
             }
           ],
-          "targets": [
-            "chaseSees"
-          ]
+          "targets": ["chaseSees"]
         },
         "chaseSees": {
           "kind": "all",
           "selected": "chasePick",
-          "targets": [
-            "chaseStep"
-          ]
+          "targets": ["chaseStep"]
         },
         "chaseStep": {
           "kind": "move",
@@ -779,36 +664,26 @@
           "space": "graph",
           "label": "Flee",
           "description": "Moves one link away from the nearest blue bion within its vision, if that node is free (the red bions are preyed on by the blue ones).",
-          "targets": [
-            "fleePick"
-          ]
+          "targets": ["fleePick"]
         },
         "fleePick": {
           "kind": "select",
           "selected": "flee",
           "agent": "blue",
           "space": "graph",
-          "targets": [
-            "fleeDirection",
-            "fleeNearest",
-            "fleeWithin"
-          ]
+          "targets": ["fleeDirection", "fleeNearest", "fleeWithin"]
         },
         "fleeDirection": {
           "kind": "query",
           "selected": "fleePick",
           "function": "away",
-          "targets": [
-            "fleeSees"
-          ]
+          "targets": ["fleeSees"]
         },
         "fleeNearest": {
           "kind": "query",
           "selected": "fleePick",
           "function": "nearest",
-          "targets": [
-            "fleeSees"
-          ]
+          "targets": ["fleeSees"]
         },
         "fleeWithin": {
           "kind": "query",
@@ -820,16 +695,12 @@
               "selected": "flee"
             }
           ],
-          "targets": [
-            "fleeSees"
-          ]
+          "targets": ["fleeSees"]
         },
         "fleeSees": {
           "kind": "all",
           "selected": "fleePick",
-          "targets": [
-            "fleeStep"
-          ]
+          "targets": ["fleeStep"]
         },
         "fleeStep": {
           "kind": "move",
@@ -841,33 +712,25 @@
           "attribute": "red.preyDistance",
           "space": "graph",
           "description": "How many links away the nearest orange bion is.",
-          "targets": [
-            "closest"
-          ]
+          "targets": ["closest"]
         },
         "closest": {
           "kind": "select",
           "selected": "deriveDistance",
           "agent": "orange",
           "space": "graph",
-          "targets": [
-            "closestNearest"
-          ]
+          "targets": ["closestNearest"]
         },
         "closestNearest": {
           "kind": "query",
           "selected": "closest",
           "function": "nearest",
-          "targets": [
-            "closestOne"
-          ]
+          "targets": ["closestOne"]
         },
         "closestOne": {
           "kind": "all",
           "selected": "closest",
-          "targets": [
-            "closestDistance"
-          ]
+          "targets": ["closestDistance"]
         },
         "closestDistance": {
           "kind": "evaluate",
@@ -884,9 +747,7 @@
             "paint": {
               "kind": "rule",
               "space": "graph",
-              "targets": [
-                "colour"
-              ]
+              "targets": ["colour"]
             },
             "colour": {
               "kind": "evaluate",
@@ -906,9 +767,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "fill"
-              ]
+              "targets": ["fill"]
             },
             "fill": {
               "kind": "evaluate",
@@ -920,10 +779,7 @@
       },
       "execution": {
         "order": "agent",
-        "rules": [
-          "chase",
-          "flee"
-        ]
+        "rules": ["chase", "flee"]
       }
     },
     "orange": {
@@ -950,10 +806,7 @@
           "kind": "initialize",
           "space": "graph",
           "description": "A starting bion draws its vision at random from the range and takes a random unoccupied node (one that finds none is removed at once), as the legacy initial rule Move to random location does.",
-          "targets": [
-            "drawVision",
-            "startNode"
-          ]
+          "targets": ["drawVision", "startNode"]
         },
         "drawVision": {
           "kind": "evaluate",
@@ -967,9 +820,7 @@
               "attribute": "maxVision"
             }
           ],
-          "targets": [
-            "keepVision"
-          ],
+          "targets": ["keepVision"],
           "description": "A vision drawn at random from the range."
         },
         "keepVision": {
@@ -985,17 +836,13 @@
           "selected": "start",
           "agent": "node",
           "space": "graph",
-          "targets": [
-            "startFree"
-          ]
+          "targets": ["startFree"]
         },
         "startFree": {
           "kind": "query",
           "selected": "startNode",
           "function": "available",
-          "targets": [
-            "startHere"
-          ]
+          "targets": ["startHere"]
         },
         "startHere": {
           "kind": "move",
@@ -1007,36 +854,26 @@
           "space": "graph",
           "label": "Chase",
           "description": "Moves one link toward the nearest blue bion within its vision, if that node is free (the orange bions prey on the blue ones).",
-          "targets": [
-            "chasePick"
-          ]
+          "targets": ["chasePick"]
         },
         "chasePick": {
           "kind": "select",
           "selected": "chase",
           "agent": "blue",
           "space": "graph",
-          "targets": [
-            "chaseDirection",
-            "chaseNearest",
-            "chaseWithin"
-          ]
+          "targets": ["chaseDirection", "chaseNearest", "chaseWithin"]
         },
         "chaseDirection": {
           "kind": "query",
           "selected": "chasePick",
           "function": "toward",
-          "targets": [
-            "chaseSees"
-          ]
+          "targets": ["chaseSees"]
         },
         "chaseNearest": {
           "kind": "query",
           "selected": "chasePick",
           "function": "nearest",
-          "targets": [
-            "chaseSees"
-          ]
+          "targets": ["chaseSees"]
         },
         "chaseWithin": {
           "kind": "query",
@@ -1048,16 +885,12 @@
               "selected": "chase"
             }
           ],
-          "targets": [
-            "chaseSees"
-          ]
+          "targets": ["chaseSees"]
         },
         "chaseSees": {
           "kind": "all",
           "selected": "chasePick",
-          "targets": [
-            "chaseStep"
-          ]
+          "targets": ["chaseStep"]
         },
         "chaseStep": {
           "kind": "move",
@@ -1069,36 +902,26 @@
           "space": "graph",
           "label": "Flee",
           "description": "Moves one link away from the nearest red bion within its vision, if that node is free (the orange bions are preyed on by the red ones).",
-          "targets": [
-            "fleePick"
-          ]
+          "targets": ["fleePick"]
         },
         "fleePick": {
           "kind": "select",
           "selected": "flee",
           "agent": "red",
           "space": "graph",
-          "targets": [
-            "fleeDirection",
-            "fleeNearest",
-            "fleeWithin"
-          ]
+          "targets": ["fleeDirection", "fleeNearest", "fleeWithin"]
         },
         "fleeDirection": {
           "kind": "query",
           "selected": "fleePick",
           "function": "away",
-          "targets": [
-            "fleeSees"
-          ]
+          "targets": ["fleeSees"]
         },
         "fleeNearest": {
           "kind": "query",
           "selected": "fleePick",
           "function": "nearest",
-          "targets": [
-            "fleeSees"
-          ]
+          "targets": ["fleeSees"]
         },
         "fleeWithin": {
           "kind": "query",
@@ -1110,16 +933,12 @@
               "selected": "flee"
             }
           ],
-          "targets": [
-            "fleeSees"
-          ]
+          "targets": ["fleeSees"]
         },
         "fleeSees": {
           "kind": "all",
           "selected": "fleePick",
-          "targets": [
-            "fleeStep"
-          ]
+          "targets": ["fleeStep"]
         },
         "fleeStep": {
           "kind": "move",
@@ -1131,33 +950,25 @@
           "attribute": "orange.preyDistance",
           "space": "graph",
           "description": "How many links away the nearest blue bion is.",
-          "targets": [
-            "closest"
-          ]
+          "targets": ["closest"]
         },
         "closest": {
           "kind": "select",
           "selected": "deriveDistance",
           "agent": "blue",
           "space": "graph",
-          "targets": [
-            "closestNearest"
-          ]
+          "targets": ["closestNearest"]
         },
         "closestNearest": {
           "kind": "query",
           "selected": "closest",
           "function": "nearest",
-          "targets": [
-            "closestOne"
-          ]
+          "targets": ["closestOne"]
         },
         "closestOne": {
           "kind": "all",
           "selected": "closest",
-          "targets": [
-            "closestDistance"
-          ]
+          "targets": ["closestDistance"]
         },
         "closestDistance": {
           "kind": "evaluate",
@@ -1174,9 +985,7 @@
             "paint": {
               "kind": "rule",
               "space": "graph",
-              "targets": [
-                "colour"
-              ]
+              "targets": ["colour"]
             },
             "colour": {
               "kind": "evaluate",
@@ -1196,9 +1005,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "fill"
-              ]
+              "targets": ["fill"]
             },
             "fill": {
               "kind": "evaluate",
@@ -1210,10 +1017,7 @@
       },
       "execution": {
         "order": "agent",
-        "rules": [
-          "chase",
-          "flee"
-        ]
+        "rules": ["chase", "flee"]
       }
     },
     "blue": {
@@ -1240,10 +1044,7 @@
           "kind": "initialize",
           "space": "graph",
           "description": "A starting bion draws its vision at random from the range and takes a random unoccupied node (one that finds none is removed at once), as the legacy initial rule Move to random location does.",
-          "targets": [
-            "drawVision",
-            "startNode"
-          ]
+          "targets": ["drawVision", "startNode"]
         },
         "drawVision": {
           "kind": "evaluate",
@@ -1257,9 +1058,7 @@
               "attribute": "maxVision"
             }
           ],
-          "targets": [
-            "keepVision"
-          ],
+          "targets": ["keepVision"],
           "description": "A vision drawn at random from the range."
         },
         "keepVision": {
@@ -1275,17 +1074,13 @@
           "selected": "start",
           "agent": "node",
           "space": "graph",
-          "targets": [
-            "startFree"
-          ]
+          "targets": ["startFree"]
         },
         "startFree": {
           "kind": "query",
           "selected": "startNode",
           "function": "available",
-          "targets": [
-            "startHere"
-          ]
+          "targets": ["startHere"]
         },
         "startHere": {
           "kind": "move",
@@ -1297,36 +1092,26 @@
           "space": "graph",
           "label": "Chase",
           "description": "Moves one link toward the nearest red bion within its vision, if that node is free (the blue bions prey on the red ones).",
-          "targets": [
-            "chasePick"
-          ]
+          "targets": ["chasePick"]
         },
         "chasePick": {
           "kind": "select",
           "selected": "chase",
           "agent": "red",
           "space": "graph",
-          "targets": [
-            "chaseDirection",
-            "chaseNearest",
-            "chaseWithin"
-          ]
+          "targets": ["chaseDirection", "chaseNearest", "chaseWithin"]
         },
         "chaseDirection": {
           "kind": "query",
           "selected": "chasePick",
           "function": "toward",
-          "targets": [
-            "chaseSees"
-          ]
+          "targets": ["chaseSees"]
         },
         "chaseNearest": {
           "kind": "query",
           "selected": "chasePick",
           "function": "nearest",
-          "targets": [
-            "chaseSees"
-          ]
+          "targets": ["chaseSees"]
         },
         "chaseWithin": {
           "kind": "query",
@@ -1338,16 +1123,12 @@
               "selected": "chase"
             }
           ],
-          "targets": [
-            "chaseSees"
-          ]
+          "targets": ["chaseSees"]
         },
         "chaseSees": {
           "kind": "all",
           "selected": "chasePick",
-          "targets": [
-            "chaseStep"
-          ]
+          "targets": ["chaseStep"]
         },
         "chaseStep": {
           "kind": "move",
@@ -1359,36 +1140,26 @@
           "space": "graph",
           "label": "Flee",
           "description": "Moves one link away from the nearest orange bion within its vision, if that node is free (the blue bions are preyed on by the orange ones).",
-          "targets": [
-            "fleePick"
-          ]
+          "targets": ["fleePick"]
         },
         "fleePick": {
           "kind": "select",
           "selected": "flee",
           "agent": "orange",
           "space": "graph",
-          "targets": [
-            "fleeDirection",
-            "fleeNearest",
-            "fleeWithin"
-          ]
+          "targets": ["fleeDirection", "fleeNearest", "fleeWithin"]
         },
         "fleeDirection": {
           "kind": "query",
           "selected": "fleePick",
           "function": "away",
-          "targets": [
-            "fleeSees"
-          ]
+          "targets": ["fleeSees"]
         },
         "fleeNearest": {
           "kind": "query",
           "selected": "fleePick",
           "function": "nearest",
-          "targets": [
-            "fleeSees"
-          ]
+          "targets": ["fleeSees"]
         },
         "fleeWithin": {
           "kind": "query",
@@ -1400,16 +1171,12 @@
               "selected": "flee"
             }
           ],
-          "targets": [
-            "fleeSees"
-          ]
+          "targets": ["fleeSees"]
         },
         "fleeSees": {
           "kind": "all",
           "selected": "fleePick",
-          "targets": [
-            "fleeStep"
-          ]
+          "targets": ["fleeStep"]
         },
         "fleeStep": {
           "kind": "move",
@@ -1421,33 +1188,25 @@
           "attribute": "blue.preyDistance",
           "space": "graph",
           "description": "How many links away the nearest red bion is.",
-          "targets": [
-            "closest"
-          ]
+          "targets": ["closest"]
         },
         "closest": {
           "kind": "select",
           "selected": "deriveDistance",
           "agent": "red",
           "space": "graph",
-          "targets": [
-            "closestNearest"
-          ]
+          "targets": ["closestNearest"]
         },
         "closestNearest": {
           "kind": "query",
           "selected": "closest",
           "function": "nearest",
-          "targets": [
-            "closestOne"
-          ]
+          "targets": ["closestOne"]
         },
         "closestOne": {
           "kind": "all",
           "selected": "closest",
-          "targets": [
-            "closestDistance"
-          ]
+          "targets": ["closestDistance"]
         },
         "closestDistance": {
           "kind": "evaluate",
@@ -1464,9 +1223,7 @@
             "paint": {
               "kind": "rule",
               "space": "graph",
-              "targets": [
-                "colour"
-              ]
+              "targets": ["colour"]
             },
             "colour": {
               "kind": "evaluate",
@@ -1486,9 +1243,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "fill"
-              ]
+              "targets": ["fill"]
             },
             "fill": {
               "kind": "evaluate",
@@ -1500,10 +1255,7 @@
       },
       "execution": {
         "order": "agent",
-        "rules": [
-          "chase",
-          "flee"
-        ]
+        "rules": ["chase", "flee"]
       }
     }
   }

@@ -31,11 +31,7 @@
       "kind": "build",
       "label": "Build StupidModel1",
       "pluralLabel": "Build StupidModel1s",
-      "targets": [
-        "createBugs",
-        "createHabitats",
-        "fillGrid"
-      ]
+      "targets": ["createBugs", "createHabitats", "fillGrid"]
     },
     "createBugs": {
       "kind": "create",
@@ -60,9 +56,7 @@
       "label": "Fill Grid",
       "pluralLabel": "Fill Grids",
       "selected": "buildStupidModel1",
-      "agents": [
-        "bug"
-      ],
+      "agents": ["bug"],
       "space": "grid2D",
       "fillAgent": "habitat"
     }
@@ -78,9 +72,7 @@
           "label": "Initialize",
           "pluralLabel": "Initializes",
           "space": "grid2D",
-          "targets": [
-            "randomHabitat"
-          ]
+          "targets": ["randomHabitat"]
         },
         "randomHabitat": {
           "kind": "select",
@@ -88,18 +80,14 @@
           "selected": "initialize",
           "agent": "habitat",
           "space": "grid2D",
-          "targets": [
-            "randomHabitatAvailableQuery"
-          ]
+          "targets": ["randomHabitatAvailableQuery"]
         },
         "randomHabitatAvailableQuery": {
           "kind": "query",
           "label": "Random Habitat: Available() Query",
           "selected": "randomHabitat",
           "function": "available",
-          "targets": [
-            "movetoHabitatinGrid2D"
-          ]
+          "targets": ["movetoHabitatinGrid2D"]
         },
         "movetoHabitatinGrid2D": {
           "kind": "move",
@@ -113,9 +101,7 @@
           "pluralLabel": "Bug Rules",
           "description": "Move to a neighboring space. (In this version we also have to manually notify the bug's broker. :( )",
           "space": "grid2D",
-          "targets": [
-            "nearbySpace"
-          ]
+          "targets": ["nearbySpace"]
         },
         "nearbySpace": {
           "kind": "select",
@@ -123,19 +109,14 @@
           "selected": "bugRule",
           "agent": "habitat",
           "space": "grid2D",
-          "targets": [
-            "habitatAvailable",
-            "habitatWItin"
-          ]
+          "targets": ["habitatAvailable", "habitatWItin"]
         },
         "habitatAvailable": {
           "kind": "query",
           "label": "Habitat Available",
           "selected": "nearbySpace",
           "function": "available",
-          "targets": [
-            "nearbySpace_HabitatAvailableAndHabitatWItin_"
-          ]
+          "targets": ["nearbySpace_HabitatAvailableAndHabitatWItin_"]
         },
         "habitatWItin": {
           "kind": "query",
@@ -148,17 +129,13 @@
               "selected": "bugRule"
             }
           ],
-          "targets": [
-            "nearbySpace_HabitatAvailableAndHabitatWItin_"
-          ]
+          "targets": ["nearbySpace_HabitatAvailableAndHabitatWItin_"]
         },
         "nearbySpace_HabitatAvailableAndHabitatWItin_": {
           "kind": "all",
           "label": "Nearby Space (Habitat Available & Habitat WItin)",
           "selected": "nearbySpace",
-          "targets": [
-            "movetoBuginGrid2D"
-          ]
+          "targets": ["movetoBuginGrid2D"]
         },
         "movetoBuginGrid2D": {
           "kind": "move",
@@ -178,27 +155,21 @@
               "label": "Bug Rule",
               "pluralLabel": "Bug Rules",
               "space": "grid2D",
-              "targets": [
-                "bugRuleColorRed"
-              ]
+              "targets": ["bugRuleColorRed"]
             },
             "bugRuleColorRed": {
               "kind": "evaluate",
               "label": "Bug Rule: Color Red()",
               "selected": "bugRule",
               "function": "colorRed",
-              "targets": [
-                "bugRuleShapeOval"
-              ]
+              "targets": ["bugRuleShapeOval"]
             },
             "bugRuleShapeOval": {
               "kind": "evaluate",
               "label": "Bug Rule: Shape Oval()",
               "selected": "bugRule",
               "function": "shapeOval",
-              "targets": [
-                "bugRuleGraphicFill"
-              ]
+              "targets": ["bugRuleGraphicFill"]
             },
             "bugRuleGraphicFill": {
               "kind": "evaluate",
@@ -226,27 +197,21 @@
               "label": "Habitat Rule",
               "pluralLabel": "Habitat Rules",
               "space": "grid2D",
-              "targets": [
-                "habitatRuleColorGreen"
-              ]
+              "targets": ["habitatRuleColorGreen"]
             },
             "habitatRuleColorGreen": {
               "kind": "evaluate",
               "label": "Habitat Rule: Color Green()",
               "selected": "habitatRule",
               "function": "colorGreen",
-              "targets": [
-                "habitatRuleShapeRectangle"
-              ]
+              "targets": ["habitatRuleShapeRectangle"]
             },
             "habitatRuleShapeRectangle": {
               "kind": "evaluate",
               "label": "Habitat Rule: Shape Rectangle()",
               "selected": "habitatRule",
               "function": "shapeRectangle",
-              "targets": [
-                "habitatRuleGraphicFill"
-              ]
+              "targets": ["habitatRuleGraphicFill"]
             },
             "habitatRuleGraphicFill": {
               "kind": "evaluate",
@@ -266,10 +231,7 @@
       "pluralLabel": "Grid 2Ds",
       "borderRule": "periodic",
       "neighborhood": "moore",
-      "dimensions": [
-        "width",
-        "height"
-      ],
+      "dimensions": ["width", "height"],
       "attributes": {
         "width": {
           "type": "integer",

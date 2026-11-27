@@ -17,9 +17,7 @@
     "spaces.territory.attributes.height.description": "The ring is one site high.",
     "spaces.territory.attributes.height.default": 1,
     "spaces.territory.attributes.height.max": 1,
-    "agents.tile.styles.tileStyle.acts.look.targets": [
-      "paint"
-    ],
+    "agents.tile.styles.tileStyle.acts.look.targets": ["paint"],
     "agents.tile.styles.tileStyle.acts.paint.inputs": [
       {
         "attribute": "tile.redEnergy"

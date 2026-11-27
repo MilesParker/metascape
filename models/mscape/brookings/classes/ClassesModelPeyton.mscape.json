@@ -22,15 +22,9 @@
     ]
   },
   "add": {
-    "acts.lowShare.targets": [
-      "lowComplement"
-    ],
-    "acts.mediumShare.targets": [
-      "mediumComplement"
-    ],
-    "acts.highShare.targets": [
-      "highComplement"
-    ],
+    "acts.lowShare.targets": ["lowComplement"],
+    "acts.mediumShare.targets": ["mediumComplement"],
+    "acts.highShare.targets": ["highComplement"],
     "acts.lowComplement": {
       "kind": "set",
       "selected": "createLow",

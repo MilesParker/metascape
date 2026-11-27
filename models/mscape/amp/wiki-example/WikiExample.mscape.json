@@ -30,10 +30,7 @@
       "kind": "build",
       "label": "Build WikiExample",
       "pluralLabel": "Build WikiExamples",
-      "targets": [
-        "createIndividuals",
-        "buildGrid2D"
-      ]
+      "targets": ["createIndividuals", "buildGrid2D"]
     },
     "createIndividuals": {
       "kind": "create",
@@ -49,9 +46,7 @@
       "label": "Build Grid 2D",
       "pluralLabel": "Build Grid 2Ds",
       "selected": "buildWikiExample",
-      "agents": [
-        "individual"
-      ],
+      "agents": ["individual"],
       "space": "city",
       "fillAgent": "block"
     }
@@ -84,9 +79,7 @@
           "kind": "rule",
           "label": "Find Partner",
           "pluralLabel": "Find Partners",
-          "targets": [
-            "partner"
-          ]
+          "targets": ["partner"]
         },
         "partner": {
           "kind": "select",
@@ -94,10 +87,7 @@
           "selected": "findPartner",
           "agent": "individual",
           "space": "city",
-          "targets": [
-            "partnerWithinVision",
-            "partnerAgeIdentical"
-          ]
+          "targets": ["partnerWithinVision", "partnerAgeIdentical"]
         },
         "partnerWithinVision": {
           "kind": "query",
@@ -110,9 +100,7 @@
               "selected": "findPartner"
             }
           ],
-          "targets": [
-            "partnerResult"
-          ]
+          "targets": ["partnerResult"]
         },
         "partnerNeighbor": {
           "kind": "select",
@@ -120,28 +108,21 @@
           "selected": "partner",
           "agent": "block",
           "space": "city",
-          "targets": [
-            "availableLocation",
-            "neighborLocation"
-          ]
+          "targets": ["availableLocation", "neighborLocation"]
         },
         "availableLocation": {
           "kind": "query",
           "label": "Available Location",
           "selected": "partnerNeighbor",
           "function": "available",
-          "targets": [
-            "locationResult"
-          ]
+          "targets": ["locationResult"]
         },
         "neighborLocation": {
           "kind": "query",
           "label": "Neighbor Location",
           "selected": "partnerNeighbor",
           "function": "neighbor",
-          "targets": [
-            "locationResult"
-          ]
+          "targets": ["locationResult"]
         },
         "moveIndividual": {
           "kind": "move",
@@ -154,10 +135,7 @@
           "label": "Initial State",
           "pluralLabel": "Initial States",
           "space": "city",
-          "targets": [
-            "initialStateRandomToLimit_MaximumAge_",
-            "initialStateRandomUnit"
-          ]
+          "targets": ["initialStateRandomToLimit_MaximumAge_", "initialStateRandomUnit"]
         },
         "setAgeToInitialStateRandomToLimit_MaximumAge_": {
           "kind": "set",
@@ -178,18 +156,14 @@
               "attribute": "maximumAge"
             }
           ],
-          "targets": [
-            "setAgeToInitialStateRandomToLimit_MaximumAge_"
-          ]
+          "targets": ["setAgeToInitialStateRandomToLimit_MaximumAge_"]
         },
         "initialMovement": {
           "kind": "initialize",
           "label": "Initial Movement",
           "pluralLabel": "Initial Movements",
           "space": "city",
-          "targets": [
-            "individual"
-          ]
+          "targets": ["individual"]
         },
         "individual": {
           "kind": "select",
@@ -197,18 +171,14 @@
           "selected": "initialMovement",
           "agent": "block",
           "space": "city",
-          "targets": [
-            "individualAvailableQuery"
-          ]
+          "targets": ["individualAvailableQuery"]
         },
         "individualAvailableQuery": {
           "kind": "query",
           "label": "Individual: Available() Query",
           "selected": "individual",
           "function": "available",
-          "targets": [
-            "moveIndividualCopy"
-          ]
+          "targets": ["moveIndividualCopy"]
         },
         "moveIndividualCopy": {
           "kind": "move",
@@ -221,9 +191,7 @@
           "label": "Initial State: Random Unit()",
           "selected": "initialState",
           "function": "randomUnit",
-          "targets": [
-            "setWealthToInitialStateRandomUnit"
-          ]
+          "targets": ["setWealthToInitialStateRandomUnit"]
         },
         "setWealthToInitialStateRandomUnit": {
           "kind": "set",
@@ -248,25 +216,19 @@
               "attribute": "individual.age"
             }
           ],
-          "targets": [
-            "partnerResult"
-          ]
+          "targets": ["partnerResult"]
         },
         "locationResult": {
           "kind": "all",
           "label": "Location Result",
           "selected": "partnerNeighbor",
-          "targets": [
-            "moveIndividual"
-          ]
+          "targets": ["moveIndividual"]
         },
         "partnerResult": {
           "kind": "all",
           "label": "Partner Result",
           "selected": "partner",
-          "targets": [
-            "partnerNeighbor"
-          ]
+          "targets": ["partnerNeighbor"]
         }
       },
       "styles": {
@@ -280,9 +242,7 @@
               "label": "Individual Rule",
               "pluralLabel": "Individual Rules",
               "space": "city",
-              "targets": [
-                "individualRuleColorRGB_WealthUnitUnit_"
-              ]
+              "targets": ["individualRuleColorRGB_WealthUnitUnit_"]
             },
             "individualRuleGraphicFill": {
               "kind": "evaluate",
@@ -295,9 +255,7 @@
               "label": "Individual Rule: Shape Oval()",
               "selected": "individualRule",
               "function": "shapeOval",
-              "targets": [
-                "individualRuleGraphicFill"
-              ]
+              "targets": ["individualRuleGraphicFill"]
             },
             "individualRuleColorRGB_WealthUnitUnit_": {
               "kind": "evaluate",
@@ -315,9 +273,7 @@
                   "constant": "unit"
                 }
               ],
-              "targets": [
-                "individualRuleShapeOval"
-              ]
+              "targets": ["individualRuleShapeOval"]
             }
           }
         }
@@ -336,10 +292,7 @@
       "label": "City",
       "pluralLabel": "Citys",
       "neighborhood": "moore",
-      "dimensions": [
-        "width",
-        "height"
-      ],
+      "dimensions": ["width", "height"],
       "attributes": {
         "width": {
           "type": "integer",

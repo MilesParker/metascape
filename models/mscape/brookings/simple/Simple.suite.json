@@ -6,9 +6,7 @@
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
-  "tags": [
-    "tutorial"
-  ],
+  "tags": ["tutorial"],
   "provenance": {
     "portedFrom": "Ascape 5.6.1, edu.brook.Simple.Simple",
     "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.",

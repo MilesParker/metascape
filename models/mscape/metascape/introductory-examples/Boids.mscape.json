@@ -76,10 +76,7 @@
       "label": "Flock",
       "description": "A square plane whose edges are joined up.",
       "borderRule": "periodic",
-      "dimensions": [
-        "size",
-        "size"
-      ],
+      "dimensions": ["size", "size"],
       "attributes": {
         "size": {
           "type": "real",
@@ -96,10 +93,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the boids and the plane they fly over.",
-      "targets": [
-        "makeBoids",
-        "fillWorld"
-      ]
+      "targets": ["makeBoids", "fillWorld"]
     },
     "makeBoids": {
       "kind": "create",
@@ -113,9 +107,7 @@
       "kind": "buildSpace",
       "selected": "setUp",
       "space": "world",
-      "agents": [
-        "boid"
-      ]
+      "agents": ["boid"]
     }
   },
   "agents": {
@@ -215,9 +207,7 @@
           "kind": "initialize",
           "space": "world",
           "description": "A boid starts on a random heading, at a speed between half the maximum and the maximum.",
-          "targets": [
-            "keepVx"
-          ]
+          "targets": ["keepVx"]
         },
         "halfUnit": {
           "kind": "evaluate",
@@ -313,9 +303,7 @@
           "parameter": {
             "evaluate": "startVx"
           },
-          "targets": [
-            "keepVy"
-          ]
+          "targets": ["keepVy"]
         },
         "keepVy": {
           "kind": "set",
@@ -348,11 +336,7 @@
           "label": "Steer",
           "description": "Steers away from crowding, toward the mean heading and toward the centre of the neighbours in sight; the new velocity is kept apart until every boid has worked out its own.",
           "space": "world",
-          "targets": [
-            "zero_sepX",
-            "keepNextVx",
-            "keepNextVy"
-          ]
+          "targets": ["zero_sepX", "keepNextVx", "keepNextVy"]
         },
         "zero_sepX": {
           "kind": "set",
@@ -362,9 +346,7 @@
             "literal": 0,
             "type": "real"
           },
-          "targets": [
-            "zero_sepY"
-          ]
+          "targets": ["zero_sepY"]
         },
         "zero_sepY": {
           "kind": "set",
@@ -374,9 +356,7 @@
             "literal": 0,
             "type": "real"
           },
-          "targets": [
-            "zero_sumVx"
-          ]
+          "targets": ["zero_sumVx"]
         },
         "zero_sumVx": {
           "kind": "set",
@@ -386,9 +366,7 @@
             "literal": 0,
             "type": "real"
           },
-          "targets": [
-            "zero_sumVy"
-          ]
+          "targets": ["zero_sumVy"]
         },
         "zero_sumVy": {
           "kind": "set",
@@ -398,9 +376,7 @@
             "literal": 0,
             "type": "real"
           },
-          "targets": [
-            "zero_cohX"
-          ]
+          "targets": ["zero_cohX"]
         },
         "zero_cohX": {
           "kind": "set",
@@ -410,9 +386,7 @@
             "literal": 0,
             "type": "real"
           },
-          "targets": [
-            "zero_cohY"
-          ]
+          "targets": ["zero_cohY"]
         },
         "zero_cohY": {
           "kind": "set",
@@ -422,9 +396,7 @@
             "literal": 0,
             "type": "real"
           },
-          "targets": [
-            "zero_seen"
-          ]
+          "targets": ["zero_seen"]
         },
         "zero_seen": {
           "kind": "set",
@@ -433,19 +405,14 @@
           "parameter": {
             "literal": 0
           },
-          "targets": [
-            "neighbour"
-          ]
+          "targets": ["neighbour"]
         },
         "neighbour": {
           "kind": "select",
           "selected": "steer",
           "agent": "boid",
           "space": "world",
-          "targets": [
-            "neighbourWithin",
-            "neighbourEvery"
-          ]
+          "targets": ["neighbourWithin", "neighbourEvery"]
         },
         "neighbourWithin": {
           "kind": "query",
@@ -456,17 +423,13 @@
               "attribute": "vision"
             }
           ],
-          "targets": [
-            "neighbourSees"
-          ]
+          "targets": ["neighbourSees"]
         },
         "neighbourEvery": {
           "kind": "query",
           "selected": "neighbour",
           "function": "all",
-          "targets": [
-            "neighbourSees"
-          ]
+          "targets": ["neighbourSees"]
         },
         "neighbourSees": {
           "kind": "all",
@@ -690,9 +653,7 @@
               "attribute": "minSeparation"
             }
           ],
-          "targets": [
-            "crowdingBoth"
-          ]
+          "targets": ["crowdingBoth"]
         },
         "crowdingPositive": {
           "kind": "query",
@@ -707,17 +668,12 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "crowdingBoth"
-          ]
+          "targets": ["crowdingBoth"]
         },
         "crowdingBoth": {
           "kind": "all",
           "selected": "neighbour",
-          "targets": [
-            "keepSepX",
-            "keepSepY"
-          ]
+          "targets": ["keepSepX", "keepSepY"]
         },
         "closeness": {
           "kind": "evaluate",
@@ -1378,9 +1334,7 @@
           "label": "Fly",
           "description": "Takes the new velocity and moves by it, the plane being periodic.",
           "space": "world",
-          "targets": [
-            "takeVx"
-          ]
+          "targets": ["takeVx"]
         },
         "takeVx": {
           "kind": "set",
@@ -1390,9 +1344,7 @@
             "attribute": "boid.nextVx",
             "selected": "fly"
           },
-          "targets": [
-            "takeVy"
-          ]
+          "targets": ["takeVy"]
         },
         "takeVy": {
           "kind": "set",
@@ -1402,9 +1354,7 @@
             "attribute": "boid.nextVy",
             "selected": "fly"
           },
-          "targets": [
-            "flyAlong"
-          ]
+          "targets": ["flyAlong"]
         },
         "flyHeading": {
           "kind": "evaluate",
@@ -1450,50 +1400,38 @@
           "kind": "derive",
           "description": "The first coordinate of the direction the boid goes in, as a vector of length 1.",
           "attribute": "boid.unitX",
-          "targets": [
-            "unitXValue"
-          ]
+          "targets": ["unitXValue"]
         },
         "deriveUnitY": {
           "kind": "derive",
           "description": "The second coordinate of the direction the boid goes in, as a vector of length 1.",
           "attribute": "boid.unitY",
-          "targets": [
-            "unitYValue"
-          ]
+          "targets": ["unitYValue"]
         },
         "deriveNearest": {
           "kind": "derive",
           "description": "How far the nearest other boid is.",
           "attribute": "boid.nearestDistance",
           "space": "world",
-          "targets": [
-            "closest"
-          ]
+          "targets": ["closest"]
         },
         "closest": {
           "kind": "select",
           "selected": "deriveNearest",
           "agent": "boid",
           "space": "world",
-          "targets": [
-            "closestNearest"
-          ]
+          "targets": ["closestNearest"]
         },
         "closestNearest": {
           "kind": "query",
           "selected": "closest",
           "function": "nearest",
-          "targets": [
-            "closestOne"
-          ]
+          "targets": ["closestOne"]
         },
         "closestOne": {
           "kind": "all",
           "selected": "closest",
-          "targets": [
-            "closestDistance"
-          ]
+          "targets": ["closestDistance"]
         },
         "closestDistance": {
           "kind": "evaluate",
@@ -1567,9 +1505,7 @@
             "paint": {
               "kind": "rule",
               "space": "world",
-              "targets": [
-                "colour"
-              ]
+              "targets": ["colour"]
             },
             "angle": {
               "kind": "evaluate",
@@ -1743,9 +1679,7 @@
                   "evaluate": "blue"
                 }
               ],
-              "targets": [
-                "fill"
-              ]
+              "targets": ["fill"]
             },
             "fill": {
               "kind": "evaluate",
@@ -1757,10 +1691,7 @@
       },
       "execution": {
         "order": "rule",
-        "rules": [
-          "steer",
-          "fly"
-        ]
+        "rules": ["steer", "fly"]
       }
     }
   }

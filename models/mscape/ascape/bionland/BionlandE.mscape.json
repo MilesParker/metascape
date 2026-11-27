@@ -5,9 +5,7 @@
   "label": "Bionland: Step E",
   "description": "Each species leaves a coloured energy on the tile it stands on, and eats the energy of the other two species from its tile; the tile colour mixes the three energies. (Ascape org.ascape.examples.bionland.Model_E. Step E: adds tile energies, the leave-energy rule, consume-energy rules and the leakage and consumption parameters. Authors and citation are not stated in the sources.)",
   "replace": {
-    "agents.tile.styles.tileStyle.acts.look.targets": [
-      "redAndOrange"
-    ],
+    "agents.tile.styles.tileStyle.acts.look.targets": ["redAndOrange"],
     "agents.tile.styles.tileStyle.acts.paint.inputs": [
       {
         "evaluate": "redAndOrange"
@@ -91,9 +89,7 @@
           "attribute": "tile.orangeEnergy"
         }
       ],
-      "targets": [
-        "orangeShade"
-      ]
+      "targets": ["orangeShade"]
     },
     "agents.tile.styles.tileStyle.acts.orangeShade": {
       "kind": "evaluate",
@@ -109,35 +105,27 @@
           "type": "real"
         }
       ],
-      "targets": [
-        "paint"
-      ]
+      "targets": ["paint"]
     },
     "agents.red.acts.consumeOrange": {
       "kind": "rule",
       "label": "Consume Orange Energy",
       "description": "Eats up to the bion energy consumption of the orange energy on its tile, which the tile loses.",
       "space": "territory",
-      "targets": [
-        "underfootOrange"
-      ]
+      "targets": ["underfootOrange"]
     },
     "agents.red.acts.underfootOrange": {
       "kind": "select",
       "selected": "consumeOrange",
       "agent": "tile",
       "space": "territory",
-      "targets": [
-        "underfootOrangeHere"
-      ]
+      "targets": ["underfootOrangeHere"]
     },
     "agents.red.acts.underfootOrangeHere": {
       "kind": "query",
       "selected": "underfootOrange",
       "function": "here",
-      "targets": [
-        "eatenOrange"
-      ]
+      "targets": ["eatenOrange"]
     },
     "agents.red.acts.eatenOrange": {
       "kind": "evaluate",
@@ -153,9 +141,7 @@
           "attribute": "bionEnergyConsumption"
         }
       ],
-      "targets": [
-        "leftOrange"
-      ]
+      "targets": ["leftOrange"]
     },
     "agents.red.acts.leftOrange": {
       "kind": "evaluate",
@@ -170,9 +156,7 @@
           "evaluate": "eatenOrange"
         }
       ],
-      "targets": [
-        "keepLeftOrange"
-      ]
+      "targets": ["keepLeftOrange"]
     },
     "agents.red.acts.keepLeftOrange": {
       "kind": "set",
@@ -187,26 +171,20 @@
       "label": "Consume Blue Energy",
       "description": "Eats up to the bion energy consumption of the blue energy on its tile, which the tile loses.",
       "space": "territory",
-      "targets": [
-        "underfootBlue"
-      ]
+      "targets": ["underfootBlue"]
     },
     "agents.red.acts.underfootBlue": {
       "kind": "select",
       "selected": "consumeBlue",
       "agent": "tile",
       "space": "territory",
-      "targets": [
-        "underfootBlueHere"
-      ]
+      "targets": ["underfootBlueHere"]
     },
     "agents.red.acts.underfootBlueHere": {
       "kind": "query",
       "selected": "underfootBlue",
       "function": "here",
-      "targets": [
-        "eatenBlue"
-      ]
+      "targets": ["eatenBlue"]
     },
     "agents.red.acts.eatenBlue": {
       "kind": "evaluate",
@@ -222,9 +200,7 @@
           "attribute": "bionEnergyConsumption"
         }
       ],
-      "targets": [
-        "leftBlue"
-      ]
+      "targets": ["leftBlue"]
     },
     "agents.red.acts.leftBlue": {
       "kind": "evaluate",
@@ -239,9 +215,7 @@
           "evaluate": "eatenBlue"
         }
       ],
-      "targets": [
-        "keepLeftBlue"
-      ]
+      "targets": ["keepLeftBlue"]
     },
     "agents.red.acts.keepLeftBlue": {
       "kind": "set",
@@ -256,26 +230,20 @@
       "label": "Leave Energy",
       "description": "Leaves the leakage as energy of its own species on its tile, to a full tile of 1.",
       "space": "territory",
-      "targets": [
-        "underfootLeave"
-      ]
+      "targets": ["underfootLeave"]
     },
     "agents.red.acts.underfootLeave": {
       "kind": "select",
       "selected": "leaveEnergy",
       "agent": "tile",
       "space": "territory",
-      "targets": [
-        "hereLeave"
-      ]
+      "targets": ["hereLeave"]
     },
     "agents.red.acts.hereLeave": {
       "kind": "query",
       "selected": "underfootLeave",
       "function": "here",
-      "targets": [
-        "grown"
-      ]
+      "targets": ["grown"]
     },
     "agents.red.acts.grown": {
       "kind": "evaluate",
@@ -290,9 +258,7 @@
           "attribute": "bionEnergyLeakage"
         }
       ],
-      "targets": [
-        "capped"
-      ]
+      "targets": ["capped"]
     },
     "agents.red.acts.capped": {
       "kind": "evaluate",
@@ -308,9 +274,7 @@
           "type": "real"
         }
       ],
-      "targets": [
-        "keepCapped"
-      ]
+      "targets": ["keepCapped"]
     },
     "agents.red.acts.keepCapped": {
       "kind": "set",
@@ -325,26 +289,20 @@
       "label": "Consume Red Energy",
       "description": "Eats up to the bion energy consumption of the red energy on its tile, which the tile loses.",
       "space": "territory",
-      "targets": [
-        "underfootRed"
-      ]
+      "targets": ["underfootRed"]
     },
     "agents.orange.acts.underfootRed": {
       "kind": "select",
       "selected": "consumeRed",
       "agent": "tile",
       "space": "territory",
-      "targets": [
-        "underfootRedHere"
-      ]
+      "targets": ["underfootRedHere"]
     },
     "agents.orange.acts.underfootRedHere": {
       "kind": "query",
       "selected": "underfootRed",
       "function": "here",
-      "targets": [
-        "eatenRed"
-      ]
+      "targets": ["eatenRed"]
     },
     "agents.orange.acts.eatenRed": {
       "kind": "evaluate",
@@ -360,9 +318,7 @@
           "attribute": "bionEnergyConsumption"
         }
       ],
-      "targets": [
-        "leftRed"
-      ]
+      "targets": ["leftRed"]
     },
     "agents.orange.acts.leftRed": {
       "kind": "evaluate",
@@ -377,9 +333,7 @@
           "evaluate": "eatenRed"
         }
       ],
-      "targets": [
-        "keepLeftRed"
-      ]
+      "targets": ["keepLeftRed"]
     },
     "agents.orange.acts.keepLeftRed": {
       "kind": "set",
@@ -394,26 +348,20 @@
       "label": "Consume Blue Energy",
       "description": "Eats up to the bion energy consumption of the blue energy on its tile, which the tile loses.",
       "space": "territory",
-      "targets": [
-        "underfootBlue"
-      ]
+      "targets": ["underfootBlue"]
     },
     "agents.orange.acts.underfootBlue": {
       "kind": "select",
       "selected": "consumeBlue",
       "agent": "tile",
       "space": "territory",
-      "targets": [
-        "underfootBlueHere"
-      ]
+      "targets": ["underfootBlueHere"]
     },
     "agents.orange.acts.underfootBlueHere": {
       "kind": "query",
       "selected": "underfootBlue",
       "function": "here",
-      "targets": [
-        "eatenBlue"
-      ]
+      "targets": ["eatenBlue"]
     },
     "agents.orange.acts.eatenBlue": {
       "kind": "evaluate",
@@ -429,9 +377,7 @@
           "attribute": "bionEnergyConsumption"
         }
       ],
-      "targets": [
-        "leftBlue"
-      ]
+      "targets": ["leftBlue"]
     },
     "agents.orange.acts.leftBlue": {
       "kind": "evaluate",
@@ -446,9 +392,7 @@
           "evaluate": "eatenBlue"
         }
       ],
-      "targets": [
-        "keepLeftBlue"
-      ]
+      "targets": ["keepLeftBlue"]
     },
     "agents.orange.acts.keepLeftBlue": {
       "kind": "set",
@@ -463,26 +407,20 @@
       "label": "Leave Energy",
       "description": "Leaves the leakage as energy of its own species on its tile, to a full tile of 1.",
       "space": "territory",
-      "targets": [
-        "underfootLeave"
-      ]
+      "targets": ["underfootLeave"]
     },
     "agents.orange.acts.underfootLeave": {
       "kind": "select",
       "selected": "leaveEnergy",
       "agent": "tile",
       "space": "territory",
-      "targets": [
-        "hereLeave"
-      ]
+      "targets": ["hereLeave"]
     },
     "agents.orange.acts.hereLeave": {
       "kind": "query",
       "selected": "underfootLeave",
       "function": "here",
-      "targets": [
-        "grown"
-      ]
+      "targets": ["grown"]
     },
     "agents.orange.acts.grown": {
       "kind": "evaluate",
@@ -497,9 +435,7 @@
           "attribute": "bionEnergyLeakage"
         }
       ],
-      "targets": [
-        "capped"
-      ]
+      "targets": ["capped"]
     },
     "agents.orange.acts.capped": {
       "kind": "evaluate",
@@ -515,9 +451,7 @@
           "type": "real"
         }
       ],
-      "targets": [
-        "keepCapped"
-      ]
+      "targets": ["keepCapped"]
     },
     "agents.orange.acts.keepCapped": {
       "kind": "set",
@@ -532,26 +466,20 @@
       "label": "Consume Red Energy",
       "description": "Eats up to the bion energy consumption of the red energy on its tile, which the tile loses.",
       "space": "territory",
-      "targets": [
-        "underfootRed"
-      ]
+      "targets": ["underfootRed"]
     },
     "agents.blue.acts.underfootRed": {
       "kind": "select",
       "selected": "consumeRed",
       "agent": "tile",
       "space": "territory",
-      "targets": [
-        "underfootRedHere"
-      ]
+      "targets": ["underfootRedHere"]
     },
     "agents.blue.acts.underfootRedHere": {
       "kind": "query",
       "selected": "underfootRed",
       "function": "here",
-      "targets": [
-        "eatenRed"
-      ]
+      "targets": ["eatenRed"]
     },
     "agents.blue.acts.eatenRed": {
       "kind": "evaluate",
@@ -567,9 +495,7 @@
           "attribute": "bionEnergyConsumption"
         }
       ],
-      "targets": [
-        "leftRed"
-      ]
+      "targets": ["leftRed"]
     },
     "agents.blue.acts.leftRed": {
       "kind": "evaluate",
@@ -584,9 +510,7 @@
           "evaluate": "eatenRed"
         }
       ],
-      "targets": [
-        "keepLeftRed"
-      ]
+      "targets": ["keepLeftRed"]
     },
     "agents.blue.acts.keepLeftRed": {
       "kind": "set",
@@ -601,26 +525,20 @@
       "label": "Consume Orange Energy",
       "description": "Eats up to the bion energy consumption of the orange energy on its tile, which the tile loses.",
       "space": "territory",
-      "targets": [
-        "underfootOrange"
-      ]
+      "targets": ["underfootOrange"]
     },
     "agents.blue.acts.underfootOrange": {
       "kind": "select",
       "selected": "consumeOrange",
       "agent": "tile",
       "space": "territory",
-      "targets": [
-        "underfootOrangeHere"
-      ]
+      "targets": ["underfootOrangeHere"]
     },
     "agents.blue.acts.underfootOrangeHere": {
       "kind": "query",
       "selected": "underfootOrange",
       "function": "here",
-      "targets": [
-        "eatenOrange"
-      ]
+      "targets": ["eatenOrange"]
     },
     "agents.blue.acts.eatenOrange": {
       "kind": "evaluate",
@@ -636,9 +554,7 @@
           "attribute": "bionEnergyConsumption"
         }
       ],
-      "targets": [
-        "leftOrange"
-      ]
+      "targets": ["leftOrange"]
     },
     "agents.blue.acts.leftOrange": {
       "kind": "evaluate",
@@ -653,9 +569,7 @@
           "evaluate": "eatenOrange"
         }
       ],
-      "targets": [
-        "keepLeftOrange"
-      ]
+      "targets": ["keepLeftOrange"]
     },
     "agents.blue.acts.keepLeftOrange": {
       "kind": "set",
@@ -670,26 +584,20 @@
       "label": "Leave Energy",
       "description": "Leaves the leakage as energy of its own species on its tile, to a full tile of 1.",
       "space": "territory",
-      "targets": [
-        "underfootLeave"
-      ]
+      "targets": ["underfootLeave"]
     },
     "agents.blue.acts.underfootLeave": {
       "kind": "select",
       "selected": "leaveEnergy",
       "agent": "tile",
       "space": "territory",
-      "targets": [
-        "hereLeave"
-      ]
+      "targets": ["hereLeave"]
     },
     "agents.blue.acts.hereLeave": {
       "kind": "query",
       "selected": "underfootLeave",
       "function": "here",
-      "targets": [
-        "grown"
-      ]
+      "targets": ["grown"]
     },
     "agents.blue.acts.grown": {
       "kind": "evaluate",
@@ -704,9 +612,7 @@
           "attribute": "bionEnergyLeakage"
         }
       ],
-      "targets": [
-        "capped"
-      ]
+      "targets": ["capped"]
     },
     "agents.blue.acts.capped": {
       "kind": "evaluate",
@@ -722,9 +628,7 @@
           "type": "real"
         }
       ],
-      "targets": [
-        "keepCapped"
-      ]
+      "targets": ["keepCapped"]
     },
     "agents.blue.acts.keepCapped": {
       "kind": "set",

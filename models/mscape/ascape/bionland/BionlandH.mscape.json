@@ -28,9 +28,7 @@
     "agents.blue.acts.nearestOrangeStep"
   ],
   "replace": {
-    "agents.red.acts.hereLeave.targets": [
-      "cost"
-    ],
+    "agents.red.acts.hereLeave.targets": ["cost"],
     "agents.red.acts.paid.inputs": [
       {
         "attribute": "red.storedEnergy"
@@ -49,9 +47,7 @@
       "fission",
       "death"
     ],
-    "agents.orange.acts.hereLeave.targets": [
-      "cost"
-    ],
+    "agents.orange.acts.hereLeave.targets": ["cost"],
     "agents.orange.acts.paid.inputs": [
       {
         "attribute": "orange.storedEnergy"
@@ -70,9 +66,7 @@
       "fission",
       "death"
     ],
-    "agents.blue.acts.hereLeave.targets": [
-      "cost"
-    ],
+    "agents.blue.acts.hereLeave.targets": ["cost"],
     "agents.blue.acts.paid.inputs": [
       {
         "attribute": "blue.storedEnergy"
@@ -106,9 +100,7 @@
       "label": "Move Toward Orange Energy",
       "description": "Moves one step toward the site, within its vision, with the most orange energy (its own included), if that site is free.",
       "space": "territory",
-      "targets": [
-        "richestOrange"
-      ]
+      "targets": ["richestOrange"]
     },
     "agents.red.acts.richestOrange": {
       "kind": "select",
@@ -126,9 +118,7 @@
       "kind": "query",
       "selected": "richestOrange",
       "function": "toward",
-      "targets": [
-        "richestOrangeSees"
-      ]
+      "targets": ["richestOrangeSees"]
     },
     "agents.red.acts.richestOrangePick": {
       "kind": "query",
@@ -139,9 +129,7 @@
           "attribute": "tile.orangeEnergy"
         }
       ],
-      "targets": [
-        "richestOrangeSees"
-      ]
+      "targets": ["richestOrangeSees"]
     },
     "agents.red.acts.richestOrangeWithin": {
       "kind": "query",
@@ -153,24 +141,18 @@
           "selected": "moveTowardOrangeEnergy"
         }
       ],
-      "targets": [
-        "richestOrangeSees"
-      ]
+      "targets": ["richestOrangeSees"]
     },
     "agents.red.acts.richestOrangeSelf": {
       "kind": "query",
       "selected": "richestOrange",
       "function": "includeSelf",
-      "targets": [
-        "richestOrangeSees"
-      ]
+      "targets": ["richestOrangeSees"]
     },
     "agents.red.acts.richestOrangeSees": {
       "kind": "all",
       "selected": "richestOrange",
-      "targets": [
-        "richestOrangeStep"
-      ]
+      "targets": ["richestOrangeStep"]
     },
     "agents.red.acts.richestOrangeStep": {
       "kind": "move",
@@ -182,29 +164,20 @@
       "label": "Move Away Blue Energy",
       "description": "Moves one step away from the site, within its vision, with the most blue energy (its own included), if that site is free.",
       "space": "territory",
-      "targets": [
-        "richestBlue"
-      ]
+      "targets": ["richestBlue"]
     },
     "agents.red.acts.richestBlue": {
       "kind": "select",
       "selected": "moveAwayBlueEnergy",
       "agent": "tile",
       "space": "territory",
-      "targets": [
-        "richestBlueDirection",
-        "richestBluePick",
-        "richestBlueWithin",
-        "richestBlueSelf"
-      ]
+      "targets": ["richestBlueDirection", "richestBluePick", "richestBlueWithin", "richestBlueSelf"]
     },
     "agents.red.acts.richestBlueDirection": {
       "kind": "query",
       "selected": "richestBlue",
       "function": "away",
-      "targets": [
-        "richestBlueSees"
-      ]
+      "targets": ["richestBlueSees"]
     },
     "agents.red.acts.richestBluePick": {
       "kind": "query",
@@ -215,9 +188,7 @@
           "attribute": "tile.blueEnergy"
         }
       ],
-      "targets": [
-        "richestBlueSees"
-      ]
+      "targets": ["richestBlueSees"]
     },
     "agents.red.acts.richestBlueWithin": {
       "kind": "query",
@@ -229,24 +200,18 @@
           "selected": "moveAwayBlueEnergy"
         }
       ],
-      "targets": [
-        "richestBlueSees"
-      ]
+      "targets": ["richestBlueSees"]
     },
     "agents.red.acts.richestBlueSelf": {
       "kind": "query",
       "selected": "richestBlue",
       "function": "includeSelf",
-      "targets": [
-        "richestBlueSees"
-      ]
+      "targets": ["richestBlueSees"]
     },
     "agents.red.acts.richestBlueSees": {
       "kind": "all",
       "selected": "richestBlue",
-      "targets": [
-        "richestBlueStep"
-      ]
+      "targets": ["richestBlueStep"]
     },
     "agents.red.acts.richestBlueStep": {
       "kind": "move",
@@ -266,38 +231,27 @@
           "attribute": "bionEnergyGain"
         }
       ],
-      "targets": [
-        "paid"
-      ]
+      "targets": ["paid"]
     },
     "agents.orange.acts.moveTowardBlueEnergy": {
       "kind": "rule",
       "label": "Move Toward Blue Energy",
       "description": "Moves one step toward the site, within its vision, with the most blue energy (its own included), if that site is free.",
       "space": "territory",
-      "targets": [
-        "richestBlue"
-      ]
+      "targets": ["richestBlue"]
     },
     "agents.orange.acts.richestBlue": {
       "kind": "select",
       "selected": "moveTowardBlueEnergy",
       "agent": "tile",
       "space": "territory",
-      "targets": [
-        "richestBlueDirection",
-        "richestBluePick",
-        "richestBlueWithin",
-        "richestBlueSelf"
-      ]
+      "targets": ["richestBlueDirection", "richestBluePick", "richestBlueWithin", "richestBlueSelf"]
     },
     "agents.orange.acts.richestBlueDirection": {
       "kind": "query",
       "selected": "richestBlue",
       "function": "toward",
-      "targets": [
-        "richestBlueSees"
-      ]
+      "targets": ["richestBlueSees"]
     },
     "agents.orange.acts.richestBluePick": {
       "kind": "query",
@@ -308,9 +262,7 @@
           "attribute": "tile.blueEnergy"
         }
       ],
-      "targets": [
-        "richestBlueSees"
-      ]
+      "targets": ["richestBlueSees"]
     },
     "agents.orange.acts.richestBlueWithin": {
       "kind": "query",
@@ -322,24 +274,18 @@
           "selected": "moveTowardBlueEnergy"
         }
       ],
-      "targets": [
-        "richestBlueSees"
-      ]
+      "targets": ["richestBlueSees"]
     },
     "agents.orange.acts.richestBlueSelf": {
       "kind": "query",
       "selected": "richestBlue",
       "function": "includeSelf",
-      "targets": [
-        "richestBlueSees"
-      ]
+      "targets": ["richestBlueSees"]
     },
     "agents.orange.acts.richestBlueSees": {
       "kind": "all",
       "selected": "richestBlue",
-      "targets": [
-        "richestBlueStep"
-      ]
+      "targets": ["richestBlueStep"]
     },
     "agents.orange.acts.richestBlueStep": {
       "kind": "move",
@@ -351,29 +297,20 @@
       "label": "Move Away Red Energy",
       "description": "Moves one step away from the site, within its vision, with the most red energy (its own included), if that site is free.",
       "space": "territory",
-      "targets": [
-        "richestRed"
-      ]
+      "targets": ["richestRed"]
     },
     "agents.orange.acts.richestRed": {
       "kind": "select",
       "selected": "moveAwayRedEnergy",
       "agent": "tile",
       "space": "territory",
-      "targets": [
-        "richestRedDirection",
-        "richestRedPick",
-        "richestRedWithin",
-        "richestRedSelf"
-      ]
+      "targets": ["richestRedDirection", "richestRedPick", "richestRedWithin", "richestRedSelf"]
     },
     "agents.orange.acts.richestRedDirection": {
       "kind": "query",
       "selected": "richestRed",
       "function": "away",
-      "targets": [
-        "richestRedSees"
-      ]
+      "targets": ["richestRedSees"]
     },
     "agents.orange.acts.richestRedPick": {
       "kind": "query",
@@ -384,9 +321,7 @@
           "attribute": "tile.redEnergy"
         }
       ],
-      "targets": [
-        "richestRedSees"
-      ]
+      "targets": ["richestRedSees"]
     },
     "agents.orange.acts.richestRedWithin": {
       "kind": "query",
@@ -398,24 +333,18 @@
           "selected": "moveAwayRedEnergy"
         }
       ],
-      "targets": [
-        "richestRedSees"
-      ]
+      "targets": ["richestRedSees"]
     },
     "agents.orange.acts.richestRedSelf": {
       "kind": "query",
       "selected": "richestRed",
       "function": "includeSelf",
-      "targets": [
-        "richestRedSees"
-      ]
+      "targets": ["richestRedSees"]
     },
     "agents.orange.acts.richestRedSees": {
       "kind": "all",
       "selected": "richestRed",
-      "targets": [
-        "richestRedStep"
-      ]
+      "targets": ["richestRedStep"]
     },
     "agents.orange.acts.richestRedStep": {
       "kind": "move",
@@ -435,38 +364,27 @@
           "attribute": "bionEnergyGain"
         }
       ],
-      "targets": [
-        "paid"
-      ]
+      "targets": ["paid"]
     },
     "agents.blue.acts.moveTowardRedEnergy": {
       "kind": "rule",
       "label": "Move Toward Red Energy",
       "description": "Moves one step toward the site, within its vision, with the most red energy (its own included), if that site is free.",
       "space": "territory",
-      "targets": [
-        "richestRed"
-      ]
+      "targets": ["richestRed"]
     },
     "agents.blue.acts.richestRed": {
       "kind": "select",
       "selected": "moveTowardRedEnergy",
       "agent": "tile",
       "space": "territory",
-      "targets": [
-        "richestRedDirection",
-        "richestRedPick",
-        "richestRedWithin",
-        "richestRedSelf"
-      ]
+      "targets": ["richestRedDirection", "richestRedPick", "richestRedWithin", "richestRedSelf"]
     },
     "agents.blue.acts.richestRedDirection": {
       "kind": "query",
       "selected": "richestRed",
       "function": "toward",
-      "targets": [
-        "richestRedSees"
-      ]
+      "targets": ["richestRedSees"]
     },
     "agents.blue.acts.richestRedPick": {
       "kind": "query",
@@ -477,9 +395,7 @@
           "attribute": "tile.redEnergy"
         }
       ],
-      "targets": [
-        "richestRedSees"
-      ]
+      "targets": ["richestRedSees"]
     },
     "agents.blue.acts.richestRedWithin": {
       "kind": "query",
@@ -491,24 +407,18 @@
           "selected": "moveTowardRedEnergy"
         }
       ],
-      "targets": [
-        "richestRedSees"
-      ]
+      "targets": ["richestRedSees"]
     },
     "agents.blue.acts.richestRedSelf": {
       "kind": "query",
       "selected": "richestRed",
       "function": "includeSelf",
-      "targets": [
-        "richestRedSees"
-      ]
+      "targets": ["richestRedSees"]
     },
     "agents.blue.acts.richestRedSees": {
       "kind": "all",
       "selected": "richestRed",
-      "targets": [
-        "richestRedStep"
-      ]
+      "targets": ["richestRedStep"]
     },
     "agents.blue.acts.richestRedStep": {
       "kind": "move",
@@ -520,9 +430,7 @@
       "label": "Move Away Orange Energy",
       "description": "Moves one step away from the site, within its vision, with the most orange energy (its own included), if that site is free.",
       "space": "territory",
-      "targets": [
-        "richestOrange"
-      ]
+      "targets": ["richestOrange"]
     },
     "agents.blue.acts.richestOrange": {
       "kind": "select",
@@ -540,9 +448,7 @@
       "kind": "query",
       "selected": "richestOrange",
       "function": "away",
-      "targets": [
-        "richestOrangeSees"
-      ]
+      "targets": ["richestOrangeSees"]
     },
     "agents.blue.acts.richestOrangePick": {
       "kind": "query",
@@ -553,9 +459,7 @@
           "attribute": "tile.orangeEnergy"
         }
       ],
-      "targets": [
-        "richestOrangeSees"
-      ]
+      "targets": ["richestOrangeSees"]
     },
     "agents.blue.acts.richestOrangeWithin": {
       "kind": "query",
@@ -567,24 +471,18 @@
           "selected": "moveAwayOrangeEnergy"
         }
       ],
-      "targets": [
-        "richestOrangeSees"
-      ]
+      "targets": ["richestOrangeSees"]
     },
     "agents.blue.acts.richestOrangeSelf": {
       "kind": "query",
       "selected": "richestOrange",
       "function": "includeSelf",
-      "targets": [
-        "richestOrangeSees"
-      ]
+      "targets": ["richestOrangeSees"]
     },
     "agents.blue.acts.richestOrangeSees": {
       "kind": "all",
       "selected": "richestOrange",
-      "targets": [
-        "richestOrangeStep"
-      ]
+      "targets": ["richestOrangeStep"]
     },
     "agents.blue.acts.richestOrangeStep": {
       "kind": "move",
@@ -604,9 +502,7 @@
           "attribute": "bionEnergyGain"
         }
       ],
-      "targets": [
-        "paid"
-      ]
+      "targets": ["paid"]
     }
   }
 }

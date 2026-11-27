@@ -104,10 +104,7 @@
     "torus": {
       "kind": "grid",
       "neighborhood": "vonNeumann",
-      "dimensions": [
-        "width",
-        "height"
-      ],
+      "dimensions": ["width", "height"],
       "label": "Torus",
       "description": "The sites the players live on: 30 by 30 by default, a square whose edges join up, so it is a torus. A site has four neighbours (von Neumann). The coded model has one grid size, the side of the square; here the torus has a width and a height.",
       "borderRule": "periodic",
@@ -135,10 +132,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the players, no more than there are sites, and the torus they live on.",
-      "targets": [
-        "sites",
-        "fillTorus"
-      ]
+      "targets": ["sites", "fillTorus"]
     },
     "sites": {
       "kind": "evaluate",
@@ -152,9 +146,7 @@
         }
       ],
       "selected": "setUp",
-      "targets": [
-        "startingPlayers"
-      ]
+      "targets": ["startingPlayers"]
     },
     "startingPlayers": {
       "kind": "evaluate",
@@ -168,9 +160,7 @@
         }
       ],
       "selected": "setUp",
-      "targets": [
-        "createPlayers"
-      ]
+      "targets": ["createPlayers"]
     },
     "createPlayers": {
       "kind": "create",
@@ -183,9 +173,7 @@
     "fillTorus": {
       "kind": "buildGrid",
       "space": "torus",
-      "agents": [
-        "player"
-      ],
+      "agents": ["player"],
       "fillAgent": "site",
       "selected": "setUp"
     }
@@ -239,19 +227,13 @@
           "kind": "initialize",
           "space": "torus",
           "description": "A starting player is a cooperator with the probability of the cooperator share, has the initial wealth, and starts on a random empty site. The strategy is inherited (with possible mutation) and never changes.",
-          "targets": [
-            "drawStrategy",
-            "startWealth",
-            "startSite"
-          ]
+          "targets": ["drawStrategy", "startWealth", "startSite"]
         },
         "drawStrategy": {
           "kind": "evaluate",
           "function": "randomUnit",
           "selected": "start",
-          "targets": [
-            "cooperates"
-          ]
+          "targets": ["cooperates"]
         },
         "cooperates": {
           "kind": "query",
@@ -265,9 +247,7 @@
             }
           ],
           "selected": "start",
-          "targets": [
-            "makeCooperator"
-          ]
+          "targets": ["makeCooperator"]
         },
         "makeCooperator": {
           "kind": "set",
@@ -290,17 +270,13 @@
           "agent": "site",
           "space": "torus",
           "selected": "start",
-          "targets": [
-            "startFree"
-          ]
+          "targets": ["startFree"]
         },
         "startFree": {
           "kind": "query",
           "function": "available",
           "selected": "startSite",
-          "targets": [
-            "startHere"
-          ]
+          "targets": ["startHere"]
         },
         "startHere": {
           "kind": "move",
@@ -311,12 +287,7 @@
           "kind": "rule",
           "space": "torus",
           "description": "A player first moves to a random empty neighbouring site, if the agents move. Then it plays a Prisoner's Dilemma with each of its neighbours, and both take the payoff of the game: temptation to a defector against a cooperator, reward to two cooperators, punishment to two defectors, sucker to a cooperator against a defector. Every pair meets from both sides, once in each player's turn.",
-          "targets": [
-            "moving",
-            "opponent",
-            "iCooperate",
-            "iDefect"
-          ]
+          "targets": ["moving", "opponent", "iCooperate", "iDefect"]
         },
         "moving": {
           "kind": "query",
@@ -327,42 +298,31 @@
             }
           ],
           "selected": "play",
-          "targets": [
-            "nextSite"
-          ]
+          "targets": ["nextSite"]
         },
         "nextSite": {
           "kind": "select",
           "agent": "site",
           "space": "torus",
           "selected": "play",
-          "targets": [
-            "adjacentSite",
-            "emptySite"
-          ]
+          "targets": ["adjacentSite", "emptySite"]
         },
         "adjacentSite": {
           "kind": "query",
           "function": "neighbor",
           "selected": "nextSite",
-          "targets": [
-            "movesTo"
-          ]
+          "targets": ["movesTo"]
         },
         "emptySite": {
           "kind": "query",
           "function": "available",
           "selected": "nextSite",
-          "targets": [
-            "movesTo"
-          ]
+          "targets": ["movesTo"]
         },
         "movesTo": {
           "kind": "all",
           "selected": "nextSite",
-          "targets": [
-            "step"
-          ]
+          "targets": ["step"]
         },
         "step": {
           "kind": "move",
@@ -374,34 +334,24 @@
           "agent": "player",
           "space": "torus",
           "selected": "play",
-          "targets": [
-            "adjacentPlayer",
-            "everyOne"
-          ]
+          "targets": ["adjacentPlayer", "everyOne"]
         },
         "adjacentPlayer": {
           "kind": "query",
           "function": "neighbor",
           "selected": "opponent",
-          "targets": [
-            "opponents"
-          ]
+          "targets": ["opponents"]
         },
         "everyOne": {
           "kind": "query",
           "function": "all",
           "selected": "opponent",
-          "targets": [
-            "opponents"
-          ]
+          "targets": ["opponents"]
         },
         "opponents": {
           "kind": "all",
           "selected": "opponent",
-          "targets": [
-            "theyCooperate",
-            "theyDefect"
-          ]
+          "targets": ["theyCooperate", "theyDefect"]
         },
         "iCooperate": {
           "kind": "query",
@@ -415,10 +365,7 @@
               "option": "player.strategy.cooperate"
             }
           ],
-          "targets": [
-            "bothCooperate",
-            "suckered"
-          ]
+          "targets": ["bothCooperate", "suckered"]
         },
         "iDefect": {
           "kind": "query",
@@ -432,10 +379,7 @@
               "option": "player.strategy.defect"
             }
           ],
-          "targets": [
-            "bothDefect",
-            "tempted"
-          ]
+          "targets": ["bothDefect", "tempted"]
         },
         "theyCooperate": {
           "kind": "query",
@@ -449,10 +393,7 @@
               "option": "player.strategy.cooperate"
             }
           ],
-          "targets": [
-            "bothCooperate",
-            "tempted"
-          ]
+          "targets": ["bothCooperate", "tempted"]
         },
         "theyDefect": {
           "kind": "query",
@@ -466,18 +407,12 @@
               "option": "player.strategy.defect"
             }
           ],
-          "targets": [
-            "bothDefect",
-            "suckered"
-          ]
+          "targets": ["bothDefect", "suckered"]
         },
         "bothCooperate": {
           "kind": "all",
           "selected": "opponent",
-          "targets": [
-            "bothCooperateMine",
-            "bothCooperateTheirs"
-          ]
+          "targets": ["bothCooperateMine", "bothCooperateTheirs"]
         },
         "bothCooperateMine": {
           "kind": "evaluate",
@@ -491,9 +426,7 @@
               "attribute": "reward"
             }
           ],
-          "targets": [
-            "bothCooperateKeepMine"
-          ]
+          "targets": ["bothCooperateKeepMine"]
         },
         "bothCooperateKeepMine": {
           "kind": "set",
@@ -515,9 +448,7 @@
               "attribute": "reward"
             }
           ],
-          "targets": [
-            "bothCooperateKeepTheirs"
-          ]
+          "targets": ["bothCooperateKeepTheirs"]
         },
         "bothCooperateKeepTheirs": {
           "kind": "set",
@@ -530,10 +461,7 @@
         "bothDefect": {
           "kind": "all",
           "selected": "opponent",
-          "targets": [
-            "bothDefectMine",
-            "bothDefectTheirs"
-          ]
+          "targets": ["bothDefectMine", "bothDefectTheirs"]
         },
         "bothDefectMine": {
           "kind": "evaluate",
@@ -547,9 +475,7 @@
               "attribute": "punishment"
             }
           ],
-          "targets": [
-            "bothDefectKeepMine"
-          ]
+          "targets": ["bothDefectKeepMine"]
         },
         "bothDefectKeepMine": {
           "kind": "set",
@@ -571,9 +497,7 @@
               "attribute": "punishment"
             }
           ],
-          "targets": [
-            "bothDefectKeepTheirs"
-          ]
+          "targets": ["bothDefectKeepTheirs"]
         },
         "bothDefectKeepTheirs": {
           "kind": "set",
@@ -586,10 +510,7 @@
         "suckered": {
           "kind": "all",
           "selected": "opponent",
-          "targets": [
-            "suckeredMine",
-            "suckeredTheirs"
-          ]
+          "targets": ["suckeredMine", "suckeredTheirs"]
         },
         "suckeredMine": {
           "kind": "evaluate",
@@ -603,9 +524,7 @@
               "attribute": "sucker"
             }
           ],
-          "targets": [
-            "suckeredKeepMine"
-          ]
+          "targets": ["suckeredKeepMine"]
         },
         "suckeredKeepMine": {
           "kind": "set",
@@ -627,9 +546,7 @@
               "attribute": "temptation"
             }
           ],
-          "targets": [
-            "suckeredKeepTheirs"
-          ]
+          "targets": ["suckeredKeepTheirs"]
         },
         "suckeredKeepTheirs": {
           "kind": "set",
@@ -642,10 +559,7 @@
         "tempted": {
           "kind": "all",
           "selected": "opponent",
-          "targets": [
-            "temptedMine",
-            "temptedTheirs"
-          ]
+          "targets": ["temptedMine", "temptedTheirs"]
         },
         "temptedMine": {
           "kind": "evaluate",
@@ -659,9 +573,7 @@
               "attribute": "temptation"
             }
           ],
-          "targets": [
-            "temptedKeepMine"
-          ]
+          "targets": ["temptedKeepMine"]
         },
         "temptedKeepMine": {
           "kind": "set",
@@ -683,9 +595,7 @@
               "attribute": "sucker"
             }
           ],
-          "targets": [
-            "temptedKeepTheirs"
-          ]
+          "targets": ["temptedKeepTheirs"]
         },
         "temptedKeepTheirs": {
           "kind": "set",
@@ -699,12 +609,7 @@
           "kind": "rule",
           "space": "torus",
           "description": "Deaths and births are settled once everyone has played, so that a neighbour's payoff from a later game still counts before a player is judged. A player is a period older. It dies when its wealth is negative or, if there is a maximum age, when it is older. A survivor with more wealth than the birth threshold passes the endowment to a child on a random empty neighbouring site, with the parent's strategy or, with the mutation probability, the opposite.",
-          "targets": [
-            "older",
-            "broke",
-            "mortal",
-            "rich"
-          ]
+          "targets": ["older", "broke", "mortal", "rich"]
         },
         "older": {
           "kind": "evaluate",
@@ -715,9 +620,7 @@
             }
           ],
           "selected": "settle",
-          "targets": [
-            "ages"
-          ]
+          "targets": ["ages"]
         },
         "ages": {
           "kind": "set",
@@ -739,9 +642,7 @@
               "constant": "zero"
             }
           ],
-          "targets": [
-            "dead"
-          ]
+          "targets": ["dead"]
         },
         "mortal": {
           "kind": "query",
@@ -755,9 +656,7 @@
               "constant": "zero"
             }
           ],
-          "targets": [
-            "tooOld"
-          ]
+          "targets": ["tooOld"]
         },
         "tooOld": {
           "kind": "query",
@@ -771,17 +670,12 @@
               "attribute": "maxAge"
             }
           ],
-          "targets": [
-            "dead"
-          ]
+          "targets": ["dead"]
         },
         "dead": {
           "kind": "any",
           "selected": "settle",
-          "targets": [
-            "dies",
-            "survivor"
-          ]
+          "targets": ["dies", "survivor"]
         },
         "dies": {
           "kind": "die",
@@ -790,9 +684,7 @@
         "survivor": {
           "kind": "none",
           "selected": "settle",
-          "targets": [
-            "breeds"
-          ]
+          "targets": ["breeds"]
         },
         "rich": {
           "kind": "query",
@@ -806,50 +698,36 @@
               "attribute": "birthThreshold"
             }
           ],
-          "targets": [
-            "breeds"
-          ]
+          "targets": ["breeds"]
         },
         "breeds": {
           "kind": "all",
           "selected": "settle",
-          "targets": [
-            "birthSite"
-          ]
+          "targets": ["birthSite"]
         },
         "birthSite": {
           "kind": "select",
           "agent": "site",
           "space": "torus",
           "selected": "settle",
-          "targets": [
-            "nextToParent",
-            "birthFree"
-          ]
+          "targets": ["nextToParent", "birthFree"]
         },
         "nextToParent": {
           "kind": "query",
           "function": "neighbor",
           "selected": "birthSite",
-          "targets": [
-            "birthPlace"
-          ]
+          "targets": ["birthPlace"]
         },
         "birthFree": {
           "kind": "query",
           "function": "available",
           "selected": "birthSite",
-          "targets": [
-            "birthPlace"
-          ]
+          "targets": ["birthPlace"]
         },
         "birthPlace": {
           "kind": "all",
           "selected": "birthSite",
-          "targets": [
-            "afterBirth",
-            "child"
-          ]
+          "targets": ["afterBirth", "child"]
         },
         "afterBirth": {
           "kind": "evaluate",
@@ -864,9 +742,7 @@
             }
           ],
           "selected": "settle",
-          "targets": [
-            "pay"
-          ]
+          "targets": ["pay"]
         },
         "pay": {
           "kind": "set",
@@ -908,9 +784,7 @@
           "kind": "evaluate",
           "function": "randomUnit",
           "selected": "child",
-          "targets": [
-            "mutates"
-          ]
+          "targets": ["mutates"]
         },
         "mutates": {
           "kind": "query",
@@ -924,19 +798,12 @@
               "attribute": "mutation"
             }
           ],
-          "targets": [
-            "inherits",
-            "parentCooperatesAndMutates",
-            "parentDefectsAndMutates"
-          ]
+          "targets": ["inherits", "parentCooperatesAndMutates", "parentDefectsAndMutates"]
         },
         "inherits": {
           "kind": "none",
           "selected": "child",
-          "targets": [
-            "parentCooperatesAndInherits",
-            "parentDefectsAndInherits"
-          ]
+          "targets": ["parentCooperatesAndInherits", "parentDefectsAndInherits"]
         },
         "parentCooperates": {
           "kind": "query",
@@ -951,10 +818,7 @@
               "option": "player.strategy.cooperate"
             }
           ],
-          "targets": [
-            "parentCooperatesAndMutates",
-            "parentCooperatesAndInherits"
-          ]
+          "targets": ["parentCooperatesAndMutates", "parentCooperatesAndInherits"]
         },
         "parentDefects": {
           "kind": "query",
@@ -969,24 +833,17 @@
               "option": "player.strategy.defect"
             }
           ],
-          "targets": [
-            "parentDefectsAndMutates",
-            "parentDefectsAndInherits"
-          ]
+          "targets": ["parentDefectsAndMutates", "parentDefectsAndInherits"]
         },
         "parentCooperatesAndMutates": {
           "kind": "all",
           "selected": "child",
-          "targets": [
-            "parentCooperatesFlips"
-          ]
+          "targets": ["parentCooperatesFlips"]
         },
         "parentCooperatesAndInherits": {
           "kind": "all",
           "selected": "child",
-          "targets": [
-            "parentCooperatesKeeps"
-          ]
+          "targets": ["parentCooperatesKeeps"]
         },
         "parentCooperatesFlips": {
           "kind": "set",
@@ -1007,16 +864,12 @@
         "parentDefectsAndMutates": {
           "kind": "all",
           "selected": "child",
-          "targets": [
-            "parentDefectsFlips"
-          ]
+          "targets": ["parentDefectsFlips"]
         },
         "parentDefectsAndInherits": {
           "kind": "all",
           "selected": "child",
-          "targets": [
-            "parentDefectsKeeps"
-          ]
+          "targets": ["parentDefectsKeeps"]
         },
         "parentDefectsFlips": {
           "kind": "set",
@@ -1043,9 +896,7 @@
             "look": {
               "kind": "rule",
               "space": "torus",
-              "targets": [
-                "isCooperator"
-              ]
+              "targets": ["isCooperator"]
             },
             "isCooperator": {
               "kind": "query",
@@ -1059,10 +910,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "blueColor",
-                "isDefector"
-              ]
+              "targets": ["blueColor", "isDefector"]
             },
             "blueColor": {
               "kind": "evaluate",
@@ -1082,17 +930,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "blueShape"
-              ]
+              "targets": ["blueShape"]
             },
             "blueShape": {
               "kind": "evaluate",
               "function": "shapeRectangle",
               "selected": "look",
-              "targets": [
-                "blueFill"
-              ]
+              "targets": ["blueFill"]
             },
             "blueFill": {
               "kind": "evaluate",
@@ -1102,9 +946,7 @@
             "isDefector": {
               "kind": "none",
               "selected": "look",
-              "targets": [
-                "redColor"
-              ]
+              "targets": ["redColor"]
             },
             "redColor": {
               "kind": "evaluate",
@@ -1124,17 +966,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "redShape"
-              ]
+              "targets": ["redShape"]
             },
             "redShape": {
               "kind": "evaluate",
               "function": "shapeRectangle",
               "selected": "look",
-              "targets": [
-                "redFill"
-              ]
+              "targets": ["redFill"]
             },
             "redFill": {
               "kind": "evaluate",
@@ -1145,10 +983,7 @@
         }
       },
       "execution": {
-        "rules": [
-          "play",
-          "settle"
-        ]
+        "rules": ["play", "settle"]
       }
     }
   }

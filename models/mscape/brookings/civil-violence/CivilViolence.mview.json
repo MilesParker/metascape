@@ -4,13 +4,7 @@
   "label": "Civil Violence",
   "description": "How Model I is shown, as the coded port shows it: the lattice by who is on it and by grievance, the citizens by state, and the measures of grievance, risk aversion, quiescence and tension.",
   "summary": "Citizens rebel when their grievance outweighs their fear of arrest; cops jail the rebels they can see.",
-  "live": [
-    "copVision",
-    "citizenVision",
-    "legitimacy",
-    "activeThreshold",
-    "jailTerm"
-  ],
+  "live": ["copVision", "citizenVision", "legitimacy", "activeThreshold", "jailTerm"],
   "views": {
     "agentView": {
       "kind": "space",

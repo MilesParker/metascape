@@ -3,9 +3,7 @@
   "id": "figure8",
   "label": "Figure 8",
   "model": "classesTwo",
-  "incorporates": [
-    "figure6"
-  ],
+  "incorporates": ["figure6"],
   "parameters": [
     {
       "kind": "single",

@@ -40,10 +40,7 @@
     "ring": {
       "kind": "grid",
       "neighborhood": "moore",
-      "dimensions": [
-        "width",
-        "height"
-      ],
+      "dimensions": ["width", "height"],
       "label": "Strategy",
       "description": "A strip one agent high, 191 wide, whose ends join up: the ring of agents. Distance along it is distance along the ring. The legacy model fixes the number of agents, which is private there; here it is the width of the ring (and the height is 1).",
       "borderRule": "periodic",
@@ -71,9 +68,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the ring of agents.",
-      "targets": [
-        "fillRing"
-      ]
+      "targets": ["fillRing"]
     },
     "fillRing": {
       "kind": "buildGrid",
@@ -154,10 +149,7 @@
           "kind": "initialize",
           "space": "ring",
           "description": "The agent starts holding norm 0 if the model starts locked in (the case of Figure 1 in the paper), and otherwise a norm drawn at random, and with a radius drawn from 0 up to, not including, the initial maximum radius, and then raised to at least 1.",
-          "targets": [
-            "lockedIn",
-            "drawRadius"
-          ]
+          "targets": ["lockedIn", "drawRadius"]
         },
         "lockedIn": {
           "kind": "query",
@@ -168,24 +160,18 @@
             }
           ],
           "selected": "start",
-          "targets": [
-            "free"
-          ]
+          "targets": ["free"]
         },
         "free": {
           "kind": "none",
           "selected": "start",
-          "targets": [
-            "startToss"
-          ]
+          "targets": ["startToss"]
         },
         "startToss": {
           "kind": "evaluate",
           "function": "randomIs",
           "selected": "start",
-          "targets": [
-            "startsWithOne"
-          ]
+          "targets": ["startsWithOne"]
         },
         "startsWithOne": {
           "kind": "query",
@@ -196,9 +182,7 @@
             }
           ],
           "selected": "start",
-          "targets": [
-            "startWithOne"
-          ]
+          "targets": ["startWithOne"]
         },
         "startWithOne": {
           "kind": "set",
@@ -217,9 +201,7 @@
             }
           ],
           "selected": "start",
-          "targets": [
-            "atLeastOne"
-          ]
+          "targets": ["atLeastOne"]
         },
         "atLeastOne": {
           "kind": "evaluate",
@@ -233,9 +215,7 @@
             }
           ],
           "selected": "start",
-          "targets": [
-            "startRadius"
-          ]
+          "targets": ["startRadius"]
         },
         "startRadius": {
           "kind": "set",
@@ -249,12 +229,7 @@
           "kind": "perform",
           "space": "ring",
           "description": "The share of the agents within the sample radius (the agent itself included) that hold norm 1, as the sample average. Distance is along the ring, and a radius that reaches halfway round takes in every agent.",
-          "targets": [
-            "resetSeen",
-            "resetOnes",
-            "inRange",
-            "share"
-          ]
+          "targets": ["resetSeen", "resetOnes", "inRange", "share"]
         },
         "resetSeen": {
           "kind": "set",
@@ -277,11 +252,7 @@
           "agent": "normCell",
           "space": "ring",
           "selected": "sample",
-          "targets": [
-            "withinRadius",
-            "andMe",
-            "everyone"
-          ]
+          "targets": ["withinRadius", "andMe", "everyone"]
         },
         "withinRadius": {
           "kind": "query",
@@ -293,33 +264,24 @@
             }
           ],
           "selected": "inRange",
-          "targets": [
-            "sampled"
-          ]
+          "targets": ["sampled"]
         },
         "andMe": {
           "kind": "query",
           "function": "includeSelf",
           "selected": "inRange",
-          "targets": [
-            "sampled"
-          ]
+          "targets": ["sampled"]
         },
         "everyone": {
           "kind": "query",
           "function": "all",
           "selected": "inRange",
-          "targets": [
-            "sampled"
-          ]
+          "targets": ["sampled"]
         },
         "sampled": {
           "kind": "all",
           "selected": "inRange",
-          "targets": [
-            "oneMoreSeen",
-            "holdsOne"
-          ]
+          "targets": ["oneMoreSeen", "holdsOne"]
         },
         "oneMoreSeen": {
           "kind": "evaluate",
@@ -331,9 +293,7 @@
             }
           ],
           "selected": "sample",
-          "targets": [
-            "countSeen"
-          ]
+          "targets": ["countSeen"]
         },
         "countSeen": {
           "kind": "set",
@@ -355,9 +315,7 @@
             }
           ],
           "selected": "inRange",
-          "targets": [
-            "oneMoreOne"
-          ]
+          "targets": ["oneMoreOne"]
         },
         "oneMoreOne": {
           "kind": "evaluate",
@@ -369,9 +327,7 @@
             }
           ],
           "selected": "sample",
-          "targets": [
-            "countOne"
-          ]
+          "targets": ["countOne"]
         },
         "countOne": {
           "kind": "set",
@@ -393,9 +349,7 @@
             }
           ],
           "selected": "sample",
-          "targets": [
-            "setAverage"
-          ]
+          "targets": ["setAverage"]
         },
         "setAverage": {
           "kind": "set",
@@ -425,17 +379,13 @@
             "attribute": "normCell.radius"
           },
           "selected": "update",
-          "targets": [
-            "sampleAtRadius"
-          ]
+          "targets": ["sampleAtRadius"]
         },
         "sampleAtRadius": {
           "kind": "cause",
           "result": "sample",
           "selected": "update",
-          "targets": [
-            "keepAverage"
-          ]
+          "targets": ["keepAverage"]
         },
         "keepAverage": {
           "kind": "set",
@@ -454,9 +404,7 @@
             }
           ],
           "selected": "update",
-          "targets": [
-            "sampleFurther"
-          ]
+          "targets": ["sampleFurther"]
         },
         "sampleFurther": {
           "kind": "set",
@@ -465,17 +413,13 @@
             "evaluate": "oneFurther"
           },
           "selected": "update",
-          "targets": [
-            "sampleAtFurther"
-          ]
+          "targets": ["sampleAtFurther"]
         },
         "sampleAtFurther": {
           "kind": "cause",
           "result": "sample",
           "selected": "update",
-          "targets": [
-            "keepFurther"
-          ]
+          "targets": ["keepFurther"]
         },
         "keepFurther": {
           "kind": "set",
@@ -497,9 +441,7 @@
             }
           ],
           "selected": "update",
-          "targets": [
-            "upperEdge"
-          ]
+          "targets": ["upperEdge"]
         },
         "upperEdge": {
           "kind": "evaluate",
@@ -526,9 +468,7 @@
             }
           ],
           "selected": "update",
-          "targets": [
-            "changes"
-          ]
+          "targets": ["changes"]
         },
         "muchHigher": {
           "kind": "query",
@@ -542,24 +482,17 @@
             }
           ],
           "selected": "update",
-          "targets": [
-            "changes"
-          ]
+          "targets": ["changes"]
         },
         "changes": {
           "kind": "any",
           "selected": "update",
-          "targets": [
-            "steady",
-            "widthLessOne"
-          ]
+          "targets": ["steady", "widthLessOne"]
         },
         "steady": {
           "kind": "none",
           "selected": "update",
-          "targets": [
-            "shrunk"
-          ]
+          "targets": ["shrunk"]
         },
         "widthLessOne": {
           "kind": "evaluate",
@@ -573,9 +506,7 @@
             }
           ],
           "selected": "update",
-          "targets": [
-            "largest"
-          ]
+          "targets": ["largest"]
         },
         "largest": {
           "kind": "evaluate",
@@ -589,9 +520,7 @@
             }
           ],
           "selected": "update",
-          "targets": [
-            "grown"
-          ]
+          "targets": ["grown"]
         },
         "grown": {
           "kind": "evaluate",
@@ -602,9 +531,7 @@
             }
           ],
           "selected": "update",
-          "targets": [
-            "grownToMost"
-          ]
+          "targets": ["grownToMost"]
         },
         "grownToMost": {
           "kind": "evaluate",
@@ -618,9 +545,7 @@
             }
           ],
           "selected": "update",
-          "targets": [
-            "growRadius"
-          ]
+          "targets": ["growRadius"]
         },
         "growRadius": {
           "kind": "set",
@@ -639,9 +564,7 @@
             }
           ],
           "selected": "update",
-          "targets": [
-            "shrunkToOne"
-          ]
+          "targets": ["shrunkToOne"]
         },
         "shrunkToOne": {
           "kind": "evaluate",
@@ -655,9 +578,7 @@
             }
           ],
           "selected": "update",
-          "targets": [
-            "shrinkRadius"
-          ]
+          "targets": ["shrinkRadius"]
         },
         "shrinkRadius": {
           "kind": "set",
@@ -674,25 +595,19 @@
           "parameter": {
             "attribute": "normCell.radius"
           },
-          "targets": [
-            "sampleAtNew"
-          ]
+          "targets": ["sampleAtNew"]
         },
         "sampleAtNew": {
           "kind": "cause",
           "selected": "update",
           "result": "sample",
-          "targets": [
-            "roll"
-          ]
+          "targets": ["roll"]
         },
         "roll": {
           "kind": "evaluate",
           "selected": "update",
           "function": "randomUnit",
-          "targets": [
-            "listens"
-          ]
+          "targets": ["listens"]
         },
         "listens": {
           "kind": "query",
@@ -706,10 +621,7 @@
               "attribute": "ambientNoise"
             }
           ],
-          "targets": [
-            "minority",
-            "noisy"
-          ]
+          "targets": ["minority", "noisy"]
         },
         "minority": {
           "kind": "query",
@@ -724,10 +636,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "takeZero",
-            "majority"
-          ]
+          "targets": ["takeZero", "majority"]
         },
         "takeZero": {
           "kind": "set",
@@ -740,9 +649,7 @@
         "majority": {
           "kind": "none",
           "selected": "update",
-          "targets": [
-            "takeOne"
-          ]
+          "targets": ["takeOne"]
         },
         "takeOne": {
           "kind": "set",
@@ -755,17 +662,13 @@
         "noisy": {
           "kind": "none",
           "selected": "update",
-          "targets": [
-            "noiseToss"
-          ]
+          "targets": ["noiseToss"]
         },
         "noiseToss": {
           "kind": "evaluate",
           "selected": "update",
           "function": "randomIs",
-          "targets": [
-            "noiseOne"
-          ]
+          "targets": ["noiseOne"]
         },
         "noiseOne": {
           "kind": "query",
@@ -776,10 +679,7 @@
               "evaluate": "noiseToss"
             }
           ],
-          "targets": [
-            "noiseTakesOne",
-            "noiseZero"
-          ]
+          "targets": ["noiseTakesOne", "noiseZero"]
         },
         "noiseTakesOne": {
           "kind": "set",
@@ -792,9 +692,7 @@
         "noiseZero": {
           "kind": "none",
           "selected": "update",
-          "targets": [
-            "noiseTakesZero"
-          ]
+          "targets": ["noiseTakesZero"]
         },
         "noiseTakesZero": {
           "kind": "set",
@@ -813,9 +711,7 @@
             "look": {
               "kind": "rule",
               "space": "ring",
-              "targets": [
-                "holdsZero"
-              ]
+              "targets": ["holdsZero"]
             },
             "holdsZero": {
               "kind": "query",
@@ -829,10 +725,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "blueColor",
-                "holdsOne"
-              ]
+              "targets": ["blueColor", "holdsOne"]
             },
             "blueColor": {
               "kind": "evaluate",
@@ -852,17 +745,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "blueShape"
-              ]
+              "targets": ["blueShape"]
             },
             "blueShape": {
               "kind": "evaluate",
               "function": "shapeRectangle",
               "selected": "look",
-              "targets": [
-                "blueFill"
-              ]
+              "targets": ["blueFill"]
             },
             "blueFill": {
               "kind": "evaluate",
@@ -872,9 +761,7 @@
             "holdsOne": {
               "kind": "none",
               "selected": "look",
-              "targets": [
-                "yellowColor"
-              ]
+              "targets": ["yellowColor"]
             },
             "yellowColor": {
               "kind": "evaluate",
@@ -894,17 +781,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "yellowShape"
-              ]
+              "targets": ["yellowShape"]
             },
             "yellowShape": {
               "kind": "evaluate",
               "function": "shapeRectangle",
               "selected": "look",
-              "targets": [
-                "yellowFill"
-              ]
+              "targets": ["yellowFill"]
             },
             "yellowFill": {
               "kind": "evaluate",
@@ -920,9 +803,7 @@
             "look": {
               "kind": "rule",
               "space": "ring",
-              "targets": [
-                "aboveOne"
-              ]
+              "targets": ["aboveOne"]
             },
             "aboveOne": {
               "kind": "evaluate",
@@ -937,9 +818,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "fraction"
-              ]
+              "targets": ["fraction"]
             },
             "fraction": {
               "kind": "evaluate",
@@ -954,9 +833,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeScaled"
-              ]
+              "targets": ["shadeScaled"]
             },
             "shadeScaled": {
               "kind": "evaluate",
@@ -971,9 +848,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeFrom0"
-              ]
+              "targets": ["shadeFrom0"]
             },
             "shadeFrom0": {
               "kind": "evaluate",
@@ -988,9 +863,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeStep0"
-              ]
+              "targets": ["shadeStep0"]
             },
             "shadeStep0": {
               "kind": "evaluate",
@@ -1005,9 +878,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeR1"
-              ]
+              "targets": ["shadeR1"]
             },
             "shadeR1": {
               "kind": "evaluate",
@@ -1022,9 +893,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeRSum1"
-              ]
+              "targets": ["shadeRSum1"]
             },
             "shadeRSum1": {
               "kind": "evaluate",
@@ -1039,9 +908,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeG1"
-              ]
+              "targets": ["shadeG1"]
             },
             "shadeG1": {
               "kind": "evaluate",
@@ -1056,9 +923,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeGSum1"
-              ]
+              "targets": ["shadeGSum1"]
             },
             "shadeGSum1": {
               "kind": "evaluate",
@@ -1073,9 +938,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeB1"
-              ]
+              "targets": ["shadeB1"]
             },
             "shadeB1": {
               "kind": "evaluate",
@@ -1090,9 +953,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeBSum1"
-              ]
+              "targets": ["shadeBSum1"]
             },
             "shadeBSum1": {
               "kind": "evaluate",
@@ -1107,9 +968,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeColor"
-              ]
+              "targets": ["shadeColor"]
             },
             "shadeColor": {
               "kind": "evaluate",
@@ -1126,17 +985,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeShape"
-              ]
+              "targets": ["shadeShape"]
             },
             "shadeShape": {
               "kind": "evaluate",
               "function": "shapeRectangle",
               "selected": "look",
-              "targets": [
-                "shadeFill"
-              ]
+              "targets": ["shadeFill"]
             },
             "shadeFill": {
               "kind": "evaluate",

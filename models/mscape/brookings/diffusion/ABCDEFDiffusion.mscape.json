@@ -32,72 +32,30 @@
     "matrixH": {
       "type": "real",
       "size": 6,
-      "itemLabels": [
-        "A",
-        "B",
-        "C",
-        "D",
-        "E",
-        "F"
-      ],
+      "itemLabels": ["A", "B", "C", "D", "E", "F"],
       "label": "Matrix H",
       "description": "Inherent payoff of each action, A to F, for cells of high characteristic (the legacy statics matrixHA to matrixHF, one item for each).",
-      "default": [
-        34,
-        42.5,
-        51,
-        8.5,
-        17,
-        25.5
-      ],
+      "default": [34, 42.5, 51, 8.5, 17, 25.5],
       "min": -200,
       "max": 200
     },
     "matrixM": {
       "type": "real",
       "size": 6,
-      "itemLabels": [
-        "A",
-        "B",
-        "C",
-        "D",
-        "E",
-        "F"
-      ],
+      "itemLabels": ["A", "B", "C", "D", "E", "F"],
       "label": "Matrix M",
       "description": "Inherent payoff of each action, A to F, for cells of medium characteristic (the legacy statics matrixMA to matrixMF, one item for each).",
-      "default": [
-        28,
-        35,
-        0,
-        7,
-        14,
-        21
-      ],
+      "default": [28, 35, 0, 7, 14, 21],
       "min": -200,
       "max": 200
     },
     "matrixL": {
       "type": "real",
       "size": 6,
-      "itemLabels": [
-        "A",
-        "B",
-        "C",
-        "D",
-        "E",
-        "F"
-      ],
+      "itemLabels": ["A", "B", "C", "D", "E", "F"],
       "label": "Matrix L",
       "description": "Inherent payoff of each action, A to F, for cells of low characteristic (the legacy statics matrixLA to matrixLF, one item for each).",
-      "default": [
-        24,
-        0,
-        0,
-        6,
-        12,
-        18
-      ],
+      "default": [24, 0, 0, 6, 12, 18],
       "min": -200,
       "max": 200
     },
@@ -113,9 +71,7 @@
       "kind": "build",
       "label": "Build",
       "description": "Builds the lattice, one cell in every site.",
-      "targets": [
-        "fillLattice"
-      ]
+      "targets": ["fillLattice"]
     },
     "fillLattice": {
       "kind": "buildGrid",
@@ -199,14 +155,7 @@
           "type": "real",
           "size": 6,
           "immutable": true,
-          "default": [
-            1,
-            0,
-            0,
-            1,
-            0,
-            1
-          ],
+          "default": [1, 0, 0, 1, 0, 1],
           "label": "Red of each action",
           "description": "The red of the colour each action is drawn in, from 0 to 1 (a vector with an item for each action; every cell has the same)."
         },
@@ -214,14 +163,7 @@
           "type": "real",
           "size": 6,
           "immutable": true,
-          "default": [
-            0,
-            1,
-            0,
-            0,
-            1,
-            0.7843137254901961
-          ],
+          "default": [0, 1, 0, 0, 1, 0.7843137254901961],
           "label": "Green of each action",
           "description": "The green of the colour each action is drawn in, from 0 to 1 (a vector with an item for each action; every cell has the same)."
         },
@@ -229,14 +171,7 @@
           "type": "real",
           "size": 6,
           "immutable": true,
-          "default": [
-            0,
-            0,
-            1,
-            1,
-            1,
-            0
-          ],
+          "default": [0, 0, 1, 1, 1, 0],
           "label": "Blue of each action",
           "description": "The blue of the colour each action is drawn in, from 0 to 1 (a vector with an item for each action; every cell has the same)."
         },
@@ -245,12 +180,7 @@
           "size": 6,
           "immutable": true,
           "default": [
-            1,
-            0.5019607843137255,
-            0,
-            0.7529411764705882,
-            0.25098039215686274,
-            0.8784313725490196
+            1, 0.5019607843137255, 0, 0.7529411764705882, 0.25098039215686274, 0.8784313725490196
           ],
           "label": "Grey of each action",
           "description": "The grey of the colour each action is drawn in when the model is drawn in black and white, from 0 to 1 (a vector with an item for each action; every cell has the same)."
@@ -262,25 +192,19 @@
           "label": "Characteristic",
           "space": "world",
           "description": "The legacy initialize: cells on the even squares of the checkerboard (x + y even) are medium; of the others, those in the upper half of the lattice (y below half the height, integer division) are high and those in the lower half low. Every cell starts with action B (the default).",
-          "targets": [
-            "column"
-          ]
+          "targets": ["column"]
         },
         "column": {
           "kind": "evaluate",
           "selected": "place",
           "function": "locationX",
-          "targets": [
-            "row"
-          ]
+          "targets": ["row"]
         },
         "row": {
           "kind": "evaluate",
           "selected": "place",
           "function": "locationY",
-          "targets": [
-            "diagonal"
-          ]
+          "targets": ["diagonal"]
         },
         "diagonal": {
           "kind": "evaluate",
@@ -295,9 +219,7 @@
               "evaluate": "row"
             }
           ],
-          "targets": [
-            "parity"
-          ]
+          "targets": ["parity"]
         },
         "parity": {
           "kind": "evaluate",
@@ -311,9 +233,7 @@
               "literal": 2
             }
           ],
-          "targets": [
-            "half"
-          ]
+          "targets": ["half"]
         },
         "half": {
           "kind": "evaluate",
@@ -328,9 +248,7 @@
               "literal": 2
             }
           ],
-          "targets": [
-            "isOdd"
-          ]
+          "targets": ["isOdd"]
         },
         "isOdd": {
           "kind": "query",
@@ -345,10 +263,7 @@
               "literal": 1
             }
           ],
-          "targets": [
-            "isUpper",
-            "isLower"
-          ]
+          "targets": ["isUpper", "isLower"]
         },
         "isUpper": {
           "kind": "query",
@@ -362,9 +277,7 @@
               "evaluate": "half"
             }
           ],
-          "targets": [
-            "setHigh"
-          ]
+          "targets": ["setHigh"]
         },
         "setHigh": {
           "kind": "set",
@@ -386,9 +299,7 @@
               "evaluate": "half"
             }
           ],
-          "targets": [
-            "setLow"
-          ]
+          "targets": ["setLow"]
         },
         "setLow": {
           "kind": "set",
@@ -403,11 +314,7 @@
           "label": "Payoffs",
           "space": "world",
           "description": "Takes the cell's inherent payoff of each action from the matrix, by its characteristic (the legacy charAction), and notes which actions carry any weight. In the legacy model a payoff whose integer part is 0 (an absolute value under 1) gives its action no weight at all, whatever the neighbours do: (int) charAction == 0 sets the term to zero. So in ABC, low cells always take A, and medium cells choose only between A and B. Kept here: the payoff of such an action is marked as carrying no weight. The matrix is read once, when the cell is created, where the legacy model reads it at each decision; the parameters are not live.",
-          "targets": [
-            "isHigh",
-            "isMedium",
-            "isLow"
-          ]
+          "targets": ["isHigh", "isMedium", "isLow"]
         },
         "isHigh": {
           "kind": "query",
@@ -421,9 +328,7 @@
               "option": "cell.characteristic.high"
             }
           ],
-          "targets": [
-            "giveHigh"
-          ]
+          "targets": ["giveHigh"]
         },
         "giveHigh": {
           "kind": "set",
@@ -445,9 +350,7 @@
               "option": "cell.characteristic.medium"
             }
           ],
-          "targets": [
-            "giveMedium"
-          ]
+          "targets": ["giveMedium"]
         },
         "giveMedium": {
           "kind": "set",
@@ -469,9 +372,7 @@
               "option": "cell.characteristic.low"
             }
           ],
-          "targets": [
-            "giveLow"
-          ]
+          "targets": ["giveLow"]
         },
         "giveLow": {
           "kind": "set",
@@ -486,9 +387,7 @@
           "label": "Weighted actions",
           "space": "world",
           "description": "Marks each action whose payoff counts for something (the absolute value of the payoff is at least 1, as the legacy integer part is not 0): 1 for those, 0 for the rest.",
-          "targets": [
-            "sizes"
-          ]
+          "targets": ["sizes"]
         },
         "sizes": {
           "kind": "evaluate",
@@ -500,9 +399,7 @@
               "attribute": "cell.payoff"
             }
           ],
-          "targets": [
-            "wholes"
-          ]
+          "targets": ["wholes"]
         },
         "wholes": {
           "kind": "evaluate",
@@ -514,9 +411,7 @@
               "evaluate": "sizes"
             }
           ],
-          "targets": [
-            "counts"
-          ]
+          "targets": ["counts"]
         },
         "counts": {
           "kind": "evaluate",
@@ -532,9 +427,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "setWeight"
-          ]
+          "targets": ["setWeight"]
         },
         "setWeight": {
           "kind": "set",
@@ -549,9 +442,7 @@
           "label": "Decide",
           "space": "world",
           "description": "A cell that is chosen this period (see the model) does the legacy decideAction. Count the neighbours' actions; give each action the weight exp(beta (payoff + gamma count / 8)), which is zero for an action that carries no weight; then draw the action in proportion to the weights. The popularity term always divides by 8, the number of Moore neighbours. The draw is a float times the total weight, compared with the running totals of the weights in order A to F; if all weights are zero it falls to the last action, as in the legacy final else (the weighted draw does both). The change takes effect at once.",
-          "targets": [
-            "sites"
-          ]
+          "targets": ["sites"]
         },
         "sites": {
           "kind": "evaluate",
@@ -566,9 +457,7 @@
               "attribute": "world.height"
             }
           ],
-          "targets": [
-            "perCell"
-          ]
+          "targets": ["perCell"]
         },
         "perCell": {
           "kind": "evaluate",
@@ -584,9 +473,7 @@
               "evaluate": "sites"
             }
           ],
-          "targets": [
-            "decidingShare"
-          ]
+          "targets": ["decidingShare"]
         },
         "decidingShare": {
           "kind": "evaluate",
@@ -601,17 +488,13 @@
               "evaluate": "perCell"
             }
           ],
-          "targets": [
-            "lot"
-          ]
+          "targets": ["lot"]
         },
         "lot": {
           "kind": "evaluate",
           "selected": "decide",
           "function": "randomUnit",
-          "targets": [
-            "isChosen"
-          ]
+          "targets": ["isChosen"]
         },
         "isChosen": {
           "kind": "query",
@@ -627,11 +510,7 @@
               "evaluate": "decidingShare"
             }
           ],
-          "targets": [
-            "clear",
-            "neighbors",
-            "share"
-          ]
+          "targets": ["clear", "neighbors", "share"]
         },
         "clear": {
           "kind": "set",
@@ -647,33 +526,24 @@
           "agent": "cell",
           "space": "world",
           "description": "Every neighbouring cell (the eight of a Moore neighbourhood); each adds one to the count of the action it plays.",
-          "targets": [
-            "neighbor",
-            "everyNeighbor"
-          ]
+          "targets": ["neighbor", "everyNeighbor"]
         },
         "neighbor": {
           "kind": "query",
           "selected": "neighbors",
           "function": "neighbor",
-          "targets": [
-            "eachNeighbor"
-          ]
+          "targets": ["eachNeighbor"]
         },
         "everyNeighbor": {
           "kind": "query",
           "selected": "neighbors",
           "function": "all",
-          "targets": [
-            "eachNeighbor"
-          ]
+          "targets": ["eachNeighbor"]
         },
         "eachNeighbor": {
           "kind": "all",
           "selected": "neighbors",
-          "targets": [
-            "theirs"
-          ]
+          "targets": ["theirs"]
         },
         "theirs": {
           "kind": "evaluate",
@@ -686,9 +556,7 @@
               "selected": "neighbors"
             }
           ],
-          "targets": [
-            "seen"
-          ]
+          "targets": ["seen"]
         },
         "seen": {
           "kind": "evaluate",
@@ -703,9 +571,7 @@
               "evaluate": "theirs"
             }
           ],
-          "targets": [
-            "more"
-          ]
+          "targets": ["more"]
         },
         "more": {
           "kind": "evaluate",
@@ -716,9 +582,7 @@
               "evaluate": "seen"
             }
           ],
-          "targets": [
-            "bumped"
-          ]
+          "targets": ["bumped"]
         },
         "bumped": {
           "kind": "evaluate",
@@ -736,9 +600,7 @@
               "evaluate": "more"
             }
           ],
-          "targets": [
-            "setCount"
-          ]
+          "targets": ["setCount"]
         },
         "setCount": {
           "kind": "set",
@@ -762,9 +624,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "pull"
-          ]
+          "targets": ["pull"]
         },
         "pull": {
           "kind": "evaluate",
@@ -778,9 +638,7 @@
               "evaluate": "share"
             }
           ],
-          "targets": [
-            "total"
-          ]
+          "targets": ["total"]
         },
         "total": {
           "kind": "evaluate",
@@ -794,9 +652,7 @@
               "evaluate": "pull"
             }
           ],
-          "targets": [
-            "scaled"
-          ]
+          "targets": ["scaled"]
         },
         "scaled": {
           "kind": "evaluate",
@@ -810,9 +666,7 @@
               "evaluate": "total"
             }
           ],
-          "targets": [
-            "raw"
-          ]
+          "targets": ["raw"]
         },
         "raw": {
           "kind": "evaluate",
@@ -823,9 +677,7 @@
               "evaluate": "scaled"
             }
           ],
-          "targets": [
-            "term"
-          ]
+          "targets": ["term"]
         },
         "term": {
           "kind": "evaluate",
@@ -840,9 +692,7 @@
               "evaluate": "raw"
             }
           ],
-          "targets": [
-            "drawn"
-          ]
+          "targets": ["drawn"]
         },
         "drawn": {
           "kind": "evaluate",
@@ -854,9 +704,7 @@
               "evaluate": "term"
             }
           ],
-          "targets": [
-            "chosen"
-          ]
+          "targets": ["chosen"]
         },
         "chosen": {
           "kind": "evaluate",
@@ -870,9 +718,7 @@
               "evaluate": "drawn"
             }
           ],
-          "targets": [
-            "setAction"
-          ]
+          "targets": ["setAction"]
         },
         "setAction": {
           "kind": "set",
@@ -892,10 +738,7 @@
             "look": {
               "kind": "rule",
               "space": "world",
-              "targets": [
-                "colourised",
-                "greyed"
-              ]
+              "targets": ["colourised", "greyed"]
             },
             "colourised": {
               "kind": "query",
@@ -909,9 +752,7 @@
                   "constant": "false"
                 }
               ],
-              "targets": [
-                "colourSlot"
-              ]
+              "targets": ["colourSlot"]
             },
             "greyed": {
               "kind": "query",
@@ -922,9 +763,7 @@
                   "attribute": "blackAndWhite"
                 }
               ],
-              "targets": [
-                "greySlot"
-              ]
+              "targets": ["greySlot"]
             },
             "colourSlot": {
               "kind": "evaluate",
@@ -936,9 +775,7 @@
                   "attribute": "cell.action"
                 }
               ],
-              "targets": [
-                "red"
-              ]
+              "targets": ["red"]
             },
             "red": {
               "kind": "evaluate",
@@ -952,9 +789,7 @@
                   "evaluate": "colourSlot"
                 }
               ],
-              "targets": [
-                "green"
-              ]
+              "targets": ["green"]
             },
             "green": {
               "kind": "evaluate",
@@ -968,9 +803,7 @@
                   "evaluate": "colourSlot"
                 }
               ],
-              "targets": [
-                "blue"
-              ]
+              "targets": ["blue"]
             },
             "blue": {
               "kind": "evaluate",
@@ -984,9 +817,7 @@
                   "evaluate": "colourSlot"
                 }
               ],
-              "targets": [
-                "colour"
-              ]
+              "targets": ["colour"]
             },
             "colour": {
               "kind": "evaluate",
@@ -1003,9 +834,7 @@
                   "evaluate": "blue"
                 }
               ],
-              "targets": [
-                "fill"
-              ]
+              "targets": ["fill"]
             },
             "fill": {
               "kind": "evaluate",
@@ -1022,9 +851,7 @@
                   "attribute": "cell.action"
                 }
               ],
-              "targets": [
-                "shade"
-              ]
+              "targets": ["shade"]
             },
             "shade": {
               "kind": "evaluate",
@@ -1038,9 +865,7 @@
                   "evaluate": "greySlot"
                 }
               ],
-              "targets": [
-                "grey"
-              ]
+              "targets": ["grey"]
             },
             "grey": {
               "kind": "evaluate",
@@ -1057,9 +882,7 @@
                   "evaluate": "shade"
                 }
               ],
-              "targets": [
-                "fillGrey"
-              ]
+              "targets": ["fillGrey"]
             },
             "fillGrey": {
               "kind": "evaluate",
@@ -1078,10 +901,7 @@
       "description": "A square lattice with a Moore (eight neighbours) neighbourhood, joined at the edges into a torus. The legacy model has one property, span, for both sides; here the width and the height are two parameters.",
       "borderRule": "periodic",
       "neighborhood": "moore",
-      "dimensions": [
-        "width",
-        "height"
-      ],
+      "dimensions": ["width", "height"],
       "attributes": {
         "width": {
           "type": "integer",

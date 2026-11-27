@@ -4,6 +4,13 @@
   "label": "Until no one is infected",
   "model": "epidemic",
   "stopWhen": [
-    { "measure": "count", "agent": "person", "attribute": "health", "qualifier": "infected", "min": 0, "max": 0 }
+    {
+      "measure": "count",
+      "agent": "person",
+      "attribute": "health",
+      "qualifier": "infected",
+      "min": 0,
+      "max": 0
+    }
   ]
 }

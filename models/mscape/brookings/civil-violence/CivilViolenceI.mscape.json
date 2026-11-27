@@ -113,10 +113,7 @@
       "kind": "build",
       "label": "Build",
       "description": "Sets up the world: the number of citizens and cops from the initial densities, then a lattice of sites for them to stand on.",
-      "targets": [
-        "sites",
-        "fillLattice"
-      ]
+      "targets": ["sites", "fillLattice"]
     },
     "sites": {
       "kind": "evaluate",
@@ -130,10 +127,7 @@
           "attribute": "lattice.height"
         }
       ],
-      "targets": [
-        "citizensWanted",
-        "copsWanted"
-      ]
+      "targets": ["citizensWanted", "copsWanted"]
     },
     "citizensWanted": {
       "kind": "evaluate",
@@ -147,9 +141,7 @@
           "evaluate": "sites"
         }
       ],
-      "targets": [
-        "citizenCount"
-      ]
+      "targets": ["citizenCount"]
     },
     "citizenCount": {
       "kind": "evaluate",
@@ -161,9 +153,7 @@
           "evaluate": "citizensWanted"
         }
       ],
-      "targets": [
-        "createCitizens"
-      ]
+      "targets": ["createCitizens"]
     },
     "createCitizens": {
       "kind": "create",
@@ -187,9 +177,7 @@
           "evaluate": "sites"
         }
       ],
-      "targets": [
-        "copCount"
-      ]
+      "targets": ["copCount"]
     },
     "copCount": {
       "kind": "evaluate",
@@ -201,9 +189,7 @@
           "evaluate": "copsWanted"
         }
       ],
-      "targets": [
-        "createCops"
-      ]
+      "targets": ["createCops"]
     },
     "createCops": {
       "kind": "create",
@@ -220,10 +206,7 @@
       "label": "Fill Lattice",
       "description": "Fills the lattice with a site in every cell, for the citizens and cops to stand on. Unlike the original, the lattice size is a parameter.",
       "selected": "build",
-      "agents": [
-        "citizen",
-        "cop"
-      ],
+      "agents": ["citizen", "cop"],
       "space": "lattice",
       "fillAgent": "site"
     },
@@ -231,18 +214,13 @@
       "kind": "rule",
       "label": "Change Legitimacy",
       "description": "Changes legitimacy during a run, for Runs 3 and 4: it falls by the legitimacy erosion every erosion interval, and is set to the legitimacy cut at the cut period. Both are inert at their defaults. The legacy Run 3 and Run 4 classes did this in their own scapeIterated; a run spec only sets values at the start, so here it is a rule of the model that acts on parameters.",
-      "targets": [
-        "erodes",
-        "now"
-      ]
+      "targets": ["erodes", "now"]
     },
     "erodes": {
       "kind": "evaluate",
       "selected": "drift",
       "function": "timeNow",
-      "targets": [
-        "phase"
-      ]
+      "targets": ["phase"]
     },
     "phase": {
       "kind": "evaluate",
@@ -256,9 +234,7 @@
           "attribute": "erosionInterval"
         }
       ],
-      "targets": [
-        "erosionDue"
-      ]
+      "targets": ["erosionDue"]
     },
     "erosionDue": {
       "kind": "query",
@@ -273,9 +249,7 @@
           "literal": 0
         }
       ],
-      "targets": [
-        "lowered"
-      ]
+      "targets": ["lowered"]
     },
     "lowered": {
       "kind": "evaluate",
@@ -289,9 +263,7 @@
           "attribute": "legitimacyErosion"
         }
       ],
-      "targets": [
-        "floored"
-      ]
+      "targets": ["floored"]
     },
     "floored": {
       "kind": "evaluate",
@@ -306,9 +278,7 @@
           "type": "real"
         }
       ],
-      "targets": [
-        "setEroded"
-      ]
+      "targets": ["setEroded"]
     },
     "setEroded": {
       "kind": "set",
@@ -323,9 +293,7 @@
       "kind": "evaluate",
       "selected": "drift",
       "function": "timeNow",
-      "targets": [
-        "cutEnabled"
-      ]
+      "targets": ["cutEnabled"]
     },
     "cutEnabled": {
       "kind": "query",
@@ -340,9 +308,7 @@
           "literal": 0
         }
       ],
-      "targets": [
-        "cutDue"
-      ]
+      "targets": ["cutDue"]
     },
     "cutDue": {
       "kind": "query",
@@ -357,9 +323,7 @@
           "attribute": "legitimacyCutPeriod"
         }
       ],
-      "targets": [
-        "setCut"
-      ]
+      "targets": ["setCut"]
     },
     "setCut": {
       "kind": "set",
@@ -387,9 +351,7 @@
               "kind": "rule",
               "description": "Fills the site with the background colour.",
               "space": "lattice",
-              "targets": [
-                "paper"
-              ]
+              "targets": ["paper"]
             },
             "paper": {
               "kind": "evaluate",
@@ -409,9 +371,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "fill"
-              ]
+              "targets": ["fill"]
             },
             "fill": {
               "kind": "evaluate",
@@ -433,9 +393,7 @@
           "label": "Place",
           "description": "Setup: the agent moves to a random free site. A type that extends this one replaces `place` to say what else it sets up, since an act's targets are its own.",
           "space": "lattice",
-          "targets": [
-            "startSite"
-          ]
+          "targets": ["startSite"]
         },
         "startSite": {
           "kind": "select",
@@ -443,17 +401,13 @@
           "selected": "place",
           "agent": "site",
           "space": "lattice",
-          "targets": [
-            "startFree"
-          ]
+          "targets": ["startFree"]
         },
         "startFree": {
           "kind": "query",
           "selected": "startSite",
           "function": "available",
-          "targets": [
-            "startGo"
-          ]
+          "targets": ["startGo"]
         },
         "startGo": {
           "kind": "move",
@@ -466,9 +420,7 @@
           "label": "Random Walk",
           "description": "Tries one random neighbouring site and moves there if it is free; otherwise the agent stays (Ascape's random walk). Citizens replace this rule to add their conditions; cops use it as it is.",
           "space": "lattice",
-          "targets": [
-            "stepSite"
-          ]
+          "targets": ["stepSite"]
         },
         "stepSite": {
           "kind": "select",
@@ -476,17 +428,13 @@
           "selected": "walk",
           "agent": "site",
           "space": "lattice",
-          "targets": [
-            "stepAdjacent"
-          ]
+          "targets": ["stepAdjacent"]
         },
         "stepAdjacent": {
           "kind": "query",
           "selected": "stepSite",
           "function": "neighbor",
-          "targets": [
-            "stepGo"
-          ]
+          "targets": ["stepGo"]
         },
         "stepGo": {
           "kind": "move",
@@ -572,19 +520,13 @@
           "label": "Place",
           "description": "Setup: the citizen moves to a random free site and draws its hardship and risk aversion, each uniform from 0 to 1. The legacy citizen was placed by an initial rule that moves it to a random location.",
           "space": "lattice",
-          "targets": [
-            "startSite",
-            "drawHardship",
-            "drawRisk"
-          ]
+          "targets": ["startSite", "drawHardship", "drawRisk"]
         },
         "drawHardship": {
           "kind": "evaluate",
           "selected": "place",
           "function": "randomUnit",
-          "targets": [
-            "setHardship"
-          ]
+          "targets": ["setHardship"]
         },
         "setHardship": {
           "kind": "set",
@@ -598,9 +540,7 @@
           "kind": "evaluate",
           "selected": "place",
           "function": "randomUnit",
-          "targets": [
-            "setRisk"
-          ]
+          "targets": ["setRisk"]
         },
         "setRisk": {
           "kind": "set",
@@ -615,9 +555,7 @@
           "label": "Grievance",
           "description": "Computes grievance when it is read: hardship times (1 - legitimacy) times (1 - active threshold), so it follows legitimacy and the threshold as they change.",
           "attribute": "citizen.grievance",
-          "targets": [
-            "illegitimacy"
-          ]
+          "targets": ["illegitimacy"]
         },
         "illegitimacy": {
           "kind": "evaluate",
@@ -632,9 +570,7 @@
               "attribute": "legitimacy"
             }
           ],
-          "targets": [
-            "hardshipShare"
-          ]
+          "targets": ["hardshipShare"]
         },
         "hardshipShare": {
           "kind": "evaluate",
@@ -648,9 +584,7 @@
               "evaluate": "illegitimacy"
             }
           ],
-          "targets": [
-            "aboveThreshold"
-          ]
+          "targets": ["aboveThreshold"]
         },
         "aboveThreshold": {
           "kind": "evaluate",
@@ -665,9 +599,7 @@
               "attribute": "activeThreshold"
             }
           ],
-          "targets": [
-            "grievanceValue"
-          ]
+          "targets": ["grievanceValue"]
         },
         "grievanceValue": {
           "kind": "evaluate",
@@ -687,9 +619,7 @@
           "label": "Random Walk",
           "description": "Unless the citizen is jailed or citizens are set not to move, tries one random neighbouring site and moves there if it is free; otherwise it stays (Ascape's random walk). Replaces the person's `walk`: the same walk (`stepSite`, inherited), behind two conditions.",
           "space": "lattice",
-          "targets": [
-            "walkFree"
-          ]
+          "targets": ["walkFree"]
         },
         "walkFree": {
           "kind": "query",
@@ -704,9 +634,7 @@
               "option": "citizen.state.jailed"
             }
           ],
-          "targets": [
-            "walkAllowed"
-          ]
+          "targets": ["walkAllowed"]
         },
         "walkAllowed": {
           "kind": "query",
@@ -718,18 +646,14 @@
               "attribute": "citizensMove"
             }
           ],
-          "targets": [
-            "stepSite"
-          ]
+          "targets": ["stepSite"]
         },
         "release": {
           "kind": "rule",
           "label": "Check Jail",
           "description": "A jailed citizen serves one period of its term. When none is left it becomes quiescent and moves to the free site nearest to where it was arrested. The original searched within 16 sites and, finding none, moved to a random free site; neither the limit nor the fallback is carried over.",
           "space": "lattice",
-          "targets": [
-            "serving"
-          ]
+          "targets": ["serving"]
         },
         "serving": {
           "kind": "query",
@@ -744,10 +668,7 @@
               "option": "citizen.state.jailed"
             }
           ],
-          "targets": [
-            "tick",
-            "termOver"
-          ]
+          "targets": ["tick", "termOver"]
         },
         "tick": {
           "kind": "evaluate",
@@ -759,9 +680,7 @@
               "attribute": "citizen.jailTermsLeft"
             }
           ],
-          "targets": [
-            "setTicked"
-          ]
+          "targets": ["setTicked"]
         },
         "setTicked": {
           "kind": "set",
@@ -784,10 +703,7 @@
               "literal": 0
             }
           ],
-          "targets": [
-            "setFree",
-            "homeSite"
-          ]
+          "targets": ["setFree", "homeSite"]
         },
         "setFree": {
           "kind": "set",
@@ -804,9 +720,7 @@
           "selected": "release",
           "agent": "site",
           "space": "lattice",
-          "targets": [
-            "atHome"
-          ]
+          "targets": ["atHome"]
         },
         "atHome": {
           "kind": "query",
@@ -822,9 +736,7 @@
               "selected": "release"
             }
           ],
-          "targets": [
-            "nearHome"
-          ]
+          "targets": ["nearHome"]
         },
         "nearHome": {
           "kind": "select",
@@ -832,42 +744,30 @@
           "selected": "homeSite",
           "agent": "site",
           "space": "lattice",
-          "targets": [
-            "nearFree",
-            "nearest",
-            "orHome"
-          ]
+          "targets": ["nearFree", "nearest", "orHome"]
         },
         "nearFree": {
           "kind": "query",
           "selected": "nearHome",
           "function": "available",
-          "targets": [
-            "nearGroup"
-          ]
+          "targets": ["nearGroup"]
         },
         "nearest": {
           "kind": "query",
           "selected": "nearHome",
           "function": "nearest",
-          "targets": [
-            "nearGroup"
-          ]
+          "targets": ["nearGroup"]
         },
         "orHome": {
           "kind": "query",
           "selected": "nearHome",
           "function": "includeSelf",
-          "targets": [
-            "nearGroup"
-          ]
+          "targets": ["nearGroup"]
         },
         "nearGroup": {
           "kind": "all",
           "selected": "nearHome",
-          "targets": [
-            "backGo"
-          ]
+          "targets": ["backGo"]
         },
         "backGo": {
           "kind": "move",
@@ -880,9 +780,7 @@
           "label": "Decide State",
           "description": "Epstein's rule for a citizen that is not jailed: count the cops and active citizens in view, estimate the chance of arrest from them, and be active if grievance less the risk of arrest (that chance times risk aversion) is above the active threshold, quiescent otherwise. From Epstein (2002), 'Modeling civil violence: An agent-based computational approach', PNAS 99(suppl. 3), 7243-7250.",
           "space": "lattice",
-          "targets": [
-            "notInJail"
-          ]
+          "targets": ["notInJail"]
         },
         "notInJail": {
           "kind": "query",
@@ -897,13 +795,7 @@
               "option": "citizen.state.jailed"
             }
           ],
-          "targets": [
-            "clearCops",
-            "clearActive",
-            "copsInView",
-            "activeInView",
-            "activePlusOne"
-          ]
+          "targets": ["clearCops", "clearActive", "copsInView", "activeInView", "activePlusOne"]
         },
         "clearCops": {
           "kind": "set",
@@ -929,10 +821,7 @@
           "selected": "decide",
           "agent": "cop",
           "space": "lattice",
-          "targets": [
-            "copRange",
-            "copEvery"
-          ]
+          "targets": ["copRange", "copEvery"]
         },
         "copRange": {
           "kind": "query",
@@ -944,24 +833,18 @@
               "selected": "decide"
             }
           ],
-          "targets": [
-            "copGroup"
-          ]
+          "targets": ["copGroup"]
         },
         "copEvery": {
           "kind": "query",
           "selected": "copsInView",
           "function": "all",
-          "targets": [
-            "copGroup"
-          ]
+          "targets": ["copGroup"]
         },
         "copGroup": {
           "kind": "all",
           "selected": "copsInView",
-          "targets": [
-            "oneMoreCop"
-          ]
+          "targets": ["oneMoreCop"]
         },
         "oneMoreCop": {
           "kind": "evaluate",
@@ -973,9 +856,7 @@
               "attribute": "citizen.copsSeen"
             }
           ],
-          "targets": [
-            "setCops"
-          ]
+          "targets": ["setCops"]
         },
         "setCops": {
           "kind": "set",
@@ -991,11 +872,7 @@
           "selected": "decide",
           "agent": "citizen",
           "space": "lattice",
-          "targets": [
-            "activeRange",
-            "activeEvery",
-            "isActive"
-          ]
+          "targets": ["activeRange", "activeEvery", "isActive"]
         },
         "activeRange": {
           "kind": "query",
@@ -1007,17 +884,13 @@
               "selected": "decide"
             }
           ],
-          "targets": [
-            "activeGroup"
-          ]
+          "targets": ["activeGroup"]
         },
         "activeEvery": {
           "kind": "query",
           "selected": "activeInView",
           "function": "all",
-          "targets": [
-            "activeGroup"
-          ]
+          "targets": ["activeGroup"]
         },
         "isActive": {
           "kind": "query",
@@ -1031,16 +904,12 @@
               "option": "citizen.state.active"
             }
           ],
-          "targets": [
-            "activeGroup"
-          ]
+          "targets": ["activeGroup"]
         },
         "activeGroup": {
           "kind": "all",
           "selected": "activeInView",
-          "targets": [
-            "oneMoreActive"
-          ]
+          "targets": ["oneMoreActive"]
         },
         "oneMoreActive": {
           "kind": "evaluate",
@@ -1052,9 +921,7 @@
               "attribute": "citizen.activeSeen"
             }
           ],
-          "targets": [
-            "setActiveSeen"
-          ]
+          "targets": ["setActiveSeen"]
         },
         "setActiveSeen": {
           "kind": "set",
@@ -1074,9 +941,7 @@
               "attribute": "citizen.activeSeen"
             }
           ],
-          "targets": [
-            "copsPerActive"
-          ]
+          "targets": ["copsPerActive"]
         },
         "copsPerActive": {
           "kind": "evaluate",
@@ -1090,9 +955,7 @@
               "evaluate": "activePlusOne"
             }
           ],
-          "targets": [
-            "exponent"
-          ]
+          "targets": ["exponent"]
         },
         "exponent": {
           "kind": "evaluate",
@@ -1107,9 +970,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "unarrested"
-          ]
+          "targets": ["unarrested"]
         },
         "unarrested": {
           "kind": "evaluate",
@@ -1120,9 +981,7 @@
               "evaluate": "exponent"
             }
           ],
-          "targets": [
-            "arrestProbability"
-          ]
+          "targets": ["arrestProbability"]
         },
         "arrestProbability": {
           "kind": "evaluate",
@@ -1138,9 +997,7 @@
               "evaluate": "unarrested"
             }
           ],
-          "targets": [
-            "perceivedRisk"
-          ]
+          "targets": ["perceivedRisk"]
         },
         "perceivedRisk": {
           "kind": "evaluate",
@@ -1154,9 +1011,7 @@
               "attribute": "citizen.riskAversion"
             }
           ],
-          "targets": [
-            "netGrievance"
-          ]
+          "targets": ["netGrievance"]
         },
         "netGrievance": {
           "kind": "evaluate",
@@ -1171,9 +1026,7 @@
               "evaluate": "perceivedRisk"
             }
           ],
-          "targets": [
-            "rebels"
-          ]
+          "targets": ["rebels"]
         },
         "rebels": {
           "kind": "query",
@@ -1188,18 +1041,13 @@
               "attribute": "activeThreshold"
             }
           ],
-          "targets": [
-            "goActive",
-            "stays"
-          ]
+          "targets": ["goActive", "stays"]
         },
         "stays": {
           "kind": "none",
           "description": "Otherwise.",
           "selected": "decide",
-          "targets": [
-            "goQuiet"
-          ]
+          "targets": ["goQuiet"]
         },
         "goActive": {
           "kind": "set",
@@ -1229,9 +1077,7 @@
               "kind": "rule",
               "description": "Draws an active citizen as a red circle and any other as a blue circle.",
               "space": "lattice",
-              "targets": [
-                "rebelling"
-              ]
+              "targets": ["rebelling"]
             },
             "rebelling": {
               "kind": "query",
@@ -1245,33 +1091,24 @@
                   "option": "citizen.state.active"
                 }
               ],
-              "targets": [
-                "red",
-                "quiet"
-              ]
+              "targets": ["red", "quiet"]
             },
             "quiet": {
               "kind": "none",
               "selected": "look",
-              "targets": [
-                "blue"
-              ]
+              "targets": ["blue"]
             },
             "red": {
               "kind": "evaluate",
               "selected": "look",
               "function": "colorRed",
-              "targets": [
-                "redOval"
-              ]
+              "targets": ["redOval"]
             },
             "redOval": {
               "kind": "evaluate",
               "selected": "look",
               "function": "shapeOval",
-              "targets": [
-                "redFill"
-              ]
+              "targets": ["redFill"]
             },
             "redFill": {
               "kind": "evaluate",
@@ -1282,17 +1119,13 @@
               "kind": "evaluate",
               "selected": "look",
               "function": "colorBlue",
-              "targets": [
-                "blueOval"
-              ]
+              "targets": ["blueOval"]
             },
             "blueOval": {
               "kind": "evaluate",
               "selected": "look",
               "function": "shapeOval",
-              "targets": [
-                "blueFill"
-              ]
+              "targets": ["blueFill"]
             },
             "blueFill": {
               "kind": "evaluate",
@@ -1308,9 +1141,7 @@
             "look": {
               "kind": "rule",
               "space": "lattice",
-              "targets": [
-                "shadeScaled"
-              ]
+              "targets": ["shadeScaled"]
             },
             "shadeScaled": {
               "kind": "evaluate",
@@ -1325,9 +1156,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeFrom0"
-              ]
+              "targets": ["shadeFrom0"]
             },
             "shadeFrom0": {
               "kind": "evaluate",
@@ -1342,9 +1171,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeStep0"
-              ]
+              "targets": ["shadeStep0"]
             },
             "shadeStep0": {
               "kind": "evaluate",
@@ -1359,9 +1186,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeR1"
-              ]
+              "targets": ["shadeR1"]
             },
             "shadeR1": {
               "kind": "evaluate",
@@ -1376,9 +1201,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeRSum1"
-              ]
+              "targets": ["shadeRSum1"]
             },
             "shadeRSum1": {
               "kind": "evaluate",
@@ -1393,9 +1216,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeG1"
-              ]
+              "targets": ["shadeG1"]
             },
             "shadeG1": {
               "kind": "evaluate",
@@ -1410,9 +1231,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeGSum1"
-              ]
+              "targets": ["shadeGSum1"]
             },
             "shadeGSum1": {
               "kind": "evaluate",
@@ -1427,9 +1246,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeB1"
-              ]
+              "targets": ["shadeB1"]
             },
             "shadeB1": {
               "kind": "evaluate",
@@ -1444,9 +1261,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeBSum1"
-              ]
+              "targets": ["shadeBSum1"]
             },
             "shadeBSum1": {
               "kind": "evaluate",
@@ -1461,9 +1276,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeColor"
-              ]
+              "targets": ["shadeColor"]
             },
             "shadeColor": {
               "kind": "evaluate",
@@ -1480,17 +1293,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "shadeShape"
-              ]
+              "targets": ["shadeShape"]
             },
             "shadeShape": {
               "kind": "evaluate",
               "function": "shapeRectangle",
               "selected": "look",
-              "targets": [
-                "shadeFill"
-              ]
+              "targets": ["shadeFill"]
             },
             "shadeFill": {
               "kind": "evaluate",
@@ -1520,18 +1329,13 @@
           "label": "Place",
           "description": "Setup: the cop moves to a random free site and draws its rank.",
           "space": "lattice",
-          "targets": [
-            "startSite",
-            "drawRank"
-          ]
+          "targets": ["startSite", "drawRank"]
         },
         "drawRank": {
           "kind": "evaluate",
           "selected": "place",
           "function": "randomUnit",
-          "targets": [
-            "setRank"
-          ]
+          "targets": ["setRank"]
         },
         "setRank": {
           "kind": "set",
@@ -1546,9 +1350,7 @@
           "label": "Patrol",
           "description": "Arrests the nearest active citizen within cop vision, if there is one: the citizen is jailed and removed from the lattice, and the cop moves into its site (the legacy Cop.patrol).",
           "space": "lattice",
-          "targets": [
-            "target"
-          ]
+          "targets": ["target"]
         },
         "target": {
           "kind": "select",
@@ -1556,11 +1358,7 @@
           "selected": "patrol",
           "agent": "citizen",
           "space": "lattice",
-          "targets": [
-            "inReach",
-            "closest",
-            "rebelling"
-          ]
+          "targets": ["inReach", "closest", "rebelling"]
         },
         "inReach": {
           "kind": "query",
@@ -1573,17 +1371,13 @@
               "selected": "patrol"
             }
           ],
-          "targets": [
-            "candidate"
-          ]
+          "targets": ["candidate"]
         },
         "closest": {
           "kind": "query",
           "selected": "target",
           "function": "nearest",
-          "targets": [
-            "candidate"
-          ]
+          "targets": ["candidate"]
         },
         "rebelling": {
           "kind": "query",
@@ -1598,16 +1392,12 @@
               "option": "citizen.state.active"
             }
           ],
-          "targets": [
-            "candidate"
-          ]
+          "targets": ["candidate"]
         },
         "candidate": {
           "kind": "all",
           "selected": "target",
-          "targets": [
-            "arrestSite"
-          ]
+          "targets": ["arrestSite"]
         },
         "arrestSite": {
           "kind": "select",
@@ -1615,22 +1405,13 @@
           "selected": "target",
           "agent": "site",
           "space": "lattice",
-          "targets": [
-            "arrestHere"
-          ]
+          "targets": ["arrestHere"]
         },
         "arrestHere": {
           "kind": "query",
           "selected": "arrestSite",
           "function": "here",
-          "targets": [
-            "jail",
-            "drawTerm",
-            "homeX",
-            "homeY",
-            "removed",
-            "takePlace"
-          ]
+          "targets": ["jail", "drawTerm", "homeX", "homeY", "removed", "takePlace"]
         },
         "jail": {
           "kind": "set",
@@ -1654,9 +1435,7 @@
               "attribute": "jailTerm"
             }
           ],
-          "targets": [
-            "setTerm"
-          ]
+          "targets": ["setTerm"]
         },
         "setTerm": {
           "kind": "set",
@@ -1671,9 +1450,7 @@
           "description": "Column of the arrest site, kept so that release can find the place again.",
           "selected": "arrestSite",
           "function": "locationX",
-          "targets": [
-            "setHomeX"
-          ]
+          "targets": ["setHomeX"]
         },
         "setHomeX": {
           "kind": "set",
@@ -1688,9 +1465,7 @@
           "description": "Row of the arrest site, kept so that release can find the place again.",
           "selected": "arrestSite",
           "function": "locationY",
-          "targets": [
-            "setHomeY"
-          ]
+          "targets": ["setHomeY"]
         },
         "setHomeY": {
           "kind": "set",
@@ -1716,9 +1491,7 @@
           "label": "Withdraw",
           "description": "Run 5 only: lets the number of cops fall with the target cop density. The original corrected the count to the target, rounded down, after each period's data sample, killing random cops or adding new ones. Here each cop has a fixed rank and retires when its rank times the initial cop density is at or above the density now, so the count is binomial around the target and not equal to it, and no cop is ever added. The run starts at its 6% target directly; the coded run shows 7.4% for one period first. With a step of 0, the default, no cop is withdrawn.",
           "space": "lattice",
-          "targets": [
-            "scaledRank"
-          ]
+          "targets": ["scaledRank"]
         },
         "scaledRank": {
           "kind": "evaluate",
@@ -1733,17 +1506,13 @@
               "attribute": "initialCopDensity"
             }
           ],
-          "targets": [
-            "now"
-          ]
+          "targets": ["now"]
         },
         "now": {
           "kind": "evaluate",
           "selected": "withdraw",
           "function": "timeNow",
-          "targets": [
-            "cut"
-          ]
+          "targets": ["cut"]
         },
         "cut": {
           "kind": "evaluate",
@@ -1757,9 +1526,7 @@
               "evaluate": "now"
             }
           ],
-          "targets": [
-            "remaining"
-          ]
+          "targets": ["remaining"]
         },
         "remaining": {
           "kind": "evaluate",
@@ -1774,9 +1541,7 @@
               "evaluate": "cut"
             }
           ],
-          "targets": [
-            "surplus"
-          ]
+          "targets": ["surplus"]
         },
         "surplus": {
           "kind": "query",
@@ -1791,9 +1556,7 @@
               "evaluate": "remaining"
             }
           ],
-          "targets": [
-            "retire"
-          ]
+          "targets": ["retire"]
         },
         "retire": {
           "kind": "die",
@@ -1810,25 +1573,19 @@
               "kind": "rule",
               "description": "Draws a cop as a black circle.",
               "space": "lattice",
-              "targets": [
-                "black"
-              ]
+              "targets": ["black"]
             },
             "black": {
               "kind": "evaluate",
               "selected": "look",
               "function": "colorBlack",
-              "targets": [
-                "blackOval"
-              ]
+              "targets": ["blackOval"]
             },
             "blackOval": {
               "kind": "evaluate",
               "selected": "look",
               "function": "shapeOval",
-              "targets": [
-                "blackFill"
-              ]
+              "targets": ["blackFill"]
             },
             "blackFill": {
               "kind": "evaluate",
@@ -1844,9 +1601,7 @@
             "look": {
               "kind": "rule",
               "space": "lattice",
-              "targets": [
-                "blackColor"
-              ]
+              "targets": ["blackColor"]
             },
             "blackColor": {
               "kind": "evaluate",
@@ -1866,17 +1621,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "blackShape"
-              ]
+              "targets": ["blackShape"]
             },
             "blackShape": {
               "kind": "evaluate",
               "function": "shapeRectangle",
               "selected": "look",
-              "targets": [
-                "blackFill"
-              ]
+              "targets": ["blackFill"]
             },
             "blackFill": {
               "kind": "evaluate",
@@ -1887,11 +1638,7 @@
         }
       },
       "execution": {
-        "rules": [
-          "patrol",
-          "walk",
-          "withdraw"
-        ]
+        "rules": ["patrol", "walk", "withdraw"]
       }
     }
   },
@@ -1902,10 +1649,7 @@
       "description": "The cells the citizens and cops stand on, 40 by 40 by default. Edges wrap, so the lattice is a torus. Distance is Euclidean, as in Ascape's vision search. The legacy size was fixed at 40 by 40.",
       "neighborhood": "euclidean",
       "borderRule": "periodic",
-      "dimensions": [
-        "width",
-        "height"
-      ],
+      "dimensions": ["width", "height"],
       "attributes": {
         "width": {
           "type": "integer",

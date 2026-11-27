@@ -17,9 +17,7 @@
       "label": "Share of the most wealth",
       "description": "The agent's sugar over the sugar of the richest agent. The legacy GAS_II_4 counts an agent in decile d when its sugar is strictly between d - 1 and d tenths of the greatest sugar, so an agent on a boundary, the richest among them, is in no decile; here the deciles are the tenths of this share, each from its lower bound, and the richest agent is in the tenth.",
       "attribute": "sexualAgent.wealthShare",
-      "targets": [
-        "richest"
-      ]
+      "targets": ["richest"]
     },
     "agents.sexualAgent.acts.richest": {
       "kind": "select",
@@ -27,9 +25,7 @@
       "selected": "shareOfRichest",
       "agent": "sexualAgent",
       "space": "lattice",
-      "targets": [
-        "mostWealth"
-      ]
+      "targets": ["mostWealth"]
     },
     "agents.sexualAgent.acts.mostWealth": {
       "kind": "query",
@@ -41,27 +37,21 @@
           "attribute": "sexualAgent.sugar"
         }
       ],
-      "targets": [
-        "richestToo"
-      ]
+      "targets": ["richestToo"]
     },
     "agents.sexualAgent.acts.richestToo": {
       "kind": "query",
       "description": "The agent itself among them, for it may be the richest.",
       "selected": "richest",
       "function": "includeSelf",
-      "targets": [
-        "everyRichest"
-      ]
+      "targets": ["everyRichest"]
     },
     "agents.sexualAgent.acts.everyRichest": {
       "kind": "query",
       "description": "All of them, tied or not, so that no draw is made: their sugar is the same.",
       "selected": "richest",
       "function": "all",
-      "targets": [
-        "share"
-      ]
+      "targets": ["share"]
     },
     "agents.sexualAgent.acts.share": {
       "kind": "evaluate",

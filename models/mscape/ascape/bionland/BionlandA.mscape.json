@@ -12,10 +12,7 @@
       "description": "A Moore (eight neighbours) lattice, joined at its edges into a torus.",
       "neighborhood": "moore",
       "borderRule": "periodic",
-      "dimensions": [
-        "width",
-        "height"
-      ],
+      "dimensions": ["width", "height"],
       "attributes": {
         "width": {
           "type": "integer",
@@ -40,10 +37,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the bions and the lattice they live on.",
-      "targets": [
-        "createBions",
-        "fillTerritory"
-      ]
+      "targets": ["createBions", "fillTerritory"]
     },
     "createBions": {
       "kind": "create",
@@ -57,9 +51,7 @@
       "kind": "buildGrid",
       "selected": "setUp",
       "space": "territory",
-      "agents": [
-        "bion"
-      ],
+      "agents": ["bion"],
       "fillAgent": "tile"
     }
   },
@@ -77,9 +69,7 @@
             "look": {
               "kind": "rule",
               "space": "territory",
-              "targets": [
-                "paint"
-              ]
+              "targets": ["paint"]
             },
             "paint": {
               "kind": "evaluate",
@@ -99,9 +89,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "fill"
-              ]
+              "targets": ["fill"]
             },
             "fill": {
               "kind": "evaluate",
@@ -122,26 +110,20 @@
           "kind": "initialize",
           "space": "territory",
           "description": "A starting bion takes a random unoccupied site (one that finds none is removed at once), as the legacy initial rule Move to random location does, and its vision and energy.",
-          "targets": [
-            "startSite"
-          ]
+          "targets": ["startSite"]
         },
         "startSite": {
           "kind": "select",
           "selected": "start",
           "agent": "tile",
           "space": "territory",
-          "targets": [
-            "startFree"
-          ]
+          "targets": ["startFree"]
         },
         "startFree": {
           "kind": "query",
           "selected": "startSite",
           "function": "available",
-          "targets": [
-            "startHere"
-          ]
+          "targets": ["startHere"]
         },
         "startHere": {
           "kind": "move",
@@ -157,9 +139,7 @@
             "look": {
               "kind": "rule",
               "space": "territory",
-              "targets": [
-                "paint"
-              ]
+              "targets": ["paint"]
             },
             "paint": {
               "kind": "evaluate",
@@ -179,9 +159,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "fill"
-              ]
+              "targets": ["fill"]
             },
             "fill": {
               "kind": "evaluate",

@@ -5,9 +5,6 @@
   "label": "Sugarscape II-7",
   "description": "As the other models of the suite, with the winter growback and the length of a season to change while it runs.",
   "add": {
-    "live": [
-      "winterSugarGrowbackRate",
-      "seasonLength"
-    ]
+    "live": ["winterSugarGrowbackRate", "seasonLength"]
   }
 }

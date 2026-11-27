@@ -2,6 +2,7 @@
 //
 // The files written beside each translated example: the model as JSON, and the
 // diagnostics of its translation as JSON.
+import { printJson } from '../edit/json-text';
 import { translateMetaabm, type TranslateOptions } from './translate';
 
 /** The text of the two files for a `.metaabm` file. `model` is undefined if the model could not be translated. */
@@ -14,7 +15,7 @@ export function renderTranslation(
 } {
   const translation = translateMetaabm(metaabm, options);
   return {
-    model: translation.model && `${JSON.stringify(translation.model, null, 2)}\n`,
-    diagnostics: `${JSON.stringify(translation.diagnostics, null, 2)}\n`,
+    model: translation.model && printJson(translation.model),
+    diagnostics: printJson(translation.diagnostics),
   };
 }

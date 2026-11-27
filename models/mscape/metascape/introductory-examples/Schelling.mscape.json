@@ -34,10 +34,7 @@
     "town": {
       "kind": "grid",
       "neighborhood": "moore",
-      "dimensions": [
-        "width",
-        "height"
-      ],
+      "dimensions": ["width", "height"],
       "label": "Town",
       "description": "The sites the residents live on. A site has eight neighbours (Moore), fewer at the edge unless the town is periodic.",
       "borderRule": {
@@ -72,17 +69,12 @@
   "acts": {
     "setUp": {
       "kind": "build",
-      "targets": [
-        "fillTown",
-        "sites"
-      ]
+      "targets": ["fillTown", "sites"]
     },
     "fillTown": {
       "kind": "buildGrid",
       "space": "town",
-      "agents": [
-        "resident"
-      ],
+      "agents": ["resident"],
       "fillAgent": "site",
       "selected": "setUp"
     },
@@ -98,9 +90,7 @@
         }
       ],
       "selected": "setUp",
-      "targets": [
-        "wanted"
-      ]
+      "targets": ["wanted"]
     },
     "wanted": {
       "kind": "evaluate",
@@ -114,9 +104,7 @@
         }
       ],
       "selected": "setUp",
-      "targets": [
-        "headcount"
-      ]
+      "targets": ["headcount"]
     },
     "headcount": {
       "kind": "evaluate",
@@ -127,10 +115,7 @@
         }
       ],
       "selected": "setUp",
-      "targets": [
-        "firstGroupShare",
-        "secondGroupSize"
-      ]
+      "targets": ["firstGroupShare", "secondGroupSize"]
     },
     "firstGroupShare": {
       "kind": "evaluate",
@@ -144,9 +129,7 @@
         }
       ],
       "selected": "setUp",
-      "targets": [
-        "firstGroupSize"
-      ]
+      "targets": ["firstGroupSize"]
     },
     "firstGroupSize": {
       "kind": "evaluate",
@@ -157,9 +140,7 @@
         }
       ],
       "selected": "setUp",
-      "targets": [
-        "createGroupA"
-      ]
+      "targets": ["createGroupA"]
     },
     "createGroupA": {
       "kind": "create",
@@ -169,9 +150,7 @@
       },
       "selected": "setUp",
       "description": "The first group is the ratio of the residents, rounded; the others are the rest.",
-      "targets": [
-        "markGroupA"
-      ]
+      "targets": ["markGroupA"]
     },
     "markGroupA": {
       "kind": "set",
@@ -193,9 +172,7 @@
         }
       ],
       "selected": "setUp",
-      "targets": [
-        "createGroupB"
-      ]
+      "targets": ["createGroupB"]
     },
     "createGroupB": {
       "kind": "create",
@@ -204,9 +181,7 @@
         "evaluate": "secondGroupSize"
       },
       "selected": "setUp",
-      "targets": [
-        "markGroupB"
-      ]
+      "targets": ["markGroupB"]
     },
     "markGroupB": {
       "kind": "set",
@@ -231,9 +206,7 @@
             "look": {
               "kind": "rule",
               "space": "town",
-              "targets": [
-                "emptyColor"
-              ]
+              "targets": ["emptyColor"]
             },
             "emptyColor": {
               "kind": "evaluate",
@@ -253,17 +226,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "emptyShape"
-              ]
+              "targets": ["emptyShape"]
             },
             "emptyShape": {
               "kind": "evaluate",
               "function": "shapeRectangle",
               "selected": "look",
-              "targets": [
-                "emptyFill"
-              ]
+              "targets": ["emptyFill"]
             },
             "emptyFill": {
               "kind": "evaluate",
@@ -328,26 +297,20 @@
           "kind": "initialize",
           "space": "town",
           "description": "Each resident starts on a random empty site. As in the legacy model, there is room for every resident, since the density is at most one.",
-          "targets": [
-            "startSite"
-          ]
+          "targets": ["startSite"]
         },
         "startSite": {
           "kind": "select",
           "agent": "site",
           "space": "town",
           "selected": "settle",
-          "targets": [
-            "startFree"
-          ]
+          "targets": ["startFree"]
         },
         "startFree": {
           "kind": "query",
           "function": "available",
           "selected": "startSite",
-          "targets": [
-            "startHere"
-          ]
+          "targets": ["startHere"]
         },
         "startHere": {
           "kind": "move",
@@ -388,34 +351,24 @@
           "agent": "resident",
           "space": "town",
           "selected": "assess",
-          "targets": [
-            "nextTo",
-            "everyone"
-          ]
+          "targets": ["nextTo", "everyone"]
         },
         "nextTo": {
           "kind": "query",
           "function": "neighbor",
           "selected": "around",
-          "targets": [
-            "aroundWhere"
-          ]
+          "targets": ["aroundWhere"]
         },
         "everyone": {
           "kind": "query",
           "function": "all",
           "selected": "around",
-          "targets": [
-            "aroundWhere"
-          ]
+          "targets": ["aroundWhere"]
         },
         "aroundWhere": {
           "kind": "all",
           "selected": "around",
-          "targets": [
-            "oneMoreNeighbour",
-            "sameGroup"
-          ]
+          "targets": ["oneMoreNeighbour", "sameGroup"]
         },
         "oneMoreNeighbour": {
           "kind": "evaluate",
@@ -427,9 +380,7 @@
             }
           ],
           "selected": "assess",
-          "targets": [
-            "countNeighbour"
-          ]
+          "targets": ["countNeighbour"]
         },
         "countNeighbour": {
           "kind": "set",
@@ -452,9 +403,7 @@
             }
           ],
           "selected": "around",
-          "targets": [
-            "oneMoreLike"
-          ]
+          "targets": ["oneMoreLike"]
         },
         "oneMoreLike": {
           "kind": "evaluate",
@@ -466,9 +415,7 @@
             }
           ],
           "selected": "assess",
-          "targets": [
-            "countLike"
-          ]
+          "targets": ["countLike"]
         },
         "countLike": {
           "kind": "set",
@@ -490,9 +437,7 @@
             }
           ],
           "selected": "assess",
-          "targets": [
-            "likeRatio"
-          ]
+          "targets": ["likeRatio"]
         },
         "likeRatio": {
           "kind": "evaluate",
@@ -506,9 +451,7 @@
             }
           ],
           "selected": "assess",
-          "targets": [
-            "setLikeShare"
-          ]
+          "targets": ["setLikeShare"]
         },
         "setLikeShare": {
           "kind": "set",
@@ -530,9 +473,7 @@
             }
           ],
           "selected": "assess",
-          "targets": [
-            "alone"
-          ]
+          "targets": ["alone"]
         },
         "alone": {
           "kind": "set",
@@ -554,9 +495,7 @@
             }
           ],
           "selected": "assess",
-          "targets": [
-            "setUnhappy"
-          ]
+          "targets": ["setUnhappy"]
         },
         "setUnhappy": {
           "kind": "set",
@@ -570,17 +509,13 @@
           "kind": "rule",
           "space": "town",
           "description": "A resident that is unhappy where it is moves to a random empty site, and its old site becomes empty. Whether it will be happy there is not looked at: only whether it is happy now.",
-          "targets": [
-            "judge"
-          ]
+          "targets": ["judge"]
         },
         "judge": {
           "kind": "cause",
           "result": "assess",
           "selected": "relocate",
-          "targets": [
-            "isUnhappy"
-          ]
+          "targets": ["isUnhappy"]
         },
         "isUnhappy": {
           "kind": "query",
@@ -591,26 +526,20 @@
             }
           ],
           "selected": "relocate",
-          "targets": [
-            "newHome"
-          ]
+          "targets": ["newHome"]
         },
         "newHome": {
           "kind": "select",
           "agent": "site",
           "space": "town",
           "selected": "relocate",
-          "targets": [
-            "isEmpty"
-          ]
+          "targets": ["isEmpty"]
         },
         "isEmpty": {
           "kind": "query",
           "function": "available",
           "selected": "newHome",
-          "targets": [
-            "moveOut"
-          ]
+          "targets": ["moveOut"]
         },
         "moveOut": {
           "kind": "move",
@@ -621,9 +550,7 @@
           "kind": "rule",
           "space": "town",
           "description": "Once every resident has had its turn, each assesses where it stands, so that the charts show the town at the end of the period rather than as each resident saw it on its turn.",
-          "targets": [
-            "judgeAgain"
-          ]
+          "targets": ["judgeAgain"]
         },
         "judgeAgain": {
           "kind": "cause",
@@ -639,9 +566,7 @@
             "look": {
               "kind": "rule",
               "space": "town",
-              "targets": [
-                "inGroupA"
-              ]
+              "targets": ["inGroupA"]
             },
             "inGroupA": {
               "kind": "query",
@@ -655,10 +580,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "blueColor",
-                "inGroupB"
-              ]
+              "targets": ["blueColor", "inGroupB"]
             },
             "blueColor": {
               "kind": "evaluate",
@@ -678,17 +600,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "blueShape"
-              ]
+              "targets": ["blueShape"]
             },
             "blueShape": {
               "kind": "evaluate",
               "function": "shapeRectangle",
               "selected": "look",
-              "targets": [
-                "blueFill"
-              ]
+              "targets": ["blueFill"]
             },
             "blueFill": {
               "kind": "evaluate",
@@ -698,9 +616,7 @@
             "inGroupB": {
               "kind": "none",
               "selected": "look",
-              "targets": [
-                "orangeColor"
-              ]
+              "targets": ["orangeColor"]
             },
             "orangeColor": {
               "kind": "evaluate",
@@ -720,17 +636,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "orangeShape"
-              ]
+              "targets": ["orangeShape"]
             },
             "orangeShape": {
               "kind": "evaluate",
               "function": "shapeRectangle",
               "selected": "look",
-              "targets": [
-                "orangeFill"
-              ]
+              "targets": ["orangeFill"]
             },
             "orangeFill": {
               "kind": "evaluate",
@@ -741,10 +653,7 @@
         }
       },
       "execution": {
-        "rules": [
-          "relocate",
-          "record"
-        ]
+        "rules": ["relocate", "record"]
       }
     }
   }

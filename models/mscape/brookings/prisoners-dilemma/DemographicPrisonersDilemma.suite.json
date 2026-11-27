@@ -6,10 +6,7 @@
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
-  "tags": [
-    "game theory",
-    "demography"
-  ],
+  "tags": ["game theory", "demography"],
   "provenance": {
     "authors": "Joshua M. Epstein",
     "citation": "Epstein, J. M. (1998). Zones of cooperation in demographic prisoner's dilemma. Complexity, 4(2), 36-48.",

@@ -46,19 +46,13 @@
       "kind": "build",
       "label": "Build",
       "description": "Makes the employees, the network of employment and the lattice of slots the firms are drawn in. Each employee founds a firm of its own when it starts.",
-      "targets": [
-        "fillSlots",
-        "employment",
-        "hire"
-      ]
+      "targets": ["fillSlots", "employment", "hire"]
     },
     "fillSlots": {
       "kind": "buildGrid",
       "label": "Fill slots",
       "selected": "build",
-      "agents": [
-        "firm"
-      ],
+      "agents": ["firm"],
       "space": "slots",
       "fillAgent": "slot"
     },
@@ -66,10 +60,7 @@
       "kind": "buildNetwork",
       "label": "Employment",
       "selected": "build",
-      "agents": [
-        "employee",
-        "firm"
-      ],
+      "agents": ["employee", "firm"],
       "space": "employment"
     },
     "hire": {
@@ -85,9 +76,7 @@
       "kind": "derive",
       "label": "Employees who act",
       "attribute": "actorsPerPeriod",
-      "targets": [
-        "twentieth"
-      ]
+      "targets": ["twentieth"]
     },
     "twentieth": {
       "kind": "evaluate",
@@ -122,17 +111,13 @@
         "place": {
           "kind": "derive",
           "attribute": "slot.index",
-          "targets": [
-            "row"
-          ]
+          "targets": ["row"]
         },
         "row": {
           "kind": "evaluate",
           "selected": "place",
           "function": "locationY",
-          "targets": [
-            "rowStart"
-          ]
+          "targets": ["rowStart"]
         },
         "rowStart": {
           "kind": "evaluate",
@@ -146,17 +131,13 @@
               "attribute": "slots.width"
             }
           ],
-          "targets": [
-            "column"
-          ]
+          "targets": ["column"]
         },
         "column": {
           "kind": "evaluate",
           "selected": "place",
           "function": "locationX",
-          "targets": [
-            "atColumn"
-          ]
+          "targets": ["atColumn"]
         },
         "atColumn": {
           "kind": "evaluate",
@@ -180,25 +161,19 @@
             "look": {
               "kind": "rule",
               "space": "slots",
-              "targets": [
-                "white"
-              ]
+              "targets": ["white"]
             },
             "white": {
               "kind": "evaluate",
               "selected": "look",
               "function": "colorWhite",
-              "targets": [
-                "square"
-              ]
+              "targets": ["square"]
             },
             "square": {
               "kind": "evaluate",
               "selected": "look",
               "function": "shapeRectangle",
-              "targets": [
-                "fill"
-              ]
+              "targets": ["fill"]
             },
             "fill": {
               "kind": "evaluate",
@@ -233,17 +208,13 @@
           "kind": "initialize",
           "label": "Initialize",
           "description": "The employee draws its preference for income, theta, from 0 to 1 (legacy Math.abs(nextDouble())), starts with that as its effort, and founds a firm of its own (legacy Employee.initialize). Firms are formed in the order the employees start.",
-          "targets": [
-            "drawTheta"
-          ]
+          "targets": ["drawTheta"]
         },
         "drawTheta": {
           "kind": "evaluate",
           "selected": "start",
           "function": "randomUnit",
-          "targets": [
-            "setTheta"
-          ]
+          "targets": ["setTheta"]
         },
         "setTheta": {
           "kind": "set",
@@ -252,9 +223,7 @@
           "parameter": {
             "evaluate": "drawTheta"
           },
-          "targets": [
-            "startEffort"
-          ]
+          "targets": ["startEffort"]
         },
         "startEffort": {
           "kind": "set",
@@ -263,9 +232,7 @@
           "parameter": {
             "attribute": "employee.theta"
           },
-          "targets": [
-            "foundsFirst"
-          ]
+          "targets": ["foundsFirst"]
         },
         "foundsFirst": {
           "kind": "cause",
@@ -276,21 +243,13 @@
           "kind": "perform",
           "label": "Found a firm",
           "description": "Founds a firm with this employee as its one member (legacy Firm.form): the firm comes last in the order of formation and takes the first free slot of the lattice, and its effort is the employee's.",
-          "targets": [
-            "newFirm"
-          ]
+          "targets": ["newFirm"]
         },
         "newFirm": {
           "kind": "create",
           "selected": "found",
           "agent": "firm",
-          "targets": [
-            "founder",
-            "founderEffort",
-            "founderOnly",
-            "lastPlace",
-            "freeSlot"
-          ]
+          "targets": ["founder", "founderEffort", "founderOnly", "lastPlace", "freeSlot"]
         },
         "founder": {
           "kind": "connect",
@@ -323,9 +282,7 @@
           "parameter": {
             "attribute": "firmCount"
           },
-          "targets": [
-            "oneMoreFirm"
-          ]
+          "targets": ["oneMoreFirm"]
         },
         "oneMoreFirm": {
           "kind": "evaluate",
@@ -336,9 +293,7 @@
               "attribute": "firmCount"
             }
           ],
-          "targets": [
-            "countFirm"
-          ]
+          "targets": ["countFirm"]
         },
         "countFirm": {
           "kind": "set",
@@ -354,18 +309,13 @@
           "selected": "found",
           "agent": "slot",
           "space": "slots",
-          "targets": [
-            "vacant",
-            "firstSlot"
-          ]
+          "targets": ["vacant", "firstSlot"]
         },
         "vacant": {
           "kind": "query",
           "selected": "freeSlot",
           "function": "available",
-          "targets": [
-            "firstFree"
-          ]
+          "targets": ["firstFree"]
         },
         "firstSlot": {
           "kind": "query",
@@ -376,16 +326,12 @@
               "attribute": "slot.index"
             }
           ],
-          "targets": [
-            "firstFree"
-          ]
+          "targets": ["firstFree"]
         },
         "firstFree": {
           "kind": "all",
           "selected": "freeSlot",
-          "targets": [
-            "placed"
-          ]
+          "targets": ["placed"]
         },
         "placed": {
           "kind": "move",
@@ -399,9 +345,7 @@
           "pick": {
             "attribute": "actorsPerPeriod"
           },
-          "targets": [
-            "employer"
-          ]
+          "targets": ["employer"]
         },
         "employer": {
           "kind": "select",
@@ -409,18 +353,14 @@
           "selected": "choose",
           "agent": "firm",
           "space": "employment",
-          "targets": [
-            "worksThere"
-          ]
+          "targets": ["worksThere"]
         },
         "worksThere": {
           "kind": "query",
           "description": "The firm the employee is linked to.",
           "selected": "employer",
           "function": "neighbor",
-          "targets": [
-            "lessSize"
-          ]
+          "targets": ["lessSize"]
         },
         "lessSize": {
           "kind": "evaluate",
@@ -433,9 +373,7 @@
               "selected": "employer"
             }
           ],
-          "targets": [
-            "stepOutSize"
-          ]
+          "targets": ["stepOutSize"]
         },
         "stepOutSize": {
           "kind": "set",
@@ -445,9 +383,7 @@
           "parameter": {
             "evaluate": "lessSize"
           },
-          "targets": [
-            "lessEffort"
-          ]
+          "targets": ["lessEffort"]
         },
         "lessEffort": {
           "kind": "evaluate",
@@ -464,9 +400,7 @@
               "selected": "choose"
             }
           ],
-          "targets": [
-            "others"
-          ]
+          "targets": ["others"]
         },
         "othersThere": {
           "kind": "evaluate",
@@ -495,9 +429,7 @@
               "evaluate": "othersThere"
             }
           ],
-          "targets": [
-            "stepOut"
-          ]
+          "targets": ["stepOut"]
         },
         "stepOut": {
           "kind": "set",
@@ -506,9 +438,7 @@
           "parameter": {
             "evaluate": "others"
           },
-          "targets": [
-            "best"
-          ]
+          "targets": ["best"]
         },
         "best": {
           "kind": "select",
@@ -517,11 +447,7 @@
           "selected": "employer",
           "agent": "firm",
           "space": "employment",
-          "targets": [
-            "nearby",
-            "withOwn",
-            "mostUtility"
-          ]
+          "targets": ["nearby", "withOwn", "mostUtility"]
         },
         "ahead": {
           "kind": "evaluate",
@@ -536,9 +462,7 @@
               "selected": "employer"
             }
           ],
-          "targets": [
-            "aheadRound"
-          ]
+          "targets": ["aheadRound"]
         },
         "aheadRound": {
           "kind": "evaluate",
@@ -552,9 +476,7 @@
               "attribute": "firmCount"
             }
           ],
-          "targets": [
-            "forward"
-          ]
+          "targets": ["forward"]
         },
         "forward": {
           "kind": "evaluate",
@@ -583,9 +505,7 @@
               "attribute": "firm.rank"
             }
           ],
-          "targets": [
-            "behindRound"
-          ]
+          "targets": ["behindRound"]
         },
         "behindRound": {
           "kind": "evaluate",
@@ -599,9 +519,7 @@
               "attribute": "firmCount"
             }
           ],
-          "targets": [
-            "backward"
-          ]
+          "targets": ["backward"]
         },
         "backward": {
           "kind": "evaluate",
@@ -644,18 +562,14 @@
               "literal": 1
             }
           ],
-          "targets": [
-            "chosen"
-          ]
+          "targets": ["chosen"]
         },
         "withOwn": {
           "kind": "query",
           "description": "The employee's own firm, which the search starts from, is a candidate.",
           "selected": "best",
           "function": "includeSelf",
-          "targets": [
-            "chosen"
-          ]
+          "targets": ["chosen"]
         },
         "theirEffort": {
           "kind": "evaluate",
@@ -717,16 +631,12 @@
               "evaluate": "theirUtility"
             }
           ],
-          "targets": [
-            "chosen"
-          ]
+          "targets": ["chosen"]
         },
         "chosen": {
           "kind": "all",
           "selected": "best",
-          "targets": [
-            "startsAnew"
-          ]
+          "targets": ["startsAnew"]
         },
         "foundEffort": {
           "kind": "evaluate",
@@ -792,10 +702,7 @@
               "evaluate": "theirUtility"
             }
           ],
-          "targets": [
-            "anewEffort",
-            "joins"
-          ]
+          "targets": ["anewEffort", "joins"]
         },
         "anewEffort": {
           "kind": "set",
@@ -805,18 +712,14 @@
           "parameter": {
             "attribute": "employee.theta"
           },
-          "targets": [
-            "leaves"
-          ]
+          "targets": ["leaves"]
         },
         "leaves": {
           "kind": "disconnect",
           "selected": "choose",
           "destination": "employer",
           "within": "employment",
-          "targets": [
-            "foundsAnew"
-          ],
+          "targets": ["foundsAnew"],
           "description": "It leaves its firm."
         },
         "foundsAnew": {
@@ -828,9 +731,7 @@
         "joins": {
           "kind": "none",
           "selected": "choose",
-          "targets": [
-            "joinEffort"
-          ],
+          "targets": ["joinEffort"],
           "description": "Otherwise the employee goes to the best firm, which may be its own: it stays, or joins the neighbour."
         },
         "joinEffort": {
@@ -841,9 +742,7 @@
           "parameter": {
             "evaluate": "theirEffort"
           },
-          "targets": [
-            "addEffort"
-          ]
+          "targets": ["addEffort"]
         },
         "addEffort": {
           "kind": "evaluate",
@@ -858,9 +757,7 @@
               "evaluate": "theirEffort"
             }
           ],
-          "targets": [
-            "addedEffort"
-          ]
+          "targets": ["addedEffort"]
         },
         "addedEffort": {
           "kind": "set",
@@ -869,9 +766,7 @@
           "parameter": {
             "evaluate": "addEffort"
           },
-          "targets": [
-            "addSize"
-          ]
+          "targets": ["addSize"]
         },
         "addSize": {
           "kind": "evaluate",
@@ -883,9 +778,7 @@
               "selected": "best"
             }
           ],
-          "targets": [
-            "addedSize"
-          ]
+          "targets": ["addedSize"]
         },
         "addedSize": {
           "kind": "set",
@@ -894,10 +787,7 @@
           "parameter": {
             "evaluate": "addSize"
           },
-          "targets": [
-            "emptied",
-            "works"
-          ]
+          "targets": ["emptied", "works"]
         },
         "emptied": {
           "kind": "query",
@@ -913,29 +803,20 @@
               "literal": 0
             }
           ],
-          "targets": [
-            "later",
-            "fewerFirms",
-            "dissolves"
-          ]
+          "targets": ["later", "fewerFirms", "dissolves"]
         },
         "later": {
           "kind": "select",
           "label": "Later firms",
           "selected": "employer",
           "agent": "firm",
-          "targets": [
-            "every",
-            "formedLater"
-          ]
+          "targets": ["every", "formedLater"]
         },
         "every": {
           "kind": "query",
           "selected": "later",
           "function": "all",
-          "targets": [
-            "laterFirms"
-          ]
+          "targets": ["laterFirms"]
         },
         "formedLater": {
           "kind": "query",
@@ -950,16 +831,12 @@
               "selected": "employer"
             }
           ],
-          "targets": [
-            "laterFirms"
-          ]
+          "targets": ["laterFirms"]
         },
         "laterFirms": {
           "kind": "all",
           "selected": "later",
-          "targets": [
-            "placeBefore"
-          ]
+          "targets": ["placeBefore"]
         },
         "placeBefore": {
           "kind": "evaluate",
@@ -971,9 +848,7 @@
               "selected": "later"
             }
           ],
-          "targets": [
-            "moveUp"
-          ]
+          "targets": ["moveUp"]
         },
         "moveUp": {
           "kind": "set",
@@ -993,9 +868,7 @@
               "attribute": "firmCount"
             }
           ],
-          "targets": [
-            "oneFewerSet"
-          ]
+          "targets": ["oneFewerSet"]
         },
         "oneFewerSet": {
           "kind": "set",
@@ -1067,9 +940,7 @@
           "kind": "derive",
           "label": "Average effort",
           "attribute": "firm.avgEffort",
-          "targets": [
-            "effortPer"
-          ]
+          "targets": ["effortPer"]
         },
         "effortPer": {
           "kind": "evaluate",
@@ -1088,9 +959,7 @@
           "kind": "derive",
           "label": "Output per member",
           "attribute": "firm.unitOutput",
-          "targets": [
-            "scaled"
-          ],
+          "targets": ["scaled"],
           "description": "The firm's output over its members (legacy getAvgOutput)."
         },
         "scaled": {
@@ -1105,9 +974,7 @@
               "attribute": "beta"
             }
           ],
-          "targets": [
-            "scaledBy"
-          ]
+          "targets": ["scaledBy"]
         },
         "scaledBy": {
           "kind": "evaluate",
@@ -1121,9 +988,7 @@
               "evaluate": "scaled"
             }
           ],
-          "targets": [
-            "firmOutput"
-          ]
+          "targets": ["firmOutput"]
         },
         "firmOutput": {
           "kind": "evaluate",
@@ -1138,9 +1003,7 @@
               "evaluate": "scaledBy"
             }
           ],
-          "targets": [
-            "perMember"
-          ]
+          "targets": ["perMember"]
         },
         "perMember": {
           "kind": "evaluate",
@@ -1159,9 +1022,7 @@
           "kind": "derive",
           "label": "Share of the most output per member",
           "attribute": "firm.outputShare",
-          "targets": [
-            "mostProductive"
-          ],
+          "targets": ["mostProductive"],
           "description": "The firm's output per member over the greatest of any firm, from 0 to 1, as the legacy output colour reads it (avgOutput / max)."
         },
         "mostProductive": {
@@ -1169,10 +1030,7 @@
           "selected": "share",
           "agent": "firm",
           "space": "employment",
-          "targets": [
-            "most",
-            "itselfToo"
-          ]
+          "targets": ["most", "itselfToo"]
         },
         "most": {
           "kind": "query",
@@ -1183,25 +1041,19 @@
               "attribute": "firm.unitOutput"
             }
           ],
-          "targets": [
-            "productive"
-          ]
+          "targets": ["productive"]
         },
         "itselfToo": {
           "kind": "query",
           "description": "The firm itself among them, for it may be the most productive.",
           "selected": "mostProductive",
           "function": "includeSelf",
-          "targets": [
-            "productive"
-          ]
+          "targets": ["productive"]
         },
         "productive": {
           "kind": "all",
           "selected": "mostProductive",
-          "targets": [
-            "ofMost"
-          ]
+          "targets": ["ofMost"]
         },
         "ofMost": {
           "kind": "evaluate",
@@ -1227,9 +1079,7 @@
             "look": {
               "kind": "rule",
               "space": "slots",
-              "targets": [
-                "shade"
-              ]
+              "targets": ["shade"]
             },
             "shade": {
               "kind": "evaluate",
@@ -1244,9 +1094,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "rise"
-              ]
+              "targets": ["rise"]
             },
             "rise": {
               "kind": "evaluate",
@@ -1261,9 +1109,7 @@
                   "evaluate": "shade"
                 }
               ],
-              "targets": [
-                "color"
-              ]
+              "targets": ["color"]
             },
             "color": {
               "kind": "evaluate",
@@ -1281,17 +1127,13 @@
                   "evaluate": "rise"
                 }
               ],
-              "targets": [
-                "square"
-              ]
+              "targets": ["square"]
             },
             "square": {
               "kind": "evaluate",
               "selected": "look",
               "function": "shapeRectangle",
-              "targets": [
-                "fill"
-              ]
+              "targets": ["fill"]
             },
             "fill": {
               "kind": "evaluate",
@@ -1307,9 +1149,7 @@
             "look": {
               "kind": "rule",
               "space": "slots",
-              "targets": [
-                "shade"
-              ]
+              "targets": ["shade"]
             },
             "shade": {
               "kind": "evaluate",
@@ -1324,9 +1164,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "rise"
-              ]
+              "targets": ["rise"]
             },
             "rise": {
               "kind": "evaluate",
@@ -1341,9 +1179,7 @@
                   "evaluate": "shade"
                 }
               ],
-              "targets": [
-                "color"
-              ]
+              "targets": ["color"]
             },
             "color": {
               "kind": "evaluate",
@@ -1361,17 +1197,13 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "square"
-              ]
+              "targets": ["square"]
             },
             "square": {
               "kind": "evaluate",
               "selected": "look",
               "function": "shapeRectangle",
-              "targets": [
-                "fill"
-              ]
+              "targets": ["fill"]
             },
             "fill": {
               "kind": "evaluate",
@@ -1394,10 +1226,7 @@
       "label": "Firm slots",
       "neighborhood": "vonNeumann",
       "borderRule": "aperiodic",
-      "dimensions": [
-        "width",
-        "height"
-      ],
+      "dimensions": ["width", "height"],
       "description": "Where the firms are drawn: each firm keeps the first slot that was free when it was formed, row by row, until it dissolves, as the legacy fixed-position firm views lay out firms. 23 by 23 holds the 500 firms of the start; with more employees than slots, the firms that find no free slot are not drawn.",
       "attributes": {
         "width": {

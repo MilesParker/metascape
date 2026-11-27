@@ -69,9 +69,24 @@
       "description": "The employees' mean effort, and the firms' mean and greatest output per member (legacy Firm Unit Output statistics).",
       "yMin": 0,
       "series": [
-        { "measure": "average", "agent": "employee", "attribute": "effort", "label": "Mean effort" },
-        { "measure": "average", "agent": "firm", "attribute": "unitOutput", "label": "Mean unit output" },
-        { "measure": "maximum", "agent": "firm", "attribute": "unitOutput", "label": "Most unit output" }
+        {
+          "measure": "average",
+          "agent": "employee",
+          "attribute": "effort",
+          "label": "Mean effort"
+        },
+        {
+          "measure": "average",
+          "agent": "firm",
+          "attribute": "unitOutput",
+          "label": "Mean unit output"
+        },
+        {
+          "measure": "maximum",
+          "agent": "firm",
+          "attribute": "unitOutput",
+          "label": "Most unit output"
+        }
       ]
     }
   },

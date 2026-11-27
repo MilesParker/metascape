@@ -13,9 +13,7 @@
       "kind": "rule",
       "description": "Sugar grows back one unit a period, up to capacity (legacy SUGAR_GROW_BACK_1_RULE, 'Sugar-Grow Back 1'). Spice does not grow back: Spice_II_2 clears the cell rules of Spice_II_1, which grew both back, and adds this one only. Kept legacy behaviour.",
       "space": "lattice",
-      "targets": [
-        "oneMore"
-      ]
+      "targets": ["oneMore"]
     }
   },
   "add": {
@@ -29,9 +27,7 @@
           "attribute": "spiceCell.sugar"
         }
       ],
-      "targets": [
-        "notMore"
-      ]
+      "targets": ["notMore"]
     },
     "agents.spiceCell.acts.notMore": {
       "kind": "evaluate",
@@ -46,9 +42,7 @@
           "attribute": "spiceCell.capacity"
         }
       ],
-      "targets": [
-        "grown"
-      ]
+      "targets": ["grown"]
     },
     "agents.spiceCell.acts.grown": {
       "kind": "set",

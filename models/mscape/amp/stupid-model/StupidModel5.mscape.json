@@ -31,11 +31,7 @@
       "kind": "build",
       "label": "Build stupidModel3",
       "pluralLabel": "Build stupidModel3s",
-      "targets": [
-        "createBugs",
-        "createHabitats",
-        "fillGrid"
-      ]
+      "targets": ["createBugs", "createHabitats", "fillGrid"]
     },
     "createBugs": {
       "kind": "create",
@@ -60,9 +56,7 @@
       "label": "Fill Grid",
       "pluralLabel": "Fill Grids",
       "selected": "buildstupidModel3",
-      "agents": [
-        "bug"
-      ],
+      "agents": ["bug"],
       "space": "grid2D",
       "fillAgent": "habitat"
     }
@@ -98,9 +92,7 @@
           "label": "Initialize",
           "pluralLabel": "Initializes",
           "space": "grid2D",
-          "targets": [
-            "randomHabitat"
-          ]
+          "targets": ["randomHabitat"]
         },
         "randomHabitat": {
           "kind": "select",
@@ -108,18 +100,14 @@
           "selected": "initialize",
           "agent": "habitat",
           "space": "grid2D",
-          "targets": [
-            "randomHabitatAvailableQuery"
-          ]
+          "targets": ["randomHabitatAvailableQuery"]
         },
         "randomHabitatAvailableQuery": {
           "kind": "query",
           "label": "RandomHabitat: Available() Query",
           "selected": "randomHabitat",
           "function": "available",
-          "targets": [
-            "movetoHabitatinGrid2D"
-          ]
+          "targets": ["movetoHabitatinGrid2D"]
         },
         "movetoHabitatinGrid2D": {
           "kind": "move",
@@ -132,9 +120,7 @@
           "label": "Random Movement",
           "pluralLabel": "Random Movements",
           "space": "grid2D",
-          "targets": [
-            "nearbySpace"
-          ]
+          "targets": ["nearbySpace"]
         },
         "nearbySpace": {
           "kind": "select",
@@ -142,19 +128,14 @@
           "selected": "randomMovement",
           "agent": "habitat",
           "space": "grid2D",
-          "targets": [
-            "nearbySpaceAvailableQuery",
-            "nearbySpaceWithin_BugVision_Query"
-          ]
+          "targets": ["nearbySpaceAvailableQuery", "nearbySpaceWithin_BugVision_Query"]
         },
         "nearbySpaceAvailableQuery": {
           "kind": "query",
           "label": "Nearby Space: Available() Query",
           "selected": "nearbySpace",
           "function": "available",
-          "targets": [
-            "nearbySpace_AvailableQueryAndWithin_BugVision_Query_"
-          ]
+          "targets": ["nearbySpace_AvailableQueryAndWithin_BugVision_Query_"]
         },
         "nearbySpaceWithin_BugVision_Query": {
           "kind": "query",
@@ -167,17 +148,13 @@
               "selected": "randomMovement"
             }
           ],
-          "targets": [
-            "nearbySpace_AvailableQueryAndWithin_BugVision_Query_"
-          ]
+          "targets": ["nearbySpace_AvailableQueryAndWithin_BugVision_Query_"]
         },
         "nearbySpace_AvailableQueryAndWithin_BugVision_Query_": {
           "kind": "all",
           "label": "Nearby Space (Available() Query & Within(Bug Vision) Query)",
           "selected": "nearbySpace",
-          "targets": [
-            "movetoHabitatinGrid2DCopy"
-          ]
+          "targets": ["movetoHabitatinGrid2DCopy"]
         },
         "movetoHabitatinGrid2DCopy": {
           "kind": "move",
@@ -190,9 +167,7 @@
           "label": "Grow",
           "pluralLabel": "Grows",
           "space": "grid2D",
-          "targets": [
-            "consumeFood"
-          ]
+          "targets": ["consumeFood"]
         },
         "consumeFood": {
           "kind": "method",
@@ -212,9 +187,7 @@
               "label": "Bug Rule",
               "pluralLabel": "Bug Rules",
               "space": "grid2D",
-              "targets": [
-                "bugSizeRatio"
-              ]
+              "targets": ["bugSizeRatio"]
             },
             "bugSizeRatio": {
               "kind": "evaluate",
@@ -230,9 +203,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "bugSizeUnit"
-              ]
+              "targets": ["bugSizeUnit"]
             },
             "bugSizeUnit": {
               "kind": "evaluate",
@@ -248,9 +219,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "invertBugSize"
-              ]
+              "targets": ["invertBugSize"]
             },
             "bugRuleColorRGB_BugRuleMinimum_BugSizeRatioLiteral1pt0_Literal1pt0Literal1pt0_": {
               "kind": "evaluate",
@@ -269,18 +238,14 @@
                   "evaluate": "invertBugSize"
                 }
               ],
-              "targets": [
-                "bugRuleShapeOval"
-              ]
+              "targets": ["bugRuleShapeOval"]
             },
             "bugRuleShapeOval": {
               "kind": "evaluate",
               "label": "Bug Rule: Shape Oval()",
               "selected": "bugRule",
               "function": "shapeOval",
-              "targets": [
-                "bugRuleGraphicFill"
-              ]
+              "targets": ["bugRuleGraphicFill"]
             },
             "bugRuleGraphicFill": {
               "kind": "evaluate",
@@ -333,9 +298,7 @@
           "label": "determindFoodProduction",
           "pluralLabel": "determindFoodProductions",
           "space": "grid2D",
-          "targets": [
-            "calculateFoodProductionRate"
-          ]
+          "targets": ["calculateFoodProductionRate"]
         },
         "calculateFoodProductionRate": {
           "kind": "evaluate",
@@ -350,9 +313,7 @@
               "attribute": "habitat.maximumFoodProductionRate"
             }
           ],
-          "targets": [
-            "newFoodProductionValue"
-          ]
+          "targets": ["newFoodProductionValue"]
         },
         "newFoodProductionValue": {
           "kind": "evaluate",
@@ -367,9 +328,7 @@
               "evaluate": "calculateFoodProductionRate"
             }
           ],
-          "targets": [
-            "setFoodAvailablity"
-          ]
+          "targets": ["setFoodAvailablity"]
         },
         "setFoodAvailablity": {
           "kind": "set",
@@ -392,27 +351,21 @@
               "label": "Habitat Rule",
               "pluralLabel": "Habitat Rules",
               "space": "grid2D",
-              "targets": [
-                "habitatRuleColorBlack"
-              ]
+              "targets": ["habitatRuleColorBlack"]
             },
             "habitatRuleColorBlack": {
               "kind": "evaluate",
               "label": "Habitat Rule: Color Black()",
               "selected": "habitatRule",
               "function": "colorBlack",
-              "targets": [
-                "habitatRuleShapeRectangle"
-              ]
+              "targets": ["habitatRuleShapeRectangle"]
             },
             "habitatRuleShapeRectangle": {
               "kind": "evaluate",
               "label": "Habitat Rule: Shape Rectangle()",
               "selected": "habitatRule",
               "function": "shapeRectangle",
-              "targets": [
-                "habitatRuleGraphicFill"
-              ]
+              "targets": ["habitatRuleGraphicFill"]
             },
             "habitatRuleGraphicFill": {
               "kind": "evaluate",
@@ -432,10 +385,7 @@
       "pluralLabel": "Grid 2Ds",
       "borderRule": "periodic",
       "neighborhood": "moore",
-      "dimensions": [
-        "width",
-        "height"
-      ],
+      "dimensions": ["width", "height"],
       "attributes": {
         "width": {
           "type": "integer",

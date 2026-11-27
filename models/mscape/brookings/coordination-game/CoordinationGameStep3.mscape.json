@@ -14,10 +14,7 @@
   ],
   "replace": {
     "agents.player.acts.update.description": "Revises the colour once enough plays have been made (more than the five a player remembers). The player switches to the colour with the higher expected payoff against the colours of its last five partners (a best reply), choosing at random on a tie or, with the error chance, at random.",
-    "agents.player.acts.sensible.targets": [
-      "mistaken",
-      "blueTotal"
-    ],
+    "agents.player.acts.sensible.targets": ["mistaken", "blueTotal"],
     "agents.player.acts.playRandomNeighbor.description": "Plays one randomly chosen neighbouring player, if there is one. The player scores the red score if both are red, the blue score if both are blue, and nothing otherwise, and remembers its last five scores; its total is their sum. Only the player who is playing scores. It also remembers the colours of its last five partners, as how many were red and how many blue.",
     "agents.player.acts.adjacentPlayer.targets": [
       "noScore",
@@ -72,9 +69,7 @@
           "attribute": "blueScore"
         }
       ],
-      "targets": [
-        "redTotal"
-      ]
+      "targets": ["redTotal"]
     },
     "agents.player.acts.redTotal": {
       "kind": "evaluate",
@@ -88,10 +83,7 @@
           "attribute": "redScore"
         }
       ],
-      "targets": [
-        "redBetter",
-        "blueBetter"
-      ]
+      "targets": ["redBetter", "blueBetter"]
     },
     "agents.player.acts.redBetter": {
       "kind": "query",
@@ -105,10 +97,7 @@
           "evaluate": "blueTotal"
         }
       ],
-      "targets": [
-        "replyRed",
-        "level"
-      ]
+      "targets": ["replyRed", "level"]
     },
     "agents.player.acts.blueBetter": {
       "kind": "query",
@@ -122,10 +111,7 @@
           "evaluate": "redTotal"
         }
       ],
-      "targets": [
-        "replyBlue",
-        "level"
-      ]
+      "targets": ["replyBlue", "level"]
     },
     "agents.player.acts.replyRed": {
       "kind": "set",
@@ -146,9 +132,7 @@
     "agents.player.acts.level": {
       "kind": "none",
       "selected": "update",
-      "targets": [
-        "levelPick"
-      ]
+      "targets": ["levelPick"]
     },
     "agents.player.acts.levelPick": {
       "kind": "cause",
@@ -168,9 +152,7 @@
           "literal": 0
         }
       ],
-      "targets": [
-        "keepReds"
-      ]
+      "targets": ["keepReds"]
     },
     "agents.player.acts.keepReds": {
       "kind": "set",
@@ -179,9 +161,7 @@
       "parameter": {
         "evaluate": "shiftReds"
       },
-      "targets": [
-        "partnerWasRed"
-      ]
+      "targets": ["partnerWasRed"]
     },
     "agents.player.acts.partnerWasRed": {
       "kind": "query",
@@ -196,9 +176,7 @@
           "option": "player.color.red"
         }
       ],
-      "targets": [
-        "sawRed"
-      ]
+      "targets": ["sawRed"]
     },
     "agents.player.acts.sawRed": {
       "kind": "evaluate",
@@ -215,9 +193,7 @@
           "literal": 1
         }
       ],
-      "targets": [
-        "keepSawRed"
-      ]
+      "targets": ["keepSawRed"]
     },
     "agents.player.acts.keepSawRed": {
       "kind": "set",
@@ -240,9 +216,7 @@
           "literal": 0
         }
       ],
-      "targets": [
-        "keepBlues"
-      ]
+      "targets": ["keepBlues"]
     },
     "agents.player.acts.keepBlues": {
       "kind": "set",
@@ -251,9 +225,7 @@
       "parameter": {
         "evaluate": "shiftBlues"
       },
-      "targets": [
-        "partnerWasBlue"
-      ]
+      "targets": ["partnerWasBlue"]
     },
     "agents.player.acts.partnerWasBlue": {
       "kind": "query",
@@ -268,9 +240,7 @@
           "option": "player.color.blue"
         }
       ],
-      "targets": [
-        "sawBlue"
-      ]
+      "targets": ["sawBlue"]
     },
     "agents.player.acts.sawBlue": {
       "kind": "evaluate",
@@ -287,9 +257,7 @@
           "literal": 1
         }
       ],
-      "targets": [
-        "keepSawBlue"
-      ]
+      "targets": ["keepSawBlue"]
     },
     "agents.player.acts.keepSawBlue": {
       "kind": "set",
@@ -308,9 +276,7 @@
           "attribute": "player.reds"
         }
       ],
-      "targets": [
-        "keepreds"
-      ]
+      "targets": ["keepreds"]
     },
     "agents.player.acts.keepreds": {
       "kind": "set",
@@ -329,9 +295,7 @@
           "attribute": "player.blues"
         }
       ],
-      "targets": [
-        "keepblues"
-      ]
+      "targets": ["keepblues"]
     },
     "agents.player.acts.keepblues": {
       "kind": "set",

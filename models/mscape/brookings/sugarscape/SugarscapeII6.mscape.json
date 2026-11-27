@@ -9,14 +9,8 @@
     "attributes.minVision.default": 6,
     "attributes.maxVision.default": 10,
     "agents.sugarAgent.acts.findHome.description": "A starting agent is placed at random on an unoccupied cell of the 20 by 20 corner of the lattice that starts at column 0, row 30.",
-    "agents.sugarAgent.acts.findHome.targets": [
-      "homeIsFree",
-      "inCornerX",
-      "inCornerY"
-    ],
-    "agents.sugarAgent.acts.homeIsFree.targets": [
-      "inTheCorner"
-    ]
+    "agents.sugarAgent.acts.findHome.targets": ["homeIsFree", "inCornerX", "inCornerY"],
+    "agents.sugarAgent.acts.homeIsFree.targets": ["inTheCorner"]
   },
   "add": {
     "agents.sugarAgent.acts.cornerX": {
@@ -43,9 +37,7 @@
           "literal": 20
         }
       ],
-      "targets": [
-        "inTheCorner"
-      ]
+      "targets": ["inTheCorner"]
     },
     "agents.sugarAgent.acts.inCornerY": {
       "kind": "query",
@@ -59,16 +51,12 @@
           "literal": 30
         }
       ],
-      "targets": [
-        "inTheCorner"
-      ]
+      "targets": ["inTheCorner"]
     },
     "agents.sugarAgent.acts.inTheCorner": {
       "kind": "all",
       "selected": "findHome",
-      "targets": [
-        "settle"
-      ]
+      "targets": ["settle"]
     }
   }
 }

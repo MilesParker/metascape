@@ -5,30 +5,12 @@
   "label": "Bionland: Step D",
   "description": "Bions can now see up to a vision distance and move away from the nearest bion of the species that preys on them (red from blue, orange from red, blue from orange), as well as walking at random. (Ascape org.ascape.examples.bionland.Model_D. Step D: adds vision (minimum and maximum) and the \"move away from the nearest\" rules, selected as a cycle. Authors and citation are not stated in the sources.)",
   "replace": {
-    "agents.red.acts.start.targets": [
-      "drawVision",
-      "startSite"
-    ],
-    "agents.red.execution.rules": [
-      "randomWalk",
-      "moveAwayBlue"
-    ],
-    "agents.orange.acts.start.targets": [
-      "drawVision",
-      "startSite"
-    ],
-    "agents.orange.execution.rules": [
-      "randomWalk",
-      "moveAwayRed"
-    ],
-    "agents.blue.acts.start.targets": [
-      "drawVision",
-      "startSite"
-    ],
-    "agents.blue.execution.rules": [
-      "randomWalk",
-      "moveAwayOrange"
-    ]
+    "agents.red.acts.start.targets": ["drawVision", "startSite"],
+    "agents.red.execution.rules": ["randomWalk", "moveAwayBlue"],
+    "agents.orange.acts.start.targets": ["drawVision", "startSite"],
+    "agents.orange.execution.rules": ["randomWalk", "moveAwayRed"],
+    "agents.blue.acts.start.targets": ["drawVision", "startSite"],
+    "agents.blue.execution.rules": ["randomWalk", "moveAwayOrange"]
   },
   "add": {
     "attributes.minimumVision": {
@@ -68,9 +50,7 @@
           "attribute": "maximumVision"
         }
       ],
-      "targets": [
-        "keepVision"
-      ]
+      "targets": ["keepVision"]
     },
     "agents.red.acts.keepVision": {
       "kind": "set",
@@ -85,36 +65,26 @@
       "label": "Move Away Blue",
       "description": "Moves one step away from the nearest blue bion within its vision, if that site is free (the legacy move-away rule: the blue bions are the ones that prey on the red ones).",
       "space": "territory",
-      "targets": [
-        "nearestBlue"
-      ]
+      "targets": ["nearestBlue"]
     },
     "agents.red.acts.nearestBlue": {
       "kind": "select",
       "selected": "moveAwayBlue",
       "agent": "blue",
       "space": "territory",
-      "targets": [
-        "nearestBlueDirection",
-        "nearestBluePick",
-        "nearestBlueWithin"
-      ]
+      "targets": ["nearestBlueDirection", "nearestBluePick", "nearestBlueWithin"]
     },
     "agents.red.acts.nearestBlueDirection": {
       "kind": "query",
       "selected": "nearestBlue",
       "function": "away",
-      "targets": [
-        "nearestBlueSees"
-      ]
+      "targets": ["nearestBlueSees"]
     },
     "agents.red.acts.nearestBluePick": {
       "kind": "query",
       "selected": "nearestBlue",
       "function": "nearest",
-      "targets": [
-        "nearestBlueSees"
-      ]
+      "targets": ["nearestBlueSees"]
     },
     "agents.red.acts.nearestBlueWithin": {
       "kind": "query",
@@ -126,16 +96,12 @@
           "selected": "moveAwayBlue"
         }
       ],
-      "targets": [
-        "nearestBlueSees"
-      ]
+      "targets": ["nearestBlueSees"]
     },
     "agents.red.acts.nearestBlueSees": {
       "kind": "all",
       "selected": "nearestBlue",
-      "targets": [
-        "nearestBlueStep"
-      ]
+      "targets": ["nearestBlueStep"]
     },
     "agents.red.acts.nearestBlueStep": {
       "kind": "move",
@@ -163,9 +129,7 @@
           "attribute": "maximumVision"
         }
       ],
-      "targets": [
-        "keepVision"
-      ]
+      "targets": ["keepVision"]
     },
     "agents.orange.acts.keepVision": {
       "kind": "set",
@@ -180,36 +144,26 @@
       "label": "Move Away Red",
       "description": "Moves one step away from the nearest red bion within its vision, if that site is free (the legacy move-away rule: the red bions are the ones that prey on the orange ones).",
       "space": "territory",
-      "targets": [
-        "nearestRed"
-      ]
+      "targets": ["nearestRed"]
     },
     "agents.orange.acts.nearestRed": {
       "kind": "select",
       "selected": "moveAwayRed",
       "agent": "red",
       "space": "territory",
-      "targets": [
-        "nearestRedDirection",
-        "nearestRedPick",
-        "nearestRedWithin"
-      ]
+      "targets": ["nearestRedDirection", "nearestRedPick", "nearestRedWithin"]
     },
     "agents.orange.acts.nearestRedDirection": {
       "kind": "query",
       "selected": "nearestRed",
       "function": "away",
-      "targets": [
-        "nearestRedSees"
-      ]
+      "targets": ["nearestRedSees"]
     },
     "agents.orange.acts.nearestRedPick": {
       "kind": "query",
       "selected": "nearestRed",
       "function": "nearest",
-      "targets": [
-        "nearestRedSees"
-      ]
+      "targets": ["nearestRedSees"]
     },
     "agents.orange.acts.nearestRedWithin": {
       "kind": "query",
@@ -221,16 +175,12 @@
           "selected": "moveAwayRed"
         }
       ],
-      "targets": [
-        "nearestRedSees"
-      ]
+      "targets": ["nearestRedSees"]
     },
     "agents.orange.acts.nearestRedSees": {
       "kind": "all",
       "selected": "nearestRed",
-      "targets": [
-        "nearestRedStep"
-      ]
+      "targets": ["nearestRedStep"]
     },
     "agents.orange.acts.nearestRedStep": {
       "kind": "move",
@@ -258,9 +208,7 @@
           "attribute": "maximumVision"
         }
       ],
-      "targets": [
-        "keepVision"
-      ]
+      "targets": ["keepVision"]
     },
     "agents.blue.acts.keepVision": {
       "kind": "set",
@@ -275,36 +223,26 @@
       "label": "Move Away Orange",
       "description": "Moves one step away from the nearest orange bion within its vision, if that site is free (the legacy move-away rule: the orange bions are the ones that prey on the blue ones).",
       "space": "territory",
-      "targets": [
-        "nearestOrange"
-      ]
+      "targets": ["nearestOrange"]
     },
     "agents.blue.acts.nearestOrange": {
       "kind": "select",
       "selected": "moveAwayOrange",
       "agent": "orange",
       "space": "territory",
-      "targets": [
-        "nearestOrangeDirection",
-        "nearestOrangePick",
-        "nearestOrangeWithin"
-      ]
+      "targets": ["nearestOrangeDirection", "nearestOrangePick", "nearestOrangeWithin"]
     },
     "agents.blue.acts.nearestOrangeDirection": {
       "kind": "query",
       "selected": "nearestOrange",
       "function": "away",
-      "targets": [
-        "nearestOrangeSees"
-      ]
+      "targets": ["nearestOrangeSees"]
     },
     "agents.blue.acts.nearestOrangePick": {
       "kind": "query",
       "selected": "nearestOrange",
       "function": "nearest",
-      "targets": [
-        "nearestOrangeSees"
-      ]
+      "targets": ["nearestOrangeSees"]
     },
     "agents.blue.acts.nearestOrangeWithin": {
       "kind": "query",
@@ -316,16 +254,12 @@
           "selected": "moveAwayOrange"
         }
       ],
-      "targets": [
-        "nearestOrangeSees"
-      ]
+      "targets": ["nearestOrangeSees"]
     },
     "agents.blue.acts.nearestOrangeSees": {
       "kind": "all",
       "selected": "nearestOrange",
-      "targets": [
-        "nearestOrangeStep"
-      ]
+      "targets": ["nearestOrangeStep"]
     },
     "agents.blue.acts.nearestOrangeStep": {
       "kind": "move",

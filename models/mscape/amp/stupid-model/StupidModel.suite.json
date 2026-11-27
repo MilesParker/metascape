@@ -6,10 +6,7 @@
   "organization": "Eclipse AMP",
   "collection": "Eclipse AMP example models",
   "license": "EPL-2.0",
-  "tags": [
-    "tutorial",
-    "ecology"
-  ],
+  "tags": ["tutorial", "ecology"],
   "path": "tutorial",
   "provenance": {
     "authors": "Steven F. Railsback, Steven L. Lytinen and Volker Grimm",

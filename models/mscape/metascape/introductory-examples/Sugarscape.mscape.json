@@ -96,10 +96,7 @@
     "land": {
       "kind": "grid",
       "neighborhood": "vonNeumann",
-      "dimensions": [
-        "width",
-        "height"
-      ],
+      "dimensions": ["width", "height"],
       "label": "Sugarscape",
       "description": "The sites the agents and sugar share, 50 by 50 by default. Edges join up, so the lattice is a torus, and a site has four neighbours (von Neumann).",
       "borderRule": "periodic",
@@ -127,10 +124,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the agents and the lattice they live on.",
-      "targets": [
-        "createWalkers",
-        "fillLand"
-      ]
+      "targets": ["createWalkers", "fillLand"]
     },
     "createWalkers": {
       "kind": "create",
@@ -143,9 +137,7 @@
     "fillLand": {
       "kind": "buildGrid",
       "space": "land",
-      "agents": [
-        "walker"
-      ],
+      "agents": ["walker"],
       "fillAgent": "sugarCell",
       "selected": "setUp"
     }
@@ -175,25 +167,19 @@
           "kind": "initialize",
           "space": "land",
           "description": "The sugar capacity of a site: two peaks of height 4, in the north-east and south-west, each surrounded by bands of 3, 2 and 1, falling to 0 elsewhere. A band is as wide as 4 sites on a lattice 50 wide, and scales with the lattice. The site starts full.",
-          "targets": [
-            "column"
-          ]
+          "targets": ["column"]
         },
         "column": {
           "kind": "evaluate",
           "function": "locationX",
           "selected": "lay",
-          "targets": [
-            "row"
-          ]
+          "targets": ["row"]
         },
         "row": {
           "kind": "evaluate",
           "function": "locationY",
           "selected": "lay",
-          "targets": [
-            "peak1X"
-          ]
+          "targets": ["peak1X"]
         },
         "peak1X": {
           "kind": "evaluate",
@@ -208,9 +194,7 @@
             }
           ],
           "selected": "lay",
-          "targets": [
-            "peak1Y"
-          ]
+          "targets": ["peak1Y"]
         },
         "peak1Y": {
           "kind": "evaluate",
@@ -225,9 +209,7 @@
             }
           ],
           "selected": "lay",
-          "targets": [
-            "across1"
-          ]
+          "targets": ["across1"]
         },
         "across1": {
           "kind": "evaluate",
@@ -241,9 +223,7 @@
             }
           ],
           "selected": "lay",
-          "targets": [
-            "down1"
-          ]
+          "targets": ["down1"]
         },
         "down1": {
           "kind": "evaluate",
@@ -257,9 +237,7 @@
             }
           ],
           "selected": "lay",
-          "targets": [
-            "away1"
-          ]
+          "targets": ["away1"]
         },
         "away1": {
           "kind": "evaluate",
@@ -273,9 +251,7 @@
             }
           ],
           "selected": "lay",
-          "targets": [
-            "peak2X"
-          ]
+          "targets": ["peak2X"]
         },
         "peak2X": {
           "kind": "evaluate",
@@ -290,9 +266,7 @@
             }
           ],
           "selected": "lay",
-          "targets": [
-            "peak2Y"
-          ]
+          "targets": ["peak2Y"]
         },
         "peak2Y": {
           "kind": "evaluate",
@@ -307,9 +281,7 @@
             }
           ],
           "selected": "lay",
-          "targets": [
-            "across2"
-          ]
+          "targets": ["across2"]
         },
         "across2": {
           "kind": "evaluate",
@@ -323,9 +295,7 @@
             }
           ],
           "selected": "lay",
-          "targets": [
-            "down2"
-          ]
+          "targets": ["down2"]
         },
         "down2": {
           "kind": "evaluate",
@@ -339,9 +309,7 @@
             }
           ],
           "selected": "lay",
-          "targets": [
-            "away2"
-          ]
+          "targets": ["away2"]
         },
         "away2": {
           "kind": "evaluate",
@@ -355,9 +323,7 @@
             }
           ],
           "selected": "lay",
-          "targets": [
-            "nearest"
-          ]
+          "targets": ["nearest"]
         },
         "nearest": {
           "kind": "evaluate",
@@ -371,9 +337,7 @@
             }
           ],
           "selected": "lay",
-          "targets": [
-            "band"
-          ]
+          "targets": ["band"]
         },
         "band": {
           "kind": "evaluate",
@@ -388,9 +352,7 @@
             }
           ],
           "selected": "lay",
-          "targets": [
-            "bandsAway"
-          ]
+          "targets": ["bandsAway"]
         },
         "bandsAway": {
           "kind": "evaluate",
@@ -404,9 +366,7 @@
             }
           ],
           "selected": "lay",
-          "targets": [
-            "wholeBands"
-          ]
+          "targets": ["wholeBands"]
         },
         "wholeBands": {
           "kind": "evaluate",
@@ -417,9 +377,7 @@
             }
           ],
           "selected": "lay",
-          "targets": [
-            "lessBands"
-          ]
+          "targets": ["lessBands"]
         },
         "lessBands": {
           "kind": "evaluate",
@@ -434,9 +392,7 @@
             }
           ],
           "selected": "lay",
-          "targets": [
-            "capped"
-          ]
+          "targets": ["capped"]
         },
         "capped": {
           "kind": "evaluate",
@@ -451,9 +407,7 @@
             }
           ],
           "selected": "lay",
-          "targets": [
-            "setCapacity"
-          ]
+          "targets": ["setCapacity"]
         },
         "setCapacity": {
           "kind": "set",
@@ -462,9 +416,7 @@
             "evaluate": "capped"
           },
           "selected": "lay",
-          "targets": [
-            "fillUp"
-          ]
+          "targets": ["fillUp"]
         },
         "fillUp": {
           "kind": "set",
@@ -478,9 +430,7 @@
           "kind": "rule",
           "space": "land",
           "description": "Each site regrows the growback in sugar per period, up to its capacity. The growback is read each period, so it can be changed while the model runs.",
-          "targets": [
-            "regrown"
-          ]
+          "targets": ["regrown"]
         },
         "regrown": {
           "kind": "evaluate",
@@ -494,9 +444,7 @@
             }
           ],
           "selected": "growback",
-          "targets": [
-            "upToCapacity"
-          ]
+          "targets": ["upToCapacity"]
         },
         "upToCapacity": {
           "kind": "evaluate",
@@ -510,9 +458,7 @@
             }
           ],
           "selected": "growback",
-          "targets": [
-            "regrow"
-          ]
+          "targets": ["regrow"]
         },
         "regrow": {
           "kind": "set",
@@ -531,9 +477,7 @@
             "look": {
               "kind": "rule",
               "space": "land",
-              "targets": [
-                "fraction"
-              ]
+              "targets": ["fraction"]
             },
             "fraction": {
               "kind": "evaluate",
@@ -548,9 +492,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundScaled"
-              ]
+              "targets": ["groundScaled"]
             },
             "groundScaled": {
               "kind": "evaluate",
@@ -565,9 +507,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundFrom0"
-              ]
+              "targets": ["groundFrom0"]
             },
             "groundFrom0": {
               "kind": "evaluate",
@@ -582,9 +522,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundStep0"
-              ]
+              "targets": ["groundStep0"]
             },
             "groundStep0": {
               "kind": "evaluate",
@@ -599,9 +537,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundPast1"
-              ]
+              "targets": ["groundPast1"]
             },
             "groundPast1": {
               "kind": "evaluate",
@@ -616,9 +552,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundFrom1"
-              ]
+              "targets": ["groundFrom1"]
             },
             "groundFrom1": {
               "kind": "evaluate",
@@ -633,9 +567,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundStep1"
-              ]
+              "targets": ["groundStep1"]
             },
             "groundStep1": {
               "kind": "evaluate",
@@ -650,9 +582,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundR1"
-              ]
+              "targets": ["groundR1"]
             },
             "groundR1": {
               "kind": "evaluate",
@@ -667,9 +597,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundRSum1"
-              ]
+              "targets": ["groundRSum1"]
             },
             "groundRSum1": {
               "kind": "evaluate",
@@ -684,9 +612,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundR2"
-              ]
+              "targets": ["groundR2"]
             },
             "groundR2": {
               "kind": "evaluate",
@@ -701,9 +627,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundRSum2"
-              ]
+              "targets": ["groundRSum2"]
             },
             "groundRSum2": {
               "kind": "evaluate",
@@ -717,9 +641,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundG1"
-              ]
+              "targets": ["groundG1"]
             },
             "groundG1": {
               "kind": "evaluate",
@@ -734,9 +656,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundGSum1"
-              ]
+              "targets": ["groundGSum1"]
             },
             "groundGSum1": {
               "kind": "evaluate",
@@ -751,9 +671,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundG2"
-              ]
+              "targets": ["groundG2"]
             },
             "groundG2": {
               "kind": "evaluate",
@@ -768,9 +686,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundGSum2"
-              ]
+              "targets": ["groundGSum2"]
             },
             "groundGSum2": {
               "kind": "evaluate",
@@ -784,9 +700,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundB1"
-              ]
+              "targets": ["groundB1"]
             },
             "groundB1": {
               "kind": "evaluate",
@@ -801,9 +715,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundBSum1"
-              ]
+              "targets": ["groundBSum1"]
             },
             "groundBSum1": {
               "kind": "evaluate",
@@ -818,9 +730,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundB2"
-              ]
+              "targets": ["groundB2"]
             },
             "groundB2": {
               "kind": "evaluate",
@@ -835,9 +745,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundBSum2"
-              ]
+              "targets": ["groundBSum2"]
             },
             "groundBSum2": {
               "kind": "evaluate",
@@ -851,9 +759,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundColor"
-              ]
+              "targets": ["groundColor"]
             },
             "groundColor": {
               "kind": "evaluate",
@@ -870,17 +776,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "groundShape"
-              ]
+              "targets": ["groundShape"]
             },
             "groundShape": {
               "kind": "evaluate",
               "function": "shapeRectangle",
               "selected": "look",
-              "targets": [
-                "groundFill"
-              ]
+              "targets": ["groundFill"]
             },
             "groundFill": {
               "kind": "evaluate",
@@ -935,9 +837,7 @@
         "arrive": {
           "kind": "initialize",
           "space": "land",
-          "targets": [
-            "settle"
-          ]
+          "targets": ["settle"]
         },
         "settle": {
           "kind": "cause",
@@ -969,9 +869,7 @@
             }
           ],
           "selected": "settleIn",
-          "targets": [
-            "setVision"
-          ]
+          "targets": ["setVision"]
         },
         "setVision": {
           "kind": "set",
@@ -993,9 +891,7 @@
             }
           ],
           "selected": "settleIn",
-          "targets": [
-            "setMetabolism"
-          ]
+          "targets": ["setMetabolism"]
         },
         "setMetabolism": {
           "kind": "set",
@@ -1017,9 +913,7 @@
             }
           ],
           "selected": "settleIn",
-          "targets": [
-            "setSugar"
-          ]
+          "targets": ["setSugar"]
         },
         "setSugar": {
           "kind": "set",
@@ -1041,9 +935,7 @@
             }
           ],
           "selected": "settleIn",
-          "targets": [
-            "setMaxAge"
-          ]
+          "targets": ["setMaxAge"]
         },
         "setMaxAge": {
           "kind": "set",
@@ -1066,17 +958,13 @@
           "agent": "sugarCell",
           "space": "land",
           "selected": "settleIn",
-          "targets": [
-            "homeIsFree"
-          ]
+          "targets": ["homeIsFree"]
         },
         "homeIsFree": {
           "kind": "query",
           "function": "available",
           "selected": "findHome",
-          "targets": [
-            "settleDown"
-          ]
+          "targets": ["settleDown"]
         },
         "settleDown": {
           "kind": "move",
@@ -1087,9 +975,7 @@
           "kind": "rule",
           "space": "land",
           "description": "Rule M: looks along the four lattice directions as far as its vision, and moves to the unoccupied site with the most sugar, if that is more than the site it stands on holds; among unoccupied sites with that much sugar, to the nearest, and at random among those equally near. Three selections say it: the most sugar to be had at an unoccupied site in sight, the site it stands on, and then the nearest unoccupied site in sight that has that much. The legacy rule looks at every direction at one distance before the next, which comes to the same.",
-          "targets": [
-            "mostInSight"
-          ]
+          "targets": ["mostInSight"]
         },
         "mostInSight": {
           "kind": "select",
@@ -1097,11 +983,7 @@
           "space": "land",
           "selected": "movement",
           "description": "The most sugar at an unoccupied site in sight (the agent's own site is occupied, by itself, and not among them).",
-          "targets": [
-            "withinVision",
-            "isFree",
-            "mostSugar"
-          ]
+          "targets": ["withinVision", "isFree", "mostSugar"]
         },
         "withinVision": {
           "kind": "query",
@@ -1113,17 +995,13 @@
             }
           ],
           "selected": "mostInSight",
-          "targets": [
-            "best"
-          ]
+          "targets": ["best"]
         },
         "isFree": {
           "kind": "query",
           "function": "available",
           "selected": "mostInSight",
-          "targets": [
-            "best"
-          ]
+          "targets": ["best"]
         },
         "mostSugar": {
           "kind": "query",
@@ -1134,33 +1012,25 @@
             }
           ],
           "selected": "mostInSight",
-          "targets": [
-            "best"
-          ]
+          "targets": ["best"]
         },
         "best": {
           "kind": "all",
           "selected": "mostInSight",
-          "targets": [
-            "whereItStands"
-          ]
+          "targets": ["whereItStands"]
         },
         "whereItStands": {
           "kind": "select",
           "agent": "sugarCell",
           "space": "land",
           "selected": "movement",
-          "targets": [
-            "standingHere"
-          ]
+          "targets": ["standingHere"]
         },
         "standingHere": {
           "kind": "query",
           "function": "here",
           "selected": "whereItStands",
-          "targets": [
-            "worthMoving"
-          ]
+          "targets": ["worthMoving"]
         },
         "worthMoving": {
           "kind": "query",
@@ -1177,21 +1047,14 @@
           ],
           "selected": "whereItStands",
           "description": "It moves only if the best unoccupied site holds more sugar than the one it stands on.",
-          "targets": [
-            "nearestOfThose"
-          ]
+          "targets": ["nearestOfThose"]
         },
         "nearestOfThose": {
           "kind": "select",
           "agent": "sugarCell",
           "space": "land",
           "selected": "movement",
-          "targets": [
-            "inVision",
-            "unoccupied",
-            "nearestOne",
-            "asMuchSugar"
-          ]
+          "targets": ["inVision", "unoccupied", "nearestOne", "asMuchSugar"]
         },
         "inVision": {
           "kind": "query",
@@ -1203,25 +1066,19 @@
             }
           ],
           "selected": "nearestOfThose",
-          "targets": [
-            "closest"
-          ]
+          "targets": ["closest"]
         },
         "unoccupied": {
           "kind": "query",
           "function": "available",
           "selected": "nearestOfThose",
-          "targets": [
-            "closest"
-          ]
+          "targets": ["closest"]
         },
         "nearestOne": {
           "kind": "query",
           "function": "nearest",
           "selected": "nearestOfThose",
-          "targets": [
-            "closest"
-          ]
+          "targets": ["closest"]
         },
         "asMuchSugar": {
           "kind": "query",
@@ -1236,16 +1093,12 @@
             }
           ],
           "selected": "nearestOfThose",
-          "targets": [
-            "closest"
-          ]
+          "targets": ["closest"]
         },
         "closest": {
           "kind": "all",
           "selected": "nearestOfThose",
-          "targets": [
-            "goThere"
-          ]
+          "targets": ["goThere"]
         },
         "goThere": {
           "kind": "move",
@@ -1256,26 +1109,20 @@
           "kind": "rule",
           "space": "land",
           "description": "The agent eats all the sugar of the site it stands on.",
-          "targets": [
-            "underfoot"
-          ]
+          "targets": ["underfoot"]
         },
         "underfoot": {
           "kind": "select",
           "agent": "sugarCell",
           "space": "land",
           "selected": "harvest",
-          "targets": [
-            "here"
-          ]
+          "targets": ["here"]
         },
         "here": {
           "kind": "query",
           "function": "here",
           "selected": "underfoot",
-          "targets": [
-            "gather"
-          ]
+          "targets": ["gather"]
         },
         "gather": {
           "kind": "evaluate",
@@ -1291,9 +1138,7 @@
             }
           ],
           "selected": "harvest",
-          "targets": [
-            "keep"
-          ]
+          "targets": ["keep"]
         },
         "keep": {
           "kind": "set",
@@ -1302,9 +1147,7 @@
             "evaluate": "gather"
           },
           "selected": "harvest",
-          "targets": [
-            "eaten"
-          ]
+          "targets": ["eaten"]
         },
         "eaten": {
           "kind": "set",
@@ -1318,10 +1161,7 @@
           "kind": "rule",
           "space": "land",
           "description": "The agent burns its metabolism in sugar, and is a period older.",
-          "targets": [
-            "spend",
-            "older"
-          ]
+          "targets": ["spend", "older"]
         },
         "spend": {
           "kind": "evaluate",
@@ -1335,9 +1175,7 @@
             }
           ],
           "selected": "metabolism",
-          "targets": [
-            "paid"
-          ]
+          "targets": ["paid"]
         },
         "paid": {
           "kind": "set",
@@ -1356,9 +1194,7 @@
             }
           ],
           "selected": "metabolism",
-          "targets": [
-            "aged"
-          ]
+          "targets": ["aged"]
         },
         "aged": {
           "kind": "set",
@@ -1372,9 +1208,7 @@
           "kind": "rule",
           "space": "land",
           "description": "An agent dies when its sugar is used up. With replacement (rule R) it is replaced at once by a newcomer with fresh traits, so the population stays the same size.",
-          "targets": [
-            "noSugar"
-          ]
+          "targets": ["noSugar"]
         },
         "noSugar": {
           "kind": "query",
@@ -1388,10 +1222,7 @@
             }
           ],
           "selected": "starvation",
-          "targets": [
-            "starvationDies",
-            "starvationReplaced"
-          ]
+          "targets": ["starvationDies", "starvationReplaced"]
         },
         "starvationDies": {
           "kind": "die",
@@ -1406,9 +1237,7 @@
             }
           ],
           "selected": "starvation",
-          "targets": [
-            "starvationNewcomer"
-          ]
+          "targets": ["starvationNewcomer"]
         },
         "starvationNewcomer": {
           "kind": "create",
@@ -1417,9 +1246,7 @@
             "literal": 1
           },
           "selected": "starvation",
-          "targets": [
-            "starvationArrives"
-          ]
+          "targets": ["starvationArrives"]
         },
         "starvationArrives": {
           "kind": "cause",
@@ -1430,9 +1257,7 @@
           "kind": "rule",
           "space": "land",
           "description": "With replacement (rule R), an agent dies when it is older than its maximum age, and is replaced at once by a newcomer. Without replacement nobody dies of age.",
-          "targets": [
-            "replacing"
-          ]
+          "targets": ["replacing"]
         },
         "replacing": {
           "kind": "query",
@@ -1443,9 +1268,7 @@
             }
           ],
           "selected": "oldAge",
-          "targets": [
-            "tooOld"
-          ]
+          "targets": ["tooOld"]
         },
         "tooOld": {
           "kind": "query",
@@ -1459,10 +1282,7 @@
             }
           ],
           "selected": "oldAge",
-          "targets": [
-            "oldAgeDies",
-            "oldAgeReplaced"
-          ]
+          "targets": ["oldAgeDies", "oldAgeReplaced"]
         },
         "oldAgeDies": {
           "kind": "die",
@@ -1477,9 +1297,7 @@
             }
           ],
           "selected": "oldAge",
-          "targets": [
-            "oldAgeNewcomer"
-          ]
+          "targets": ["oldAgeNewcomer"]
         },
         "oldAgeNewcomer": {
           "kind": "create",
@@ -1488,9 +1306,7 @@
             "literal": 1
           },
           "selected": "oldAge",
-          "targets": [
-            "oldAgeArrives"
-          ]
+          "targets": ["oldAgeArrives"]
         },
         "oldAgeArrives": {
           "kind": "cause",
@@ -1506,9 +1322,7 @@
             "look": {
               "kind": "rule",
               "space": "land",
-              "targets": [
-                "agentColor"
-              ]
+              "targets": ["agentColor"]
             },
             "agentColor": {
               "kind": "evaluate",
@@ -1528,17 +1342,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "agentShape"
-              ]
+              "targets": ["agentShape"]
             },
             "agentShape": {
               "kind": "evaluate",
               "function": "shapeOval",
               "selected": "look",
-              "targets": [
-                "agentFill"
-              ]
+              "targets": ["agentFill"]
             },
             "agentFill": {
               "kind": "evaluate",
@@ -1550,13 +1360,7 @@
       },
       "execution": {
         "order": "agent",
-        "rules": [
-          "movement",
-          "harvest",
-          "metabolism",
-          "starvation",
-          "oldAge"
-        ]
+        "rules": ["movement", "harvest", "metabolism", "starvation", "oldAge"]
       }
     }
   }

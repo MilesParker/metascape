@@ -6,9 +6,7 @@
   "organization": "Eclipse AMP",
   "collection": "Eclipse AMP example models",
   "license": "EPL-2.0",
-  "tags": [
-    "epidemics"
-  ],
+  "tags": ["epidemics"],
   "provenance": {
     "authors": "Miles Parker"
   },
@@ -45,9 +43,7 @@
     },
     {
       "file": "EpidemicRegional.mscape.json",
-      "runSpecs": [
-        "params/EpidemicRegional.run.json"
-      ],
+      "runSpecs": ["params/EpidemicRegional.run.json"],
       "provenance": {
         "portedFrom": "Eclipse AMP, EpidemicRegional.metaabm",
         "copyright": "Copyright (c) Metascape LLC and others, made available under the Eclipse Public License",

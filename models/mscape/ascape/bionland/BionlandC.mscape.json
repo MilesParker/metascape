@@ -4,19 +4,10 @@
   "extends": "bionlandB",
   "label": "Bionland: Step C",
   "description": "Three species of bions (red, orange and blue) share the lattice at a chosen overall density and random-walk on black tiles. (Ascape org.ascape.examples.bionland.Model_C. Step C: replaces the single population with three coloured species sized by an initial population density (28%). Authors and citation are not stated in the sources.)",
-  "remove": [
-    "acts.createBions",
-    "agents.bion"
-  ],
+  "remove": ["acts.createBions", "agents.bion"],
   "replace": {
-    "acts.setUp.targets": [
-      "cells"
-    ],
-    "acts.fillTerritory.agents": [
-      "red",
-      "orange",
-      "blue"
-    ],
+    "acts.setUp.targets": ["cells"],
+    "acts.fillTerritory.agents": ["red", "orange", "blue"],
     "agents.tile.styles.tileStyle.acts.paint.inputs": [
       {
         "literal": 0,
@@ -54,9 +45,7 @@
           "attribute": "territory.height"
         }
       ],
-      "targets": [
-        "filled"
-      ]
+      "targets": ["filled"]
     },
     "acts.filled": {
       "kind": "evaluate",
@@ -71,9 +60,7 @@
           "attribute": "initialPopulationDensity"
         }
       ],
-      "targets": [
-        "each"
-      ]
+      "targets": ["each"]
     },
     "acts.each": {
       "kind": "evaluate",
@@ -89,12 +76,7 @@
           "type": "real"
         }
       ],
-      "targets": [
-        "createRed",
-        "createOrange",
-        "createBlue",
-        "fillTerritory"
-      ]
+      "targets": ["createRed", "createOrange", "createBlue", "fillTerritory"]
     },
     "acts.createRed": {
       "kind": "create",
@@ -130,26 +112,20 @@
           "kind": "initialize",
           "space": "territory",
           "description": "A starting bion takes a random unoccupied site (one that finds none is removed at once), as the legacy initial rule Move to random location does, and its vision and energy.",
-          "targets": [
-            "startSite"
-          ]
+          "targets": ["startSite"]
         },
         "startSite": {
           "kind": "select",
           "selected": "start",
           "agent": "tile",
           "space": "territory",
-          "targets": [
-            "startFree"
-          ]
+          "targets": ["startFree"]
         },
         "startFree": {
           "kind": "query",
           "selected": "startSite",
           "function": "available",
-          "targets": [
-            "startHere"
-          ]
+          "targets": ["startHere"]
         },
         "startHere": {
           "kind": "move",
@@ -161,26 +137,20 @@
           "label": "Random Walk",
           "description": "A bion steps to a random neighbouring site if, and only if, that site is unoccupied.",
           "space": "territory",
-          "targets": [
-            "nextSite"
-          ]
+          "targets": ["nextSite"]
         },
         "nextSite": {
           "kind": "select",
           "selected": "randomWalk",
           "agent": "tile",
           "space": "territory",
-          "targets": [
-            "adjacent"
-          ]
+          "targets": ["adjacent"]
         },
         "adjacent": {
           "kind": "query",
           "selected": "nextSite",
           "function": "neighbor",
-          "targets": [
-            "step"
-          ]
+          "targets": ["step"]
         },
         "step": {
           "kind": "move",
@@ -196,9 +166,7 @@
             "look": {
               "kind": "rule",
               "space": "territory",
-              "targets": [
-                "paint"
-              ]
+              "targets": ["paint"]
             },
             "paint": {
               "kind": "evaluate",
@@ -218,9 +186,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "fill"
-              ]
+              "targets": ["fill"]
             },
             "fill": {
               "kind": "evaluate",
@@ -232,9 +198,7 @@
       },
       "execution": {
         "order": "agent",
-        "rules": [
-          "randomWalk"
-        ]
+        "rules": ["randomWalk"]
       }
     },
     "agents.orange": {
@@ -247,26 +211,20 @@
           "kind": "initialize",
           "space": "territory",
           "description": "A starting bion takes a random unoccupied site (one that finds none is removed at once), as the legacy initial rule Move to random location does, and its vision and energy.",
-          "targets": [
-            "startSite"
-          ]
+          "targets": ["startSite"]
         },
         "startSite": {
           "kind": "select",
           "selected": "start",
           "agent": "tile",
           "space": "territory",
-          "targets": [
-            "startFree"
-          ]
+          "targets": ["startFree"]
         },
         "startFree": {
           "kind": "query",
           "selected": "startSite",
           "function": "available",
-          "targets": [
-            "startHere"
-          ]
+          "targets": ["startHere"]
         },
         "startHere": {
           "kind": "move",
@@ -278,26 +236,20 @@
           "label": "Random Walk",
           "description": "A bion steps to a random neighbouring site if, and only if, that site is unoccupied.",
           "space": "territory",
-          "targets": [
-            "nextSite"
-          ]
+          "targets": ["nextSite"]
         },
         "nextSite": {
           "kind": "select",
           "selected": "randomWalk",
           "agent": "tile",
           "space": "territory",
-          "targets": [
-            "adjacent"
-          ]
+          "targets": ["adjacent"]
         },
         "adjacent": {
           "kind": "query",
           "selected": "nextSite",
           "function": "neighbor",
-          "targets": [
-            "step"
-          ]
+          "targets": ["step"]
         },
         "step": {
           "kind": "move",
@@ -313,9 +265,7 @@
             "look": {
               "kind": "rule",
               "space": "territory",
-              "targets": [
-                "paint"
-              ]
+              "targets": ["paint"]
             },
             "paint": {
               "kind": "evaluate",
@@ -335,9 +285,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "fill"
-              ]
+              "targets": ["fill"]
             },
             "fill": {
               "kind": "evaluate",
@@ -349,9 +297,7 @@
       },
       "execution": {
         "order": "agent",
-        "rules": [
-          "randomWalk"
-        ]
+        "rules": ["randomWalk"]
       }
     },
     "agents.blue": {
@@ -364,26 +310,20 @@
           "kind": "initialize",
           "space": "territory",
           "description": "A starting bion takes a random unoccupied site (one that finds none is removed at once), as the legacy initial rule Move to random location does, and its vision and energy.",
-          "targets": [
-            "startSite"
-          ]
+          "targets": ["startSite"]
         },
         "startSite": {
           "kind": "select",
           "selected": "start",
           "agent": "tile",
           "space": "territory",
-          "targets": [
-            "startFree"
-          ]
+          "targets": ["startFree"]
         },
         "startFree": {
           "kind": "query",
           "selected": "startSite",
           "function": "available",
-          "targets": [
-            "startHere"
-          ]
+          "targets": ["startHere"]
         },
         "startHere": {
           "kind": "move",
@@ -395,26 +335,20 @@
           "label": "Random Walk",
           "description": "A bion steps to a random neighbouring site if, and only if, that site is unoccupied.",
           "space": "territory",
-          "targets": [
-            "nextSite"
-          ]
+          "targets": ["nextSite"]
         },
         "nextSite": {
           "kind": "select",
           "selected": "randomWalk",
           "agent": "tile",
           "space": "territory",
-          "targets": [
-            "adjacent"
-          ]
+          "targets": ["adjacent"]
         },
         "adjacent": {
           "kind": "query",
           "selected": "nextSite",
           "function": "neighbor",
-          "targets": [
-            "step"
-          ]
+          "targets": ["step"]
         },
         "step": {
           "kind": "move",
@@ -430,9 +364,7 @@
             "look": {
               "kind": "rule",
               "space": "territory",
-              "targets": [
-                "paint"
-              ]
+              "targets": ["paint"]
             },
             "paint": {
               "kind": "evaluate",
@@ -452,9 +384,7 @@
                   "type": "real"
                 }
               ],
-              "targets": [
-                "fill"
-              ]
+              "targets": ["fill"]
             },
             "fill": {
               "kind": "evaluate",
@@ -466,9 +396,7 @@
       },
       "execution": {
         "order": "agent",
-        "rules": [
-          "randomWalk"
-        ]
+        "rules": ["randomWalk"]
       }
     }
   }

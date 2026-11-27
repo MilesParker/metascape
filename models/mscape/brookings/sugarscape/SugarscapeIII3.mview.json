@@ -4,9 +4,7 @@
   "extends": "sugarscapeIII2",
   "label": "Sugarscape III-3",
   "description": "As III-2, with the agents coloured and counted by sugar metabolism.",
-  "remove": [
-    "views.byVision"
-  ],
+  "remove": ["views.byVision"],
   "replace": {
     "views.lattice.legend": [
       {

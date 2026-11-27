@@ -6,10 +6,7 @@
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
-  "tags": [
-    "game theory",
-    "economics"
-  ],
+  "tags": ["game theory", "economics"],
   "provenance": {
     "authors": "Robert L. Axtell, Joshua M. Epstein and H. Peyton Young",
     "citation": "Axtell, R. L., Epstein, J. M., & Young, H. P. (2001). The emergence of classes in a multi-agent bargaining model. In S. N. Durlauf & H. P. Young (Eds.), Social Dynamics. MIT Press.",
@@ -20,10 +17,7 @@
   "models": [
     {
       "file": "ClassesModelOne.mscape.json",
-      "runSpecs": [
-        "params/figure2.run.json",
-        "params/figure3.run.json"
-      ],
+      "runSpecs": ["params/figure2.run.json", "params/figure3.run.json"],
       "provenance": {
         "portedFrom": "Ascape 5.6.1, edu.brook.classes.BargainingModelOne"
       }

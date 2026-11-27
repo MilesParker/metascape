@@ -6,10 +6,7 @@
   "organization": "Ascape",
   "collection": "Ascape example models",
   "license": "EPL-2.0 AND BSD-3-Clause",
-  "tags": [
-    "tutorial",
-    "ecology"
-  ],
+  "tags": ["tutorial", "ecology"],
   "path": "tutorial",
   "provenance": {
     "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors.",
@@ -115,10 +112,7 @@
     {
       "file": "BionlandM.mscape.json",
       "mview": "BionlandM.mview.json",
-      "runSpecs": [
-        "params/dataRunN.run.json",
-        "params/dataRunO.run.json"
-      ],
+      "runSpecs": ["params/dataRunN.run.json", "params/dataRunO.run.json"],
       "provenance": {
         "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_M",
         "note": "Step M: returns to Moore and replaces the view with a custom draw (energy rings); the legacy chart is commented out. Written as an mscape model from the coded port; see the coded suite beside it."
@@ -159,9 +153,7 @@
     {
       "file": "BionlandFull.mscape.json",
       "mview": "BionlandFull.mview.json",
-      "runSpecs": [
-        "params/dataRunFull.run.json"
-      ],
+      "runSpecs": ["params/dataRunFull.run.json"],
       "provenance": {
         "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model",
         "note": "Full model: no random walk, each species eats only its prey, random vision, a fission energy parameter, the energy gain scales what is left behind, and a different rule order (death, fission, leave). Written as an mscape model from the coded port; see the coded suite beside it."

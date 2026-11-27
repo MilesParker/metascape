@@ -11,9 +11,7 @@
         "evaluate": "perceivedValue"
       }
     ],
-    "agents.sugarAgent.acts.keep.targets": [
-      "soil"
-    ]
+    "agents.sugarAgent.acts.keep.targets": ["soil"]
   },
   "add": {
     "attributes.maxPollution": {
@@ -62,9 +60,7 @@
           "type": "real"
         }
       ],
-      "targets": [
-        "dirtier"
-      ],
+      "targets": ["dirtier"],
       "description": "Harvesting pollutes the cell by 8 for each unit of sugar taken from it."
     },
     "agents.sugarAgent.acts.dirtier": {
@@ -79,9 +75,7 @@
           "evaluate": "soil"
         }
       ],
-      "targets": [
-        "soiled"
-      ]
+      "targets": ["soiled"]
     },
     "agents.sugarAgent.acts.soiled": {
       "kind": "set",
@@ -90,34 +84,26 @@
       "parameter": {
         "evaluate": "dirtier"
       },
-      "targets": [
-        "eaten"
-      ]
+      "targets": ["eaten"]
     },
     "agents.sugarAgent.acts.polluting": {
       "kind": "rule",
       "space": "lattice",
       "description": "An agent pollutes the cell it stands on by 50 for each unit of sugar it metabolises, every period.",
-      "targets": [
-        "onCell"
-      ]
+      "targets": ["onCell"]
     },
     "agents.sugarAgent.acts.onCell": {
       "kind": "select",
       "selected": "polluting",
       "agent": "sugarCell",
       "space": "lattice",
-      "targets": [
-        "onHere"
-      ]
+      "targets": ["onHere"]
     },
     "agents.sugarAgent.acts.onHere": {
       "kind": "query",
       "selected": "onCell",
       "function": "here",
-      "targets": [
-        "smoke"
-      ]
+      "targets": ["smoke"]
     },
     "agents.sugarAgent.acts.smoke": {
       "kind": "evaluate",
@@ -132,9 +118,7 @@
           "type": "real"
         }
       ],
-      "targets": [
-        "smokier"
-      ]
+      "targets": ["smokier"]
     },
     "agents.sugarAgent.acts.smokier": {
       "kind": "evaluate",
@@ -149,9 +133,7 @@
           "evaluate": "smoke"
         }
       ],
-      "targets": [
-        "smoked"
-      ]
+      "targets": ["smoked"]
     },
     "agents.sugarAgent.acts.smoked": {
       "kind": "set",
@@ -184,9 +166,7 @@
       "kind": "rule",
       "space": "lattice",
       "description": "The highest pollution of any cell so far is kept, to shade the pollution view by.",
-      "targets": [
-        "higher"
-      ]
+      "targets": ["higher"]
     },
     "agents.sugarCell.acts.higher": {
       "kind": "query",
@@ -200,9 +180,7 @@
           "attribute": "maxPollution"
         }
       ],
-      "targets": [
-        "keepHighest"
-      ]
+      "targets": ["keepHighest"]
     },
     "agents.sugarCell.acts.keepHighest": {
       "kind": "set",
@@ -219,9 +197,7 @@
         "look": {
           "kind": "rule",
           "space": "lattice",
-          "targets": [
-            "share"
-          ]
+          "targets": ["share"]
         },
         "share": {
           "kind": "evaluate",
@@ -235,9 +211,7 @@
             }
           ],
           "selected": "look",
-          "targets": [
-            "smogScaled"
-          ]
+          "targets": ["smogScaled"]
         },
         "smogScaled": {
           "kind": "evaluate",
@@ -252,9 +226,7 @@
             }
           ],
           "selected": "look",
-          "targets": [
-            "smogFrom0"
-          ]
+          "targets": ["smogFrom0"]
         },
         "smogFrom0": {
           "kind": "evaluate",
@@ -269,9 +241,7 @@
             }
           ],
           "selected": "look",
-          "targets": [
-            "smogStep0"
-          ]
+          "targets": ["smogStep0"]
         },
         "smogStep0": {
           "kind": "evaluate",
@@ -286,9 +256,7 @@
             }
           ],
           "selected": "look",
-          "targets": [
-            "smogG1"
-          ]
+          "targets": ["smogG1"]
         },
         "smogG1": {
           "kind": "evaluate",
@@ -303,9 +271,7 @@
             }
           ],
           "selected": "look",
-          "targets": [
-            "smogGSum1"
-          ]
+          "targets": ["smogGSum1"]
         },
         "smogGSum1": {
           "kind": "evaluate",
@@ -320,9 +286,7 @@
             }
           ],
           "selected": "look",
-          "targets": [
-            "smogColor"
-          ]
+          "targets": ["smogColor"]
         },
         "smogColor": {
           "kind": "evaluate",
@@ -341,17 +305,13 @@
             }
           ],
           "selected": "look",
-          "targets": [
-            "smogShape"
-          ]
+          "targets": ["smogShape"]
         },
         "smogShape": {
           "kind": "evaluate",
           "function": "shapeRectangle",
           "selected": "look",
-          "targets": [
-            "smogFill"
-          ]
+          "targets": ["smogFill"]
         },
         "smogFill": {
           "kind": "evaluate",

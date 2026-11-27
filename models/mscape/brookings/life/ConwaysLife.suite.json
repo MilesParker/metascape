@@ -6,9 +6,7 @@
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
-  "tags": [
-    "cellular automata"
-  ],
+  "tags": ["cellular automata"],
   "provenance": {
     "authors": "John H. Conway",
     "citation": "Gardner, M. (1970). Mathematical Games: The fantastic combinations of John Conway's new solitaire game \"life\". Scientific American, 223(4), 120-123.",

@@ -64,9 +64,7 @@
         "attribute": "populationDensity"
       }
     ],
-    "agents.tile.styles.tileStyle.acts.look.targets": [
-      "redAndOrange"
-    ],
+    "agents.tile.styles.tileStyle.acts.look.targets": ["redAndOrange"],
     "agents.tile.styles.tileStyle.acts.paint.inputs": [
       {
         "evaluate": "redAndOrange"
@@ -79,11 +77,7 @@
       }
     ],
     "agents.red.attributes.vision.description": "How far the bion can see, drawn at random from the vision range when it is made.",
-    "agents.red.acts.start.targets": [
-      "drawVision",
-      "startEnergy",
-      "startSite"
-    ],
+    "agents.red.acts.start.targets": ["drawVision", "startEnergy", "startSite"],
     "agents.red.acts.fission.description": "Splits in two when its stored energy is at least the fission energy and a neighbouring site is free: the child takes a random free neighbour and half the energy. The child draws its own vision.",
     "agents.red.acts.strong.function": "greaterorEqual",
     "agents.red.acts.strong.inputs": [
@@ -94,14 +88,8 @@
         "attribute": "fissionEnergy"
       }
     ],
-    "agents.red.acts.child.targets": [
-      "childEnergy",
-      "childArrives",
-      "childVision"
-    ],
-    "agents.red.acts.hereLeave.targets": [
-      "paid"
-    ],
+    "agents.red.acts.child.targets": ["childEnergy", "childArrives", "childVision"],
+    "agents.red.acts.hereLeave.targets": ["paid"],
     "agents.red.acts.paid.inputs": [
       {
         "attribute": "red.storedEnergy"
@@ -110,9 +98,7 @@
         "attribute": "bionEnergyLeakage"
       }
     ],
-    "agents.red.acts.keepPaid.targets": [
-      "deposit"
-    ],
+    "agents.red.acts.keepPaid.targets": ["deposit"],
     "agents.red.acts.grown.inputs": [
       {
         "attribute": "tile.redEnergy",
@@ -131,11 +117,7 @@
       "leaveEnergy"
     ],
     "agents.orange.attributes.vision.description": "How far the bion can see, drawn at random from the vision range when it is made.",
-    "agents.orange.acts.start.targets": [
-      "drawVision",
-      "startEnergy",
-      "startSite"
-    ],
+    "agents.orange.acts.start.targets": ["drawVision", "startEnergy", "startSite"],
     "agents.orange.acts.fission.description": "Splits in two when its stored energy is at least the fission energy and a neighbouring site is free: the child takes a random free neighbour and half the energy. The child draws its own vision.",
     "agents.orange.acts.strong.function": "greaterorEqual",
     "agents.orange.acts.strong.inputs": [
@@ -146,14 +128,8 @@
         "attribute": "fissionEnergy"
       }
     ],
-    "agents.orange.acts.child.targets": [
-      "childEnergy",
-      "childArrives",
-      "childVision"
-    ],
-    "agents.orange.acts.hereLeave.targets": [
-      "paid"
-    ],
+    "agents.orange.acts.child.targets": ["childEnergy", "childArrives", "childVision"],
+    "agents.orange.acts.hereLeave.targets": ["paid"],
     "agents.orange.acts.paid.inputs": [
       {
         "attribute": "orange.storedEnergy"
@@ -162,9 +138,7 @@
         "attribute": "bionEnergyLeakage"
       }
     ],
-    "agents.orange.acts.keepPaid.targets": [
-      "deposit"
-    ],
+    "agents.orange.acts.keepPaid.targets": ["deposit"],
     "agents.orange.acts.grown.inputs": [
       {
         "attribute": "tile.orangeEnergy",
@@ -183,11 +157,7 @@
       "leaveEnergy"
     ],
     "agents.blue.attributes.vision.description": "How far the bion can see, drawn at random from the vision range when it is made.",
-    "agents.blue.acts.start.targets": [
-      "drawVision",
-      "startEnergy",
-      "startSite"
-    ],
+    "agents.blue.acts.start.targets": ["drawVision", "startEnergy", "startSite"],
     "agents.blue.acts.fission.description": "Splits in two when its stored energy is at least the fission energy and a neighbouring site is free: the child takes a random free neighbour and half the energy. The child draws its own vision.",
     "agents.blue.acts.strong.function": "greaterorEqual",
     "agents.blue.acts.strong.inputs": [
@@ -198,14 +168,8 @@
         "attribute": "fissionEnergy"
       }
     ],
-    "agents.blue.acts.child.targets": [
-      "childEnergy",
-      "childArrives",
-      "childVision"
-    ],
-    "agents.blue.acts.hereLeave.targets": [
-      "paid"
-    ],
+    "agents.blue.acts.child.targets": ["childEnergy", "childArrives", "childVision"],
+    "agents.blue.acts.hereLeave.targets": ["paid"],
     "agents.blue.acts.paid.inputs": [
       {
         "attribute": "blue.storedEnergy"
@@ -214,9 +178,7 @@
         "attribute": "bionEnergyLeakage"
       }
     ],
-    "agents.blue.acts.keepPaid.targets": [
-      "deposit"
-    ],
+    "agents.blue.acts.keepPaid.targets": ["deposit"],
     "agents.blue.acts.grown.inputs": [
       {
         "attribute": "tile.blueEnergy",
@@ -289,9 +251,7 @@
           "attribute": "tile.orangeEnergy"
         }
       ],
-      "targets": [
-        "orangeShade"
-      ]
+      "targets": ["orangeShade"]
     },
     "agents.tile.styles.tileStyle.acts.orangeShade": {
       "kind": "evaluate",
@@ -307,9 +267,7 @@
           "type": "real"
         }
       ],
-      "targets": [
-        "paint"
-      ]
+      "targets": ["paint"]
     },
     "agents.red.acts.drawVision": {
       "kind": "evaluate",
@@ -324,9 +282,7 @@
           "attribute": "maxVision"
         }
       ],
-      "targets": [
-        "keepVision"
-      ]
+      "targets": ["keepVision"]
     },
     "agents.red.acts.keepVision": {
       "kind": "set",
@@ -350,9 +306,7 @@
           "attribute": "maxVision"
         }
       ],
-      "targets": [
-        "keepChildVision"
-      ]
+      "targets": ["keepChildVision"]
     },
     "agents.red.acts.keepChildVision": {
       "kind": "set",
@@ -375,9 +329,7 @@
           "attribute": "energyGain"
         }
       ],
-      "targets": [
-        "grown"
-      ]
+      "targets": ["grown"]
     },
     "agents.orange.acts.drawVision": {
       "kind": "evaluate",
@@ -392,9 +344,7 @@
           "attribute": "maxVision"
         }
       ],
-      "targets": [
-        "keepVision"
-      ]
+      "targets": ["keepVision"]
     },
     "agents.orange.acts.keepVision": {
       "kind": "set",
@@ -418,9 +368,7 @@
           "attribute": "maxVision"
         }
       ],
-      "targets": [
-        "keepChildVision"
-      ]
+      "targets": ["keepChildVision"]
     },
     "agents.orange.acts.keepChildVision": {
       "kind": "set",
@@ -443,9 +391,7 @@
           "attribute": "energyGain"
         }
       ],
-      "targets": [
-        "grown"
-      ]
+      "targets": ["grown"]
     },
     "agents.blue.acts.drawVision": {
       "kind": "evaluate",
@@ -460,9 +406,7 @@
           "attribute": "maxVision"
         }
       ],
-      "targets": [
-        "keepVision"
-      ]
+      "targets": ["keepVision"]
     },
     "agents.blue.acts.keepVision": {
       "kind": "set",
@@ -486,9 +430,7 @@
           "attribute": "maxVision"
         }
       ],
-      "targets": [
-        "keepChildVision"
-      ]
+      "targets": ["keepChildVision"]
     },
     "agents.blue.acts.keepChildVision": {
       "kind": "set",
@@ -511,9 +453,7 @@
           "attribute": "energyGain"
         }
       ],
-      "targets": [
-        "grown"
-      ]
+      "targets": ["grown"]
     }
   }
 }

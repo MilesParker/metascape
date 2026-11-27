@@ -33,11 +33,7 @@
       "kind": "rule",
       "description": "TradeT, the legacy rule of IV-f: trade as in the book, with each neighbour in turn, one unit at a time, until the neighbour refuses (SpiceAgent.acceptOffer). The agents here are negotiating agents, whose makeOffer, which Exchange calls, is their own MRS over or times their first-offer factor, not the geometric mean of the two MRSs; kept. The bargain is the value method negotiatorsTrade; these acts choose the partners, read what it needs and set what it returns. Installed after the rules of IV-e, so the agent trades last in its turn.",
       "space": "lattice",
-      "targets": [
-        "noTradesYet",
-        "noPricesYet",
-        "partners"
-      ]
+      "targets": ["noTradesYet", "noPricesYet", "partners"]
     },
     "agents.sexualSpiceAgent.acts.noTradesYet": {
       "kind": "set",
@@ -65,35 +61,26 @@
       "selected": "trade",
       "agent": "sexualSpiceAgent",
       "space": "lattice",
-      "targets": [
-        "partnerNear",
-        "partnerEach"
-      ]
+      "targets": ["partnerNear", "partnerEach"]
     },
     "agents.sexualSpiceAgent.acts.partnerNear": {
       "kind": "query",
       "description": "On a neighbouring cell.",
       "selected": "partners",
       "function": "neighbor",
-      "targets": [
-        "partner"
-      ]
+      "targets": ["partner"]
     },
     "agents.sexualSpiceAgent.acts.partnerEach": {
       "kind": "query",
       "description": "Every one of them, each a partner of its own.",
       "selected": "partners",
       "function": "all",
-      "targets": [
-        "partner"
-      ]
+      "targets": ["partner"]
     },
     "agents.sexualSpiceAgent.acts.partner": {
       "kind": "all",
       "selected": "partners",
-      "targets": [
-        "bargain"
-      ]
+      "targets": ["bargain"]
     },
     "agents.sexualSpiceAgent.acts.bargain": {
       "kind": "evaluate",
@@ -138,14 +125,7 @@
           "selected": "trade"
         }
       ],
-      "targets": [
-        "ownSugar",
-        "ownSpice",
-        "theirSugar",
-        "theirSpice",
-        "made",
-        "logged"
-      ]
+      "targets": ["ownSugar", "ownSpice", "theirSugar", "theirSpice", "made", "logged"]
     },
     "agents.sexualSpiceAgent.acts.ownSugar": {
       "kind": "evaluate",
@@ -160,9 +140,7 @@
           "literal": 0
         }
       ],
-      "targets": [
-        "setOwnSugar"
-      ]
+      "targets": ["setOwnSugar"]
     },
     "agents.sexualSpiceAgent.acts.setOwnSugar": {
       "kind": "set",
@@ -185,9 +163,7 @@
           "literal": 1
         }
       ],
-      "targets": [
-        "setOwnSpice"
-      ]
+      "targets": ["setOwnSpice"]
     },
     "agents.sexualSpiceAgent.acts.setOwnSpice": {
       "kind": "set",
@@ -210,9 +186,7 @@
           "literal": 2
         }
       ],
-      "targets": [
-        "setTheirSugar"
-      ]
+      "targets": ["setTheirSugar"]
     },
     "agents.sexualSpiceAgent.acts.setTheirSugar": {
       "kind": "set",
@@ -235,9 +209,7 @@
           "literal": 3
         }
       ],
-      "targets": [
-        "setTheirSpice"
-      ]
+      "targets": ["setTheirSpice"]
     },
     "agents.sexualSpiceAgent.acts.setTheirSpice": {
       "kind": "set",
@@ -260,9 +232,7 @@
           "literal": 4
         }
       ],
-      "targets": [
-        "tradesSoFar"
-      ]
+      "targets": ["tradesSoFar"]
     },
     "agents.sexualSpiceAgent.acts.tradesSoFar": {
       "kind": "evaluate",
@@ -278,9 +248,7 @@
           "evaluate": "made"
         }
       ],
-      "targets": [
-        "countTrades"
-      ]
+      "targets": ["countTrades"]
     },
     "agents.sexualSpiceAgent.acts.countTrades": {
       "kind": "set",
@@ -303,9 +271,7 @@
           "literal": 5
         }
       ],
-      "targets": [
-        "pricesSoFar"
-      ]
+      "targets": ["pricesSoFar"]
     },
     "agents.sexualSpiceAgent.acts.pricesSoFar": {
       "kind": "evaluate",
@@ -321,9 +287,7 @@
           "evaluate": "logged"
         }
       ],
-      "targets": [
-        "sumPrices"
-      ]
+      "targets": ["sumPrices"]
     },
     "agents.sexualSpiceAgent.acts.sumPrices": {
       "kind": "set",

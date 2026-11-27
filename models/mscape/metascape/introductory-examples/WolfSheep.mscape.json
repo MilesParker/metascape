@@ -66,10 +66,7 @@
     "meadow": {
       "kind": "grid",
       "neighborhood": "moore",
-      "dimensions": [
-        "width",
-        "height"
-      ],
+      "dimensions": ["width", "height"],
       "label": "Meadow",
       "description": "The patches of grass, 40 by 40 by default. The edges join up, so the meadow is a torus, and a patch has eight neighbours. A patch holds any number of animals.",
       "borderRule": "periodic",
@@ -98,11 +95,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the sheep, the wolves and the meadow they live on.",
-      "targets": [
-        "createSheep",
-        "createWolves",
-        "fillMeadow"
-      ]
+      "targets": ["createSheep", "createWolves", "fillMeadow"]
     },
     "createSheep": {
       "kind": "create",
@@ -123,10 +116,7 @@
     "fillMeadow": {
       "kind": "buildGrid",
       "space": "meadow",
-      "agents": [
-        "sheep",
-        "wolf"
-      ],
+      "agents": ["sheep", "wolf"],
       "fillAgent": "patch",
       "selected": "setUp"
     }
@@ -157,17 +147,13 @@
           "kind": "initialize",
           "space": "meadow",
           "description": "Half the patches start with grass grown. The others are partway through regrowing: a random number of periods, from one to the regrowth time, remain.",
-          "targets": [
-            "coin"
-          ]
+          "targets": ["coin"]
         },
         "coin": {
           "kind": "evaluate",
           "function": "randomUnit",
           "selected": "seedGrass",
-          "targets": [
-            "bare"
-          ]
+          "targets": ["bare"]
         },
         "bare": {
           "kind": "query",
@@ -182,9 +168,7 @@
             }
           ],
           "selected": "seedGrass",
-          "targets": [
-            "eaten"
-          ]
+          "targets": ["eaten"]
         },
         "eaten": {
           "kind": "set",
@@ -193,9 +177,7 @@
             "literal": false
           },
           "selected": "seedGrass",
-          "targets": [
-            "periodsLeft"
-          ]
+          "targets": ["periodsLeft"]
         },
         "periodsLeft": {
           "kind": "evaluate",
@@ -209,9 +191,7 @@
             }
           ],
           "selected": "seedGrass",
-          "targets": [
-            "regrowing"
-          ]
+          "targets": ["regrowing"]
         },
         "regrowing": {
           "kind": "set",
@@ -225,9 +205,7 @@
           "kind": "rule",
           "space": "meadow",
           "description": "Grass that has been eaten counts down the periods left to regrow, and grows again when none are left. The regrowth time is read each period, so it can be changed while the model runs.",
-          "targets": [
-            "isBare"
-          ]
+          "targets": ["isBare"]
         },
         "isBare": {
           "kind": "query",
@@ -238,9 +216,7 @@
             }
           ],
           "selected": "grow",
-          "targets": [
-            "oneLess"
-          ]
+          "targets": ["oneLess"]
         },
         "oneLess": {
           "kind": "evaluate",
@@ -251,9 +227,7 @@
             }
           ],
           "selected": "grow",
-          "targets": [
-            "count"
-          ]
+          "targets": ["count"]
         },
         "count": {
           "kind": "set",
@@ -262,9 +236,7 @@
             "evaluate": "oneLess"
           },
           "selected": "grow",
-          "targets": [
-            "timeUp"
-          ]
+          "targets": ["timeUp"]
         },
         "timeUp": {
           "kind": "query",
@@ -278,9 +250,7 @@
             }
           ],
           "selected": "grow",
-          "targets": [
-            "regrown"
-          ]
+          "targets": ["regrown"]
         },
         "regrown": {
           "kind": "set",
@@ -299,9 +269,7 @@
             "look": {
               "kind": "rule",
               "space": "meadow",
-              "targets": [
-                "isGrown"
-              ]
+              "targets": ["isGrown"]
             },
             "isGrown": {
               "kind": "query",
@@ -312,10 +280,7 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "greenColor",
-                "isBare"
-              ]
+              "targets": ["greenColor", "isBare"]
             },
             "greenColor": {
               "kind": "evaluate",
@@ -335,17 +300,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "greenShape"
-              ]
+              "targets": ["greenShape"]
             },
             "greenShape": {
               "kind": "evaluate",
               "function": "shapeRectangle",
               "selected": "look",
-              "targets": [
-                "greenFill"
-              ]
+              "targets": ["greenFill"]
             },
             "greenFill": {
               "kind": "evaluate",
@@ -355,9 +316,7 @@
             "isBare": {
               "kind": "none",
               "selected": "look",
-              "targets": [
-                "brownColor"
-              ]
+              "targets": ["brownColor"]
             },
             "brownColor": {
               "kind": "evaluate",
@@ -377,17 +336,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "brownShape"
-              ]
+              "targets": ["brownShape"]
             },
             "brownShape": {
               "kind": "evaluate",
               "function": "shapeRectangle",
               "selected": "look",
-              "targets": [
-                "brownFill"
-              ]
+              "targets": ["brownFill"]
             },
             "brownFill": {
               "kind": "evaluate",
@@ -416,18 +371,13 @@
           "kind": "initialize",
           "space": "meadow",
           "description": "An animal starts with energy drawn evenly between nothing and twice what a meal gives, on a random patch.",
-          "targets": [
-            "draw",
-            "startPatch"
-          ]
+          "targets": ["draw", "startPatch"]
         },
         "draw": {
           "kind": "evaluate",
           "function": "randomUnit",
           "selected": "start",
-          "targets": [
-            "twiceGain"
-          ]
+          "targets": ["twiceGain"]
         },
         "twiceGain": {
           "kind": "evaluate",
@@ -441,9 +391,7 @@
             }
           ],
           "selected": "start",
-          "targets": [
-            "startEnergy"
-          ]
+          "targets": ["startEnergy"]
         },
         "startEnergy": {
           "kind": "evaluate",
@@ -457,9 +405,7 @@
             }
           ],
           "selected": "start",
-          "targets": [
-            "setEnergy"
-          ]
+          "targets": ["setEnergy"]
         },
         "setEnergy": {
           "kind": "set",
@@ -474,9 +420,7 @@
           "agent": "patch",
           "space": "meadow",
           "selected": "start",
-          "targets": [
-            "startHere"
-          ]
+          "targets": ["startHere"]
         },
         "startHere": {
           "kind": "move",
@@ -487,34 +431,26 @@
           "kind": "rule",
           "space": "meadow",
           "description": "Moves to a random neighbouring patch, and pays one unit of energy for it.",
-          "targets": [
-            "nextPatch"
-          ]
+          "targets": ["nextPatch"]
         },
         "nextPatch": {
           "kind": "select",
           "agent": "patch",
           "space": "meadow",
           "selected": "wander",
-          "targets": [
-            "adjacent"
-          ]
+          "targets": ["adjacent"]
         },
         "adjacent": {
           "kind": "query",
           "function": "neighbor",
           "selected": "nextPatch",
-          "targets": [
-            "step"
-          ]
+          "targets": ["step"]
         },
         "step": {
           "kind": "move",
           "destination": "nextPatch",
           "selected": "wander",
-          "targets": [
-            "tired"
-          ]
+          "targets": ["tired"]
         },
         "tired": {
           "kind": "evaluate",
@@ -526,9 +462,7 @@
             }
           ],
           "selected": "wander",
-          "targets": [
-            "pay"
-          ]
+          "targets": ["pay"]
         },
         "pay": {
           "kind": "set",
@@ -542,26 +476,20 @@
           "kind": "rule",
           "space": "meadow",
           "description": "A sheep on a patch of grown grass eats it: the grass starts to regrow, and the sheep gains the energy of a meal.",
-          "targets": [
-            "underfoot"
-          ]
+          "targets": ["underfoot"]
         },
         "underfoot": {
           "kind": "select",
           "agent": "patch",
           "space": "meadow",
           "selected": "graze",
-          "targets": [
-            "hereQuery"
-          ]
+          "targets": ["hereQuery"]
         },
         "hereQuery": {
           "kind": "query",
           "function": "here",
           "selected": "underfoot",
-          "targets": [
-            "hasGrass"
-          ]
+          "targets": ["hasGrass"]
         },
         "hasGrass": {
           "kind": "query",
@@ -572,10 +500,7 @@
             }
           ],
           "selected": "underfoot",
-          "targets": [
-            "eatGrass",
-            "fed"
-          ]
+          "targets": ["eatGrass", "fed"]
         },
         "eatGrass": {
           "kind": "set",
@@ -584,9 +509,7 @@
             "literal": false
           },
           "selected": "underfoot",
-          "targets": [
-            "startRegrowth"
-          ]
+          "targets": ["startRegrowth"]
         },
         "startRegrowth": {
           "kind": "set",
@@ -609,9 +532,7 @@
             }
           ],
           "selected": "graze",
-          "targets": [
-            "gain"
-          ]
+          "targets": ["gain"]
         },
         "gain": {
           "kind": "set",
@@ -625,9 +546,7 @@
           "kind": "rule",
           "space": "meadow",
           "description": "An animal dies when its energy is below zero.",
-          "targets": [
-            "spent"
-          ]
+          "targets": ["spent"]
         },
         "spent": {
           "kind": "query",
@@ -641,9 +560,7 @@
             }
           ],
           "selected": "starve",
-          "targets": [
-            "dies"
-          ]
+          "targets": ["dies"]
         },
         "dies": {
           "kind": "die",
@@ -653,9 +570,7 @@
           "kind": "rule",
           "space": "meadow",
           "description": "With the chance of reproduction, a sheep that has not run out of energy splits its energy with an offspring, which starts on its patch.",
-          "targets": [
-            "survived"
-          ]
+          "targets": ["survived"]
         },
         "survived": {
           "kind": "query",
@@ -669,17 +584,13 @@
             }
           ],
           "selected": "reproduce",
-          "targets": [
-            "roll"
-          ]
+          "targets": ["roll"]
         },
         "roll": {
           "kind": "evaluate",
           "function": "randomUnit",
           "selected": "reproduce",
-          "targets": [
-            "rolled"
-          ]
+          "targets": ["rolled"]
         },
         "rolled": {
           "kind": "query",
@@ -693,9 +604,7 @@
             }
           ],
           "selected": "reproduce",
-          "targets": [
-            "half"
-          ]
+          "targets": ["half"]
         },
         "half": {
           "kind": "evaluate",
@@ -711,9 +620,7 @@
             }
           ],
           "selected": "reproduce",
-          "targets": [
-            "split"
-          ]
+          "targets": ["split"]
         },
         "split": {
           "kind": "set",
@@ -722,26 +629,20 @@
             "evaluate": "half"
           },
           "selected": "reproduce",
-          "targets": [
-            "parentPatch"
-          ]
+          "targets": ["parentPatch"]
         },
         "parentPatch": {
           "kind": "select",
           "agent": "patch",
           "space": "meadow",
           "selected": "reproduce",
-          "targets": [
-            "atParent"
-          ]
+          "targets": ["atParent"]
         },
         "atParent": {
           "kind": "query",
           "function": "here",
           "selected": "parentPatch",
-          "targets": [
-            "offspring"
-          ]
+          "targets": ["offspring"]
         },
         "offspring": {
           "kind": "create",
@@ -750,9 +651,7 @@
             "literal": 1
           },
           "selected": "parentPatch",
-          "targets": [
-            "offspringEnergy"
-          ]
+          "targets": ["offspringEnergy"]
         },
         "offspringEnergy": {
           "kind": "set",
@@ -761,9 +660,7 @@
             "evaluate": "half"
           },
           "selected": "offspring",
-          "targets": [
-            "offspringArrives"
-          ]
+          "targets": ["offspringArrives"]
         },
         "offspringArrives": {
           "kind": "move",
@@ -779,9 +676,7 @@
             "look": {
               "kind": "rule",
               "space": "meadow",
-              "targets": [
-                "whiteColor"
-              ]
+              "targets": ["whiteColor"]
             },
             "whiteColor": {
               "kind": "evaluate",
@@ -801,17 +696,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "whiteShape"
-              ]
+              "targets": ["whiteShape"]
             },
             "whiteShape": {
               "kind": "evaluate",
               "function": "shapeOval",
               "selected": "look",
-              "targets": [
-                "whiteFill"
-              ]
+              "targets": ["whiteFill"]
             },
             "whiteFill": {
               "kind": "evaluate",
@@ -823,12 +714,7 @@
       },
       "execution": {
         "order": "agent",
-        "rules": [
-          "wander",
-          "graze",
-          "starve",
-          "reproduce"
-        ]
+        "rules": ["wander", "graze", "starve", "reproduce"]
       }
     },
     "wolf": {
@@ -849,18 +735,13 @@
           "kind": "initialize",
           "space": "meadow",
           "description": "An animal starts with energy drawn evenly between nothing and twice what a meal gives, on a random patch.",
-          "targets": [
-            "draw",
-            "startPatch"
-          ]
+          "targets": ["draw", "startPatch"]
         },
         "draw": {
           "kind": "evaluate",
           "function": "randomUnit",
           "selected": "start",
-          "targets": [
-            "twiceGain"
-          ]
+          "targets": ["twiceGain"]
         },
         "twiceGain": {
           "kind": "evaluate",
@@ -874,9 +755,7 @@
             }
           ],
           "selected": "start",
-          "targets": [
-            "startEnergy"
-          ]
+          "targets": ["startEnergy"]
         },
         "startEnergy": {
           "kind": "evaluate",
@@ -890,9 +769,7 @@
             }
           ],
           "selected": "start",
-          "targets": [
-            "setEnergy"
-          ]
+          "targets": ["setEnergy"]
         },
         "setEnergy": {
           "kind": "set",
@@ -907,9 +784,7 @@
           "agent": "patch",
           "space": "meadow",
           "selected": "start",
-          "targets": [
-            "startHere"
-          ]
+          "targets": ["startHere"]
         },
         "startHere": {
           "kind": "move",
@@ -920,34 +795,26 @@
           "kind": "rule",
           "space": "meadow",
           "description": "Moves to a random neighbouring patch, and pays one unit of energy for it.",
-          "targets": [
-            "nextPatch"
-          ]
+          "targets": ["nextPatch"]
         },
         "nextPatch": {
           "kind": "select",
           "agent": "patch",
           "space": "meadow",
           "selected": "wander",
-          "targets": [
-            "adjacent"
-          ]
+          "targets": ["adjacent"]
         },
         "adjacent": {
           "kind": "query",
           "function": "neighbor",
           "selected": "nextPatch",
-          "targets": [
-            "step"
-          ]
+          "targets": ["step"]
         },
         "step": {
           "kind": "move",
           "destination": "nextPatch",
           "selected": "wander",
-          "targets": [
-            "tired"
-          ]
+          "targets": ["tired"]
         },
         "tired": {
           "kind": "evaluate",
@@ -959,9 +826,7 @@
             }
           ],
           "selected": "wander",
-          "targets": [
-            "pay"
-          ]
+          "targets": ["pay"]
         },
         "pay": {
           "kind": "set",
@@ -975,27 +840,20 @@
           "kind": "rule",
           "space": "meadow",
           "description": "A wolf on a patch with sheep eats one of them, and gains the energy of a meal.",
-          "targets": [
-            "prey"
-          ]
+          "targets": ["prey"]
         },
         "prey": {
           "kind": "select",
           "agent": "sheep",
           "space": "meadow",
           "selected": "hunt",
-          "targets": [
-            "sameSite"
-          ]
+          "targets": ["sameSite"]
         },
         "sameSite": {
           "kind": "query",
           "function": "here",
           "selected": "prey",
-          "targets": [
-            "eaten",
-            "fed"
-          ]
+          "targets": ["eaten", "fed"]
         },
         "eaten": {
           "kind": "die",
@@ -1014,9 +872,7 @@
             }
           ],
           "selected": "hunt",
-          "targets": [
-            "gain"
-          ]
+          "targets": ["gain"]
         },
         "gain": {
           "kind": "set",
@@ -1030,9 +886,7 @@
           "kind": "rule",
           "space": "meadow",
           "description": "An animal dies when its energy is below zero.",
-          "targets": [
-            "spent"
-          ]
+          "targets": ["spent"]
         },
         "spent": {
           "kind": "query",
@@ -1046,9 +900,7 @@
             }
           ],
           "selected": "starve",
-          "targets": [
-            "dies"
-          ]
+          "targets": ["dies"]
         },
         "dies": {
           "kind": "die",
@@ -1058,9 +910,7 @@
           "kind": "rule",
           "space": "meadow",
           "description": "With the chance of reproduction, a wolf that has not run out of energy splits its energy with an offspring, which starts on its patch.",
-          "targets": [
-            "survived"
-          ]
+          "targets": ["survived"]
         },
         "survived": {
           "kind": "query",
@@ -1074,17 +924,13 @@
             }
           ],
           "selected": "reproduce",
-          "targets": [
-            "roll"
-          ]
+          "targets": ["roll"]
         },
         "roll": {
           "kind": "evaluate",
           "function": "randomUnit",
           "selected": "reproduce",
-          "targets": [
-            "rolled"
-          ]
+          "targets": ["rolled"]
         },
         "rolled": {
           "kind": "query",
@@ -1098,9 +944,7 @@
             }
           ],
           "selected": "reproduce",
-          "targets": [
-            "half"
-          ]
+          "targets": ["half"]
         },
         "half": {
           "kind": "evaluate",
@@ -1116,9 +960,7 @@
             }
           ],
           "selected": "reproduce",
-          "targets": [
-            "split"
-          ]
+          "targets": ["split"]
         },
         "split": {
           "kind": "set",
@@ -1127,26 +969,20 @@
             "evaluate": "half"
           },
           "selected": "reproduce",
-          "targets": [
-            "parentPatch"
-          ]
+          "targets": ["parentPatch"]
         },
         "parentPatch": {
           "kind": "select",
           "agent": "patch",
           "space": "meadow",
           "selected": "reproduce",
-          "targets": [
-            "atParent"
-          ]
+          "targets": ["atParent"]
         },
         "atParent": {
           "kind": "query",
           "function": "here",
           "selected": "parentPatch",
-          "targets": [
-            "offspring"
-          ]
+          "targets": ["offspring"]
         },
         "offspring": {
           "kind": "create",
@@ -1155,9 +991,7 @@
             "literal": 1
           },
           "selected": "parentPatch",
-          "targets": [
-            "offspringEnergy"
-          ]
+          "targets": ["offspringEnergy"]
         },
         "offspringEnergy": {
           "kind": "set",
@@ -1166,9 +1000,7 @@
             "evaluate": "half"
           },
           "selected": "offspring",
-          "targets": [
-            "offspringArrives"
-          ]
+          "targets": ["offspringArrives"]
         },
         "offspringArrives": {
           "kind": "move",
@@ -1184,9 +1016,7 @@
             "look": {
               "kind": "rule",
               "space": "meadow",
-              "targets": [
-                "blackColor"
-              ]
+              "targets": ["blackColor"]
             },
             "blackColor": {
               "kind": "evaluate",
@@ -1206,17 +1036,13 @@
                 }
               ],
               "selected": "look",
-              "targets": [
-                "blackShape"
-              ]
+              "targets": ["blackShape"]
             },
             "blackShape": {
               "kind": "evaluate",
               "function": "shapeOval",
               "selected": "look",
-              "targets": [
-                "blackFill"
-              ]
+              "targets": ["blackFill"]
             },
             "blackFill": {
               "kind": "evaluate",
@@ -1228,12 +1054,7 @@
       },
       "execution": {
         "order": "agent",
-        "rules": [
-          "wander",
-          "hunt",
-          "starve",
-          "reproduce"
-        ]
+        "rules": ["wander", "hunt", "starve", "reproduce"]
       }
     }
   }

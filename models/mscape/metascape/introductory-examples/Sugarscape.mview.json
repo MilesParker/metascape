@@ -124,14 +124,10 @@
       "rules": [
         {
           "agent": "sugarCell",
-          "disable": [
-            "growback"
-          ]
+          "disable": ["growback"]
         }
       ]
     }
   },
-  "live": [
-    "growback"
-  ]
+  "live": ["growback"]
 }

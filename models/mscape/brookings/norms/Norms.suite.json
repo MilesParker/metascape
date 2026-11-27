@@ -6,9 +6,7 @@
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
-  "tags": [
-    "social norms"
-  ],
+  "tags": ["social norms"],
   "provenance": {
     "authors": "Joshua M. Epstein",
     "citation": "Epstein, J. M. (2001). Learning to be thoughtless: Social norms and individual computation. Computational Economics, 18(1), 9-24.",

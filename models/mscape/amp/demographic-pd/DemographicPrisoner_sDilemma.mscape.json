@@ -107,10 +107,7 @@
       "kind": "build",
       "label": "Build Demographic Prisonner's Dillema",
       "pluralLabel": "Build Demographic Prisonner's Dillemas",
-      "targets": [
-        "createPlayers",
-        "buildGrid"
-      ]
+      "targets": ["createPlayers", "buildGrid"]
     },
     "createPlayers": {
       "kind": "create",
@@ -126,9 +123,7 @@
       "label": "Build Grid",
       "pluralLabel": "Build Grids",
       "selected": "buildDemographicPrisonnersDillema",
-      "agents": [
-        "player"
-      ],
+      "agents": ["player"],
       "space": "gameSpace",
       "fillAgent": "playCell"
     }
@@ -164,20 +159,14 @@
           "label": "Initialize",
           "pluralLabel": "Initializes",
           "space": "gameSpace",
-          "targets": [
-            "randomToMaxAge",
-            "randomStrategy",
-            "setWealthToInitialWealth"
-          ]
+          "targets": ["randomToMaxAge", "randomStrategy", "setWealthToInitialWealth"]
         },
         "moveToRandomLocation": {
           "kind": "initialize",
           "label": "Move To Random Location",
           "pluralLabel": "Move To Random Locations",
           "space": "gameSpace",
-          "targets": [
-            "randomCell2"
-          ]
+          "targets": ["randomCell2"]
         },
         "randomToMaxAge": {
           "kind": "evaluate",
@@ -189,9 +178,7 @@
               "attribute": "maximumAge"
             }
           ],
-          "targets": [
-            "setRandomAge"
-          ]
+          "targets": ["setRandomAge"]
         },
         "setRandomAge": {
           "kind": "set",
@@ -207,9 +194,7 @@
           "label": "Random Strategy",
           "selected": "initialize",
           "function": "randomIs",
-          "targets": [
-            "setRandomStrategy"
-          ]
+          "targets": ["setRandomStrategy"]
         },
         "randomNeighbor": {
           "kind": "select",
@@ -217,19 +202,14 @@
           "selected": "randomWalk",
           "agent": "playCell",
           "space": "gameSpace",
-          "targets": [
-            "neighbor",
-            "available"
-          ]
+          "targets": ["neighbor", "available"]
         },
         "neighbor": {
           "kind": "query",
           "label": "Neighbor",
           "selected": "randomNeighbor",
           "function": "neighbor",
-          "targets": [
-            "availableNeighbor"
-          ]
+          "targets": ["availableNeighbor"]
         },
         "movetoDemographicPrisonnersDillemainGameSpace": {
           "kind": "move",
@@ -242,20 +222,14 @@
           "label": "Random Walk",
           "pluralLabel": "Random Walks",
           "space": "gameSpace",
-          "targets": [
-            "randomNeighbor"
-          ]
+          "targets": ["randomNeighbor"]
         },
         "playNeighbor": {
           "kind": "rule",
           "label": "Play Neighbor",
           "pluralLabel": "Play Neighbors",
           "space": "gameSpace",
-          "targets": [
-            "playerDefect",
-            "playerCooperate",
-            "otherPlayer"
-          ]
+          "targets": ["playerDefect", "playerCooperate", "otherPlayer"]
         },
         "setRandomStrategy": {
           "kind": "set",
@@ -272,9 +246,7 @@
           "selected": "moveToRandomLocation",
           "agent": "playCell",
           "space": "gameSpace",
-          "targets": [
-            "spaceAvailable"
-          ]
+          "targets": ["spaceAvailable"]
         },
         "movetoPlayerinGameSpac": {
           "kind": "move",
@@ -288,9 +260,7 @@
           "pluralLabel": "Update Ages",
           "description": "Increment the Age by One.",
           "space": "gameSpace",
-          "targets": [
-            "incrementAge"
-          ]
+          "targets": ["incrementAge"]
         },
         "incrementAge": {
           "kind": "evaluate",
@@ -302,9 +272,7 @@
               "attribute": "player.age"
             }
           ],
-          "targets": [
-            "setToCopyCopyCopyCopy"
-          ]
+          "targets": ["setToCopyCopyCopyCopy"]
         },
         "setToCopyCopyCopyCopy": {
           "kind": "set",
@@ -320,18 +288,14 @@
           "label": "Fission Rule",
           "pluralLabel": "Fission Rules",
           "space": "gameSpace",
-          "targets": [
-            "wealthGreaterorEqualFissionWealth"
-          ]
+          "targets": ["wealthGreaterorEqualFissionWealth"]
         },
         "dieAtAge": {
           "kind": "rule",
           "label": "Die At Age",
           "pluralLabel": "Die At Ages",
           "space": "gameSpace",
-          "targets": [
-            "ageGreaterDeathAge"
-          ]
+          "targets": ["ageGreaterDeathAge"]
         },
         "ageGreaterDeathAge": {
           "kind": "query",
@@ -346,9 +310,7 @@
               "attribute": "deathAge"
             }
           ],
-          "targets": [
-            "playerDieinDieAtAge"
-          ]
+          "targets": ["playerDieinDieAtAge"]
         },
         "playerDieinDieAtAge": {
           "kind": "die",
@@ -360,9 +322,7 @@
           "label": "Die At Wealth 0",
           "pluralLabel": "Die At Wealth 0s",
           "space": "gameSpace",
-          "targets": [
-            "wealthLesserLiteral0"
-          ]
+          "targets": ["wealthLesserLiteral0"]
         },
         "wealthLesserLiteral0": {
           "kind": "query",
@@ -377,9 +337,7 @@
               "literal": 0
             }
           ],
-          "targets": [
-            "playerDieinDieAtWealth0"
-          ]
+          "targets": ["playerDieinDieAtWealth0"]
         },
         "playerDieinDieAtWealth0": {
           "kind": "die",
@@ -392,45 +350,34 @@
           "selected": "playNeighbor",
           "agent": "player",
           "space": "gameSpace",
-          "targets": [
-            "spaceNeighborCopy"
-          ]
+          "targets": ["spaceNeighborCopy"]
         },
         "spaceAvailable": {
           "kind": "query",
           "label": "Space Available",
           "selected": "randomCell2",
           "function": "available",
-          "targets": [
-            "movetoPlayerinGameSpac"
-          ]
+          "targets": ["movetoPlayerinGameSpac"]
         },
         "available": {
           "kind": "query",
           "label": "Available",
           "selected": "randomNeighbor",
           "function": "available",
-          "targets": [
-            "availableNeighbor"
-          ]
+          "targets": ["availableNeighbor"]
         },
         "spaceNeighborCopy": {
           "kind": "query",
           "label": "Space Neighbor Copy",
           "selected": "otherPlayer",
           "function": "neighbor",
-          "targets": [
-            "otherCooperate",
-            "otherDefect"
-          ]
+          "targets": ["otherCooperate", "otherDefect"]
         },
         "availableNeighbor": {
           "kind": "all",
           "label": "Available Neighbor",
           "selected": "randomNeighbor",
-          "targets": [
-            "movetoDemographicPrisonnersDillemainGameSpace"
-          ]
+          "targets": ["movetoDemographicPrisonnersDillemainGameSpace"]
         },
         "playerCooperate": {
           "kind": "query",
@@ -442,10 +389,7 @@
               "attribute": "player.cooperate"
             }
           ],
-          "targets": [
-            "bothCooperate",
-            "cooperateDefect"
-          ]
+          "targets": ["bothCooperate", "cooperateDefect"]
         },
         "otherCooperate": {
           "kind": "query",
@@ -457,10 +401,7 @@
               "attribute": "player.cooperate"
             }
           ],
-          "targets": [
-            "bothCooperate",
-            "defectCooperate"
-          ]
+          "targets": ["bothCooperate", "defectCooperate"]
         },
         "otherDefect": {
           "kind": "query",
@@ -472,10 +413,7 @@
               "attribute": "player.cooperate"
             }
           ],
-          "targets": [
-            "cooperateDefect",
-            "bothDefect"
-          ]
+          "targets": ["cooperateDefect", "bothDefect"]
         },
         "playerDefect": {
           "kind": "query",
@@ -487,10 +425,7 @@
               "attribute": "player.cooperate"
             }
           ],
-          "targets": [
-            "defectCooperate",
-            "bothDefect"
-          ]
+          "targets": ["defectCooperate", "bothDefect"]
         },
         "bothCooperate": {
           "kind": "all",
@@ -523,10 +458,7 @@
           "kind": "all",
           "label": "Both Defect",
           "selected": "otherPlayer",
-          "targets": [
-            "valueWealthAddPayoffDefectDefect",
-            "valueWealthAddPayoffDefectDefectCopy"
-          ]
+          "targets": ["valueWealthAddPayoffDefectDefect", "valueWealthAddPayoffDefectDefectCopy"]
         },
         "valueWealthAddPayoffDefectCooperate": {
           "kind": "evaluate",
@@ -541,9 +473,7 @@
               "attribute": "payoffDC"
             }
           ],
-          "targets": [
-            "setWealthToValueWealthAddPayoffDefectCooperate"
-          ]
+          "targets": ["setWealthToValueWealthAddPayoffDefectCooperate"]
         },
         "valueWealthAddPayoffCooperateCooperate": {
           "kind": "evaluate",
@@ -558,9 +488,7 @@
               "attribute": "payoffCC"
             }
           ],
-          "targets": [
-            "setWealthToValueWealthAddPayoffCooperateCooperate"
-          ]
+          "targets": ["setWealthToValueWealthAddPayoffCooperateCooperate"]
         },
         "valueWealthAddPayoffDefectDefect": {
           "kind": "evaluate",
@@ -575,9 +503,7 @@
               "attribute": "payoffDD"
             }
           ],
-          "targets": [
-            "setWealthToValueWealthAddPayoffDefectDefect"
-          ]
+          "targets": ["setWealthToValueWealthAddPayoffDefectDefect"]
         },
         "valueWealthAddPayoffCooperateDefect": {
           "kind": "evaluate",
@@ -592,9 +518,7 @@
               "attribute": "payoffCD"
             }
           ],
-          "targets": [
-            "setWealthToValueWealthAddPayoffCooperateDefect"
-          ]
+          "targets": ["setWealthToValueWealthAddPayoffCooperateDefect"]
         },
         "setWealthToValueWealthAddPayoffDefectCooperate": {
           "kind": "set",
@@ -645,9 +569,7 @@
               "attribute": "fissionWealth"
             }
           ],
-          "targets": [
-            "birthLocation"
-          ]
+          "targets": ["birthLocation"]
         },
         "createAgents": {
           "kind": "create",
@@ -667,26 +589,20 @@
           "label": "Birth Neighbor",
           "selected": "birthLocation",
           "function": "neighbor",
-          "targets": [
-            "neighborAvailableforBirth"
-          ]
+          "targets": ["neighborAvailableforBirth"]
         },
         "spaceAvailableCopyCopy": {
           "kind": "query",
           "label": "Space Available Copy Copy",
           "selected": "birthLocation",
           "function": "available",
-          "targets": [
-            "neighborAvailableforBirth"
-          ]
+          "targets": ["neighborAvailableforBirth"]
         },
         "neighborAvailableforBirth": {
           "kind": "all",
           "label": "Neighbor Available for Birth",
           "selected": "birthLocation",
-          "targets": [
-            "createAgents"
-          ]
+          "targets": ["createAgents"]
         },
         "movetoPlayerinGameSpaceCopy": {
           "kind": "move",
@@ -700,10 +616,7 @@
           "selected": "fissionRule",
           "agent": "playCell",
           "space": "gameSpace",
-          "targets": [
-            "birthNeighbor",
-            "spaceAvailableCopyCopy"
-          ]
+          "targets": ["birthNeighbor", "spaceAvailableCopyCopy"]
         },
         "setCooperateToCooperate": {
           "kind": "set",
@@ -719,9 +632,7 @@
           "label": "Value Random Unit",
           "selected": "createAgents",
           "function": "randomUnit",
-          "targets": [
-            "mutationDraw"
-          ]
+          "targets": ["mutationDraw"]
         },
         "mutationDraw": {
           "kind": "query",
@@ -736,19 +647,14 @@
               "attribute": "mutationRate"
             }
           ],
-          "targets": [
-            "valueRandomBoolean",
-            "not_ValueRandomUnitLesserMutationRate_"
-          ]
+          "targets": ["valueRandomBoolean", "not_ValueRandomUnitLesserMutationRate_"]
         },
         "valueRandomBoolean": {
           "kind": "evaluate",
           "label": "Value Random Boolean",
           "selected": "createAgents",
           "function": "randomIs",
-          "targets": [
-            "setCooperateToValueRandomBoolean"
-          ]
+          "targets": ["setCooperateToValueRandomBoolean"]
         },
         "setCooperateToValueRandomBoolean": {
           "kind": "set",
@@ -763,9 +669,7 @@
           "kind": "none",
           "label": "!(Value Random Unit Lesser Mutation Rate)",
           "selected": "createAgents",
-          "targets": [
-            "setCooperateToCooperate"
-          ]
+          "targets": ["setCooperateToCooperate"]
         },
         "wealthChildWealth": {
           "kind": "evaluate",
@@ -781,9 +685,7 @@
               "attribute": "inheiritedWealth"
             }
           ],
-          "targets": [
-            "setWealthToWealthChildWealth"
-          ]
+          "targets": ["setWealthToWealthChildWealth"]
         },
         "setWealthToWealthChildWealth": {
           "kind": "set",
@@ -825,9 +727,7 @@
               "attribute": "payoffCD"
             }
           ],
-          "targets": [
-            "setWealthToValueWealthAddPayoffCooperateDefectCopy"
-          ]
+          "targets": ["setWealthToValueWealthAddPayoffCooperateDefectCopy"]
         },
         "setWealthToValueWealthAddPayoffCooperateDefectCopy": {
           "kind": "set",
@@ -851,9 +751,7 @@
               "attribute": "payoffDD"
             }
           ],
-          "targets": [
-            "setWealthToValueWealthAddPayoffDefectDefectCopy"
-          ]
+          "targets": ["setWealthToValueWealthAddPayoffDefectDefectCopy"]
         },
         "valueWealthAddPayoffCooperateCooperateCopy": {
           "kind": "evaluate",
@@ -868,9 +766,7 @@
               "attribute": "payoffCC"
             }
           ],
-          "targets": [
-            "setWealthToValueWealthAddPayoffCooperateCooperateCopy"
-          ]
+          "targets": ["setWealthToValueWealthAddPayoffCooperateCooperateCopy"]
         },
         "setWealthToValueWealthAddPayoffCooperateCooperateCopy": {
           "kind": "set",
@@ -894,9 +790,7 @@
               "attribute": "payoffDC"
             }
           ],
-          "targets": [
-            "setWealthToValueWealthAddPayoffDefectCooperateCopy"
-          ]
+          "targets": ["setWealthToValueWealthAddPayoffDefectCooperateCopy"]
         },
         "setWealthToValueWealthAddPayoffDefectCooperateCopy": {
           "kind": "set",
@@ -928,9 +822,7 @@
               "label": "Player Rule",
               "pluralLabel": "Player Rules",
               "space": "gameSpace",
-              "targets": [
-                "identityCooperate"
-              ]
+              "targets": ["identityCooperate"]
             },
             "identityCooperate": {
               "kind": "query",
@@ -942,45 +834,34 @@
                   "attribute": "player.cooperate"
                 }
               ],
-              "targets": [
-                "defector",
-                "playerRuleColorBlue"
-              ]
+              "targets": ["defector", "playerRuleColorBlue"]
             },
             "defector": {
               "kind": "none",
               "label": "Defector",
               "selected": "playerRule",
-              "targets": [
-                "playerRuleColorRed"
-              ]
+              "targets": ["playerRuleColorRed"]
             },
             "playerRuleColorBlue": {
               "kind": "evaluate",
               "label": "Player Rule: Color Blue()",
               "selected": "playerRule",
               "function": "colorBlue",
-              "targets": [
-                "playerRuleShapeOval"
-              ]
+              "targets": ["playerRuleShapeOval"]
             },
             "playerRuleColorRed": {
               "kind": "evaluate",
               "label": "Player Rule: Color Red()",
               "selected": "playerRule",
               "function": "colorRed",
-              "targets": [
-                "playerRuleShapeOval"
-              ]
+              "targets": ["playerRuleShapeOval"]
             },
             "playerRuleShapeOval": {
               "kind": "evaluate",
               "label": "Player Rule: Shape Oval()",
               "selected": "playerRule",
               "function": "shapeOval",
-              "targets": [
-                "playerRuleGraphicFill"
-              ]
+              "targets": ["playerRuleGraphicFill"]
             },
             "playerRuleGraphicFill": {
               "kind": "evaluate",
@@ -1008,27 +889,21 @@
               "label": "PlayCell Rule",
               "pluralLabel": "PlayCell Rules",
               "space": "gameSpace",
-              "targets": [
-                "playCellRuleColorGreen"
-              ]
+              "targets": ["playCellRuleColorGreen"]
             },
             "playCellRuleColorGreen": {
               "kind": "evaluate",
               "label": "PlayCell Rule: Color Green()",
               "selected": "playCellRule",
               "function": "colorGreen",
-              "targets": [
-                "playCellRuleShapeRectangle"
-              ]
+              "targets": ["playCellRuleShapeRectangle"]
             },
             "playCellRuleShapeRectangle": {
               "kind": "evaluate",
               "label": "PlayCell Rule: Shape Rectangle()",
               "selected": "playCellRule",
               "function": "shapeRectangle",
-              "targets": [
-                "playCellRuleGraphicFill"
-              ]
+              "targets": ["playCellRuleGraphicFill"]
             },
             "playCellRuleGraphicFill": {
               "kind": "evaluate",
@@ -1048,10 +923,7 @@
       "pluralLabel": "Game Spaces",
       "borderRule": "periodic",
       "neighborhood": "vonNeumann",
-      "dimensions": [
-        "width",
-        "height"
-      ],
+      "dimensions": ["width", "height"],
       "attributes": {
         "width": {
           "type": "integer",

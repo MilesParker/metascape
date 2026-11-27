@@ -4,9 +4,7 @@
   "extends": "sugarscapeIII2",
   "label": "Sugarscape III-6",
   "description": "How cultural transmission is shown: the lattice with the agents blue or red by their culture, the number of each culture over time, the population and the agents' mean traits.",
-  "remove": [
-    "views.byVision"
-  ],
+  "remove": ["views.byVision"],
   "replace": {
     "views.lattice.legend": [
       {

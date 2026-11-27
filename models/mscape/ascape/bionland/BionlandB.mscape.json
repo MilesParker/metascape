@@ -19,9 +19,7 @@
         "type": "real"
       }
     ],
-    "agents.bion.execution.rules": [
-      "randomWalk"
-    ]
+    "agents.bion.execution.rules": ["randomWalk"]
   },
   "add": {
     "agents.bion.acts.randomWalk": {
@@ -29,26 +27,20 @@
       "label": "Random Walk",
       "description": "A bion steps to a random neighbouring site if, and only if, that site is unoccupied.",
       "space": "territory",
-      "targets": [
-        "nextSite"
-      ]
+      "targets": ["nextSite"]
     },
     "agents.bion.acts.nextSite": {
       "kind": "select",
       "selected": "randomWalk",
       "agent": "tile",
       "space": "territory",
-      "targets": [
-        "adjacent"
-      ]
+      "targets": ["adjacent"]
     },
     "agents.bion.acts.adjacent": {
       "kind": "query",
       "selected": "nextSite",
       "function": "neighbor",
-      "targets": [
-        "step"
-      ]
+      "targets": ["step"]
     },
     "agents.bion.acts.step": {
       "kind": "move",

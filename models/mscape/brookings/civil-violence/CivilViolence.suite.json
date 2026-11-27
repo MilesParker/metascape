@@ -6,9 +6,7 @@
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
-  "tags": [
-    "conflict"
-  ],
+  "tags": ["conflict"],
   "provenance": {
     "authors": "Joshua M. Epstein",
     "citation": "Epstein, J. M. (2002). Modeling civil violence: An agent-based computational approach. PNAS, 99(suppl. 3), 7243-7250.",

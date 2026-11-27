@@ -6,10 +6,7 @@
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
-  "tags": [
-    "diffusion",
-    "social norms"
-  ],
+  "tags": ["diffusion", "social norms"],
   "provenance": {
     "authors": "H. Peyton Young",
     "citation": "Young, H. P. Diffusion in Social Networks. CSED Working Paper #2, The Brookings Institution.",

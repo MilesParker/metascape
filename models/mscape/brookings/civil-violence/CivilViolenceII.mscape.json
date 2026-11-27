@@ -42,11 +42,7 @@
   "replace": {
     "attributes.initialCopDensity.default": 0,
     "attributes.initialCopDensity.description": "Cops as a fraction of lattice sites. Model II has none unless a run puts them in.",
-    "acts.build.targets": [
-      "sites",
-      "fillLattice",
-      "makeChronicle"
-    ],
+    "acts.build.targets": ["sites", "fillLattice", "makeChronicle"],
     "agents.citizen.description": "A citizen takes its whole turn (walking, being released, deciding, splitting, ageing, dying, attacking) before the next citizen takes theirs, as the legacy scape runs, so that a citizen that decides late finds fewer of the other group about, the others having been killed.",
     "agents.citizen.acts.place.description": "A citizen starts on a random site with a random hardship and risk aversion, a group at random (the greens and blues in equal chance) and an age at random up to the death age.",
     "agents.citizen.acts.place.targets": [
@@ -56,31 +52,14 @@
       "drawSide",
       "drawAge"
     ],
-    "agents.citizen.acts.walkFree.targets": [
-      "stepSite"
-    ],
+    "agents.citizen.acts.walkFree.targets": ["stepSite"],
     "agents.citizen.acts.goActive.description": "Rebelling, so active, but only if a citizen of the other group is in view to rebel against (checked next).",
     "agents.citizen.styles.citizenStyle.description": "A citizen is a red dot when active, and otherwise blue or green by its group.",
-    "agents.citizen.styles.citizenStyle.acts.look.targets": [
-      "rebelling",
-      "isblue",
-      "isgreen"
-    ],
-    "agents.citizen.styles.citizenStyle.acts.rebelling.targets": [
-      "redColor",
-      "quiet"
-    ],
-    "agents.citizen.styles.citizenStyle.acts.quiet.targets": [
-      "quietblue",
-      "quietgreen"
-    ],
-    "agents.cop.acts.place.targets": [
-      "startSite"
-    ],
-    "agents.cop.execution.rules": [
-      "patrol",
-      "walk"
-    ]
+    "agents.citizen.styles.citizenStyle.acts.look.targets": ["rebelling", "isblue", "isgreen"],
+    "agents.citizen.styles.citizenStyle.acts.rebelling.targets": ["redColor", "quiet"],
+    "agents.citizen.styles.citizenStyle.acts.quiet.targets": ["quietblue", "quietgreen"],
+    "agents.cop.acts.place.targets": ["startSite"],
+    "agents.cop.execution.rules": ["patrol", "walk"]
   },
   "add": {
     "attributes.fissionProbability": {
@@ -174,10 +153,7 @@
     "acts.startHistory": {
       "kind": "initialize",
       "description": "The recorded legitimacies start at their initial values.",
-      "targets": [
-        "startBlue",
-        "startGreen"
-      ]
+      "targets": ["startBlue", "startGreen"]
     },
     "acts.startBlue": {
       "kind": "set",
@@ -230,18 +206,12 @@
       "description": "Scratch for deciding and attacking: the citizens of the other group in view, counted as they are met.",
       "default": 0
     },
-    "agents.citizen.acts.goActive.targets": [
-      "afterClearOthers",
-      "afterOthersInView",
-      "lonely"
-    ],
+    "agents.citizen.acts.goActive.targets": ["afterClearOthers", "afterOthersInView", "lonely"],
     "agents.citizen.acts.drawSide": {
       "kind": "evaluate",
       "selected": "place",
       "function": "randomIs",
-      "targets": [
-        "sideIsBlue"
-      ]
+      "targets": ["sideIsBlue"]
     },
     "agents.citizen.acts.sideIsBlue": {
       "kind": "query",
@@ -252,9 +222,7 @@
           "evaluate": "drawSide"
         }
       ],
-      "targets": [
-        "setBlue"
-      ]
+      "targets": ["setBlue"]
     },
     "agents.citizen.acts.setBlue": {
       "kind": "set",
@@ -276,9 +244,7 @@
           "attribute": "deathAge"
         }
       ],
-      "targets": [
-        "setAge"
-      ]
+      "targets": ["setAge"]
     },
     "agents.citizen.acts.setAge": {
       "kind": "set",
@@ -301,11 +267,7 @@
       "selected": "decide",
       "agent": "citizen",
       "space": "lattice",
-      "targets": [
-        "afterOtherRange",
-        "afterOtherEvery",
-        "afterOtherGroup"
-      ]
+      "targets": ["afterOtherRange", "afterOtherEvery", "afterOtherGroup"]
     },
     "agents.citizen.acts.afterOtherRange": {
       "kind": "query",
@@ -317,17 +279,13 @@
           "selected": "decide"
         }
       ],
-      "targets": [
-        "afterOtherAll"
-      ]
+      "targets": ["afterOtherAll"]
     },
     "agents.citizen.acts.afterOtherEvery": {
       "kind": "query",
       "selected": "afterOthersInView",
       "function": "all",
-      "targets": [
-        "afterOtherAll"
-      ]
+      "targets": ["afterOtherAll"]
     },
     "agents.citizen.acts.afterOtherGroup": {
       "kind": "query",
@@ -342,16 +300,12 @@
           "selected": "decide"
         }
       ],
-      "targets": [
-        "afterOtherAll"
-      ]
+      "targets": ["afterOtherAll"]
     },
     "agents.citizen.acts.afterOtherAll": {
       "kind": "all",
       "selected": "afterOthersInView",
-      "targets": [
-        "afterOneMoreOther"
-      ]
+      "targets": ["afterOneMoreOther"]
     },
     "agents.citizen.acts.afterOneMoreOther": {
       "kind": "evaluate",
@@ -362,9 +316,7 @@
           "attribute": "citizen.otherSeen"
         }
       ],
-      "targets": [
-        "afterKeepOther"
-      ]
+      "targets": ["afterKeepOther"]
     },
     "agents.citizen.acts.afterKeepOther": {
       "kind": "set",
@@ -386,9 +338,7 @@
           "literal": 0
         }
       ],
-      "targets": [
-        "calmDown"
-      ],
+      "targets": ["calmDown"],
       "description": "Active only if a member of the other group is in view."
     },
     "agents.citizen.acts.calmDown": {
@@ -403,17 +353,13 @@
       "kind": "rule",
       "space": "lattice",
       "description": "With the fission probability, a citizen with a free neighbouring site clones itself onto a random one: the clone has its hardship, risk aversion, state, jail term, home and group, and age 0.",
-      "targets": [
-        "splitDraw"
-      ]
+      "targets": ["splitDraw"]
     },
     "agents.citizen.acts.splitDraw": {
       "kind": "evaluate",
       "selected": "fissioning",
       "function": "randomUnit",
-      "targets": [
-        "splits"
-      ]
+      "targets": ["splits"]
     },
     "agents.citizen.acts.splits": {
       "kind": "query",
@@ -427,42 +373,31 @@
           "attribute": "fissionProbability"
         }
       ],
-      "targets": [
-        "cloneSite"
-      ]
+      "targets": ["cloneSite"]
     },
     "agents.citizen.acts.cloneSite": {
       "kind": "select",
       "selected": "fissioning",
       "agent": "site",
       "space": "lattice",
-      "targets": [
-        "cloneNear",
-        "cloneFree"
-      ]
+      "targets": ["cloneNear", "cloneFree"]
     },
     "agents.citizen.acts.cloneNear": {
       "kind": "query",
       "selected": "cloneSite",
       "function": "neighbor",
-      "targets": [
-        "cloneWhere"
-      ]
+      "targets": ["cloneWhere"]
     },
     "agents.citizen.acts.cloneFree": {
       "kind": "query",
       "selected": "cloneSite",
       "function": "available",
-      "targets": [
-        "cloneWhere"
-      ]
+      "targets": ["cloneWhere"]
     },
     "agents.citizen.acts.cloneWhere": {
       "kind": "all",
       "selected": "cloneSite",
-      "targets": [
-        "clone"
-      ]
+      "targets": ["clone"]
     },
     "agents.citizen.acts.clone": {
       "kind": "create",
@@ -554,9 +489,7 @@
       "kind": "rule",
       "space": "lattice",
       "description": "One period older.",
-      "targets": [
-        "olderYet"
-      ]
+      "targets": ["olderYet"]
     },
     "agents.citizen.acts.olderYet": {
       "kind": "evaluate",
@@ -567,9 +500,7 @@
           "attribute": "citizen.age"
         }
       ],
-      "targets": [
-        "aged"
-      ]
+      "targets": ["aged"]
     },
     "agents.citizen.acts.aged": {
       "kind": "set",
@@ -583,9 +514,7 @@
       "kind": "rule",
       "space": "lattice",
       "description": "A citizen older than the death age dies.",
-      "targets": [
-        "tooOld"
-      ]
+      "targets": ["tooOld"]
     },
     "agents.citizen.acts.tooOld": {
       "kind": "query",
@@ -599,9 +528,7 @@
           "attribute": "deathAge"
         }
       ],
-      "targets": [
-        "dies"
-      ]
+      "targets": ["dies"]
     },
     "agents.citizen.acts.dies": {
       "kind": "die",
@@ -611,9 +538,7 @@
       "kind": "rule",
       "space": "lattice",
       "description": "An active citizen kills the nearest citizen of the other group in view and takes its place, and the kill is counted for its group (blue or green).",
-      "targets": [
-        "attacking"
-      ]
+      "targets": ["attacking"]
     },
     "agents.citizen.acts.attacking": {
       "kind": "query",
@@ -627,20 +552,14 @@
           "option": "citizen.state.active"
         }
       ],
-      "targets": [
-        "victim"
-      ]
+      "targets": ["victim"]
     },
     "agents.citizen.acts.victim": {
       "kind": "select",
       "selected": "attackOther",
       "agent": "citizen",
       "space": "lattice",
-      "targets": [
-        "victimRange",
-        "victimNearest",
-        "victimOther"
-      ]
+      "targets": ["victimRange", "victimNearest", "victimOther"]
     },
     "agents.citizen.acts.victimRange": {
       "kind": "query",
@@ -652,17 +571,13 @@
           "selected": "attackOther"
         }
       ],
-      "targets": [
-        "victimChosen"
-      ]
+      "targets": ["victimChosen"]
     },
     "agents.citizen.acts.victimNearest": {
       "kind": "query",
       "selected": "victim",
       "function": "nearest",
-      "targets": [
-        "victimChosen"
-      ]
+      "targets": ["victimChosen"]
     },
     "agents.citizen.acts.victimOther": {
       "kind": "query",
@@ -677,35 +592,25 @@
           "selected": "attackOther"
         }
       ],
-      "targets": [
-        "victimChosen"
-      ]
+      "targets": ["victimChosen"]
     },
     "agents.citizen.acts.victimChosen": {
       "kind": "all",
       "selected": "victim",
-      "targets": [
-        "victimSite"
-      ]
+      "targets": ["victimSite"]
     },
     "agents.citizen.acts.victimSite": {
       "kind": "select",
       "selected": "victim",
       "agent": "site",
       "space": "lattice",
-      "targets": [
-        "victimHere"
-      ]
+      "targets": ["victimHere"]
     },
     "agents.citizen.acts.victimHere": {
       "kind": "query",
       "selected": "victimSite",
       "function": "here",
-      "targets": [
-        "countKill",
-        "victimDies",
-        "takePlace"
-      ]
+      "targets": ["countKill", "victimDies", "takePlace"]
     },
     "agents.citizen.acts.victimDies": {
       "kind": "die",
@@ -728,10 +633,7 @@
           "option": "citizen.group.blue"
         }
       ],
-      "targets": [
-        "oneMoreKillByBlue",
-        "greenSide"
-      ]
+      "targets": ["oneMoreKillByBlue", "greenSide"]
     },
     "agents.citizen.acts.oneMoreKillByBlue": {
       "kind": "evaluate",
@@ -742,9 +644,7 @@
           "attribute": "killsByBlue"
         }
       ],
-      "targets": [
-        "blueKills"
-      ]
+      "targets": ["blueKills"]
     },
     "agents.citizen.acts.blueKills": {
       "kind": "set",
@@ -757,9 +657,7 @@
     "agents.citizen.acts.greenSide": {
       "kind": "none",
       "selected": "attackOther",
-      "targets": [
-        "oneMoreKillByGreen"
-      ]
+      "targets": ["oneMoreKillByGreen"]
     },
     "agents.citizen.acts.oneMoreKillByGreen": {
       "kind": "evaluate",
@@ -770,9 +668,7 @@
           "attribute": "killsByGreen"
         }
       ],
-      "targets": [
-        "greenKills"
-      ]
+      "targets": ["greenKills"]
     },
     "agents.citizen.acts.greenKills": {
       "kind": "set",
@@ -800,17 +696,13 @@
         }
       ],
       "selected": "look",
-      "targets": [
-        "redShape"
-      ]
+      "targets": ["redShape"]
     },
     "agents.citizen.styles.citizenStyle.acts.redShape": {
       "kind": "evaluate",
       "function": "shapeOval",
       "selected": "look",
-      "targets": [
-        "redFill"
-      ]
+      "targets": ["redFill"]
     },
     "agents.citizen.styles.citizenStyle.acts.isblue": {
       "kind": "query",
@@ -824,16 +716,12 @@
           "option": "citizen.group.blue"
         }
       ],
-      "targets": [
-        "quietblue"
-      ]
+      "targets": ["quietblue"]
     },
     "agents.citizen.styles.citizenStyle.acts.quietblue": {
       "kind": "all",
       "selected": "look",
-      "targets": [
-        "blueColor"
-      ]
+      "targets": ["blueColor"]
     },
     "agents.citizen.styles.citizenStyle.acts.blueColor": {
       "kind": "evaluate",
@@ -853,17 +741,13 @@
           "type": "real"
         }
       ],
-      "targets": [
-        "blueShape"
-      ]
+      "targets": ["blueShape"]
     },
     "agents.citizen.styles.citizenStyle.acts.blueShape": {
       "kind": "evaluate",
       "selected": "look",
       "function": "shapeOval",
-      "targets": [
-        "blueFill"
-      ]
+      "targets": ["blueFill"]
     },
     "agents.citizen.styles.citizenStyle.acts.isgreen": {
       "kind": "query",
@@ -877,16 +761,12 @@
           "option": "citizen.group.green"
         }
       ],
-      "targets": [
-        "quietgreen"
-      ]
+      "targets": ["quietgreen"]
     },
     "agents.citizen.styles.citizenStyle.acts.quietgreen": {
       "kind": "all",
       "selected": "look",
-      "targets": [
-        "greenColor"
-      ]
+      "targets": ["greenColor"]
     },
     "agents.citizen.styles.citizenStyle.acts.greenColor": {
       "kind": "evaluate",
@@ -906,17 +786,13 @@
           "type": "real"
         }
       ],
-      "targets": [
-        "greenShape"
-      ]
+      "targets": ["greenShape"]
     },
     "agents.citizen.styles.citizenStyle.acts.greenShape": {
       "kind": "evaluate",
       "selected": "look",
       "function": "shapeOval",
-      "targets": [
-        "greenFill"
-      ]
+      "targets": ["greenFill"]
     },
     "agents.citizen.styles.citizenStyle.acts.greenFill": {
       "kind": "evaluate",
@@ -925,15 +801,7 @@
     },
     "agents.citizen.execution": {
       "order": "agent",
-      "rules": [
-        "walk",
-        "release",
-        "decide",
-        "fissioning",
-        "metabolism",
-        "death",
-        "attackOther"
-      ]
+      "rules": ["walk", "release", "decide", "fissioning", "metabolism", "death", "attackOther"]
     },
     "agents.history": {
       "kind": "agent",
@@ -979,20 +847,13 @@
           "kind": "select",
           "selected": "history",
           "agent": "citizen",
-          "targets": [
-            "everyone",
-            "isBlue",
-            "isGreen"
-          ]
+          "targets": ["everyone", "isBlue", "isGreen"]
         },
         "everyone": {
           "kind": "query",
           "selected": "everyCitizen",
           "function": "all",
-          "targets": [
-            "blueOnes",
-            "greenOnes"
-          ]
+          "targets": ["blueOnes", "greenOnes"]
         },
         "isBlue": {
           "kind": "query",
@@ -1006,9 +867,7 @@
               "option": "citizen.group.blue"
             }
           ],
-          "targets": [
-            "blueOnes"
-          ]
+          "targets": ["blueOnes"]
         },
         "isGreen": {
           "kind": "query",
@@ -1022,23 +881,17 @@
               "option": "citizen.group.green"
             }
           ],
-          "targets": [
-            "greenOnes"
-          ]
+          "targets": ["greenOnes"]
         },
         "blueOnes": {
           "kind": "all",
           "selected": "everyCitizen",
-          "targets": [
-            "oneMoreBlue"
-          ]
+          "targets": ["oneMoreBlue"]
         },
         "greenOnes": {
           "kind": "all",
           "selected": "everyCitizen",
-          "targets": [
-            "oneMoreGreen"
-          ]
+          "targets": ["oneMoreGreen"]
         },
         "oneMoreBlue": {
           "kind": "evaluate",
@@ -1049,9 +902,7 @@
               "attribute": "blueCount"
             }
           ],
-          "targets": [
-            "countBlue"
-          ]
+          "targets": ["countBlue"]
         },
         "countBlue": {
           "kind": "set",
@@ -1070,9 +921,7 @@
               "attribute": "greenCount"
             }
           ],
-          "targets": [
-            "countGreen"
-          ]
+          "targets": ["countGreen"]
         },
         "countGreen": {
           "kind": "set",
@@ -1094,9 +943,7 @@
               "literal": 0
             }
           ],
-          "targets": [
-            "greenHit"
-          ]
+          "targets": ["greenHit"]
         },
         "greenLater": {
           "kind": "query",
@@ -1110,10 +957,7 @@
               "literal": 1
             }
           ],
-          "targets": [
-            "greenDistrustFlow",
-            "greenNoOne"
-          ]
+          "targets": ["greenDistrustFlow", "greenNoOne"]
         },
         "greenHit": {
           "kind": "evaluate",
@@ -1127,9 +971,7 @@
               "attribute": "blueCount"
             }
           ],
-          "targets": [
-            "greenRaw"
-          ]
+          "targets": ["greenRaw"]
         },
         "greenRaw": {
           "kind": "evaluate",
@@ -1143,9 +985,7 @@
               "evaluate": "greenKept"
             }
           ],
-          "targets": [
-            "greenCapped"
-          ]
+          "targets": ["greenCapped"]
         },
         "greenKept": {
           "kind": "evaluate",
@@ -1173,9 +1013,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "setGreenDistrust"
-          ]
+          "targets": ["setGreenDistrust"]
         },
         "setGreenDistrust": {
           "kind": "set",
@@ -1184,9 +1022,7 @@
           "parameter": {
             "evaluate": "greenCapped"
           },
-          "targets": [
-            "greenTrust"
-          ]
+          "targets": ["greenTrust"]
         },
         "greenTrust": {
           "kind": "evaluate",
@@ -1201,9 +1037,7 @@
               "evaluate": "greenCapped"
             }
           ],
-          "targets": [
-            "setGreenLegitimacy"
-          ]
+          "targets": ["setGreenLegitimacy"]
         },
         "setGreenLegitimacy": {
           "kind": "set",
@@ -1225,9 +1059,7 @@
               "literal": 0
             }
           ],
-          "targets": [
-            "greenOnlyKept"
-          ]
+          "targets": ["greenOnlyKept"]
         },
         "greenOnlyKept": {
           "kind": "evaluate",
@@ -1241,9 +1073,7 @@
               "attribute": "greenDistrust"
             }
           ],
-          "targets": [
-            "setGreenDistrustKept"
-          ]
+          "targets": ["setGreenDistrustKept"]
         },
         "setGreenDistrustKept": {
           "kind": "set",
@@ -1252,9 +1082,7 @@
           "parameter": {
             "evaluate": "greenOnlyKept"
           },
-          "targets": [
-            "greenTrustKept"
-          ]
+          "targets": ["greenTrustKept"]
         },
         "greenTrustKept": {
           "kind": "evaluate",
@@ -1269,9 +1097,7 @@
               "evaluate": "greenOnlyKept"
             }
           ],
-          "targets": [
-            "setGreenLegitimacyKept"
-          ]
+          "targets": ["setGreenLegitimacyKept"]
         },
         "setGreenLegitimacyKept": {
           "kind": "set",
@@ -1301,9 +1127,7 @@
               "literal": 0
             }
           ],
-          "targets": [
-            "blueHit"
-          ]
+          "targets": ["blueHit"]
         },
         "blueLater": {
           "kind": "query",
@@ -1317,10 +1141,7 @@
               "literal": 1
             }
           ],
-          "targets": [
-            "blueDistrustFlow",
-            "blueNoOne"
-          ]
+          "targets": ["blueDistrustFlow", "blueNoOne"]
         },
         "blueHit": {
           "kind": "evaluate",
@@ -1334,9 +1155,7 @@
               "attribute": "greenCount"
             }
           ],
-          "targets": [
-            "blueRaw"
-          ]
+          "targets": ["blueRaw"]
         },
         "blueRaw": {
           "kind": "evaluate",
@@ -1350,9 +1169,7 @@
               "evaluate": "blueKept"
             }
           ],
-          "targets": [
-            "blueCapped"
-          ]
+          "targets": ["blueCapped"]
         },
         "blueKept": {
           "kind": "evaluate",
@@ -1380,9 +1197,7 @@
               "type": "real"
             }
           ],
-          "targets": [
-            "setBlueDistrust"
-          ]
+          "targets": ["setBlueDistrust"]
         },
         "setBlueDistrust": {
           "kind": "set",
@@ -1391,9 +1206,7 @@
           "parameter": {
             "evaluate": "blueCapped"
           },
-          "targets": [
-            "blueTrust"
-          ]
+          "targets": ["blueTrust"]
         },
         "blueTrust": {
           "kind": "evaluate",
@@ -1408,9 +1221,7 @@
               "evaluate": "blueCapped"
             }
           ],
-          "targets": [
-            "setBlueLegitimacy"
-          ]
+          "targets": ["setBlueLegitimacy"]
         },
         "setBlueLegitimacy": {
           "kind": "set",
@@ -1432,9 +1243,7 @@
               "literal": 0
             }
           ],
-          "targets": [
-            "blueOnlyKept"
-          ]
+          "targets": ["blueOnlyKept"]
         },
         "blueOnlyKept": {
           "kind": "evaluate",
@@ -1448,9 +1257,7 @@
               "attribute": "blueDistrust"
             }
           ],
-          "targets": [
-            "setBlueDistrustKept"
-          ]
+          "targets": ["setBlueDistrustKept"]
         },
         "setBlueDistrustKept": {
           "kind": "set",
@@ -1459,9 +1266,7 @@
           "parameter": {
             "evaluate": "blueOnlyKept"
           },
-          "targets": [
-            "blueTrustKept"
-          ]
+          "targets": ["blueTrustKept"]
         },
         "blueTrustKept": {
           "kind": "evaluate",
@@ -1476,9 +1281,7 @@
               "evaluate": "blueOnlyKept"
             }
           ],
-          "targets": [
-            "setBlueLegitimacyKept"
-          ]
+          "targets": ["setBlueLegitimacyKept"]
         },
         "setBlueLegitimacyKept": {
           "kind": "set",
