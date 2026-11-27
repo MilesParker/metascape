@@ -14,7 +14,7 @@ import { buildPopulation } from './person';
  * behaves exactly as `Population` (see the README).
  */
 export const populationCoupled = defineModel({
-  name: 'Retirement: Coupled Populations',
+  name: 'Retirement: Coupled Populations (coded)',
   description:
     'The coupled-subpopulations variant of the retirement model, in which two halves of the cohort would be linked by a fraction of cross-network ties. As in the Ascape sources, the coupling is never in effect and the model behaves as the plain population.',
   provenance: {

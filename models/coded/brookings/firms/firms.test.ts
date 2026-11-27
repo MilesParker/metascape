@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { suiteLoaders } from '../../../catalog/suites';
 import { UtilityFunction, output, type Employee, type Firm } from './firms';
 
-const suite = await suiteLoaders['brookings-firms']!();
+const suite = await suiteLoaders['brookings-firms-coded']!();
 
 const model = suite.models[0]!;
 const make = (seed: number | string = 1, employees = 100) =>

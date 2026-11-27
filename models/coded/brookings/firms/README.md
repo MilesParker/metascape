@@ -26,3 +26,9 @@ Legacy `FixedStretchyView`s show firms as columns in fixed slots (or with gaps r
 - Kept: an employee who founds a new firm resets effort to its preference theta, not the maximized effort.
 - Initial firms are created in employee order, so the firm order starts as the employee order.
 - Random streams differ from Java; runs are deterministic per seed.
+
+## Beside the mscape suite
+
+`Model1` is also an mscape model, in `models/mscape/brookings/firms/`, with the best effort for a firm
+(the golden-section search of the utility) as a value method in `models/methods/brookings/firms/`.
+The coded port here is named "… (coded)", and Studio lists only the mscape version.

@@ -44,7 +44,7 @@ second user appears.
 - **Graphs with Ascape semantics:** breadth-first search over a `Graph`
   (`ascape/bionland/graph.ts`).
 - **Views:** a grid view cannot draw a network over the lattice (Sugarscape II-5); a continuous
-  view takes one scape and cannot hide agents; there is no rotating view (Retirement); grid views
+  view takes one scape and cannot hide agents; there is no rotating view (the legacy Retirement view, which the mscape models do without: their rows are cohorts); grid views
   use the first occupant's shape. One-row lattices (Norms, Bionland's strips) are now drawn as
   a scrolling history by `@metascape/react`.
 - **Java-style random helpers** (`nextGaussian` with a spare value): `brookings/anasazi/java-random.ts`.
@@ -90,11 +90,25 @@ TypeScript. Models should be easy to trade, and to offer to a shared library by 
 common metamodel is what makes that work. Coded models remain only as bundled, reviewed code, until
 they are converted. What follows from it, still to design:
 
-- **Fencing method acts.** Not yet decided. The options discussed: no methods in shared models, so a
-  model that needs new behaviour proposes a core library function to Metascape itself, reviewed as
-  code (D4); or methods written in a TypeScript subset that is parsed, type-checked against the
-  method API only, restricted to an allowlist of syntax, and re-emitted by Metascape, so the author's
-  text is never run. D2's switch stays for anything else.
+- **Method acts** (decided, owner, 2026-11-26). Not fenced: a method's code is a method
+  implementation, bundled, reviewed Metascape code, added by pull request and distributed like the
+  rest of the code. Method code lives in `models/methods/<org>/<suite>/`, mirroring the suite
+  folders, and a method act is implemented by the export of its own name in its suite's methods
+  folder; a model can reach only its own suite's files and methods, never a code path of its own.
+  A method act with no implementation and no body is an error at load and from the checker. A method is for behaviour the metamodel cannot express, never a workaround
+  for a missing declarative feature, which goes to the core library or the metamodel instead (D4).
+  D2's switch stays for bodies held in a model. R21 in `docs/metamodel-review.md`, and
+  `docs/methods.md` for authors. Busy Beavers is the first such mscape model (2026-11-26): its
+  method runs the trials of a step, the machine run and the genetic algorithm's turn. **Value methods** (decided by the
+  coordinating session, for the owner, 2026-11-26): a suite may also export pure functions of values,
+  called as library functions are and typed by their declarations, for arithmetic over values from more
+  than one agent (R21). Emergence of Firms is mscape models with two (2026-11-26): the best effort for a
+  firm, a golden-section search, and the utility at an effort. Retirement needed none: it is mscape models
+  with new select terms (2026-11-26). The Sugarscape trade models IV-a to IV-i are mscape models with
+  seven (2026-11-26): the bargains of the legacy rules `TradeT` to `TradeT4`, each a value method over
+  both traders' stocks and metabolisms that returns a vector the acts set both agents from
+  (`docs/mscape-pilot/remaining-coded.md`). With them every coded suite has an mscape version but
+  Traffic, SIR and Artificial Anasazi, which stay coded by decision.
 - **Running loaded files.** A model file is data: the interpreter only reads it, and generated
   execution (`docs/codegen.md`) puts none of its text into code. So with models written only as
   mscape models, and no method bodies run from files, no sandbox is needed for safety. Optional hardening,
@@ -147,7 +161,10 @@ Demographic Prisoner's Dilemma, the small-world Epidemic), Norms, the five Coord
 Prisoner's Dilemma (PD2D, PD2DSmallWorld, PD2DCellular, PD2DDemo), Civil Violence (Models I and II,
 InterGroup, InterGroupRetr, and every run of the paper as a run spec), Emergence of Classes (Models
 One, Two and Peyton, with Figures 2, 3, 6 to 9 as run specs) and Sugarscape II-5 to II-8, as overlays
-of II-1 to II-3. The coded versions stay, and Studio no longer lists a coded model that has an mscape
+of II-1 to II-3. Sugarscape Spice II-1, II-2 and IV-1 followed (2026-11-23), with no change to the
+metamodel: Spice II-1 is an overlay of II-1 whose agent and cell types extend the sugar ones, and
+an agent's move to the cell of greatest welfare is a `maximize` of an evaluate that reads the agent and
+the candidate cell, then the nearest free cell as good. The coded versions stay, and Studio no longer lists a coded model that has an mscape
 version (`docs/suites-and-mviews.md`). What is left coded, and the gap that keeps each there, is in
 `docs/mscape-pilot/remaining-coded.md`. The metamodel gained, with tests and docs: a suite entry's
 `runSpec`; the mview `histogram` view, `style` of a space view, and chart formulas (ratio, product,
@@ -182,7 +199,7 @@ Open for the owner:
   models written from coded ports carry the explanations of the port and of the legacy Java in their
   descriptions: converting a coded model must carry the comments of both into the model, as the
   pilot models and the first batch's do.
-- **Open question (owner): when to retire a coded suite** once the mscape suite beside it covers it, as the AMP ports were retired when their mscape models replaced them. Until then Studio hides a coded model that has an mscape version, and keeps it by its address.
+- **Coded suites are kept** (owner, 2026-11-26): a coded suite is never retired once the mscape suite beside it covers it, but stays available in perpetuity, and the comparisons of the mscape models with their ports keep running against it. Studio hides a coded model that has an mscape version, and keeps it by its address.
 - **Speed.** Mscape models run as generated JavaScript by default, with the same
   runs as the interpreter (`docs/codegen.md`). They are now about 2 to 4 times slower per period than
   the ports (Sugarscape II-1, Civil Violence I, Heatbugs), and 20 times for Classes, against 12 to
@@ -197,11 +214,21 @@ Gaps found, to fill when a model needs them (D4):
 - an `other` term for picking another agent of one's own kind without a space (Classes uses
   `minimize` of `zero`);
 - the checker warns about a query after a logic act even where it is meant (Sugarscape's "move only
-  if the best cell is free"); the models restructure with `all` and `none` of a complement query;
+  if the best cell is free"); the models restructure with `all` and `none` of a complement query (since
+  2026-11-26 it warns only for a select's queries, not a root act's or a create's);
 - a root attribute changed by a `set` is not shown with the parameters in Studio;
 - placing a nested scape in a continuous space at computed coordinates (Classes' simplex view);
-- an execution setting for how many agents act in a period (Diffusion's repeated draw of 25 cells
-  is a chance per cell; Classes and Norms found the same; Norms' tests start at period 20 for it);
+- how many agents act in a period (Diffusion's repeated draw of 25 cells is a chance per cell;
+  Classes and Norms found the same; Norms' tests start at period 20 for it): since 2026-11-26 a
+  select can choose a number of agents, `draw(n)` with replacement and `sample(n)` without
+  (`docs/metamodel-review.md`, for Retirement), so a rule of the scape can draw the 25 cells; what
+  is left is for the drawn agents to run their own acts. Since 2026-11-26 a rule (or schedule) may
+  say how many of its agents it runs for in a period, `pick`, a number or an integer attribute of the
+  model, drawn without replacement (`docs/metamodel-review.md`, "How many agents a rule runs for");
+  Emergence of Firms' employees act so. It is Ascape's partial complete tour; Diffusion, Classes and
+  Norms draw with replacement (`repeatedDraw`: an agent may act twice in a period), so none of the
+  three can use it as it is; they would need a pick with replacement. The three models are not
+  rewritten yet;
   `cause` of an act of another agent type (it reaches only the causing agent's own acts);
   counting the agents that have two attributes at once, for a chart (Diffusion's cells of an
   action in a half of the lattice); a small-world network generator, only if a model needs one
@@ -222,7 +249,22 @@ Gaps found, to fill when a model needs them (D4):
   Vector parameters are built (Diffusion's matrix is three of them), and so are the bit functions
   and a vector sized by an attribute (Spatial IPD is mscape models, with its Memory size). A gap: a keyed
   table, which the legacy Track all partners option of Spatial IPD (one play history for each partner,
-  shared by all players) needs. Sugarscape is on hold.
+  shared by all players) needs. The owner lifted the hold on Sugarscape's genetic models on 2026-11-26:
+  III-2, III-3, III-6 and II-4 are mscape models (below).
+- **Sugarscape III-2, III-3, III-6 and II-4** (2026-11-26): sexual reproduction, cultural transmission and
+  the deciles of wealth, as overlays of II-2 and of III-2, compared with their ports over 16 seeds. A sexual
+  agent mates with every fertile neighbour of the other sex (a select with `all`), and the child is
+  created with what it inherits from both parents (inputs selected by the rule and by the mate) and put on
+  a free cell by the agent, else by the mate. That else needed one addition: a `none` fed only by a
+  select's spatial terms is the select's else, which runs when the select finds nothing, as the AMF
+  generator wrote it (`docs/metamodel-review.md`, "A select's else"). The checker no longer warns about a
+  query after a logic act when the query's selection is a root act or a create, which choose nothing. III-6's
+  tags are a vector of bits; a child's is its parents' bit where they agree and a random one where they
+  differ, by arithmetic on the vectors with `randomBits`. No method acts.
+- **Sugarscape IV-a to IV-i** (2026-11-26): trade, as overlays of IV-1 and of IV-e (IV-1 with III-2's
+  reproduction for agents of sugar and spice), compared with their ports over 16 seeds. An agent bargains
+  with each neighbour in turn (a select with `all`); the bargain is a value method that returns both
+  agents' stocks after it, the trades made and their log prices, and the acts set both agents from it.
 
 The checker now takes an evaluate named in an input as a reference, worked out where it is named, so a
 query straight from a select can name one (`docs/metamodel-review.md`, "Evaluates are references");

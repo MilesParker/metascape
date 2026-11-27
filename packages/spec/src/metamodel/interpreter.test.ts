@@ -12,7 +12,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { stupidModel1 } from './examples/stupid-model-1';
 import { compileModel, styleOf } from './interpreter';
-import type { MethodImplementation } from './method';
+import { defineMethod, type MethodFunction } from './method';
 import { MethodCodeError, UnsupportedModelError } from './model-index';
 import { InterpAgent, InterpCell, InterpScape, MAX_TRIGGER_DEPTH, type Holder } from './runtime';
 import type { Act, Attribute, Model } from './types';
@@ -473,9 +473,9 @@ describe('acts', () => {
     });
 
   it('runs a method implementation with the agent, its scape and the seeded random stream (R21)', () => {
-    const make = (implementation: MethodImplementation) =>
-      compileModel(methodModel({ kind: 'method', selected: 'step', provided: true }), {
-        methods: { a: { code: implementation } },
+    const make = (run: MethodFunction) =>
+      compileModel(methodModel({ kind: 'method', selected: 'step' }), {
+        methods: new Map([['code', defineMethod(run)]]),
       });
     const root = new RootScape(
       make((agent, scape, random) =>
@@ -508,23 +508,32 @@ describe('acts', () => {
     const model = methodModel({ kind: 'method', selected: 'step', body });
     expect(() => compileModel(model)).toThrow(MethodCodeError);
     expect(() => compileModel(model)).toThrow(/not run unless allowed: `a: code`/);
-    // A method with no code does nothing, and needs nothing.
-    expect(() => compileModel(methodModel({ kind: 'method', selected: 'step' }))).not.toThrow();
-    // A method marked as provided needs its implementation.
-    expect(() =>
-      compileModel(methodModel({ kind: 'method', selected: 'step', provided: true })),
-    ).toThrow(/no implementation was given: `a: code`/);
-    // An implementation of what is not a method is an error.
-    expect(() => compileModel(model, { methods: { a: { step: () => {} } } })).toThrow(
-      /not methods of the model: `a: step`/,
-    );
-    // An implementation given takes the place of the body, which is not evaluated.
-    const given = new RootScape(
-      compileModel(model, { methods: { a: { code: (agent) => agent.set('n', 7) } } }),
-      { seed: 1 },
-    );
+  });
+
+  it("runs the suite's implementation of the method's own name, and needs one (R21)", () => {
+    const code = methodModel({ kind: 'method', selected: 'step' });
+    const seven = new Map([['code', defineMethod((agent) => agent.set('n', 7))]]);
+    const given = new RootScape(compileModel(code, { methods: seven }), { seed: 1 });
     given.iterate();
     expect(value(membersOf(given, 'As')[0]!, 'n')).toBe(7);
+    // A method in a group is implemented by its own name, not its path.
+    const grouped = counterModel({
+      step: { kind: 'rule', targets: ['moves.code'] },
+      moves: { kind: 'group', members: { code: { kind: 'method', selected: 'step' } } },
+    });
+    expect(() => compileModel(grouped, { methods: seven })).not.toThrow();
+    // A method with no implementation and no body is an error naming the act.
+    expect(() => compileModel(code)).toThrow(
+      /agents\.a\.acts\.code: The method `code` has no implementation/,
+    );
+    // Names are looked up as given, never among inherited properties.
+    for (const name of ['constructor', 'toString']) {
+      const named = counterModel({
+        step: { kind: 'rule', targets: [name] },
+        [name]: { kind: 'method', selected: 'step' },
+      });
+      expect(() => compileModel(named, { methods: seven })).toThrow(/has no implementation/);
+    }
   });
 
   it('evaluates a method body when allowed, with the same API (R21)', () => {

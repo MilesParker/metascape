@@ -40,8 +40,9 @@ come from the source comments and the book's chapter structure.
 
 ## Beside the mscape suite
 
-II-1, II-2 and II-3 are also mscape models, in `models/mscape/brookings/sugarscape/`; the coded ports
-here are named "… (coded)".
+Every model here is also an mscape model, in `models/mscape/brookings/sugarscape/`, the trade models IV-a to
+IV-i with their bargains as value methods in `models/methods/brookings/sugarscape/`; the coded ports here are
+named "… (coded)", and Studio lists only the mscape versions. The coded suite is kept.
 
 ## Legacy classes
 

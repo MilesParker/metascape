@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "sugarscapeII4",
+  "extends": "sugarscapeIII2",
+  "label": "Sugarscape II-4",
+  "description": "As III-2, with the count of agents in each decile of wealth.",
+  "add": {
+    "views.deciles": {
+      "kind": "histogram",
+      "description": "How many agents are in each tenth of the greatest wealth, the poorest tenth first (GAS_II_4's bar chart of the deciles). Most agents are poor and a few rich: wealth is skewed.",
+      "title": "Count by wealth decile",
+      "agent": "sexualAgent",
+      "attribute": "wealthShare",
+      "bins": 10,
+      "min": 0,
+      "max": 1
+    }
+  }
+}

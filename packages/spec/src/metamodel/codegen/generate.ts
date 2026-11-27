@@ -354,7 +354,12 @@ ${this.#declarations(scope)}${body}}
     const isCore = core !== undefined && entry.impl === core;
     const template = isCore ? TEMPLATES.get(act.function) : undefined;
     const inputs = act.inputs ?? [];
-    const pure = isCore && (template ? !template.random : PURE_IMPLEMENTATIONS.has(act.function));
+    // A suite's value method says it is pure; a core function is pure if the generator's lists say so.
+    const pure = isCore
+      ? template
+        ? !template.random
+        : PURE_IMPLEMENTATIONS.has(act.function)
+      : entry.impl.pure === true;
     if (scope.kind === 'candidate' && !pure) {
       throw new NotGenerated(
         `a selection tests its candidates with \`${act.function}\`, which is not pure`,
@@ -412,7 +417,12 @@ ${this.#declarations(scope)}${body}}
     const bound = this.#agentOf(scope, selection.id);
     const origin = selectAct ? this.#agentOf(scope, selectAct.selected) : code`undefined`;
     const inputs = act.inputs ?? [];
-    const used = term === 'within' || term === 'lineOfSight' ? 1 : term === 'location2D' ? 2 : 0;
+    const used =
+      term === 'within' || term === 'lineOfSight'
+        ? 1
+        : term === 'location2D' || term === 'withinExtents'
+          ? 2
+          : 0;
     const args: Code[] = [];
     for (let i = 0; i < 2; i++) {
       const input = inputs[i];
@@ -466,6 +476,10 @@ ${this.#declarations(scope)}${body}}
   #sourcePredicate(source: Node, scope: Scope): Code {
     const region = source.region;
     if (region && source !== region.select) {
+      // A select's else is reached when the select found nothing, so is bound to nothing.
+      if (region.exits.some((exit) => exit.node === source && exit.otherwise)) {
+        return boolean(this.#find(scope, region.select.id) === undefined);
+      }
       // Reached if the agent the select is bound to was chosen at or past this node.
       const exit = this.#find(scope, region.select.id)?.exit;
       return boolean(exit !== undefined && exit.upstream.has(source));
@@ -510,8 +524,11 @@ ${exits}}
     const at = exit.at
       ? code`() => [N(${this.#input(exit.at[0], select, scope)}), N(${this.#input(exit.at[1], select, scope)})]`
       : code`undefined`;
+    const extents = exit.extents
+      ? code`() => [N(${this.#input(exit.extents[0], select, scope)}), N(${this.#input(exit.extents[1], select, scope)})]`
+      : code`undefined`;
     const candidates = this.#hasSpace(node)
-      ? code`H.exitCandidates(${e}, ${space}, ${origin}, ${from}, ${this.#rootOf(scope).agent}, S, ${thunk(exit.radius)}, ${thunk(exit.sight)}, ${at})`
+      ? code`H.exitCandidates(${e}, ${space}, ${origin}, ${from}, ${this.#rootOf(scope).agent}, S, ${thunk(exit.radius)}, ${thunk(exit.sight)}, ${at}, ${extents})`
       : exit.type
         ? code`H.populationOf(${this.#agentType(exit.type)}, ${origin}, S)`
         : code`[]`;
@@ -588,6 +605,8 @@ ${gridTest}${search}${choose}}
         return code`H.isNeighbor(${space}, ${origin}, ${from}, ${includeSelf}, ${candidate})`;
       case 'within':
         return code`H.isWithin(${space}, ${origin}, ${candidate}, ${input(0)})`;
+      case 'withinExtents':
+        return code`H.isInExtents(${space}, ${origin}, ${candidate}, ${input(0)}, ${input(1)})`;
       case 'lineOfSight':
         return code`H.isInLine(${space}, ${origin}, ${from}, ${includeSelf}, ${candidate}, ${input(0)})`;
       case 'here':
@@ -640,6 +659,12 @@ ${gridTest}${search}${choose}}
 
   /** Chooses from the candidates found, and runs the exit's flow for each agent chosen. */
   #choose(node: Node, exit: Exit, scope: Scope, found: Code, origin: Code, space: Code): Code {
+    if (exit.otherwise) {
+      // The select's else, as the interpreter's: on an arrival of its own, when nothing is found.
+      const arrival = this.#scope(scope, 'arrival', scope.select, scope.agent, scope.exit);
+      const body = this.#units(exit.units, arrival);
+      return code`if (${found}.length === 0) {\n${this.#declarations(arrival)}${body}}\n`;
+    }
     const run = (agent: Code) => {
       const child = this.#scope(scope, 'select', node.id, agent, exit);
       const body = this.#units(exit.units, child);
@@ -651,6 +676,16 @@ ${gridTest}${search}${choose}}
         ? code`for (const ${chosen} of ${list}) {\n${run(chosen)}}\n`
         : code`if (${list}.length !== 0) {\nconst ${chosen} = R.pick(${list});\n${run(chosen)}}\n`;
     if (exit.cardinality === 'one' || exit.cardinality === 'all') return pickFrom(found);
+    if (exit.cardinality === 'draw' || exit.cardinality === 'sample') {
+      // As the interpreter's `choose`: the count is worked out once, on the selection's frame.
+      const count = exit.count ? this.#input(exit.count, node.id, scope) : code`1`;
+      const helper = exit.cardinality === 'draw' ? code`H.drawFrom` : code`H.sampleFrom`;
+      return code`if (${found}.length !== 0) {
+for (const ${chosen} of ${helper}(${found}, Math.trunc(N(${count})), R)) {
+${run(chosen)}}
+}
+`;
+    }
     const candidate = this.#local('C');
     const testScope = this.#scope(scope, 'candidate', node.id, candidate, exit);
     let score: Code;

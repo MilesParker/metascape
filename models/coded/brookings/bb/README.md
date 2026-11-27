@@ -28,3 +28,9 @@ Only `Bb` is a runnable root scape. `Beaver` is the agent, and `Bga`, `Brr` and 
 - The 30 by 30 von Neumann lattice (`HostCell`) that `Bb` creates is never used: beavers are not placed on it (`CellOccupant.initialize` is commented out), no view shows it. It is omitted, so there is no spatial view.
 - Legacy quirks kept: the GA's selection and replacement (stale `newRules` when fewer children than slots), `maxOnes` only counts halting runs, `action` and `move` tables persist between trials for type `m`, and each beaver also takes one step at start-up through the initial rule (the static beaver also tries one extra machine on its first step).
 - Chart: the legacy chart plots the maximum of the seven statistics (`RAOnes`, `GAOnes`, `MAOnes`, `SMOnes`, `RMOnes`, `GMOnes`, `MMOnes`); all series are recorded as `<name>.max` and so on.
+
+## Beside the mscape suite
+
+`Bb` is also an mscape model, in `models/mscape/brookings/bb/`, with the trials of a step (the machine
+run and the genetic algorithm) as a method in `models/methods/brookings/bb/`. The coded port here is named "… (coded)", and
+Studio lists only the mscape version.

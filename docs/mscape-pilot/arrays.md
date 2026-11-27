@@ -29,7 +29,7 @@ and a payoff matrix is a table in Studio, not eighteen sliders.
 
 | Model                                                           | The array                                                                                                                                                                    |
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sugarscape III-2, III-3 (genes) and III-6 (cultural tags); II-4 | Bit vectors, recombined or flipped one place at a time, with the count of places that agree. **On hold** by the owner's decision, with the trade models (IV-a to IV-i).      |
+| Sugarscape III-2, III-3 (genes) and III-6 (cultural tags); II-4 | Bit vectors, recombined or flipped one place at a time. The owner lifted the hold on 2026-11-26, and they are mscape models: III-6's tag is a vector of 11 bits (below).     |
 | Busy Beavers                                                    | Tapes and rule tables, searched by a genetic algorithm. Needs the integer vector, and a loop over a tape, which is a separate matter.                                        |
 | Artificial Anasazi                                              | A household's corn stocks by age (`agedCornStocks`, sized by the years of stock); the water and farming data by year. The second may want a series by time and not an array. |
 | Sugarscape trade (`exchange.ts`, `offerList`)                   | Not a case: the list is the scratch of a bargain, which is a loop, not a model attribute.                                                                                    |
@@ -109,6 +109,13 @@ and a payoff matrix is a table in Studio, not eighteen sliders.
    check it against its port as before, and compare the size of the file; then the Coordination Game.
 2. The bit functions, then Spatial IPD (8 models). Done.
 3. A size that is an attribute. Done, for Spatial IPD's memory size.
-4. Busy Beavers and Anasazi, once the loop and the time series have been decided.
+4. Busy Beavers: done 2026-11-26, with its trials (the machine and the genetic algorithm) as a method (`remaining-coded.md`, 7). Anasazi waits on the time series.
 
-Sugarscape waits.
+Sugarscape's genetic models came last (2026-11-26, after the owner lifted the hold). Only III-6 carries a
+vector: the cultural tag, 11 integer bits (`randomBits` at setup). A neighbour's play is `setItem` of a
+random place to the player's own bit (`item`), and a child's tag is the mate's plus the agent's less the
+mate's times `randomBits`: the parents' bit where they agree, either at random where they differ, which is
+the legacy rule (a fresh random bit). The culture is blue when `sum` of the bits is more than half the
+`length`. III-2's genes are not bits in the legacy model (a child takes its vision and its metabolism each
+from one parent), so they stay two integer attributes chosen by a coin. `crossover`, `mutate` and `hamming`
+are not used.

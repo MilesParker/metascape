@@ -123,11 +123,23 @@ export type SpatialTerm =
   | 'minimize'
   | 'maximize'
   | 'location2D'
-  | 'all';
+  | 'all'
+  | 'draw'
+  | 'sample'
+  | 'withinExtents';
 
 /** The implementation of a library function. */
 export type FunctionImplementation =
-  | { readonly kind: 'value'; compile(call: CallInfo): Call }
+  | {
+      readonly kind: 'value';
+      compile(call: CallInfo): Call;
+      /**
+       * Whether the value depends on the arguments alone, so that a selection
+       * may work it out for each candidate as often as it likes (a value
+       * method's is). The core functions say so in the generator's own lists.
+       */
+      readonly pure?: boolean;
+    }
   | { readonly kind: 'spatial'; readonly term: SpatialTerm };
 
 // ───────────────────────────── Types ─────────────────────────────
@@ -149,7 +161,24 @@ const integerCall = (inputs: readonly InputInfo[]) =>
  * values and that has a value (so not a graphic function, nor one that takes
  * or gives a vector itself).
  */
+/**
+ * Functions whose result has a declared type of its own, whatever their
+ * inputs: the value methods of a suite (./value-method.ts), which are never
+ * applied to each item of a vector either.
+ */
+const declaredResults = new WeakMap<LibraryFunction, ValueType>();
+
+/** Declares the type of a function's result, which then does not follow its inputs. */
+export function declareResultType(fn: LibraryFunction, type: ValueType): void {
+  declaredResults.set(fn, type);
+}
+
+/** The declared type of a function's result, if it has one (a value method's). */
+export const declaredResultType = (fn: LibraryFunction): ValueType | undefined =>
+  declaredResults.get(fn);
+
 export function isLiftable(fn: LibraryFunction): boolean {
+  if (declaredResults.has(fn)) return false;
   if (fn.kind === 'genericFunction' && (!fn.output || fn.output.type === 'vector')) return false;
   if (
     fn.kind === 'genericFunction' &&
@@ -168,6 +197,8 @@ export function isLiftable(fn: LibraryFunction): boolean {
  * where a single value is taken gives a vector of the result for each item.
  */
 export function resultType(fn: LibraryFunction, inputs: readonly ValueType[]): ValueType {
+  const declared = declaredResults.get(fn);
+  if (declared) return declared;
   const first = inputs.find(isVectorType);
   const output = fn.kind === 'genericFunction' ? fn.output : undefined;
   if (output?.type === 'vector') return first ?? vectorOf(combineTypes(inputs));
@@ -475,6 +506,9 @@ export const coreFunctions: Readonly<Record<string, FunctionImplementation>> = {
   maximize: spatial('maximize'),
   location2D: spatial('location2D'),
   all: spatial('all'),
+  draw: spatial('draw'),
+  sample: spatial('sample'),
+  withinExtents: spatial('withinExtents'),
 
   // Random functions, as Ascape's `RandomFunctions`.
   randomInRange: {

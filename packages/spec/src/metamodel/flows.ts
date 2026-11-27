@@ -54,7 +54,7 @@ import {
   type FlowRegion,
   type Role,
 } from './flow-graph';
-import { createMethod, type MethodImplementation, type MethodRunner } from './method';
+import { createMethod, type MethodFunction, type MethodRunner } from './method';
 import {
   type AgentInfo,
   type ModelIndex,
@@ -177,7 +177,7 @@ export interface Region extends FlowRegion {
 export type { Cardinality, Role };
 
 /** Where the candidates of a selection come from: around the origin by a spatial term, else the whole population. */
-export type Generator = 'here' | 'neighbor' | 'sight' | 'within' | 'population';
+export type Generator = 'here' | 'neighbor' | 'sight' | 'within' | 'extents' | 'population';
 
 /** A place where a flow leaves a select's region, choosing from the set the region describes. */
 export interface Exit extends FlowExit {
@@ -203,6 +203,8 @@ export interface Exit extends FlowExit {
    * rather than by testing every cell.
    */
   readonly at: readonly [Input, Input] | undefined;
+  /** The distances along X and Y of `withinExtents`, when they do not depend on the candidate. */
+  readonly extents: readonly [Input, Input] | undefined;
   /**
    * The spatial filters upstream of the exit (all must hold), in order, and
    * for each whether the generator's search on a grid already ensures it.
@@ -210,6 +212,8 @@ export interface Exit extends FlowExit {
   readonly filters: readonly { readonly node: Node; readonly implied: boolean }[];
   /** The input whose value `minimize` or `maximize` takes the extreme of. */
   readonly score: Input | undefined;
+  /** How many agents `draw` or `sample` chooses: worked out on the frame of the selection, not of a candidate. */
+  readonly count: Input | undefined;
   /**
    * Whether the choice is the nearest of a population: on a grid, the cells
    * are then searched outward from the origin by rank (see {@link nearestCells}).
@@ -234,6 +238,7 @@ interface Getter {
 const FILTER_TERMS: ReadonlySet<SpatialTerm> = new Set([
   'neighbor',
   'within',
+  'withinExtents',
   'lineOfSight',
   'here',
   'available',
@@ -242,6 +247,7 @@ const FILTER_TERMS: ReadonlySet<SpatialTerm> = new Set([
 const LOCATING_TERMS: ReadonlySet<SpatialTerm> = new Set([
   'neighbor',
   'within',
+  'withinExtents',
   'lineOfSight',
   'nearest',
   'minimize',
@@ -383,6 +389,10 @@ export class Env {
     return isWithin(this.space, this.origin, candidate, distance);
   }
 
+  isInExtents(candidate: Agent, dx: number, dy: number): boolean {
+    return isInExtents(this.space, this.origin, candidate, dx, dy);
+  }
+
   isInLine(candidate: Agent, distance: number): boolean {
     return isInLine(
       this.space,
@@ -440,6 +450,24 @@ export function isWithin(
   if (!space || !origin) return false;
   const d = space.distance(origin, candidate);
   return d !== undefined && d <= distance;
+}
+
+/**
+ * Whether a candidate is within the extents of `withinExtents` along each dimension from the
+ * origin, in a grid or a continuous space; nowhere else.
+ */
+export function isInExtents(
+  space: SpaceInstance | undefined,
+  origin: Agent | undefined,
+  candidate: Agent,
+  dx: number,
+  dy: number,
+): boolean {
+  if (!origin) return false;
+  if (space instanceof GridInstance || space instanceof ContinuousInstance) {
+    return space.inExtents(origin, candidate, dx, dy);
+  }
+  return false;
 }
 
 /** Whether a candidate is in sight along a direction of the grid's neighbourhood; elsewhere, within. */
@@ -554,6 +582,28 @@ export function nearestCells(
   return [];
 }
 
+/** `count` draws from `found` at random, with replacement: an agent drawn twice is there twice. */
+export function drawFrom(found: readonly Agent[], count: number, random: Random): Agent[] {
+  const drawn: Agent[] = [];
+  if (found.length === 0) return drawn;
+  for (let i = 0; i < count; i++) drawn.push(random.pick(found));
+  return drawn;
+}
+
+/**
+ * `count` different agents of `found` at random, without replacement, in the order chosen: all
+ * of them if there are no more. A partial Fisher-Yates shuffle of a copy.
+ */
+export function sampleFrom(found: readonly Agent[], count: number, random: Random): Agent[] {
+  const pool = [...found];
+  const n = Math.max(0, Math.min(count, pool.length));
+  for (let i = 0; i < n; i++) {
+    const j = random.int(i, pool.length);
+    [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+  }
+  return pool.slice(0, n);
+}
+
 /** Whether a selection's candidates come from a search around the origin on a grid. */
 export function searchesGrid(
   exit: Exit,
@@ -581,6 +631,7 @@ export function exitCandidates(
   radius: (() => number) | undefined,
   sight: (() => number) | undefined,
   at?: () => readonly [number, number],
+  extents?: () => readonly [number, number],
 ): readonly Agent[] {
   const { type, generator, includeSelf } = exit;
   const cellsWanted = hasSites(space) && (!type || space.info.fill === type);
@@ -615,6 +666,11 @@ export function exitCandidates(
     else if (generator === 'neighbor') {
       const around = cellsNextTo(space, cell);
       cells = includeSelf ? [...around, cell] : around;
+    } else if (generator === 'extents') {
+      if (!(space instanceof GridInstance)) return [];
+      const [dx, dy] = extents!();
+      cells = space.extents(cell, dx, dy);
+      if (!includeSelf) cells = cells.filter((at) => at !== cell);
     } else if (generator === 'sight' && space instanceof GridInstance) {
       const seen = space.grid.rays(cell, sight!());
       cells = includeSelf ? [cell, ...seen] : seen;
@@ -651,7 +707,7 @@ export class Behaviour {
   /** The derive act of each derived attribute, by attribute reference. */
   readonly derives = new Map<string, ActId>();
   /** The shape the style first gives, for views that need one shape per agent type. */
-  readonly firstShape: 'oval' | 'rectangle' | undefined;
+  readonly firstShape: 'oval' | 'extents' | undefined;
   readonly #nodes = new Map<ActId, Node>();
 
   constructor(
@@ -663,7 +719,7 @@ export class Behaviour {
     /** The constants of the function library, by ID. */
     readonly constants: ReadonlyMap<string, Constant> = new Map(),
     /** The implementations of the method acts, by act path. A method without one does nothing. */
-    readonly methods: ReadonlyMap<ActId, MethodImplementation> = new Map(),
+    readonly methods: ReadonlyMap<ActId, MethodFunction> = new Map(),
   ) {
     const graph = analyseFlows(group, (act) => this.#termOfAct(act));
     for (const node of graph.nodes.values()) {
@@ -674,7 +730,7 @@ export class Behaviour {
     this.#compileNodes(ordered);
     this.#wireUnits(ordered);
 
-    let firstShape: 'oval' | 'rectangle' | undefined;
+    let firstShape: 'oval' | 'extents' | undefined;
     for (const node of ordered) {
       const act = node.act;
       switch (act.kind) {
@@ -697,8 +753,7 @@ export class Behaviour {
           break;
         case 'evaluate':
           if (firstShape === undefined && act.function === 'shapeOval') firstShape = 'oval';
-          if (firstShape === undefined && act.function === 'shapeRectangle')
-            firstShape = 'rectangle';
+          if (firstShape === undefined && act.function === 'shapeRectangle') firstShape = 'extents';
           break;
         default:
           break;
@@ -1043,6 +1098,13 @@ export class Behaviour {
       case 'within':
         return (frame) =>
           envOf(frame).isWithin(frame.agentOf(selection.id), num(inputs[0]?.get(frame)));
+      case 'withinExtents':
+        return (frame) =>
+          envOf(frame).isInExtents(
+            frame.agentOf(selection.id),
+            num(inputs[0]?.get(frame)),
+            num(inputs[1]?.get(frame)),
+          );
       case 'lineOfSight':
         return (frame) =>
           envOf(frame).isInLine(frame.agentOf(selection.id), num(inputs[0]?.get(frame)));
@@ -1138,6 +1200,11 @@ export class Behaviour {
       case 'within':
         return (candidate, env) =>
           env.isWithin(candidate, num(inputs[0]?.get(env.frameFor(candidate))));
+      case 'withinExtents':
+        return (candidate, env) => {
+          const frame = env.frameFor(candidate);
+          return env.isInExtents(candidate, num(inputs[0]?.get(frame)), num(inputs[1]?.get(frame)));
+        };
       case 'lineOfSight':
         return (candidate, env) =>
           env.isInLine(candidate, num(inputs[0]?.get(env.frameFor(candidate))));
@@ -1168,15 +1235,25 @@ export class Behaviour {
         ? (this.index.owners.get(selectAct.agent) as AgentInfo)
         : undefined;
 
+    // An attribute read from the candidate: one of the selected type, with the selection's own
+    // binding. An attribute of a space or of the root does not depend on the candidate.
+    const ofCandidate = (input: Input): boolean =>
+      'attribute' in input &&
+      (input.selected ?? select.id) === select.id &&
+      (type === undefined || this.index.attribute(input.attribute).owner === type);
+    // What the search reads before it has a candidate is read on the agent it searches from: an
+    // attribute with no selection named, which the candidate's type does not hold, is that agent's
+    // (a space's or the root's attributes are found around it).
+    const beforeCandidates = (input: Input): Input =>
+      'attribute' in input && input.selected === undefined && !ofCandidate(input)
+        ? { ...input, selected: selectAct.selected }
+        : input;
     // A radius the search can use: one that does not depend on the candidate.
     const fixedInput = (term: SpatialTerm): Input | undefined => {
       const termNode = terms.get(term);
       const input = termNode && (termNode.act as Extract<FlowAct, { kind: 'query' }>).inputs?.[0];
-      const fixed =
-        input !== undefined &&
-        !('multiValue' in input) &&
-        !('attribute' in input && (input.selected ?? select.id) === select.id);
-      return fixed ? input : undefined;
+      const fixed = input !== undefined && !('multiValue' in input) && !ofCandidate(input);
+      return fixed ? beforeCandidates(input) : undefined;
     };
     const radius = fixedInput('within');
     const sight = fixedInput('lineOfSight');
@@ -1185,10 +1262,19 @@ export class Behaviour {
       input !== undefined &&
       !('multiValue' in input) &&
       !('evaluate' in input) &&
-      !('attribute' in input && (input.selected ?? select.id) === select.id);
+      !ofCandidate(input);
     const at =
       atInputs && plain(atInputs[0]) && plain(atInputs[1])
-        ? ([atInputs[0], atInputs[1]] as const)
+        ? ([beforeCandidates(atInputs[0]), beforeCandidates(atInputs[1])] as const)
+        : undefined;
+    const extentInputs = (terms.get('withinExtents')?.act as Extract<FlowAct, { kind: 'query' }>)
+      ?.inputs;
+    // As a radius: any value that does not depend on the candidate.
+    const unchanging = (input: Input | undefined): input is Input =>
+      input !== undefined && !('multiValue' in input) && !ofCandidate(input);
+    const extents =
+      extentInputs && unchanging(extentInputs[0]) && unchanging(extentInputs[1])
+        ? ([beforeCandidates(extentInputs[0]), beforeCandidates(extentInputs[1])] as const)
         : undefined;
     const generator: Generator = terms.has('here')
       ? 'here'
@@ -1198,11 +1284,19 @@ export class Behaviour {
           ? 'sight'
           : radius
             ? 'within'
-            : 'population';
+            : extents
+              ? 'extents'
+              : 'population';
     // On a grid, the search around the origin finds only cells (or their
     // occupants) that pass the generator's own term, so it need not be tested.
     const generatorTerm: SpatialTerm | undefined =
-      generator === 'sight' ? 'lineOfSight' : generator === 'population' ? undefined : generator;
+      generator === 'sight'
+        ? 'lineOfSight'
+        : generator === 'extents'
+          ? 'withinExtents'
+          : generator === 'population'
+            ? undefined
+            : generator;
     const generatorNode = generatorTerm && terms.get(generatorTerm);
     const filters = [...upstream]
       .filter((member) => {
@@ -1214,6 +1308,12 @@ export class Behaviour {
       cardinality === 'minimize' || cardinality === 'maximize'
         ? (terms.get(cardinality)!.act as Extract<FlowAct, { kind: 'query' }>).inputs?.[0]
         : undefined;
+
+    const countInput =
+      cardinality === 'draw' || cardinality === 'sample'
+        ? (terms.get(cardinality)!.act as Extract<FlowAct, { kind: 'query' }>).inputs?.[0]
+        : undefined;
+    const count = countInput && beforeCandidates(countInput);
 
     const exit: Exit = {
       ...(shape as Exit),
@@ -1227,8 +1327,10 @@ export class Behaviour {
       radius,
       sight,
       at,
+      extents,
       filters,
       score,
+      count,
       ranked: cardinality === 'nearest' && generator === 'population' && at === undefined,
       units: [],
       choose: () => [],
@@ -1243,6 +1345,11 @@ export class Behaviour {
     const radiusGetter = radius && this.#input(radius, select.id);
     const sightGetter = sight && this.#input(sight, select.id);
     const atGetters = at && [this.#input(at[0], select.id), this.#input(at[1], select.id)];
+    const countGetter = count && this.#input(count, select.id);
+    const extentGetters = extents && [
+      this.#input(extents[0], select.id),
+      this.#input(extents[1], select.id),
+    ];
 
     let scoreOf: ((candidate: Agent, env: Env) => number) | undefined;
     if (cardinality === 'nearest') {
@@ -1285,10 +1392,13 @@ export class Behaviour {
           sightGetter && (() => num(sightGetter.get(env.frame))),
           atGetters &&
             (() => [num(atGetters[0]!.get(env.frame)), num(atGetters[1]!.get(env.frame))]),
+          extentGetters &&
+            (() => [num(extentGetters[0]!.get(env.frame)), num(extentGetters[1]!.get(env.frame))]),
         );
         for (const candidate of candidates) if (passes(candidate)) found.push(candidate);
       }
-      if (found.length === 0) return found;
+      // The else of a select asks only whether anything was found: no choice, so no draw.
+      if (found.length === 0 || exit.otherwise) return found;
       if (scoreOf) {
         let best = Infinity;
         let ties: Agent[] = [];
@@ -1305,6 +1415,12 @@ export class Behaviour {
         return every ? ties : [env.frame.random.pick(ties)];
       }
       if (every) return found;
+      if (cardinality === 'draw' || cardinality === 'sample') {
+        const n = Math.trunc(num(countGetter?.get(env.frame) ?? 1));
+        return cardinality === 'draw'
+          ? drawFrom(found, n, env.frame.random)
+          : sampleFrom(found, n, env.frame.random);
+      }
       return [env.frame.random.pick(found)];
     };
     return exit;
@@ -1351,8 +1467,12 @@ export class Behaviour {
   #sourcePredicate(source: Node): (frame: Frame) => boolean {
     const region = source.region;
     if (region && source !== region.select) {
-      // Reached if the agent the select is bound to was chosen at or past this node.
       const selectId = region.select.id;
+      // A select's else is reached when the select found nothing, so is bound to nothing.
+      if (region.exits.some((exit) => exit.node === source && exit.otherwise)) {
+        return (frame) => frame.find(selectId) === undefined;
+      }
+      // Reached if the agent the select is bound to was chosen at or past this node.
       return (frame) => {
         const exit = frame.find(selectId)?.exit;
         return exit !== undefined && exit.upstream.has(source);
@@ -1401,6 +1521,11 @@ export class Behaviour {
       const instance = space ? spaceAround(origin, space, state) : undefined;
       for (const exit of region.exits) {
         const env = new Env(frame, node.id, exit, origin, instance, exit.includeSelf);
+        if (exit.otherwise) {
+          // The select's else: the flow goes on, the select unbound, when nothing is found.
+          if (exit.choose(env).length === 0) runUnits(exit.units, frame.arrival());
+          continue;
+        }
         for (const chosen of exit.choose(env)) {
           if (!chosen.alive) continue;
           const child = new Frame(state, frame, node.id, chosen, exit, frame.random);

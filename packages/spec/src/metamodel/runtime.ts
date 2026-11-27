@@ -207,6 +207,69 @@ export class GridInstance extends SpaceInstance {
     return found;
   }
 
+  /**
+   * The cells at most `dx` columns and `dy` rows from a cell, the cell itself included, by row
+   * then column. Where the grid is periodic the distance is the shorter way round, and each cell
+   * comes once even when an extent reaches round the whole grid.
+   */
+  extents(cell: Cell, dx: number, dy: number): readonly Cell[] {
+    const key = `${dx},${dy}`;
+    let byCell = this.#extents.get(key);
+    const index = cell.y * this.grid.width + cell.x;
+    const known = byCell?.[index];
+    if (known && this.scape.members[index] === cell) return known;
+    const found = this.#extentsOf(cell, dx, dy);
+    if (this.#cached + found.length <= MAX_CACHED_CELLS) {
+      if (!byCell) this.#extents.set(key, (byCell = []));
+      byCell[index] = Object.freeze(found);
+      this.#cached += found.length;
+    }
+    return found;
+  }
+
+  /** The cells within extents of each cell, by extents then cell. */
+  readonly #extents = new Map<string, (readonly Cell[] | undefined)[]>();
+
+  #extentsOf(cell: Cell, dx: number, dy: number): Cell[] {
+    const { width, height, periodic } = this.grid;
+    const along = (from: number, distance: number, size: number) => {
+      const found: number[] = [];
+      const seen = new Set<number>();
+      const d = Math.max(0, Math.floor(distance));
+      for (let o = -d; o <= d; o++) {
+        let c = from + o;
+        if (periodic) c = ((c % size) + size) % size;
+        else if (c < 0 || c >= size) continue;
+        if (seen.has(c)) continue;
+        seen.add(c);
+        found.push(c);
+      }
+      return found;
+    };
+    const xs = along(cell.x, dx, width);
+    const cells: Cell[] = [];
+    for (const y of along(cell.y, dy, height)) {
+      for (const x of xs) {
+        const at = this.grid.at(x, y);
+        if (at) cells.push(at);
+      }
+    }
+    return cells;
+  }
+
+  /** Whether `b` is at most `dx` columns and `dy` rows from `a`, the shorter way round where periodic. */
+  inExtents(a: Agent, b: Agent, dx: number, dy: number): boolean {
+    const from = this.location(a);
+    const to = this.location(b);
+    if (!from || !to) return false;
+    const { width, height, periodic } = this.grid;
+    const apart = (p: number, q: number, size: number) => {
+      const d = Math.abs(p - q);
+      return periodic ? Math.min(d, size - d) : d;
+    };
+    return apart(from.x, to.x, width) <= dx && apart(from.y, to.y, height) <= dy;
+  }
+
   #ranks: LatticeRanks | null | undefined;
 
   /**
@@ -273,6 +336,20 @@ export class ContinuousInstance extends SpaceInstance {
       dy = Math.min(dy, this.height - dy);
     }
     return Math.hypot(dx, dy);
+  }
+
+  /** Whether `b` is at most `x` from `a` along X and `y` along Y, the shorter way round where periodic. */
+  inExtents(a: Agent, b: Agent, x: number, y: number): boolean {
+    if (!this.contains(a) || !this.contains(b)) return false;
+    const from = a as CellOccupant;
+    const to = b as CellOccupant;
+    let dx = Math.abs(from.x - to.x);
+    let dy = Math.abs(from.y - to.y);
+    if (this.periodic) {
+      dx = Math.min(dx, this.width - dx);
+      dy = Math.min(dy, this.height - dy);
+    }
+    return dx <= x && dy <= y;
   }
 }
 

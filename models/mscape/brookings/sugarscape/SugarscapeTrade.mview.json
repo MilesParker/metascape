@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sugarscapeTrade",
+  "extends": "sugarscapeSpice",
+  "label": "Sugarscape, trade",
+  "description": "How the trade models IV-a to IV-c are shown, as the coded ports show them: as the models of sugar and spice, with charts of the trades made each period and of the mean log price they were made at.",
+  "add": {
+    "views.trades": {
+      "kind": "chart",
+      "description": "How many trades the agents made in the period: each one-unit exchange, or each sized trade, counts once (the coded port's chart; the legacy statistics of trades were commented out).",
+      "title": "Trades per period",
+      "series": [
+        {
+          "measure": "sum",
+          "agent": "spiceAgent",
+          "attribute": "trades",
+          "label": "Trades"
+        }
+      ]
+    },
+    "views.meanLogPrice": {
+      "kind": "chart",
+      "description": "The mean of the natural logs of the prices of the period's trades, in spice for a unit of sugar: above 0, sugar is the dearer. 0 in a period without trades.",
+      "title": "Mean log price of trades",
+      "series": [
+        {
+          "formula": {
+            "ratio": [
+              {
+                "measure": "sum",
+                "agent": "spiceAgent",
+                "attribute": "logPrices"
+              },
+              {
+                "measure": "sum",
+                "agent": "spiceAgent",
+                "attribute": "trades"
+              }
+            ]
+          },
+          "label": "Mean log price"
+        }
+      ]
+    }
+  }
+}

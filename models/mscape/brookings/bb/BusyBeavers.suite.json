@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "brookings-bb",
+  "name": "Busy Beavers (bb)",
+  "description": "Beavers search for small Turing machines that write the most ones, using a fixed rule, random rules or genetic algorithms.",
+  "organization": "Brookings Institution",
+  "collection": "Brookings Institution models (from Ascape)",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": ["computation"],
+  "provenance": {
+    "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.",
+    "note": "The legacy sources name no authors, citation or description. Written as an mscape model from the coded port; see the coded suite beside it."
+  },
+  "mview": "BusyBeavers.mview.json",
+  "models": [
+    {
+      "file": "BusyBeavers.mscape.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.bb.Bb"
+      }
+    }
+  ]
+}

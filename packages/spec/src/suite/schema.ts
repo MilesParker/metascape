@@ -45,7 +45,6 @@ const mscapeEntry: z.ZodType<MscapeEntry> = z.strictObject({
   mview: file('.mview.json').optional(),
   runSpecs: z.array(z.union([file('.run.json'), runSpecSchema])).optional(),
   runSpec: z.union([file('.run.json'), runSpecSchema]).optional(),
-  methods: moduleRef.optional(),
 });
 
 const codedEntry: z.ZodType<CodedEntry> = z.strictObject({

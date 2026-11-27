@@ -40,10 +40,9 @@
     {
       "file": "StupidModel5.mscape.json",
       "mview": "StupidModel3.mview.json",
-      "methods": "StupidModel5.methods.ts#methods",
       "provenance": {
         "portedFrom": "Eclipse AMP, StupidModel5.metaabm",
-        "note": "The food consumption is a method written in Java in the original; it is ported by hand to TypeScript (StupidModel5.methods.ts)."
+        "note": "The food consumption is a method written in Java in the original; it is ported by hand to TypeScript (models/methods/amp/stupid-model/consume-food.ts)."
       }
     }
   ]

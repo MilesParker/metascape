@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "sugarscapeIII2",
+  "label": "Sugarscape, sexual reproduction",
+  "description": "How the models of sexual reproduction are shown, as the coded ports show them: the lattice coloured by sugar with the agents on it, coloured by vision; charts of the population and of the agents' mean traits; and the count of agents of each vision (the legacy pie chart).",
+  "views": {
+    "lattice": {
+      "kind": "space",
+      "description": "The lattice from above. The colours come from the styles of the model: cells shade from black to yellow with their sugar, and agents go from blue to red as their vision goes from 1 to 6.",
+      "space": "lattice",
+      "legend": [
+        {
+          "color": "#0000ff",
+          "label": "Vision 1",
+          "mark": "agent"
+        },
+        {
+          "color": "#4d00ff",
+          "label": "Vision 2",
+          "mark": "agent"
+        },
+        {
+          "color": "#9900ff",
+          "label": "Vision 3",
+          "mark": "agent"
+        },
+        {
+          "color": "#ff0099",
+          "label": "Vision 4",
+          "mark": "agent"
+        },
+        {
+          "color": "#ff004d",
+          "label": "Vision 5",
+          "mark": "agent"
+        },
+        {
+          "color": "#ff0000",
+          "label": "Vision 6",
+          "mark": "agent"
+        },
+        {
+          "color": "#ffff00",
+          "label": "Most sugar"
+        },
+        {
+          "color": "#808000",
+          "label": "Some sugar"
+        },
+        {
+          "color": "#000000",
+          "label": "No sugar"
+        }
+      ]
+    },
+    "population": {
+      "kind": "chart",
+      "description": "How many agents are alive: the population rises and falls in waves as generations are born and die.",
+      "title": "Population",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "sexualAgent",
+          "label": "Population"
+        }
+      ]
+    },
+    "means": {
+      "kind": "chart",
+      "description": "The means of the agents' sugar and of the traits they inherit: selection shows as vision rising and metabolism falling.",
+      "title": "Mean sugar, vision and metabolism",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "sexualAgent",
+          "attribute": "sugar",
+          "label": "Sugar"
+        },
+        {
+          "measure": "average",
+          "agent": "sexualAgent",
+          "attribute": "vision",
+          "label": "Vision"
+        },
+        {
+          "measure": "average",
+          "agent": "sexualAgent",
+          "attribute": "sugarMetabolism",
+          "label": "Sugar metabolism"
+        }
+      ]
+    },
+    "byVision": {
+      "kind": "histogram",
+      "description": "How many agents have each vision, 1 to 6 (GAS_III_2's pie chart of the count by vision).",
+      "title": "Count by vision",
+      "agent": "sexualAgent",
+      "attribute": "vision",
+      "bins": 6,
+      "min": 0.5,
+      "max": 6.5
+    }
+  }
+}

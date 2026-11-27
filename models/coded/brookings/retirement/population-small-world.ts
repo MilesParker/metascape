@@ -10,7 +10,7 @@ import { buildPopulation } from './person';
 
 /** Retirement timing where each person imitates the 24 cells within two steps on the age lattice. */
 export const populationSmallWorld = defineModel({
-  name: 'Retirement: Small World Population',
+  name: 'Retirement: Small World Population (coded)',
   description:
     'The retirement model with fixed lattice neighborhoods instead of random networks: each person imitates the people within two cells on the age-by-cohort lattice, whose ends join up.',
   provenance: {

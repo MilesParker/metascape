@@ -61,11 +61,6 @@ export interface MscapeEntry extends EntryBase {
    * describes one run, not a sweep, and is not also offered among `runSpecs` unless listed there.
    */
   runSpec?: string | RunSpec | undefined;
-  /**
-   * The hand-written implementations of the model's method acts (R21), as
-   * `file.ts#export`.
-   */
-  methods?: string | undefined;
 }
 
 /**

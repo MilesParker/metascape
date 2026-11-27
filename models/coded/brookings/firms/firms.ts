@@ -295,7 +295,7 @@ const maxOf = (firms: readonly Firm[], pick: (f: Firm) => number): number => {
 
 /** The Emergence of Firms model (legacy `Model1`). */
 export const firmsModel = defineModel({
-  name: 'Emergence of Firms',
+  name: 'Emergence of Firms (coded)',
   description:
     'Employees choose how hard to work and which firm to work in, comparing their own firm, a new firm of their own and the neighbouring firms. Because output has local increasing returns, firms form and grow into a skewed, power-law-like size distribution without any central coordination.',
   provenance: {

@@ -4,7 +4,6 @@
 // mscape model.
 export { translateMetaabm } from './translate';
 export type {
-  ProvidedMethods,
   TranslateOptions,
   Translation,
   TranslationDiagnostic,

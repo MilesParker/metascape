@@ -78,7 +78,13 @@ import {
   type ScapeInfo,
   type SpaceInfo,
 } from './model-index';
-import { compileMethodBody, type MethodImplementation, type MethodImplementations } from './method';
+import {
+  compileMethodBody,
+  isMethodImplementation,
+  type MethodFunction,
+  type MethodImplementations,
+} from './method';
+import { isValueMethod, valueMethodFunction, valueMethodImplementation } from './value-method';
 import {
   ContinuousInstance,
   enclosing,
@@ -94,7 +100,16 @@ import {
   type Holder,
   type SpaceInstance,
 } from './runtime';
-import type { AttributeRef, BorderRuleSetting, Constant, Library, Model } from './types';
+import type {
+  Act,
+  ActId,
+  AttributeRef,
+  BorderRuleSetting,
+  Constant,
+  Library,
+  Model,
+  PickCount,
+} from './types';
 
 export interface CompileOptions {
   /** The function library sinks refer to. Default: the core library. */
@@ -123,8 +138,10 @@ export interface CompileOptions {
   /** Finds run specs the given ones incorporate. Default: among `runSpecs` and `runSpec`. */
   readonly runSpecLookup?: RunSpecLookup;
   /**
-   * Implementations of the model's method acts (R21), by agent path and act
-   * path. One given for an act that is not a method of the model is an error.
+   * The method implementations of the model's suite, by name (R21; the
+   * catalogue gathers them from the suite's methods folder with
+   * `collectMethods`). Each method act is implemented by the one of its own
+   * name, or holds a body; one with neither is an error of the checker.
    */
   readonly methods?: MethodImplementations;
   /**
@@ -196,7 +213,7 @@ const num = (value: Datum): number =>
  */
 export function compileModel(model: Model, options: CompileOptions = {}): EngineModel {
   const library = options.library ?? coreLibrary;
-  assertValidModel(model, library);
+  assertValidModel(model, library, options.methods ?? new Map());
   const { mview, runSpec } = options;
   const specs = options.runSpecs ?? [];
   const all = runSpec ? [...specs, runSpec] : specs;
@@ -485,11 +502,21 @@ function compileChecked(
   const library = options.library ?? coreLibrary;
   const index = indexModel(model);
   const functions = indexFunctions(library, { ...coreFunctions, ...options.functions });
+  // The suite's value methods, called as library functions are (R21). A name the
+  // library has too is an error of the checker, so it is not reached here.
+  for (const [name, method] of options.methods ?? []) {
+    if (isValueMethod(method) && !functions.has(name)) {
+      functions.set(name, {
+        fn: valueMethodFunction(method),
+        impl: valueMethodImplementation(name, method),
+      });
+    }
+  }
   compileBehaviours(
     index,
     functions,
     indexConstants(library),
-    methodsOf(index, options.methods ?? {}, options.allowMethodBodies ?? false),
+    methodsOf(index, options.methods ?? new Map(), options.allowMethodBodies ?? false),
   );
   const report = (options.execution ?? 'generated') === 'generated' ? generate(index) : undefined;
   const keepsOriginals = actsUse(index, 'original');
@@ -549,64 +576,36 @@ function indexConstants(library: Library): Map<string, Constant> {
 }
 
 /**
- * The implementation of each method act of each agent (R21): the one given,
+ * What each method act of each agent and style runs (R21): the suite's
+ * implementation of the act's own name (which the checker has made sure of),
  * else its body if bodies are allowed. Throws a {@link MethodCodeError} naming
- * every method with a body that may not run, and every provided method with
- * no implementation; and an error for an implementation of no method.
+ * every method with a body that may not run.
  */
 function methodsOf(
   index: ModelIndex,
   given: MethodImplementations,
   allowBodies: boolean,
-): Map<AgentInfo, Map<string, MethodImplementation>> {
-  const found = new Map<AgentInfo, Map<string, MethodImplementation>>();
+): Map<Record<ActId, Act> | undefined, Map<string, MethodFunction>> {
+  const found = new Map<Record<ActId, Act> | undefined, Map<string, MethodFunction>>();
   const bodies: string[] = [];
-  const missing: string[] = [];
-  const unknown: string[] = [];
   const name = (agent: AgentInfo, act: string) => (agent.path ? `${agent.path}: ${act}` : act);
   for (const agent of index.agents) {
-    const own = new Map<string, MethodImplementation>();
-    const implementations = Object.hasOwn(given, agent.path) ? given[agent.path]! : {};
-    const methods = new Set<string>();
-    for (const [actId, act] of actsOf(agent.decl.acts)) {
-      if (act.kind !== 'method') continue;
-      methods.add(actId);
-      const implementation = Object.hasOwn(implementations, actId)
-        ? implementations[actId]
-        : undefined;
-      if (implementation) own.set(actId, implementation);
-      else if (act.body !== undefined && act.body.trim() !== '') {
-        if (allowBodies) own.set(actId, compileMethodBody(act.body, actId));
-        else bodies.push(name(agent, actId));
-      } else if (act.provided) missing.push(name(agent, actId));
-    }
-    for (const style of Object.values(agent.decl.styles ?? {})) {
-      for (const [actId, act] of actsOf(style.acts)) {
-        if (
-          act.kind === 'method' &&
-          act.body !== undefined &&
-          act.body.trim() !== '' &&
-          !allowBodies
-        )
-          bodies.push(name(agent, actId));
-        if (act.kind === 'method' && act.provided) missing.push(name(agent, actId));
+    const styles = Object.values(agent.decl.styles ?? {}).map((style) => style.acts);
+    for (const acts of [agent.decl.acts, ...styles]) {
+      const own = new Map<string, MethodFunction>();
+      for (const [actId, act] of actsOf(acts)) {
+        if (act.kind !== 'method') continue;
+        const implementation = given.get(actId.slice(actId.lastIndexOf('.') + 1));
+        if (isMethodImplementation(implementation)) own.set(actId, implementation.run);
+        else if (act.body !== undefined && act.body.trim() !== '') {
+          if (allowBodies) own.set(actId, compileMethodBody(act.body, actId));
+          else bodies.push(name(agent, actId));
+        }
       }
+      if (acts) found.set(acts, own);
     }
-    for (const actId of Object.keys(implementations)) {
-      if (!methods.has(actId)) unknown.push(name(agent, actId));
-    }
-    found.set(agent, own);
   }
-  for (const path of Object.keys(given)) {
-    if (!index.agents.some((agent) => agent.path === path))
-      unknown.push(...Object.keys(given[path]!).map((act) => (path ? `${path}: ${act}` : act)));
-  }
-  if (unknown.length > 0) {
-    throw new Error(
-      `Implementations are given for acts that are not methods of the model: ${unknown.map((m) => `\`${m}\``).join(', ')}`,
-    );
-  }
-  if (bodies.length > 0 || missing.length > 0) throw new MethodCodeError(bodies, missing);
+  if (bodies.length > 0) throw new MethodCodeError(bodies);
   return found;
 }
 
@@ -614,7 +613,7 @@ function compileBehaviours(
   index: ModelIndex,
   functions: ReadonlyMap<string, FunctionEntry>,
   constants: ReadonlyMap<string, Constant>,
-  methods: ReadonlyMap<AgentInfo, ReadonlyMap<string, MethodImplementation>>,
+  methods: ReadonlyMap<Record<ActId, Act> | undefined, ReadonlyMap<string, MethodFunction>>,
 ): void {
   const unsupported: string[] = [];
   for (const agent of index.agents) {
@@ -624,18 +623,11 @@ function compileBehaviours(
       agent.decl.acts,
       functions,
       constants,
-      methods.get(agent),
+      methods.get(agent.decl.acts),
     );
     for (const style of Object.values(agent.decl.styles ?? {})) {
-      // A style's methods have no implementation: they do nothing, or, if
-      // bodies are allowed, run their bodies.
-      const styleMethods = new Map<string, MethodImplementation>();
-      for (const [actId, act] of actsOf(style.acts)) {
-        if (act.kind === 'method' && act.body !== undefined && act.body.trim() !== '')
-          styleMethods.set(actId, compileMethodBody(act.body, actId));
-      }
       agent.styles.push(
-        new Behaviour(index, agent, style.acts, functions, constants, styleMethods),
+        new Behaviour(index, agent, style.acts, functions, constants, methods.get(style.acts)),
       );
     }
     for (const ref of agent.behaviour.watches.keys()) {
@@ -886,6 +878,7 @@ class World {
           space: new Graph<Cell>({
             directed: decl.directed ?? false,
             multiOccupancy: decl.multiOccupant ?? false,
+            multipleLinks: decl.multipleLinks ?? false,
           }),
           size: num(values[space.attribute.get(decl.size)!.index]!),
           prototypeAgent: () => (fill ? new InterpCell(fill, scape) : new HostCell()),
@@ -906,7 +899,10 @@ class World {
       } else if (decl.kind === 'network') {
         const links = new Scape<Agent>({
           name,
-          space: new Graph<Agent>({ directed: decl.directed ?? false }),
+          space: new Graph<Agent>({
+            directed: decl.directed ?? false,
+            multipleLinks: decl.multipleLinks ?? false,
+          }),
           randomStream: 'parent',
         });
         scape.spaces.set(space.id, new NetworkInstance(space, scape, values, links));
@@ -1018,26 +1014,33 @@ class World {
       } else if (act.kind === 'schedule') {
         const start = act.start ?? 0;
         const interval = Math.max(1, act.interval ?? 1);
+        const picked = this.#picked(scape, act.pick);
         scape.addRule({
           name,
           ...description,
           randomExecution,
           execute: (member) => {
             const period = state.period;
-            if (period >= start && (period - start) % interval === 0) {
+            if (period >= start && (period - start) % interval === 0 && picked(member)) {
               behaviour.run(id, member, state);
             }
           },
         });
       } else {
         const generated = behaviour.generated.get(id);
+        const run = generated
+          ? (member: Agent) => generated(member, state)
+          : (member: Agent) => behaviour.run(id, member, state);
+        const picked = act.kind === 'rule' ? this.#picked(scape, act.pick) : undefined;
         scape.addRule({
           name,
           ...description,
           randomExecution,
-          execute: generated
-            ? (member) => generated(member, state)
-            : (member) => behaviour.run(id, member, state),
+          execute: picked
+            ? (member) => {
+                if (picked(member)) run(member);
+              }
+            : run,
         });
       }
     }
@@ -1049,6 +1052,40 @@ class World {
         execute: (member) => behaviour.run(id, member, state),
       });
     }
+  }
+
+  /**
+   * Whether a rule with a `pick` runs for an agent this period: at the
+   * period's first call, the count is read (from the model or a scape that
+   * holds the agents) and that many of the scape's members are drawn at
+   * random, without replacement; the rule then runs for those it reaches, in
+   * the order the scape's rules run. Without a pick, for every agent.
+   */
+  #picked(scape: Scape<Agent>, pick: PickCount | undefined): (member: Agent) => boolean {
+    if (pick === undefined) return () => true;
+    const { state } = this;
+    const attribute = typeof pick === 'number' ? undefined : this.index.attribute(pick.attribute);
+    let period = -1;
+    let chosen = new Set<Agent>();
+    return (member) => {
+      if (period !== state.period) {
+        period = state.period;
+        const count = attribute
+          ? Math.trunc(num(state.read(holderFor(member, attribute.owner, state), attribute)))
+          : (pick as number);
+        const all = [...scape.members];
+        if (count < all.length) {
+          // A partial Fisher-Yates shuffle: the first `count` places are the draw.
+          for (let i = 0; i < count; i++) {
+            const j = i + scape.random.int(0, all.length - i);
+            [all[i], all[j]] = [all[j]!, all[i]!];
+          }
+          all.length = Math.max(0, count);
+        }
+        chosen = new Set(all);
+      }
+      return chosen.has(member);
+    };
   }
 
   /**

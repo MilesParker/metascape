@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "brookings-firms",
-  "name": "Emergence of Firms",
+  "id": "brookings-firms-coded",
+  "name": "Emergence of Firms (coded)",
   "description": "Employees choose their effort and their firm under local increasing returns; firms form and a skewed distribution of firm sizes emerges.",
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",

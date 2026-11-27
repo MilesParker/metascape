@@ -2,17 +2,22 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { MethodImplementations } from '../metamodel/method';
-import { methods as stupidModel5 } from '../../../../models/mscape/amp/stupid-model/StupidModel5.methods';
-import { ampFiles, readAmp } from '../amp-examples';
+import { ampFiles, ampMethods, readAmp } from '../amp-examples';
 import { checkModel } from '../metamodel/check';
 import { stupidModel1 } from '../metamodel/examples/stupid-model-1';
 import { parseModel } from '../metamodel/schema';
 import { renderTranslation } from './render';
 import { translateMetaabm, type TranslationDiagnostic } from './translate';
 
-/** The hand-written implementations of the examples' methods, by example. */
-const exampleMethods: Record<string, MethodImplementations> = { StupidModel5: stupidModel5 };
+/** The names of the method implementations of each example's suite. */
+const methodNames = new Map(
+  await Promise.all(
+    ampFiles('.metaabm').map(
+      async (file) => [file, new Set((await ampMethods(file)).keys())] as const,
+    ),
+  ),
+);
+const portedMethods = (name: string) => methodNames.get(`${name}.metaabm`) ?? new Set<string>();
 const examples = new URL('../../examples/', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, examples), 'utf8');
 const escape = ampFiles('.metaabm').map((name) => name.slice(0, -'.metaabm'.length));
@@ -48,7 +53,7 @@ describe('the Escape examples', () => {
   });
 
   describe.each(escape)('%s', (name) => {
-    const methods = exampleMethods[name] ?? {};
+    const methods = portedMethods(name);
     const translation = translateMetaabm(readAmp(`${name}.metaabm`), { methods });
 
     it('translates with only the expected diagnostics', () => {
@@ -132,7 +137,7 @@ describe('Markets', () => {
 });
 
 describe('StupidModel5', () => {
-  it('keeps the Java of ConsumeFood as a comment when no implementation is provided', () => {
+  it('keeps the Java of ConsumeFood as a comment when it is not ported', () => {
     const { model, diagnostics } = translateMetaabm(readAmp('StupidModel5.metaabm'));
     const method = model?.agents?.['bug']?.acts?.['consumeFood'];
     expect(method).toMatchObject({ kind: 'method', label: 'ConsumeFood', selected: 'grow' });
@@ -143,9 +148,9 @@ describe('StupidModel5', () => {
     expect(diagnostics.filter((d) => d.kind === 'unsupported')).toHaveLength(1);
   });
 
-  it('marks ConsumeFood as provided, with no body, when its implementation is given', () => {
+  it('holds no body for ConsumeFood when the suite has a method of its name', () => {
     const { model, diagnostics } = translateMetaabm(readAmp('StupidModel5.metaabm'), {
-      methods: exampleMethods['StupidModel5']!,
+      methods: portedMethods('StupidModel5'),
     });
     const method = model?.agents?.['bug']?.acts?.['consumeFood'];
     expect(method).toEqual({
@@ -153,22 +158,12 @@ describe('StupidModel5', () => {
       label: 'ConsumeFood',
       pluralLabel: 'ConsumeFoods',
       selected: 'grow',
-      provided: true,
     });
     expect(diagnostics.filter((d) => d.kind === 'ported')).toEqual([
       expect.objectContaining({
         path: "//@agents[ID='bug']/@rootActivity/@members[ID='consumeFood']/@body",
         severity: 'note',
       }),
-    ]);
-  });
-
-  it('reports an implementation that matches no method', () => {
-    const { diagnostics } = translateMetaabm(readAmp('StupidModel5.metaabm'), {
-      methods: { bug: { grow: () => {} } },
-    });
-    expect(diagnostics.filter((d) => d.severity === 'error')).toEqual([
-      expect.objectContaining({ kind: 'invalid', message: expect.stringContaining('`grow`') }),
     ]);
   });
 });

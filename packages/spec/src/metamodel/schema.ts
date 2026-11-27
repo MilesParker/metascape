@@ -6,6 +6,7 @@ import { z } from 'zod';
 import {
   MODEL_SCHEMA_VERSION,
   type Act,
+  type PickCount,
   type Agent,
   type Attribute,
   type AttributeType,
@@ -136,6 +137,7 @@ const space: z.ZodType<Space> = z.discriminatedUnion('kind', [
     directed: z.boolean().optional(),
     size: id.optional(),
     multiOccupant: z.boolean().optional(),
+    multipleLinks: z.boolean().optional(),
   }),
   z.strictObject({ ...named, attributes, kind: z.literal('geography') }),
 ]);
@@ -170,6 +172,11 @@ const buildSpace = {
 };
 const sink = { ...selectedFlow, function: id, inputs: z.array(input).optional() };
 
+const pickCount: z.ZodType<PickCount> = z.union([
+  z.number(),
+  z.strictObject({ attribute: attributeRef }),
+]);
+
 const act: z.ZodType<Act> = z.discriminatedUnion('kind', [
   z.strictObject({
     ...named,
@@ -179,14 +186,14 @@ const act: z.ZodType<Act> = z.discriminatedUnion('kind', [
       z.lazy(() => act),
     ),
   }),
-  z.strictObject({ ...root, kind: z.literal('rule') }),
+  z.strictObject({ ...root, kind: z.literal('rule'), pick: pickCount.optional() }),
   z.strictObject({
     ...root,
     kind: z.literal('schedule'),
     start: z.number().optional(),
     interval: z.number().optional(),
     priority: z.number().optional(),
-    pick: z.number().optional(),
+    pick: pickCount.optional(),
   }),
   z.strictObject({ ...root, kind: z.literal('build') }),
   z.strictObject({ ...root, kind: z.literal('initialize') }),
@@ -267,7 +274,6 @@ const act: z.ZodType<Act> = z.discriminatedUnion('kind', [
     kind: z.literal('method'),
     selected: path.optional(),
     body: z.string().optional(),
-    provided: z.boolean().optional(),
   }),
   z.strictObject({ ...buildSpace, kind: z.literal('buildGrid'), fillAgent: path.optional() }),
   z.strictObject({ ...buildSpace, kind: z.literal('buildSpace') }),

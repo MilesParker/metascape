@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "id": "busyBeavers",
+  "label": "Busy Beavers",
+  "description": "The best of each kind of beaver: the most of the beavers' mean ones per trial, and of their most ones, by kind.",
+  "summary": "Beavers search for the small Turing machine that writes the most ones before it halts.",
+  "views": {
+    "ones": {
+      "kind": "chart",
+      "title": "Maximum ones",
+      "description": "For each kind, the highest of the beavers' mean ones per trial (RAOnes, GAOnes, MAOnes) and of their most ones in a halting run (SMOnes, RMOnes, GMOnes, MMOnes), as the legacy chart plots the maximum of each statistic.",
+      "series": [
+        {
+          "measure": "maximum",
+          "agent": "beaver",
+          "attribute": "meanOnes",
+          "where": {
+            "attribute": "kind",
+            "value": "r"
+          },
+          "label": "RAOnes",
+          "color": "#ffff00"
+        },
+        {
+          "measure": "maximum",
+          "agent": "beaver",
+          "attribute": "meanOnes",
+          "where": {
+            "attribute": "kind",
+            "value": "g"
+          },
+          "label": "GAOnes",
+          "color": "#00ff00"
+        },
+        {
+          "measure": "maximum",
+          "agent": "beaver",
+          "attribute": "meanOnes",
+          "where": {
+            "attribute": "kind",
+            "value": "m"
+          },
+          "label": "MAOnes",
+          "color": "#ffafaf"
+        },
+        {
+          "measure": "maximum",
+          "agent": "beaver",
+          "attribute": "maxOnes",
+          "where": {
+            "attribute": "kind",
+            "value": "s"
+          },
+          "label": "SMOnes",
+          "color": "#000000"
+        },
+        {
+          "measure": "maximum",
+          "agent": "beaver",
+          "attribute": "maxOnes",
+          "where": {
+            "attribute": "kind",
+            "value": "r"
+          },
+          "label": "RMOnes",
+          "color": "#ff0000"
+        },
+        {
+          "measure": "maximum",
+          "agent": "beaver",
+          "attribute": "maxOnes",
+          "where": {
+            "attribute": "kind",
+            "value": "g"
+          },
+          "label": "GMOnes",
+          "color": "#0000ff"
+        },
+        {
+          "measure": "maximum",
+          "agent": "beaver",
+          "attribute": "maxOnes",
+          "where": {
+            "attribute": "kind",
+            "value": "m"
+          },
+          "label": "MMOnes",
+          "color": "#ff00ff"
+        }
+      ]
+    }
+  },
+  "measures": [
+    {
+      "measure": "average",
+      "agent": "beaver",
+      "attribute": "meanOnes",
+      "where": {
+        "attribute": "kind",
+        "value": "s"
+      }
+    },
+    {
+      "measure": "average",
+      "agent": "beaver",
+      "attribute": "meanOnes",
+      "where": {
+        "attribute": "kind",
+        "value": "r"
+      }
+    },
+    {
+      "measure": "average",
+      "agent": "beaver",
+      "attribute": "meanOnes",
+      "where": {
+        "attribute": "kind",
+        "value": "g"
+      }
+    },
+    {
+      "measure": "average",
+      "agent": "beaver",
+      "attribute": "meanOnes",
+      "where": {
+        "attribute": "kind",
+        "value": "m"
+      }
+    },
+    {
+      "measure": "average",
+      "agent": "beaver",
+      "attribute": "maxOnes",
+      "where": {
+        "attribute": "kind",
+        "value": "s"
+      }
+    },
+    {
+      "measure": "average",
+      "agent": "beaver",
+      "attribute": "maxOnes",
+      "where": {
+        "attribute": "kind",
+        "value": "r"
+      }
+    },
+    {
+      "measure": "average",
+      "agent": "beaver",
+      "attribute": "maxOnes",
+      "where": {
+        "attribute": "kind",
+        "value": "g"
+      }
+    },
+    {
+      "measure": "average",
+      "agent": "beaver",
+      "attribute": "maxOnes",
+      "where": {
+        "attribute": "kind",
+        "value": "m"
+      }
+    }
+  ]
+}

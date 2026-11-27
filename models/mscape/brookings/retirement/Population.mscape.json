@@ -1,0 +1,1297 @@
+{
+  "schemaVersion": 2,
+  "id": "retirementPopulation",
+  "label": "Retirement: Population",
+  "description": "Coordination in transient social networks (Axtell and Epstein, 1999), from Ascape 5.6.1 edu.brook.retirement.Population; the Java version was implemented by Miles Parker from a C++ model by Robert Axtell. People aged 50 to 100 decide when to retire. A few are rational and retire as soon as they are eligible, a few retire at random (probability one half per year once eligible), and most imitate: they retire once at least half of the eligible, living people in their social network have retired (and at least one has). People are reborn at the youngest age when they pass the oldest, with a new strategy and a new network, drawn from people of about their own age. The lattice is 100 people in each of 51 cohorts, one row each, and its rows are a ring. Execution is by rule, as in the legacy model, whose comment says the result depends on it: with by-agent execution (agents age asynchronously) retirement often starts from the youngest cohorts; with by-rule execution the reported behaviour is obtained. Every person does Metabolism before anyone does Iterate. Departures from the legacy model: the legacy model keeps a person's age by its row, the row holding the youngest age moving up one row each period, so that its view (a relative view, rotated with it) shows the ages in order; here age is the person's own and rows are fixed cohorts, so the cohorts move through the ages in the view. People reborn at age 100 in the legacy model are first re-initialized with their row's age, still 100, and dead, then again a period later at 50; here they are reborn at 50 at once. Kept, though age is no longer kept by row: the rows are cohorts and the lattice is periodic, so the network of a newborn, drawn from the cohorts within an age difference of its own, takes in the cohorts just younger than it through the periodic boundary, as the legacy model's rows do. That changes the result, and it is the legacy model's own: over 24 seeds of the coded port, the retired share of the eligible at period 60 is 0.86 (deviation 0.18) with the periodic boundary, and 0.99 (deviation 0.003) when networks are drawn by a plain age difference instead, where a newborn finds only older people and retirement spreads faster. The legacy errors for fractions that add up to more than 1 and for a maximum network size below the minimum are not raised. Kept from the legacy model: everyone starts working whatever their age, so all older people are eligible at the start and retirement begins at once; death is found by age equality; dead people keep their network and are reborn only by passing 100; imitators count only eligible, living members in the sample but every retired member in the poll. Not carried: the commented-out age colouring, call-order colouring and network drawing.",
+  "language": "typescript",
+  "attributes": {
+    "minNetworkSize": {
+      "type": "integer",
+      "label": "Minimum network size",
+      "default": 10,
+      "min": 1,
+      "max": 100,
+      "description": "Fewest draws in a person's social network (the legacy minNetworkSize, 10)."
+    },
+    "maxNetworkSize": {
+      "type": "integer",
+      "label": "Maximum network size",
+      "default": 25,
+      "min": 1,
+      "max": 100,
+      "description": "Most draws in a person's social network (the legacy maxNetworkSize, 25). Not below the minimum."
+    },
+    "retirementEligibilityAge": {
+      "type": "integer",
+      "label": "Retirement eligibility age",
+      "default": 65,
+      "min": 50,
+      "max": 100,
+      "description": "Persons may retire from this age on (the legacy bean property retirementEligibilityAge, 65)."
+    },
+    "fractionRational": {
+      "type": "real",
+      "label": "Fraction rational",
+      "default": 0.1,
+      "min": 0,
+      "max": 1,
+      "description": "Share of persons who retire as soon as they are eligible (the legacy fractionRational, 0.10)."
+    },
+    "fractionRandom": {
+      "type": "real",
+      "label": "Fraction random",
+      "default": 0.05,
+      "min": 0,
+      "max": 1,
+      "description": "Share of persons who, once eligible, retire with probability one half each year (the legacy fractionRandom, 0.05)."
+    }
+  },
+  "acts": {
+    "build": {
+      "kind": "build",
+      "label": "Build",
+      "description": "Builds the lattice, one person in every site.",
+      "targets": [
+        "fillLattice"
+      ]
+    },
+    "fillLattice": {
+      "kind": "buildGrid",
+      "label": "Fill lattice",
+      "selected": "build",
+      "agents": [],
+      "space": "population",
+      "fillAgent": "person"
+    }
+  },
+  "agents": {
+    "person": {
+      "kind": "agent",
+      "label": "Person",
+      "pluralLabel": "People",
+      "description": "A person of the retirement model (the legacy Person), living in a fixed site of the lattice: its column is its place in its cohort and its row is its cohort. People are \"reborn\" (re-initialized) when they pass the oldest age, in the same site.",
+      "execution": {
+        "order": "rule",
+        "rules": [
+          "metabolism",
+          "iterate"
+        ]
+      },
+      "attributes": {
+        "strategy": {
+          "type": "state",
+          "label": "Strategy",
+          "gatherData": true,
+          "defaultOption": "imitator",
+          "description": "How the person decides to retire (the legacy strategy). Drawn at each birth.",
+          "options": {
+            "rational": {
+              "label": "Rational"
+            },
+            "imitator": {
+              "label": "Imitator"
+            },
+            "random": {
+              "label": "Random"
+            }
+          }
+        },
+        "status": {
+          "type": "state",
+          "label": "Status",
+          "gatherData": true,
+          "defaultOption": "working",
+          "description": "Working, retired or dead (the legacy status).",
+          "options": {
+            "working": {
+              "label": "Working"
+            },
+            "retired": {
+              "label": "Retired"
+            },
+            "dead": {
+              "label": "Dead"
+            }
+          }
+        },
+        "eligible": {
+          "type": "boolean",
+          "label": "Eligible",
+          "gatherData": true,
+          "description": "Whether the person is old enough to retire (the legacy eligible). It stays true once set, until rebirth."
+        },
+        "age": {
+          "type": "integer",
+          "label": "Age",
+          "default": 50,
+          "description": "The person's age, 50 to 100 (the legacy age)."
+        },
+        "deathAge": {
+          "type": "integer",
+          "label": "Death age",
+          "default": 100,
+          "description": "The age the person dies at, drawn at each birth (the legacy deathAge)."
+        },
+        "poll": {
+          "type": "integer",
+          "label": "Poll",
+          "description": "An imitator's count of the retired in its network, as of its latest decision (the legacy local poll)."
+        },
+        "sample": {
+          "type": "integer",
+          "label": "Sample",
+          "description": "An imitator's count of the eligible, living people in its network, as of its latest decision (the legacy local sample)."
+        }
+      },
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "label": "Initialize",
+          "space": "population",
+          "description": "The legacy Person.initialize, at the start: a person's starting age is the age of its row, its cohort (the legacy getAgeForRow: the youngest age, 50, in the first row, one year more in each row after it). Then the person is born as at every rebirth (Be born).",
+          "targets": [
+            "row"
+          ]
+        },
+        "row": {
+          "kind": "evaluate",
+          "selected": "start",
+          "function": "locationY",
+          "description": "The row the person is in, which is its cohort.",
+          "targets": [
+            "startingAge"
+          ]
+        },
+        "startingAge": {
+          "kind": "evaluate",
+          "selected": "start",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "row"
+            },
+            {
+              "literal": 50
+            }
+          ],
+          "description": "The youngest age, 50, plus the row.",
+          "targets": [
+            "setStartingAge"
+          ]
+        },
+        "setStartingAge": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "person.age",
+          "parameter": {
+            "evaluate": "startingAge"
+          },
+          "targets": [
+            "bornAtStart"
+          ]
+        },
+        "bornAtStart": {
+          "kind": "cause",
+          "selected": "start",
+          "result": "beBorn"
+        },
+        "beBorn": {
+          "kind": "perform",
+          "label": "Be born",
+          "space": "population",
+          "description": "What the legacy Person.initialize does at the start and at every rebirth, in its order: the person takes a strategy (a draw below the fraction rational makes it rational; a draw at or above one less the fraction random makes it random; otherwise it imitates), starts working and not eligible, draws the age it will die at (60 to 100), takes a new social network, and is dead at once if it is already that old and eligible if it is old enough. In the legacy model people are \"reborn\" in place: the same agent, re-initialized.",
+          "targets": [
+            "strategyDraw",
+            "working",
+            "notEligible",
+            "deathAgeDraw",
+            "oldTies",
+            "networkSize",
+            "deadAlready",
+            "eligibleAlready"
+          ]
+        },
+        "strategyDraw": {
+          "kind": "evaluate",
+          "selected": "beBorn",
+          "function": "randomUnit",
+          "description": "One draw decides the strategy (the legacy strategyChance, a float).",
+          "targets": [
+            "imitates"
+          ]
+        },
+        "imitates": {
+          "kind": "set",
+          "selected": "beBorn",
+          "attribute": "person.strategy",
+          "parameter": {
+            "option": "person.strategy.imitator"
+          },
+          "description": "Imitator, unless the draw makes the person rational or random after this.",
+          "targets": [
+            "drawnRational",
+            "drawnRandom"
+          ]
+        },
+        "drawnRational": {
+          "kind": "query",
+          "selected": "beBorn",
+          "function": "lesser",
+          "inputs": [
+            {
+              "evaluate": "strategyDraw"
+            },
+            {
+              "attribute": "fractionRational"
+            }
+          ],
+          "targets": [
+            "becomesRational"
+          ]
+        },
+        "becomesRational": {
+          "kind": "set",
+          "selected": "beBorn",
+          "attribute": "person.strategy",
+          "parameter": {
+            "option": "person.strategy.rational"
+          }
+        },
+        "randomFrom": {
+          "kind": "evaluate",
+          "selected": "beBorn",
+          "function": "sub",
+          "inputs": [
+            {
+              "constant": "unit"
+            },
+            {
+              "attribute": "fractionRandom"
+            }
+          ],
+          "description": "One less the fraction random: draws at or above it make a random person."
+        },
+        "drawnRandom": {
+          "kind": "query",
+          "selected": "beBorn",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "evaluate": "strategyDraw"
+            },
+            {
+              "evaluate": "randomFrom"
+            }
+          ],
+          "description": "The legacy \"else if\": with the fractions adding up to no more than 1 a draw is never both below the fraction rational and at or above one less the fraction random. The legacy model raises an error for fractions that add up to more; here the random strategy then wins the draws that are both.",
+          "targets": [
+            "becomesRandom"
+          ]
+        },
+        "becomesRandom": {
+          "kind": "set",
+          "selected": "beBorn",
+          "attribute": "person.strategy",
+          "parameter": {
+            "option": "person.strategy.random"
+          }
+        },
+        "working": {
+          "kind": "set",
+          "selected": "beBorn",
+          "attribute": "person.status",
+          "parameter": {
+            "option": "person.status.working"
+          }
+        },
+        "notEligible": {
+          "kind": "set",
+          "selected": "beBorn",
+          "attribute": "person.eligible",
+          "parameter": {
+            "constant": "false"
+          }
+        },
+        "deathAgeDraw": {
+          "kind": "evaluate",
+          "selected": "beBorn",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 60
+            },
+            {
+              "literal": 100
+            }
+          ],
+          "description": "The legacy randomInRange(60, 100), both ends included.",
+          "targets": [
+            "setDeathAge"
+          ]
+        },
+        "setDeathAge": {
+          "kind": "set",
+          "selected": "beBorn",
+          "attribute": "person.deathAge",
+          "parameter": {
+            "evaluate": "deathAgeDraw"
+          }
+        },
+        "oldTies": {
+          "kind": "select",
+          "selected": "beBorn",
+          "agent": "person",
+          "space": "network",
+          "description": "Every link of the person's former network (none at the start), one for each time its member was drawn. The legacy setNetwork replaces the list; here each link is removed. A link to the person from another's network stays, as in the legacy model.",
+          "targets": [
+            "oldTie",
+            "everyOldTie"
+          ]
+        },
+        "oldTie": {
+          "kind": "query",
+          "selected": "oldTies",
+          "function": "neighbor",
+          "targets": [
+            "formerTies"
+          ]
+        },
+        "everyOldTie": {
+          "kind": "query",
+          "selected": "oldTies",
+          "function": "all",
+          "targets": [
+            "formerTies"
+          ]
+        },
+        "formerTies": {
+          "kind": "all",
+          "selected": "oldTies",
+          "targets": [
+            "untie"
+          ]
+        },
+        "untie": {
+          "kind": "disconnect",
+          "selected": "beBorn",
+          "destination": "oldTies",
+          "within": "network"
+        },
+        "networkSize": {
+          "kind": "evaluate",
+          "selected": "beBorn",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minNetworkSize"
+            },
+            {
+              "attribute": "maxNetworkSize"
+            }
+          ],
+          "description": "How many draws the network is: the legacy randomInRange(minNetworkSize, maxNetworkSize), both ends included.",
+          "targets": [
+            "ageDifference"
+          ]
+        },
+        "ageDifference": {
+          "kind": "evaluate",
+          "selected": "beBorn",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 0
+            },
+            {
+              "literal": 5
+            }
+          ],
+          "description": "The age difference the network is drawn within: the legacy randomInRange(0, maxNetworkAgeDifference), whose maxAgeDifference is 5 and has no setter.",
+          "targets": [
+            "ties"
+          ]
+        },
+        "ties": {
+          "kind": "select",
+          "selected": "beBorn",
+          "agent": "person",
+          "space": "population",
+          "description": "The legacy calculateNetwork: as many draws as the network size, with replacement, from the people of the cohorts (rows) within the age difference of the person's own, never the person itself (the legacy findRandom in the rectangle of those rows across the lattice). A person drawn twice is in the network twice and counts twice. The lattice is periodic, so a newborn's network takes in the cohorts just younger than it, through the periodic boundary, as the legacy model's rows do: the people there are about to be reborn, within the age difference, after it.",
+          "targets": [
+            "cohortsNear",
+            "networkDraws"
+          ]
+        },
+        "cohortsNear": {
+          "kind": "query",
+          "selected": "ties",
+          "function": "withinExtents",
+          "inputs": [
+            {
+              "attribute": "population.width",
+              "selected": "beBorn"
+            },
+            {
+              "evaluate": "ageDifference"
+            }
+          ],
+          "description": "Every column (no column is farther than the width, measured the shorter way round), and the rows within the age difference, through the periodic boundary.",
+          "targets": [
+            "drawn"
+          ]
+        },
+        "networkDraws": {
+          "kind": "query",
+          "selected": "ties",
+          "function": "draw",
+          "inputs": [
+            {
+              "evaluate": "networkSize"
+            }
+          ],
+          "targets": [
+            "drawn"
+          ]
+        },
+        "drawn": {
+          "kind": "all",
+          "selected": "ties",
+          "targets": [
+            "tie"
+          ]
+        },
+        "tie": {
+          "kind": "connect",
+          "selected": "beBorn",
+          "destination": "ties",
+          "within": "network"
+        },
+        "deadAlready": {
+          "kind": "query",
+          "selected": "beBorn",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "person.age"
+            },
+            {
+              "attribute": "person.deathAge"
+            }
+          ],
+          "targets": [
+            "diesAtBirth"
+          ]
+        },
+        "diesAtBirth": {
+          "kind": "set",
+          "selected": "beBorn",
+          "attribute": "person.status",
+          "parameter": {
+            "option": "person.status.dead"
+          }
+        },
+        "eligibleAlready": {
+          "kind": "query",
+          "selected": "beBorn",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "person.age"
+            },
+            {
+              "attribute": "retirementEligibilityAge"
+            }
+          ],
+          "targets": [
+            "eligibleAtBirth"
+          ]
+        },
+        "eligibleAtBirth": {
+          "kind": "set",
+          "selected": "beBorn",
+          "attribute": "person.eligible",
+          "parameter": {
+            "constant": "true"
+          }
+        },
+        "metabolism": {
+          "kind": "rule",
+          "label": "Metabolism",
+          "space": "population",
+          "description": "The legacy metabolism: a person of the oldest age, 100, is reborn at the youngest, 50; anyone else is a year older, and dead on reaching the age drawn for its death. Then a person old enough is eligible to retire.",
+          "targets": [
+            "oldest",
+            "eligibleNow"
+          ]
+        },
+        "oldest": {
+          "kind": "query",
+          "selected": "metabolism",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "person.age"
+            },
+            {
+              "literal": 100
+            }
+          ],
+          "targets": [
+            "young",
+            "notOldest"
+          ]
+        },
+        "young": {
+          "kind": "set",
+          "selected": "metabolism",
+          "attribute": "person.age",
+          "parameter": {
+            "literal": 50
+          },
+          "targets": [
+            "reborn"
+          ]
+        },
+        "reborn": {
+          "kind": "cause",
+          "selected": "metabolism",
+          "result": "beBorn"
+        },
+        "notOldest": {
+          "kind": "none",
+          "selected": "metabolism",
+          "targets": [
+            "aYearOlder"
+          ]
+        },
+        "aYearOlder": {
+          "kind": "evaluate",
+          "selected": "metabolism",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "person.age"
+            }
+          ],
+          "targets": [
+            "older"
+          ]
+        },
+        "older": {
+          "kind": "set",
+          "selected": "metabolism",
+          "attribute": "person.age",
+          "parameter": {
+            "evaluate": "aYearOlder"
+          },
+          "targets": [
+            "deathAgeReached"
+          ]
+        },
+        "deathAgeReached": {
+          "kind": "query",
+          "selected": "metabolism",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "person.age"
+            },
+            {
+              "attribute": "person.deathAge"
+            }
+          ],
+          "description": "Death is found by equality, as in the legacy model.",
+          "targets": [
+            "dies"
+          ]
+        },
+        "dies": {
+          "kind": "set",
+          "selected": "metabolism",
+          "attribute": "person.status",
+          "parameter": {
+            "option": "person.status.dead"
+          }
+        },
+        "eligibleNow": {
+          "kind": "query",
+          "selected": "metabolism",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "person.age"
+            },
+            {
+              "attribute": "retirementEligibilityAge"
+            }
+          ],
+          "targets": [
+            "becomesEligible"
+          ]
+        },
+        "becomesEligible": {
+          "kind": "set",
+          "selected": "metabolism",
+          "attribute": "person.eligible",
+          "parameter": {
+            "constant": "true"
+          }
+        },
+        "iterate": {
+          "kind": "rule",
+          "label": "Iterate",
+          "space": "population",
+          "description": "The legacy iterate: an eligible person still working decides whether to retire, by its strategy. A rational person retires; a random one retires if a draw is above one half; an imitator retires if anyone in its network has retired and the retired are at least half of the eligible people of its network who are alive. Imitators count only eligible, living members in the sample but every retired member in the poll, as in the legacy model.",
+          "targets": [
+            "eligible"
+          ]
+        },
+        "eligible": {
+          "kind": "query",
+          "selected": "iterate",
+          "function": "identity",
+          "inputs": [
+            {
+              "attribute": "person.eligible"
+            }
+          ],
+          "targets": [
+            "stillWorking"
+          ]
+        },
+        "stillWorking": {
+          "kind": "query",
+          "selected": "iterate",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "person.status"
+            },
+            {
+              "option": "person.status.working"
+            }
+          ],
+          "targets": [
+            "rational",
+            "random",
+            "imitator"
+          ]
+        },
+        "rational": {
+          "kind": "query",
+          "selected": "iterate",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "person.strategy"
+            },
+            {
+              "option": "person.strategy.rational"
+            }
+          ],
+          "targets": [
+            "retiresAtOnce"
+          ]
+        },
+        "retiresAtOnce": {
+          "kind": "set",
+          "selected": "iterate",
+          "attribute": "person.status",
+          "parameter": {
+            "option": "person.status.retired"
+          }
+        },
+        "random": {
+          "kind": "query",
+          "selected": "iterate",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "person.strategy"
+            },
+            {
+              "option": "person.strategy.random"
+            }
+          ],
+          "targets": [
+            "coin"
+          ]
+        },
+        "coin": {
+          "kind": "evaluate",
+          "selected": "iterate",
+          "function": "randomUnit",
+          "targets": [
+            "heads"
+          ]
+        },
+        "heads": {
+          "kind": "query",
+          "selected": "iterate",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "coin"
+            },
+            {
+              "literal": 0.5
+            }
+          ],
+          "targets": [
+            "retiresByChance"
+          ]
+        },
+        "retiresByChance": {
+          "kind": "set",
+          "selected": "iterate",
+          "attribute": "person.status",
+          "parameter": {
+            "option": "person.status.retired"
+          }
+        },
+        "imitator": {
+          "kind": "query",
+          "selected": "iterate",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "person.strategy"
+            },
+            {
+              "option": "person.strategy.imitator"
+            }
+          ],
+          "description": "The poll and the sample are counted afresh, then the decision is taken: the branches run in the order of the acts.",
+          "targets": [
+            "clearPoll",
+            "clearSample",
+            "polled",
+            "sampled",
+            "anyRetired"
+          ]
+        },
+        "clearPoll": {
+          "kind": "set",
+          "selected": "iterate",
+          "attribute": "person.poll",
+          "parameter": {
+            "constant": "zero"
+          }
+        },
+        "clearSample": {
+          "kind": "set",
+          "selected": "iterate",
+          "attribute": "person.sample",
+          "parameter": {
+            "constant": "zero"
+          }
+        },
+        "polled": {
+          "kind": "select",
+          "selected": "iterate",
+          "agent": "person",
+          "space": "network",
+          "description": "Each member of the network who has retired, once for each time it was drawn.",
+          "targets": [
+            "pollMember",
+            "pollEvery",
+            "pollRetired"
+          ]
+        },
+        "pollMember": {
+          "kind": "query",
+          "selected": "polled",
+          "function": "neighbor",
+          "targets": [
+            "pollCounted"
+          ]
+        },
+        "pollEvery": {
+          "kind": "query",
+          "selected": "polled",
+          "function": "all",
+          "targets": [
+            "pollCounted"
+          ]
+        },
+        "pollRetired": {
+          "kind": "query",
+          "selected": "polled",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "person.status"
+            },
+            {
+              "option": "person.status.retired"
+            }
+          ],
+          "targets": [
+            "pollCounted"
+          ]
+        },
+        "pollCounted": {
+          "kind": "all",
+          "selected": "polled",
+          "targets": [
+            "pollOneMore"
+          ]
+        },
+        "pollOneMore": {
+          "kind": "evaluate",
+          "selected": "iterate",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "person.poll"
+            }
+          ],
+          "targets": [
+            "countPoll"
+          ]
+        },
+        "countPoll": {
+          "kind": "set",
+          "selected": "iterate",
+          "attribute": "person.poll",
+          "parameter": {
+            "evaluate": "pollOneMore"
+          }
+        },
+        "sampled": {
+          "kind": "select",
+          "selected": "iterate",
+          "agent": "person",
+          "space": "network",
+          "description": "Each member of the network who is eligible and not dead, once for each time it was drawn.",
+          "targets": [
+            "sampleMember",
+            "sampleEvery",
+            "sampleEligible",
+            "sampleAlive"
+          ]
+        },
+        "sampleMember": {
+          "kind": "query",
+          "selected": "sampled",
+          "function": "neighbor",
+          "targets": [
+            "sampleCounted"
+          ]
+        },
+        "sampleEvery": {
+          "kind": "query",
+          "selected": "sampled",
+          "function": "all",
+          "targets": [
+            "sampleCounted"
+          ]
+        },
+        "sampleEligible": {
+          "kind": "query",
+          "selected": "sampled",
+          "function": "identity",
+          "inputs": [
+            {
+              "attribute": "person.eligible"
+            }
+          ],
+          "targets": [
+            "sampleCounted"
+          ]
+        },
+        "sampleAlive": {
+          "kind": "query",
+          "selected": "sampled",
+          "function": "different",
+          "inputs": [
+            {
+              "attribute": "person.status"
+            },
+            {
+              "option": "person.status.dead"
+            }
+          ],
+          "targets": [
+            "sampleCounted"
+          ]
+        },
+        "sampleCounted": {
+          "kind": "all",
+          "selected": "sampled",
+          "targets": [
+            "sampleOneMore"
+          ]
+        },
+        "sampleOneMore": {
+          "kind": "evaluate",
+          "selected": "iterate",
+          "function": "increment",
+          "inputs": [
+            {
+              "attribute": "person.sample"
+            }
+          ],
+          "targets": [
+            "countSample"
+          ]
+        },
+        "countSample": {
+          "kind": "set",
+          "selected": "iterate",
+          "attribute": "person.sample",
+          "parameter": {
+            "evaluate": "sampleOneMore"
+          }
+        },
+        "anyRetired": {
+          "kind": "query",
+          "selected": "iterate",
+          "function": "different",
+          "inputs": [
+            {
+              "attribute": "person.poll"
+            },
+            {
+              "constant": "zero"
+            }
+          ],
+          "targets": [
+            "halfSample"
+          ]
+        },
+        "halfSample": {
+          "kind": "evaluate",
+          "selected": "iterate",
+          "function": "div",
+          "inputs": [
+            {
+              "attribute": "person.sample"
+            },
+            {
+              "literal": 2,
+              "type": "real"
+            }
+          ],
+          "description": "Half the sample, as a real number (the legacy sample / 2.0).",
+          "targets": [
+            "enoughRetired"
+          ]
+        },
+        "enoughRetired": {
+          "kind": "query",
+          "selected": "iterate",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "person.poll"
+            },
+            {
+              "evaluate": "halfSample"
+            }
+          ],
+          "targets": [
+            "retiresByImitation"
+          ]
+        },
+        "retiresByImitation": {
+          "kind": "set",
+          "selected": "iterate",
+          "attribute": "person.status",
+          "parameter": {
+            "option": "person.status.retired"
+          }
+        }
+      },
+      "styles": {
+        "personStyle": {
+          "kind": "2d",
+          "label": "Person Style",
+          "description": "The legacy Person.getColor: rational people magenta and random ones yellow; imitators blue while working, red retired and white dead.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "population",
+              "targets": [
+                "lookRational",
+                "lookRandom",
+                "lookImitator"
+              ]
+            },
+            "lookRational": {
+              "kind": "query",
+              "selected": "look",
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "person.strategy"
+                },
+                {
+                  "option": "person.strategy.rational"
+                }
+              ],
+              "targets": [
+                "magenta"
+              ]
+            },
+            "magenta": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 1,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                }
+              ],
+              "targets": [
+                "fillMagenta"
+              ]
+            },
+            "fillMagenta": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "graphicFill"
+            },
+            "lookRandom": {
+              "kind": "query",
+              "selected": "look",
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "person.strategy"
+                },
+                {
+                  "option": "person.strategy.random"
+                }
+              ],
+              "targets": [
+                "yellow"
+              ]
+            },
+            "yellow": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 1,
+                  "type": "real"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ],
+              "targets": [
+                "fillYellow"
+              ]
+            },
+            "fillYellow": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "graphicFill"
+            },
+            "lookImitator": {
+              "kind": "query",
+              "selected": "look",
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "person.strategy"
+                },
+                {
+                  "option": "person.strategy.imitator"
+                }
+              ],
+              "targets": [
+                "lookWorking",
+                "lookRetired",
+                "lookDead"
+              ]
+            },
+            "lookWorking": {
+              "kind": "query",
+              "selected": "look",
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "person.status"
+                },
+                {
+                  "option": "person.status.working"
+                }
+              ],
+              "targets": [
+                "blue"
+              ]
+            },
+            "blue": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                }
+              ],
+              "targets": [
+                "fillBlue"
+              ]
+            },
+            "fillBlue": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "graphicFill"
+            },
+            "lookRetired": {
+              "kind": "query",
+              "selected": "look",
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "person.status"
+                },
+                {
+                  "option": "person.status.retired"
+                }
+              ],
+              "targets": [
+                "red"
+              ]
+            },
+            "red": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 1,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ],
+              "targets": [
+                "fillRed"
+              ]
+            },
+            "fillRed": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "graphicFill"
+            },
+            "lookDead": {
+              "kind": "query",
+              "selected": "look",
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "person.status"
+                },
+                {
+                  "option": "person.status.dead"
+                }
+              ],
+              "targets": [
+                "white"
+              ]
+            },
+            "white": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "literal": 1,
+                  "type": "real"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                },
+                {
+                  "literal": 1,
+                  "type": "real"
+                }
+              ],
+              "targets": [
+                "fillWhite"
+              ]
+            },
+            "fillWhite": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "graphicFill"
+            }
+          }
+        }
+      }
+    }
+  },
+  "spaces": {
+    "population": {
+      "kind": "grid",
+      "label": "Population",
+      "description": "The legacy lattice: 100 people (the cohort size) in each of 51 rows, one for each age from 50 to 100, with a Moore neighbourhood, joined at the edges (Array2DMoore, periodic). Rows are cohorts: the people of a row are of one age, and the rows are a ring, the cohort after the oldest being the youngest.",
+      "borderRule": "periodic",
+      "neighborhood": "moore",
+      "dimensions": [
+        "width",
+        "height"
+      ],
+      "attributes": {
+        "width": {
+          "type": "integer",
+          "label": "Cohort size",
+          "default": 100,
+          "min": 100,
+          "max": 100,
+          "description": "People in each cohort (the legacy cohortSize, 100, which has no setter)."
+        },
+        "height": {
+          "type": "integer",
+          "label": "Cohorts",
+          "default": 51,
+          "min": 51,
+          "max": 51,
+          "description": "One row for each age from 50 to 100 (the legacy getAgeSpan)."
+        }
+      }
+    },
+    "network": {
+      "kind": "network",
+      "label": "Social networks",
+      "directed": true,
+      "multipleLinks": true,
+      "description": "Each person's social network: links from the person to the people drawn for it (the legacy network list of the person). A person drawn twice is linked twice. Links are directed: being in another's network puts no one in one's own."
+    }
+  }
+}

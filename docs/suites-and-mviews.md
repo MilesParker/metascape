@@ -84,7 +84,6 @@ const mscapeEntry = z.strictObject({
   mview: file('.mview.json').optional(), // in place of the suite's
   runSpecs: z.array(z.union([file('.run.json'), runSpecSchema])).optional(), // files, or inline
   runSpec: z.union([file('.run.json'), runSpecSchema]).optional(), // the run it runs by, unless another is chosen
-  methods: moduleRef.optional(), // hand-written method implementations (R21)
 });
 
 const codedEntry = z.strictObject({ ...entryShape, module: moduleRef });
@@ -346,13 +345,14 @@ left. System dynamics (SIR) and the Anasazi models have no mscape version and st
   entries name the module (`chapter-2.ts#gasII1`) and may add provenance and tags; the model's name,
   description and provenance stay in the module, with the model. The 19 coded suites have no
   `index.ts`. Recorded in `docs/roadmap.md`.
-- **Hand-written method implementations** (`StupidModel5.methods.ts`, named by the entry's `methods`),
-  until it is decided how method acts are fenced.
+- **Method implementations**, in the methods folders `models/methods/<org>/<suite>/`, which mirror
+  the suite folders; a method act is implemented by the export of its name (R21, `docs/methods.md`).
+  The suite file names no method code.
 - **Tests** (`mscape.test.ts` and the like).
 - **The loader** (`models/catalog`: discovery, loading, `fromMscape`) and the catalogue's own tests.
 - **Studio's own choices**: which models it introduces first, how it names a source on a card.
 
-No mscape suite folder has a `.ts` file other than tests and method implementations.
+No mscape suite folder has a `.ts` file other than tests.
 
 ## The example: Brookings Sugarscape (mscape)
 

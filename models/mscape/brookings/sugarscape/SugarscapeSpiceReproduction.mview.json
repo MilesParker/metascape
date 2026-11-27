@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "sugarscapeSpiceReproduction",
+  "extends": "sugarscapeSpice",
+  "label": "Sugarscape, sugar and spice with reproduction",
+  "description": "How IV-e is shown, as the coded port shows it: as the models of sugar and spice, for its sexual spice agents.",
+  "replace": {
+    "views.population.series": [
+      {
+        "measure": "count",
+        "agent": "sexualSpiceAgent",
+        "label": "Population"
+      }
+    ],
+    "views.stocks.series": [
+      {
+        "measure": "average",
+        "agent": "sexualSpiceAgent",
+        "attribute": "sugar",
+        "label": "Sugar"
+      },
+      {
+        "measure": "average",
+        "agent": "sexualSpiceAgent",
+        "attribute": "spice",
+        "label": "Spice"
+      }
+    ],
+    "views.mrs.series": [
+      {
+        "measure": "average",
+        "agent": "sexualSpiceAgent",
+        "attribute": "mrs",
+        "label": "Mean MRS"
+      }
+    ]
+  }
+}

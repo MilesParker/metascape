@@ -40,7 +40,9 @@ it:
   the exit's tests as one expression in the interpreter's order and with its short cuts, then the
   choice (`R.pick`, or the ties of `nearest`, `minimize` and `maximize`) and the exit's flow for
   each agent chosen. The nearest of a grid's cells is found by the interpreter's own search by
-  rank (`nearestCells`, below), with the tests as a function of the candidate.
+  rank (`nearestCells`, below), with the tests as a function of the candidate. A select's else (a `none` fed
+  only by its spatial terms) becomes an `if` on the candidates found being none, around the flow past it
+  on an arrival of its own.
 - **Calls of core functions** that are hot and simple (comparisons, arithmetic, Java's integer
   arithmetic, `random*`, `timeNow`, `java.lang.Math`) are written out by templates
   (`templates.ts`), keyed by function ID and used only when the function's implementation is the
@@ -54,11 +56,16 @@ it:
   so watches run as before; reads of derived attributes go through `RunState.read`. Reads of other
   attributes go straight to the holder's values unless a derived value is being worked out (when
   reads must be recorded).
-- **Method acts.** A method's implementation, a TypeScript function given to `compileModel`, is
-  passed to the generated code as a constant and called. A method body held as text in the model
+- **Method acts.** A method's implementation, the bundled method of its name in its suite's
+  methods folder, given to `compileModel` (R21, `docs/methods.md`), is passed to the generated
+  code as a constant and called. A method body held as text in the model
   stays under D2: it is compiled only if `allowMethodBodies` is set, exactly as for the interpreter,
   and the function made from it is passed as a constant. The body's text never goes into generated
   code.
+- **Value methods.** A call of a suite's value method (R21, `docs/methods.md`) is a call of a
+  function through its implementation, passed as a constant, as for any function that is not a core
+  one. A value method is pure, so a selection may call it for each candidate, as it may a pure core
+  function.
 
 The diffuse act stays the interpreter's rule (`interpreter.ts`), made faster for both modes.
 

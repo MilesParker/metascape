@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "emergenceOfFirms",
+  "label": "Emergence of Firms",
+  "description": "How Emergence of Firms is shown: the firms in their slots by average effort and by output per member, the distribution of firm sizes, and the number and size of firms, effort and output over time, as the coded port's views.",
+  "summary": "Employees choose how hard to work and which firm to work in; firms form and grow into a skewed size distribution.",
+  "views": {
+    "effort": {
+      "kind": "space",
+      "description": "Each firm in its slot, coloured by its members' average effort (legacy Firm Effort view). Empty slots are white.",
+      "space": "slots",
+      "title": "Firm Effort",
+      "style": "effortStyle",
+      "occupantShape": "square",
+      "background": "#ffffff",
+      "role": "stage",
+      "legend": [
+        { "color": "#00ff00", "label": "Full effort", "mark": "agent" },
+        { "color": "#008080", "label": "Half effort", "mark": "agent" },
+        { "color": "#0000ff", "label": "No effort", "mark": "agent" },
+        { "color": "#ffffff", "label": "No firm" }
+      ]
+    },
+    "output": {
+      "kind": "space",
+      "description": "Each firm in its slot, coloured by its output per member over the greatest of any firm (legacy Firm Output view).",
+      "space": "slots",
+      "title": "Firm Output",
+      "style": "outputStyle",
+      "occupantShape": "square",
+      "background": "#ffffff",
+      "legend": [
+        { "color": "#00ff00", "label": "Most output per member", "mark": "agent" },
+        { "color": "#ff0000", "label": "Least output per member", "mark": "agent" },
+        { "color": "#ffffff", "label": "No firm" }
+      ]
+    },
+    "employment": {
+      "kind": "space",
+      "space": "employment",
+      "hidden": true,
+      "description": "The links of employment are not drawn: the firm views show the firms."
+    },
+    "sizes": {
+      "kind": "histogram",
+      "title": "Firm sizes",
+      "description": "How many firms have each number of members, in 25 bins from 1 to 101 (as the coded port, for 500 employees); larger firms count in the last bin.",
+      "agent": "firm",
+      "attribute": "size",
+      "bins": 25,
+      "min": 1,
+      "max": 101,
+      "color": "#008080"
+    },
+    "firmsAndSize": {
+      "kind": "chart",
+      "title": "Firms and their size",
+      "description": "The number of firms, and their mean and greatest size.",
+      "yMin": 0,
+      "series": [
+        { "measure": "count", "agent": "firm", "label": "Firms" },
+        { "measure": "average", "agent": "firm", "attribute": "size", "label": "Mean size" },
+        { "measure": "maximum", "agent": "firm", "attribute": "size", "label": "Largest size" }
+      ]
+    },
+    "effortAndOutput": {
+      "kind": "chart",
+      "title": "Effort and unit output",
+      "description": "The employees' mean effort, and the firms' mean and greatest output per member (legacy Firm Unit Output statistics).",
+      "yMin": 0,
+      "series": [
+        { "measure": "average", "agent": "employee", "attribute": "effort", "label": "Mean effort" },
+        { "measure": "average", "agent": "firm", "attribute": "unitOutput", "label": "Mean unit output" },
+        { "measure": "maximum", "agent": "firm", "attribute": "unitOutput", "label": "Most unit output" }
+      ]
+    }
+  },
+  "measures": [
+    { "measure": "deviation", "agent": "firm", "attribute": "size" },
+    { "measure": "minimum", "agent": "firm", "attribute": "unitOutput" }
+  ]
+}

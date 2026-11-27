@@ -54,7 +54,7 @@ export const networkParameters = {
 
 /** Retirement timing with random, age-local social networks. */
 export const population = defineModel({
-  name: 'Retirement: Population',
+  name: 'Retirement: Population (coded)',
   description:
     'Agents decide when to retire: a few are rational and retire as soon as they are eligible, a few retire at random, and most imitate, retiring once at least half of the eligible people in their social network have retired. Networks are redrawn at each rebirth from people of a similar age.',
   provenance: {

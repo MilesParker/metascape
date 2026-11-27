@@ -449,3 +449,40 @@ describe('Graph as the space of host cells', () => {
     expect(lonely.net.away(lonely.nodes[2]!, lonely.nodes[0]!)).toBeUndefined();
   });
 });
+
+describe('Graph with multiple links', () => {
+  it('counts each link between two agents on its own, and removes them one at a time', () => {
+    const { agents } = makeAgents(3);
+    const [a, b, c] = agents as [Agent, Agent, Agent];
+    const net = graph({ directed: true, multipleLinks: true });
+    expect(net.connect(a, b)).toBe(true);
+    expect(net.connect(a, c)).toBe(true);
+    expect(net.connect(a, b)).toBe(true);
+    expect(net.connect(a, a)).toBe(false);
+    expect(ids(net.neighbors(a))).toEqual(ids([b, b, c]));
+    expect(net.degree(a)).toBe(3);
+    expect(net.edgeCount).toBe(3);
+    expect(ids(net.neighbors(b))).toEqual([]);
+    expect(ids(net.findWithin(a, 1))).toEqual(ids([b, c]));
+    expect(net.disconnect(a, b)).toBe(true);
+    expect(ids(net.neighbors(a))).toEqual(ids([b, c]));
+    expect(net.disconnect(a, b)).toBe(true);
+    expect(net.disconnect(a, b)).toBe(false);
+    expect(ids(net.neighbors(a))).toEqual(ids([c]));
+  });
+
+  it('keeps both ends of an undirected link in step, and forgets an agent', () => {
+    const { agents } = makeAgents(2);
+    const [a, b] = agents as [Agent, Agent];
+    const net = graph({ multipleLinks: true });
+    net.connect(a, b);
+    net.connect(b, a);
+    expect(ids(net.neighbors(a))).toEqual(ids([b, b]));
+    expect(ids(net.neighbors(b))).toEqual(ids([a, a]));
+    expect(net.edgeCount).toBe(2);
+    net.disconnectAll(b);
+    expect(ids(net.neighbors(a))).toEqual([]);
+    net.connect(a, b);
+    expect(ids(net.neighbors(a))).toEqual(ids([b]));
+  });
+});

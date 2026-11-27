@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "brookings-sugarscape",
   "name": "Sugarscape",
-  "description": "Epstein and Axtell's Sugarscape as implemented in Ascape: foraging and growback (II-1 to II-3), neighbour networks, migration, seasons and pollution (II-5 to II-8), written as mscape models.",
+  "description": "Epstein and Axtell's Sugarscape as implemented in Ascape: foraging and growback (II-1 to II-3), wealth deciles (II-4), neighbour networks, migration, seasons and pollution (II-5 to II-8), sugar and spice without trade (Spice II-1, Spice II-2 and IV-1), sexual reproduction and cultural transmission (III-2, III-3 and III-6), and trade (IV-a to IV-i), written as mscape models.",
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
@@ -41,6 +41,14 @@
       }
     },
     {
+      "file": "SugarscapeII4.mscape.json",
+      "mview": "SugarscapeII4.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_4",
+        "note": "GAS_II_4 extends GAS_III_2, so reproduction and old age are part of it, as in the legacy code. Written in mscape models and run by the interpreter; see the coded port beside it."
+      }
+    },
+    {
       "file": "SugarscapeII5.mscape.json",
       "provenance": {
         "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_5"
@@ -69,6 +77,120 @@
         "note": "Starts with 400 agents (GAS_Base.scapeSetup overrides the 300 set in createScape). Written in mscape models and run by the interpreter; see the coded port beside it."
       },
       "mview": "SugarscapeII8.mview.json"
+    },
+    {
+      "file": "SugarscapeSpiceII1.mscape.json",
+      "mview": "SugarscapeSpice.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.Spice_II_1",
+        "note": "Agents die only when out of sugar (the legacy class uses DEATH_STARVATION_RULE). Written in mscape models and run by the interpreter; see the coded port beside it."
+      }
+    },
+    {
+      "file": "SugarscapeSpiceII2.mscape.json",
+      "mview": "SugarscapeSpice.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.Spice_II_2",
+        "note": "Kept legacy behaviour: only SUGAR_GROW_BACK_1_RULE is installed, so spice never regrows. Written in mscape models and run by the interpreter; see the coded port beside it."
+      }
+    },
+    {
+      "file": "SugarscapeIII2.mscape.json",
+      "mview": "SugarscapeIII2.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_III_2"
+      }
+    },
+    {
+      "file": "SugarscapeIII3.mscape.json",
+      "mview": "SugarscapeIII3.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_III_3"
+      }
+    },
+    {
+      "file": "SugarscapeIII6.mscape.json",
+      "mview": "SugarscapeIII6.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_III_6",
+        "note": "Starts with 400 agents (GAS_Base.scapeSetup overrides the 300 set in createScape). Agents do not die of old age. Written in mscape models and run by the interpreter; see the coded port beside it."
+      }
+    },
+    {
+      "file": "SugarscapeIV1.mscape.json",
+      "mview": "SugarscapeSpice.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_1"
+      }
+    },
+    {
+      "file": "SugarscapeIVa.mscape.json",
+      "mview": "SugarscapeTrade.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_a"
+      }
+    },
+    {
+      "file": "SugarscapeIVb.mscape.json",
+      "mview": "SugarscapeTrade.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_b",
+        "note": "Kept legacy behaviour: Exchange2 with no price makes the one-unit trade, so the big trade is one unit. Written in mscape models and run by the interpreter; see the coded port beside it."
+      }
+    },
+    {
+      "file": "SugarscapeIVc.mscape.json",
+      "mview": "SugarscapeTrade.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_c",
+        "note": "With exactly one neighbour the legacy TradeT3 throws a ClassCastException; this model, like the coded port, trades with that neighbour. Written in mscape models and run by the interpreter; see the coded port beside it."
+      }
+    },
+    {
+      "file": "SugarscapeIVd.mscape.json",
+      "mview": "SugarscapeNegotiation.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_d",
+        "note": "As in the legacy class, no growback rule is installed, so the landscape is eaten out. Written in mscape models and run by the interpreter; see the coded port beside it."
+      }
+    },
+    {
+      "file": "SugarscapeIVe.mscape.json",
+      "mview": "SugarscapeSpiceReproduction.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_e",
+        "note": "Agents age two periods each period (kept legacy behaviour), and the population dies out within about 60 periods. Written in mscape models and run by the interpreter; see the coded port beside it."
+      }
+    },
+    {
+      "file": "SugarscapeIVf.mscape.json",
+      "mview": "SugarscapeSpiceReproductionTrade.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_f",
+        "note": "Kept legacy behaviour: the agents are negotiating agents, so each unit is offered at their own MRS over or times 2, not at the geometric mean. Written in mscape models and run by the interpreter; see the coded port beside it."
+      }
+    },
+    {
+      "file": "SugarscapeIVg.mscape.json",
+      "mview": "SugarscapeSpiceReproductionTrade.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_g"
+      }
+    },
+    {
+      "file": "SugarscapeIVh.mscape.json",
+      "mview": "SugarscapeSpiceReproductionTrade.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_h",
+        "note": "With exactly one neighbour the legacy TradeT3 throws a ClassCastException; this model, like the coded port, trades with that neighbour. Written in mscape models and run by the interpreter; see the coded port beside it."
+      }
+    },
+    {
+      "file": "SugarscapeIVi.mscape.json",
+      "mview": "SugarscapeSpiceReproductionTrade.mview.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_i"
+      }
     }
   ]
 }

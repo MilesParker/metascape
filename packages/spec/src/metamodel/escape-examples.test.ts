@@ -2,26 +2,23 @@
 /// <reference types="node" />
 import { RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
-import type { MethodImplementations } from './method';
-import { methods as stupidModel5 } from '../../../../models/mscape/amp/stupid-model/StupidModel5.methods';
-import { ampFiles, readAmp } from '../amp-examples';
+import { ampFiles, ampMethods, readAmp } from '../amp-examples';
 import { compileModel } from './interpreter';
-import { MethodCodeError } from './model-index';
 import { InterpAgent } from './runtime';
-import { parseModel } from './schema';
+import { ModelFormatError, parseModel } from './schema';
 
 // The Escape examples of AMP, as the translation (../metaabm) writes them.
 
-/** The hand-written implementations of the examples' methods, by example. */
-const exampleMethods: Record<string, MethodImplementations> = { StupidModel5: stupidModel5 };
 const examples = ampFiles('.mscape.json').map((name) => name.slice(0, -'.mscape.json'.length));
 
 const load = (name: string) => parseModel(JSON.parse(readAmp(`${name}.mscape.json`)));
 
 describe('the Escape examples, interpreted', () => {
   describe.each(examples)('%s', (name) => {
-    it('runs, the same from the same seed', () => {
-      const model = compileModel(load(name), { methods: exampleMethods[name] ?? {} });
+    it('runs, the same from the same seed', async () => {
+      const model = compileModel(load(name), {
+        methods: await ampMethods(`${name}.mscape.json`),
+      });
       const run = (seed: number) => {
         const root = new RootScape(model, { seed });
         root.run(20);
@@ -101,12 +98,10 @@ describe('what the Escape examples do', () => {
   });
 });
 
-describe('a method implemented beside the model (R21)', () => {
-  it("runs StupidModel5's ConsumeFood, ported from Java as a function, with method bodies off", () => {
-    const root = new RootScape(
-      compileModel(load('StupidModel5'), { methods: exampleMethods['StupidModel5']! }),
-      { seed: 3 },
-    );
+describe("a method implementation of the suite's methods (R21)", () => {
+  it("runs StupidModel5's ConsumeFood, ported from Java, with method bodies off", async () => {
+    const methods = await ampMethods('StupidModel5.mscape.json');
+    const root = new RootScape(compileModel(load('StupidModel5'), { methods }), { seed: 3 });
     root.run(5);
     const sizes = tally(root, 'bug', 'size') as number[];
     expect(sizes).toHaveLength(100);
@@ -115,8 +110,10 @@ describe('a method implemented beside the model (R21)', () => {
     expect(new Set(sizes).size).toBeGreaterThan(1);
   });
 
-  it('is required: without it the model does not compile, and says which method', () => {
-    expect(() => compileModel(load('StupidModel5'))).toThrow(MethodCodeError);
-    expect(() => compileModel(load('StupidModel5'))).toThrow(/`bug: consumeFood`/);
+  it('is required: without it the model does not compile, and says which act lacks it', () => {
+    expect(() => compileModel(load('StupidModel5'))).toThrow(ModelFormatError);
+    expect(() => compileModel(load('StupidModel5'))).toThrow(
+      /agents\.bug\.acts\.consumeFood: The method `consumeFood` has no implementation/,
+    );
   });
 });

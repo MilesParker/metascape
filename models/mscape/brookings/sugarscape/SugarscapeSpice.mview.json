@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "sugarscapeSpice",
+  "label": "Sugarscape, sugar and spice",
+  "description": "How the sugar and spice models are shown, as the coded ports show them: the lattice coloured by sugar or spice with the agents on it, and charts of the population, of the sugar and spice the agents hold, and of their mean MRS.",
+  "views": {
+    "lattice": {
+      "kind": "space",
+      "description": "The lattice from above. The colours come from the styles of the model: a cell is pink by its spice where it has more spice than sugar, else yellow by its sugar, and agents are red.",
+      "space": "lattice",
+      "legend": [
+        {
+          "color": "#ff0000",
+          "label": "Agent",
+          "mark": "agent"
+        },
+        {
+          "color": "#ffafaf",
+          "label": "Most spice"
+        },
+        {
+          "color": "#805858",
+          "label": "Some spice"
+        },
+        {
+          "color": "#ffff00",
+          "label": "Most sugar"
+        },
+        {
+          "color": "#808000",
+          "label": "Some sugar"
+        },
+        {
+          "color": "#000000",
+          "label": "No sugar"
+        }
+      ]
+    },
+    "population": {
+      "kind": "chart",
+      "description": "How many agents are alive.",
+      "title": "Population",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "spiceAgent",
+          "label": "Population"
+        }
+      ]
+    },
+    "stocks": {
+      "kind": "chart",
+      "description": "The mean sugar and the mean spice the agents hold.",
+      "title": "Mean sugar and spice held",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "spiceAgent",
+          "attribute": "sugar",
+          "label": "Sugar"
+        },
+        {
+          "measure": "average",
+          "agent": "spiceAgent",
+          "attribute": "spice",
+          "label": "Spice"
+        }
+      ]
+    },
+    "mrs": {
+      "kind": "chart",
+      "description": "The agents' mean marginal rate of substitution of spice for sugar: above 1, agents on the whole value sugar more than spice.",
+      "title": "Mean MRS",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "spiceAgent",
+          "attribute": "mrs",
+          "label": "Mean MRS"
+        }
+      ]
+    }
+  }
+}

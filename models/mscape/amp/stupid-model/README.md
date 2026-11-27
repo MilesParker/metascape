@@ -31,9 +31,9 @@ model of record, and is run by the interpreter. `StupidModel.suite.json` lists t
 | StupidModel 5 | `StupidModel5.metaabm` | Habitats produce more food; each bug eats up to its maximum consumption and grows by that much. |
 
 StupidModel 5's consumption is a method act whose body is Java in the original. It is ported by hand to
-a TypeScript function in `StupidModel5.methods.ts`, which the catalogue
-gives to `compileModel` as the method's implementation. The translated model holds the method act,
-marked as provided, and no code (R21 in `docs/metamodel-review.md`).
+a method implementation, `consumeFood` in `models/methods/amp/stupid-model/consume-food.ts`, which
+implements the method act of that name. The translated model holds the method act and no code (R21
+in `docs/metamodel-review.md`, `docs/methods.md`).
 
 ## What the catalogue adds
 

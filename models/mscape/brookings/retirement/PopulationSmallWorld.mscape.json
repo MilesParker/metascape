@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 2,
+  "id": "retirementPopulationSmallWorld",
+  "extends": "retirementPopulation",
+  "label": "Retirement: Small World Population",
+  "description": "The retirement model (Axtell and Epstein, 1999) with fixed lattice neighbourhoods instead of random networks, from Ascape 5.6.1 edu.brook.retirement.PopulationSmallWorld and PersonSmallWorld: each imitator polls the people within two sites of it on the lattice of cohorts, whose ends join up, so that, as the legacy comment says, the ages of network members are always within two of the person's cohort. In Ascape the neighbourhood comes from Array2DSmallWorld with radius 2 and a random edge ratio of 0 (never set), so no links are rewired and it is the plain Moore neighbourhood of radius 2; PopulationSmallWorld.calculateNeighbors, which would add the random edges, is never called by Ascape and is not carried. The model has no network sizes. Everything else is as the population model.",
+  "remove": [
+    "agents.person.acts.oldTies",
+    "agents.person.acts.oldTie",
+    "agents.person.acts.everyOldTie",
+    "agents.person.acts.formerTies",
+    "agents.person.acts.untie",
+    "agents.person.acts.networkSize",
+    "agents.person.acts.ageDifference",
+    "agents.person.acts.ties",
+    "agents.person.acts.cohortsNear",
+    "agents.person.acts.networkDraws",
+    "agents.person.acts.drawn",
+    "agents.person.acts.tie",
+    "spaces.network",
+    "attributes.minNetworkSize",
+    "attributes.maxNetworkSize"
+  ],
+  "replace": {
+    "agents.person.acts.beBorn": {
+      "kind": "perform",
+      "label": "Be born",
+      "space": "population",
+      "description": "What the legacy PersonSmallWorld.initialize does at the start and at every rebirth, in its order: the person takes a strategy (a draw below the fraction rational makes it rational; a draw at or above one less the fraction random makes it random; otherwise it imitates), starts working and not eligible, draws the age it will die at (60 to 100), and is dead at once if it is already that old and eligible if it is old enough. Its neighbours never change, so there is no network to draw.",
+      "targets": [
+        "strategyDraw",
+        "imitates",
+        "working",
+        "notEligible",
+        "deathAgeDraw",
+        "deadAlready",
+        "eligibleAlready"
+      ]
+    },
+    "agents.person.acts.polled": {
+      "kind": "select",
+      "selected": "iterate",
+      "agent": "person",
+      "space": "population",
+      "description": "Each of the 24 neighbours within two sites who has retired.",
+      "targets": [
+        "pollMember",
+        "pollEvery",
+        "pollRetired"
+      ]
+    },
+    "agents.person.acts.pollMember": {
+      "kind": "query",
+      "selected": "polled",
+      "function": "within",
+      "inputs": [
+        {
+          "literal": 2
+        }
+      ],
+      "description": "The 24 people within two sites on the lattice (chebyshev distance), its ends joined: Ascape's Array2DSmallWorld of radius 2 with no random edges.",
+      "targets": [
+        "pollCounted"
+      ]
+    },
+    "agents.person.acts.sampled": {
+      "kind": "select",
+      "selected": "iterate",
+      "agent": "person",
+      "space": "population",
+      "description": "Each of the 24 neighbours within two sites who is eligible and not dead.",
+      "targets": [
+        "sampleMember",
+        "sampleEvery",
+        "sampleEligible",
+        "sampleAlive"
+      ]
+    },
+    "agents.person.acts.sampleMember": {
+      "kind": "query",
+      "selected": "sampled",
+      "function": "within",
+      "inputs": [
+        {
+          "literal": 2
+        }
+      ],
+      "description": "The 24 people within two sites on the lattice (chebyshev distance), its ends joined: Ascape's Array2DSmallWorld of radius 2 with no random edges.",
+      "targets": [
+        "sampleCounted"
+      ]
+    }
+  }
+}

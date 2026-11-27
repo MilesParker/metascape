@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { assertValidModel, checkModel } from './check';
 import { stupidModel1 } from './examples/stupid-model-1';
+import { defineMethod, type MethodImplementation } from './method';
 import { ModelFormatError } from './schema';
 import type { Act, Agent, Diagnostic, Model, Scape } from './types';
 
@@ -146,6 +147,37 @@ describe('references', () => {
       diagnostics,
       `${BUG}.habitatAvailable.function`,
       '`availabel` is not a function of the library (did you mean `available`?)',
+    );
+  });
+
+  it("checks each method act against the suite's method of its name (R21)", () => {
+    const withMethod = (act: Record<string, unknown>) =>
+      variant((m) => {
+        addBugActs(m, { eat: { kind: 'method', selected: 'bugRule', ...act } as Act });
+        (bugAct(m, 'bugRule') as { targets: string[] }).targets.push('eat');
+      });
+    const errorsAt = (diagnostics: Diagnostic[]) =>
+      diagnostics.filter((d) => d.severity === 'error' && d.path.startsWith(`${BUG}.eat`));
+    const eat = withMethod({});
+    const methods = new Map([['eat', defineMethod(() => {})]]);
+    // Without the suite's methods, method acts are not checked for code.
+    expect(errorsAt(checkModel(eat))).toEqual([]);
+    expect(errorsAt(checkModel(eat, undefined, methods))).toEqual([]);
+    expectFound(
+      checkModel(eat, undefined, new Map()),
+      `${BUG}.eat`,
+      "The method `eat` has no implementation: the suite's methods export no `eat`, and the act holds no body.",
+    );
+    expect(errorsAt(checkModel(withMethod({ body: 'return;' }), undefined, new Map()))).toEqual([]);
+    expectFound(
+      checkModel(withMethod({ body: 'return;' }), undefined, methods),
+      `${BUG}.eat.body`,
+      "The suite's methods implement `eat`, so the method holds no body.",
+    );
+    expectFound(
+      checkModel(eat, undefined, new Map([['eat', (() => {}) as unknown as MethodImplementation]])),
+      `${BUG}.eat`,
+      'is not a method implementation',
     );
   });
 

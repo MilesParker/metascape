@@ -5,8 +5,10 @@
 // legacy `.metaabm`, `.apar` and `.atest` files and the diagnostics of their
 // translation are in models/legacy/amp/<suite>/, and the mscape models, run
 // specs and run tests translated from them in models/mscape/amp/<suite>/.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { collectMethods, type MethodImplementations } from './metamodel/method';
 
 const roots = ['legacy', 'mscape'].map((kind) =>
   fileURLToPath(new URL(`../../../models/${kind}/amp/`, import.meta.url)),
@@ -41,4 +43,29 @@ export function readAmp(name: string): string {
   const path = files.get(name);
   if (path === undefined) throw new Error(`No AMP example file ${name}`);
   return readFileSync(path, 'utf8');
+}
+
+/** The files of a suite's methods folder (`models/methods/amp/<suite>/`), as the catalogue's glob gives them. */
+export function methodFilesOf(
+  folder: string,
+): Record<string, () => Promise<Record<string, unknown>>> {
+  if (!existsSync(folder)) return {};
+  return Object.fromEntries(
+    readdirSync(folder)
+      .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
+      .map((file) => [
+        file,
+        () => import(pathToFileURL(join(folder, file)).href) as Promise<Record<string, unknown>>,
+      ]),
+  );
+}
+
+/** The method implementations of the suite an example is in, by name. */
+export function ampMethods(name: string): Promise<MethodImplementations> {
+  const path = files.get(name);
+  if (path === undefined) throw new Error(`No AMP example file ${name}`);
+  const suite = basename(dirname(path));
+  return collectMethods(
+    methodFilesOf(fileURLToPath(new URL(`../../../models/methods/amp/${suite}/`, import.meta.url))),
+  );
 }

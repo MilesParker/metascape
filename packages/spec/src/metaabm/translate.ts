@@ -38,7 +38,7 @@ export type TranslationKind =
   | 'defaulted'
   /** Something the mscape metamodel keeps in another place than the XMI does. */
   | 'moved'
-  /** A method body whose implementation, ported by hand, is provided beside the model. */
+  /** A method body ported by hand to a method implementation of the method's name. */
   | 'ported'
   /** Something the mscape metamodel has but this translation cannot carry over (yet). */
   | 'unsupported'
@@ -59,17 +59,13 @@ export interface TranslationDiagnostic {
   message: string;
 }
 
-/**
- * The methods whose implementations are provided beside the model, ported by
- * hand from the Java of the original, keyed as `compileModel`'s `methods`: by
- * the path of the agent from the root scape (`''` for the root scape), then by
- * the act's path within its acts. Only the keys matter to the translation.
- */
-export type ProvidedMethods = Readonly<Record<string, Readonly<Record<string, unknown>>>>;
-
 export interface TranslateOptions {
-  /** Methods implemented beside the model, in place of their Java (R21). */
-  readonly methods?: ProvidedMethods;
+  /**
+   * The names of the method implementations of the model's suite (R21): a
+   * method of one of these names has been ported by hand, so it holds no body
+   * in place of its Java.
+   */
+  readonly methods?: ReadonlySet<string>;
 }
 
 export interface Translation {
@@ -101,7 +97,7 @@ export function translateMetaabm(text: string, options: TranslateOptions = {}): 
       ],
     };
   }
-  return new Translator(root, options.methods ?? {}).run();
+  return new Translator(root, options.methods ?? new Set()).run();
 }
 
 // ───────────────────────────── Helpers ─────────────────────────────
@@ -253,12 +249,9 @@ class Translator {
   /** Every translated act, for the check of `sources` against `targets`. */
   private readonly acts: { node: XNode; targets: XNode[]; sources: XNode[] }[] = [];
 
-  /** The provided methods found, as `agent/act`, so that one that matches no method is reported. */
-  private readonly providedFound = new Set<string>();
-
   constructor(
     private readonly root: XNode,
-    private readonly provided: ProvidedMethods,
+    private readonly ported: ReadonlySet<string>,
   ) {}
 
   report(
@@ -294,17 +287,6 @@ class Translator {
     const model = this.model(this.root);
     this.checkLinks();
     if (model) this.writeOutSelections(model);
-    for (const [agent, acts] of Object.entries(this.provided)) {
-      for (const act of Object.keys(acts)) {
-        if (this.providedFound.has(`${agent}/${act}`)) continue;
-        this.diagnostics.push({
-          path: '/',
-          severity: 'error',
-          kind: 'invalid',
-          message: `An implementation is provided for \`${act}\` of ${agent === '' ? 'the root scape' : `\`${agent}\``}, which is not a method of the model.`,
-        });
-      }
-    }
     return { model, diagnostics: this.diagnostics };
   }
 
@@ -1551,8 +1533,8 @@ class Translator {
   /**
    * A method's body is Java in every model there is. The mscape metamodel's methods are
    * TypeScript, so the Java is kept as a comment, to be ported by hand, unless
-   * the method's implementation is provided beside the model: then the method
-   * holds no body and says that its implementation is provided.
+   * it has been ported to a method implementation of its name: then the
+   * method holds no body.
    */
   private method(reader: Reader, node: XNode, named: Named, targets: ActId[] | undefined): Act {
     const selectedText = reader.attr('selected');
@@ -1570,20 +1552,14 @@ class Translator {
     }
     const java = reader.attr('body');
     let body: string | undefined;
-    let provided: true | undefined;
-    const owner = this.homeOf(node);
-    const agent = owner.tag === 'styles' ? undefined : this.pathFromRoot(owner)?.join('.');
     const act = this.actPath(node);
-    const implementations =
-      agent !== undefined && Object.hasOwn(this.provided, agent) ? this.provided[agent]! : {};
-    if (act !== undefined && Object.hasOwn(implementations, act)) {
-      this.providedFound.add(`${agent}/${act}`);
-      provided = true;
+    const name = act?.slice(act.lastIndexOf('.') + 1);
+    if (name !== undefined && this.ported.has(name)) {
       this.report(
         node,
         'note',
         'ported',
-        'The body is Java in the original. The method holds no body: its implementation, ported by hand to TypeScript, is provided beside the model.',
+        `The body is Java in the original. The method holds no body: it is implemented by \`${name}\` of the suite's methods, ported by hand to TypeScript.`,
         'body',
       );
     } else if (java !== undefined && java.trim() !== '') {
@@ -1600,7 +1576,7 @@ class Translator {
         'body',
       );
     }
-    return clean<Act>({ kind: 'method', ...named, selected, body, provided, targets });
+    return clean<Act>({ kind: 'method', ...named, selected, body, targets });
   }
 
   // ─────────────────────── Functions and values ───────────────────────

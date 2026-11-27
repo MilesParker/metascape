@@ -15,12 +15,15 @@ import {
   isInLine,
   isNeighbor,
   isWithin,
+  isInExtents,
   leave,
   link,
   linksOf,
   locate,
   move,
   nearestCells,
+  drawFrom,
+  sampleFrom,
   searchesGrid,
   searchesRanks,
   searchOrigin,
@@ -107,6 +110,8 @@ function spatialValue(
       return isAvailable(bound);
     case 'within':
       return isWithin(space, origin, bound, num(a));
+    case 'withinExtents':
+      return isInExtents(space, origin, bound, num(a), num(b));
     case 'lineOfSight':
       return isInLine(space, origin, from, false, bound, num(a));
     case 'links':
@@ -143,6 +148,7 @@ export const HELPERS = Object.freeze({
   instancesOf,
   isNeighbor,
   isWithin,
+  isInExtents,
   isInLine,
   isHere,
   isAvailable,
@@ -151,6 +157,8 @@ export const HELPERS = Object.freeze({
   searchesRanks,
   searchOrigin,
   nearestCells,
+  drawFrom,
+  sampleFrom,
   exitCandidates,
   populationOf,
   spatialValue,

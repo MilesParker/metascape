@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "brookings-retirement",
-  "name": "Retirement",
+  "id": "brookings-retirement-coded",
+  "name": "Retirement (coded)",
   "description": "Coordination in transient social networks: rational, random and imitating agents decide when to retire.",
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",

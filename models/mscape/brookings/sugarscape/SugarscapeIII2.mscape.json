@@ -1,0 +1,1137 @@
+{
+  "schemaVersion": 2,
+  "id": "sugarscapeIII2",
+  "extends": "sugarscapeII2",
+  "label": "Sugarscape III-2: Sexual reproduction and vision",
+  "description": "Agents of two sexes reproduce with fertile neighbours, passing on vision and metabolism, and die of starvation or old age; agents are coloured by vision to show its evolution. GAS_III_2 extends GAS_SexBase, which extends GAS_Base and installs its own rules; this is an overlay of II-2, the closest model before it, which already grows sugar back one unit a period. Its sexual agent extends II-2's sugar agent, which it makes abstract, as SexualAgent extends SugarAgent, and replaces death by starvation with death by starvation or old age.",
+  "remove": [
+    "agents.sugarAgent.acts.starvation",
+    "agents.sugarAgent.acts.noSugar",
+    "agents.sugarAgent.acts.starve"
+  ],
+  "replace": {
+    "acts.createAgents.agent": "sexualAgent",
+    "acts.createAgents.description": "Creates the initial population of sexual agents. Each places itself on a free cell and draws its traits in its Initialize act.",
+    "acts.fillLattice.agents": [
+      "sexualAgent"
+    ],
+    "agents.sugarAgent.description": "The basic Sugarscape agent of Epstein and Axtell (1996), Growing Artificial Societies, Brookings Institution Press and MIT Press, chapter II (legacy SugarAgent): vision, a sugar metabolism, a sugar stock, an age and a death age. Here it is only inherited from: the sexual agent extends it, and a selection of sugar agents would not find sexual agents. Its death rule is the sexual agent's, which adds old age. Each period the agents act in a fresh random order, each running all its rules before the next (Ascape's agent order)."
+  },
+  "add": {
+    "agents.sugarAgent.abstract": true,
+    "agents.sexualAgent": {
+      "kind": "agent",
+      "extends": "sugarAgent",
+      "label": "Sexual Agent",
+      "pluralLabel": "Sexual Agents",
+      "description": "A sugar agent with a sex and an age range in which it is fertile, which has children with its neighbours (legacy SexualAgent, which extends SugarAgent; Epstein and Axtell, 1996, chapter III). It moves, harvests and metabolises as a sugar agent does, then reproduces, then dies of starvation or old age, so its death age now matters.",
+      "attributes": {
+        "female": {
+          "type": "boolean",
+          "description": "The sex of the agent, drawn at random with equal chance at setup and at birth (legacy SexualAgent.female). Agents mate only with agents of the other sex."
+        },
+        "initialSugarEndowment": {
+          "type": "real",
+          "label": "Initial sugar endowment",
+          "description": "The sugar an agent must hold to be fertile: the initial sugar it was given at setup (legacy SexualAgent.initialSugarEndowment). A child's is a fresh draw between the minimum and maximum initial sugar, not what its parents gave it: the legacy child is initialized as a new agent, which draws its sugar and keeps the draw as its endowment, and only then is given its parent's sugar. Declared real, as the sugar is."
+        },
+        "beginReproductionAge": {
+          "type": "integer",
+          "label": "Fertile from",
+          "description": "The age from which the agent is fertile, drawn from 12 to 15 (the legacy statics minReproductionBeginsAge and maxReproductionBeginsAge, which are not parameters)."
+        },
+        "endReproductionAge": {
+          "type": "integer",
+          "label": "Fertile to",
+          "description": "The age up to which the agent is fertile, the age itself included: drawn from 40 to 50 for a female and from 50 to 60 for a male (the legacy statics, which are not parameters)."
+        },
+        "visionReds": {
+          "type": "real",
+          "size": 7,
+          "immutable": true,
+          "default": [
+            1.0,
+            0.0,
+            0.302,
+            0.6,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "label": "Red of each vision",
+          "description": "The red of the colour an agent of each vision is drawn in, from 0 to 1, an item for each vision from 0 (the legacy GAS_III_2.colorForVision; every agent has the same). The first item is white: the legacy table leaves that place unused."
+        },
+        "visionGreens": {
+          "type": "real",
+          "size": 7,
+          "immutable": true,
+          "default": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "label": "Green of each vision",
+          "description": "The green of the colour an agent of each vision is drawn in, from 0 to 1, an item for each vision from 0 (the legacy GAS_III_2.colorForVision; every agent has the same). The first item is white: the legacy table leaves that place unused."
+        },
+        "visionBlues": {
+          "type": "real",
+          "size": 7,
+          "immutable": true,
+          "default": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.6,
+            0.302,
+            0.0
+          ],
+          "label": "Blue of each vision",
+          "description": "The blue of the colour an agent of each vision is drawn in, from 0 to 1, an item for each vision from 0 (the legacy GAS_III_2.colorForVision; every agent has the same). The first item is white: the legacy table leaves that place unused."
+        }
+      },
+      "execution": {
+        "rules": [
+          "movement",
+          "harvest",
+          "metabolism",
+          "reproduction",
+          "death"
+        ]
+      },
+      "acts": {
+        "initialize": {
+          "kind": "initialize",
+          "description": "Setup of each agent, as a sugar agent (a random free cell, then death age, age, vision, sugar metabolism and initial sugar), then as a sexual agent (legacy SexualAgent.initialize): it keeps its initial sugar as its endowment, and draws its sex and the ages it is fertile between.",
+          "space": "lattice",
+          "targets": [
+            "findHome",
+            "drawDeathAge",
+            "drawVision",
+            "drawMetabolism",
+            "drawSugar",
+            "drawSex",
+            "drawBegin"
+          ]
+        },
+        "setSugar": {
+          "kind": "set",
+          "selected": "initialize",
+          "attribute": "sexualAgent.sugar",
+          "parameter": {
+            "evaluate": "drawSugar"
+          },
+          "targets": [
+            "keepEndowment"
+          ]
+        },
+        "keepEndowment": {
+          "kind": "set",
+          "description": "The initial sugar is the endowment the agent must keep to be fertile.",
+          "selected": "initialize",
+          "attribute": "sexualAgent.initialSugarEndowment",
+          "parameter": {
+            "attribute": "sexualAgent.sugar"
+          }
+        },
+        "drawSex": {
+          "kind": "evaluate",
+          "description": "Female or male, with equal chance.",
+          "selected": "initialize",
+          "function": "randomIs",
+          "targets": [
+            "setSex"
+          ]
+        },
+        "setSex": {
+          "kind": "set",
+          "selected": "initialize",
+          "attribute": "sexualAgent.female",
+          "parameter": {
+            "evaluate": "drawSex"
+          },
+          "targets": [
+            "isFemale"
+          ]
+        },
+        "isFemale": {
+          "kind": "query",
+          "selected": "initialize",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.female"
+            },
+            {
+              "constant": "true"
+            }
+          ],
+          "targets": [
+            "drawFemaleEnd",
+            "isMale"
+          ]
+        },
+        "drawFemaleEnd": {
+          "kind": "evaluate",
+          "description": "A female is fertile up to an age from 40 to 50.",
+          "selected": "initialize",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 40
+            },
+            {
+              "literal": 50
+            }
+          ],
+          "targets": [
+            "setFemaleEnd"
+          ]
+        },
+        "setFemaleEnd": {
+          "kind": "set",
+          "selected": "initialize",
+          "attribute": "sexualAgent.endReproductionAge",
+          "parameter": {
+            "evaluate": "drawFemaleEnd"
+          }
+        },
+        "isMale": {
+          "kind": "none",
+          "selected": "initialize",
+          "targets": [
+            "drawMaleEnd"
+          ]
+        },
+        "drawMaleEnd": {
+          "kind": "evaluate",
+          "description": "A male is fertile up to an age from 50 to 60.",
+          "selected": "initialize",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 50
+            },
+            {
+              "literal": 60
+            }
+          ],
+          "targets": [
+            "setMaleEnd"
+          ]
+        },
+        "setMaleEnd": {
+          "kind": "set",
+          "selected": "initialize",
+          "attribute": "sexualAgent.endReproductionAge",
+          "parameter": {
+            "evaluate": "drawMaleEnd"
+          }
+        },
+        "drawBegin": {
+          "kind": "evaluate",
+          "description": "Fertile from an age from 12 to 15.",
+          "selected": "initialize",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 12
+            },
+            {
+              "literal": 15
+            }
+          ],
+          "targets": [
+            "setBegin"
+          ]
+        },
+        "setBegin": {
+          "kind": "set",
+          "selected": "initialize",
+          "attribute": "sexualAgent.beginReproductionAge",
+          "parameter": {
+            "evaluate": "drawBegin"
+          }
+        },
+        "reproduction": {
+          "kind": "rule",
+          "description": "Promiscuous reproduction (legacy PromiscuousReprod, 'Promiscuous Reproduction'; Epstein and Axtell's rule S): the agent has a child with every fertile neighbour of the other sex, for as long as it is itself fertile, provided that it or the mate has a free neighbouring cell for the child. A fertile agent holds at least its initial sugar endowment and is between the ages it is fertile from and to. The legacy rule visits the neighbours in a random order; here they are taken in the order of the lattice's neighbourhood, which matters only when the agent stops being fertile part way.",
+          "space": "lattice",
+          "targets": [
+            "mates"
+          ]
+        },
+        "mates": {
+          "kind": "select",
+          "description": "The mates: every neighbouring agent of the other sex that is fertile.",
+          "selected": "reproduction",
+          "agent": "sexualAgent",
+          "space": "lattice",
+          "targets": [
+            "mateNear",
+            "mateEach",
+            "otherSex",
+            "mateRich",
+            "mateOldEnough",
+            "mateYoungEnough"
+          ]
+        },
+        "mateNear": {
+          "kind": "query",
+          "description": "On one of the four cells around the agent.",
+          "selected": "mates",
+          "function": "neighbor",
+          "targets": [
+            "mateEligible"
+          ]
+        },
+        "mateEach": {
+          "kind": "query",
+          "description": "Every such agent, not one of them.",
+          "selected": "mates",
+          "function": "all",
+          "targets": [
+            "mateEligible"
+          ]
+        },
+        "otherSex": {
+          "kind": "query",
+          "description": "Of the other sex.",
+          "selected": "mates",
+          "function": "different",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.female",
+              "selected": "mates"
+            },
+            {
+              "attribute": "sexualAgent.female",
+              "selected": "reproduction"
+            }
+          ],
+          "targets": [
+            "mateEligible"
+          ]
+        },
+        "mateRich": {
+          "kind": "query",
+          "description": "Holding at least its initial endowment of sugar.",
+          "selected": "mates",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.sugar",
+              "selected": "mates"
+            },
+            {
+              "attribute": "sexualAgent.initialSugarEndowment",
+              "selected": "mates"
+            }
+          ],
+          "targets": [
+            "mateEligible"
+          ]
+        },
+        "mateOldEnough": {
+          "kind": "query",
+          "description": "Old enough to be fertile.",
+          "selected": "mates",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.age",
+              "selected": "mates"
+            },
+            {
+              "attribute": "sexualAgent.beginReproductionAge",
+              "selected": "mates"
+            }
+          ],
+          "targets": [
+            "mateEligible"
+          ]
+        },
+        "mateYoungEnough": {
+          "kind": "query",
+          "description": "Young enough to be fertile.",
+          "selected": "mates",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.age",
+              "selected": "mates"
+            },
+            {
+              "attribute": "sexualAgent.endReproductionAge",
+              "selected": "mates"
+            }
+          ],
+          "targets": [
+            "mateEligible"
+          ]
+        },
+        "mateEligible": {
+          "kind": "all",
+          "description": "A mate is all of these. The flow goes on for each mate in turn.",
+          "selected": "mates",
+          "targets": [
+            "stillRich",
+            "stillOldEnough",
+            "stillYoungEnough"
+          ]
+        },
+        "stillRich": {
+          "kind": "query",
+          "description": "The agent still holds its endowment: each child costs it sugar, so this is asked again for each mate.",
+          "selected": "reproduction",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.sugar",
+              "selected": "reproduction"
+            },
+            {
+              "attribute": "sexualAgent.initialSugarEndowment",
+              "selected": "reproduction"
+            }
+          ],
+          "targets": [
+            "stillFertile"
+          ]
+        },
+        "stillOldEnough": {
+          "kind": "query",
+          "selected": "reproduction",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.age",
+              "selected": "reproduction"
+            },
+            {
+              "attribute": "sexualAgent.beginReproductionAge",
+              "selected": "reproduction"
+            }
+          ],
+          "targets": [
+            "stillFertile"
+          ]
+        },
+        "stillYoungEnough": {
+          "kind": "query",
+          "selected": "reproduction",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.age",
+              "selected": "reproduction"
+            },
+            {
+              "attribute": "sexualAgent.endReproductionAge",
+              "selected": "reproduction"
+            }
+          ],
+          "targets": [
+            "stillFertile"
+          ]
+        },
+        "stillFertile": {
+          "kind": "all",
+          "description": "The agent is fertile itself; the legacy rule stops at the first mate for which it is not.",
+          "selected": "reproduction",
+          "targets": [
+            "roomHere"
+          ]
+        },
+        "roomHere": {
+          "kind": "select",
+          "description": "Whether the agent has a free cell around it for the child (Ascape's isNeighborAvailable).",
+          "selected": "reproduction",
+          "agent": "sugarCell",
+          "space": "lattice",
+          "targets": [
+            "roomHereNear"
+          ]
+        },
+        "roomHereNear": {
+          "kind": "query",
+          "selected": "roomHere",
+          "function": "neighbor",
+          "targets": [
+            "roomHereFree"
+          ]
+        },
+        "roomHereFree": {
+          "kind": "query",
+          "selected": "roomHere",
+          "function": "available",
+          "targets": [
+            "birth",
+            "noRoomHere"
+          ]
+        },
+        "noRoomHere": {
+          "kind": "none",
+          "description": "The select's else: the agent has no free cell around it, so the mate's are looked at.",
+          "selected": "roomHere",
+          "targets": [
+            "roomThere"
+          ]
+        },
+        "roomThere": {
+          "kind": "select",
+          "description": "Whether the mate has a free cell around it.",
+          "selected": "mates",
+          "agent": "sugarCell",
+          "space": "lattice",
+          "targets": [
+            "roomThereNear"
+          ]
+        },
+        "roomThereNear": {
+          "kind": "query",
+          "selected": "roomThere",
+          "function": "neighbor",
+          "targets": [
+            "roomThereFree"
+          ]
+        },
+        "roomThereFree": {
+          "kind": "query",
+          "selected": "roomThere",
+          "function": "available",
+          "targets": [
+            "birth"
+          ]
+        },
+        "birth": {
+          "kind": "create",
+          "description": "The child, a new sexual agent, made when either parent has a free cell around it, as the legacy rule asks first. Created agents do not run the Initialize act, so what the legacy child draws as a new agent (death age, sex, the ages it is fertile between, its endowment) is drawn here, and what it inherits is set from its parents. It is 0 periods old and first acts in the next period.",
+          "selected": "reproduction",
+          "agent": "sexualAgent",
+          "agentCount": {
+            "literal": 1
+          },
+          "targets": [
+            "mateShare",
+            "selfShare",
+            "childAge",
+            "childDeathAge",
+            "childSex",
+            "childBegin",
+            "childEndowment",
+            "visionCoin",
+            "metabolismCoin",
+            "placeHere"
+          ]
+        },
+        "mateShare": {
+          "kind": "evaluate",
+          "description": "The mate's share: 5 sugar, or what it has (legacy getContributionToChild).",
+          "selected": "birth",
+          "function": "min",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.sugar",
+              "selected": "mates"
+            },
+            {
+              "literal": 5,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "mateLeft",
+            "childSugar"
+          ]
+        },
+        "childSugar": {
+          "kind": "set",
+          "description": "The child's sugar is the mate's share. Kept legacy behaviour: each parent's share is set as the child's sugar in turn, so the second, the mate's, overwrites the first, and the agent's own share is lost.",
+          "selected": "birth",
+          "attribute": "sexualAgent.sugar",
+          "parameter": {
+            "evaluate": "mateShare"
+          }
+        },
+        "mateLeft": {
+          "kind": "evaluate",
+          "selected": "birth",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.sugar",
+              "selected": "mates"
+            },
+            {
+              "evaluate": "mateShare"
+            }
+          ],
+          "targets": [
+            "matePays"
+          ]
+        },
+        "matePays": {
+          "kind": "set",
+          "description": "The mate gives its share.",
+          "selected": "mates",
+          "attribute": "sexualAgent.sugar",
+          "parameter": {
+            "evaluate": "mateLeft"
+          }
+        },
+        "selfShare": {
+          "kind": "evaluate",
+          "description": "The agent's own share: 5 sugar, or what it has.",
+          "selected": "birth",
+          "function": "min",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.sugar",
+              "selected": "reproduction"
+            },
+            {
+              "literal": 5,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "selfLeft"
+          ]
+        },
+        "selfLeft": {
+          "kind": "evaluate",
+          "selected": "birth",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.sugar",
+              "selected": "reproduction"
+            },
+            {
+              "evaluate": "selfShare"
+            }
+          ],
+          "targets": [
+            "selfPays"
+          ]
+        },
+        "selfPays": {
+          "kind": "set",
+          "description": "The agent gives its share too, though the child does not keep it.",
+          "selected": "reproduction",
+          "attribute": "sexualAgent.sugar",
+          "parameter": {
+            "evaluate": "selfLeft"
+          }
+        },
+        "childAge": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualAgent.age",
+          "parameter": {
+            "literal": 0
+          }
+        },
+        "childDeathAge": {
+          "kind": "evaluate",
+          "description": "The death age, drawn as at setup.",
+          "selected": "birth",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minDeathAge"
+            },
+            {
+              "attribute": "maxDeathAge"
+            }
+          ],
+          "targets": [
+            "setChildDeathAge"
+          ]
+        },
+        "setChildDeathAge": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualAgent.deathAge",
+          "parameter": {
+            "evaluate": "childDeathAge"
+          }
+        },
+        "childSex": {
+          "kind": "evaluate",
+          "selected": "birth",
+          "function": "randomIs",
+          "targets": [
+            "setChildSex"
+          ]
+        },
+        "setChildSex": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualAgent.female",
+          "parameter": {
+            "evaluate": "childSex"
+          },
+          "targets": [
+            "childIsFemale"
+          ]
+        },
+        "childIsFemale": {
+          "kind": "query",
+          "selected": "birth",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.female",
+              "selected": "birth"
+            },
+            {
+              "constant": "true"
+            }
+          ],
+          "targets": [
+            "childFemaleEnd",
+            "childIsMale"
+          ]
+        },
+        "childFemaleEnd": {
+          "kind": "evaluate",
+          "selected": "birth",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 40
+            },
+            {
+              "literal": 50
+            }
+          ],
+          "targets": [
+            "setChildFemaleEnd"
+          ]
+        },
+        "setChildFemaleEnd": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualAgent.endReproductionAge",
+          "parameter": {
+            "evaluate": "childFemaleEnd"
+          }
+        },
+        "childIsMale": {
+          "kind": "none",
+          "selected": "birth",
+          "targets": [
+            "childMaleEnd"
+          ]
+        },
+        "childMaleEnd": {
+          "kind": "evaluate",
+          "selected": "birth",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 50
+            },
+            {
+              "literal": 60
+            }
+          ],
+          "targets": [
+            "setChildMaleEnd"
+          ]
+        },
+        "setChildMaleEnd": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualAgent.endReproductionAge",
+          "parameter": {
+            "evaluate": "childMaleEnd"
+          }
+        },
+        "childBegin": {
+          "kind": "evaluate",
+          "selected": "birth",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 12
+            },
+            {
+              "literal": 15
+            }
+          ],
+          "targets": [
+            "setChildBegin"
+          ]
+        },
+        "setChildBegin": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualAgent.beginReproductionAge",
+          "parameter": {
+            "evaluate": "childBegin"
+          }
+        },
+        "childEndowment": {
+          "kind": "evaluate",
+          "description": "The endowment the child must keep to be fertile: a draw of initial sugar, as the legacy child draws one.",
+          "selected": "birth",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minInitialSugar"
+            },
+            {
+              "attribute": "maxInitialSugar"
+            }
+          ],
+          "targets": [
+            "setChildEndowment"
+          ]
+        },
+        "setChildEndowment": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualAgent.initialSugarEndowment",
+          "parameter": {
+            "evaluate": "childEndowment"
+          }
+        },
+        "visionCoin": {
+          "kind": "query",
+          "description": "The child's vision is one parent's, either with equal chance.",
+          "selected": "birth",
+          "function": "randomIs",
+          "targets": [
+            "visionOfSelf",
+            "visionOfMateInstead"
+          ]
+        },
+        "visionOfSelf": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualAgent.vision",
+          "parameter": {
+            "attribute": "sexualAgent.vision",
+            "selected": "reproduction"
+          }
+        },
+        "visionOfMateInstead": {
+          "kind": "none",
+          "selected": "birth",
+          "targets": [
+            "visionOfMate"
+          ]
+        },
+        "visionOfMate": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualAgent.vision",
+          "parameter": {
+            "attribute": "sexualAgent.vision",
+            "selected": "mates"
+          }
+        },
+        "metabolismCoin": {
+          "kind": "query",
+          "description": "The child's sugar metabolism is one parent's, either with equal chance, drawn apart from the vision.",
+          "selected": "birth",
+          "function": "randomIs",
+          "targets": [
+            "metabolismOfSelf",
+            "metabolismOfMateInstead"
+          ]
+        },
+        "metabolismOfSelf": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualAgent.sugarMetabolism",
+          "parameter": {
+            "attribute": "sexualAgent.sugarMetabolism",
+            "selected": "reproduction"
+          }
+        },
+        "metabolismOfMateInstead": {
+          "kind": "none",
+          "selected": "birth",
+          "targets": [
+            "metabolismOfMate"
+          ]
+        },
+        "metabolismOfMate": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualAgent.sugarMetabolism",
+          "parameter": {
+            "attribute": "sexualAgent.sugarMetabolism",
+            "selected": "mates"
+          }
+        },
+        "placeHere": {
+          "kind": "select",
+          "description": "The child's cell: a free cell around the agent, one at random (Ascape's findRandomAvailableNeighbor), as the legacy rule prefers the agent's own cells.",
+          "selected": "reproduction",
+          "agent": "sugarCell",
+          "space": "lattice",
+          "targets": [
+            "placeHereNear"
+          ]
+        },
+        "placeHereNear": {
+          "kind": "query",
+          "selected": "placeHere",
+          "function": "neighbor",
+          "targets": [
+            "placeHereFree"
+          ]
+        },
+        "placeHereFree": {
+          "kind": "query",
+          "selected": "placeHere",
+          "function": "available",
+          "targets": [
+            "arriveHere",
+            "nothingHere"
+          ]
+        },
+        "arriveHere": {
+          "kind": "move",
+          "description": "The child takes the free cell by the agent.",
+          "selected": "birth",
+          "destination": "placeHere"
+        },
+        "nothingHere": {
+          "kind": "none",
+          "description": "The select's else: no free cell by the agent, so the child is put by the mate.",
+          "selected": "placeHere",
+          "targets": [
+            "placeThere"
+          ]
+        },
+        "placeThere": {
+          "kind": "select",
+          "description": "A free cell around the mate, one at random.",
+          "selected": "mates",
+          "agent": "sugarCell",
+          "space": "lattice",
+          "targets": [
+            "placeThereNear"
+          ]
+        },
+        "placeThereNear": {
+          "kind": "query",
+          "selected": "placeThere",
+          "function": "neighbor",
+          "targets": [
+            "placeThereFree"
+          ]
+        },
+        "placeThereFree": {
+          "kind": "query",
+          "selected": "placeThere",
+          "function": "available",
+          "targets": [
+            "arriveThere"
+          ]
+        },
+        "arriveThere": {
+          "kind": "move",
+          "description": "The child takes the free cell by the mate.",
+          "selected": "birth",
+          "destination": "placeThere"
+        },
+        "death": {
+          "kind": "rule",
+          "description": "Death Starvation or Old Age (legacy DEATH_STARVATION_OLD_AGE_RULE): the agent dies when it has no sugar left or has reached its death age.",
+          "targets": [
+            "noSugar",
+            "tooOld"
+          ]
+        },
+        "noSugar": {
+          "kind": "query",
+          "description": "True when the agent's sugar is zero or less.",
+          "selected": "death",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.sugar"
+            },
+            {
+              "constant": "zero"
+            }
+          ],
+          "targets": [
+            "starveOrOld"
+          ]
+        },
+        "tooOld": {
+          "kind": "query",
+          "description": "True when the agent is as old as its death age.",
+          "selected": "death",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.age"
+            },
+            {
+              "attribute": "sexualAgent.deathAge"
+            }
+          ],
+          "targets": [
+            "starveOrOld"
+          ]
+        },
+        "starveOrOld": {
+          "kind": "any",
+          "selected": "death",
+          "targets": [
+            "dies"
+          ]
+        },
+        "dies": {
+          "kind": "die",
+          "description": "The agent dies and its cell is free.",
+          "selected": "death"
+        }
+      },
+      "styles": {
+        "agentStyle": {
+          "kind": "2d",
+          "description": "Agents are coloured by vision, from blue for 1 to red for 6, as GAS_III_2 colours them, to show its evolution.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "description": "Draws an agent as an oval of the colour of its vision.",
+              "space": "lattice",
+              "targets": [
+                "inTable"
+              ]
+            },
+            "inTable": {
+              "kind": "query",
+              "description": "A vision the legacy colour table has a colour for.",
+              "selected": "look",
+              "function": "lesserorEqual",
+              "inputs": [
+                {
+                  "attribute": "sexualAgent.vision"
+                },
+                {
+                  "literal": 6,
+                  "type": "integer"
+                }
+              ],
+              "targets": [
+                "red",
+                "pastTable"
+              ]
+            },
+            "red": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "item",
+              "inputs": [
+                {
+                  "attribute": "sexualAgent.visionReds"
+                },
+                {
+                  "attribute": "sexualAgent.vision"
+                }
+              ],
+              "targets": [
+                "green"
+              ]
+            },
+            "green": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "item",
+              "inputs": [
+                {
+                  "attribute": "sexualAgent.visionGreens"
+                },
+                {
+                  "attribute": "sexualAgent.vision"
+                }
+              ],
+              "targets": [
+                "blue"
+              ]
+            },
+            "blue": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "item",
+              "inputs": [
+                {
+                  "attribute": "sexualAgent.visionBlues"
+                },
+                {
+                  "attribute": "sexualAgent.vision"
+                }
+              ],
+              "targets": [
+                "colour"
+              ]
+            },
+            "colour": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "evaluate": "red"
+                },
+                {
+                  "evaluate": "green"
+                },
+                {
+                  "evaluate": "blue"
+                }
+              ],
+              "targets": [
+                "circle"
+              ]
+            },
+            "pastTable": {
+              "kind": "none",
+              "description": "Any other vision is drawn white, as the coded port draws it (the legacy table would throw).",
+              "selected": "look",
+              "targets": [
+                "white"
+              ]
+            },
+            "white": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "colorWhite",
+              "targets": [
+                "circle"
+              ]
+            },
+            "circle": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "shapeOval",
+              "targets": [
+                "fill"
+              ]
+            },
+            "fill": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "graphicFill"
+            }
+          }
+        }
+      }
+    }
+  }
+}

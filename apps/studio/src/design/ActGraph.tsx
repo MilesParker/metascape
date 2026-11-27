@@ -58,6 +58,8 @@ const CHOICE_WORDS = {
   nearest: 'nearest',
   minimize: 'minimize',
   maximize: 'maximize',
+  draw: 'draw',
+  sample: 'sample',
 } as const;
 
 const CHOICE_TITLES = {
@@ -66,6 +68,8 @@ const CHOICE_TITLES = {
   nearest: 'The nearest agent of the set is chosen',
   minimize: 'The agent of the set with the least value is chosen',
   maximize: 'The agent of the set with the greatest value is chosen',
+  draw: 'A number of draws from the set, with replacement',
+  sample: 'A number of different agents of the set',
 } as const;
 
 function scopesOf(layout: ActLayout): {

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "retirement",
+  "label": "Retirement",
+  "description": "How the Retirement models are shown, as the coded port shows them: the lattice of cohorts coloured as the legacy Person.getColor, the counts of the working, retired and dead, and the mean age of the retired. The coded port's bars of the retired by strategy and its histogram of their ages are not carried: an mview cannot count the agents that have two attributes at once, and a histogram has no where.",
+  "summary": "People decide when to retire: some rationally, some at random, most by imitating their social network.",
+  "views": {
+    "population": {
+      "kind": "space",
+      "description": "The lattice: each row is a cohort and each site a person. The legacy view rotates with the row of the youngest age; here rows are cohorts, so the ages move through them.",
+      "space": "population",
+      "title": "Population (rows are cohorts)",
+      "legend": [
+        { "color": "#0000ff", "label": "Working (imitator)" },
+        { "color": "#ff0000", "label": "Retired (imitator)" },
+        { "color": "#ff00ff", "label": "Rational: retires once eligible" },
+        { "color": "#ffff00", "label": "Random: retires by chance" },
+        { "color": "#ffffff", "label": "Dead" }
+      ]
+    },
+    "statuses": {
+      "kind": "chart",
+      "description": "How many people are working, retired and dead.",
+      "title": "Working, retired and dead",
+      "series": [
+        { "measure": "count", "agent": "person", "attribute": "status", "qualifier": "working", "color": "#3b7dd8" },
+        { "measure": "count", "agent": "person", "attribute": "status", "qualifier": "retired", "color": "#d9483b" },
+        { "measure": "count", "agent": "person", "attribute": "status", "qualifier": "dead", "color": "#808080" }
+      ],
+      "yMin": 0
+    },
+    "retiredAge": {
+      "kind": "chart",
+      "description": "The mean age of the retired.",
+      "title": "Mean age of the retired",
+      "series": [
+        { "measure": "average", "agent": "person", "attribute": "age", "where": { "attribute": "status", "value": "retired" }, "label": "Mean age", "color": "#d9483b" }
+      ]
+    }
+  },
+  "period": { "name": "year" }
+}

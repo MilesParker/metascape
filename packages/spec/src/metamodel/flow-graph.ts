@@ -16,7 +16,7 @@ export type FlowAct = Exclude<Act, { kind: 'group' }>;
 export type Role = 'root' | 'select' | 'create' | 'control' | 'statement';
 
 /** How many agents a flow takes from a select's set where it leaves the region. */
-export type Cardinality = 'one' | 'all' | 'nearest' | 'minimize' | 'maximize';
+export type Cardinality = 'one' | 'all' | 'nearest' | 'minimize' | 'maximize' | 'draw' | 'sample';
 
 export interface FlowNode {
   readonly id: ActId;
@@ -54,6 +54,13 @@ export interface FlowExit {
   readonly cardinality: Cardinality;
   /** Whether every agent of the set is chosen (`all`), rather than one. */
   readonly every: boolean;
+  /**
+   * Whether the exit is the select's else: a `none` that negates no query, fed by the select
+   * and its spatial terms alone. The flow goes on past it, with the select unbound, when the
+   * terms upstream of it find nothing (MetaABM's `ANone` after a select, which the Ascape
+   * generator writes as the `else` of `if (found != null)`).
+   */
+  readonly otherwise: boolean;
 }
 
 /** The acts of an agent or style, as a graph. */
@@ -217,8 +224,17 @@ function exitOf(node: FlowNode, region: FlowRegion, termOf: TermOf): FlowExit {
       ? 'minimize'
       : terms.has('maximize')
         ? 'maximize'
-        : terms.has('all')
-          ? 'all'
-          : 'one';
-  return { node, region, upstream, terms, cardinality, every: terms.has('all') };
+        : terms.has('draw')
+          ? 'draw'
+          : terms.has('sample')
+            ? 'sample'
+            : terms.has('all')
+              ? 'all'
+              : 'one';
+  const otherwise =
+    node.act.kind === 'none' &&
+    [...upstream].every(
+      (member) => member === node || member === region.select || termOf(member.act) !== undefined,
+    );
+  return { node, region, upstream, terms, cardinality, every: terms.has('all'), otherwise };
 }

@@ -6,6 +6,8 @@ Citation: Axtell, R. L., & Epstein, J. M. (1999). Coordination in transient soci
 
 Collection: Brookings Institution models (from Ascape). Licence: BSD (`LICENSES/brookings-models-license.txt`), ported under EPL-2.0.
 
+The mscape models in `models/mscape/brookings/retirement/` are written from this port and compared with it over 16 seeds; Studio lists them in its place. This suite is kept (`brookings-retirement-coded`).
+
 | legacy class                                                   | new model or shared file                             | status                                      |
 | -------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------- |
 | `Population`                                                   | `population.ts` (`population`)                       | ported                                      |

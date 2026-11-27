@@ -283,12 +283,14 @@ What II-1 to II-3 say about the estimate:
   set one by one; the port's draw order is not needed), the Spice II models (movement is a
   `maximize` of a welfare that reads the agent and the cell: possible; the port then takes the
   nearest cell, and a select may have only one of `nearest`, `minimize`, `maximize`, so it changes
-  to a random one of the best).
+  to a random one of the best). _Done 2026-11-23 without that change: a second select takes the
+  nearest free cell whose welfare equals the best's, as the introductory Sugarscape does
+  (`remaining-coded.md`)._
 - **Needs the mscape metamodel or methods**: II-5 (a neighbour network: `connect` exists; the network drawn
   over the lattice is a view gap), III-6 (cultural tags are boolean arrays; R3 has no arrays, so
   eleven attributes or a method), IV (trade: price bargaining by repeated exchange until MRS
   converges, which is iteration in a flow that has none except by `cause`; probably methods for
-  `TradeT2` to `T4`).
+  `TradeT2` to `T4`). _Done 2026-11-26 with value methods, below._
 - **Bionland** (21 steps, a chain, with a lattice and graph search with Ascape semantics): the
   same arithmetic. Each step costs its delta if overlays exist, and the whole chain's cost in
   copy-paste if they do not; at 900 lines a model, the 23 + 21 models would be about 40,000 lines
@@ -297,3 +299,51 @@ What II-1 to II-3 say about the estimate:
 - **An mscape version of a model does not stay in step with its port**: here the coded and mscape
   names are separate, so Studio shows both. Once a model has an mscape version that the owner
   accepts, the coded one can go, as the AMP ports did.
+
+## The trade models, IV-a to IV-i (2026-11-26)
+
+The last coded Sugarscape models. The repetition is in the bargain, which is a value method
+(`docs/methods.md`); everything around it is acts.
+
+- **Who trades with whom.** The trade rule is a select of the neighbouring agents with `all`. The legacy
+  `TradeT`, `TradeT2` and `TradeT4` draw a random order of the neighbours and then visit them in the order
+  of the list (the coded port's README, item 12), which is what the select does; a `sample` of four would
+  give the random order, if that were wanted.
+- **The bargain.** For each neighbour an evaluate calls a value method with both agents' sugar, spice and
+  metabolisms; it returns a vector of six, both agents' sugar and spice after the bargain, the trades made
+  and the sum of their log prices, and `item` evaluates feed the sets of both agents. The evaluate is on
+  the path, so its value is worked out once, before the sets, and each neighbour after it sees the stocks
+  the last bargain left. The methods are the legacy loops ported from the coded port, which is the legacy
+  code line by line: `trade` (`TradeT`), `oneTrade` (`TradeT2`, whose `Exchange2` with no price makes the
+  one-unit trade, item 13), `tradeAtPrice` (`TradeT3`'s offers to the other neighbours, sized by
+  `Exchange2`), `negotiation` (`TradeT4`, with item 14), and for negotiating agents `negotiatorsTrade`,
+  `negotiatorsOneTrade` and `firstOffer`. Each variant's bargain is its own method, named by what it does;
+  none takes a flag.
+- **Negotiating agents open at their own MRS.** IV-d to IV-i use `NegotiatingAgent` (IV-e to IV-i its
+  subclass `SexualSpiceAgent`), whose `makeOffer` is its MRS over or times its first-offer factor, 2. The
+  legacy `Exchange` calls `makeOffer`, so in IV-f (`TradeT`) and IV-g (`TradeT2`) the units are offered at
+  that price, not the geometric mean of the MRSs. The coded port does so too; the mscape models keep it.
+- **`TradeT3`** is two selects: the neighbour whose opening offer is farthest from the agent's MRS in log
+  (a `maximize`; the opening offer is library arithmetic on the derived MRS for spice agents, `firstOffer`
+  for negotiators), then, after the trade with it, each other neighbour at its price. "Other" is a query
+  that the candidate stands on another site than the best partner, by the index of the site
+  (row times width plus column), as Emergence of Firms numbers its slots.
+- **The charts.** An agent keeps `trades` and `logPrices`, set to 0 as its trade rule starts and added to by
+  each bargain; their sums are the trades of the period, and the mview's mean log price is their ratio (0 in
+  a period without trades, where the port's is not a number). `trades` is declared real, as the count comes
+  in a vector of reals.
+- **The chain.** IV-a is an overlay of IV-1; IV-b (a different bargain), IV-c (the best-offer rule) and IV-d
+  are overlays of IV-a. IV-d's negotiating agent extends the spice agent, made abstract, and inherits IV-a's
+  trade rule with its own partners and bargain; its cells keep no growback rule, as `GAS_IV_d` installs
+  none, and its agents check death before metabolism. IV-e (no trade) is an overlay of IV-1 with III-2's
+  reproduction written for agents of sugar and spice: a sexual spice agent that extends a negotiating
+  agent, both parents only inherited from, each parent paying half its initial sugar and spice
+  endowments and the child keeping the mate's shares (item 3). IV-f is IV-e with IV-a's trade rule; IV-g,
+  IV-h and IV-i are overlays of IV-f, as IV-b, IV-c and IV-d are of IV-a. The trade acts of IV-c and IV-h,
+  and IV-d and IV-i, are alike for different agent types, since an overlay has one base.
+- **Comparison.** `trade.test.ts` compares the nine with their ports over 16 seeds (population, mean
+  sugar and spice, trades per period and mean log price), all within four standard errors, most within
+  one; it also runs IV-a with only its trade rule to check that both traders are set and the totals kept,
+  and checks the newborns of IV-e. `models/methods/brookings/sugarscape/trade.test.ts` checks each bargain
+  against the coded rule for hundreds of pairs of traders: the same stocks, trades and log prices, to the
+  bit.

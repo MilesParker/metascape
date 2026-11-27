@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 2,
+  "id": "sugarscapeIII3",
+  "extends": "sugarscapeIII2",
+  "label": "Sugarscape III-3: Sexual reproduction and metabolism",
+  "description": "The III-2 model with agents coloured and counted by sugar metabolism, to show selection for low metabolism. GAS_III_3 extends GAS_SexBase, as GAS_III_2 does, and differs from it only in its views; this is an overlay of III-2.",
+  "remove": [
+    "agents.sexualAgent.attributes.visionReds",
+    "agents.sexualAgent.attributes.visionGreens",
+    "agents.sexualAgent.attributes.visionBlues"
+  ],
+  "replace": {
+    "agents.sexualAgent.styles.agentStyle": {
+      "kind": "2d",
+      "description": "Agents are coloured by sugar metabolism, from blue for 1 to red for 4, as GAS_III_3 colours them.",
+      "acts": {
+        "look": {
+          "kind": "rule",
+          "description": "Draws an agent as an oval of the colour of its sugar metabolism.",
+          "space": "lattice",
+          "targets": [
+            "inTable"
+          ]
+        },
+        "inTable": {
+          "kind": "query",
+          "description": "A sugar metabolism the legacy colour table has a colour for.",
+          "selected": "look",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.sugarMetabolism"
+            },
+            {
+              "literal": 4,
+              "type": "integer"
+            }
+          ],
+          "targets": [
+            "red",
+            "pastTable"
+          ]
+        },
+        "red": {
+          "kind": "evaluate",
+          "selected": "look",
+          "function": "item",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.sugarMetabolismReds"
+            },
+            {
+              "attribute": "sexualAgent.sugarMetabolism"
+            }
+          ],
+          "targets": [
+            "green"
+          ]
+        },
+        "green": {
+          "kind": "evaluate",
+          "selected": "look",
+          "function": "item",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.sugarMetabolismGreens"
+            },
+            {
+              "attribute": "sexualAgent.sugarMetabolism"
+            }
+          ],
+          "targets": [
+            "blue"
+          ]
+        },
+        "blue": {
+          "kind": "evaluate",
+          "selected": "look",
+          "function": "item",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.sugarMetabolismBlues"
+            },
+            {
+              "attribute": "sexualAgent.sugarMetabolism"
+            }
+          ],
+          "targets": [
+            "colour"
+          ]
+        },
+        "colour": {
+          "kind": "evaluate",
+          "selected": "look",
+          "function": "colorRGB",
+          "inputs": [
+            {
+              "evaluate": "red"
+            },
+            {
+              "evaluate": "green"
+            },
+            {
+              "evaluate": "blue"
+            }
+          ],
+          "targets": [
+            "circle"
+          ]
+        },
+        "pastTable": {
+          "kind": "none",
+          "description": "Any other sugar metabolism is drawn white, as the coded port draws it (the legacy table would throw).",
+          "selected": "look",
+          "targets": [
+            "white"
+          ]
+        },
+        "white": {
+          "kind": "evaluate",
+          "selected": "look",
+          "function": "colorWhite",
+          "targets": [
+            "circle"
+          ]
+        },
+        "circle": {
+          "kind": "evaluate",
+          "selected": "look",
+          "function": "shapeOval",
+          "targets": [
+            "fill"
+          ]
+        },
+        "fill": {
+          "kind": "evaluate",
+          "selected": "look",
+          "function": "graphicFill"
+        }
+      }
+    }
+  },
+  "add": {
+    "agents.sexualAgent.attributes.sugarMetabolismReds": {
+      "type": "real",
+      "size": 5,
+      "immutable": true,
+      "default": [
+        1.0,
+        0.0,
+        0.6,
+        1.0,
+        1.0
+      ],
+      "label": "Red of each sugar metabolism",
+      "description": "The red of the colour an agent of each sugar metabolism is drawn in, from 0 to 1, an item for each sugar metabolism from 0 (the legacy GAS_III_3.colorForMetabolism; every agent has the same). The first item is white: the legacy table leaves that place unused."
+    },
+    "agents.sexualAgent.attributes.sugarMetabolismGreens": {
+      "type": "real",
+      "size": 5,
+      "immutable": true,
+      "default": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "label": "Green of each sugar metabolism",
+      "description": "The green of the colour an agent of each sugar metabolism is drawn in, from 0 to 1, an item for each sugar metabolism from 0 (the legacy GAS_III_3.colorForMetabolism; every agent has the same). The first item is white: the legacy table leaves that place unused."
+    },
+    "agents.sexualAgent.attributes.sugarMetabolismBlues": {
+      "type": "real",
+      "size": 5,
+      "immutable": true,
+      "default": [
+        1.0,
+        1.0,
+        1.0,
+        0.6,
+        0.0
+      ],
+      "label": "Blue of each sugar metabolism",
+      "description": "The blue of the colour an agent of each sugar metabolism is drawn in, from 0 to 1, an item for each sugar metabolism from 0 (the legacy GAS_III_3.colorForMetabolism; every agent has the same). The first item is white: the legacy table leaves that place unused."
+    }
+  }
+}

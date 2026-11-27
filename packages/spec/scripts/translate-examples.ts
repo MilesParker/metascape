@@ -11,16 +11,17 @@
 // The mscape models, run specs and run tests are the system of record, edited
 // like any other model: a file that is already there is never written over, so
 // this only adds what is new. The diagnostics are rewritten, as they describe
-// the translation. Methods ported by hand from Java are implemented in
-// `Name.methods.ts` beside the model (its `methods` export); the translation
-// marks them as provided and holds no code for them.
+// the translation. Methods ported by hand from Java are method implementations
+// in the suite's methods folder, models/methods/amp/<suite> (docs/methods.md);
+// a method of the name of one of them holds no code in the translation.
 //
 //   npm run translate-examples
 /// <reference types="node" />
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import type { MethodImplementations } from '../src/metamodel/method';
+import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { methodFilesOf } from '../src/amp-examples';
+import { collectMethods } from '../src/metamodel/method';
 import { runFileId, translateApar, translateAtest } from '../src/metaabm/apar';
 import { renderTranslation } from '../src/metaabm/render';
 import type { Model } from '../src/metamodel/types';
@@ -54,12 +55,10 @@ function add(folder: string, name: string, text: string): void {
   console.log(`Added ${name}`);
 }
 
-/** The hand-written implementations of a model's methods, from `Name.methods.ts` beside it, if any. */
-async function methodsOf(folder: string, name: string): Promise<MethodImplementations> {
-  const path = join(folder, `${name}.methods.ts`);
-  if (!existsSync(path)) return {};
-  const module = (await import(pathToFileURL(path).href)) as { methods: MethodImplementations };
-  return module.methods;
+/** The names of the method implementations of a suite's methods folder. */
+async function methodNamesIn(suite: string): Promise<Set<string>> {
+  const methods = await collectMethods(methodFilesOf(join(modelsRoot, 'methods', 'amp', suite)));
+  return new Set(methods.keys());
 }
 
 const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
@@ -72,7 +71,7 @@ for (const { legacy, mscape } of suites) {
   for (const file of filesIn(legacy, '.metaabm')) {
     const name = file.slice(0, -'.metaabm'.length);
     const rendered = renderTranslation(readFileSync(join(legacy, file), 'utf8'), {
-      methods: await methodsOf(mscape, name),
+      methods: await methodNamesIn(basename(legacy)),
     });
     if (rendered.model === undefined) {
       console.error(`${file} could not be translated: see ${name}.diagnostics.json`);

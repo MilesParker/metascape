@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "brookings-retirement",
+  "name": "Retirement",
+  "description": "Coordination in transient social networks: rational, random and imitating agents decide when to retire, written as mscape models.",
+  "organization": "Brookings Institution",
+  "collection": "Brookings Institution models (from Ascape)",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": ["social norms", "economics"],
+  "provenance": {
+    "authors": "Robert L. Axtell and Joshua M. Epstein",
+    "citation": "Axtell, R. L., & Epstein, J. M. (1999). Coordination in transient social networks: An agent-based computational model of the timing of retirement. In H. J. Aaron (Ed.), Behavioral Dimensions of Retirement Economics. Brookings Institution Press.",
+    "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.",
+    "note": "Implemented in Java by Miles Parker from a C++ model by Robert Axtell. Written in mscape models from the coded port, which is beside it. Execution is by rule, as in the legacy model."
+  },
+  "mview": "Retirement.mview.json",
+  "models": [
+    {
+      "file": "PopulationSmallWorld.mscape.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.retirement.PopulationSmallWorld",
+        "note": "The Ascape small-world space has a random edge ratio of 0 here, so the neighbourhood is the plain Moore neighbourhood of radius 2."
+      }
+    },
+    {
+      "file": "Population.mscape.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.retirement.Population"
+      }
+    },
+    {
+      "file": "PopulationCoupled.mscape.json",
+      "provenance": {
+        "portedFrom": "Ascape 5.6.1, edu.brook.retirement.PopulationCoupled",
+        "note": "The legacy coupling code is dead (its person class is replaced when the scape is created, and it would fail if it ran), so the behaviour is that of Population, and the legacy fractionCoupled property is not a parameter."
+      }
+    }
+  ]
+}

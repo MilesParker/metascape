@@ -25,6 +25,6 @@ npm run translate-examples
 
 which writes the translation of any `.metaabm`, `.apar` or `.atest` file that has none yet, never
 over one that exists, and rewrites the diagnostics. A method whose body is Java in the original is
-ported by hand to a TypeScript function in `models/mscape/amp/<suite>/Name.methods.ts` (its
-`methods` export), keyed by its agent and act; the suite names it, and the translation marks the
-method as provided and holds no code for it. StupidModel 5's `ConsumeFood` is the one there is.
+ported by hand to a method implementation of the method's name in the suite's methods folder,
+`models/methods/amp/<suite>/` (`docs/methods.md`). The translation reads that folder, and a method
+of one of its names holds no code. StupidModel 5's `ConsumeFood` is the one there is.

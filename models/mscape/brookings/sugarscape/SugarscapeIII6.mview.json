@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "sugarscapeIII6",
+  "extends": "sugarscapeIII2",
+  "label": "Sugarscape III-6",
+  "description": "How cultural transmission is shown: the lattice with the agents blue or red by their culture, the number of each culture over time, the population and the agents' mean traits.",
+  "remove": [
+    "views.byVision"
+  ],
+  "replace": {
+    "views.lattice.legend": [
+      {
+        "color": "#0000ff",
+        "label": "Blue culture",
+        "mark": "agent"
+      },
+      {
+        "color": "#ff0000",
+        "label": "Red culture",
+        "mark": "agent"
+      },
+      {
+        "color": "#ffff00",
+        "label": "Most sugar"
+      },
+      {
+        "color": "#808000",
+        "label": "Some sugar"
+      },
+      {
+        "color": "#000000",
+        "label": "No sugar"
+      }
+    ],
+    "views.lattice.description": "The lattice from above. The colours come from the styles of the model: cells shade from black to yellow with their sugar, and agents are blue or red by the majority of their tag bits."
+  },
+  "add": {
+    "views.cultures": {
+      "kind": "chart",
+      "description": "How many agents are of each culture. Neighbours bring each other's tags closer, so one culture tends to take over.",
+      "title": "Cultural groups",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "sexualAgent",
+          "attribute": "blue",
+          "qualifier": true,
+          "label": "Blue",
+          "color": "#0000ff"
+        },
+        {
+          "formula": {
+            "sum": [
+              {
+                "measure": "count",
+                "agent": "sexualAgent"
+              },
+              {
+                "scale": {
+                  "measure": "count",
+                  "agent": "sexualAgent",
+                  "attribute": "blue",
+                  "qualifier": true
+                },
+                "by": -1
+              }
+            ]
+          },
+          "label": "Red",
+          "color": "#ff0000"
+        }
+      ]
+    }
+  }
+}

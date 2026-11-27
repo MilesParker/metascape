@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "sugarscapeIII3",
+  "extends": "sugarscapeIII2",
+  "label": "Sugarscape III-3",
+  "description": "As III-2, with the agents coloured and counted by sugar metabolism.",
+  "remove": [
+    "views.byVision"
+  ],
+  "replace": {
+    "views.lattice.legend": [
+      {
+        "color": "#0000ff",
+        "label": "Sugar metabolism 1",
+        "mark": "agent"
+      },
+      {
+        "color": "#9900ff",
+        "label": "Sugar metabolism 2",
+        "mark": "agent"
+      },
+      {
+        "color": "#ff0099",
+        "label": "Sugar metabolism 3",
+        "mark": "agent"
+      },
+      {
+        "color": "#ff0000",
+        "label": "Sugar metabolism 4",
+        "mark": "agent"
+      },
+      {
+        "color": "#ffff00",
+        "label": "Most sugar"
+      },
+      {
+        "color": "#808000",
+        "label": "Some sugar"
+      },
+      {
+        "color": "#000000",
+        "label": "No sugar"
+      }
+    ],
+    "views.lattice.description": "The lattice from above. The colours come from the styles of the model: cells shade from black to yellow with their sugar, and agents go from blue to red as their sugar metabolism goes from 1 to 4."
+  },
+  "add": {
+    "views.byMetabolism": {
+      "kind": "histogram",
+      "description": "How many agents have each sugar metabolism, 1 to 4 (GAS_III_3's pie chart of the count by metabolism).",
+      "title": "Count by sugar metabolism",
+      "agent": "sexualAgent",
+      "attribute": "sugarMetabolism",
+      "bins": 4,
+      "min": 0.5,
+      "max": 4.5
+    }
+  }
+}

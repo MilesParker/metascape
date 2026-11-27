@@ -1,0 +1,1230 @@
+{
+  "schemaVersion": 2,
+  "id": "sugarscapeIVe",
+  "extends": "sugarscapeIV1",
+  "label": "Sugarscape IV-e: Old age and reproduction, no trade",
+  "description": "Sugar and spice agents that age, die and reproduce sexually, passing on vision and metabolisms. There is no trade. GAS_IV_e extends GAS_SpiceBase ('No trade, but old age and reproduction'); this is an overlay of IV-1, which already grows both goods back one unit a period, with III-2's reproduction added for agents of sugar and spice. Its sexual spice agent extends a negotiating agent, which extends the spice agent, both only inherited from, as SexualSpiceAgent extends NegotiatingAgent and NegotiatingAgent SpiceAgent. Agents die of starvation or old age, checked before metabolism. Kept legacy behaviour (the coded port's README, item 6): agents age two periods each period, and with death ages from 60 to 100 and fertility only while they hold at least their initial endowments, the population dies out within about 60 periods.",
+  "replace": {
+    "acts.createAgents.agent": "sexualSpiceAgent",
+    "acts.createAgents.description": "Creates the initial population of sexual spice agents. Each places itself on a free cell and draws its traits in its Initialize act.",
+    "acts.fillLattice.agents": [
+      "sexualSpiceAgent"
+    ],
+    "agents.spiceAgent.description": "The basic spice agent of Epstein and Axtell (1996), Growing Artificial Societies, chapter IV (legacy SpiceAgent, which extends SugarAgent): vision, a sugar and a spice metabolism, sugar and spice stocks, an age and a death age. Here it is only inherited from: the negotiating agent extends it, and the sexual spice agent the negotiating agent, and a selection of spice agents would not find sexual spice agents. Each period the agents act in a fresh random order, each running all its rules before the next (Ascape's agent order)."
+  },
+  "add": {
+    "agents.spiceAgent.abstract": true,
+    "agents.negotiatingAgent": {
+      "kind": "agent",
+      "extends": "spiceAgent",
+      "abstract": true,
+      "label": "Negotiating Agent",
+      "pluralLabel": "Negotiating Agents",
+      "description": "A spice agent that haggles with offers and counter-offers (legacy NegotiatingAgent, which extends SpiceAgent). Its opening offer is its own MRS divided by its first-offer factor when it is buying sugar (its MRS is the higher), else multiplied by it, where a spice agent opens at the geometric mean of the two MRSs. Here it is only inherited from: the sexual spice agent extends it, and a selection of negotiating agents would not find sexual spice agents.",
+      "attributes": {
+        "firstOfferFactor": {
+          "type": "real",
+          "label": "First-offer factor",
+          "description": "What the agent's opening offer divides or multiplies its MRS by: 2 for every agent (NegotiatingAgent.firstOfferFactor; the legacy initialize sets it to 2, a random draw from 1.5 to 3.5 commented out).",
+          "default": 2.0
+        },
+        "negotiatingFactor": {
+          "type": "real",
+          "label": "Negotiating factor",
+          "description": "How much of the gap to the last offer the agent's counter-offer closes: 0.5 for every agent (NegotiatingAgent.negotiatingFactor; a random draw from 0.125 to 0.5 commented out).",
+          "default": 0.5
+        },
+        "maxNumOffers": {
+          "type": "integer",
+          "label": "Most offers",
+          "description": "How many offers the agent is willing to make in a negotiation, drawn from 2 to 10 at setup ('randomize how long agent will negotiate', NegotiatingAgent.initialize).",
+          "default": 6
+        }
+      },
+      "acts": {
+        "initialize": {
+          "kind": "initialize",
+          "description": "Setup of each agent, in the legacy order: as a spice agent's (a random free cell, death age, age, vision, sugar metabolism and sugar, spice metabolism and spice), then how many offers it will make (NegotiatingAgent.initialize).",
+          "space": "lattice",
+          "targets": [
+            "findHome",
+            "drawDeathAge",
+            "setVision",
+            "drawMetabolism",
+            "drawSugar",
+            "drawSpiceMetabolism",
+            "drawSpice",
+            "drawMaxOffers"
+          ]
+        },
+        "drawMaxOffers": {
+          "kind": "evaluate",
+          "description": "Draws how many offers the agent will make, from 2 to 10.",
+          "selected": "initialize",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 2
+            },
+            {
+              "literal": 10
+            }
+          ],
+          "targets": [
+            "setMaxOffers"
+          ]
+        },
+        "setMaxOffers": {
+          "kind": "set",
+          "selected": "initialize",
+          "attribute": "negotiatingAgent.maxNumOffers",
+          "parameter": {
+            "evaluate": "drawMaxOffers"
+          }
+        }
+      }
+    },
+    "agents.sexualSpiceAgent": {
+      "kind": "agent",
+      "extends": "negotiatingAgent",
+      "label": "Sexual Spice Agent",
+      "pluralLabel": "Sexual Spice Agents",
+      "description": "A negotiating spice agent with a sex and an age range it is fertile in (legacy SexualSpiceAgent, which extends NegotiatingAgent). It is fertile while it holds at least the sugar and spice it was endowed with and is of fertile age, and dies of starvation or old age. Its opening offer in a trade is a negotiating agent's: its own MRS divided or multiplied by its first-offer factor. Each period the agents act in a fresh random order, each running all its rules before the next (Ascape's agent order): moving, harvesting, dying of starvation or old age, paying its metabolism (GAS_IV_e checks death before metabolism), then reproducing.",
+      "attributes": {
+        "female": {
+          "type": "boolean",
+          "description": "The sex of the agent, drawn at random with equal chance at setup and at birth. Agents mate only with agents of the other sex."
+        },
+        "initialSugarEndowment": {
+          "type": "real",
+          "label": "Initial sugar endowment",
+          "description": "The sugar an agent must hold to be fertile: the initial sugar it was given at setup; a child's is a fresh draw of initial sugar, not what its parents gave it (the coded port's README, item 4). Half of it is what the agent gives a child."
+        },
+        "initialSpiceEndowment": {
+          "type": "real",
+          "label": "Initial spice endowment",
+          "description": "The spice an agent must hold to be fertile, set as the sugar endowment is. Half of it is what the agent gives a child."
+        },
+        "beginReproductionAge": {
+          "type": "integer",
+          "label": "Fertile from",
+          "description": "The age from which the agent is fertile, drawn from 12 to 15 (the legacy statics of SexualAgent, which are not parameters). Agents age two periods each period (the coded port's README, item 6)."
+        },
+        "endReproductionAge": {
+          "type": "integer",
+          "label": "Fertile to",
+          "description": "The age up to which the agent is fertile, the age itself included: drawn from 40 to 50 for a female and from 50 to 60 for a male."
+        }
+      },
+      "execution": {
+        "rules": [
+          "movement",
+          "harvest",
+          "starvation",
+          "metabolism",
+          "reproduction"
+        ]
+      },
+      "acts": {
+        "initialize": {
+          "kind": "initialize",
+          "description": "Setup of each agent, in the legacy order: as a negotiating agent's (a random free cell, death age, age, vision, sugar metabolism and sugar, spice metabolism and spice, how many offers it will make), then its endowments, the sugar and spice it was given, its sex and the ages it is fertile between (SexualSpiceAgent.initialize).",
+          "space": "lattice",
+          "targets": [
+            "findHome",
+            "drawDeathAge",
+            "setVision",
+            "drawMetabolism",
+            "drawSugar",
+            "drawSpiceMetabolism",
+            "drawSpice",
+            "drawMaxOffers",
+            "drawSex",
+            "drawBegin"
+          ]
+        },
+        "setSugar": {
+          "kind": "set",
+          "selected": "initialize",
+          "attribute": "sexualSpiceAgent.sugar",
+          "parameter": {
+            "evaluate": "drawSugar"
+          },
+          "targets": [
+            "keepSugarEndowment"
+          ]
+        },
+        "keepSugarEndowment": {
+          "kind": "set",
+          "selected": "initialize",
+          "attribute": "sexualSpiceAgent.initialSugarEndowment",
+          "parameter": {
+            "attribute": "sexualSpiceAgent.sugar"
+          }
+        },
+        "setSpice": {
+          "kind": "set",
+          "selected": "initialize",
+          "attribute": "sexualSpiceAgent.spice",
+          "parameter": {
+            "evaluate": "drawSpice"
+          },
+          "targets": [
+            "keepSpiceEndowment"
+          ]
+        },
+        "keepSpiceEndowment": {
+          "kind": "set",
+          "selected": "initialize",
+          "attribute": "sexualSpiceAgent.initialSpiceEndowment",
+          "parameter": {
+            "attribute": "sexualSpiceAgent.spice"
+          }
+        },
+        "drawSex": {
+          "kind": "evaluate",
+          "selected": "initialize",
+          "function": "randomIs",
+          "targets": [
+            "setSex"
+          ]
+        },
+        "setSex": {
+          "kind": "set",
+          "selected": "initialize",
+          "attribute": "sexualSpiceAgent.female",
+          "parameter": {
+            "evaluate": "drawSex"
+          },
+          "targets": [
+            "isFemale"
+          ]
+        },
+        "isFemale": {
+          "kind": "query",
+          "selected": "initialize",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.female"
+            },
+            {
+              "constant": "true"
+            }
+          ],
+          "targets": [
+            "drawFemaleEnd",
+            "isMale"
+          ]
+        },
+        "drawFemaleEnd": {
+          "kind": "evaluate",
+          "selected": "initialize",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 40
+            },
+            {
+              "literal": 50
+            }
+          ],
+          "targets": [
+            "setFemaleEnd"
+          ]
+        },
+        "setFemaleEnd": {
+          "kind": "set",
+          "selected": "initialize",
+          "attribute": "sexualSpiceAgent.endReproductionAge",
+          "parameter": {
+            "evaluate": "drawFemaleEnd"
+          }
+        },
+        "isMale": {
+          "kind": "none",
+          "selected": "initialize",
+          "targets": [
+            "drawMaleEnd"
+          ]
+        },
+        "drawMaleEnd": {
+          "kind": "evaluate",
+          "selected": "initialize",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 50
+            },
+            {
+              "literal": 60
+            }
+          ],
+          "targets": [
+            "setMaleEnd"
+          ]
+        },
+        "setMaleEnd": {
+          "kind": "set",
+          "selected": "initialize",
+          "attribute": "sexualSpiceAgent.endReproductionAge",
+          "parameter": {
+            "evaluate": "drawMaleEnd"
+          }
+        },
+        "drawBegin": {
+          "kind": "evaluate",
+          "selected": "initialize",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 12
+            },
+            {
+              "literal": 15
+            }
+          ],
+          "targets": [
+            "setBegin"
+          ]
+        },
+        "setBegin": {
+          "kind": "set",
+          "selected": "initialize",
+          "attribute": "sexualSpiceAgent.beginReproductionAge",
+          "parameter": {
+            "evaluate": "drawBegin"
+          }
+        },
+        "starvation": {
+          "kind": "rule",
+          "description": "Death From Starvation and/or Old Age (legacy DEATH_STARVATION_OLD_AGE_SPICE_RULE): the agent dies when it has no sugar or no spice left, or at its death age. GAS_IV_e installs it before the metabolism rule.",
+          "targets": [
+            "noSugar",
+            "noSpice",
+            "tooOld"
+          ]
+        },
+        "tooOld": {
+          "kind": "query",
+          "description": "True at the agent's death age or after.",
+          "selected": "starvation",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.age"
+            },
+            {
+              "attribute": "sexualSpiceAgent.deathAge"
+            }
+          ],
+          "targets": [
+            "eitherGone"
+          ]
+        },
+        "reproduction": {
+          "kind": "rule",
+          "description": "PromiscuousSpiceReprod, the legacy 'Promiscuous Spice Rule': the agent has a child with each fertile neighbour of the other sex, as long as it is still fertile itself, provided it or the mate has a free cell around it. Each parent pays half its initial sugar and spice endowments, and the child keeps the mate's shares alone: the legacy rule sets the child's sugar, then its spice, twice, the second time to the mate's share, so the agent's share is paid and lost (kept, the coded port's README, item 3). Written as III-2's reproduction is, with spice besides.",
+          "space": "lattice",
+          "targets": [
+            "mates"
+          ]
+        },
+        "mates": {
+          "kind": "select",
+          "description": "Each fertile neighbour of the other sex, one after another. Not carried, as in III-2: the legacy rule visits the neighbours in a random order (uniqueSeries), the mscape model in the order of the neighbourhood.",
+          "selected": "reproduction",
+          "agent": "sexualSpiceAgent",
+          "space": "lattice",
+          "targets": [
+            "mateNear",
+            "mateEach",
+            "otherSex",
+            "mateRich",
+            "mateSpicy",
+            "mateOldEnough",
+            "mateYoungEnough"
+          ]
+        },
+        "mateNear": {
+          "kind": "query",
+          "selected": "mates",
+          "function": "neighbor",
+          "targets": [
+            "mateEligible"
+          ]
+        },
+        "mateEach": {
+          "kind": "query",
+          "selected": "mates",
+          "function": "all",
+          "targets": [
+            "mateEligible"
+          ]
+        },
+        "otherSex": {
+          "kind": "query",
+          "description": "Of the other sex.",
+          "selected": "mates",
+          "function": "different",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.female",
+              "selected": "mates"
+            },
+            {
+              "attribute": "sexualSpiceAgent.female",
+              "selected": "reproduction"
+            }
+          ],
+          "targets": [
+            "mateEligible"
+          ]
+        },
+        "mateRich": {
+          "kind": "query",
+          "description": "It holds at least its initial sugar endowment.",
+          "selected": "mates",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.sugar",
+              "selected": "mates"
+            },
+            {
+              "attribute": "sexualSpiceAgent.initialSugarEndowment",
+              "selected": "mates"
+            }
+          ],
+          "targets": [
+            "mateEligible"
+          ]
+        },
+        "mateSpicy": {
+          "kind": "query",
+          "description": "And at least its initial spice endowment.",
+          "selected": "mates",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.spice",
+              "selected": "mates"
+            },
+            {
+              "attribute": "sexualSpiceAgent.initialSpiceEndowment",
+              "selected": "mates"
+            }
+          ],
+          "targets": [
+            "mateEligible"
+          ]
+        },
+        "mateOldEnough": {
+          "kind": "query",
+          "description": "It is old enough.",
+          "selected": "mates",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.age",
+              "selected": "mates"
+            },
+            {
+              "attribute": "sexualSpiceAgent.beginReproductionAge",
+              "selected": "mates"
+            }
+          ],
+          "targets": [
+            "mateEligible"
+          ]
+        },
+        "mateYoungEnough": {
+          "kind": "query",
+          "description": "And young enough, the last age included.",
+          "selected": "mates",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.age",
+              "selected": "mates"
+            },
+            {
+              "attribute": "sexualSpiceAgent.endReproductionAge",
+              "selected": "mates"
+            }
+          ],
+          "targets": [
+            "mateEligible"
+          ]
+        },
+        "mateEligible": {
+          "kind": "all",
+          "description": "A fertile mate (SexualSpiceAgent.isFertile).",
+          "selected": "mates",
+          "targets": [
+            "stillRich",
+            "stillSpicy",
+            "stillOldEnough",
+            "stillYoungEnough"
+          ]
+        },
+        "stillRich": {
+          "kind": "query",
+          "description": "It holds at least its initial sugar endowment.",
+          "selected": "reproduction",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.sugar",
+              "selected": "reproduction"
+            },
+            {
+              "attribute": "sexualSpiceAgent.initialSugarEndowment",
+              "selected": "reproduction"
+            }
+          ],
+          "targets": [
+            "stillFertile"
+          ]
+        },
+        "stillSpicy": {
+          "kind": "query",
+          "description": "And at least its initial spice endowment.",
+          "selected": "reproduction",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.spice",
+              "selected": "reproduction"
+            },
+            {
+              "attribute": "sexualSpiceAgent.initialSpiceEndowment",
+              "selected": "reproduction"
+            }
+          ],
+          "targets": [
+            "stillFertile"
+          ]
+        },
+        "stillOldEnough": {
+          "kind": "query",
+          "description": "It is old enough.",
+          "selected": "reproduction",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.age",
+              "selected": "reproduction"
+            },
+            {
+              "attribute": "sexualSpiceAgent.beginReproductionAge",
+              "selected": "reproduction"
+            }
+          ],
+          "targets": [
+            "stillFertile"
+          ]
+        },
+        "stillYoungEnough": {
+          "kind": "query",
+          "description": "And young enough, the last age included.",
+          "selected": "reproduction",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.age",
+              "selected": "reproduction"
+            },
+            {
+              "attribute": "sexualSpiceAgent.endReproductionAge",
+              "selected": "reproduction"
+            }
+          ],
+          "targets": [
+            "stillFertile"
+          ]
+        },
+        "stillFertile": {
+          "kind": "all",
+          "description": "The agent is asked again for each mate whether it is still fertile, since each child costs it sugar and spice: the legacy rule stops when it is not.",
+          "selected": "reproduction",
+          "targets": [
+            "roomHere"
+          ]
+        },
+        "roomHere": {
+          "kind": "select",
+          "description": "A free cell around the agent (isNeighborAvailable).",
+          "selected": "reproduction",
+          "agent": "spiceCell",
+          "space": "lattice",
+          "targets": [
+            "roomHereNear"
+          ]
+        },
+        "roomHereNear": {
+          "kind": "query",
+          "selected": "roomHere",
+          "function": "neighbor",
+          "targets": [
+            "roomHereFree"
+          ]
+        },
+        "roomHereFree": {
+          "kind": "query",
+          "selected": "roomHere",
+          "function": "available",
+          "targets": [
+            "birth",
+            "noRoomHere"
+          ]
+        },
+        "noRoomHere": {
+          "kind": "none",
+          "description": "Else, when the agent has no free cell around it: the select's else.",
+          "selected": "roomHere",
+          "targets": [
+            "roomThere"
+          ]
+        },
+        "roomThere": {
+          "kind": "select",
+          "description": "A free cell around the mate.",
+          "selected": "mates",
+          "agent": "spiceCell",
+          "space": "lattice",
+          "targets": [
+            "roomThereNear"
+          ]
+        },
+        "roomThereNear": {
+          "kind": "query",
+          "selected": "roomThere",
+          "function": "neighbor",
+          "targets": [
+            "roomThereFree"
+          ]
+        },
+        "roomThereFree": {
+          "kind": "query",
+          "selected": "roomThere",
+          "function": "available",
+          "targets": [
+            "birth"
+          ]
+        },
+        "birth": {
+          "kind": "create",
+          "description": "The child. The legacy child is a clone of the agent that is initialized as a new agent, so draws its death age, sex, fertile ages, how many offers it will make and an initial sugar and spice, which it keeps as its endowments; then it is given its parents' shares, age 0, a vision and both metabolisms from a parent. An agent created in the run has no Initialize, so these acts set all of it.",
+          "selected": "reproduction",
+          "agent": "sexualSpiceAgent",
+          "agentCount": {
+            "literal": 1
+          },
+          "targets": [
+            "mateSugarShare",
+            "selfSugarShare",
+            "mateSpiceShare",
+            "selfSpiceShare",
+            "childAge",
+            "childDeathAge",
+            "childSex",
+            "childBegin",
+            "childSugarEndowment",
+            "childSpiceEndowment",
+            "childMaxOffers",
+            "visionCoin",
+            "metabolismCoin",
+            "placeHere"
+          ]
+        },
+        "mateSugarShare": {
+          "kind": "evaluate",
+          "description": "Half the mate's initial sugar endowment (getSugarContributionToChild).",
+          "selected": "birth",
+          "function": "div",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.initialSugarEndowment",
+              "selected": "mates"
+            },
+            {
+              "literal": 2,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "mateSugarLeft",
+            "childSugar"
+          ]
+        },
+        "mateSugarLeft": {
+          "kind": "evaluate",
+          "selected": "birth",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.sugar",
+              "selected": "mates"
+            },
+            {
+              "evaluate": "mateSugarShare"
+            }
+          ],
+          "targets": [
+            "matePaysSugar"
+          ]
+        },
+        "matePaysSugar": {
+          "kind": "set",
+          "description": "The mate pays it.",
+          "selected": "mates",
+          "attribute": "sexualSpiceAgent.sugar",
+          "parameter": {
+            "evaluate": "mateSugarLeft"
+          }
+        },
+        "childSugar": {
+          "kind": "set",
+          "description": "The child's sugar is the mate's share.",
+          "selected": "birth",
+          "attribute": "sexualSpiceAgent.sugar",
+          "parameter": {
+            "evaluate": "mateSugarShare"
+          }
+        },
+        "selfSugarShare": {
+          "kind": "evaluate",
+          "description": "Half the agent's initial sugar endowment (getSugarContributionToChild).",
+          "selected": "birth",
+          "function": "div",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.initialSugarEndowment",
+              "selected": "reproduction"
+            },
+            {
+              "literal": 2,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "selfSugarLeft"
+          ]
+        },
+        "selfSugarLeft": {
+          "kind": "evaluate",
+          "selected": "birth",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.sugar",
+              "selected": "reproduction"
+            },
+            {
+              "evaluate": "selfSugarShare"
+            }
+          ],
+          "targets": [
+            "selfPaysSugar"
+          ]
+        },
+        "selfPaysSugar": {
+          "kind": "set",
+          "description": "The agent pays it.",
+          "selected": "reproduction",
+          "attribute": "sexualSpiceAgent.sugar",
+          "parameter": {
+            "evaluate": "selfSugarLeft"
+          }
+        },
+        "mateSpiceShare": {
+          "kind": "evaluate",
+          "description": "Half the mate's initial spice endowment (getSpiceContributionToChild).",
+          "selected": "birth",
+          "function": "div",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.initialSpiceEndowment",
+              "selected": "mates"
+            },
+            {
+              "literal": 2,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "mateSpiceLeft",
+            "childSpice"
+          ]
+        },
+        "mateSpiceLeft": {
+          "kind": "evaluate",
+          "selected": "birth",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.spice",
+              "selected": "mates"
+            },
+            {
+              "evaluate": "mateSpiceShare"
+            }
+          ],
+          "targets": [
+            "matePaysSpice"
+          ]
+        },
+        "matePaysSpice": {
+          "kind": "set",
+          "description": "The mate pays it.",
+          "selected": "mates",
+          "attribute": "sexualSpiceAgent.spice",
+          "parameter": {
+            "evaluate": "mateSpiceLeft"
+          }
+        },
+        "childSpice": {
+          "kind": "set",
+          "description": "The child's spice is the mate's share.",
+          "selected": "birth",
+          "attribute": "sexualSpiceAgent.spice",
+          "parameter": {
+            "evaluate": "mateSpiceShare"
+          }
+        },
+        "selfSpiceShare": {
+          "kind": "evaluate",
+          "description": "Half the agent's initial spice endowment (getSpiceContributionToChild).",
+          "selected": "birth",
+          "function": "div",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.initialSpiceEndowment",
+              "selected": "reproduction"
+            },
+            {
+              "literal": 2,
+              "type": "real"
+            }
+          ],
+          "targets": [
+            "selfSpiceLeft"
+          ]
+        },
+        "selfSpiceLeft": {
+          "kind": "evaluate",
+          "selected": "birth",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.spice",
+              "selected": "reproduction"
+            },
+            {
+              "evaluate": "selfSpiceShare"
+            }
+          ],
+          "targets": [
+            "selfPaysSpice"
+          ]
+        },
+        "selfPaysSpice": {
+          "kind": "set",
+          "description": "The agent pays it.",
+          "selected": "reproduction",
+          "attribute": "sexualSpiceAgent.spice",
+          "parameter": {
+            "evaluate": "selfSpiceLeft"
+          }
+        },
+        "childAge": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualSpiceAgent.age",
+          "parameter": {
+            "literal": 0
+          }
+        },
+        "childDeathAge": {
+          "kind": "evaluate",
+          "selected": "birth",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minDeathAge"
+            },
+            {
+              "attribute": "maxDeathAge"
+            }
+          ],
+          "targets": [
+            "setChildDeathAge"
+          ]
+        },
+        "setChildDeathAge": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualSpiceAgent.deathAge",
+          "parameter": {
+            "evaluate": "childDeathAge"
+          }
+        },
+        "childSex": {
+          "kind": "evaluate",
+          "selected": "birth",
+          "function": "randomIs",
+          "targets": [
+            "setChildSex"
+          ]
+        },
+        "setChildSex": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualSpiceAgent.female",
+          "parameter": {
+            "evaluate": "childSex"
+          },
+          "targets": [
+            "childIsFemale"
+          ]
+        },
+        "childIsFemale": {
+          "kind": "query",
+          "selected": "birth",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "sexualSpiceAgent.female",
+              "selected": "birth"
+            },
+            {
+              "constant": "true"
+            }
+          ],
+          "targets": [
+            "childFemaleEnd",
+            "childIsMale"
+          ]
+        },
+        "childFemaleEnd": {
+          "kind": "evaluate",
+          "selected": "birth",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 40
+            },
+            {
+              "literal": 50
+            }
+          ],
+          "targets": [
+            "setChildFemaleEnd"
+          ]
+        },
+        "setChildFemaleEnd": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualSpiceAgent.endReproductionAge",
+          "parameter": {
+            "evaluate": "childFemaleEnd"
+          }
+        },
+        "childIsMale": {
+          "kind": "none",
+          "selected": "birth",
+          "targets": [
+            "childMaleEnd"
+          ]
+        },
+        "childMaleEnd": {
+          "kind": "evaluate",
+          "selected": "birth",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 50
+            },
+            {
+              "literal": 60
+            }
+          ],
+          "targets": [
+            "setChildMaleEnd"
+          ]
+        },
+        "setChildMaleEnd": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualSpiceAgent.endReproductionAge",
+          "parameter": {
+            "evaluate": "childMaleEnd"
+          }
+        },
+        "childBegin": {
+          "kind": "evaluate",
+          "selected": "birth",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 12
+            },
+            {
+              "literal": 15
+            }
+          ],
+          "targets": [
+            "setChildBegin"
+          ]
+        },
+        "setChildBegin": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualSpiceAgent.beginReproductionAge",
+          "parameter": {
+            "evaluate": "childBegin"
+          }
+        },
+        "childSugarEndowment": {
+          "kind": "evaluate",
+          "description": "The sugar endowment the child must keep to be fertile: a fresh draw of initial sugar, between the minimum initial sugar and 30, as a new agent draws it.",
+          "selected": "birth",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minInitialSugar"
+            },
+            {
+              "literal": 30
+            }
+          ],
+          "targets": [
+            "setChildSugarEndowment"
+          ]
+        },
+        "setChildSugarEndowment": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualSpiceAgent.initialSugarEndowment",
+          "parameter": {
+            "evaluate": "childSugarEndowment"
+          }
+        },
+        "childSpiceEndowment": {
+          "kind": "evaluate",
+          "description": "Its spice endowment: a fresh draw of initial spice, between the minimum initial spice and the 'max initial sugar' parameter.",
+          "selected": "birth",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minInitialSpice"
+            },
+            {
+              "attribute": "maxInitialSugar"
+            }
+          ],
+          "targets": [
+            "setChildSpiceEndowment"
+          ]
+        },
+        "setChildSpiceEndowment": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualSpiceAgent.initialSpiceEndowment",
+          "parameter": {
+            "evaluate": "childSpiceEndowment"
+          }
+        },
+        "childMaxOffers": {
+          "kind": "evaluate",
+          "description": "How many offers the child will make, from 2 to 10, drawn as a new agent draws it.",
+          "selected": "birth",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 2
+            },
+            {
+              "literal": 10
+            }
+          ],
+          "targets": [
+            "setChildMaxOffers"
+          ]
+        },
+        "setChildMaxOffers": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualSpiceAgent.maxNumOffers",
+          "parameter": {
+            "evaluate": "childMaxOffers"
+          }
+        },
+        "visionCoin": {
+          "kind": "query",
+          "description": "The vision of one parent or the other, at even chances. Every agent of the spice models sees 10 cells, so it is 10.",
+          "selected": "birth",
+          "function": "randomIs",
+          "targets": [
+            "visionOfSelf",
+            "visionOfMateInstead"
+          ]
+        },
+        "visionOfSelf": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualSpiceAgent.vision",
+          "parameter": {
+            "attribute": "sexualSpiceAgent.vision",
+            "selected": "reproduction"
+          }
+        },
+        "visionOfMateInstead": {
+          "kind": "none",
+          "selected": "birth",
+          "targets": [
+            "visionOfMate"
+          ]
+        },
+        "visionOfMate": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualSpiceAgent.vision",
+          "parameter": {
+            "attribute": "sexualSpiceAgent.vision",
+            "selected": "mates"
+          }
+        },
+        "metabolismCoin": {
+          "kind": "query",
+          "description": "Both metabolisms of one parent or the other, at even chances.",
+          "selected": "birth",
+          "function": "randomIs",
+          "targets": [
+            "metabolismOfSelf",
+            "spiceMetabolismOfSelf",
+            "metabolismOfMateInstead"
+          ]
+        },
+        "metabolismOfSelf": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualSpiceAgent.sugarMetabolism",
+          "parameter": {
+            "attribute": "sexualSpiceAgent.sugarMetabolism",
+            "selected": "reproduction"
+          }
+        },
+        "spiceMetabolismOfSelf": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualSpiceAgent.spiceMetabolism",
+          "parameter": {
+            "attribute": "sexualSpiceAgent.spiceMetabolism",
+            "selected": "reproduction"
+          }
+        },
+        "metabolismOfMateInstead": {
+          "kind": "none",
+          "selected": "birth",
+          "targets": [
+            "metabolismOfMate",
+            "spiceMetabolismOfMate"
+          ]
+        },
+        "metabolismOfMate": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualSpiceAgent.sugarMetabolism",
+          "parameter": {
+            "attribute": "sexualSpiceAgent.sugarMetabolism",
+            "selected": "mates"
+          }
+        },
+        "spiceMetabolismOfMate": {
+          "kind": "set",
+          "selected": "birth",
+          "attribute": "sexualSpiceAgent.spiceMetabolism",
+          "parameter": {
+            "attribute": "sexualSpiceAgent.spiceMetabolism",
+            "selected": "mates"
+          }
+        },
+        "placeHere": {
+          "kind": "select",
+          "description": "A free cell around the agent, at random (findRandomAvailableNeighbor).",
+          "selected": "reproduction",
+          "agent": "spiceCell",
+          "space": "lattice",
+          "targets": [
+            "placeHereNear"
+          ]
+        },
+        "placeHereNear": {
+          "kind": "query",
+          "selected": "placeHere",
+          "function": "neighbor",
+          "targets": [
+            "placeHereFree"
+          ]
+        },
+        "placeHereFree": {
+          "kind": "query",
+          "selected": "placeHere",
+          "function": "available",
+          "targets": [
+            "arriveHere",
+            "nothingHere"
+          ]
+        },
+        "arriveHere": {
+          "kind": "move",
+          "description": "The child is put there.",
+          "selected": "birth",
+          "destination": "placeHere"
+        },
+        "nothingHere": {
+          "kind": "none",
+          "description": "Else: the agent has no free cell around it.",
+          "selected": "placeHere",
+          "targets": [
+            "placeThere"
+          ]
+        },
+        "placeThere": {
+          "kind": "select",
+          "description": "A free cell around the mate, at random.",
+          "selected": "mates",
+          "agent": "spiceCell",
+          "space": "lattice",
+          "targets": [
+            "placeThereNear"
+          ]
+        },
+        "placeThereNear": {
+          "kind": "query",
+          "selected": "placeThere",
+          "function": "neighbor",
+          "targets": [
+            "placeThereFree"
+          ]
+        },
+        "placeThereFree": {
+          "kind": "query",
+          "selected": "placeThere",
+          "function": "available",
+          "targets": [
+            "arriveThere"
+          ]
+        },
+        "arriveThere": {
+          "kind": "move",
+          "description": "The child is put there.",
+          "selected": "birth",
+          "destination": "placeThere"
+        }
+      }
+    }
+  }
+}

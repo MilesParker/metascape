@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "sugarscapeNegotiation",
+  "extends": "sugarscapeTrade",
+  "label": "Sugarscape, negotiation",
+  "description": "How IV-d is shown: as the other trade models, for its negotiating agents.",
+  "replace": {
+    "views.population.series": [
+      {
+        "measure": "count",
+        "agent": "negotiatingAgent",
+        "label": "Population"
+      }
+    ],
+    "views.stocks.series": [
+      {
+        "measure": "average",
+        "agent": "negotiatingAgent",
+        "attribute": "sugar",
+        "label": "Sugar"
+      },
+      {
+        "measure": "average",
+        "agent": "negotiatingAgent",
+        "attribute": "spice",
+        "label": "Spice"
+      }
+    ],
+    "views.mrs.series": [
+      {
+        "measure": "average",
+        "agent": "negotiatingAgent",
+        "attribute": "mrs",
+        "label": "Mean MRS"
+      }
+    ],
+    "views.trades.series": [
+      {
+        "measure": "sum",
+        "agent": "negotiatingAgent",
+        "attribute": "trades",
+        "label": "Trades"
+      }
+    ],
+    "views.meanLogPrice.series": [
+      {
+        "formula": {
+          "ratio": [
+            {
+              "measure": "sum",
+              "agent": "negotiatingAgent",
+              "attribute": "logPrices"
+            },
+            {
+              "measure": "sum",
+              "agent": "negotiatingAgent",
+              "attribute": "trades"
+            }
+          ]
+        },
+        "label": "Mean log price"
+      }
+    ]
+  }
+}

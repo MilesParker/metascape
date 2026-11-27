@@ -1,0 +1,337 @@
+{
+  "schemaVersion": 2,
+  "id": "sugarscapeIVf",
+  "extends": "sugarscapeIVe",
+  "label": "Sugarscape IV-f: Reproduction with trade as in the book",
+  "description": "IV-e plus trade as specified in Growing Artificial Societies. GAS_IV_f extends GAS_IV_e and adds the rule TradeT; this is an overlay of IV-e that adds IV-a's trade rule to the sexual spice agent, after its other rules, and the count of trades and of their log prices. Kept legacy behaviour: the agents are negotiating agents, so each unit is offered at the agent's own MRS over or times 2 (NegotiatingAgent.makeOffer), not at the geometric mean of the two MRSs; the bargain is the value method negotiatorsTrade.",
+  "replace": {
+    "agents.sexualSpiceAgent.execution.rules": [
+      "movement",
+      "harvest",
+      "starvation",
+      "metabolism",
+      "reproduction",
+      "trade"
+    ]
+  },
+  "add": {
+    "agents.sexualSpiceAgent.attributes.trades": {
+      "type": "real",
+      "label": "Trades",
+      "description": "The trades the agent made this period, as the one whose trade rule ran: each one-unit exchange or sized trade counts once. Set to 0 as its trade rule starts. Not part of the legacy agents: TradeT.executeTrade's statistics of trades and prices were commented out, and the coded port restored a count of trades and the mean log price for its charts; the sums of this and of the log prices give them. Declared real, as the count comes in the bargain's vector of reals, though it holds whole numbers.",
+      "default": 0,
+      "gatherData": true
+    },
+    "agents.sexualSpiceAgent.attributes.logPrices": {
+      "type": "real",
+      "label": "Log prices",
+      "description": "The sum of the natural logs of the prices (spice for a unit of sugar) of the trades the agent made this period, as the one whose trade rule ran. Set to 0 as its trade rule starts. Its sum over the agents over the sum of their trades is the mean log price the charts show.",
+      "default": 0,
+      "gatherData": true
+    },
+    "agents.sexualSpiceAgent.acts.trade": {
+      "kind": "rule",
+      "description": "TradeT, the legacy rule of IV-f: trade as in the book, with each neighbour in turn, one unit at a time, until the neighbour refuses (SpiceAgent.acceptOffer). The agents here are negotiating agents, whose makeOffer, which Exchange calls, is their own MRS over or times their first-offer factor, not the geometric mean of the two MRSs; kept. The bargain is the value method negotiatorsTrade; these acts choose the partners, read what it needs and set what it returns. Installed after the rules of IV-e, so the agent trades last in its turn.",
+      "space": "lattice",
+      "targets": [
+        "noTradesYet",
+        "noPricesYet",
+        "partners"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.noTradesYet": {
+      "kind": "set",
+      "description": "The agent has made no trades this period yet. Written before the selections of partners, so it runs first.",
+      "selected": "trade",
+      "attribute": "sexualSpiceAgent.trades",
+      "parameter": {
+        "literal": 0,
+        "type": "real"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.noPricesYet": {
+      "kind": "set",
+      "description": "Nor logged any prices.",
+      "selected": "trade",
+      "attribute": "sexualSpiceAgent.logPrices",
+      "parameter": {
+        "literal": 0,
+        "type": "real"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.partners": {
+      "kind": "select",
+      "description": "Each agent on a neighbouring cell, the four around the agent's own (findNeighborsOnHost), one after another. Kept legacy behaviour (the coded port's README, item 12): the legacy rule draws a random order of its neighbours (uniqueSeries) and then visits them in the order of the list, neighbors.get(i), which a select of all of them does too. A sample of four in place of the all would visit them in a random order.",
+      "selected": "trade",
+      "agent": "sexualSpiceAgent",
+      "space": "lattice",
+      "targets": [
+        "partnerNear",
+        "partnerEach"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.partnerNear": {
+      "kind": "query",
+      "description": "On a neighbouring cell.",
+      "selected": "partners",
+      "function": "neighbor",
+      "targets": [
+        "partner"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.partnerEach": {
+      "kind": "query",
+      "description": "Every one of them, each a partner of its own.",
+      "selected": "partners",
+      "function": "all",
+      "targets": [
+        "partner"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.partner": {
+      "kind": "all",
+      "selected": "partners",
+      "targets": [
+        "bargain"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.bargain": {
+      "kind": "evaluate",
+      "description": "The bargain with this neighbour (the value method negotiatorsTrade): one-unit trades, each at the agent's own MRS over or times its first-offer factor, worked out again from the holdings of the moment, for as long as the neighbour accepts. It gives both agents' sugar and spice after it, the trades made and the sum of the logs of their prices.",
+      "selected": "partners",
+      "function": "negotiatorsTrade",
+      "inputs": [
+        {
+          "attribute": "sexualSpiceAgent.sugar",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.spice",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.sugarMetabolism",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.spiceMetabolism",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.sugar",
+          "selected": "partners"
+        },
+        {
+          "attribute": "sexualSpiceAgent.spice",
+          "selected": "partners"
+        },
+        {
+          "attribute": "sexualSpiceAgent.sugarMetabolism",
+          "selected": "partners"
+        },
+        {
+          "attribute": "sexualSpiceAgent.spiceMetabolism",
+          "selected": "partners"
+        },
+        {
+          "attribute": "sexualSpiceAgent.firstOfferFactor",
+          "selected": "trade"
+        }
+      ],
+      "targets": [
+        "ownSugar",
+        "ownSpice",
+        "theirSugar",
+        "theirSpice",
+        "made",
+        "logged"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.ownSugar": {
+      "kind": "evaluate",
+      "description": "The agent's sugar after the bargain.",
+      "selected": "partners",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "bargain"
+        },
+        {
+          "literal": 0
+        }
+      ],
+      "targets": [
+        "setOwnSugar"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.setOwnSugar": {
+      "kind": "set",
+      "selected": "trade",
+      "attribute": "sexualSpiceAgent.sugar",
+      "parameter": {
+        "evaluate": "ownSugar"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.ownSpice": {
+      "kind": "evaluate",
+      "description": "The agent's spice after it.",
+      "selected": "partners",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "bargain"
+        },
+        {
+          "literal": 1
+        }
+      ],
+      "targets": [
+        "setOwnSpice"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.setOwnSpice": {
+      "kind": "set",
+      "selected": "trade",
+      "attribute": "sexualSpiceAgent.spice",
+      "parameter": {
+        "evaluate": "ownSpice"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.theirSugar": {
+      "kind": "evaluate",
+      "description": "The partner's sugar after it.",
+      "selected": "partners",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "bargain"
+        },
+        {
+          "literal": 2
+        }
+      ],
+      "targets": [
+        "setTheirSugar"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.setTheirSugar": {
+      "kind": "set",
+      "selected": "partners",
+      "attribute": "sexualSpiceAgent.sugar",
+      "parameter": {
+        "evaluate": "theirSugar"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.theirSpice": {
+      "kind": "evaluate",
+      "description": "The partner's spice after it.",
+      "selected": "partners",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "bargain"
+        },
+        {
+          "literal": 3
+        }
+      ],
+      "targets": [
+        "setTheirSpice"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.setTheirSpice": {
+      "kind": "set",
+      "selected": "partners",
+      "attribute": "sexualSpiceAgent.spice",
+      "parameter": {
+        "evaluate": "theirSpice"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.made": {
+      "kind": "evaluate",
+      "description": "How many trades the bargain made.",
+      "selected": "partners",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "bargain"
+        },
+        {
+          "literal": 4
+        }
+      ],
+      "targets": [
+        "tradesSoFar"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.tradesSoFar": {
+      "kind": "evaluate",
+      "description": "The agent's trades this period, these included.",
+      "selected": "partners",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "sexualSpiceAgent.trades",
+          "selected": "trade"
+        },
+        {
+          "evaluate": "made"
+        }
+      ],
+      "targets": [
+        "countTrades"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.countTrades": {
+      "kind": "set",
+      "selected": "trade",
+      "attribute": "sexualSpiceAgent.trades",
+      "parameter": {
+        "evaluate": "tradesSoFar"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.logged": {
+      "kind": "evaluate",
+      "description": "The sum of the log prices of those trades.",
+      "selected": "partners",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "bargain"
+        },
+        {
+          "literal": 5
+        }
+      ],
+      "targets": [
+        "pricesSoFar"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.pricesSoFar": {
+      "kind": "evaluate",
+      "description": "The agent's log prices this period, these included.",
+      "selected": "partners",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "sexualSpiceAgent.logPrices",
+          "selected": "trade"
+        },
+        {
+          "evaluate": "logged"
+        }
+      ],
+      "targets": [
+        "sumPrices"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.sumPrices": {
+      "kind": "set",
+      "selected": "trade",
+      "attribute": "sexualSpiceAgent.logPrices",
+      "parameter": {
+        "evaluate": "pricesSoFar"
+      }
+    }
+  }
+}

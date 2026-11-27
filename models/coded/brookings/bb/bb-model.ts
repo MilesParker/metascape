@@ -22,7 +22,7 @@ const MEASURES: readonly { name: string; type: BeaverType; max: boolean; color: 
  * machines that halt having written as many 1s as possible on a blank tape.
  */
 export const busyBeavers = defineModel({
-  name: 'Busy Beavers: Bb',
+  name: 'Busy Beavers: Bb (coded)',
   description:
     'Agents ("beavers") search for the small Turing machine that halts after writing the most ones ' +
     'on a blank tape. One beaver uses a fixed rule, and the others try random rules or evolve ' +

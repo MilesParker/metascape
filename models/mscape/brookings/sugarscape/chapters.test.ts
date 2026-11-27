@@ -21,10 +21,11 @@ const measures = {
 
 describe('Sugarscape II-5 to II-8, written in mscape models', () => {
   it('are overlays of II-2, and the suite lists them in the order of the book', () => {
-    expect(models.map((m) => m.name).slice(0, 7)).toEqual([
+    expect(models.map((m) => m.name).slice(0, 8)).toEqual([
       'Sugarscape II-1: Immediate growback',
       'Sugarscape II-2: Unit growback',
       'Sugarscape II-3: Carrying capacity',
+      'Sugarscape II-4: Wealth deciles',
       'Sugarscape II-5: Neighbor networks',
       'Sugarscape II-6: Migration from a corner',
       'Sugarscape II-7: Seasons',

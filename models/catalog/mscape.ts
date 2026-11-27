@@ -27,7 +27,7 @@ export interface CatalogEntry {
   readonly runSpecs?: readonly RunSpec[];
   /** The run the model runs by unless another is chosen: its values, stop period and stop conditions. */
   readonly runSpec?: RunSpec;
-  /** The implementations of the model's method acts, ported by hand (R21). */
+  /** The methods of the model's suite, by name: what its method acts run and its evaluates may call (R21). */
   readonly methods?: MethodImplementations;
   /**
    * The files of the models the source builds on, if it is an overlay (or one

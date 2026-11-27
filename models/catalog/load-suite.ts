@@ -6,10 +6,13 @@
 // the chunk that lists the suites.
 import type { Model, Provenance } from '@metascape/engine';
 import {
+  collectMethods,
   isMscapeEntry,
+  methodNamesOf,
   isOverlay,
   parseRunSpec,
   parseSuite,
+  resolveModel,
   resolveMView,
   type MethodImplementations,
   type MscapeEntry,
@@ -20,31 +23,69 @@ import {
 } from '@metascape/spec';
 import type { Suite } from './catalog';
 import { fromMscape } from './mscape';
-import { jsonFiles, modules, type SuiteSource } from './suites';
+import { jsonFiles, methodFiles, modules, type SuiteSource } from './suites';
 
 interface Parsed {
   readonly folder: string;
   readonly suite: SuiteFile;
 }
 
-/** A file of a suite's folder, as the globs write it. */
-const inFolder = (folder: string, file: string) => `${folder}/${file.replace(/^(\.\/)+/, '')}`;
+/**
+ * A file a suite names, within the suite's folder: one or more plain names
+ * joined by `/` (`Name.mscape.json`, `params/Name.run.json`). Nothing else is
+ * looked up: no `..`, `\\`, leading `.` or `/`, drive or URL, so a suite file
+ * can open nothing outside its own folder.
+ */
+const PLAIN_SEGMENT = /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/;
+
+/** The path of a file of a suite's folder, as the globs write it; throws for any other name. */
+function inFolder(source: Parsed, file: string): string {
+  if (!file.split('/').every((segment) => PLAIN_SEGMENT.test(segment) && !segment.includes('..')))
+    throw new Error(
+      `Suite ${source.suite.id}: \`${file}\` is not the name of a file in the suite's folder`,
+    );
+  return `${source.folder}/${file}`;
+}
 
 /** Loads a JSON file of a suite's folder. */
 function json(source: Parsed, file: string): Promise<unknown> {
-  const load = jsonFiles[inFolder(source.folder, file)];
+  const path = inFolder(source, file);
+  const load = Object.hasOwn(jsonFiles, path) ? jsonFiles[path] : undefined;
   if (!load) throw new Error(`Suite ${source.suite.id}: there is no file ${file} in its folder`);
   return load();
 }
 
 /** What a module of a suite's folder exports under a name, from `file.ts#name`. */
 async function exported(source: Parsed, ref: string): Promise<unknown> {
-  const [file, name] = ref.split('#') as [string, string];
-  const load = modules[inFolder(source.folder, file)];
+  const [file = '', name = '', ...rest] = ref.split('#');
+  if (rest.length > 0 || !/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name))
+    throw new Error(`Suite ${source.suite.id}: \`${ref}\` is not \`file.ts#name\``);
+  const path = inFolder(source, file);
+  const load = Object.hasOwn(modules, path) ? modules[path] : undefined;
   if (!load) throw new Error(`Suite ${source.suite.id}: there is no module ${file} in its folder`);
   const module = await load();
-  if (!(name in module)) throw new Error(`Suite ${source.suite.id}: ${file} exports no ${name}`);
+  if (!Object.hasOwn(module, name))
+    throw new Error(`Suite ${source.suite.id}: ${file} exports no ${name}`);
   return module[name];
+}
+
+/**
+ * The method implementations of a suite, by name, from its methods folder:
+ * the folder of the same org and suite under `models/methods` as the folder
+ * the suite file was found in by the build's glob, never a name read from the
+ * suite file.
+ */
+export function methodsOf(folder: string): Promise<MethodImplementations> {
+  const methodsFolder = folder.replace(/^\.\.\/(mscape|coded)\//, '../methods/');
+  if (methodsFolder === folder) throw new Error(`${folder} is not a folder of the catalogue`);
+  const prefix = `${methodsFolder}/`;
+  return collectMethods(
+    Object.fromEntries(
+      Object.entries(methodFiles).filter(
+        ([file]) => file.startsWith(prefix) && !file.slice(prefix.length).includes('/'),
+      ),
+    ),
+  );
 }
 
 /** Every file of a kind in a suite's folder: what overlays may build on. */
@@ -78,6 +119,9 @@ export async function loadSuite(found: SuiteSource): Promise<Suite> {
   }
   if (suite.id !== found.id) throw new Error(`${found.file}: the suite's ID changed while loading`);
   const source: Parsed = { folder: found.folder, suite };
+  let methods: Promise<MethodImplementations> | undefined;
+  /** The suite's methods, act methods and value methods, gathered once. */
+  const suiteMethods = () => (methods ??= methodsOf(found.folder));
   const mviewFiles = await filesOf(source, '.mview.json');
   let bases: Promise<unknown[]> | undefined;
   /** The model files of the folder, which an overlay finds its bases among; read only for an overlay. */
@@ -118,23 +162,23 @@ export async function loadSuite(found: SuiteSource): Promise<Suite> {
           };
         }
         const mviewFile = entry.mview ?? suite.mview;
-        const [file, mview, runSpecs, runSpec, methods] = await Promise.all([
+        const [file, mview, runSpecs, runSpec] = await Promise.all([
           json(source, entry.file),
           mviewFile === undefined ? undefined : mviewIn(mviewFile),
           runSpecsOf(entry),
           runSpecOf(entry),
-          entry.methods === undefined
-            ? undefined
-            : (exported(source, entry.methods) as Promise<MethodImplementations>),
         ]);
-        return fromMscape(file, {
+        const model = resolveModel(file, { bases: await basesFor(file) });
+        // The methods of the suite's methods folder, by name (R21): what its method
+        // acts run and the value methods its evaluates may call.
+        const methods = await suiteMethods();
+        return fromMscape(model, {
           provenance: provenanceOf(suite, entry),
           ...(mview && { mview }),
           ...(runSpecs.length > 0 && { runSpecs }),
           ...(runSpec && { runSpec }),
-          ...(methods && { methods }),
+          ...((methods.size > 0 || methodNamesOf(model).size > 0) && { methods }),
           ...(entry.tags && { tags: entry.tags }),
-          bases: await basesFor(file),
         });
       } catch (error) {
         const what = isMscapeEntry(entry) ? entry.file : entry.module;

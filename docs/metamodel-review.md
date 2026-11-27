@@ -6,8 +6,8 @@ and are `@metascape/spec` (`compileModel`); the earlier schema is gone. Work ite
 `.metaabm` files, is implemented in `packages/spec/src/metaabm` (`@metascape/spec/metaabm`), with
 the twelve Escape examples and their translations in `models/legacy/amp` and `models/mscape/amp`. All twelve run in
 the interpreter, and they are the AMP models of the catalogue (`models/mscape/amp`) in
-place of the code ports; StupidModel5's Java method is ported by hand beside it, as a function
-given to the interpreter (R21). The owner decided the open items on 2026-11-17. Of the
+place of the code ports; StupidModel5's Java method is ported by hand to a method
+implementation of its method act's name (R21). The owner decided the open items on 2026-11-17. Of the
 earlier schema's five examples, Life, Schelling and Foragers are rewritten as mscape models; the
 small-world Epidemic and Pursuit are left out, since they need what the mscape metamodel does not have
 (see [Ambiguities](#ambiguities)). Work item 7: run specs and run tests, ported from AMP's APar
@@ -125,8 +125,8 @@ The act graph moves over as it is: each agent has a record of acts keyed by ID. 
 | `AAct` (`targets`, `selected`, `group`)                                          | act: `targets`, `selected`                                        | `group` is the containing group.                                                                                                  |
 | `AGroup` (`members`)                                                             | group                                                             | The container of an agent's acts; groups can nest (**R5**).                                                                       |
 | `ASelect` (`agent`, `space`, `for`)                                              | select                                                            | `for` (`ONE`/`ALL`) is obsolete: cardinality is set by query terms instead (**R13**).                                             |
-| `ARule`                                                                          | rule                                                              | Once per agent per period. The guide calls the order of rules "technically undefined" (**R14**).                                  |
-| `ASchedule` (`start`, `interval`, `priority`, `pick`)                            | schedule                                                          | Not used in the examples; `pick` is marked as likely to be replaced.                                                              |
+| `ARule`                                                                          | rule                                                              | Once per agent per period, or for `pick` of them. The guide calls the order of rules "technically undefined" (**R14**).           |
+| `ASchedule` (`start`, `interval`, `priority`, `pick`)                            | schedule                                                          | Not used in the examples. `pick` is how many agents it runs for, as a rule's.                                                     |
 | `ABuild`                                                                         | build                                                             | Once per context, before any initialize.                                                                                          |
 | `AInitialize`                                                                    | initialize                                                        | Once per agent at the start (**R15**).                                                                                            |
 | `AWatch` (`attribute`)                                                           | watch                                                             | Fires whenever the attribute is set, even to the value it already has. 6 uses, in the Epidemic family (**R16**).                  |
@@ -146,7 +146,7 @@ The act graph moves over as it is: each agent has a record of acts keyed by ID. 
 | `ABuildSpace` (`spaceType`)                                                      | build space                                                       | `spaceType` is deprecated (**R20**).                                                                                              |
 | `ABuildNetwork` (`networkType`)                                                  | build network                                                     | `networkType` is deprecated, and never set in the examples: every file takes the default, `Barabasi`, without using it (**R20**). |
 | `ABuildGeography`                                                                | build geography                                                   | Unused (**R7**).                                                                                                                  |
-| `AMethod` (`body`, `generate`)                                                   | method                                                            | An implementation given to the interpreter, or a body run only if allowed (**R21**).                                              |
+| `AMethod` (`body`, `generate`)                                                   | method                                                            | Implemented by the suite's method of its name, or a body run only if allowed (**R21**).                                           |
 | `AInput` (`selected`, `value`, `literal`)                                        | input: a value read from a selection                              | `selected` says whose attribute is read, which is how selections are "woven" through a flow.                                      |
 | `ALiteral` (`valueLiteral`), `AMultiValue` (`values`)                            | literal, multi-value                                              | A multi-value lists the state attributes a distribution varies by (**R22**).                                                      |
 | `AShaped`                                                                        | `shape` on create                                                 |                                                                                                                                   |
@@ -344,19 +344,78 @@ recorded deviation.
 
 _Decided (owner, 2026-11-17):_ code held as text in a model is never evaluated by default. The
 owner: "We should avoid the possibility of code injection. I don't imagine there is any reliable
-way to truly sandbox this. So probably don't allow at all without switch of some kind." So:
+way to truly sandbox this. So probably don't allow at all without switch of some kind."
 
-- A method's code is an **implementation** given to `compileModel` (`methods`), an ordinary
-  TypeScript function keyed by the agent's path and the act's path (`{ bug: { consumeFood } }`).
-  A method act whose implementation is given this way says so (`provided: true`) and holds no
-  body; without its implementation the model does not compile.
+_Decided (owner, 2026-11-26):_ a method's code is a **method implementation**: bundled, reviewed
+Metascape code, distributed like the rest of the code, neither fenced nor sandboxed. A model can
+reach only code fixed into the build, never a code path of its own. So:
+
+- All method code is in the **methods folders**, `models/methods/<org>/<suite>/`, which mirror the
+  suite folders under `models/mscape` and `models/coded`. The catalogue finds them only through
+  its build-time `import.meta.glob`; there is no registry kept by hand.
+- A method act names no code. It is implemented by the export **of its own name** (its ID, the
+  AMethod's name: `consumeFood`) in the methods folder of the suite that holds the model. Models
+  of one suite share the suite's methods, so the Sugarscape trade models IV-a to IV-i will share
+  one `trade`. The act adds no field: it keeps its place in the flow (`selected`, `targets`) like
+  any other act, and its name is what binds it.
+- `provided: true` is gone. With the name match it says nothing: a method act with no body is
+  implemented by the suite's method of its name or it is an error, so a marker would only repeat
+  what the name already settles.
+- The suite folder used is the folder the suite file was found in by the glob, never an org or
+  suite name read from a file. Names are looked up as own names (a `Map`), so an act named
+  `constructor` or `__proto__` finds nothing it was not given. A method's name is an act ID, a
+  plain identifier.
+- An implementation is made with `defineMethod` from `@metascape/spec`, which gives it the method
+  API's types and marks it. Every export of a methods folder is one: anything else is an error at
+  load. Two exports of the same name in one suite's methods folder are an error.
+- `compileModel` is given the suite's implementations by name (`methods`), and the checker
+  checks each method act against them: a method act with no implementation and no body is an
+  error naming the act (`agents.bug.acts.consumeFood`), and so is one with both. A body not
+  allowed to run is a `MethodCodeError` (below). Without the implementations the checker does
+  not check method acts for code. `checkSuiteMethods` warns of an export whose name is that of no
+  method act of any model of the suite.
+- An implementation is not keyed by any agent or act path, and receives only what the method API
+  gives it (below).
+- The suite file names no method code (its entries' `methods` is gone), and every file it does
+  name (models, mviews, run specs, coded modules) must be in the suite's own folder: plain names,
+  joined by `/` for a subfolder such as `params/`, with no `..`, `\`, leading `.` or `/`, drive or
+  URL. Anything else is a load error naming the suite, before any lookup.
+- **What a model can reach:** its own suite's files, as plain names in the suite's folder, and the
+  method implementations of its own suite's methods folder, by name. Nothing else: no other
+  folder, no code path, no URL.
 - A **body** held in the model is evaluated only if `compileModel` is told to
   (`allowMethodBodies`, off by default). Without it, a model with a body fails to compile with
-  one error (`MethodCodeError`) naming every such method. An implementation given for a method
-  takes the place of its body, which is then not evaluated. A method with neither does nothing.
-  Studio has no switch: a model with method bodies shows the error.
-- StupidModel5's `ConsumeFood` is a function in the bundle (`StupidModel5.methods.ts`), given to
-  `compileModel` by the catalogue; its translation keeps the method act, marked as provided.
+  one error (`MethodCodeError`) naming every such method. Studio has no switch: a model with
+  method bodies shows the error.
+- StupidModel5's `ConsumeFood` is `consumeFood` in `models/methods/amp/stupid-model/consume-food.ts`,
+  and the model's `consumeFood` method act holds no body.
+
+How to add one is in `docs/methods.md`.
+
+_Decided (the coordinating session, for the owner, 2026-11-26):_ a suite may also provide **value
+methods**. Some models need arithmetic over the values of two agents that the library cannot
+express and that a method act, which sees one agent, cannot do: an employee weighing a firm
+(Emergence of Firms), two Sugarscape traders' bargain (IV-a to IV-i, next). So:
+
+- A value method is a function a suite provides, used wherever a library function is used: in an
+  evaluate, in a query if it returns a boolean, and so in a derived attribute or a `set`. It takes
+  values (booleans, numbers, symbols, vectors) and returns one.
+- It is found as act methods are: the export of the function's name in the suite's methods folder,
+  through the build-time glob only, looked up in a `Map`. It is made with `defineValueMethod`, which
+  declares its inputs (in order, each with its type) and the type of its result, so the checker
+  types a call of it as it types a call of a library function. It is never applied to each item of
+  a vector given for a single value, as a library function is.
+- It is pure: it receives values only, no agent, scape or random stream, and keeps no state, so a
+  selection may call it for each candidate (generated code marks it pure). The model's dataflow
+  chooses the agents, reads their attributes into the call and does the `set`s; the method only
+  computes.
+- The checker reports, at the call (`agents.employee.acts.stayEffort.function`): a name that is both
+  a library function and a value method of the suite, an unknown name, the wrong number of inputs,
+  and an input or a use of the result of the wrong type. A method act named for a value method is an
+  error, and `checkSuiteMethods` warns of a value method that no model of the suite calls. A result
+  of the wrong type at run time is an error naming the method.
+- Interpreted and generated (`value-method.test.ts`). Prefer a value method to an act method
+  wherever the hard part is a computation (`docs/methods.md`).
 
 _Decided (owner, 2026-11-17):_ both see the same API. An implementation is a function of three
 arguments, and a body is the statements of one, written in TypeScript without type annotations, so
@@ -374,16 +433,18 @@ A method sees no agents bound by other selections of its flow; one that needs an
 reaches it only through its cell. For a body, `this` is undefined and a return value is ignored;
 it is compiled once, when the model is, so a body that does not compile is reported then. `Math`
 is there without `Math.random`, and `Date`, `globalThis` and the like are hidden, so that a run
-stays determined by its seed. StupidModel5's `ConsumeFood`, ported by hand, reads:
+stays determined by its seed. An implementation should keep to the same: it draws only from
+`random`. StupidModel5's `ConsumeFood`, ported by hand, reads:
 
 ```ts
-consumeFood(agent) {
+export const consumeFood = defineMethod((agent) => {
   const habitat = agent.cell;
-  const availability = habitat.get('foodAvailability');
-  const consumption = Math.min(availability, agent.get('maxConsumption'));
-  agent.set('size', agent.get('size') + consumption);
+  if (!habitat) throw new Error('The bug stands on no habitat');
+  const availability = habitat.get('foodAvailability') as number;
+  const consumption = Math.min(availability, agent.get('maxConsumption') as number);
+  agent.set('size', (agent.get('size') as number) + consumption);
   habitat.set('foodAvailability', availability - consumption);
-}
+});
 ```
 
 **R22. Multi-values.** Settled by the generator (`Java.xpt`, `MultiBlock`): a multi-value is the
@@ -437,9 +498,12 @@ Modeling Platform (AMP) in 2009. The name MetaABM is still not used for the msca
 marked _Decided (owner, 2026-11-17)_ where it is described:
 
 - **D1.** The method API (R21): a method sees its `agent` (with its `cell`), `scape` and
-  `random`, not agents bound by other selections.
-- **D2.** No code from model files without a switch (R21): methods are implementations given to
-  `compileModel`; bodies held in a model run only with `allowMethodBodies`.
+  `random`, not agents bound by other selections. It is all a method implementation receives,
+  whichever models of the suite have a method act of its name (2026-11-26). A value method
+  (2026-11-26, R21) receives less: the values of its call's inputs, and nothing else.
+- **D2.** No code from model files without a switch (R21): a method act is implemented by the
+  bundled method of its own name in its suite's methods folder, `models/methods/<org>/<suite>/`
+  (decided 2026-11-26); bodies held in a model run only with `allowMethodBodies`.
 - **D3.** Stopping on a condition, `stopWhen` in run specs (R24).
 - **D4.** Add to the mscape metamodel only when a model needs it, as core library functions where possible
   (Examples: adding to the mscape metamodel; `docs/roadmap.md`).
@@ -527,12 +591,11 @@ boolean1` for an attribute with no `sType`). The translation takes `integer`, ex
   after a first line saying it is Java to be ported by hand, so that the method act is in place;
   each has a warning. Leading whitespace of each line is trimmed. `generate` is dropped with a
   note.
-- **Ported methods.** A method ported by hand to TypeScript is a function beside its example
-  (`StupidModel5.methods.ts`), keyed by agent and act as `compileModel`'s `methods`, since the
-  `.metaabm` file stays as it is and the `.mscape.json` is generated. The translation writes such a
-  method as `provided: true`, with no body, and a `note` of the kind `ported`; an implementation
-  for something that is not a method of the model is an error. `npm run translate-examples` marks
-  them (`models/mscape/amp/methods.ts` lists them), and the catalogue gives them to `compileModel`.
+- **Ported methods.** A method ported by hand to TypeScript is a method implementation in the
+  suite's methods folder (`models/methods/amp/stupid-model/consume-food.ts`), exported under the
+  method's name. The translation is given the names the suite's methods export; a method of one of
+  those names holds no body, with a `note` of the kind `ported`. `npm run translate-examples`
+  reads the methods folders, so the `.metaabm` file stays as it is.
 - **Extensions.** A model that has an extension (`children`, an element of another metamodel, as
   in SIR's system dynamics) is not translated at all: no model, one error at the outermost
   extension element. Partial translation of SIR would leave something that can't run and is not
@@ -633,6 +696,66 @@ with one change made then: an attribute read with no selection named has no fall
   that everything it combines is bound; if that act never fires (its select found nothing), the
   logic act does not either. Each arrival decides afresh, but the queries and `none`s of one
   arrival see the same results, so a random query is drawn once.
+- **A select's else** (2026-11-26, for Sugarscape III-2). A `none` in a select's region that only the
+  select and its spatial terms feed negates no query, so it is the select's else: when the terms upstream
+  of it find nothing, the flow goes on past it on an arrival of its own, with the select unbound; when
+  they find something, it does not. Nothing is chosen, so no draw is made. This is MetaABM's reading: the
+  AMF generator writes the `ANone` targets of an act as the `else` of its block (`EndBlock` in
+  `Java.xpt`), and a select's block as `if (found != null)` (`BeginQuerySingle` in the Ascape generator's
+  `ScapeAspect.xpt`). Before, such a `none` chose a candidate as any exit does, which no model used. Acts
+  after the else must not name the select. Sugarscape's child is put on a free cell by the agent, else by
+  the mate: a select of the agent's free neighbours whose else is a select of the mate's. Interpreted and
+  generated (`select-else.test.ts`).
+- **How many a select chooses: `draw` and `sample`** (2026-11-26, for Retirement). Two cardinality terms
+  with one input, a count. `draw` makes that many draws at random from the set, with replacement, so an
+  agent drawn twice flows on twice; `sample` chooses that many different agents without replacement (all of
+  them if there are fewer), in the order chosen. The count is worked out once for the exit, on the
+  selection's frame. Neither combines with `all` or with another of nearest, minimize, maximize, draw and
+  sample (the checker says so). MetaABM has no reading of this: the AMF generator's selections choose one at
+  random, the nearest, the extreme or all (`findMethod` and `findIsList` in `inferascape.ext`), and
+  `ASchedule.pick` ("how many agents to execute the schedule against") is marked in the guide as likely to be
+  replaced. Retirement's social network is 10 to 25 draws from people of nearby cohorts. A rule that
+  draws a number of agents is also the "how many agents act in a period" setting the roadmap asked for
+  (Diffusion, Classes, Norms). Interpreted and generated (`select-count.test.ts`).
+- **How many agents a rule runs for: `pick`** (2026-11-26, for Emergence of Firms). A rule or a schedule
+  may have a `pick`: in each period it runs for only that many of its agents, drawn at random without
+  replacement (all of them if there are no more), in the order the agents' rules run, as Ascape runs a
+  partial complete tour (`agentsPerIteration` with `completeTour`). The count is a whole number, or an
+  integer attribute of the model or of a scape that holds the agents (a parameter, or one derived from
+  others, as Firms' one twentieth of its employees), read once a period when the rule first runs; the
+  checker says so for anything else, and a style's rules have none. MetaABM has `pick` on `ASchedule`
+  only, an integer the guide describes as "how many agents to execute the schedule against" and marks
+  as likely to be replaced; its model documentation in `metaabm.ecore` is a copy of another field's
+  (about a duration in ticks), and no AMF generator reads it (the Ascape, Escape and Repast templates
+  and `names.ext` write `start`, `interval` and `priority` only), so there was no generated reading to
+  follow. It is added to rules too, and takes an attribute as well as a number. Before, a model drew the
+  agents with a select's `sample` and marked them for their own rule to read, state that stood for a
+  missing feature. Draws with replacement (Ascape's `repeatedDraw`, which Diffusion, Classes and Norms
+  use) are not covered. Interpreted and generated (`pick.test.ts`).
+- **Links that may repeat** (2026-11-26, for Retirement). A network may say `multipleLinks`: an agent may
+  then be linked to another more than once, each link counting on its own. A connect adds another link, a
+  disconnect with a destination removes one, and the agents a select finds by `neighbor` come once for each
+  link, so an agent drawn twice into a network is counted twice, as an Ascape network list holds a member
+  once for each time it was added. Default false: connecting again changes nothing. The engine's `Graph`
+  has the matching option (`graph.test.ts`, `select-count.test.ts`).
+- **A region with an extent along each dimension: `withinExtents`** (2026-11-26, for Retirement). A spatial
+  term with two inputs, the extents along X and Y: the locations, or the agents on them, at most that far
+  from the source agent along each dimension, measured the shorter way round on a periodic space as every
+  other spatial term is, in grids and continuous spaces. `within` is the case of one distance by the
+  space's metric. With fixed extents a grid is searched around the origin (each cell once, even where an
+  extent reaches round the whole grid); with an extent read from the candidate every location is tested.
+  MetaABM's own `withinBoundaries` (Within 2D Boundary) does not fit: its four bounds are fixed coordinates,
+  tested as `y >= b0 && x >= b1 && y <= b2 && x <= b3` (`ActionBody` in the Ascape generator's
+  `AscapeAspect.xpt`), not distances from the source agent, and it stops at the edges of a periodic
+  space, so a band of rows around an agent would need arithmetic on its coordinates and could not pass the
+  boundary. Retirement draws networks from the cohorts (rows) within an age difference, through the periodic
+  boundary, across every column. Interpreted and generated (`within-extents.test.ts`).
+- **An input that does not depend on the candidate** (2026-11-26). A radius, a range, the extents or a count
+  read from an attribute with no selection named is read from the candidate only if the selected agent type
+  holds the attribute; an attribute of a space or of the root is the same for every candidate, so the search
+  can use it. Before, any such attribute made the search a test of the whole population. It is read on the agent the select searches from. The selections mean what they did, but a search around
+  the origin finds its candidates in another order, so the Epidemic's small-world wiring draws differently for a
+  seed (its tests compare statistics, and pass).
 - **Attributes read with no selection named.** _Decided (owner, 2026-11-17):_ from the act's own
   selection, as the generators read an input from its own selection (`accessPathInput` in
   `infer.ext`), where the editor filled it with the act's. There is no fallback to another
@@ -700,8 +823,8 @@ agents)` did. The Escape examples have one rule on their cells.
   networks in the order the spaces are declared, then the populations in the order the agents are
   declared; a nested scape's spaces and populations run after its own population's rules. Ascape
   added grids before agent populations too.
-- **Schedules** run from `start` (default 0) every `interval` (default 1) periods; `priority` and
-  `pick` are ignored. No example has one.
+- **Schedules** run from `start` (default 0) every `interval` (default 1) periods, for `pick` of
+  their agents if they have one (as a rule's, below); `priority` is ignored. No example has one.
 - **Parameters** are the root scape's attributes and its spaces' (`grid2D.width`). Attributes of a
   nested scape start at their defaults in each instance. Statistics are collected for the root
   scape's own gathered attributes and for the populations of its agents (a count, and the gathered
@@ -819,7 +942,9 @@ Core library:
 - `pow` is in the library twice (the operator `^` and Java's `Math.pow`). The math one is left
   out; the translation maps it onto the operator. Neither is used by the examples.
 - `withinBoundaries` is left out: its only input is an array of four bounds, which a vector could
-  now be, but it needs a spatial term of its own.
+  now be, but it needs a spatial term of its own. Its bounds are fixed coordinates and stop at the edges
+  of a periodic space; `withinExtents`, which is new, takes extents around the source agent instead (see
+  "A region with an extent along each dimension").
 - `original`'s one input has no ID; it is called `value`.
 - Prototype types `UNDEFINED` and `NUMERIC` are `generic` and `numeric` (the generators'
   `typeLongName` calls the first "Generic"). `FMultiArgumentPrototype` is a prototype with
@@ -855,7 +980,9 @@ Checking:
   one of `nearest`, `minimize` and `maximize`; `all` combines with any of them. Logic acts take
   only queries and logic acts as sources, which may belong to different selections (the
   Demographic Prisoner's Dilemma combines queries of two). The R18 warning applies to a query
-  whose source is a logic act, on a selection without an `all` term.
+  whose source is a logic act, on a select without an `all` term; not to a query of a root act's or a
+  create's selection, which chooses nothing for it to narrow (2026-11-26: Sugarscape III-2 asks the acting
+  agent again, for each mate, whether it is still fertile).
 - **Severity.** Things not supported yet (geography, value layers, shaped and loaded agents,
   building geographies, shape styles, extensions) are warnings: the model is valid, and the
   interpreter will reject it.
@@ -936,7 +1063,7 @@ the translator `packages/spec/src/metaabm/apar.ts`), decided while porting:
    translation beside each (`models/legacy/amp`; `npm run translate-examples` now only adds
    what is new). The AMP models of the catalogue are these translations, run by the
    interpreter; the code ports in `models/mscape/amp` are deleted except SIR's (R10), and
-   StupidModel5's Java method is ported beside its example. The earlier schema's examples are
+   StupidModel5's Java method is ported by hand to a method implementation. The earlier schema's examples are
    rewritten as mscape models where it can hold them (Life, Schelling, Foragers, in
    `packages/spec/src/metamodel/examples`), Studio's "Written as data" suite runs them, and the
    earlier schema is removed: `@metascape/spec` is the mscape metamodel. Epidemic and Pursuit are left out

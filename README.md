@@ -39,7 +39,7 @@ files and loads them.
 | --------------------------------------- | -------------------------- | ------ | ------ |
 | Introductory examples, mscape           | `models/mscape/metascape/` | 1      | 8      |
 | Introductory examples, coded            | `models/coded/metascape/`  | 1      | 8      |
-| Brookings Institution models, mscape    | `models/mscape/brookings/` | 10     | 42     |
+| Brookings Institution models, mscape    | `models/mscape/brookings/` | 13     | 54     |
 | Brookings Institution models, coded     | `models/coded/brookings/`  | 14     | 82     |
 | Ascape example models, mscape           | `models/mscape/ascape/`    | 2      | 19     |
 | Ascape example models, coded            | `models/coded/ascape/`     | 3      | 23     |

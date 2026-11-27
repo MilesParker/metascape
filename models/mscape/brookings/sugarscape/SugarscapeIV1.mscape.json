@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "id": "sugarscapeIV1",
+  "extends": "sugarscapeSpiceII2",
+  "label": "Sugarscape IV-1: Sugar and spice, no trade",
+  "description": "Agents need sugar and spice, which grow back one unit per period on separate peaks, and die when they run out of either. There is no trade. GAS_IV_1 extends GAS_SpiceBase directly; this is an overlay of Spice II-2, the closest model before it, which already grows sugar back one unit a period: it grows spice back the same way and lets agents starve of spice as well as sugar.",
+  "replace": {
+    "agents.spiceCell.acts.growBack": {
+      "kind": "rule",
+      "description": "Sugar and spice each grow back one unit a period, up to capacity (legacy SUGAR_SPICE_GROW_BACK_1_RULE, 'Spice Grow Back 1').",
+      "space": "lattice",
+      "targets": [
+        "oneMore",
+        "oneMoreSpice"
+      ]
+    }
+  },
+  "add": {
+    "agents.spiceCell.acts.oneMoreSpice": {
+      "kind": "evaluate",
+      "description": "The cell's spice plus one.",
+      "selected": "growBack",
+      "function": "increment",
+      "inputs": [
+        {
+          "attribute": "spiceCell.spice"
+        }
+      ],
+      "targets": [
+        "notMoreSpice"
+      ]
+    },
+    "agents.spiceCell.acts.notMoreSpice": {
+      "kind": "evaluate",
+      "description": "That spice, but not more than the spice capacity.",
+      "selected": "growBack",
+      "function": "min",
+      "inputs": [
+        {
+          "evaluate": "oneMoreSpice"
+        },
+        {
+          "attribute": "spiceCell.spiceCapacity"
+        }
+      ],
+      "targets": [
+        "spiceGrown"
+      ]
+    },
+    "agents.spiceCell.acts.spiceGrown": {
+      "kind": "set",
+      "description": "Stores the grown spice.",
+      "selected": "growBack",
+      "attribute": "spiceCell.spice",
+      "parameter": {
+        "evaluate": "notMoreSpice"
+      }
+    },
+    "agents.spiceAgent.acts.starvation": {
+      "kind": "rule",
+      "description": "Death From Starvation (legacy DEATH_STARVATION_SPICE_RULE): the agent dies when it has no sugar or no spice left.",
+      "targets": [
+        "noSugar",
+        "noSpice"
+      ]
+    },
+    "agents.spiceAgent.acts.noSugar": {
+      "kind": "query",
+      "description": "True when the agent's sugar is zero or less.",
+      "selected": "starvation",
+      "function": "lesserorEqual",
+      "inputs": [
+        {
+          "attribute": "spiceAgent.sugar"
+        },
+        {
+          "constant": "zero"
+        }
+      ],
+      "targets": [
+        "eitherGone"
+      ]
+    },
+    "agents.spiceAgent.acts.noSpice": {
+      "kind": "query",
+      "description": "True when the agent's spice is zero or less.",
+      "selected": "starvation",
+      "function": "lesserorEqual",
+      "inputs": [
+        {
+          "attribute": "spiceAgent.spice"
+        },
+        {
+          "constant": "zero"
+        }
+      ],
+      "targets": [
+        "eitherGone"
+      ]
+    },
+    "agents.spiceAgent.acts.eitherGone": {
+      "kind": "any",
+      "description": "Either stock is gone.",
+      "selected": "starvation",
+      "targets": [
+        "starve"
+      ]
+    }
+  }
+}

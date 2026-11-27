@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 2,
+  "id": "sugarscapeIVi",
+  "extends": "sugarscapeIVf",
+  "label": "Sugarscape IV-i: Reproduction with negotiation",
+  "description": "IV-e plus negotiation, like IV-d, with old age and reproduction. GAS_IV_i extends GAS_IV_e with the rule TradeT4; this is an overlay of IV-f whose bargain is IV-d's negotiation (the value method negotiation). Unlike IV-d, the landscape grows back.",
+  "replace": {
+    "agents.sexualSpiceAgent.acts.trade.description": "TradeT4, the legacy rule of IV-d and IV-i: the agent negotiates with each neighbour in turn. It opens with its first offer, its MRS divided or multiplied by its first-offer factor, and the two make counter-offers by turns until one is accepted or rejected (NegotiatingAgent.counterOffer and offerResponse). The negotiation is the value method negotiation; these acts choose the partners, read what it needs and set what it returns.",
+    "agents.sexualSpiceAgent.acts.bargain": {
+      "kind": "evaluate",
+      "description": "The negotiation with this neighbour (the value method negotiation): it reads both agents' stocks, metabolisms, first-offer and negotiating factors and how many offers each will make, and gives both agents' sugar and spice after it, the trades made (none or one) and the log of the price. Kept legacy behaviour (the coded port's README, item 14): every response is the neighbour's, also after the roles have swapped, and offerResponse compares the responder's MRS with offerList[iteration], which is always 0. An opening offer accepted is the one-unit trade (item 13); an accepted counter-offer is the trade Exchange2 sizes.",
+      "selected": "partners",
+      "function": "negotiation",
+      "inputs": [
+        {
+          "attribute": "sexualSpiceAgent.sugar",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.spice",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.sugarMetabolism",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.spiceMetabolism",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.sugar",
+          "selected": "partners"
+        },
+        {
+          "attribute": "sexualSpiceAgent.spice",
+          "selected": "partners"
+        },
+        {
+          "attribute": "sexualSpiceAgent.sugarMetabolism",
+          "selected": "partners"
+        },
+        {
+          "attribute": "sexualSpiceAgent.spiceMetabolism",
+          "selected": "partners"
+        },
+        {
+          "attribute": "sexualSpiceAgent.firstOfferFactor",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.negotiatingFactor",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.maxNumOffers",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.firstOfferFactor",
+          "selected": "partners"
+        },
+        {
+          "attribute": "sexualSpiceAgent.negotiatingFactor",
+          "selected": "partners"
+        },
+        {
+          "attribute": "sexualSpiceAgent.maxNumOffers",
+          "selected": "partners"
+        }
+      ],
+      "targets": [
+        "ownSugar",
+        "ownSpice",
+        "theirSugar",
+        "theirSpice",
+        "made",
+        "logged"
+      ]
+    }
+  }
+}

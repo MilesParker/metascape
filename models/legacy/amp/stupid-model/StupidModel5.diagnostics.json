@@ -21,7 +21,7 @@
     "path": "//@agents[ID='bug']/@rootActivity/@members[ID='consumeFood']/@body",
     "severity": "note",
     "kind": "ported",
-    "message": "The body is Java in the original. The method holds no body: its implementation, ported by hand to TypeScript, is provided beside the model."
+    "message": "The body is Java in the original. The method holds no body: it is implemented by `consumeFood` of the suite's methods, ported by hand to TypeScript."
   },
   {
     "path": "//@agents[ID='habitat']/@implementation",

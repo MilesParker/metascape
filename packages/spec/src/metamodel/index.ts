@@ -2,7 +2,13 @@
 //
 // The mscape model, derived from the MetaABM metamodel (see
 // ./types.ts for its provenance), with its checker and core function library.
-export { assertValidModel, checkModel } from './check';
+export {
+  assertValidModel,
+  checkModel,
+  checkSuiteMethods,
+  functionNamesOf,
+  methodNamesOf,
+} from './check';
 export { coreLibrary } from './core-library';
 export {
   coreFunctions,
@@ -40,11 +46,23 @@ export {
 } from './interpreter';
 export type {
   MethodAgent,
+  MethodFiles,
+  MethodFunction,
   MethodImplementation,
   MethodImplementations,
   MethodRandom,
   MethodScape,
+  SuiteMethod,
 } from './method';
+export { collectMethods, defineMethod, isMethodImplementation, METHOD_NAME } from './method';
+export type {
+  ValueMethod,
+  ValueMethodInput,
+  ValueMethodInputType,
+  ValueMethodOutputType,
+  ValueMethodSignature,
+} from './value-method';
+export { defineValueMethod, isValueMethod } from './value-method';
 export { MethodCodeError, UnsupportedModelError } from './model-index';
 export { MAX_TRIGGER_DEPTH } from './runtime';
 export {

@@ -19,6 +19,17 @@ export const jsonFiles = import.meta.glob<unknown>(
   { import: 'default' },
 );
 
+/**
+ * The method implementations of the build: the files of the methods folders,
+ * `models/methods/<org>/<suite>/`, which mirror the suite folders. A suite's
+ * models are given the implementations of its own methods folder, by name
+ * (docs/methods.md). Loaded on demand, by path from this folder.
+ */
+export const methodFiles = import.meta.glob<Record<string, unknown>>([
+  '../methods/*/*/*.ts',
+  '!../methods/**/*.test.ts',
+]);
+
 /** The TypeScript modules suites name, loaded on demand, by path from this folder. */
 export const modules = import.meta.glob<Record<string, unknown>>([
   '../{mscape,coded}/**/*.ts',

@@ -3,8 +3,18 @@
 // The checker for the mscape model, which is derived from the
 // MetaABM metamodel (see ./types.ts for its provenance).
 import { coreLibrary } from './core-library';
-import { elementType, isLiftable, isVectorType, vectorOf, type VectorType } from './functions';
+import {
+  declaredResultType,
+  elementType,
+  isLiftable,
+  isVectorType,
+  vectorOf,
+  type VectorType,
+} from './functions';
+import { isMethodImplementation, type MethodImplementations } from './method';
+import { actsOf } from './model-index';
 import { formatPath, ModelFormatError, parseLibrary, parseModel } from './schema';
+import { isValueMethod, valueMethodFunction } from './value-method';
 import {
   ROOT_ACT_KINDS,
   type Act,
@@ -21,6 +31,7 @@ import {
   type Library,
   type LibraryFunction,
   type Model,
+  type PickCount,
   type Prototype,
   type PrototypeType,
   type RootAct,
@@ -38,23 +49,82 @@ import {
  * diagnostics of {@link parseModel} instead.
  *
  * @param library the function library sinks refer to. Default: the core library.
+ * @param methods the method implementations of the model's suite, by name. If
+ * given, each method act must be implemented by the one of its own name, or
+ * hold a body, and not both; if not, method acts are not checked for code.
  * @returns the problems found, each with the path of the offending part; empty
  * if the model is valid and nothing is worth a warning.
  */
-export function checkModel(model: Model, library: Library = coreLibrary): Diagnostic[] {
+export function checkModel(
+  model: Model,
+  library: Library = coreLibrary,
+  methods?: MethodImplementations,
+): Diagnostic[] {
   try {
     parseModel(model);
   } catch (error) {
     if (error instanceof ModelFormatError) return [...error.diagnostics];
     throw error;
   }
-  return new Checker(model, indexLibrary(library)).run();
+  return new Checker(model, indexLibrary(library), methods).run();
 }
 
 /** Throws a {@link ModelFormatError} listing every error {@link checkModel} finds. */
-export function assertValidModel(model: Model, library: Library = coreLibrary): void {
-  const errors = checkModel(model, library).filter((d) => d.severity === 'error');
+export function assertValidModel(
+  model: Model,
+  library: Library = coreLibrary,
+  methods?: MethodImplementations,
+): void {
+  const errors = checkModel(model, library, methods).filter((d) => d.severity === 'error');
   if (errors.length > 0) throw new ModelFormatError(errors);
+}
+
+/** The names of a model's method acts, of every agent and style: what the suite's methods implement. */
+export function methodNamesOf(model: Model): Set<string> {
+  const names = new Set<string>();
+  const visit = (agent: Agent | Scape | Model) => {
+    const groups = [agent.acts, ...Object.values(agent.styles ?? {}).map((style) => style.acts)];
+    for (const [id, act] of groups.flatMap((acts) => actsOf(acts)))
+      if (act.kind === 'method') names.add(id.slice(id.lastIndexOf('.') + 1));
+    if ('agents' in agent) for (const child of Object.values(agent.agents ?? {})) visit(child);
+  };
+  visit(model);
+  return names;
+}
+
+/** The functions a model's evaluates and queries call, of every agent and style. */
+export function functionNamesOf(model: Model): Set<string> {
+  const names = new Set<string>();
+  const visit = (agent: Agent | Scape | Model) => {
+    const groups = [agent.acts, ...Object.values(agent.styles ?? {}).map((style) => style.acts)];
+    for (const [, act] of groups.flatMap((acts) => actsOf(acts)))
+      if (act.kind === 'evaluate' || act.kind === 'query') names.add(act.function);
+    if ('agents' in agent) for (const child of Object.values(agent.agents ?? {})) visit(child);
+  };
+  visit(model);
+  return names;
+}
+
+/**
+ * Checks a suite's methods against its models: a warning for each method
+ * implementation whose name is that of no method act of any of the models,
+ * and for each value method that none of them calls.
+ */
+export function checkSuiteMethods(
+  models: readonly Model[],
+  methods: MethodImplementations,
+): Diagnostic[] {
+  const acts = new Set(models.flatMap((model) => [...methodNamesOf(model)]));
+  const calls = new Set(models.flatMap((model) => [...functionNamesOf(model)]));
+  return [...methods]
+    .filter(([name, method]) => !(isValueMethod(method) ? calls : acts).has(name))
+    .map(([name, method]) => ({
+      path: '',
+      severity: 'warning' as const,
+      message: isValueMethod(method)
+        ? `The suite's methods export the value method \`${name}\`, which none of its models calls.`
+        : `The suite's methods export \`${name}\`, which is the name of no method act of its models.`,
+    }));
 }
 
 /**
@@ -154,9 +224,9 @@ function indexLibrary(library: Library): LibraryIndex {
 }
 
 /** The query functions that set a selection's cardinality. */
-const CARDINALITY_FUNCTIONS = new Set(['all', 'nearest', 'minimize', 'maximize']);
+const CARDINALITY_FUNCTIONS = new Set(['all', 'nearest', 'minimize', 'maximize', 'draw', 'sample']);
 /** Spatial query functions that do not need the selection to name a space. */
-const SPACELESS_SPATIAL_FUNCTIONS = new Set(['all', 'minimize', 'maximize']);
+const SPACELESS_SPATIAL_FUNCTIONS = new Set(['all', 'minimize', 'maximize', 'draw', 'sample']);
 
 const isLogicalFunction = (fn: LibraryFunction) =>
   fn.kind === 'logicalOperator' || fn.kind === 'genericLogical';
@@ -266,6 +336,8 @@ interface Actable {
   agent: string;
   acts: Record<ActId, Act>;
   path: Path;
+  /** Whether these are a style's acts. */
+  style?: boolean;
 }
 
 interface ActInfo {
@@ -286,14 +358,28 @@ class Checker {
   private readonly diagnostics: Diagnostic[] = [];
   readonly owners = new Map<string, Owner>();
   private readonly actables: Actable[] = [];
+  /** The functions of the library, and the value methods of the suite whose names the library does not have. */
   readonly functions: ReadonlyMap<string, FunctionInfo>;
   readonly constants: ReadonlyMap<string, Constant>;
+  /** Names that are both a function of the library and a value method of the suite. */
+  private readonly clashes = new Set<string>();
+  /** The names of the suite's value methods. */
+  private readonly valueMethods = new Set<string>();
 
   constructor(
     private readonly model: Model,
     library: LibraryIndex,
+    /** The methods of the model's suite, by name, if known. */
+    readonly methods?: MethodImplementations,
   ) {
-    this.functions = library.functions;
+    const functions = new Map(library.functions);
+    for (const [name, method] of methods ?? []) {
+      if (!isValueMethod(method)) continue;
+      this.valueMethods.add(name);
+      if (functions.has(name)) this.clashes.add(name);
+      else functions.set(name, { id: name, fn: valueMethodFunction(method), libraries: ['suite'] });
+    }
+    this.functions = functions;
     this.constants = library.constants;
   }
 
@@ -399,6 +485,7 @@ class Checker {
           agent: ref,
           acts: style.acts,
           path: [...stylePath, 'acts'],
+          style: true,
         });
       }
     }
@@ -720,11 +807,19 @@ class Checker {
   }
 
   resolveFunction(id: string, path: Path): FunctionInfo | undefined {
-    const info = this.functions.get(id);
-    if (!info) {
+    if (this.clashes.has(id)) {
       this.error(
         path,
-        `\`${id}\` is not a function of the library${suggestion(id, [...this.functions.keys()])}.`,
+        `\`${id}\` is both a function of the library and a value method of the suite's methods; the value method needs another name.`,
+      );
+      return undefined;
+    }
+    const info = this.functions.get(id);
+    if (!info) {
+      const where = this.methods ? 'the library or a value method of the suite' : 'the library';
+      this.error(
+        path,
+        `\`${id}\` is not a function of ${where}${suggestion(id, [...this.functions.keys()])}.`,
       );
     }
     return info;
@@ -851,6 +946,9 @@ class ActChecker {
     switch (act.kind) {
       case 'rule':
       case 'schedule':
+        if (act.space !== undefined) checker.resolveSpace(act.space, [...path, 'space']);
+        if (act.pick !== undefined) this.checkPick(act.pick, [...path, 'pick']);
+        break;
       case 'build':
       case 'initialize':
       case 'perform':
@@ -980,20 +1078,83 @@ class ActChecker {
           checker.warn(path, 'Building geographies is not supported yet.');
         break;
       }
-      case 'method':
-        if (act.provided && act.body !== undefined) {
+      case 'method': {
+        // Implemented by the suite's method of the act's own name (R21), if the
+        // suite's methods are known.
+        const methods = checker.methods;
+        if (!methods) break;
+        const name = id.slice(id.lastIndexOf('.') + 1);
+        const hasBody = act.body !== undefined && act.body.trim() !== '';
+        const implementation = methods.get(name);
+        if (isValueMethod(implementation)) {
+          checker.error(
+            path,
+            `\`${name}\` of the suite's methods is a value method, which an evaluate calls; a method act needs a method implementation (defineMethod).`,
+          );
+        } else if (implementation !== undefined && !isMethodImplementation(implementation)) {
+          checker.error(path, `\`${name}\` of the suite's methods is not a method implementation.`);
+        } else if (implementation !== undefined && hasBody) {
           checker.error(
             [...path, 'body'],
-            'A method whose implementation is provided holds no body.',
+            `The suite's methods implement \`${name}\`, so the method holds no body.`,
+          );
+        } else if (implementation === undefined && !hasBody) {
+          checker.error(
+            path,
+            `The method \`${name}\` has no implementation: the suite's methods export no \`${name}\`, and the act holds no body.`,
           );
         }
         break;
+      }
       case 'leave':
       case 'die':
       case 'all':
       case 'any':
       case 'none':
         break;
+    }
+  }
+
+  /**
+   * A rule's or schedule's `pick`: a whole number, or an integer attribute of
+   * the model or of a scape that holds the agent, which is the same for all of
+   * its agents. Not for a style, whose rules say how every agent looks.
+   */
+  private checkPick(pick: PickCount, path: Path): void {
+    const checker = this.checker;
+    if (this.actable.style) {
+      checker.error(
+        path,
+        'A style draws every agent, so its rules run for all of them: a style rule has no `pick`.',
+      );
+      return;
+    }
+    if (typeof pick === 'number') {
+      if (!Number.isInteger(pick) || pick < 0) {
+        checker.error(
+          path,
+          `\`pick\` is how many agents the rule runs for: a whole number, not ${pick}.`,
+        );
+      }
+      return;
+    }
+    const resolved = checker.resolveAttribute(pick.attribute, [...path, 'attribute']);
+    if (!resolved) return;
+    const { owner, attribute } = resolved;
+    const agent = this.actable.agent;
+    const encloses =
+      owner.kind === 'scape' &&
+      (owner.ref === '' || agent === owner.ref || agent.startsWith(`${owner.ref}.`));
+    if (!encloses) {
+      checker.error(
+        [...path, 'attribute'],
+        `\`${pick.attribute}\` is not an attribute of the model or of a scape that holds ${agent === '' ? 'the root scape' : `\`${agent}\``}, so it is not the same for all the agents the rule picks from.`,
+      );
+    } else if (checker.attributeType(pick.attribute, attribute) !== 'integer') {
+      checker.error(
+        [...path, 'attribute'],
+        `\`${pick.attribute}\` must be an integer attribute, a count of agents; it is ${describeAttributeType(attribute)}.`,
+      );
     }
   }
 
@@ -1190,8 +1351,11 @@ class ActChecker {
     this.computing.add(info.id);
     const fn = this.checker.functions.get(info.act.function)?.fn;
     let type: ValueType;
+    const declared = fn && declaredResultType(fn);
     if (!fn) {
       type = 'generic';
+    } else if (declared) {
+      type = declared;
     } else {
       const types = (info.act.inputs ?? []).map((input): ValueType => {
         if (!('multiValue' in input)) return this.valueType(input, info.path, false) ?? 'generic';
@@ -1466,7 +1630,17 @@ class ActChecker {
         const [, second] = ordering;
         this.checker.error(
           second!.path,
-          `Selection \`${selectionId}\` already has the cardinality term ${list(ordering.slice(0, 1).map((q) => (q.act as { function: string }).function))}; a selection picks by at most one of nearest, minimize and maximize.`,
+          `Selection \`${selectionId}\` already has the cardinality term ${list(ordering.slice(0, 1).map((q) => (q.act as { function: string }).function))}; a selection picks by at most one of nearest, minimize, maximize, draw and sample.`,
+        );
+      }
+      const counted = ordering.find(
+        (q) => q.act.kind === 'query' && (q.act.function === 'draw' || q.act.function === 'sample'),
+      );
+      const every = cardinality.find((q) => q.act.kind === 'query' && q.act.function === 'all');
+      if (counted && every) {
+        this.checker.error(
+          every.path,
+          `Selection \`${selectionId}\` chooses a number of agents by \`${(counted.act as { function: string }).function}\`, so it cannot also choose all of them.`,
         );
       }
       const space = 'space' in selection.act ? selection.act.space : undefined;
@@ -1486,9 +1660,11 @@ class ActChecker {
           );
         }
       }
-      // R18: after a logic act, a query filters the agent already chosen.
+      // R18: after a logic act, a query filters the agent a select has already chosen. Only a
+      // select chooses: a query of a root act's or a create's selection after a logic act (the
+      // acting agent asked again after its mates were chosen, say) is a gate on the flow.
       const picksOne = !cardinality.some((q) => q.act.kind === 'query' && q.act.function === 'all');
-      if (!picksOne) continue;
+      if (!picksOne || selection.act.kind !== 'select') continue;
       for (const query of queries) {
         const logic = (this.sources.get(query.id) ?? []).find((source) => {
           const sourceAct = this.acts.get(source)?.act;

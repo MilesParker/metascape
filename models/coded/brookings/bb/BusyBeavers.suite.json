@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "brookings-bb",
-  "name": "Busy Beavers (bb)",
+  "id": "brookings-bb-coded",
+  "name": "Busy Beavers (bb) (coded)",
   "description": "Beavers search for small Turing machines that write the most ones, using a fixed rule, random rules or genetic algorithms.",
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",

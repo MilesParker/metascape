@@ -274,6 +274,16 @@ export const coreLibrary: Library = {
             distance: { type: 'numeric', label: 'Distance' },
           },
         },
+        withinExtents: {
+          kind: 'genericLogical',
+          label: 'Within Extents',
+          description:
+            'Represents the locations, or the agents, that are at most the first input\'s distance from the source agent along X and the second\'s along Y: a region with an extent of its own along each dimension, centred on the source agent, rather than the one distance of "within". On a periodic space distances are measured the shorter way round, so an extent of half the width or more along X takes in every column. Defined for grids and continuous spaces. Not in the original library, whose "within 2D boundary" (withinBoundaries) tests fixed bounds, not distances from the source agent, and stops at the edges of a periodic space.',
+          inputs: {
+            x: { type: 'numeric', label: 'Extent along X' },
+            y: { type: 'numeric', label: 'Extent along Y' },
+          },
+        },
         lineOfSight: {
           kind: 'genericLogical',
           label: 'Line Of Sight',
@@ -382,6 +392,24 @@ export const coreLibrary: Library = {
           label: 'All',
           description:
             'Causes all agents that meet the other query terms to be included in a selection. Without this query term, a single random agent is picked out of all agents matching the query terms.',
+        },
+        draw: {
+          kind: 'genericLogical',
+          label: 'Draw',
+          description:
+            'Makes a selection a number of draws at random, with replacement, from the agents that meet the other query terms: each draw is any of them, so an agent drawn twice is chosen twice, and flows on to the targets once for each time it is drawn. Nothing is chosen if no agent meets the terms. Not in the original library: added for the social networks of the Retirement model (Axtell and Epstein, 1999), whose members are drawn this way, and for a number of agents that act in a period.',
+          inputs: {
+            count: { type: 'integer', label: 'Count' },
+          },
+        },
+        sample: {
+          kind: 'genericLogical',
+          label: 'Sample',
+          description:
+            'Makes a selection a number of different agents chosen at random, without replacement, from the agents that meet the other query terms, in the order they are chosen; all of them if there are no more than the number. Not in the original library: the companion of "draw".',
+          inputs: {
+            count: { type: 'integer', label: 'Count' },
+          },
         },
       },
     },

@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 2,
+  "id": "sugarscapeIVd",
+  "extends": "sugarscapeIVa",
+  "label": "Sugarscape IV-d: Negotiation",
+  "description": "Agents negotiate with offers and counter-offers based on their own MRSs, a negotiating factor and a personal limit on the number of offers. GAS_IV_d extends GAS_IV_1, but its createScape does not call its superclass: its agents are negotiating agents, death is checked before metabolism, and no growback rule is installed, so the landscape is eaten out (kept legacy behaviour, the coded port's README, item 11). This is an overlay of IV-a: its negotiating agent extends the spice agent, which it makes abstract, as NegotiatingAgent extends SpiceAgent, and inherits IV-a's trade rule with the negotiation (the value method negotiation) as its bargain; the cells keep no growback.",
+  "remove": [
+    "agents.sugarCell.acts.growBack",
+    "agents.spiceCell.acts.growBack",
+    "agents.spiceCell.acts.oneMore",
+    "agents.spiceCell.acts.notMore",
+    "agents.spiceCell.acts.grown",
+    "agents.spiceCell.acts.oneMoreSpice",
+    "agents.spiceCell.acts.notMoreSpice",
+    "agents.spiceCell.acts.spiceGrown"
+  ],
+  "replace": {
+    "acts.createAgents.agent": "negotiatingAgent",
+    "acts.createAgents.description": "Creates the initial population of negotiating agents. Each places itself on a free cell and draws its traits in its Initialize act.",
+    "acts.fillLattice.agents": [
+      "negotiatingAgent"
+    ],
+    "agents.spiceAgent.description": "The basic spice agent of Epstein and Axtell (1996), Growing Artificial Societies, chapter IV (legacy SpiceAgent, which extends SugarAgent): vision, a sugar and a spice metabolism, sugar and spice stocks, an age and a death age. Here it is only inherited from: the negotiating agent extends it, and a selection of spice agents would not find negotiating agents. Each period the agents act in a fresh random order, each running all its rules before the next (Ascape's agent order)."
+  },
+  "add": {
+    "agents.spiceAgent.abstract": true,
+    "agents.negotiatingAgent": {
+      "kind": "agent",
+      "extends": "spiceAgent",
+      "label": "Negotiating Agent",
+      "pluralLabel": "Negotiating Agents",
+      "description": "A spice agent that haggles with offers and counter-offers (legacy NegotiatingAgent, which extends SpiceAgent). Its opening offer is its own MRS divided by its first-offer factor when it is buying sugar (its MRS is the higher), else multiplied by it, where a spice agent opens at the geometric mean of the two MRSs. In IV-d it trades by negotiation. Each period the agents act in a fresh random order, each running all its rules before the next (Ascape's agent order): moving, harvesting, dying of starvation, then paying its metabolism (GAS_IV_d checks death before metabolism, so an agent may end a period with nothing left and die at its next turn), then trading.",
+      "attributes": {
+        "firstOfferFactor": {
+          "type": "real",
+          "label": "First-offer factor",
+          "description": "What the agent's opening offer divides or multiplies its MRS by: 2 for every agent (NegotiatingAgent.firstOfferFactor; the legacy initialize sets it to 2, a random draw from 1.5 to 3.5 commented out).",
+          "default": 2.0
+        },
+        "negotiatingFactor": {
+          "type": "real",
+          "label": "Negotiating factor",
+          "description": "How much of the gap to the last offer the agent's counter-offer closes: 0.5 for every agent (NegotiatingAgent.negotiatingFactor; a random draw from 0.125 to 0.5 commented out).",
+          "default": 0.5
+        },
+        "maxNumOffers": {
+          "type": "integer",
+          "label": "Most offers",
+          "description": "How many offers the agent is willing to make in a negotiation, drawn from 2 to 10 at setup ('randomize how long agent will negotiate', NegotiatingAgent.initialize).",
+          "default": 6
+        }
+      },
+      "acts": {
+        "initialize": {
+          "kind": "initialize",
+          "description": "Setup of each agent, in the legacy order: as a spice agent's (a random free cell, death age, age, vision, sugar metabolism and sugar, spice metabolism and spice), then how many offers it will make (NegotiatingAgent.initialize).",
+          "space": "lattice",
+          "targets": [
+            "findHome",
+            "drawDeathAge",
+            "setVision",
+            "drawMetabolism",
+            "drawSugar",
+            "drawSpiceMetabolism",
+            "drawSpice",
+            "drawMaxOffers"
+          ]
+        },
+        "drawMaxOffers": {
+          "kind": "evaluate",
+          "description": "Draws how many offers the agent will make, from 2 to 10.",
+          "selected": "initialize",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 2
+            },
+            {
+              "literal": 10
+            }
+          ],
+          "targets": [
+            "setMaxOffers"
+          ]
+        },
+        "setMaxOffers": {
+          "kind": "set",
+          "selected": "initialize",
+          "attribute": "negotiatingAgent.maxNumOffers",
+          "parameter": {
+            "evaluate": "drawMaxOffers"
+          }
+        },
+        "trade": {
+          "kind": "rule",
+          "description": "TradeT4, the legacy rule of IV-d and IV-i: the agent negotiates with each neighbour in turn. It opens with its first offer, its MRS divided or multiplied by its first-offer factor, and the two make counter-offers by turns until one is accepted or rejected (NegotiatingAgent.counterOffer and offerResponse). The negotiation is the value method negotiation; these acts choose the partners, read what it needs and set what it returns.",
+          "space": "lattice",
+          "targets": [
+            "noTradesYet",
+            "noPricesYet",
+            "partners"
+          ]
+        },
+        "partners": {
+          "kind": "select",
+          "description": "Each negotiating agent on a neighbouring cell, one after another, in the order of the list. Kept legacy behaviour (the coded port's README, item 12): TradeT4 draws a random order of its neighbours and then visits them in the order of the list. It replaces the spice agent's, which would select spice agents, of which there are none.",
+          "selected": "trade",
+          "agent": "negotiatingAgent",
+          "space": "lattice",
+          "targets": [
+            "partnerNear",
+            "partnerEach"
+          ]
+        },
+        "bargain": {
+          "kind": "evaluate",
+          "description": "The negotiation with this neighbour (the value method negotiation): it reads both agents' stocks, metabolisms, first-offer and negotiating factors and how many offers each will make, and gives both agents' sugar and spice after it, the trades made (none or one) and the log of the price. Kept legacy behaviour (the coded port's README, item 14): every response is the neighbour's, also after the roles have swapped, and offerResponse compares the responder's MRS with offerList[iteration], which is always 0. An opening offer accepted is the one-unit trade (item 13); an accepted counter-offer is the trade Exchange2 sizes.",
+          "selected": "partners",
+          "function": "negotiation",
+          "inputs": [
+            {
+              "attribute": "negotiatingAgent.sugar",
+              "selected": "trade"
+            },
+            {
+              "attribute": "negotiatingAgent.spice",
+              "selected": "trade"
+            },
+            {
+              "attribute": "negotiatingAgent.sugarMetabolism",
+              "selected": "trade"
+            },
+            {
+              "attribute": "negotiatingAgent.spiceMetabolism",
+              "selected": "trade"
+            },
+            {
+              "attribute": "negotiatingAgent.sugar",
+              "selected": "partners"
+            },
+            {
+              "attribute": "negotiatingAgent.spice",
+              "selected": "partners"
+            },
+            {
+              "attribute": "negotiatingAgent.sugarMetabolism",
+              "selected": "partners"
+            },
+            {
+              "attribute": "negotiatingAgent.spiceMetabolism",
+              "selected": "partners"
+            },
+            {
+              "attribute": "negotiatingAgent.firstOfferFactor",
+              "selected": "trade"
+            },
+            {
+              "attribute": "negotiatingAgent.negotiatingFactor",
+              "selected": "trade"
+            },
+            {
+              "attribute": "negotiatingAgent.maxNumOffers",
+              "selected": "trade"
+            },
+            {
+              "attribute": "negotiatingAgent.firstOfferFactor",
+              "selected": "partners"
+            },
+            {
+              "attribute": "negotiatingAgent.negotiatingFactor",
+              "selected": "partners"
+            },
+            {
+              "attribute": "negotiatingAgent.maxNumOffers",
+              "selected": "partners"
+            }
+          ],
+          "targets": [
+            "ownSugar",
+            "ownSpice",
+            "theirSugar",
+            "theirSpice",
+            "made",
+            "logged"
+          ]
+        }
+      },
+      "execution": {
+        "rules": [
+          "movement",
+          "harvest",
+          "starvation",
+          "metabolism",
+          "trade"
+        ]
+      }
+    }
+  }
+}

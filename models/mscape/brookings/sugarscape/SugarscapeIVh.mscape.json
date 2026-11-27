@@ -1,0 +1,767 @@
+{
+  "schemaVersion": 2,
+  "id": "sugarscapeIVh",
+  "extends": "sugarscapeIVf",
+  "label": "Sugarscape IV-h: Reproduction with best offer matched",
+  "description": "IV-e plus best-offer trading, like IV-c, with old age and reproduction. GAS_IV_h extends GAS_IV_e with the rule TradeT3; this is an overlay of IV-f whose trade rule is IV-c's, for negotiating agents: their opening offers are the value method firstOffer, and the trade with the best partner negotiatorsOneTrade. With exactly one neighbour the legacy TradeT3 throws a ClassCastException; this model, like the coded port, trades with that neighbour.",
+  "remove": [
+    "agents.sexualSpiceAgent.acts.partners",
+    "agents.sexualSpiceAgent.acts.partnerNear",
+    "agents.sexualSpiceAgent.acts.partnerEach",
+    "agents.sexualSpiceAgent.acts.partner",
+    "agents.sexualSpiceAgent.acts.bargain",
+    "agents.sexualSpiceAgent.acts.ownSugar",
+    "agents.sexualSpiceAgent.acts.setOwnSugar",
+    "agents.sexualSpiceAgent.acts.ownSpice",
+    "agents.sexualSpiceAgent.acts.setOwnSpice",
+    "agents.sexualSpiceAgent.acts.theirSugar",
+    "agents.sexualSpiceAgent.acts.setTheirSugar",
+    "agents.sexualSpiceAgent.acts.theirSpice",
+    "agents.sexualSpiceAgent.acts.setTheirSpice",
+    "agents.sexualSpiceAgent.acts.made",
+    "agents.sexualSpiceAgent.acts.tradesSoFar",
+    "agents.sexualSpiceAgent.acts.countTrades",
+    "agents.sexualSpiceAgent.acts.logged",
+    "agents.sexualSpiceAgent.acts.pricesSoFar",
+    "agents.sexualSpiceAgent.acts.sumPrices"
+  ],
+  "replace": {
+    "agents.sexualSpiceAgent.acts.trade": {
+      "kind": "rule",
+      "description": "TradeT3, the legacy rule of IV-h: the agent asks every neighbour for an offer and trades with the one whose price is farthest from its own MRS, then offers that price to the others. Deviation kept from the coded port: with exactly one neighbour the legacy rule casts the list of neighbours to an agent and throws a ClassCastException; here, as in the port, the agent trades with that neighbour. The bargains are the value methods negotiatorsOneTrade and tradeAtPrice; these acts choose the partners, read what the bargains need and set what they return. The agents are negotiating agents, so the offers are each agent's own MRS over or times its first-offer factor, all about as far from its MRS in log; which is farthest is a matter of rounding, and here of a random choice among exact ties.",
+      "space": "lattice",
+      "targets": [
+        "noTradesYet",
+        "noPricesYet",
+        "bestPartner"
+      ]
+    }
+  },
+  "add": {
+    "agents.sexualSpiceAgent.acts.bestPartner": {
+      "kind": "select",
+      "description": "The neighbour whose offer is farthest, in log, from the agent's own MRS: the legacy rule builds an Exchange2 with each neighbour, at the agent's opening offer to it, and keeps the one whose log price is farthest from the log of the agent's MRS. Kept legacy behaviour: if every offer is the agent's MRS the legacy rule trades with no one; here it bargains with one of them, which no one accepts, since their MRSs are the agent's. Ties go at random here, to the first in the list in the legacy rule.",
+      "selected": "trade",
+      "agent": "sexualSpiceAgent",
+      "space": "lattice",
+      "targets": [
+        "bestNear",
+        "widestGap"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.bestNear": {
+      "kind": "query",
+      "description": "On a neighbouring cell.",
+      "selected": "bestPartner",
+      "function": "neighbor",
+      "targets": [
+        "bestFound"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.widestGap": {
+      "kind": "query",
+      "description": "The offer farthest from the agent's MRS.",
+      "selected": "bestPartner",
+      "function": "maximize",
+      "inputs": [
+        {
+          "evaluate": "offerGap"
+        }
+      ],
+      "targets": [
+        "bestFound"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.offered": {
+      "kind": "evaluate",
+      "description": "The agent's opening offer to the neighbour (NegotiatingAgent.makeOffer): its own MRS divided by its first-offer factor if it is the higher, else multiplied by it.",
+      "selected": "bestPartner",
+      "function": "firstOffer",
+      "inputs": [
+        {
+          "attribute": "sexualSpiceAgent.mrs",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.mrs"
+        },
+        {
+          "attribute": "sexualSpiceAgent.firstOfferFactor",
+          "selected": "trade"
+        }
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.offerLog": {
+      "kind": "evaluate",
+      "description": "The log of that price.",
+      "selected": "bestPartner",
+      "function": "log",
+      "inputs": [
+        {
+          "evaluate": "offered"
+        }
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.ownLog": {
+      "kind": "evaluate",
+      "description": "The log of the agent's own MRS.",
+      "selected": "bestPartner",
+      "function": "log",
+      "inputs": [
+        {
+          "attribute": "sexualSpiceAgent.mrs",
+          "selected": "trade"
+        }
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.logGap": {
+      "kind": "evaluate",
+      "selected": "bestPartner",
+      "function": "sub",
+      "inputs": [
+        {
+          "evaluate": "offerLog"
+        },
+        {
+          "evaluate": "ownLog"
+        }
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.offerGap": {
+      "kind": "evaluate",
+      "description": "How far the offer is from the agent's MRS, in log, either way (the legacy transDif).",
+      "selected": "bestPartner",
+      "function": "abs",
+      "inputs": [
+        {
+          "evaluate": "logGap"
+        }
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.bestFound": {
+      "kind": "all",
+      "selected": "bestPartner",
+      "targets": [
+        "bestPrice"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.bestPrice": {
+      "kind": "evaluate",
+      "description": "The price offered the best partner, as it stood before trading with it: the price offered the other neighbours.",
+      "selected": "bestPartner",
+      "function": "original",
+      "inputs": [
+        {
+          "evaluate": "offered"
+        }
+      ],
+      "targets": [
+        "firstTrade",
+        "others"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.firstTrade": {
+      "kind": "evaluate",
+      "description": "The trade with the best partner: the Exchange2 at the agent's opening offer, which the partner accepts if both gain and their MRSs would not cross. As in TradeT2, the trade made is the one-unit one.",
+      "selected": "bestPartner",
+      "function": "negotiatorsOneTrade",
+      "inputs": [
+        {
+          "attribute": "sexualSpiceAgent.sugar",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.spice",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.sugarMetabolism",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.spiceMetabolism",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.sugar",
+          "selected": "bestPartner"
+        },
+        {
+          "attribute": "sexualSpiceAgent.spice",
+          "selected": "bestPartner"
+        },
+        {
+          "attribute": "sexualSpiceAgent.sugarMetabolism",
+          "selected": "bestPartner"
+        },
+        {
+          "attribute": "sexualSpiceAgent.spiceMetabolism",
+          "selected": "bestPartner"
+        },
+        {
+          "attribute": "sexualSpiceAgent.firstOfferFactor",
+          "selected": "trade"
+        }
+      ],
+      "targets": [
+        "firstOwnSugar",
+        "firstOwnSpice",
+        "firstTheirSugar",
+        "firstTheirSpice",
+        "firstMade",
+        "firstLogged"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.firstOwnSugar": {
+      "kind": "evaluate",
+      "description": "The agent's sugar after the bargain with the best partner.",
+      "selected": "bestPartner",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "firstTrade"
+        },
+        {
+          "literal": 0
+        }
+      ],
+      "targets": [
+        "firstSetOwnSugar"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.firstSetOwnSugar": {
+      "kind": "set",
+      "selected": "trade",
+      "attribute": "sexualSpiceAgent.sugar",
+      "parameter": {
+        "evaluate": "firstOwnSugar"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.firstOwnSpice": {
+      "kind": "evaluate",
+      "description": "The agent's spice after it.",
+      "selected": "bestPartner",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "firstTrade"
+        },
+        {
+          "literal": 1
+        }
+      ],
+      "targets": [
+        "firstSetOwnSpice"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.firstSetOwnSpice": {
+      "kind": "set",
+      "selected": "trade",
+      "attribute": "sexualSpiceAgent.spice",
+      "parameter": {
+        "evaluate": "firstOwnSpice"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.firstTheirSugar": {
+      "kind": "evaluate",
+      "description": "The partner's sugar after it.",
+      "selected": "bestPartner",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "firstTrade"
+        },
+        {
+          "literal": 2
+        }
+      ],
+      "targets": [
+        "firstSetTheirSugar"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.firstSetTheirSugar": {
+      "kind": "set",
+      "selected": "bestPartner",
+      "attribute": "sexualSpiceAgent.sugar",
+      "parameter": {
+        "evaluate": "firstTheirSugar"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.firstTheirSpice": {
+      "kind": "evaluate",
+      "description": "The partner's spice after it.",
+      "selected": "bestPartner",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "firstTrade"
+        },
+        {
+          "literal": 3
+        }
+      ],
+      "targets": [
+        "firstSetTheirSpice"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.firstSetTheirSpice": {
+      "kind": "set",
+      "selected": "bestPartner",
+      "attribute": "sexualSpiceAgent.spice",
+      "parameter": {
+        "evaluate": "firstTheirSpice"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.firstMade": {
+      "kind": "evaluate",
+      "description": "How many trades the bargain made.",
+      "selected": "bestPartner",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "firstTrade"
+        },
+        {
+          "literal": 4
+        }
+      ],
+      "targets": [
+        "firstTradesSoFar"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.firstTradesSoFar": {
+      "kind": "evaluate",
+      "description": "The agent's trades this period, these included.",
+      "selected": "bestPartner",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "sexualSpiceAgent.trades",
+          "selected": "trade"
+        },
+        {
+          "evaluate": "firstMade"
+        }
+      ],
+      "targets": [
+        "firstCountTrades"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.firstCountTrades": {
+      "kind": "set",
+      "selected": "trade",
+      "attribute": "sexualSpiceAgent.trades",
+      "parameter": {
+        "evaluate": "firstTradesSoFar"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.firstLogged": {
+      "kind": "evaluate",
+      "description": "The sum of the log prices of those trades.",
+      "selected": "bestPartner",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "firstTrade"
+        },
+        {
+          "literal": 5
+        }
+      ],
+      "targets": [
+        "firstPricesSoFar"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.firstPricesSoFar": {
+      "kind": "evaluate",
+      "description": "The agent's log prices this period, these included.",
+      "selected": "bestPartner",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "sexualSpiceAgent.logPrices",
+          "selected": "trade"
+        },
+        {
+          "evaluate": "firstLogged"
+        }
+      ],
+      "targets": [
+        "firstSumPrices"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.firstSumPrices": {
+      "kind": "set",
+      "selected": "trade",
+      "attribute": "sexualSpiceAgent.logPrices",
+      "parameter": {
+        "evaluate": "firstPricesSoFar"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.others": {
+      "kind": "select",
+      "description": "Each other neighbour, in the order of the list, after the trade with the best partner (the legacy rule's second loop).",
+      "selected": "trade",
+      "agent": "sexualSpiceAgent",
+      "space": "lattice",
+      "targets": [
+        "otherNear",
+        "otherEach",
+        "notTheBest"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.otherNear": {
+      "kind": "query",
+      "description": "On a neighbouring cell.",
+      "selected": "others",
+      "function": "neighbor",
+      "targets": [
+        "other"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.otherEach": {
+      "kind": "query",
+      "description": "Every one of them.",
+      "selected": "others",
+      "function": "all",
+      "targets": [
+        "other"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.notTheBest": {
+      "kind": "query",
+      "description": "Not the best partner: it stands on another site.",
+      "selected": "others",
+      "function": "different",
+      "inputs": [
+        {
+          "evaluate": "otherSite"
+        },
+        {
+          "evaluate": "bestSite"
+        }
+      ],
+      "targets": [
+        "other"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.otherRow": {
+      "kind": "evaluate",
+      "selected": "others",
+      "function": "locationY"
+    },
+    "agents.sexualSpiceAgent.acts.otherRowStart": {
+      "kind": "evaluate",
+      "selected": "others",
+      "function": "mul",
+      "inputs": [
+        {
+          "evaluate": "otherRow"
+        },
+        {
+          "attribute": "lattice.width"
+        }
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.otherColumn": {
+      "kind": "evaluate",
+      "selected": "others",
+      "function": "locationX"
+    },
+    "agents.sexualSpiceAgent.acts.otherSite": {
+      "kind": "evaluate",
+      "description": "The index of the site the agent stands on, row by row.",
+      "selected": "others",
+      "function": "add",
+      "inputs": [
+        {
+          "evaluate": "otherRowStart"
+        },
+        {
+          "evaluate": "otherColumn"
+        }
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.bestRow": {
+      "kind": "evaluate",
+      "selected": "bestPartner",
+      "function": "locationY"
+    },
+    "agents.sexualSpiceAgent.acts.bestRowStart": {
+      "kind": "evaluate",
+      "selected": "bestPartner",
+      "function": "mul",
+      "inputs": [
+        {
+          "evaluate": "bestRow"
+        },
+        {
+          "attribute": "lattice.width"
+        }
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.bestColumn": {
+      "kind": "evaluate",
+      "selected": "bestPartner",
+      "function": "locationX"
+    },
+    "agents.sexualSpiceAgent.acts.bestSite": {
+      "kind": "evaluate",
+      "description": "The index of the site the agent stands on, row by row.",
+      "selected": "bestPartner",
+      "function": "add",
+      "inputs": [
+        {
+          "evaluate": "bestRowStart"
+        },
+        {
+          "evaluate": "bestColumn"
+        }
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.other": {
+      "kind": "all",
+      "selected": "others",
+      "targets": [
+        "otherTrade"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.otherTrade": {
+      "kind": "evaluate",
+      "description": "The trade with this neighbour at the best partner's price, sized by Exchange2 to the largest quantity both can afford and benefit from, if both gain and their MRSs would not cross.",
+      "selected": "others",
+      "function": "tradeAtPrice",
+      "inputs": [
+        {
+          "attribute": "sexualSpiceAgent.sugar",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.spice",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.sugarMetabolism",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.spiceMetabolism",
+          "selected": "trade"
+        },
+        {
+          "attribute": "sexualSpiceAgent.sugar",
+          "selected": "others"
+        },
+        {
+          "attribute": "sexualSpiceAgent.spice",
+          "selected": "others"
+        },
+        {
+          "attribute": "sexualSpiceAgent.sugarMetabolism",
+          "selected": "others"
+        },
+        {
+          "attribute": "sexualSpiceAgent.spiceMetabolism",
+          "selected": "others"
+        },
+        {
+          "evaluate": "bestPrice"
+        }
+      ],
+      "targets": [
+        "otherOwnSugar",
+        "otherOwnSpice",
+        "otherTheirSugar",
+        "otherTheirSpice",
+        "otherMade",
+        "otherLogged"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.otherOwnSugar": {
+      "kind": "evaluate",
+      "description": "The agent's sugar after the bargain with this neighbour.",
+      "selected": "others",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "otherTrade"
+        },
+        {
+          "literal": 0
+        }
+      ],
+      "targets": [
+        "otherSetOwnSugar"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.otherSetOwnSugar": {
+      "kind": "set",
+      "selected": "trade",
+      "attribute": "sexualSpiceAgent.sugar",
+      "parameter": {
+        "evaluate": "otherOwnSugar"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.otherOwnSpice": {
+      "kind": "evaluate",
+      "description": "The agent's spice after it.",
+      "selected": "others",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "otherTrade"
+        },
+        {
+          "literal": 1
+        }
+      ],
+      "targets": [
+        "otherSetOwnSpice"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.otherSetOwnSpice": {
+      "kind": "set",
+      "selected": "trade",
+      "attribute": "sexualSpiceAgent.spice",
+      "parameter": {
+        "evaluate": "otherOwnSpice"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.otherTheirSugar": {
+      "kind": "evaluate",
+      "description": "The partner's sugar after it.",
+      "selected": "others",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "otherTrade"
+        },
+        {
+          "literal": 2
+        }
+      ],
+      "targets": [
+        "otherSetTheirSugar"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.otherSetTheirSugar": {
+      "kind": "set",
+      "selected": "others",
+      "attribute": "sexualSpiceAgent.sugar",
+      "parameter": {
+        "evaluate": "otherTheirSugar"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.otherTheirSpice": {
+      "kind": "evaluate",
+      "description": "The partner's spice after it.",
+      "selected": "others",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "otherTrade"
+        },
+        {
+          "literal": 3
+        }
+      ],
+      "targets": [
+        "otherSetTheirSpice"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.otherSetTheirSpice": {
+      "kind": "set",
+      "selected": "others",
+      "attribute": "sexualSpiceAgent.spice",
+      "parameter": {
+        "evaluate": "otherTheirSpice"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.otherMade": {
+      "kind": "evaluate",
+      "description": "How many trades the bargain made.",
+      "selected": "others",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "otherTrade"
+        },
+        {
+          "literal": 4
+        }
+      ],
+      "targets": [
+        "otherTradesSoFar"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.otherTradesSoFar": {
+      "kind": "evaluate",
+      "description": "The agent's trades this period, these included.",
+      "selected": "others",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "sexualSpiceAgent.trades",
+          "selected": "trade"
+        },
+        {
+          "evaluate": "otherMade"
+        }
+      ],
+      "targets": [
+        "otherCountTrades"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.otherCountTrades": {
+      "kind": "set",
+      "selected": "trade",
+      "attribute": "sexualSpiceAgent.trades",
+      "parameter": {
+        "evaluate": "otherTradesSoFar"
+      }
+    },
+    "agents.sexualSpiceAgent.acts.otherLogged": {
+      "kind": "evaluate",
+      "description": "The sum of the log prices of those trades.",
+      "selected": "others",
+      "function": "item",
+      "inputs": [
+        {
+          "evaluate": "otherTrade"
+        },
+        {
+          "literal": 5
+        }
+      ],
+      "targets": [
+        "otherPricesSoFar"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.otherPricesSoFar": {
+      "kind": "evaluate",
+      "description": "The agent's log prices this period, these included.",
+      "selected": "others",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "sexualSpiceAgent.logPrices",
+          "selected": "trade"
+        },
+        {
+          "evaluate": "otherLogged"
+        }
+      ],
+      "targets": [
+        "otherSumPrices"
+      ]
+    },
+    "agents.sexualSpiceAgent.acts.otherSumPrices": {
+      "kind": "set",
+      "selected": "trade",
+      "attribute": "sexualSpiceAgent.logPrices",
+      "parameter": {
+        "evaluate": "otherPricesSoFar"
+      }
+    }
+  }
+}

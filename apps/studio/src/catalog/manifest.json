@@ -226,6 +226,18 @@
       ]
     },
     {
+      "id": "brookings-bb-coded",
+      "name": "Busy Beavers (bb) (coded)",
+      "collection": "Brookings Institution models (from Ascape)",
+      "description": "Beavers search for small Turing machines that write the most ones, using a fixed rule, random rules or genetic algorithms.",
+      "tags": [
+        "computation"
+      ],
+      "models": [
+        "busy-beavers-bb-coded"
+      ]
+    },
+    {
       "id": "brookings-civil-violence",
       "name": "Civil Violence",
       "collection": "Brookings Institution models (from Ascape)",
@@ -385,6 +397,18 @@
       ]
     },
     {
+      "id": "brookings-firms-coded",
+      "name": "Emergence of Firms (coded)",
+      "collection": "Brookings Institution models (from Ascape)",
+      "description": "Employees choose their effort and their firm under local increasing returns; firms form and a skewed distribution of firm sizes emerges.",
+      "tags": [
+        "economics"
+      ],
+      "models": [
+        "emergence-of-firms-coded"
+      ]
+    },
+    {
       "id": "brookings-life",
       "name": "Conway's Life",
       "collection": "Brookings Institution models (from Ascape)",
@@ -472,7 +496,7 @@
       "id": "brookings-retirement",
       "name": "Retirement",
       "collection": "Brookings Institution models (from Ascape)",
-      "description": "Coordination in transient social networks: rational, random and imitating agents decide when to retire.",
+      "description": "Coordination in transient social networks: rational, random and imitating agents decide when to retire, written as mscape models.",
       "tags": [
         "social norms",
         "economics"
@@ -481,6 +505,21 @@
         "retirement-small-world-population",
         "retirement-population",
         "retirement-coupled-populations"
+      ]
+    },
+    {
+      "id": "brookings-retirement-coded",
+      "name": "Retirement (coded)",
+      "collection": "Brookings Institution models (from Ascape)",
+      "description": "Coordination in transient social networks: rational, random and imitating agents decide when to retire.",
+      "tags": [
+        "social norms",
+        "economics"
+      ],
+      "models": [
+        "retirement-small-world-population-coded",
+        "retirement-population-coded",
+        "retirement-coupled-populations-coded"
       ]
     },
     {
@@ -551,7 +590,7 @@
       "id": "brookings-sugarscape",
       "name": "Sugarscape",
       "collection": "Brookings Institution models (from Ascape)",
-      "description": "Epstein and Axtell's Sugarscape as implemented in Ascape: foraging and growback (II-1 to II-3), neighbour networks, migration, seasons and pollution (II-5 to II-8), written as mscape models.",
+      "description": "Epstein and Axtell's Sugarscape as implemented in Ascape: foraging and growback (II-1 to II-3), wealth deciles (II-4), neighbour networks, migration, seasons and pollution (II-5 to II-8), sugar and spice without trade (Spice II-1, Spice II-2 and IV-1), sexual reproduction and cultural transmission (III-2, III-3 and III-6), and trade (IV-a to IV-i), written as mscape models.",
       "tags": [
         "resources",
         "economics",
@@ -562,10 +601,26 @@
         "sugarscape-ii-1-immediate-growback",
         "sugarscape-ii-2-unit-growback",
         "sugarscape-ii-3-carrying-capacity",
+        "sugarscape-ii-4-wealth-deciles",
         "sugarscape-ii-5-neighbor-networks",
         "sugarscape-ii-6-migration-from-a-corner",
         "sugarscape-ii-7-seasons",
-        "sugarscape-ii-8-pollution"
+        "sugarscape-ii-8-pollution",
+        "sugarscape-spice-ii-1-sugar-and-spice-immediate-growback",
+        "sugarscape-spice-ii-2-sugar-and-spice-unit-growback",
+        "sugarscape-iii-2-sexual-reproduction-and-vision",
+        "sugarscape-iii-3-sexual-reproduction-and-metabolism",
+        "sugarscape-iii-6-cultural-transmission",
+        "sugarscape-iv-1-sugar-and-spice-no-trade",
+        "sugarscape-iv-a-trade-as-in-the-book",
+        "sugarscape-iv-b-one-big-trade",
+        "sugarscape-iv-c-best-offer-matched",
+        "sugarscape-iv-d-negotiation",
+        "sugarscape-iv-e-old-age-and-reproduction-no-trade",
+        "sugarscape-iv-f-reproduction-with-trade-as-in-the-book",
+        "sugarscape-iv-g-reproduction-with-one-big-trade",
+        "sugarscape-iv-h-reproduction-with-best-offer-matched",
+        "sugarscape-iv-i-reproduction-with-negotiation"
       ]
     },
     {
@@ -2050,8 +2105,8 @@
       "id": "busy-beavers-bb",
       "name": "Busy Beavers: Bb",
       "suiteId": "brookings-bb",
-      "summary": "Agents (\"beavers\") search for the small Turing machine that halts after writing the most ones on a blank tape.",
-      "description": "Agents (\"beavers\") search for the small Turing machine that halts after writing the most ones on a blank tape. One beaver uses a fixed rule, and the others try random rules or evolve rule tables with a genetic algorithm, either whole tables or one state at a time.",
+      "summary": "Beavers search for the small Turing machine that writes the most ones before it halts.",
+      "description": "Agents (\"beavers\") search for the small Turing machine that halts after writing the most ones on a blank tape. One beaver uses a fixed rule, and the others try random rules or evolve rule tables with a genetic algorithm, either whole tables or one state at a time. The machine has two symbols and three states by default, a tape of 512 cells, and at most 50 transitions; one still running then scores -1. Each step every beaver tries 100 machines. The fitness of a table is the sum of the credits of its entries (legacy subRuleOnes). (Ascape edu.brook.bb.Bb, with Beaver, Bga, Brr and Bsr. The legacy sources name no authors, citation or description.) One method does what acts cannot, the trials of a step: the repetition, the machine run to its halt or its transition limit, and the genetic algorithm's turn. The beavers, their kinds, the parameters, the step, the start and the statistics are acts. Departures from the legacy model: the legacy constants are parameters with the legacy defaults, as in the coded port, except the tape. For a beaver of kind m, every algorithm whose state the last machine reached moves on before the next trial, where the legacy beaver steps it when the machine first reaches the state; the same rules are tried. A beaver's kind follows from its number, counted from 0 in each run (the legacy counter is static and never reset). Each genetic algorithm draws from the model's random stream, not from a generator of its own seeded by the beaver. The 30 by 30 lattice the legacy model creates and never uses is left out, and the beaver does not print its best machine to the console (legacy write). Legacy quirks kept: the algorithm's selection and replacement (children of an earlier generation where there are fewer children than places), the most ones count only machines that halt, and each beaver also takes one step at the start, through the initial rule, the static beaver trying one more machine in its first step.",
       "tags": [
         "computation"
       ],
@@ -2067,6 +2122,29 @@
         "height": 119,
         "pixelated": false
       }
+    },
+    {
+      "id": "busy-beavers-bb-coded",
+      "name": "Busy Beavers: Bb (coded)",
+      "suiteId": "brookings-bb-coded",
+      "summary": "Agents (\"beavers\") search for the small Turing machine that halts after writing the most ones on a blank tape.",
+      "description": "Agents (\"beavers\") search for the small Turing machine that halts after writing the most ones on a blank tape. One beaver uses a fixed rule, and the others try random rules or evolve rule tables with a genetic algorithm, either whole tables or one state at a time.",
+      "tags": [
+        "computation"
+      ],
+      "spaces": [
+        "charts"
+      ],
+      "parameterCount": 4,
+      "ruleCount": 1,
+      "portedFrom": "Ascape 5.6.1, edu.brook.bb.Bb",
+      "thumb": {
+        "file": "thumbs/busy-beavers-bb-coded.png",
+        "width": 192,
+        "height": 119,
+        "pixelated": false
+      },
+      "replacedBy": "busy-beavers-bb"
     },
     {
       "id": "civil-violence-model-i",
@@ -3302,6 +3380,29 @@
       "id": "emergence-of-firms",
       "name": "Emergence of Firms",
       "suiteId": "brookings-firms",
+      "summary": "Employees choose how hard to work and which firm to work in; firms form and grow into a skewed size distribution.",
+      "description": "Axtell's model of the emergence of firms, from Ascape 5.6.1 edu.brook.firms.Model1 (Employee, Firm, UtilityFunction, and org.ascape.util.Function for its golden-section search), by way of the coded port in models/coded/brookings/firms. Employees choose an effort level and a firm to work in, by comparing their current firm, founding a new one, and the neighbouring firms, under local increasing returns to scale: a firm's output is its total effort plus sigma times the total effort to the power beta, shared equally among its members. Firms form and a skewed size distribution emerges without any central coordination. Citation: Axtell, R. L. (1999). The emergence of firms in a population of agents: Local increasing returns, unstable Nash equilibria, and power law size distributions. Brookings Institution, Center on Social and Economic Dynamics, Working Paper No. 3. The employees, the firms and the choice are acts; the best effort for a firm, a golden-section search of the employee's utility, is a value method of the suite (models/methods/brookings/firms/effort.ts), and so is the utility at that effort. Departures from the legacy model: the number of employees and the two returns parameters are parameters (the legacy model fixes them); the legacy model compares its options in order and takes one only if strictly better than the best so far, here the best of the employee's own firm and its neighbours is one selection, ties at random, and a new firm is taken only if strictly better than it, which differs only where two utilities are exactly equal; the firm views are a lattice of slots, each firm in the first slot free when it was formed, coloured by average effort or by output per member relative to the most (the legacy views also draw each firm's size as the height of its column, and two more pack the firms by age, which this lattice does not; size is in the histogram and the charts); the firm's own iterate, which never runs in the legacy model (its firms are inactive), and the employee's last-period effort, set and never read, are not carried. Kept from the legacy model: one twentieth of the employees act in each period, drawn without replacement (the rule's pick); the golden-section search with its bookkeeping of the probe values; an employee who founds a firm takes its preference theta as its effort, not the effort the search found; the neighbours of a firm are the previous and next in the order of formation, taken round, or every other firm when there are three or fewer; initial firms are formed in the order the employees start. Random draws are the model's own: runs are determined by the seed, and agree with the coded port in distribution, not draw by draw.",
+      "tags": [
+        "economics"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 6,
+      "ruleCount": 1,
+      "authors": "Robert L. Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.firms.Model1",
+      "thumb": {
+        "file": "thumbs/emergence-of-firms.png",
+        "width": 23,
+        "height": 23,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "emergence-of-firms-coded",
+      "name": "Emergence of Firms (coded)",
+      "suiteId": "brookings-firms-coded",
       "summary": "Employees choose how hard to work and which firm to work in, comparing their own firm, a new firm of their own and the neighbouring firms.",
       "description": "Employees choose how hard to work and which firm to work in, comparing their own firm, a new firm of their own and the neighbouring firms. Because output has local increasing returns, firms form and grow into a skewed, power-law-like size distribution without any central coordination.",
       "tags": [
@@ -3315,11 +3416,12 @@
       "authors": "Robert L. Axtell",
       "portedFrom": "Ascape 5.6.1, edu.brook.firms.Model1",
       "thumb": {
-        "file": "thumbs/emergence-of-firms.png",
+        "file": "thumbs/emergence-of-firms-coded.png",
         "width": 23,
         "height": 23,
         "pixelated": true
-      }
+      },
+      "replacedBy": "emergence-of-firms"
     },
     {
       "id": "conway-s-life-smallconwaylife",
@@ -3709,8 +3811,8 @@
       "id": "retirement-small-world-population",
       "name": "Retirement: Small World Population",
       "suiteId": "brookings-retirement",
-      "summary": "The retirement model with fixed lattice neighborhoods instead of random networks: each person imitates the people within two cells on the age-by-cohort…",
-      "description": "The retirement model with fixed lattice neighborhoods instead of random networks: each person imitates the people within two cells on the age-by-cohort lattice, whose ends join up.",
+      "summary": "People decide when to retire: some rationally, some at random, most by imitating their social network.",
+      "description": "The retirement model (Axtell and Epstein, 1999) with fixed lattice neighbourhoods instead of random networks, from Ascape 5.6.1 edu.brook.retirement.PopulationSmallWorld and PersonSmallWorld: each imitator polls the people within two sites of it on the lattice of cohorts, whose ends join up, so that, as the legacy comment says, the ages of network members are always within two of the person's cohort. In Ascape the neighbourhood comes from Array2DSmallWorld with radius 2 and a random edge ratio of 0 (never set), so no links are rewired and it is the plain Moore neighbourhood of radius 2; PopulationSmallWorld.calculateNeighbors, which would add the random edges, is never called by Ascape and is not carried. The model has no network sizes. Everything else is as the population model.",
       "tags": [
         "social norms",
         "economics"
@@ -3718,7 +3820,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 3,
+      "parameterCount": 5,
       "ruleCount": 2,
       "authors": "Robert L. Axtell and Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.retirement.PopulationSmallWorld",
@@ -3733,16 +3835,17 @@
       "id": "retirement-population",
       "name": "Retirement: Population",
       "suiteId": "brookings-retirement",
-      "summary": "Agents decide when to retire: a few are rational and retire as soon as they are eligible, a few retire at random, and most imitate, retiring once at least half…",
-      "description": "Agents decide when to retire: a few are rational and retire as soon as they are eligible, a few retire at random, and most imitate, retiring once at least half of the eligible people in their social network have retired. Networks are redrawn at each rebirth from people of a similar age.",
+      "summary": "People decide when to retire: some rationally, some at random, most by imitating their social network.",
+      "description": "Coordination in transient social networks (Axtell and Epstein, 1999), from Ascape 5.6.1 edu.brook.retirement.Population; the Java version was implemented by Miles Parker from a C++ model by Robert Axtell. People aged 50 to 100 decide when to retire. A few are rational and retire as soon as they are eligible, a few retire at random (probability one half per year once eligible), and most imitate: they retire once at least half of the eligible, living people in their social network have retired (and at least one has). People are reborn at the youngest age when they pass the oldest, with a new strategy and a new network, drawn from people of about their own age. The lattice is 100 people in each of 51 cohorts, one row each, and its rows are a ring. Execution is by rule, as in the legacy model, whose comment says the result depends on it: with by-agent execution (agents age asynchronously) retirement often starts from the youngest cohorts; with by-rule execution the reported behaviour is obtained. Every person does Metabolism before anyone does Iterate. Departures from the legacy model: the legacy model keeps a person's age by its row, the row holding the youngest age moving up one row each period, so that its view (a relative view, rotated with it) shows the ages in order; here age is the person's own and rows are fixed cohorts, so the cohorts move through the ages in the view. People reborn at age 100 in the legacy model are first re-initialized with their row's age, still 100, and dead, then again a period later at 50; here they are reborn at 50 at once. Kept, though age is no longer kept by row: the rows are cohorts and the lattice is periodic, so the network of a newborn, drawn from the cohorts within an age difference of its own, takes in the cohorts just younger than it through the periodic boundary, as the legacy model's rows do. That changes the result, and it is the legacy model's own: over 24 seeds of the coded port, the retired share of the eligible at period 60 is 0.86 (deviation 0.18) with the periodic boundary, and 0.99 (deviation 0.003) when networks are drawn by a plain age difference instead, where a newborn finds only older people and retirement spreads faster. The legacy errors for fractions that add up to more than 1 and for a maximum network size below the minimum are not raised. Kept from the legacy model: everyone starts working whatever their age, so all older people are eligible at the start and retirement begins at once; death is found by age equality; dead people keep their network and are reborn only by passing 100; imitators count only eligible, living members in the sample but every retired member in the poll. Not carried: the commented-out age colouring, call-order colouring and network drawing.",
       "tags": [
         "social norms",
         "economics"
       ],
       "spaces": [
-        "lattice"
+        "lattice",
+        "network"
       ],
-      "parameterCount": 5,
+      "parameterCount": 7,
       "ruleCount": 2,
       "authors": "Robert L. Axtell and Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.retirement.Population",
@@ -3757,6 +3860,81 @@
       "id": "retirement-coupled-populations",
       "name": "Retirement: Coupled Populations",
       "suiteId": "brookings-retirement",
+      "summary": "People decide when to retire: some rationally, some at random, most by imitating their social network.",
+      "description": "The coupled-subpopulations variant of the retirement model (Axtell and Epstein, 1999), from Ascape 5.6.1 edu.brook.retirement.PopulationCoupled, in which two halves of each cohort, split at a column, would be linked by a fraction of cross-network ties, and only the people of one half could be rational. As in the Ascape sources the coupling is never in effect, and the model behaves as the plain population: Population.createScape calls setPrototypeAgent(new Person()) after PopulationCoupled's constructor installed PersonCoupled, so the coupled person class is never used. Its code would not work if it ran: it casts a space to a scape, and its second loop never runs because it loops up to the list's current size. So the legacy fractionCoupled property has no effect and is not a parameter, and this overlay changes nothing of the population model but its name.",
+      "tags": [
+        "social norms",
+        "economics"
+      ],
+      "spaces": [
+        "lattice",
+        "network"
+      ],
+      "parameterCount": 7,
+      "ruleCount": 2,
+      "authors": "Robert L. Axtell and Joshua M. Epstein",
+      "portedFrom": "Ascape 5.6.1, edu.brook.retirement.PopulationCoupled",
+      "thumb": {
+        "file": "thumbs/retirement-coupled-populations.png",
+        "width": 100,
+        "height": 51,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "retirement-small-world-population-coded",
+      "name": "Retirement: Small World Population (coded)",
+      "suiteId": "brookings-retirement-coded",
+      "summary": "The retirement model with fixed lattice neighborhoods instead of random networks: each person imitates the people within two cells on the age-by-cohort…",
+      "description": "The retirement model with fixed lattice neighborhoods instead of random networks: each person imitates the people within two cells on the age-by-cohort lattice, whose ends join up.",
+      "tags": [
+        "social norms",
+        "economics"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 3,
+      "ruleCount": 2,
+      "authors": "Robert L. Axtell and Joshua M. Epstein",
+      "portedFrom": "Ascape 5.6.1, edu.brook.retirement.PopulationSmallWorld",
+      "thumb": {
+        "file": "thumbs/retirement-small-world-population-coded.png",
+        "width": 100,
+        "height": 51,
+        "pixelated": true
+      },
+      "replacedBy": "retirement-small-world-population"
+    },
+    {
+      "id": "retirement-population-coded",
+      "name": "Retirement: Population (coded)",
+      "suiteId": "brookings-retirement-coded",
+      "summary": "Agents decide when to retire: a few are rational and retire as soon as they are eligible, a few retire at random, and most imitate, retiring once at least half…",
+      "description": "Agents decide when to retire: a few are rational and retire as soon as they are eligible, a few retire at random, and most imitate, retiring once at least half of the eligible people in their social network have retired. Networks are redrawn at each rebirth from people of a similar age.",
+      "tags": [
+        "social norms",
+        "economics"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 5,
+      "ruleCount": 2,
+      "authors": "Robert L. Axtell and Joshua M. Epstein",
+      "portedFrom": "Ascape 5.6.1, edu.brook.retirement.Population",
+      "thumb": {
+        "file": "thumbs/retirement-population-coded.png",
+        "width": 100,
+        "height": 51,
+        "pixelated": true
+      },
+      "replacedBy": "retirement-population"
+    },
+    {
+      "id": "retirement-coupled-populations-coded",
+      "name": "Retirement: Coupled Populations (coded)",
+      "suiteId": "brookings-retirement-coded",
       "summary": "The coupled-subpopulations variant of the retirement model, in which two halves of the cohort would be linked by a fraction of cross-network ties.",
       "description": "The coupled-subpopulations variant of the retirement model, in which two halves of the cohort would be linked by a fraction of cross-network ties. As in the Ascape sources, the coupling is never in effect and the model behaves as the plain population.",
       "tags": [
@@ -3771,11 +3949,12 @@
       "authors": "Robert L. Axtell and Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.retirement.PopulationCoupled",
       "thumb": {
-        "file": "thumbs/retirement-coupled-populations.png",
+        "file": "thumbs/retirement-coupled-populations-coded.png",
         "width": 100,
         "height": 51,
         "pixelated": true
-      }
+      },
+      "replacedBy": "retirement-coupled-populations"
     },
     {
       "id": "simple",
@@ -4290,6 +4469,31 @@
       }
     },
     {
+      "id": "sugarscape-ii-4-wealth-deciles",
+      "name": "Sugarscape II-4: Wealth deciles",
+      "suiteId": "brookings-sugarscape",
+      "summary": "The III-2 model (sexual reproduction and old age) with the population counted by decile of wealth, showing a skewed distribution of wealth.",
+      "description": "The III-2 model (sexual reproduction and old age) with the population counted by decile of wealth, showing a skewed distribution of wealth. The legacy GAS_II_4 extends GAS_III_2, so reproduction and old age are part of it, as in the coded port; this is an overlay of III-2 that adds each agent's wealth as a share of the richest agent's, which the decile chart counts.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 12,
+      "ruleCount": 6,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_4",
+      "thumb": {
+        "file": "thumbs/sugarscape-ii-4-wealth-deciles.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
       "id": "sugarscape-ii-5-neighbor-networks",
       "name": "Sugarscape II-5: Neighbor networks",
       "suiteId": "brookings-sugarscape",
@@ -4385,6 +4589,381 @@
       "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_8",
       "thumb": {
         "file": "thumbs/sugarscape-ii-8-pollution.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-spice-ii-1-sugar-and-spice-immediate-growback",
+      "name": "Sugarscape Spice II-1: Sugar and spice, immediate growback",
+      "suiteId": "brookings-sugarscape",
+      "summary": "A landscape with two sugar peaks and two spice peaks that grow back at once; agents need both goods and move to the cell that would most improve their welfare.",
+      "description": "A landscape with two sugar peaks and two spice peaks that grow back at once; agents need both goods and move to the cell that would most improve their welfare. An overlay of II-1, as GAS_SpiceBase extends GAS_Base and Spice_II_1 extends GAS_SpiceBase: the spice agents and cells extend the sugar ones, which this model only inherits from. Agents die only when out of sugar (the legacy class uses DEATH_STARVATION_RULE).",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 11,
+      "ruleCount": 5,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.Spice_II_1",
+      "thumb": {
+        "file": "thumbs/sugarscape-spice-ii-1-sugar-and-spice-immediate-growback.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-spice-ii-2-sugar-and-spice-unit-growback",
+      "name": "Sugarscape Spice II-2: Sugar and spice, unit growback",
+      "suiteId": "brookings-sugarscape",
+      "summary": "As Spice II-1, but only sugar grows back, one unit per period: as in the legacy code, spice never grows back, so the spice an agent harvests is gone for good.",
+      "description": "As Spice II-1, but only sugar grows back, one unit per period: as in the legacy code, spice never grows back, so the spice an agent harvests is gone for good. An overlay of Spice II-1, as Spice_II_2 extends Spice_II_1: its createScape clears the cell rules and adds SUGAR_GROW_BACK_1_RULE alone.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 11,
+      "ruleCount": 5,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.Spice_II_2",
+      "thumb": {
+        "file": "thumbs/sugarscape-spice-ii-2-sugar-and-spice-unit-growback.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-iii-2-sexual-reproduction-and-vision",
+      "name": "Sugarscape III-2: Sexual reproduction and vision",
+      "suiteId": "brookings-sugarscape",
+      "summary": "Agents of two sexes reproduce with fertile neighbours, passing on vision and metabolism, and die of starvation or old age; agents are coloured by vision to…",
+      "description": "Agents of two sexes reproduce with fertile neighbours, passing on vision and metabolism, and die of starvation or old age; agents are coloured by vision to show its evolution. GAS_III_2 extends GAS_SexBase, which extends GAS_Base and installs its own rules; this is an overlay of II-2, the closest model before it, which already grows sugar back one unit a period. Its sexual agent extends II-2's sugar agent, which it makes abstract, as SexualAgent extends SugarAgent, and replaces death by starvation with death by starvation or old age.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 12,
+      "ruleCount": 6,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_III_2",
+      "thumb": {
+        "file": "thumbs/sugarscape-iii-2-sexual-reproduction-and-vision.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-iii-3-sexual-reproduction-and-metabolism",
+      "name": "Sugarscape III-3: Sexual reproduction and metabolism",
+      "suiteId": "brookings-sugarscape",
+      "summary": "The III-2 model with agents coloured and counted by sugar metabolism, to show selection for low metabolism.",
+      "description": "The III-2 model with agents coloured and counted by sugar metabolism, to show selection for low metabolism. GAS_III_3 extends GAS_SexBase, as GAS_III_2 does, and differs from it only in its views; this is an overlay of III-2.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 12,
+      "ruleCount": 6,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_III_3",
+      "thumb": {
+        "file": "thumbs/sugarscape-iii-3-sexual-reproduction-and-metabolism.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-iii-6-cultural-transmission",
+      "name": "Sugarscape III-6: Cultural transmission",
+      "suiteId": "brookings-sugarscape",
+      "summary": "Agents carry an 11-bit cultural tag; each period they flip one random bit of each neighbour to match their own, and children inherit the bits their parents share.",
+      "description": "Agents carry an 11-bit cultural tag; each period they flip one random bit of each neighbour to match their own, and children inherit the bits their parents share. Agents are blue or red by the majority of their bits. GAS_III_6 extends GAS_II_2 and adds cultural agents, cultural reproduction and the play of neighbours; this is an overlay of III-2, which already has sexual reproduction: it adds the tag and the play, makes what a child inherits depend on its first parent's culture, and lets agents die of starvation only, not of old age.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 12,
+      "ruleCount": 7,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_III_6",
+      "thumb": {
+        "file": "thumbs/sugarscape-iii-6-cultural-transmission.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-iv-1-sugar-and-spice-no-trade",
+      "name": "Sugarscape IV-1: Sugar and spice, no trade",
+      "suiteId": "brookings-sugarscape",
+      "summary": "Agents need sugar and spice, which grow back one unit per period on separate peaks, and die when they run out of either.",
+      "description": "Agents need sugar and spice, which grow back one unit per period on separate peaks, and die when they run out of either. There is no trade. GAS_IV_1 extends GAS_SpiceBase directly; this is an overlay of Spice II-2, the closest model before it, which already grows sugar back one unit a period: it grows spice back the same way and lets agents starve of spice as well as sugar.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 11,
+      "ruleCount": 5,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_1",
+      "thumb": {
+        "file": "thumbs/sugarscape-iv-1-sugar-and-spice-no-trade.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-iv-a-trade-as-in-the-book",
+      "name": "Sugarscape IV-a: Trade as in the book",
+      "suiteId": "brookings-sugarscape",
+      "summary": "IV-1 plus trade as specified in Growing Artificial Societies: neighbours trade one unit at a time at the geometric mean of their MRSs until neither gains.",
+      "description": "IV-1 plus trade as specified in Growing Artificial Societies: neighbours trade one unit at a time at the geometric mean of their MRSs until neither gains. GAS_IV_a extends GAS_IV_1 and adds the rule TradeT; this is an overlay of IV-1 that adds the trade rule to the spice agent, after its other rules, and a count of trades and of their log prices for the charts. The bargain between two agents, repeated until their MRSs would cross, is the suite's value method trade (models/methods/brookings/sugarscape/trade.ts).",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 11,
+      "ruleCount": 6,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_a",
+      "thumb": {
+        "file": "thumbs/sugarscape-iv-a-trade-as-in-the-book.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-iv-b-one-big-trade",
+      "name": "Sugarscape IV-b: One big trade",
+      "suiteId": "brookings-sugarscape",
+      "summary": "Trades like the book, except agents make one big trade with each neighbour instead of many little ones.",
+      "description": "Trades like the book, except agents make one big trade with each neighbour instead of many little ones. GAS_IV_b extends GAS_IV_1 with the rule TradeT2; this is an overlay of IV-a whose bargain is the value method oneTrade. Kept legacy behaviour (the coded port's README, item 13): Exchange2 with no price works out the big trade but makes the one-unit one, so each agent makes at most one one-unit trade with each neighbour a period.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 11,
+      "ruleCount": 6,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_b",
+      "thumb": {
+        "file": "thumbs/sugarscape-iv-b-one-big-trade.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-iv-c-best-offer-matched",
+      "name": "Sugarscape IV-c: Best offer matched",
+      "suiteId": "brookings-sugarscape",
+      "summary": "Agents solicit offers from all neighbours, take the best, and offer the remaining neighbours the chance to trade on those same terms.",
+      "description": "Agents solicit offers from all neighbours, take the best, and offer the remaining neighbours the chance to trade on those same terms. GAS_IV_c extends GAS_IV_1 with the rule TradeT3; this is an overlay of IV-a whose trade rule chooses the best partner, trades with it (the value method oneTrade) and then with each other neighbour at its price (tradeAtPrice). With exactly one neighbour the legacy TradeT3 throws a ClassCastException; this model, like the coded port, trades with that neighbour.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 11,
+      "ruleCount": 6,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_c",
+      "thumb": {
+        "file": "thumbs/sugarscape-iv-c-best-offer-matched.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-iv-d-negotiation",
+      "name": "Sugarscape IV-d: Negotiation",
+      "suiteId": "brookings-sugarscape",
+      "summary": "Agents negotiate with offers and counter-offers based on their own MRSs, a negotiating factor and a personal limit on the number of offers.",
+      "description": "Agents negotiate with offers and counter-offers based on their own MRSs, a negotiating factor and a personal limit on the number of offers. GAS_IV_d extends GAS_IV_1, but its createScape does not call its superclass: its agents are negotiating agents, death is checked before metabolism, and no growback rule is installed, so the landscape is eaten out (kept legacy behaviour, the coded port's README, item 11). This is an overlay of IV-a: its negotiating agent extends the spice agent, which it makes abstract, as NegotiatingAgent extends SpiceAgent, and inherits IV-a's trade rule with the negotiation (the value method negotiation) as its bargain; the cells keep no growback.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 11,
+      "ruleCount": 5,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_d",
+      "thumb": {
+        "file": "thumbs/sugarscape-iv-d-negotiation.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-iv-e-old-age-and-reproduction-no-trade",
+      "name": "Sugarscape IV-e: Old age and reproduction, no trade",
+      "suiteId": "brookings-sugarscape",
+      "summary": "Sugar and spice agents that age, die and reproduce sexually, passing on vision and metabolisms.",
+      "description": "Sugar and spice agents that age, die and reproduce sexually, passing on vision and metabolisms. There is no trade. GAS_IV_e extends GAS_SpiceBase ('No trade, but old age and reproduction'); this is an overlay of IV-1, which already grows both goods back one unit a period, with III-2's reproduction added for agents of sugar and spice. Its sexual spice agent extends a negotiating agent, which extends the spice agent, both only inherited from, as SexualSpiceAgent extends NegotiatingAgent and NegotiatingAgent SpiceAgent. Agents die of starvation or old age, checked before metabolism. Kept legacy behaviour (the coded port's README, item 6): agents age two periods each period, and with death ages from 60 to 100 and fertility only while they hold at least their initial endowments, the population dies out within about 60 periods.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 11,
+      "ruleCount": 6,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_e",
+      "thumb": {
+        "file": "thumbs/sugarscape-iv-e-old-age-and-reproduction-no-trade.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-iv-f-reproduction-with-trade-as-in-the-book",
+      "name": "Sugarscape IV-f: Reproduction with trade as in the book",
+      "suiteId": "brookings-sugarscape",
+      "summary": "IV-e plus trade as specified in Growing Artificial Societies.",
+      "description": "IV-e plus trade as specified in Growing Artificial Societies. GAS_IV_f extends GAS_IV_e and adds the rule TradeT; this is an overlay of IV-e that adds IV-a's trade rule to the sexual spice agent, after its other rules, and the count of trades and of their log prices. Kept legacy behaviour: the agents are negotiating agents, so each unit is offered at the agent's own MRS over or times 2 (NegotiatingAgent.makeOffer), not at the geometric mean of the two MRSs; the bargain is the value method negotiatorsTrade.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 11,
+      "ruleCount": 7,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_f",
+      "thumb": {
+        "file": "thumbs/sugarscape-iv-f-reproduction-with-trade-as-in-the-book.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-iv-g-reproduction-with-one-big-trade",
+      "name": "Sugarscape IV-g: Reproduction with one big trade",
+      "suiteId": "brookings-sugarscape",
+      "summary": "IV-e plus one big trade with each neighbour, like IV-b.",
+      "description": "IV-e plus one big trade with each neighbour, like IV-b. GAS_IV_g extends GAS_IV_e with the rule TradeT2; this is an overlay of IV-f whose bargain is the value method negotiatorsOneTrade. Kept legacy behaviour: the trade made is the one-unit one (the coded port's README, item 13), at the agent's own MRS over or times 2, the agents being negotiating agents.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 11,
+      "ruleCount": 7,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_g",
+      "thumb": {
+        "file": "thumbs/sugarscape-iv-g-reproduction-with-one-big-trade.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-iv-h-reproduction-with-best-offer-matched",
+      "name": "Sugarscape IV-h: Reproduction with best offer matched",
+      "suiteId": "brookings-sugarscape",
+      "summary": "IV-e plus best-offer trading, like IV-c, with old age and reproduction.",
+      "description": "IV-e plus best-offer trading, like IV-c, with old age and reproduction. GAS_IV_h extends GAS_IV_e with the rule TradeT3; this is an overlay of IV-f whose trade rule is IV-c's, for negotiating agents: their opening offers are the value method firstOffer, and the trade with the best partner negotiatorsOneTrade. With exactly one neighbour the legacy TradeT3 throws a ClassCastException; this model, like the coded port, trades with that neighbour.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 11,
+      "ruleCount": 7,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_h",
+      "thumb": {
+        "file": "thumbs/sugarscape-iv-h-reproduction-with-best-offer-matched.png",
+        "width": 50,
+        "height": 50,
+        "pixelated": true
+      }
+    },
+    {
+      "id": "sugarscape-iv-i-reproduction-with-negotiation",
+      "name": "Sugarscape IV-i: Reproduction with negotiation",
+      "suiteId": "brookings-sugarscape",
+      "summary": "IV-e plus negotiation, like IV-d, with old age and reproduction.",
+      "description": "IV-e plus negotiation, like IV-d, with old age and reproduction. GAS_IV_i extends GAS_IV_e with the rule TradeT4; this is an overlay of IV-f whose bargain is IV-d's negotiation (the value method negotiation). Unlike IV-d, the landscape grows back.",
+      "tags": [
+        "resources",
+        "economics",
+        "demography"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 11,
+      "ruleCount": 7,
+      "authors": "Joshua M. Epstein and Robert Axtell",
+      "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_i",
+      "thumb": {
+        "file": "thumbs/sugarscape-iv-i-reproduction-with-negotiation.png",
         "width": 50,
         "height": 50,
         "pixelated": true
@@ -4491,7 +5070,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-ii-4-wealth-deciles"
     },
     {
       "id": "sugarscape-ii-5-neighbor-networks-coded",
@@ -4621,7 +5201,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-spice-ii-1-sugar-and-spice-immediate-growback"
     },
     {
       "id": "sugarscape-spice-ii-2-sugar-and-spice-unit-growback-coded",
@@ -4646,7 +5227,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-spice-ii-2-sugar-and-spice-unit-growback"
     },
     {
       "id": "sugarscape-iii-2-sexual-reproduction-and-vision-coded",
@@ -4671,7 +5253,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-iii-2-sexual-reproduction-and-vision"
     },
     {
       "id": "sugarscape-iii-3-sexual-reproduction-and-metabolism-coded",
@@ -4696,7 +5279,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-iii-3-sexual-reproduction-and-metabolism"
     },
     {
       "id": "sugarscape-iii-6-cultural-transmission-coded",
@@ -4721,7 +5305,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-iii-6-cultural-transmission"
     },
     {
       "id": "sugarscape-iv-1-sugar-and-spice-no-trade-coded",
@@ -4746,7 +5331,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-iv-1-sugar-and-spice-no-trade"
     },
     {
       "id": "sugarscape-iv-a-trade-as-in-the-book-coded",
@@ -4771,7 +5357,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-iv-a-trade-as-in-the-book"
     },
     {
       "id": "sugarscape-iv-b-one-big-trade-coded",
@@ -4796,7 +5383,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-iv-b-one-big-trade"
     },
     {
       "id": "sugarscape-iv-c-best-offer-matched-coded",
@@ -4821,7 +5409,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-iv-c-best-offer-matched"
     },
     {
       "id": "sugarscape-iv-d-negotiation-coded",
@@ -4846,7 +5435,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-iv-d-negotiation"
     },
     {
       "id": "sugarscape-iv-e-old-age-and-reproduction-no-trade-coded",
@@ -4871,7 +5461,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-iv-e-old-age-and-reproduction-no-trade"
     },
     {
       "id": "sugarscape-iv-f-reproduction-with-trade-as-in-the-book-coded",
@@ -4896,7 +5487,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-iv-f-reproduction-with-trade-as-in-the-book"
     },
     {
       "id": "sugarscape-iv-g-reproduction-with-one-big-trade-coded",
@@ -4921,7 +5513,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-iv-g-reproduction-with-one-big-trade"
     },
     {
       "id": "sugarscape-iv-h-reproduction-with-best-offer-matched-coded",
@@ -4946,7 +5539,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-iv-h-reproduction-with-best-offer-matched"
     },
     {
       "id": "sugarscape-iv-i-reproduction-with-negotiation-coded",
@@ -4971,7 +5565,8 @@
         "width": 50,
         "height": 50,
         "pixelated": true
-      }
+      },
+      "replacedBy": "sugarscape-iv-i-reproduction-with-negotiation"
     },
     {
       "id": "game-of-life",

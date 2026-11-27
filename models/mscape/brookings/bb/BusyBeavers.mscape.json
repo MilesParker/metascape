@@ -1,0 +1,903 @@
+{
+  "schemaVersion": 2,
+  "id": "busyBeavers",
+  "label": "Busy Beavers: Bb",
+  "description": "Agents (\"beavers\") search for the small Turing machine that halts after writing the most ones on a blank tape. One beaver uses a fixed rule, and the others try random rules or evolve rule tables with a genetic algorithm, either whole tables or one state at a time. The machine has two symbols and three states by default, a tape of 512 cells, and at most 50 transitions; one still running then scores -1. Each step every beaver tries 100 machines. The fitness of a table is the sum of the credits of its entries (legacy subRuleOnes). (Ascape edu.brook.bb.Bb, with Beaver, Bga, Brr and Bsr. The legacy sources name no authors, citation or description.) One method does what acts cannot, the trials of a step: the repetition, the machine run to its halt or its transition limit, and the genetic algorithm's turn. The beavers, their kinds, the parameters, the step, the start and the statistics are acts. Departures from the legacy model: the legacy constants are parameters with the legacy defaults, as in the coded port, except the tape. For a beaver of kind m, every algorithm whose state the last machine reached moves on before the next trial, where the legacy beaver steps it when the machine first reaches the state; the same rules are tried. A beaver's kind follows from its number, counted from 0 in each run (the legacy counter is static and never reset). Each genetic algorithm draws from the model's random stream, not from a generator of its own seeded by the beaver. The 30 by 30 lattice the legacy model creates and never uses is left out, and the beaver does not print its best machine to the console (legacy write). Legacy quirks kept: the algorithm's selection and replacement (children of an earlier generation where there are fewer children than places), the most ones count only machines that halt, and each beaver also takes one step at the start, through the initial rule, the static beaver trying one more machine in its first step.",
+  "language": "typescript",
+  "attributes": {
+    "numberOfAgents": {
+      "type": "integer",
+      "label": "Number of agents",
+      "description": "Number of beavers. (Legacy: the scape's size, 16.)",
+      "default": 16,
+      "min": 1,
+      "max": 100
+    },
+    "states": {
+      "type": "integer",
+      "label": "States",
+      "description": "Machine states (legacy maxStati, 3). The static beaver has rules for 2 to 4.",
+      "default": 3,
+      "min": 2,
+      "max": 4
+    },
+    "maxTransitions": {
+      "type": "integer",
+      "label": "Maximum transitions",
+      "description": "A machine still running after this many transitions counts as not halting (legacy maxTrans, 50).",
+      "default": 50,
+      "min": 5,
+      "max": 200
+    },
+    "subStepsPerStep": {
+      "type": "integer",
+      "label": "Trials per step",
+      "description": "Machines each beaver tries per step (legacy subStepPerStep, 100).",
+      "default": 100,
+      "min": 1,
+      "max": 1000
+    },
+    "nextStateBits": {
+      "type": "integer",
+      "derived": true,
+      "label": "Next state bits",
+      "description": "Bits of the next state in a rule entry (legacy mode): 2 for fewer than four states, else 3, as 2 plus the States divided by four, in whole numbers."
+    },
+    "subRules": {
+      "type": "integer",
+      "derived": true,
+      "label": "Rule entries",
+      "description": "The entries of a rule table: one for each state and symbol read, twice the States."
+    },
+    "ruleLength": {
+      "type": "integer",
+      "derived": true,
+      "label": "Rule length",
+      "description": "The bits of a rule table (legacy aRuleLength): each entry has an action bit, a move bit and the next state, (mode + 2) times the entries."
+    },
+    "rulesBits": {
+      "type": "integer",
+      "derived": true,
+      "label": "Bits of the rules",
+      "description": "The bits of the rules of a genetic beaver: 100 rule tables (legacy new Bga(100, aRuleLength)), or for a beaver of kind m, 100 two-entry sub-tables for each state, which is as many bits."
+    },
+    "fitnessCount": {
+      "type": "integer",
+      "derived": true,
+      "label": "Fitnesses",
+      "description": "The fitnesses a genetic beaver keeps: 100 for each state, enough for a beaver of kind m, which has an algorithm for each (one of kind g uses the first 100)."
+    },
+    "wholeTableBeavers": {
+      "type": "integer",
+      "derived": true,
+      "label": "Beavers of kind g",
+      "description": "Beavers of kind g: those numbered 1, 4, 7, ... below the Number of agents, (n + 1) / 3 in whole numbers."
+    },
+    "randomBeavers": {
+      "type": "integer",
+      "derived": true,
+      "label": "Beavers of kind r",
+      "description": "Beavers of kind r: those numbered 2, 5, 8, ... below the Number of agents, n / 3 in whole numbers."
+    },
+    "stateBeavers": {
+      "type": "integer",
+      "derived": true,
+      "label": "Beavers of kind m",
+      "description": "Beavers of kind m: those numbered 3, 6, 9, ... below the Number of agents, (n - 1) / 3 in whole numbers."
+    }
+  },
+  "acts": {
+    "setUp": {
+      "kind": "build",
+      "description": "Makes the beavers, numbered in the legacy order: beaver 0 is of kind s, and of the others, 1, 4, 7, ... are of kind g, 2, 5, 8, ... of kind r, and 3, 6, 9, ... of kind m. They are made kind by kind, as many of each as the numbering gives; beavers do not meet, so their order makes no difference. The 30 by 30 von Neumann lattice the legacy model creates is not made: the beavers are never placed on it, and no view shows it.",
+      "targets": [
+        "createStatic",
+        "createWholeTable",
+        "createRandom",
+        "createByState"
+      ]
+    },
+    "createStatic": {
+      "kind": "create",
+      "agent": "beaver",
+      "agentCount": {
+        "literal": 1
+      },
+      "selected": "setUp",
+      "targets": [
+        "kindStatic"
+      ],
+      "description": "One beaver of kind s, number 0 (the Number of agents is at least 1)."
+    },
+    "kindStatic": {
+      "kind": "set",
+      "selected": "createStatic",
+      "attribute": "beaver.kind",
+      "parameter": {
+        "option": "beaver.kind.s"
+      }
+    },
+    "createWholeTable": {
+      "kind": "create",
+      "agent": "beaver",
+      "agentCount": {
+        "attribute": "wholeTableBeavers"
+      },
+      "selected": "setUp",
+      "targets": [
+        "kindWholeTable"
+      ]
+    },
+    "kindWholeTable": {
+      "kind": "set",
+      "selected": "createWholeTable",
+      "attribute": "beaver.kind",
+      "parameter": {
+        "option": "beaver.kind.g"
+      }
+    },
+    "createRandom": {
+      "kind": "create",
+      "agent": "beaver",
+      "agentCount": {
+        "attribute": "randomBeavers"
+      },
+      "selected": "setUp",
+      "targets": [
+        "kindRandom"
+      ]
+    },
+    "kindRandom": {
+      "kind": "set",
+      "selected": "createRandom",
+      "attribute": "beaver.kind",
+      "parameter": {
+        "option": "beaver.kind.r"
+      }
+    },
+    "createByState": {
+      "kind": "create",
+      "agent": "beaver",
+      "agentCount": {
+        "attribute": "stateBeavers"
+      },
+      "selected": "setUp",
+      "targets": [
+        "kindByState"
+      ]
+    },
+    "kindByState": {
+      "kind": "set",
+      "selected": "createByState",
+      "attribute": "beaver.kind",
+      "parameter": {
+        "option": "beaver.kind.m"
+      }
+    },
+    "deriveNextStateBits": {
+      "kind": "derive",
+      "description": "Bits of the next state in a rule entry (legacy mode): 2 for fewer than four states, else 3, as 2 plus the States divided by four, in whole numbers.",
+      "attribute": "nextStateBits",
+      "targets": [
+        "quarterStates"
+      ]
+    },
+    "quarterStates": {
+      "kind": "evaluate",
+      "selected": "deriveNextStateBits",
+      "function": "div",
+      "inputs": [
+        {
+          "attribute": "states"
+        },
+        {
+          "literal": 4
+        }
+      ],
+      "targets": [
+        "stateBits"
+      ]
+    },
+    "stateBits": {
+      "kind": "evaluate",
+      "selected": "deriveNextStateBits",
+      "function": "add",
+      "inputs": [
+        {
+          "literal": 2
+        },
+        {
+          "evaluate": "quarterStates"
+        }
+      ]
+    },
+    "deriveSubRules": {
+      "kind": "derive",
+      "description": "The entries of a rule table: one for each state and symbol read, twice the States.",
+      "attribute": "subRules",
+      "targets": [
+        "entries"
+      ]
+    },
+    "entries": {
+      "kind": "evaluate",
+      "selected": "deriveSubRules",
+      "function": "mul",
+      "inputs": [
+        {
+          "literal": 2
+        },
+        {
+          "attribute": "states"
+        }
+      ]
+    },
+    "deriveRuleLength": {
+      "kind": "derive",
+      "description": "The bits of a rule table (legacy aRuleLength): each entry has an action bit, a move bit and the next state, (mode + 2) times the entries.",
+      "attribute": "ruleLength",
+      "targets": [
+        "entryBits"
+      ]
+    },
+    "entryBits": {
+      "kind": "evaluate",
+      "selected": "deriveRuleLength",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "nextStateBits"
+        },
+        {
+          "literal": 2
+        }
+      ],
+      "targets": [
+        "tableBits"
+      ]
+    },
+    "tableBits": {
+      "kind": "evaluate",
+      "selected": "deriveRuleLength",
+      "function": "mul",
+      "inputs": [
+        {
+          "evaluate": "entryBits"
+        },
+        {
+          "attribute": "subRules"
+        }
+      ]
+    },
+    "deriveRulesBits": {
+      "kind": "derive",
+      "description": "The bits of the rules of a genetic beaver: 100 rule tables (legacy new Bga(100, aRuleLength)), or for a beaver of kind m, 100 two-entry sub-tables for each state, which is as many bits.",
+      "attribute": "rulesBits",
+      "targets": [
+        "allRuleBits"
+      ]
+    },
+    "allRuleBits": {
+      "kind": "evaluate",
+      "selected": "deriveRulesBits",
+      "function": "mul",
+      "inputs": [
+        {
+          "literal": 100
+        },
+        {
+          "attribute": "ruleLength"
+        }
+      ]
+    },
+    "deriveFitnessCount": {
+      "kind": "derive",
+      "description": "The fitnesses a genetic beaver keeps: 100 for each state, enough for a beaver of kind m, which has an algorithm for each (one of kind g uses the first 100).",
+      "attribute": "fitnessCount",
+      "targets": [
+        "allFitness"
+      ]
+    },
+    "allFitness": {
+      "kind": "evaluate",
+      "selected": "deriveFitnessCount",
+      "function": "mul",
+      "inputs": [
+        {
+          "literal": 100
+        },
+        {
+          "attribute": "states"
+        }
+      ]
+    },
+    "deriveWholeTableBeavers": {
+      "kind": "derive",
+      "description": "Beavers of kind g: those numbered 1, 4, 7, ... below the Number of agents, (n + 1) / 3 in whole numbers.",
+      "attribute": "wholeTableBeavers",
+      "targets": [
+        "wholePlusOne"
+      ]
+    },
+    "wholePlusOne": {
+      "kind": "evaluate",
+      "selected": "deriveWholeTableBeavers",
+      "function": "add",
+      "inputs": [
+        {
+          "attribute": "numberOfAgents"
+        },
+        {
+          "literal": 1
+        }
+      ],
+      "targets": [
+        "wholeThirds"
+      ]
+    },
+    "wholeThirds": {
+      "kind": "evaluate",
+      "selected": "deriveWholeTableBeavers",
+      "function": "div",
+      "inputs": [
+        {
+          "evaluate": "wholePlusOne"
+        },
+        {
+          "literal": 3
+        }
+      ]
+    },
+    "deriveRandomBeavers": {
+      "kind": "derive",
+      "description": "Beavers of kind r: those numbered 2, 5, 8, ... below the Number of agents, n / 3 in whole numbers.",
+      "attribute": "randomBeavers",
+      "targets": [
+        "randomThirds"
+      ]
+    },
+    "randomThirds": {
+      "kind": "evaluate",
+      "selected": "deriveRandomBeavers",
+      "function": "div",
+      "inputs": [
+        {
+          "attribute": "numberOfAgents"
+        },
+        {
+          "literal": 3
+        }
+      ]
+    },
+    "deriveStateBeavers": {
+      "kind": "derive",
+      "description": "Beavers of kind m: those numbered 3, 6, 9, ... below the Number of agents, (n - 1) / 3 in whole numbers.",
+      "attribute": "stateBeavers",
+      "targets": [
+        "stateLessOne"
+      ]
+    },
+    "stateLessOne": {
+      "kind": "evaluate",
+      "selected": "deriveStateBeavers",
+      "function": "sub",
+      "inputs": [
+        {
+          "attribute": "numberOfAgents"
+        },
+        {
+          "literal": 1
+        }
+      ],
+      "targets": [
+        "stateThirds"
+      ]
+    },
+    "stateThirds": {
+      "kind": "evaluate",
+      "selected": "deriveStateBeavers",
+      "function": "div",
+      "inputs": [
+        {
+          "evaluate": "stateLessOne"
+        },
+        {
+          "literal": 3
+        }
+      ]
+    }
+  },
+  "agents": {
+    "beaver": {
+      "kind": "agent",
+      "label": "Beaver",
+      "pluralLabel": "Beavers",
+      "description": "A searcher for busy-beaver Turing machines (legacy Beaver). Each trial it is given a rule table for a small machine with two symbols (0 and 1), runs it on a blank tape for at most the Maximum transitions, and counts the ones left on the tape if the machine halts; halting means moving to a state numbered States or more. The best count so far is its most ones.",
+      "attributes": {
+        "kind": {
+          "type": "state",
+          "label": "Kind",
+          "description": "How the beaver chooses its rule tables (legacy type), set when it is made, by its number.",
+          "options": {
+            "s": {
+              "label": "Static rule",
+              "description": "Beaver 0: always the same rule (legacy Bsr), a good machine for the number of states."
+            },
+            "r": {
+              "label": "Random rules",
+              "description": "A fresh random table for each trial (legacy Brr)."
+            },
+            "g": {
+              "label": "Genetic, whole tables",
+              "description": "One genetic algorithm of 100 whole rule tables (legacy Bga)."
+            },
+            "m": {
+              "label": "Genetic, by state",
+              "description": "One genetic algorithm for each machine state, of 100 two-entry sub-tables: the entries for reading 0 and 1 in that state."
+            }
+          },
+          "defaultOption": "s"
+        },
+        "maxOnes": {
+          "type": "integer",
+          "label": "Most ones",
+          "description": "The most ones a machine of the beaver's has left on the tape, of those that halted (legacy maxOnes). It starts at 0, so runs that do not halt (-1) never count.",
+          "default": 0
+        },
+        "writtenOnes": {
+          "type": "integer",
+          "label": "Ones written",
+          "description": "The ones the last machine left on the tape if it halted, else -1 (legacy writtenOnes).",
+          "default": 0
+        },
+        "averageOnes": {
+          "type": "real",
+          "label": "Total ones",
+          "description": "The ones written by all the beaver's trials, -1 for each that did not halt. The legacy name is averageOnes, but it is a total: the mean is Mean ones.",
+          "default": 0
+        },
+        "steps": {
+          "type": "real",
+          "label": "Trials",
+          "description": "The trials the beaver has made (legacy steps, which counts substeps).",
+          "default": 0
+        },
+        "meanOnes": {
+          "type": "real",
+          "derived": true,
+          "label": "Mean ones",
+          "description": "The mean ones written per trial, the total over the trials (legacy averageOnes / steps)."
+        },
+        "firstTime": {
+          "type": "boolean",
+          "label": "First step",
+          "description": "Whether the beaver has yet to take its first step (legacy firstTime): the static beaver tries one more machine in it.",
+          "default": true
+        },
+        "rule": {
+          "type": "integer",
+          "size": "ruleLength",
+          "label": "Rule table",
+          "description": "The machine to try: for each state and symbol read, in the order 00, 01, 10, 11, 20, 21, ..., an action bit (the symbol written), a move bit (1 right, 0 left) and the next state, in Next state bits bits, the first the most significant (legacy aStringRule). Moving to a state numbered States or more halts the machine.",
+          "default": 0,
+          "min": 0,
+          "max": 1
+        },
+        "staticRule2": {
+          "type": "integer",
+          "size": 16,
+          "label": "Static rule, 2 states",
+          "description": "The static beaver's rule for two states (legacy Bsr rule2): 00 -> 1R1, 01 -> 1L1, 10 -> 1L0, 11 -> 1L2.",
+          "default": [
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "immutable": true,
+          "min": 0,
+          "max": 1
+        },
+        "staticRule3": {
+          "type": "integer",
+          "size": 24,
+          "label": "Static rule, 3 states",
+          "description": "The static beaver's rule for three states (legacy Bsr rule3): 00 -> 1R1, 01 -> 1L2, 10 -> 1L0, 11 -> 1R1, 20 -> 1L1, 21 -> 1R3.",
+          "default": [
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "immutable": true,
+          "min": 0,
+          "max": 1
+        },
+        "staticRule4": {
+          "type": "integer",
+          "size": 40,
+          "label": "Static rule, 4 states",
+          "description": "The static beaver's rule for four states (legacy Bsr rule4): 00 -> 1R1, 01 -> 1L1, 10 -> 1L0, 11 -> 0L2, 20 -> 1R4, 21 -> 1L3, 30 -> 1R3, 31 -> 0R0.",
+          "default": [
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "immutable": true,
+          "min": 0,
+          "max": 1
+        },
+        "tape": {
+          "type": "integer",
+          "size": 512,
+          "label": "Tape",
+          "description": "The tape of the last machine, as it stopped: 512 cells (legacy tapeLength), blank (0) at the start of each trial, with the head in the middle.",
+          "default": 0,
+          "min": 0,
+          "max": 1
+        },
+        "transitions": {
+          "type": "integer",
+          "label": "Transitions",
+          "description": "The transitions the last machine made (legacy trans). Fewer than the Maximum transitions means it halted.",
+          "default": 0
+        },
+        "lastSubRule": {
+          "type": "integer",
+          "label": "Last entry",
+          "description": "The entry of the rule table the last machine used last (legacy p): the state times two, plus the symbol read.",
+          "default": 0
+        },
+        "subRuleUsed": {
+          "type": "integer",
+          "size": "subRules",
+          "label": "Entries used",
+          "description": "Whether the last machine used each entry of its table, 1 or 0 (legacy subRuleUsed).",
+          "default": 0,
+          "min": 0,
+          "max": 1
+        },
+        "subRuleOnes": {
+          "type": "integer",
+          "size": "subRules",
+          "label": "Entry credits",
+          "description": "The credit of each entry of the last machine's table (legacy subRuleOnes), its part in the fitness. While the machine runs, each entry used so far gains one when a state is reached for the first time and when a 1 is written over a 0, and loses one when a 0 is written over a 1. When it halts, the entry used last also gains the ones on the tape; when it does not, each entry used loses what the entry used last had.",
+          "default": 0
+        },
+        "statusUsed": {
+          "type": "integer",
+          "size": "states",
+          "label": "States reached",
+          "description": "Whether the last machine reached each state, 1 or 0 (legacy statusUsed).",
+          "default": 0,
+          "min": 0,
+          "max": 1
+        },
+        "rules": {
+          "type": "integer",
+          "size": "rulesBits",
+          "label": "Rules",
+          "description": "The rules of the genetic algorithm (legacy Bga rules), one after another: for a beaver of kind g, 100 rule tables; for one of kind m, 100 sub-tables of two entries for state 0, then 100 for state 1, and so on. Drawn at random at the start.",
+          "default": 0,
+          "min": 0,
+          "max": 1
+        },
+        "newRules": {
+          "type": "integer",
+          "size": "rulesBits",
+          "label": "New rules",
+          "description": "The children of the last generation, laid out as the rules (legacy newRules). It starts as a copy of the rules, and is kept between generations because the legacy algorithm can fill a place from an earlier generation's children.",
+          "default": 0,
+          "min": 0,
+          "max": 1
+        },
+        "fitness": {
+          "type": "real",
+          "size": "fitnessCount",
+          "label": "Fitness",
+          "description": "The fitness of each rule, 100 for each algorithm, one after the other (legacy Bga fitness): for kind g the sum of the entry credits of the trial that used it; for kind m the sum of the credits of its state's two entries.",
+          "default": 0
+        },
+        "currentRule": {
+          "type": "integer",
+          "size": "states",
+          "label": "Current rule",
+          "description": "For each algorithm (one for kind g, one for each state for kind m), the place of the rule being tried in its generation (legacy Bga currentRule), from 0 to 99.",
+          "default": 0
+        }
+      },
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "description": "At the start a beaver of kind s takes the static rule for the number of states, and a genetic one draws its rules at random. Then each beaver takes its first step, as the legacy initial rule has it.",
+          "targets": [
+            "startsStatic",
+            "startsWholeTable",
+            "startsByState",
+            "firstStep"
+          ]
+        },
+        "startsStatic": {
+          "kind": "query",
+          "selected": "start",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "beaver.kind",
+              "selected": "start"
+            },
+            {
+              "option": "beaver.kind.s"
+            }
+          ],
+          "targets": [
+            "twoStates",
+            "threeStates",
+            "fourStates"
+          ]
+        },
+        "twoStates": {
+          "kind": "query",
+          "selected": "start",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "states"
+            },
+            {
+              "literal": 2
+            }
+          ],
+          "targets": [
+            "static2"
+          ]
+        },
+        "static2": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "beaver.rule",
+          "parameter": {
+            "attribute": "beaver.staticRule2",
+            "selected": "start"
+          }
+        },
+        "threeStates": {
+          "kind": "query",
+          "selected": "start",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "states"
+            },
+            {
+              "literal": 3
+            }
+          ],
+          "targets": [
+            "static3"
+          ]
+        },
+        "static3": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "beaver.rule",
+          "parameter": {
+            "attribute": "beaver.staticRule3",
+            "selected": "start"
+          }
+        },
+        "fourStates": {
+          "kind": "query",
+          "selected": "start",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "states"
+            },
+            {
+              "literal": 4
+            }
+          ],
+          "targets": [
+            "static4"
+          ]
+        },
+        "static4": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "beaver.rule",
+          "parameter": {
+            "attribute": "beaver.staticRule4",
+            "selected": "start"
+          }
+        },
+        "startsWholeTable": {
+          "kind": "query",
+          "selected": "start",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "beaver.kind",
+              "selected": "start"
+            },
+            {
+              "option": "beaver.kind.g"
+            }
+          ],
+          "targets": [
+            "startsGenetic"
+          ]
+        },
+        "startsByState": {
+          "kind": "query",
+          "selected": "start",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "beaver.kind",
+              "selected": "start"
+            },
+            {
+              "option": "beaver.kind.m"
+            }
+          ],
+          "targets": [
+            "startsGenetic"
+          ]
+        },
+        "startsGenetic": {
+          "kind": "any",
+          "selected": "start",
+          "targets": [
+            "drawRules"
+          ]
+        },
+        "drawRules": {
+          "kind": "evaluate",
+          "selected": "start",
+          "description": "The first population, each bit 0 or 1 with equal chance (legacy Bga constructor).",
+          "function": "randomBits",
+          "inputs": [
+            {
+              "attribute": "beaver.rules",
+              "selected": "start"
+            }
+          ],
+          "targets": [
+            "keepRules"
+          ]
+        },
+        "keepRules": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "beaver.rules",
+          "parameter": {
+            "evaluate": "drawRules"
+          },
+          "targets": [
+            "keepNewRules"
+          ]
+        },
+        "keepNewRules": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "beaver.newRules",
+          "parameter": {
+            "evaluate": "drawRules"
+          }
+        },
+        "firstStep": {
+          "kind": "cause",
+          "selected": "start",
+          "description": "The first step, as the legacy initial rule takes it.",
+          "result": "step"
+        },
+        "step": {
+          "kind": "rule",
+          "description": "Each step a beaver tries the Trials per step machines (legacy Beaver.step), one more for the static beaver in its first step.",
+          "targets": [
+            "runTrials"
+          ]
+        },
+        "runTrials": {
+          "kind": "method",
+          "label": "Run trials",
+          "description": "The trials of the step (models/methods/brookings/bb), a repetition acts cannot express. Each trial (legacy Beaver.subStep) takes a rule table by the beaver's kind: s keeps its static rule, r draws a table of random bits (legacy Brr), and g and m take a turn of their genetic algorithms. The algorithm's turn (legacy Bga) records the fitness of the rules the last trial used, from the entry credits and the states reached, moves each algorithm whose rule was rewarded on to its next, breeds a new generation for one that has tried all 100 (turnover 0.5, crossover 0.5, mutation 0.001, fitness normalized, roulette-wheel selection), and writes the current rules into the table. The trial then runs the machine on a blank tape to its halt or the Maximum transitions, counts the ones it leaves (or -1), settles the entries' credits, and adds to the beaver's total, trials and most ones. The last machine's tape, transitions, entries and credits are left on the beaver.",
+          "selected": "step"
+        },
+        "deriveMean": {
+          "kind": "derive",
+          "description": "The total ones over the trials.",
+          "attribute": "beaver.meanOnes",
+          "targets": [
+            "meanOfTrials"
+          ]
+        },
+        "meanOfTrials": {
+          "kind": "evaluate",
+          "selected": "deriveMean",
+          "function": "div",
+          "inputs": [
+            {
+              "attribute": "beaver.averageOnes",
+              "selected": "deriveMean"
+            },
+            {
+              "attribute": "beaver.steps",
+              "selected": "deriveMean"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

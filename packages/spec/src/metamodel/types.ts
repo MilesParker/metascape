@@ -221,6 +221,13 @@ export interface NetworkSpace extends SpaceBase {
   size?: AttributeId | undefined;
   /** Whether a node may hold more than one occupant; only with a `size`. Default false. */
   multiOccupant?: boolean | undefined;
+  /**
+   * Whether an agent may be linked to another more than once. Each link then counts on its
+   * own: a connect adds another, a disconnect with a destination removes one, and a selection
+   * of the linked agents finds an agent once for each link, as an Ascape network list holds a
+   * member once for each time it was added. Default false: connecting again changes nothing.
+   */
+  multipleLinks?: boolean | undefined;
 }
 
 /** A geographic space. MetaABM's `SGeography`. Not supported yet. */
@@ -472,9 +479,23 @@ interface RootActBase extends FlowAct {
   space?: SpaceRef | undefined;
 }
 
+/**
+ * How many of an agent type's agents a rule or schedule runs for in a period:
+ * a number, or an integer attribute of the model or of a scape that holds the
+ * agents (a parameter, or one derived from others, such as one twentieth of a
+ * population), read each period. MetaABM's `ASchedule.pick`.
+ */
+export type PickCount = number | { attribute: AttributeRef };
+
 /** Runs once per agent per period. MetaABM's `ARule`. */
 export interface RuleAct extends RootActBase {
   kind: 'rule';
+  /**
+   * Runs for only this many of the agents in a period, chosen at random without
+   * replacement, in the order the agents' rules run (all of them if there are no
+   * more). Default: every agent. MetaABM has it for schedules only (`pick`).
+   */
+  pick?: PickCount | undefined;
 }
 
 /** Runs on a schedule. MetaABM's `ASchedule`. */
@@ -483,7 +504,8 @@ export interface ScheduleAct extends RootActBase {
   start?: number | undefined;
   interval?: number | undefined;
   priority?: number | undefined;
-  pick?: number | undefined;
+  /** As a rule's `pick`: how many of the agents it runs for when it runs. */
+  pick?: PickCount | undefined;
 }
 
 /** Runs once per scape, before any initialize. MetaABM's `ABuild`. */
@@ -673,20 +695,16 @@ export interface CauseAct extends SelectedAct {
 }
 
 /**
- * Runs code. MetaABM's `AMethod`. The code is an implementation given to
- * `compileModel` (`methods`), or a body held here, in the model's language,
- * which is run only if `compileModel` is told to allow it (R21).
+ * Runs code. MetaABM's `AMethod`. The code is the method implementation of the
+ * act's own name (its ID) in the methods folder of the model's suite, bundled
+ * with Metascape; or a body held here, in the model's language, which is run
+ * only if `compileModel` is told to allow it (R21, docs/methods.md).
  */
 export interface MethodAct extends FlowAct {
   kind: 'method';
   selected?: ActRef | undefined;
-  /** Code held in the model. Never run unless allowed. */
+  /** Code held in the model. Never run unless allowed. Not with an implementation of the act's name. */
   body?: string | undefined;
-  /**
-   * The implementation is provided by whoever runs the model, not held in it;
-   * a model whose method is provided cannot run without it. Not with `body`.
-   */
-  provided?: boolean | undefined;
 }
 
 /**

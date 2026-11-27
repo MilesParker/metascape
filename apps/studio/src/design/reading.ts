@@ -408,7 +408,7 @@ export class ActReader {
         push(this.#actRef('act', act.result, 'Act'));
         break;
       case 'method':
-        word(act.provided ? 'code, provided' : 'code');
+        word('code');
         break;
       case 'buildGrid':
       case 'buildSpace':

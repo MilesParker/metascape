@@ -7,6 +7,11 @@ export interface GraphOptions {
   readonly directed?: boolean;
   /** Whether a node that other agents stand on may hold more than one of them. Default false. */
   readonly multiOccupancy?: boolean;
+  /**
+   * Whether an agent may be linked to another more than once, each link counting on its own,
+   * as each entry of an Ascape network list does. Default false: linking again changes nothing.
+   */
+  readonly multipleLinks?: boolean;
 }
 
 /**
@@ -32,12 +37,16 @@ export class Graph<A extends Agent = Agent> extends Space<A> {
   readonly #in = new Map<A, Set<A>>();
   readonly #cache = new Map<A, readonly A[]>();
   readonly #multiOccupancy: boolean;
+  readonly multipleLinks: boolean;
+  /** With multiple links: how many links from an agent to another there are beyond the first. */
+  readonly #extra = new Map<A, Map<A, number>>();
   #count = 0;
 
   constructor(options: GraphOptions = {}) {
     super();
     this.directed = options.directed ?? false;
     this.#multiOccupancy = options.multiOccupancy ?? false;
+    this.multipleLinks = options.multipleLinks ?? false;
   }
 
   override get multiOccupancy(): boolean {
@@ -67,11 +76,17 @@ export class Graph<A extends Agent = Agent> extends Space<A> {
 
   /**
    * Links `a` to `b` (and `b` to `a` if undirected). Returns false, changing
-   * nothing, for a self-link, an existing link, or a dead agent.
+   * nothing, for a self-link, a dead agent, or an existing link unless the
+   * graph has multiple links, where it adds another.
    */
   connect(a: A, b: A): boolean {
     if (a === b || !a.alive || !b.alive) return false;
-    if (this.#out.get(a)?.has(b)) return false;
+    if (this.#out.get(a)?.has(b)) {
+      if (!this.multipleLinks) return false;
+      this.#bump(a, b, 1);
+      if (!this.directed) this.#bump(b, a, 1);
+      return true;
+    }
     this.#enrol(a);
     this.#enrol(b);
     this.#add(a, b);
@@ -79,11 +94,19 @@ export class Graph<A extends Agent = Agent> extends Space<A> {
     return true;
   }
 
-  /** Removes the link from `a` to `b` (both ways if undirected). Returns whether one existed. */
+  /**
+   * Removes the link from `a` to `b` (both ways if undirected); with multiple links, one of them.
+   * Returns whether one existed.
+   */
   disconnect(a: A, b: A): boolean {
     this.#sweep(a);
     this.#sweep(b);
     if (!this.#out.get(a)?.has(b)) return false;
+    if ((this.#extra.get(a)?.get(b) ?? 0) > 0) {
+      this.#bump(a, b, -1);
+      if (!this.directed) this.#bump(b, a, -1);
+      return true;
+    }
     this.#remove(a, b);
     if (!this.directed) this.#remove(b, a);
     return true;
@@ -97,14 +120,20 @@ export class Graph<A extends Agent = Agent> extends Space<A> {
   }
 
   /**
-   * The agents `a` links to, in order of link creation. The array is cached
-   * until the links of `a` change, so it must be treated as read-only.
+   * The agents `a` links to, in order of link creation; with multiple links, an
+   * agent once for each link, after its first. The array is cached until the
+   * links of `a` change, so it must be treated as read-only.
    */
   neighbors(a: A): readonly A[] {
     const cached = this.#cache.get(a);
     if (cached && a.alive && cached.every((other) => other.alive)) return cached;
     this.#sweep(a);
-    const fresh = [...(this.#out.get(a) ?? [])];
+    const fresh: A[] = [];
+    const extra = this.#extra.get(a);
+    for (const other of this.#out.get(a) ?? []) {
+      fresh.push(other);
+      for (let i = extra?.get(other) ?? 0; i > 0; i--) fresh.push(other);
+    }
     this.#cache.set(a, fresh);
     return fresh;
   }
@@ -115,10 +144,12 @@ export class Graph<A extends Agent = Agent> extends Space<A> {
     return [...(this.#in.get(a) ?? [])];
   }
 
-  /** The number of agents `a` links to. For a directed graph this is the out-degree. */
+  /** The number of links from `a`. For a directed graph this is the out-degree. */
   degree(a: A): number {
     this.#sweep(a);
-    return this.#out.get(a)?.size ?? 0;
+    let extra = 0;
+    for (const n of this.#extra.get(a)?.values() ?? []) extra += n;
+    return (this.#out.get(a)?.size ?? 0) + extra;
   }
 
   /** Every link as `[from, to]`; each undirected link appears once. */
@@ -126,8 +157,10 @@ export class Graph<A extends Agent = Agent> extends Space<A> {
     const finished = new Set<A>();
     for (const from of [...this.#out.keys()]) {
       this.#sweep(from);
+      const extra = this.#extra.get(from);
       for (const to of this.#out.get(from) ?? []) {
-        if (this.directed || !finished.has(to)) yield [from, to];
+        if (!this.directed && finished.has(to)) continue;
+        for (let i = extra?.get(to) ?? 0; i >= 0; i--) yield [from, to];
       }
       finished.add(from);
     }
@@ -144,14 +177,17 @@ export class Graph<A extends Agent = Agent> extends Space<A> {
     for (const b of this.#out.get(a) ?? []) this.#in.get(b)?.delete(a);
     for (const b of this.#in.get(a) ?? []) {
       this.#out.get(b)?.delete(a);
+      this.#extra.get(b)?.delete(a);
       this.#cache.delete(b);
     }
+    this.#extra.delete(a);
     this.#out.delete(a);
     this.#in.delete(a);
   }
 
   /** Removes every link. */
   clear(): void {
+    this.#extra.clear();
     this.#out.clear();
     this.#in.clear();
     this.#cache.clear();
@@ -276,8 +312,19 @@ export class Graph<A extends Agent = Agent> extends Space<A> {
 
   #remove(from: A, to: A): void {
     this.#cache.delete(from);
+    this.#extra.get(from)?.delete(to);
     this.#out.get(from)?.delete(to);
     this.#in.get(to)?.delete(from);
+  }
+
+  /** Changes the number of links from `from` to `to` beyond the first. */
+  #bump(from: A, to: A, by: number): void {
+    this.#cache.delete(from);
+    let extra = this.#extra.get(from);
+    if (!extra) this.#extra.set(from, (extra = new Map()));
+    const n = (extra.get(to) ?? 0) + by;
+    if (n > 0) extra.set(to, n);
+    else extra.delete(to);
   }
 
   /** Drops links of `a` itself, and of any dead agent among its neighbors. */

@@ -17,7 +17,7 @@ import {
   type Person,
 } from './person';
 
-const suite = await suiteLoaders['brookings-retirement']!();
+const suite = await suiteLoaders['brookings-retirement-coded']!();
 
 const make = (model: Model, seed: number | string = 1, parameters: Record<string, number> = {}) =>
   new RootScape(model as Model, { seed, parameters } as never);

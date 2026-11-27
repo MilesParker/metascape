@@ -6,7 +6,7 @@ import { busyBeavers } from './bb-model';
 import { suiteLoaders } from '../../../catalog/suites';
 import { RuleGa, staticRule } from './rule-search';
 
-const suite = await suiteLoaders['brookings-bb']!();
+const suite = await suiteLoaders['brookings-bb-coded']!();
 
 const beaversOf = (root: RootScape) => [...(root.findScape('Beavers') as Scape<Beaver>).members];
 

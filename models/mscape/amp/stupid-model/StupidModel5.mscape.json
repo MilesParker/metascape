@@ -198,8 +198,7 @@
           "kind": "method",
           "label": "ConsumeFood",
           "pluralLabel": "ConsumeFoods",
-          "selected": "grow",
-          "provided": true
+          "selected": "grow"
         }
       },
       "styles": {

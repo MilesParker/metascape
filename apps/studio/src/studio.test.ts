@@ -79,7 +79,7 @@ describe('the catalogue', () => {
     expect(new Set(all.map((f) => f.suite.id)).size).toBe(all.length);
     expect(all[0]!.model.id).toBe(modelById(introductory[0]!)!.id);
     const trade = librarySuites('trade as in the book');
-    expect(trade[0]!.model.id).toBe('sugarscape-iv-a-trade-as-in-the-book-coded');
+    expect(trade[0]!.model.id).toBe('sugarscape-iv-a-trade-as-in-the-book');
   });
 
   it('lists the mscape model and not the coded one it replaces, which its address still opens', () => {

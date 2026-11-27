@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 2,
+  "id": "sugarscapeII4",
+  "extends": "sugarscapeIII2",
+  "label": "Sugarscape II-4: Wealth deciles",
+  "description": "The III-2 model (sexual reproduction and old age) with the population counted by decile of wealth, showing a skewed distribution of wealth. The legacy GAS_II_4 extends GAS_III_2, so reproduction and old age are part of it, as in the coded port; this is an overlay of III-2 that adds each agent's wealth as a share of the richest agent's, which the decile chart counts.",
+  "add": {
+    "agents.sexualAgent.attributes.wealthShare": {
+      "type": "real",
+      "label": "Share of the most wealth",
+      "description": "The agent's sugar as a share of the most sugar any agent holds, from 0 to 1: the agent's decile of wealth is the tenth of this it is in. Worked out by the derive act shareOfRichest.",
+      "derived": true,
+      "default": 0
+    },
+    "agents.sexualAgent.acts.shareOfRichest": {
+      "kind": "derive",
+      "label": "Share of the most wealth",
+      "description": "The agent's sugar over the sugar of the richest agent. The legacy GAS_II_4 counts an agent in decile d when its sugar is strictly between d - 1 and d tenths of the greatest sugar, so an agent on a boundary, the richest among them, is in no decile; here the deciles are the tenths of this share, each from its lower bound, and the richest agent is in the tenth.",
+      "attribute": "sexualAgent.wealthShare",
+      "targets": [
+        "richest"
+      ]
+    },
+    "agents.sexualAgent.acts.richest": {
+      "kind": "select",
+      "description": "The richest agents, of all the sexual agents on the lattice.",
+      "selected": "shareOfRichest",
+      "agent": "sexualAgent",
+      "space": "lattice",
+      "targets": [
+        "mostWealth"
+      ]
+    },
+    "agents.sexualAgent.acts.mostWealth": {
+      "kind": "query",
+      "description": "The agents with the most sugar.",
+      "selected": "richest",
+      "function": "maximize",
+      "inputs": [
+        {
+          "attribute": "sexualAgent.sugar"
+        }
+      ],
+      "targets": [
+        "richestToo"
+      ]
+    },
+    "agents.sexualAgent.acts.richestToo": {
+      "kind": "query",
+      "description": "The agent itself among them, for it may be the richest.",
+      "selected": "richest",
+      "function": "includeSelf",
+      "targets": [
+        "everyRichest"
+      ]
+    },
+    "agents.sexualAgent.acts.everyRichest": {
+      "kind": "query",
+      "description": "All of them, tied or not, so that no draw is made: their sugar is the same.",
+      "selected": "richest",
+      "function": "all",
+      "targets": [
+        "share"
+      ]
+    },
+    "agents.sexualAgent.acts.share": {
+      "kind": "evaluate",
+      "description": "The agent's sugar over the richest agent's.",
+      "selected": "richest",
+      "function": "div",
+      "inputs": [
+        {
+          "attribute": "sexualAgent.sugar",
+          "selected": "shareOfRichest"
+        },
+        {
+          "attribute": "sexualAgent.sugar",
+          "selected": "richest"
+        }
+      ]
+    }
+  }
+}

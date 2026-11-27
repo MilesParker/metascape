@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "id": "sugarscapeIVg",
+  "extends": "sugarscapeIVf",
+  "label": "Sugarscape IV-g: Reproduction with one big trade",
+  "description": "IV-e plus one big trade with each neighbour, like IV-b. GAS_IV_g extends GAS_IV_e with the rule TradeT2; this is an overlay of IV-f whose bargain is the value method negotiatorsOneTrade. Kept legacy behaviour: the trade made is the one-unit one (the coded port's README, item 13), at the agent's own MRS over or times 2, the agents being negotiating agents.",
+  "replace": {
+    "agents.sexualSpiceAgent.acts.trade.description": "TradeT2, the legacy rule of IV-g: one trade with each neighbour in turn, if the neighbour accepts, at the agent's opening offer, which for these negotiating agents is their own MRS over or times their first-offer factor. The legacy Exchange2 sizes it to the largest quantity both can afford and benefit from, but with no price given it makes the one-unit trade (kept). The bargain is the value method negotiatorsOneTrade.",
+    "agents.sexualSpiceAgent.acts.bargain.function": "negotiatorsOneTrade",
+    "agents.sexualSpiceAgent.acts.bargain.description": "The bargain with this neighbour (the value method negotiatorsOneTrade): one trade at the agent's opening offer, if both gain and their MRSs would not cross. It gives both agents' sugar and spice after it, the trades made (none or one) and the log of its price."
+  }
+}
