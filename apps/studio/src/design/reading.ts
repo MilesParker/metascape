@@ -28,6 +28,19 @@ export type FieldType =
   | 'selection'
   | 'act';
 
+/** What a field holds, which decides the values offered for it. */
+export type SlotRole =
+  'attribute' | 'value' | 'function' | 'agent' | 'space' | 'selection' | 'label';
+
+/** Where a field is in its act: the act's field (and the item of a list), and what fits there. */
+export interface Slot {
+  readonly field: string;
+  readonly index?: number | undefined;
+  readonly role: SlotRole;
+}
+
+const slot = (field: string, role: SlotRole, index?: number): Slot => ({ field, role, index });
+
 export type Token =
   | {
       readonly kind: 'field';
@@ -43,12 +56,20 @@ export type Token =
       /** Whose attribute it reads, when not the act's own selection's. */
       readonly of: string | undefined;
       readonly title: string;
+      /** Where in the act the field is, if it can be changed there. */
+      readonly slot?: Slot | undefined;
     }
-  | { readonly kind: 'symbol'; readonly text: string; readonly title?: string }
+  | {
+      readonly kind: 'symbol';
+      readonly text: string;
+      readonly title?: string;
+      /** For an operator, its function's place in the act. */
+      readonly slot?: Slot | undefined;
+    }
   | { readonly kind: 'word'; readonly text: string }
   /** Ends a line. */
   | { readonly kind: 'break'; readonly text: '' }
-  | { readonly kind: 'title'; readonly text: string };
+  | { readonly kind: 'title'; readonly text: string; readonly slot?: Slot | undefined };
 
 export interface Reading {
   /** The act's kind, as the block shows it. */
@@ -129,6 +150,16 @@ function noteFor(
   return extra.length > 0 ? label : undefined;
 }
 
+/** The tokens, with the fields (and operators) among them placed at a slot of the act. */
+const at = (where: Slot | undefined, tokens: readonly Token[]): Token[] =>
+  where === undefined
+    ? [...tokens]
+    : tokens.map((token) =>
+        token.kind === 'field' || (token.kind === 'symbol' && token.title !== undefined)
+          ? { ...token, slot: where }
+          : token,
+      );
+
 /** Reads the acts of one owner. */
 export class ActReader {
   constructor(
@@ -201,7 +232,13 @@ export class ActReader {
     return selected;
   }
 
-  #value(value: Input, selected: string, root: string, isSetParameter = false): Token[] {
+  #value(
+    value: Input,
+    selected: string,
+    root: string,
+    isSetParameter = false,
+    where?: Slot,
+  ): Token[] {
     if ('multiValue' in value) {
       return [
         { kind: 'symbol', text: '[' },
@@ -212,6 +249,10 @@ export class ActReader {
         { kind: 'symbol', text: ']' },
       ];
     }
+    return at(where, this.#plainValue(value, selected, root, isSetParameter));
+  }
+
+  #plainValue(value: Value, selected: string, root: string, isSetParameter: boolean): Token[] {
     if ('attribute' in value) {
       const info = this.outline.attributes.get(value.attribute);
       const label = info?.label ?? value.attribute;
@@ -259,15 +300,22 @@ export class ActReader {
     const label = fn?.label ?? fnId;
     const symbol =
       fn && (fn.kind === 'operator' || fn.kind === 'logicalOperator') ? fn.symbol : undefined;
-    const args = inputs.map((input) => this.#value(input, selected, root));
+    const args = inputs.map((input, i) =>
+      this.#value(input, selected, root, false, slot('inputs', 'value', i)),
+    );
     const fnTitle = `Function · ${label}`;
+    const fnSlot = slot('function', 'function');
     if (symbol !== undefined && args.length === 2) {
-      return [...args[0]!, { kind: 'symbol', text: symbol, title: fnTitle }, ...args[1]!];
+      return [
+        ...args[0]!,
+        { kind: 'symbol', text: symbol, title: fnTitle, slot: fnSlot },
+        ...args[1]!,
+      ];
     }
     if (symbol !== undefined && args.length === 1) {
-      return [{ kind: 'symbol', text: symbol, title: fnTitle }, ...args[0]!];
+      return [{ kind: 'symbol', text: symbol, title: fnTitle, slot: fnSlot }, ...args[0]!];
     }
-    const name = this.#field('function', label, fnKey(fnId), fnTitle);
+    const name = { ...this.#field('function', label, fnKey(fnId), fnTitle), slot: fnSlot };
     if (args.length === 0) return [name];
     return [
       name,
@@ -299,6 +347,16 @@ export class ActReader {
     const selected = 'selected' in act && act.selected !== undefined ? act.selected : root;
     let note: string | undefined;
     let noteChecked = true;
+    const attribute = (field: string, ref: string, from: string): Token[] =>
+      this.#value({ attribute: ref }, from, from, false, slot(field, 'attribute'));
+    const value = (field: string, input: Input, setParameter = false): Token[] =>
+      this.#value(input, selected, root, setParameter, slot(field, 'value'));
+    const space = (field: string, ref: string): Token[] =>
+      at(slot(field, 'space'), [this.#space(ref)]);
+    const agent = (field: string, ref: string): Token[] =>
+      at(slot(field, 'agent'), [this.#agent(ref)]);
+    const destination = (field: string, ref: string): Token[] =>
+      at(slot(field, 'selection'), [this.#actRef('selection', ref, 'Selection')]);
     switch (act.kind) {
       case 'rule':
       case 'build':
@@ -309,23 +367,23 @@ export class ActReader {
       case 'derive':
       case 'diffuse':
         noteChecked = false;
-        tokens.push({ kind: 'title', text: act.label ?? node.id });
+        tokens.push({ kind: 'title', text: act.label ?? node.id, slot: slot('label', 'label') });
         if (act.kind === 'watch' || act.kind === 'derive')
-          push(...this.#value({ attribute: act.attribute }, node.id, node.id));
+          push(...attribute('attribute', act.attribute, node.id));
         if (act.kind === 'diffuse') {
-          push(...this.#value({ attribute: act.diffused }, node.id, node.id));
+          push(...attribute('diffused', act.diffused, node.id));
           if (act.diffusionRate) {
             word('rate');
-            push(...this.#value({ attribute: act.diffusionRate }, node.id, node.id));
+            push(...attribute('diffusionRate', act.diffusionRate, node.id));
           }
           if (act.evaporationRate) {
             word('evaporation');
-            push(...this.#value({ attribute: act.evaporationRate }, node.id, node.id));
+            push(...attribute('evaporationRate', act.evaporationRate, node.id));
           }
         }
         if (act.space) {
           word('in');
-          push(this.#space(act.space));
+          push(...space('space', act.space));
         }
         if (act.kind === 'schedule') {
           if (act.start !== undefined) word(`from ${act.start}`);
@@ -336,20 +394,20 @@ export class ActReader {
         break;
       case 'select':
         noteChecked = false;
-        if (act.agent) push(this.#agent(act.agent));
+        if (act.agent) push(...agent('agent', act.agent));
         else word('location');
         if (act.space) {
           word('in');
-          push(this.#space(act.space));
+          push(...space('space', act.space));
         }
         break;
       case 'create':
       case 'load':
-        if (act.agentCount) push(...this.#value(act.agentCount, selected, root));
-        push(this.#agent(act.agent));
+        if (act.agentCount) push(...value('agentCount', act.agentCount));
+        push(...agent('agent', act.agent));
         if (act.space) {
           word('in');
-          push(this.#space(act.space));
+          push(...space('space', act.space));
         }
         if (act.kind === 'load') word(`from ${act.sourceURL}`);
         break;
@@ -359,7 +417,11 @@ export class ActReader {
       case 'evaluate':
         noteChecked = false;
         push(
-          { ...this.#actRef('evaluate', node.id, 'Evaluate'), selection: undefined } as Token,
+          {
+            ...this.#actRef('evaluate', node.id, 'Evaluate'),
+            selection: undefined,
+            slot: slot('label', 'label'),
+          } as Token,
           { kind: 'symbol', text: '=' },
           { kind: 'break', text: '' },
           ...this.#call(act.function, act.inputs ?? [], selected, root),
@@ -371,38 +433,44 @@ export class ActReader {
         break;
       case 'set':
         push(
-          ...this.#value({ attribute: act.attribute }, selected, root),
+          ...this.#value(
+            { attribute: act.attribute },
+            selected,
+            root,
+            false,
+            slot('attribute', 'attribute'),
+          ),
           { kind: 'symbol', text: '←' },
-          ...this.#value(act.parameter, selected, root, true),
+          ...value('parameter', act.parameter, true),
         );
         break;
       case 'move':
         if (act.destination !== undefined) {
           word('to');
-          push(this.#actRef('selection', act.destination, 'Selection'));
+          push(...destination('destination', act.destination));
         } else if (act.heading) {
           word('along');
-          push(...this.#value(act.heading, selected, root));
+          push(...value('heading', act.heading));
         }
         if (act.distance) {
           word('by');
-          push(...this.#value(act.distance, selected, root));
+          push(...value('distance', act.distance));
         }
         break;
       case 'connect':
       case 'replace':
         word(act.kind === 'connect' ? 'to' : 'with');
-        push(this.#actRef('selection', act.destination, 'Selection'));
+        push(...destination('destination', act.destination));
         word('in');
-        push(this.#space(act.within));
+        push(...space('within', act.within));
         break;
       case 'disconnect':
         if (act.destination !== undefined) {
           word('from');
-          push(this.#actRef('selection', act.destination, 'Selection'));
+          push(...destination('destination', act.destination));
         }
         word('in');
-        push(this.#space(act.within));
+        push(...space('within', act.within));
         break;
       case 'cause':
         push(this.#actRef('act', act.result, 'Act'));
@@ -414,14 +482,14 @@ export class ActReader {
       case 'buildSpace':
       case 'buildNetwork':
       case 'buildGeography':
-        push(this.#space(act.space));
+        push(...space('space', act.space));
         if (act.agents && act.agents.length > 0) {
           word('of');
           for (const agent of act.agents) push(this.#agent(agent));
         }
         if ((act.kind === 'buildGrid' || act.kind === 'buildNetwork') && act.fillAgent) {
           word('filled with');
-          push(this.#agent(act.fillAgent));
+          push(...agent('fillAgent', act.fillAgent));
         }
         break;
       default:

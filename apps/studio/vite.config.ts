@@ -1,12 +1,19 @@
 // SPDX-License-Identifier: EPL-2.0
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { devSave } from './dev-save';
 
 export default defineConfig({
   // Relative asset paths, so the built Studio works from any folder of a static host.
   base: './',
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    // `npm run dev` only: writes the model files Studio saves into the repo.
+    devSave(fileURLToPath(new URL('../..', import.meta.url))),
+  ],
   build: {
     rollupOptions: {
       output: {

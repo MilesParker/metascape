@@ -25,7 +25,9 @@ current: remove items when they are done.
 - **Rewinding the world.** The charts share a cursor over the run so far; going back in the
   views needs engine snapshots.
 - **Experiments.** Sweeps and side-by-side runs are not built.
-- **Model editor.** A Design mode beside Run; see `docs/model-editor.md`.
+- **Model editor.** Design shows and edits mscape models (2026-11-26), with drafts, undo and saving from
+  `npm run dev`; see `docs/model-editor.md`, whose "Open for the owner" list holds the editing round's
+  questions. Not yet: new models, suites and mviews, renaming IDs, overriding an inherited element.
 - **Network layout.** `layout: 'force'` is still drawn as a circle.
 - **Web Worker execution.** Models run on the main thread with a per-frame time budget.
 

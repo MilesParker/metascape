@@ -4,6 +4,8 @@
 // SVG, at one scale. A selection scope is a region in its colour, labelled,
 // with the choice marked where the flow leaves it.
 import type { FlowNode } from '@metascape/spec';
+import { Plus, X } from 'lucide-react';
+import { InheritedTag } from './InheritedTag';
 import {
   useEffect,
   useLayoutEffect,
@@ -16,6 +18,17 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { cn } from '../lib/cn';
+import {
+  ActText,
+  AddActMenu,
+  attempt,
+  FieldPicker,
+  spotOf,
+  useEditor,
+  type FieldEdit,
+  type Spot,
+} from './edit-ui';
+import { markText, type Mark } from './editor';
 import { LANE_W, layoutActs, type ActLayout, type PlacedAct } from './layout';
 import {
   blockHeight,
@@ -30,7 +43,8 @@ import {
   tokenWidth,
 } from './metrics';
 import { actKey, type ActOwner, type ElementKey, type ModelOutline } from './outline';
-import type { Reading, Token } from './reading';
+import { actPath, actsPath, placeOf } from './paths';
+import type { Reading, Slot, Token } from './reading';
 import { relatedInGraph, type ModelReadings } from './relations';
 
 const SCOPE_COLOURS = 6;
@@ -162,19 +176,60 @@ const FIELD_FORMS: Readonly<Record<string, string>> = {
   function: 'font-medium',
 };
 
+/** A field's problems: the diagnostics whose path is at or below its place in the act. */
+const problemsAt = (
+  problems: readonly ActProblem[],
+  slot: Slot | undefined,
+): readonly ActProblem[] => {
+  if (!slot) return [];
+  const at = slot.index === undefined ? slot.field : `${slot.field}[${slot.index}]`;
+  return problems.filter(
+    (p) => p.field === at || p.field.startsWith(`${at}.`) || p.field.startsWith(`${at}[`),
+  );
+};
+
+/** A diagnostic of an act, with the field of the act it names. */
+interface ActProblem {
+  readonly field: string;
+  readonly severity: 'error' | 'warning';
+  readonly message: string;
+}
+
+const problemShadow = (problems: readonly ActProblem[]): CSSProperties | undefined =>
+  problems.length === 0
+    ? undefined
+    : {
+        boxShadow: `inset 0 -2px 0 var(${problems.some((p) => p.severity === 'error') ? '--danger' : '--warn'})`,
+      };
+
+/** What a field does when clicked: select what it names, and arm it; a second click (or a double click) edits it. */
+interface FieldActions {
+  readonly armed: string | undefined;
+  readonly onArm: (id: string | undefined) => void;
+  readonly onEdit: (slot: Slot, element: Element) => void;
+}
+
 function Field({
   token,
+  id,
   colours,
   selection,
+  problems,
+  actions,
   onSelect,
 }: {
   readonly token: Extract<Token, { kind: 'field' }>;
+  readonly id: string;
   readonly colours: ReadonlyMap<string, number>;
   readonly selection: ElementKey | undefined;
+  readonly problems: readonly ActProblem[];
+  readonly actions: FieldActions | undefined;
   readonly onSelect: (key: ElementKey) => void;
 }): ReactElement {
   const colour = token.selection === undefined ? undefined : colours.get(token.selection);
   const scoped = colour !== undefined;
+  const editable = actions !== undefined && token.slot !== undefined;
+  const armed = editable && actions.armed === id;
   const style: CSSProperties = {
     width: tokenWidth(token),
     height: FIELD_H,
@@ -183,15 +238,16 @@ function Field({
       background: 'var(--scope-field)',
       color: 'var(--scope-text)',
     }),
+    ...problemShadow(problems),
   };
   const className = cn(
     'flex shrink-0 items-center gap-1 overflow-hidden px-1.5 text-left text-xs whitespace-nowrap',
     FIELD_FORMS[token.type],
     scoped && `scope-${colour}`,
-    token.element !== undefined &&
-      token.element === selection &&
+    ((token.element !== undefined && token.element === selection) || armed) &&
       'outline-2 outline-offset-1 outline-fg',
   );
+  const title = [token.title, ...problems.map((p) => p.message)].join('\n');
   const content = (
     <>
       {token.of !== undefined && (
@@ -200,9 +256,9 @@ function Field({
       <span className="min-w-0 truncate pr-0.5">{token.text}</span>
     </>
   );
-  if (token.element === undefined) {
+  if (token.element === undefined && !editable) {
     return (
-      <span className={className} style={style} title={token.title}>
+      <span className={className} style={style} title={title}>
         {content}
       </span>
     );
@@ -213,10 +269,19 @@ function Field({
       type="button"
       className={cn(className, 'hover:brightness-95 dark:hover:brightness-125')}
       style={style}
-      title={token.title}
+      title={title}
       onClick={(event) => {
         event.stopPropagation();
-        onSelect(element);
+        if (editable && armed) {
+          actions.onEdit(token.slot!, event.currentTarget);
+          return;
+        }
+        if (editable) actions.onArm(id);
+        if (element !== undefined) onSelect(element);
+      }}
+      onDoubleClick={(event) => {
+        event.stopPropagation();
+        if (editable) actions.onEdit(token.slot!, event.currentTarget);
       }}
     >
       {content}
@@ -226,31 +291,91 @@ function Field({
 
 function TokenView({
   token,
+  id,
   colours,
   selection,
+  problems,
+  actions,
   onSelect,
 }: {
   readonly token: Token;
+  readonly id: string;
   readonly colours: ReadonlyMap<string, number>;
   readonly selection: ElementKey | undefined;
+  readonly problems: readonly ActProblem[];
+  readonly actions: FieldActions | undefined;
   readonly onSelect: (key: ElementKey) => void;
 }): ReactElement {
   switch (token.kind) {
     case 'field':
-      return <Field token={token} colours={colours} selection={selection} onSelect={onSelect} />;
-    case 'symbol':
       return (
-        <span
-          className="shrink-0 text-center font-mono text-xs text-muted"
-          style={{ width: tokenWidth(token) }}
-          title={token.title}
+        <Field
+          token={token}
+          id={id}
+          colours={colours}
+          selection={selection}
+          problems={problemsAt(problems, token.slot)}
+          actions={actions}
+          onSelect={onSelect}
+        />
+      );
+    case 'symbol': {
+      const editable = actions !== undefined && token.slot !== undefined;
+      const here = problemsAt(problems, token.slot);
+      const className = cn(
+        'shrink-0 text-center font-mono text-xs text-muted',
+        editable && 'rounded hover:bg-line/60 hover:text-fg',
+        editable && actions.armed === id && 'outline-2 outline-offset-1 outline-fg',
+      );
+      const style = { width: tokenWidth(token), ...problemShadow(here) };
+      const title = [token.title, ...here.map((p) => p.message)].filter(Boolean).join('\n');
+      if (!editable)
+        return (
+          <span className={className} style={style} title={title || undefined}>
+            {token.text}
+          </span>
+        );
+      return (
+        <button
+          type="button"
+          className={className}
+          style={style}
+          title={title || undefined}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (actions.armed === id) actions.onEdit(token.slot!, event.currentTarget);
+            else actions.onArm(id);
+          }}
+          onDoubleClick={(event) => {
+            event.stopPropagation();
+            actions.onEdit(token.slot!, event.currentTarget);
+          }}
         >
           {token.text}
-        </span>
+        </button>
       );
+    }
     case 'word':
       return <span className="shrink-0 text-xs whitespace-nowrap text-muted">{token.text}</span>;
     case 'title':
+      if (actions !== undefined && token.slot !== undefined)
+        return (
+          <button
+            type="button"
+            className="min-w-0 truncate rounded text-left text-sm font-semibold hover:bg-line/50"
+            onClick={(event) => {
+              event.stopPropagation();
+              if (actions.armed === id) actions.onEdit(token.slot!, event.currentTarget);
+              else actions.onArm(id);
+            }}
+            onDoubleClick={(event) => {
+              event.stopPropagation();
+              actions.onEdit(token.slot!, event.currentTarget);
+            }}
+          >
+            {token.text}
+          </button>
+        );
       return <span className="min-w-0 truncate text-sm font-semibold">{token.text}</span>;
     case 'break':
       return <></>;
@@ -265,7 +390,13 @@ function Block({
   colours,
   selection,
   state,
+  problems,
+  mark,
+  actions,
   onSelect,
+  onSelectionEdit,
+  onTextEdit,
+  onHandle,
 }: {
   readonly act: PlacedAct;
   readonly reading: Reading;
@@ -274,7 +405,13 @@ function Block({
   readonly colours: ReadonlyMap<string, number>;
   readonly selection: ElementKey | undefined;
   readonly state: 'selected' | 'related' | 'dim' | 'plain';
+  readonly problems: readonly ActProblem[];
+  readonly mark: Mark | undefined;
+  readonly actions: FieldActions | undefined;
   readonly onSelect: (key: ElementKey) => void;
+  readonly onSelectionEdit: (element: Element) => void;
+  readonly onTextEdit: (element: Element) => void;
+  readonly onHandle: (event: ReactPointerEvent<HTMLButtonElement>) => void;
 }): ReactElement {
   const node = act.node;
   const key = actKey(owner.key, node.id);
@@ -287,13 +424,22 @@ function Block({
     ? (outline.agents.get(owner.agent)?.label ?? owner.agent)
     : (selectionNode?.act.label ?? reading.selection);
   const lines = linesOf(reading);
+  // What no field shows: the act's own problems, and those of fields not drawn.
+  const slots = reading.tokens.flatMap((token) =>
+    (token.kind === 'field' || token.kind === 'symbol') && token.slot ? [token.slot] : [],
+  );
+  const own = problems.filter((p) => !slots.some((slot) => problemsAt([p], slot).length > 0));
+  const selectionEditable = actions !== undefined && !isRoot && 'selected' in node.act;
+  const armedSelection = actions?.armed === `${node.id}/selected`;
   return (
     <div
       role="group"
+      data-act={node.id}
       aria-label={`${reading.kind} ${node.act.label ?? node.id}`}
       className={cn(
         'absolute flex flex-col rounded-md border bg-surface shadow-[0_1px_1px_oklch(0_0_0/0.04)] transition-opacity',
         isRoot ? 'border-line-strong' : 'border-line',
+        mark && !mark.changed && 'border-dashed',
         state === 'selected' && 'outline-2 outline-offset-1 outline-fg',
         state === 'related' && 'outline-1 outline-offset-1 outline-fg',
         state === 'dim' && 'opacity-40',
@@ -307,32 +453,69 @@ function Block({
       }}
       onClick={(event) => {
         event.stopPropagation();
+        actions?.onArm(undefined);
         onSelect(key);
       }}
     >
-      <button
-        type="button"
-        className="flex w-full items-center gap-2 text-left text-2xs"
-        style={{ height: HEADER_H }}
-        onClick={(event) => {
-          event.stopPropagation();
-          onSelect(key);
-        }}
-        title={node.act.description ?? node.act.label ?? node.id}
-      >
-        <span className="shrink-0 font-mono text-faint">{reading.kind}</span>
-        <span className="min-w-0 flex-1" />
-        <span
+      <div className="flex w-full items-center gap-2 text-2xs" style={{ height: HEADER_H }}>
+        <button
+          type="button"
+          className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
+          onClick={(event) => {
+            event.stopPropagation();
+            actions?.onArm(undefined);
+            onSelect(key);
+          }}
+          onDoubleClick={(event) => {
+            event.stopPropagation();
+            if (actions) onTextEdit(event.currentTarget);
+          }}
+          title={[
+            node.act.description ?? node.act.label ?? node.id,
+            mark && markText(mark),
+            ...own.map((p) => p.message),
+          ]
+            .filter(Boolean)
+            .join('\n')}
+        >
+          {own.length > 0 && (
+            <span
+              className={cn(
+                'size-1.5 shrink-0 rounded-full',
+                own.some((p) => p.severity === 'error') ? 'bg-danger' : 'bg-warn',
+              )}
+              aria-label={own.map((p) => p.message).join('; ')}
+            />
+          )}
+          <span className="shrink-0 font-mono text-faint">{reading.kind}</span>
+          {mark?.type !== undefined && <InheritedTag type={mark.type} />}
+        </button>
+        <button
+          type="button"
           className={cn(
-            'min-w-0 truncate',
+            'min-w-0 truncate rounded px-0.5',
             selectionColour !== undefined ? `scope-${selectionColour} font-medium` : 'text-muted',
+            selectionEditable && 'hover:bg-line/50',
+            armedSelection && 'outline-2 outline-offset-1 outline-fg',
           )}
           style={selectionColour !== undefined ? { color: 'var(--scope-text)' } : undefined}
           title={acting ? `Acting agent · ${selectionLabel}` : `Selection · ${selectionLabel}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (selectionEditable && armedSelection) onSelectionEdit(event.currentTarget);
+            else {
+              if (selectionEditable) actions.onArm(`${node.id}/selected`);
+              onSelect(key);
+            }
+          }}
+          onDoubleClick={(event) => {
+            event.stopPropagation();
+            if (selectionEditable) onSelectionEdit(event.currentTarget);
+          }}
         >
           {selectionLabel}
-        </span>
-      </button>
+        </button>
+      </div>
       {reading.note && (
         <div className="truncate text-2xs text-muted italic" style={{ height: NOTE_H }}>
           {reading.note}
@@ -343,14 +526,29 @@ function Block({
           {line.map((token, j) => (
             <TokenView
               key={j}
+              id={`${node.id}/${i}/${j}`}
               token={token}
               colours={colours}
               selection={selection}
+              problems={problems}
+              actions={actions}
               onSelect={onSelect}
             />
           ))}
         </div>
       ))}
+      {actions && state === 'selected' && (
+        <button
+          type="button"
+          aria-label="Add or connect"
+          title="Add an act · drag to connect"
+          className="absolute -bottom-2.5 left-1/2 grid size-5 -translate-x-1/2 cursor-crosshair touch-none place-items-center rounded-full border border-line-strong bg-surface text-muted shadow-pop hover:text-fg"
+          onClick={(event) => event.stopPropagation()}
+          onPointerDown={onHandle}
+        >
+          <Plus className="size-3" />
+        </button>
+      )}
     </div>
   );
 }
@@ -478,6 +676,41 @@ const corners = (points: readonly (readonly [number, number])[]): string => {
   return d;
 };
 
+/** A line of the flow, by its acts. */
+export interface LineKey {
+  readonly owner: string;
+  readonly from: string;
+  readonly to: string;
+}
+
+/** The point halfway along a line. */
+function halfway(points: readonly (readonly [number, number])[]): [number, number] {
+  const lengths = points
+    .slice(1)
+    .map((p, i) => Math.hypot(p[0] - points[i]![0], p[1] - points[i]![1]));
+  let left = lengths.reduce((a, b) => a + b, 0) / 2;
+  for (const [i, length] of lengths.entries()) {
+    if (left <= length) {
+      const [x0, y0] = points[i]!;
+      const [x1, y1] = points[i + 1]!;
+      const t = length === 0 ? 0 : left / length;
+      return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t];
+    }
+    left -= length;
+  }
+  return [points[0]![0], points[0]![1]];
+}
+
+type Editing =
+  | { readonly kind: 'field'; readonly edit: FieldEdit }
+  | { readonly kind: 'text'; readonly node: FlowNode; readonly spot: Spot }
+  | {
+      readonly kind: 'add';
+      readonly after: FlowNode;
+      readonly before?: FlowNode | undefined;
+      readonly spot: Spot;
+    };
+
 export function ActGraph({
   outline,
   readings,
@@ -485,6 +718,8 @@ export function ActGraph({
   rootId,
   selection,
   onSelect,
+  line,
+  onLine,
 }: {
   readonly outline: ModelOutline;
   readonly readings: ModelReadings;
@@ -492,7 +727,11 @@ export function ActGraph({
   readonly rootId: string;
   readonly selection: ElementKey | undefined;
   readonly onSelect: (key: ElementKey | undefined) => void;
+  /** The line selected, if one is. */
+  readonly line: LineKey | undefined;
+  readonly onLine: (line: LineKey | undefined) => void;
 }): ReactElement {
+  const editor = useEditor();
   const rootKey = actKey(owner.key, rootId);
   const graphReadings = readings.graph(rootKey);
   const layout = useMemo(
@@ -509,11 +748,27 @@ export function ActGraph({
     ? [...related].find((node) => actKey(owner.key, node.id) === shownSelection)
     : undefined;
   const scroller = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const [armed, setArmed] = useState<string>();
+  const [editing, setEditing] = useState<Editing>();
+  const [drag, setDrag] = useState<{ x0: number; y0: number; x: number; y: number }>();
+  const evaluates = useMemo(
+    () => [...graphReadings.keys()].filter((node) => node.act.kind === 'evaluate'),
+    [graphReadings],
+  );
+  const shownLine = line?.owner === owner.key ? line : undefined;
 
   // A newly shown graph starts at its root.
   useLayoutEffect(() => {
     scroller.current?.scrollTo({ left: 0, top: 0 });
   }, [rootKey]);
+
+  // A field armed for editing is let go when the graph changes, since fields move.
+  const [armedIn, setArmedIn] = useState(owner);
+  if (armedIn !== owner) {
+    setArmedIn(owner);
+    setArmed(undefined);
+  }
 
   // Bring a selected act into view.
   useEffect(() => {
@@ -542,14 +797,89 @@ export function ActGraph({
     return related.size > 0 ? 'dim' : 'plain';
   };
 
+  const problemsOf = (node: FlowNode): ActProblem[] =>
+    (editor?.problems.get(actKey(owner.key, node.id)) ?? []).map((diagnostic) => ({
+      field: placeOf(diagnostic.path).field,
+      severity: diagnostic.severity,
+      message: diagnostic.message,
+    }));
+
+  const actionsFor = (node: FlowNode): FieldActions | undefined =>
+    editor && {
+      armed,
+      onArm: setArmed,
+      onEdit: (slot, element) =>
+        setEditing({ kind: 'field', edit: { owner, node, slot, spot: spotOf(element) } }),
+    };
+
+  /** The handle under a selected block: a click adds an act after it, a drag connects it to another. */
+  const onHandle = (node: FlowNode) => (event: ReactPointerEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    event.preventDefault();
+    const handle = event.currentTarget;
+    const box = content.current?.getBoundingClientRect();
+    if (!box) return;
+    const start = { x: event.clientX, y: event.clientY };
+    let moved = false;
+    const move = (e: PointerEvent) => {
+      if (!moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 4) moved = true;
+      if (moved)
+        setDrag({
+          x0: start.x - box.left,
+          y0: start.y - box.top,
+          x: e.clientX - box.left,
+          y: e.clientY - box.top,
+        });
+    };
+    const up = (e: PointerEvent) => {
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', up);
+      setDrag(undefined);
+      if (!moved) {
+        setEditing({ kind: 'add', after: node, spot: spotOf(handle) });
+        return;
+      }
+      const to = document
+        .elementFromPoint(e.clientX, e.clientY)
+        ?.closest('[data-act]')
+        ?.getAttribute('data-act');
+      if (!to || to === node.id) return;
+      attempt(
+        editor,
+        { x: e.clientX, y: e.clientY, w: 0, h: 0 },
+        { kind: 'connect', acts: actsPath(owner.key), from: node.id, to },
+      );
+    };
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', up);
+  };
+
+  const lineControls = (() => {
+    if (!shownLine || !editor) return undefined;
+    const found = layout.lines.find(
+      (l) => l.from.id === shownLine.from && l.to.id === shownLine.to,
+    );
+    if (!found) return undefined;
+    const [x, y] = halfway(found.points);
+    return { found, x, y };
+  })();
+
   return (
     <div className="relative h-full min-h-0">
       <div
         ref={scroller}
         className="h-full overflow-auto bg-stage scrollbar-thin"
-        onClick={() => onSelect(undefined)}
+        onClick={() => {
+          setArmed(undefined);
+          onLine(undefined);
+          onSelect(undefined);
+        }}
       >
-        <div className="relative" style={{ width: layout.width, height: layout.height }}>
+        <div
+          ref={content}
+          className="relative"
+          style={{ width: layout.width, height: layout.height }}
+        >
           <svg
             className="pointer-events-none absolute inset-0"
             width={layout.width}
@@ -595,21 +925,50 @@ export function ActGraph({
                 />
               )),
             )}
-            {layout.lines.map((line) => {
+            {layout.lines.map((l) => {
+              const chosen = shownLine?.from === l.from.id && shownLine.to === l.to.id;
               const strong =
-                selectedNode !== undefined &&
-                (line.from === selectedNode || line.to === selectedNode);
+                chosen ||
+                (selectedNode !== undefined && (l.from === selectedNode || l.to === selectedNode));
+              const d = corners(l.points);
               return (
-                <path
-                  key={`${line.from.id}>${line.to.id}`}
-                  d={corners(line.points)}
-                  fill="none"
-                  className={strong ? 'stroke-fg' : 'stroke-line-strong'}
-                  strokeWidth={strong ? 2 : 1.5}
-                  markerEnd={`url(#${strong ? 'act-arrow-strong' : 'act-arrow'})`}
-                />
+                <g key={`${l.from.id}>${l.to.id}`}>
+                  <path
+                    d={d}
+                    fill="none"
+                    className={strong ? 'stroke-fg' : 'stroke-line-strong'}
+                    strokeWidth={chosen ? 2.5 : strong ? 2 : 1.5}
+                    markerEnd={`url(#${strong ? 'act-arrow-strong' : 'act-arrow'})`}
+                  />
+                  {editor && (
+                    <path
+                      d={d}
+                      fill="none"
+                      stroke="transparent"
+                      strokeWidth={12}
+                      className="cursor-pointer"
+                      style={{ pointerEvents: 'stroke' }}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setArmed(undefined);
+                        onLine({ owner: owner.key, from: l.from.id, to: l.to.id });
+                      }}
+                    />
+                  )}
+                </g>
               );
             })}
+            {drag && (
+              <line
+                x1={drag.x0}
+                y1={drag.y0}
+                x2={drag.x}
+                y2={drag.y}
+                className="stroke-fg"
+                strokeWidth={1.5}
+                strokeDasharray="4 3"
+              />
+            )}
           </svg>
           {scopes.map((scope) => {
             const box = scope.boxes[0]!;
@@ -641,7 +1000,25 @@ export function ActGraph({
               colours={colours}
               selection={shownSelection}
               state={stateOf(act.node)}
+              problems={problemsOf(act.node)}
+              mark={editor?.markOf(actPath(owner.key, act.node.id))}
+              actions={actionsFor(act.node)}
               onSelect={onSelect}
+              onSelectionEdit={(element) =>
+                setEditing({
+                  kind: 'field',
+                  edit: {
+                    owner,
+                    node: act.node,
+                    slot: { field: 'selected', role: 'selection' },
+                    spot: spotOf(element),
+                  },
+                })
+              }
+              onTextEdit={(element) =>
+                setEditing({ kind: 'text', node: act.node, spot: spotOf(element) })
+              }
+              onHandle={onHandle(act.node)}
             />
           ))}
           {marks.map((mark, i) => (
@@ -662,9 +1039,79 @@ export function ActGraph({
               {mark.text}
             </span>
           ))}
+          {lineControls && (
+            <div
+              className="absolute flex -translate-y-1/2 overflow-hidden rounded-full border border-line-strong bg-surface shadow-pop"
+              style={{ left: lineControls.x + 8, top: lineControls.y }}
+            >
+              <button
+                type="button"
+                aria-label="Add an act between"
+                title="Add an act between"
+                className="grid size-5 place-items-center text-muted hover:bg-panel hover:text-fg"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setEditing({
+                    kind: 'add',
+                    after: lineControls.found.from,
+                    before: lineControls.found.to,
+                    spot: spotOf(event.currentTarget),
+                  });
+                }}
+              >
+                <Plus className="size-3" />
+              </button>
+              <button
+                type="button"
+                aria-label="Remove the line"
+                title="Remove the line"
+                className="grid size-5 place-items-center border-l border-line text-muted hover:bg-panel hover:text-fg"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  const outcome = attempt(editor, spotOf(event.currentTarget), {
+                    kind: 'disconnect',
+                    acts: actsPath(owner.key),
+                    from: lineControls.found.from.id,
+                    to: lineControls.found.to.id,
+                  });
+                  if (outcome.ok) onLine(undefined);
+                }}
+              >
+                <X className="size-3" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
       <Thumbnail layout={layout} scopes={scopes} scroller={scroller} />
+      {editing?.kind === 'field' && (
+        <FieldPicker
+          edit={editing.edit}
+          outline={outline}
+          evaluates={evaluates}
+          onClose={() => setEditing(undefined)}
+        />
+      )}
+      {editing?.kind === 'text' && (
+        <ActText
+          edit={{ owner, node: editing.node, spot: editing.spot }}
+          onClose={() => setEditing(undefined)}
+        />
+      )}
+      {editing?.kind === 'add' && (
+        <AddActMenu
+          owner={owner}
+          outline={outline}
+          after={editing.after}
+          before={editing.before}
+          spot={editing.spot}
+          onAdded={(path) => {
+            onLine(undefined);
+            onSelect(placeOf(path).key);
+          }}
+          onClose={() => setEditing(undefined)}
+        />
+      )}
     </div>
   );
 }

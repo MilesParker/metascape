@@ -34,12 +34,30 @@ export interface CatalogEntry {
    * of its bases is), found by their `id`. Give every file of the chain.
    */
   readonly bases?: readonly unknown[];
+  /** The files the source is, and its bases' along the chain, with their paths (see {@link MscapeSource.files}). */
+  readonly files?: readonly SourceFile[];
+}
+
+/** One file of an mscape model's source: where it is in the repo, and its JSON as written. */
+export interface SourceFile {
+  /** From the repo's root, such as `models/mscape/amp/heatbugs/Heatbugs.mscape.json`. */
+  readonly path: string;
+  /** The parsed file, unresolved. Shared with the catalogue: never change it. */
+  readonly json: unknown;
+  /** Loads the file's text as it is on disk, which saving keeps the layout of. */
+  readonly loadText?: (() => Promise<string>) | undefined;
 }
 
 /** What a catalogue model written as mscape models was compiled from. */
 export interface MscapeSource {
   readonly model: MscapeModel;
   readonly options: CompileOptions;
+  /**
+   * The files the model is resolved from, as written: its own file first, then
+   * each base along its chain of `extends`, nearest first. Empty for a model
+   * compiled from a file the catalogue did not find in a suite's folder.
+   */
+  readonly files: readonly SourceFile[];
 }
 
 const sources = new WeakMap<Model, MscapeSource>();
@@ -71,6 +89,6 @@ export function fromMscape(source: unknown, entry: CatalogEntry): Model {
     provenance: entry.provenance,
     ...(entry.tags && { tags: entry.tags }),
   };
-  sources.set(result, { model, options });
+  sources.set(result, { model, options, files: entry.files ?? [] });
   return result;
 }

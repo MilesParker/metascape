@@ -9,6 +9,7 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import { modelById } from './catalog';
+import { openDraft } from './drafts/registry';
 import { loadSuite } from './catalog/loaders';
 import { LibraryPage } from './library/LibraryPage';
 import { NotFound } from './library/NotFound';
@@ -39,7 +40,8 @@ export const modelRoute = createRoute({
     const models = await loadSuite(entry.suiteId);
     const model = models.get(entry.id);
     if (!model) throw notFound();
-    return { entry, model };
+    // The draft Design and Run share; coded models have none.
+    return { entry, model, draft: await openDraft(entry.id, model) };
   },
   // The model code stays loaded; only the suite module is fetched, once.
   staleTime: Infinity,
@@ -64,7 +66,9 @@ export const designRoute = createRoute({
     const source = mscapeSourceOf(model);
     // Coded models have no mscape model to show: they run.
     if (!source) throw redirect({ to: '/models/$modelId', params, search: {} });
-    return { entry, source };
+    const draft = await openDraft(entry.id, model);
+    if (!draft) throw redirect({ to: '/models/$modelId', params, search: {} });
+    return { entry, source, draft };
   },
   staleTime: Infinity,
   pendingMs: 120,

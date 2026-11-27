@@ -20,6 +20,24 @@ export const jsonFiles = import.meta.glob<unknown>(
 );
 
 /**
+ * The text of each model file, loaded on demand, by path from this folder, as
+ * {@link jsonFiles} has them: what an editor keeps the layout of when it saves.
+ */
+export const modelTexts = import.meta.glob<string>('../mscape/**/*.mscape.json', {
+  query: '?raw',
+  import: 'default',
+});
+
+/** Loads the text of a model file, by the path {@link jsonFiles} has it at. */
+export function textLoader(file: string): () => Promise<string> {
+  const load = Object.hasOwn(modelTexts, file) ? modelTexts[file] : undefined;
+  return () => {
+    if (!load) return Promise.reject(new Error(`There is no model file ${file}`));
+    return load();
+  };
+}
+
+/**
  * The method implementations of the build: the files of the methods folders,
  * `models/methods/<org>/<suite>/`, which mirror the suite folders. A suite's
  * models are given the implementations of its own methods folder, by name
@@ -35,6 +53,13 @@ export const modules = import.meta.glob<Record<string, unknown>>([
   '../{mscape,coded}/**/*.ts',
   '!../**/*.test.ts',
 ]);
+
+/**
+ * A file's path from the repo's root, from its path from this folder as the
+ * globs write it (`../mscape/amp/x/Name.mscape.json` is
+ * `models/mscape/amp/x/Name.mscape.json`).
+ */
+export const repoPathOf = (file: string): string => `models/${file.replace(/^\.\.\//, '')}`;
 
 /** A suite file, before it is checked, and the folder it is in. */
 export interface SuiteSource {

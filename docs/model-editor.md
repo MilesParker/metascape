@@ -205,3 +205,267 @@ from.
 
 - **Desktop only.** Studio is a desktop application: Design keeps the hierarchy beside the
   graph at every window width.
+
+# Editing: plan
+
+Status: **plan** (2026-11-26), written by the coordinating session while the owner was away. The
+owner did not take part; every choice below is the coordinator's, to be reviewed. The questions
+the coordinator was unsure of are at the end ("Open for the owner").
+
+## What an edit changes
+
+- **Files, not the flat model.** Design shows the flat model, but what is edited is the set of files
+  the model is resolved from: its own file and the files of its bases. An edit is stated against
+  the flat model (a path in it, as the hierarchy and the graph know it) and becomes a change to one
+  file.
+- **The file being designed.** An edit changes the file of the model open in Design, and no other.
+  Other models are built on a base, so changing a base from one of them would change models the
+  author is not looking at. Where the element comes from a base, the edit is written into the
+  model's own file as an overlay entry: a `replace` at the finest path that holds the change (one
+  field, not the whole act), or a `remove`. An element the overlay itself added is edited inside
+  its `add` entry. To change a base, open the base model. A plain file (no `extends`) is edited in
+  place.
+- **Within the file, at the definition.** An element an agent type inherits from another type in
+  the same file is edited where it is defined (the parent), since that is the sharing the author
+  wrote. The hierarchy marks inherited elements with the type they come from, and an edit to one
+  highlights the other types that share it. Overriding an inherited element in one child is a
+  separate action, later.
+- **Where each element comes from.** The resolver reports, for every path of the flat model, the
+  file and the path in that file that define it (an overlay's `add` or `replace` entry, a base's
+  element, a parent type's element). Edits and the "comes from" marks both use it.
+
+## Operations
+
+Editing is an API of `@metascape/spec` (`packages/spec/src/edit/`), with no UI in it, so that the
+editor, tests and scripts that write models use the same operations instead of throwaway
+generators. Each operation takes the files and an edit against the flat model, and returns the one
+file changed (or a refusal that says why). Then the model is resolved and checked again.
+
+- **Set** a field of an element; **add** an element under a parent; **remove** one.
+- **Flow:** add an act as a target of another (after it, or between it and one of its targets);
+  connect two acts (a join) or remove a line; remove an act, which removes the lines into it.
+  Other references to a removed element are left for the checker to report where they are.
+- **Order** of an agent's root acts, which is the model's rule order (`execution.rules`, or the
+  order of the acts).
+- **IDs.** A new element's ID is made from its label, unique among its siblings. An ID does not
+  change once made: labels change freely. Renaming IDs is left out of this round (see the
+  questions).
+
+## Files on disk
+
+- **The same text back.** Loading a file and saving it unchanged gives the same bytes. Keys keep
+  their order; a new key goes in the order the schema lists the fields. Saved files are formatted
+  with the repo's Prettier settings, so `npm run format:check` passes.
+- **Drafts.** Edits are held as a draft of the model's files in the browser (IndexedDB), which
+  survives a reload, with undo and redo. A draft is per model.
+- **Saving.** From `npm run dev`, a dev-only endpoint of Studio's Vite server writes the changed
+  files into the repo, only to `models/mscape/**/*.mscape.json` files that already exist, and only
+  content that resolves as a model. From a built Studio (a static host) saving downloads the
+  changed file. A draft with errors (checker errors, or one that does not resolve) is kept but not
+  saved: files on disk always load. Warnings do not stop a save.
+- **Run runs the draft.** Moving to Run keeps the model, so Run runs the draft when it has no
+  errors, and says it is a draft.
+
+## Editing in Design
+
+- **Problems where they are.** After each edit the model is resolved and checked; each diagnostic
+  shows on the field, act or hierarchy item it names.
+- **Structure in the hierarchy.** Agents, scapes, attributes (including the root scape's, the
+  parameters), spaces, value layers, styles and root acts are added and removed there. An
+  element's own fields (an attribute's type, default, bounds, options; a space's kind and
+  dimensions; labels and descriptions) are edited in place on the selected item, since nothing
+  else shows them. Acts get no such sheet: their block is where they are edited.
+- **Acts in the graph.** A field is where its value is changed, from the values that fit there
+  (attributes reachable from the act's selection, the options of a state, the rule's evaluates,
+  functions by their inputs, constants, literals). An act's selection is changed in its header.
+  The layout is redone after each change; nothing is placed by hand.
+- **Labels and descriptions** stay the model's own notes and are edited as text.
+- **Method acts** name their method; their code is reviewed TypeScript and is not edited here.
+
+## Not in this round
+
+New models (from nothing, or as an overlay of an open one), suite files and mviews, renaming IDs,
+overriding an inherited element in one child, coded models, and linking with a running model.
+
+## Work
+
+1. **Editing core** (`@metascape/spec`): where each element comes from, the operations, the file
+   text. Session `edit-core`.
+2. **Drafts and saving** (Studio and the catalogue): the source files of each mscape model and
+   their repo paths, the draft store with undo, the dev save endpoint, Run running the draft.
+   Session `drafts-saving`. Independent of 1: it takes whole files.
+3. **Editing UI** in Design, on 1 and 2. Started when both are in.
+
+## Open for the owner
+
+Filled in as the work goes; see the end of this file's history for the round's report.
+
+- Saved files are written as the editor's serializer gives them, not through Prettier: `models/mscape/**/*.json` is in `.prettierignore`, and Prettier would rewrite most of those files (it joins short arrays). Right?
+- A label is a model's name, and the address is made from the name, so a saved label change is a new name but the old address until the manifest is rebuilt (`UPDATE_CATALOG=1`). Should addresses come from the file's `id`?
+- A built Studio downloads the changed file and leaves the draft as it is, since it cannot know where the file went. Is that enough, or should the draft be dropped after a download?
+- Two models built on one base each have their own draft; a saved change to the base shows in the other model only after Vite's reload. Is a draft per model enough?
+- Edited files keep each array's and object's line breaks, and only what an edit makes new is laid out as Prettier would, so a file written by `JSON.stringify` (74 of the 102) gets short arrays on one line beside long broken ones. Format `models/mscape` with Prettier once and take it out of `.prettierignore`?
+- Removing an inherited element removes it where it is defined, from every type that has it, as editing it does. Or should removing from one type wait for overriding?
+- An act added after an inherited act goes into the parent type's acts, so every type that inherits gets it; a line from an inherited act to a type's own act is refused. Right until overriding exists?
+- Removing a rule also takes it out of `execution.rules`, though the plan leaves other references for the checker. Right?
+- An edit whose file would not resolve is refused, not kept as a draft with errors, since Design cannot show a model that does not resolve. Right?
+- New fields go in the order the files use (`kind` or `type`, the names, the fields as `types.ts` lists them, `targets` last), not the Zod schema's order, which puts `targets` before `kind`. Right?
+- A field is edited on a second click (or a double click), so that a first click still only selects and highlights. Or should one click open its values?
+- Removing an act joins its sources to the targets only it led to, so a chain stays a chain; removing a rule removes the acts only its flow reaches. Right?
+- A new act starts with fields to change (a query `0 == 0`, a set of its selection's first attribute). Or should adding ask for its fields first?
+- In a value's list, typed words find; a number, `true`, `false` or quoted text is a literal. Should bare text be a symbol literal too?
+- In an overlay, what comes from the base is muted and named in a tooltip, so most of an overlay is muted. Enough, or should the base's elements be hidden or grouped?
+- Refusals are the editing core's sentences, which name paths (`agents.person.acts`). Name elements by their labels instead?
+- Rules are put in order for an agent, not for a style (`orderRootActs` takes an agent). Should a style's acts be ordered too?
+
+# Drafts and saving: what was built
+
+Status: **built** (2026-11-26), by session `drafts-saving`, on the "Files on disk" section above.
+
+**Catalogue** (`models/catalog`). `mscapeSourceOf(model).files` gives a model's source files as written,
+unresolved: its own file first, then each base along its chain of `extends`, each as
+`{ path, json }` with `path` from the repo's root (`models/mscape/brookings/sugarscape/SugarscapeII2.mscape.json`).
+The chain is looked up among the model files of the suite's own folder only, as before. The JSON is shared
+with the catalogue: never change it.
+
+**Draft store** (`apps/studio/src/drafts`). One `Draft` per model (`openDraft(modelId, model)`, in the route
+loaders, so Design and Run share it; `undefined` for a coded model). The UI reads `useDraftState(draft)`:
+
+- `status`: `saved`, `draft` or `errors` (a draft with errors, or that does not resolve); `changed`: the paths
+  that differ from the saved files; `files`: the draft's files, own first;
+- `diagnostics`, `errors`, `warnings`: from `resolveModel` and `checkModel` after each change (with the
+  suite's methods; a file that does not resolve gives the resolver's diagnostics);
+- `model`: the draft resolved, or the last that resolved (`current` says which): Design shows it;
+- `canUndo`, `canRedo`, `behind` (the saved file changed since the draft was started), `persistent`.
+
+Changes: `draft.set(path, json)` takes a whole new file (parsed JSON) for a path of the model's files, as one
+step; `undo()`, `redo()`, `discard()` (a step too, so it can be undone), `markSaved(path)`. Drafts are kept in
+IndexedDB (`metascape`/`drafts`, one record per model, written 300 ms after a change and when the page is
+hidden), with their undo and redo steps, up to 100. Where IndexedDB is missing or fails they are kept in
+memory. `DraftBar` shows the status, its problems, Save and Discard, and registers Undo, Redo, Save and
+Discard as commands (Design only); it is the one control added.
+
+**Saving** (`saveDraft(draft)`). A draft with errors is refused. In `npm run dev` each changed file is sent to
+`dev-save.ts`, a Vite plugin with `apply: 'serve'`, which writes only to a `.mscape.json` file that already
+exists below `models/mscape` (no new files, no links, no `..`), only content that parses as a JSON object and
+resolves with the other model files of its suite's folder as bases, only from a JSON `POST` whose origin is the
+dev server's, and writes the whole file or none. After a write the file is the draft's saved file. Vite then
+reloads the page, as it does for any change to a model file; the address and the draft are kept, so Design
+shows the same. In a built Studio each changed file is downloaded. The text is `serializeFile(json)` (two-space
+JSON and a newline, as most files are); `saveDraft` takes another `serialize`, for the editing core's.
+
+**Run runs the draft** (`runModelOf`). With no errors the draft is compiled from its files and run, and the top
+bar says "Running the draft"; with errors the saved model runs and says so. A change of the draft restarts Run.
+
+**Choices.** Files are not formatted with Prettier (see the questions above). Saved files not saved by an
+editor's serializer may differ in layout from the original. The Library and addresses now find a model by its
+place in its suite, not by its name, so that a saved label does not lose the model.
+
+# Editing core: what was built
+
+Status: **built** (2026-11-26), by session `edit-core`, on "What an edit changes", "Operations" and "Files
+on disk" above. In `@metascape/spec`: `packages/spec/src/edit/`, and origins in `metamodel/resolve.ts`.
+
+**Origins.** `resolveModelWithOrigins(source, { bases })` gives the same model as `resolveModel` and
+`origins`: for every path of the flat model (each key of each object, down to arrays and values, which are
+not divided), the `file` (model ID), the `keys` in that file (`['replace', 'agents.sugarCell.acts.growBack',
+'targets']`), the path it is `defined` at before agent types are made flat (an overlay's paths), and, for an
+inherited element, `inheritedFrom` (the type's path, `person`). Checked over every model in the repo.
+
+**Editing.** `openModel({ text, bases })` resolves the model being designed (bases as text or JSON) and gives
+`model` and `origins`; `applyEdit(open, edit)` gives `{ ok: true, text, file, added? }` (the changed file as
+text and JSON, and the path of an added element) or `{ ok: false, reason }`. The caller opens the result again
+and checks it. Edits, all by flat paths: `set` (a field, or a whole element that is there), `add` (to a record,
+the ID made from the label), `remove` (an element or a field), `addAct` (after an act, or between it and one
+of its targets), `connect`, `disconnect`, `removeAct` (with the lines into it), `orderRootActs`.
+
+- Plain files are edited in place; in an overlay a base's element becomes a `replace` (or `add`, for a field
+  the base lacks) at the path of what changed, or a `remove`; what the overlay adds or replaces is edited in
+  its entry. Removing an overlay's `replace` entry removes the base's element too.
+- What a type inherits is edited where it is defined, and what it names of the type it is seen in
+  (`citizen.calm`) is written in the defining type's terms (`person.calm`). What is added to a type is its own.
+- A new act's `selected`, if not given, is the selection of the act it follows (that act, if it is a root
+  act, select or create; else its `selected`). A new ID is unique among the record and the records of the
+  types that extend its type (`walk2` on a cop, whose `walk` is inherited).
+- `connect` refuses a loop, a line into a root act, and a line between acts defined in different types.
+- `orderRootActs` in a plain file moves each root act with the acts written after it (and rewrites
+  `execution.rules` if there is one); where root acts come from a base or a parent type, only the rules can be
+  ordered, by the agent's own `execution.rules`.
+- An edit whose file would not resolve is refused with the resolver's message.
+
+**Text.** `printJson(json, text?)` lays a file out. With the file's text, an unchanged file is the same bytes
+(checked over every `*.mscape.json`), keys keep their order, and what did not change keeps its line breaks;
+what is new is laid out as Prettier lays out JSON with the repo's `.prettierrc.json`, and a file Prettier laid
+out stays Prettier's. The layout is Prettier's JSON printer redone (fits, propagated breaks, filled numbers,
+kept blank lines), so it is the same in the browser with no formatter; the tests check it against Prettier
+on every model file. New keys go in the order the files use (see the questions). `saveDraft` can take
+`(json) => printJson(json, savedText)` as its `serialize`, which needs the saved text of each file: the
+catalogue gives JSON only.
+
+**References.** `referencesTo(model, path)` lists the fields (`agents.individual.acts.transmitted.inputs[0]
+.evaluate`) that name an element or anything within it, from outside it: targets, selections, attributes,
+options, evaluates, agents, spaces, the rule order, a default option, a space's dimensions.
+`indexReferences(model)` builds the index once. Studio's `relations.ts` stays as it is: it relates acts to
+what their fields show, for highlighting; this is every field that names an element, for removing.
+
+**Not built.** Renaming IDs, overriding an inherited element in one type, and moving an element to another
+record (an act added after a group's member goes into the agent's acts, not the group).
+
+# Editing UI: what was built
+
+Status: **built** (2026-11-26), on "Editing in Design" above, the editing core and the drafts. In
+`apps/studio/src/design`: `editor.ts` (`ModelEditor`), `edit-ui.tsx` (the picker, label text, adding acts,
+refusals), `ItemSheet.tsx`, `Hierarchy.tsx`, `ActGraph.tsx`, `choices.ts`, `paths.ts`, `structure.ts`.
+
+**One way in.** Design opens the draft's own file with `openModel` after each change (`ModelEditor.of`); every
+control makes `applyEdit` edits on it, chained when one gesture is several edits, and the result goes into the
+draft with one `draft.set`, so each gesture is one undo step. A draft that does not resolve is shown as the last
+model that did, and nothing is edited until it is undone or discarded. A refused edit says why in a note under
+where it was tried, until the next click.
+
+**File text.** The catalogue gives each source file a `loadText` (a `?raw` glob, `modelTexts`, looked up by the
+same path as the file's JSON, so a suite still reads only its own folder). A draft holds each file's saved text;
+`draft.textAt(path)` is `printJson(json, savedText)`, which both editing and `saveDraft` use, and a save makes the
+written text the saved text. Checked: an edit saves as a one-line diff, and undoing it and saving again gives the
+same bytes. The dev endpoint gave a plain file the other files of its folder as bases, and refused Epidemic,
+whose variants share its ID; it now gives bases to an overlay only, as the catalogue does.
+
+**Acts in the graph.**
+
+- A field (or an operator's symbol) is changed by clicking it again once it is selected, or by a double click: a
+  list of what fits there, filtered by typing. For a value: the options of the states the act names, the
+  attributes of the act's selection and of each selection upstream (choosing another selection's attribute
+  names it), parameters, the rule's evaluates and the library's constants; a typed number, `true`, `false` or
+  quoted text is a literal. For an attribute: the selection's attributes and the parameters. For a function:
+  logical ones for a query, all for an evaluate; its inputs are kept, and padded where it needs more. Agents,
+  spaces, and the selections upstream where those are named.
+- An act's selection is changed the same way in its header. A double click on the header edits its label and
+  description; the rule's title and an evaluate's name are its label.
+- A selected block has a handle under it: a click adds an act after it (query, evaluate, set, select, create,
+  all, any, none, move, die, leave), a drag to another block connects them. A selected line has `+` (an act
+  between) and `×` (remove the line). Backspace or Delete removes the selection.
+- The layout is redone after each change; nothing is placed by hand.
+
+**Structure in the hierarchy.** Each group of an agent, scape, space or style has `+` on its heading (an empty
+group shows on the selected item): a row with the kind and a label, Enter adds. The selected item has `×`, and
+its own fields under it: label and description; an attribute's type, default, min and max, or options and
+default option; a space's kind, dimensions, border and neighborhood. An agent's rules are put in order by
+dragging them, or with Alt+↑ and Alt+↓.
+
+**Where elements come from.** From `origins`: an element from a base is muted in the hierarchy and its block's
+border is dashed, with "From <base>" (or "Changed here, from <base>") in the tooltip; an inherited one has
+`↰ <type>` beside its kind in both places.
+
+**Problems.** Each diagnostic is placed by its path (`placeOf`): on the field it names (an underline, red or
+amber, the message in its tooltip), else as a dot in the block's header; in the hierarchy as a dot on the item,
+an act's on the rule whose graph holds it, and a faint dot on a closed item holding one.
+
+**Checked** in `npm run dev`, dark and light, at 1728 px and at 900 px (the browser was fullscreen, so the narrow
+window was the page held to 900 px): Epidemic's Transmission (a set's option), Sugarscape II-2 (the growback's
+function and an input, written into the overlay's `add` entry), Civil Violence I's `person` (a query added to
+the inherited walk, which the cop's walk shows too) and citizenStyle's `look` (a colour). Each ran in Run as the
+draft and was undone; `git diff models/` is empty.
+
+**Not built.** Editing a schedule's start, interval, priority and pick, a cause's result, a build act's agents,
+multi-values, vectors (shown, not edited), a border that follows an attribute, a style's kind, an agent's
+`extends` and `abstract`, groups, and the number of a space's dimensions. Method acts show as before.

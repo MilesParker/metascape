@@ -22,8 +22,15 @@ import {
   type SuiteEntry,
 } from '@metascape/spec';
 import type { Suite } from './catalog';
-import { fromMscape } from './mscape';
-import { jsonFiles, methodFiles, modules, type SuiteSource } from './suites';
+import { fromMscape, type SourceFile } from './mscape';
+import {
+  jsonFiles,
+  methodFiles,
+  modules,
+  repoPathOf,
+  textLoader,
+  type SuiteSource,
+} from './suites';
 
 interface Parsed {
   readonly folder: string;
@@ -88,14 +95,45 @@ export function methodsOf(folder: string): Promise<MethodImplementations> {
   );
 }
 
-/** Every file of a kind in a suite's folder: what overlays may build on. */
-function filesOf(source: Parsed, extension: string): Promise<unknown[]> {
+/** Every file of a kind in a suite's folder, with its path in the repo: what overlays may build on. */
+function sourceFilesOf(source: Parsed, extension: string): Promise<SourceFile[]> {
   const prefix = `${source.folder}/`;
   return Promise.all(
     Object.entries(jsonFiles)
       .filter(([file]) => file.startsWith(prefix) && file.endsWith(extension))
-      .map(([, load]) => load()),
+      .map(async ([file, load]) => ({
+        path: repoPathOf(file),
+        json: await load(),
+        loadText: textLoader(file),
+      })),
   );
+}
+
+/** The files of a kind in a suite's folder, without their paths. */
+async function filesOf(source: Parsed, extension: string): Promise<unknown[]> {
+  return (await sourceFilesOf(source, extension)).map((file) => file.json);
+}
+
+/**
+ * A model's own file and the files of its chain of bases, nearest first, among
+ * the model files of its suite's folder: nothing outside the folder is read.
+ * A base that is not there ends the chain (resolving the model reports it).
+ */
+function chainOf(own: SourceFile, all: readonly SourceFile[]): SourceFile[] {
+  const byId = new Map<string, SourceFile>();
+  for (const file of all) {
+    const id = (file.json as { id?: unknown } | null)?.id;
+    if (typeof id === 'string' && !byId.has(id)) byId.set(id, file);
+  }
+  const chain = [own];
+  for (let file = own; chain.length <= all.length;) {
+    const base = (file.json as { extends?: unknown } | null)?.extends;
+    const next = typeof base === 'string' ? byId.get(base) : undefined;
+    if (!next || chain.includes(next)) break;
+    chain.push(next);
+    file = next;
+  }
+  return chain;
 }
 
 /**
@@ -127,6 +165,12 @@ export async function loadSuite(found: SuiteSource): Promise<Suite> {
   /** The model files of the folder, which an overlay finds its bases among; read only for an overlay. */
   const basesFor = (file: unknown) =>
     isOverlay(file) ? (bases ??= filesOf(source, '.mscape.json')) : [];
+  let modelFiles: Promise<SourceFile[]> | undefined;
+  /** The files of the model's chain: its own, and its bases' if it is an overlay. */
+  const chainFor = async (own: SourceFile): Promise<SourceFile[]> =>
+    isOverlay(own.json)
+      ? chainOf(own, await (modelFiles ??= sourceFilesOf(source, '.mscape.json')))
+      : [own];
   const mviews = new Map<string, Promise<MView>>();
   const mviewIn = (file: string): Promise<MView> => {
     let found = mviews.get(file);
@@ -169,10 +213,17 @@ export async function loadSuite(found: SuiteSource): Promise<Suite> {
           runSpecOf(entry),
         ]);
         const model = resolveModel(file, { bases: await basesFor(file) });
+        const own = inFolder(source, entry.file);
+        const files = await chainFor({
+          path: repoPathOf(own),
+          json: file,
+          loadText: textLoader(own),
+        });
         // The methods of the suite's methods folder, by name (R21): what its method
         // acts run and the value methods its evaluates may call.
         const methods = await suiteMethods();
         return fromMscape(model, {
+          files,
           provenance: provenanceOf(suite, entry),
           ...(mview && { mview }),
           ...(runSpecs.length > 0 && { runSpecs }),

@@ -1,0 +1,484 @@
+// SPDX-License-Identifier: EPL-2.0
+//
+// The pieces Design edits with: a refused edit's reason where it was tried, a
+// field's values to choose from, an act's label and description as text, and
+// the acts that can be added after another.
+import type { Edit, FlowNode, Input } from '@metascape/spec';
+import { Command } from 'cmdk';
+import { Check } from 'lucide-react';
+import { createContext, useContext, useEffect, useState, type ReactElement } from 'react';
+import { create } from 'zustand';
+import { Popover, PopoverAnchor, PopoverContent } from '../ui/primitives';
+import { agentOfSelection, choicesFor, inputsFor, literalOf, selectionsUpstream } from './choices';
+import type { ModelEditor, Outcome, Step } from './editor';
+import type { ActOwner, ModelOutline } from './outline';
+import { actPath, actsPath } from './paths';
+import type { Slot } from './reading';
+
+/** A place on screen, from an element's bounding box. */
+export type Spot = Readonly<{ x: number; y: number; w: number; h: number }>;
+export const spotOf = (element: Element): Spot => {
+  const box = element.getBoundingClientRect();
+  return { x: box.left, y: box.top, w: box.width, h: box.height };
+};
+
+/** The editor of the model shown, if its draft resolves. */
+export const EditorContext = createContext<ModelEditor | undefined>(undefined);
+export const useEditor = (): ModelEditor | undefined => useContext(EditorContext);
+
+// ───────────────────────────── Refusals ─────────────────────────────
+
+interface RefusalState {
+  readonly refusal: { readonly text: string; readonly at: Spot; readonly id: number } | undefined;
+  show(text: string, at: Spot): void;
+  clear(): void;
+}
+
+let refusals = 0;
+const useRefusal = create<RefusalState>((set) => ({
+  refusal: undefined,
+  show: (text, at) => set({ refusal: { text, at, id: ++refusals } }),
+  clear: () => set({ refusal: undefined }),
+}));
+
+/** Says why an edit was refused, at the place it was tried. */
+export function refuse(reason: string, at: Spot): void {
+  useRefusal.getState().show(reason, at);
+}
+
+/** Makes edits; a refusal is shown at `at`. Gives the outcome. */
+export function attempt(
+  editor: ModelEditor | undefined,
+  at: Spot,
+  ...edits: readonly Step[]
+): Outcome {
+  if (!editor) {
+    const outcome = {
+      ok: false,
+      reason: 'The draft does not resolve: undo or discard it',
+    } as const;
+    refuse(outcome.reason, at);
+    return outcome;
+  }
+  const outcome = editor.apply(...edits);
+  if (!outcome.ok) refuse(outcome.reason, at);
+  else useRefusal.getState().clear();
+  return outcome;
+}
+
+/** The last refused edit's reason, under where it was tried, until the next click. */
+export function RefusalNote(): ReactElement | null {
+  const refusal = useRefusal((state) => state.refusal);
+  const clear = useRefusal((state) => state.clear);
+  useEffect(() => {
+    if (!refusal) return;
+    const timer = setTimeout(clear, 8000);
+    const away = () => clear();
+    addEventListener('pointerdown', away, { once: true, capture: true });
+    return () => {
+      clearTimeout(timer);
+      removeEventListener('pointerdown', away, { capture: true });
+    };
+  }, [refusal, clear]);
+  if (!refusal) return null;
+  const { at } = refusal;
+  return (
+    <div
+      role="alert"
+      className="fixed z-50 max-w-[360px] rounded-md border border-danger/50 bg-raised px-2.5 py-1.5 text-xs text-fg shadow-pop"
+      style={{
+        left: Math.max(8, Math.min(at.x, innerWidth - 368)),
+        top: at.y + at.h + 6 > innerHeight - 60 ? at.y - 40 : at.y + at.h + 6,
+      }}
+    >
+      {refusal.text}
+    </div>
+  );
+}
+
+// ───────────────────────────── Popovers ─────────────────────────────
+
+const ITEM =
+  'flex cursor-default items-center gap-2 rounded-md px-2 py-1 text-[13px] text-fg data-[selected=true]:bg-accent-soft';
+const HEADING =
+  '[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-0.5 [&_[cmdk-group-heading]]:text-2xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-faint';
+
+/** A popover at a place on screen. */
+function At({
+  spot,
+  onClose,
+  children,
+  className,
+}: {
+  readonly spot: Spot;
+  readonly onClose: () => void;
+  readonly children: ReactElement;
+  readonly className?: string;
+}): ReactElement {
+  return (
+    <Popover open onOpenChange={(open) => !open && onClose()}>
+      <PopoverAnchor asChild>
+        <div
+          className="pointer-events-none fixed"
+          style={{ left: spot.x, top: spot.y, width: spot.w, height: spot.h }}
+        />
+      </PopoverAnchor>
+      <PopoverContent align="start" sideOffset={4} className={className ?? 'w-[280px] p-0'}>
+        {children}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** What a field of an act being changed is: where it is and what is there. */
+export interface FieldEdit {
+  readonly owner: ActOwner;
+  readonly node: FlowNode;
+  readonly slot: Slot;
+  readonly spot: Spot;
+}
+
+/** The edits that give an act's field a new value. */
+function editsFor(
+  outline: ModelOutline,
+  owner: ActOwner,
+  node: FlowNode,
+  slot: Slot,
+  value: unknown,
+): Edit[] {
+  const path = actPath(owner.key, node.id);
+  const act = node.act as unknown as Record<string, unknown>;
+  if (slot.role === 'function') {
+    const fn = outline.functions.get(value as string);
+    const inputs = (act['inputs'] as Input[] | undefined) ?? [];
+    const next = inputsFor(fn, inputs);
+    const edits: Edit[] = [{ kind: 'set', path: `${path}.function`, value }];
+    if (JSON.stringify(next) !== JSON.stringify(inputs))
+      edits.push(
+        next.length > 0
+          ? { kind: 'set', path: `${path}.inputs`, value: next }
+          : { kind: 'remove', path: `${path}.inputs` },
+      );
+    return edits;
+  }
+  if (slot.index !== undefined) {
+    const list = [...((act[slot.field] as unknown[] | undefined) ?? [])];
+    list[slot.index] = value;
+    return [{ kind: 'set', path: `${path}.${slot.field}`, value: list }];
+  }
+  return [{ kind: 'set', path: `${path}.${slot.field}`, value }];
+}
+
+/** The values that fit a field, to choose one; for a value, what is typed is a literal. */
+export function FieldPicker({
+  edit,
+  outline,
+  evaluates,
+  onClose,
+}: {
+  readonly edit: FieldEdit;
+  readonly outline: ModelOutline;
+  readonly evaluates: readonly FlowNode[];
+  readonly onClose: () => void;
+}): ReactElement {
+  const editor = useEditor();
+  const { owner, node, slot, spot } = edit;
+  const [search, setSearch] = useState('');
+  if (slot.role === 'label') return <ActText edit={edit} onClose={onClose} />;
+  const choices = choicesFor(outline, owner, node, slot, evaluates);
+  const groups = [...new Set(choices.map((choice) => choice.group))];
+  const literal = slot.role === 'value' ? literalOf(search) : undefined;
+  const choose = (value: unknown) => {
+    onClose();
+    attempt(editor, spot, ...editsFor(outline, owner, node, slot, value));
+  };
+  return (
+    <At spot={spot} onClose={onClose}>
+      <Command label="Values" loop>
+        <Command.Input
+          autoFocus
+          value={search}
+          onValueChange={setSearch}
+          placeholder={slot.role === 'value' ? 'Find, or type a value' : 'Find'}
+          className="h-9 w-full border-b border-line bg-transparent px-3 text-[13px] outline-none placeholder:text-faint"
+        />
+        <Command.List className="max-h-[320px] overflow-auto p-1 scrollbar-thin">
+          {literal && (
+            <Command.Group heading="Value" className={HEADING} forceMount>
+              <Command.Item
+                forceMount
+                value={`literal ${search}`}
+                onSelect={() => choose(literal)}
+                className={ITEM}
+              >
+                <span className="font-mono">
+                  {typeof literal.literal === 'string'
+                    ? `"${literal.literal}"`
+                    : String(literal.literal)}
+                </span>
+              </Command.Item>
+            </Command.Group>
+          )}
+          <Command.Empty className="px-3 py-4 text-center text-xs text-muted">None</Command.Empty>
+          {groups.map((group) => (
+            <Command.Group key={group} heading={group} className={HEADING}>
+              {choices
+                .filter((choice) => choice.group === group)
+                .map((choice, i) => (
+                  <Command.Item
+                    key={i}
+                    value={`${group} ${choice.label} ${choice.hint ?? ''} ${i}`}
+                    onSelect={() => choose(choice.value)}
+                    className={ITEM}
+                  >
+                    <span className="min-w-0 flex-1 truncate">{choice.label}</span>
+                    {choice.hint && (
+                      <span className="shrink-0 font-mono text-2xs text-faint">{choice.hint}</span>
+                    )}
+                    {choice.current && <Check className="size-3.5 shrink-0 text-muted" />}
+                  </Command.Item>
+                ))}
+            </Command.Group>
+          ))}
+        </Command.List>
+      </Command>
+    </At>
+  );
+}
+
+/** A text field that commits on Enter or when left, and puts back what was there on Escape. */
+export function TextField({
+  value,
+  placeholder,
+  onCommit,
+  multiline,
+  autoFocus,
+  className,
+  label,
+}: {
+  readonly value: string;
+  readonly placeholder?: string;
+  readonly onCommit: (value: string, element: Element) => void;
+  readonly multiline?: boolean;
+  readonly autoFocus?: boolean;
+  readonly className?: string;
+  readonly label: string;
+}): ReactElement {
+  const [text, setText] = useState(value);
+  const [shown, setShown] = useState(value);
+  if (shown !== value) {
+    setShown(value);
+    setText(value);
+  }
+  const commit = (element: Element) => {
+    if (text !== value) onCommit(text, element);
+  };
+  const props = {
+    'aria-label': label,
+    value: text,
+    placeholder,
+    autoFocus,
+    className:
+      className ??
+      'w-full rounded-md border border-line bg-surface px-2 py-1 text-[13px] text-fg placeholder:text-faint focus:border-accent focus:outline-none',
+    onChange: (event: { target: { value: string } }) => setText(event.target.value),
+    onBlur: (event: { currentTarget: Element }) => commit(event.currentTarget),
+    onKeyDown: (event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      if (event.key === 'Escape') {
+        setText(value);
+        event.currentTarget.blur();
+        event.stopPropagation();
+      } else if (event.key === 'Enter' && (!multiline || event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        commit(event.currentTarget);
+        event.currentTarget.blur();
+      }
+    },
+  };
+  return multiline ? <textarea rows={3} {...props} /> : <input {...props} />;
+}
+
+/** The edit that sets a text field of an element, or takes it away when it is emptied. */
+export function textEdit(
+  path: string,
+  field: string,
+  text: string,
+  had: boolean,
+): Edit | undefined {
+  const value = text.trim();
+  const at = path === '' ? field : `${path}.${field}`;
+  if (value === '') return had ? { kind: 'remove', path: at } : undefined;
+  return { kind: 'set', path: at, value };
+}
+
+/** An act's label and description, as text. */
+export function ActText({
+  edit,
+  onClose,
+}: {
+  readonly edit: Omit<FieldEdit, 'slot'>;
+  readonly onClose: () => void;
+}): ReactElement {
+  const editor = useEditor();
+  const { owner, node, spot } = edit;
+  const path = actPath(owner.key, node.id);
+  const commit = (field: 'label' | 'description', text: string, element: Element) => {
+    const change = textEdit(path, field, text, node.act[field] !== undefined);
+    if (change) attempt(editor, spotOf(element), change);
+  };
+  return (
+    <At spot={spot} onClose={onClose} className="w-[300px] space-y-2 p-2">
+      <div className="space-y-2">
+        <TextField
+          label="Label"
+          placeholder="Label"
+          autoFocus
+          value={node.act.label ?? ''}
+          onCommit={(text, element) => commit('label', text, element)}
+        />
+        <TextField
+          label="Description"
+          placeholder="Description"
+          multiline
+          value={node.act.description ?? ''}
+          onCommit={(text, element) => commit('description', text, element)}
+        />
+      </div>
+    </At>
+  );
+}
+
+// ───────────────────────────── Adding acts ─────────────────────────────
+
+/** The acts that can be added after another, in the order offered. */
+const ADDABLE = [
+  'query',
+  'evaluate',
+  'set',
+  'select',
+  'create',
+  'all',
+  'any',
+  'none',
+  'move',
+  'die',
+  'leave',
+] as const;
+
+/** A new act of a kind, to follow `after`, with fields to start from; or why there can be none. */
+function newAct(
+  kind: (typeof ADDABLE)[number],
+  outline: ModelOutline,
+  owner: ActOwner,
+  after: FlowNode,
+): Record<string, unknown> | string {
+  const selecting = after.role === 'root' || after.role === 'select' || after.role === 'create';
+  const selection = selecting
+    ? after
+    : owner.graph.nodes.get((after.act as { selected?: string }).selected ?? '');
+  const agent = agentOfSelection(owner, selection);
+  const attributes = [...outline.attributes.values()].filter(
+    (info) => info.ownerKind !== 'space' && info.ownerPath === agent,
+  );
+  const first = attributes[0];
+  const valueFor = (info: typeof first): Input => {
+    if (!info) return { literal: 0 };
+    const decl = info.decl;
+    if (decl.type === 'state') return { option: `${info.ref}.${Object.keys(decl.options)[0]}` };
+    if (decl.type === 'boolean') return { constant: 'true' };
+    if (decl.type === 'symbol') return { literal: '' };
+    return { literal: 0 };
+  };
+  const someAgent = owner.agent !== '' ? owner.agent : [...outline.agents.keys()].find((p) => p);
+  switch (kind) {
+    case 'query':
+      return {
+        kind,
+        function: 'equal',
+        inputs: [first ? { attribute: first.ref } : { literal: 0 }, valueFor(first)],
+      };
+    case 'evaluate': {
+      const numeric = attributes.find(
+        (info) => info.decl.type === 'integer' || info.decl.type === 'real',
+      );
+      return {
+        kind,
+        function: 'add',
+        inputs: [numeric ? { attribute: numeric.ref } : { literal: 0 }, { literal: 0 }],
+      };
+    }
+    case 'set':
+      if (!first) return 'The selection has no attributes to set';
+      return { kind, attribute: first.ref, parameter: valueFor(first) };
+    case 'select':
+    case 'create':
+      if (!someAgent) return 'The model has no agents';
+      return kind === 'select'
+        ? { kind, agent: someAgent }
+        : { kind, agent: someAgent, agentCount: { literal: 1 } };
+    case 'move': {
+      const destination = [...selectionsUpstream(after), ...(selecting ? [after] : [])].find(
+        (n) => n.role === 'select',
+      );
+      if (!destination) return 'A move goes to a selection: add a select first';
+      return { kind, destination: destination.id };
+    }
+    default:
+      return { kind };
+  }
+}
+
+/** The kinds of act to add after an act, or between it and one of its targets. */
+export function AddActMenu({
+  owner,
+  outline,
+  after,
+  before,
+  spot,
+  onAdded,
+  onClose,
+}: {
+  readonly owner: ActOwner;
+  readonly outline: ModelOutline;
+  readonly after: FlowNode;
+  readonly before?: FlowNode | undefined;
+  readonly spot: Spot;
+  readonly onAdded: (path: string) => void;
+  readonly onClose: () => void;
+}): ReactElement {
+  const editor = useEditor();
+  const add = (kind: (typeof ADDABLE)[number]) => {
+    onClose();
+    const act = newAct(kind, outline, owner, after);
+    if (typeof act === 'string') {
+      refuse(act, spot);
+      return;
+    }
+    const outcome = attempt(editor, spot, {
+      kind: 'addAct',
+      acts: actsPath(owner.key),
+      after: after.id,
+      before: before?.id,
+      act,
+    });
+    if (outcome.ok && outcome.added) onAdded(outcome.added);
+  };
+  return (
+    <At spot={spot} onClose={onClose} className="w-[180px] p-0">
+      <Command label="Add an act" loop>
+        <Command.Input
+          autoFocus
+          placeholder="Add"
+          className="h-8 w-full border-b border-line bg-transparent px-3 text-[13px] outline-none placeholder:text-faint"
+        />
+        <Command.List className="max-h-[300px] overflow-auto p-1 scrollbar-thin">
+          {ADDABLE.map((kind) => (
+            <Command.Item key={kind} value={kind} onSelect={() => add(kind)} className={ITEM}>
+              <span className="font-mono text-xs">{kind}</span>
+            </Command.Item>
+          ))}
+        </Command.List>
+      </Command>
+    </At>
+  );
+}

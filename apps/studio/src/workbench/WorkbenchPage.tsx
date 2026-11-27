@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: EPL-2.0
 import { useLoaderData, useNavigate } from '@tanstack/react-router';
 import { ChevronLeft, LogOut, X } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { Group, Panel, Separator, type PanelImperativeHandle } from 'react-resizable-panels';
 import { pathPosition, shortName } from '../catalog';
+import { DraftBar } from '../drafts/DraftBar';
+import type { Draft } from '../drafts/draft';
+import { useOptionalDraftState } from '../drafts/registry';
+import { runModelOf, type RunModel } from '../drafts/run-model';
 import { useCommands, type Command } from '../lib/commands';
 import { cn } from '../lib/cn';
 import { readLocal, writeLocal } from '../lib/storage';
@@ -361,7 +365,15 @@ function worldShare(sideBySide: boolean): number {
   return Math.round(Math.max(35, Math.min(75, share)));
 }
 
-function Workbench({ session }: { readonly session: Session }): ReactElement {
+function Workbench({
+  session,
+  draft,
+  run,
+}: {
+  readonly session: Session;
+  readonly draft: Draft | undefined;
+  readonly run: RunModel | undefined;
+}): ReactElement {
   const { entry, present } = session;
   const { model } = useLoaderData({ from: '/models/$modelId' });
   // Design shows mscape models; coded models have no model to show.
@@ -417,6 +429,7 @@ function Workbench({ session }: { readonly session: Session }): ReactElement {
     <TopBar
       actions={
         <>
+          {draft && <DraftBar draft={draft} mode="run" notice={run?.problem} />}
           <ExportMenu session={session} />
           {wide && (
             <Tip label="Hide everything but the model" keys="⇧P">
@@ -530,17 +543,27 @@ function Workbench({ session }: { readonly session: Session }): ReactElement {
 
 /** The Workbench for one model: loaded by the route, run by a session. */
 export function WorkbenchPage(): ReactElement {
-  const { entry, model } = useLoaderData({ from: '/models/$modelId' });
-  // A fresh session for each model.
-  return <WorkbenchFor key={entry.id} entry={entry} model={model} />;
+  const { entry, model, draft } = useLoaderData({ from: '/models/$modelId' });
+  const state = useOptionalDraftState(draft);
+  // A fresh session for each model, and for each change of its draft.
+  return (
+    <WorkbenchFor
+      key={`${entry.id}:${state?.revision ?? 0}`}
+      entry={entry}
+      model={model}
+      draft={draft}
+    />
+  );
 }
 
 function WorkbenchFor({
   entry,
   model,
+  draft,
 }: {
   readonly entry: Parameters<typeof useSession>[0];
   readonly model: Parameters<typeof useSession>[1];
+  readonly draft: Draft | undefined;
 }): ReactElement {
   const reset = useWorkbench((state) => state.reset);
   useEffect(() => {
@@ -550,6 +573,12 @@ function WorkbenchFor({
       document.title = 'Metascape Studio';
     };
   }, [entry, reset]);
-  const session = useSession(entry, model);
-  return <Workbench session={session} />;
+  // Run runs the draft when it has no errors: the model compiled from its files.
+  const state = useOptionalDraftState(draft);
+  const run = useMemo(
+    () => (draft && state ? runModelOf(draft, state, model) : undefined),
+    [draft, state, model],
+  );
+  const session = useSession(entry, run?.model ?? model);
+  return <Workbench session={session} draft={draft} run={run} />;
 }

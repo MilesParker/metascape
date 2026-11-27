@@ -83,6 +83,8 @@ export interface OutlineItem {
 export interface OutlineGroup {
   readonly title: string;
   readonly items: readonly OutlineItem[];
+  /** The record of the item's element the group shows (`attributes`, `acts`), where elements are added. */
+  readonly record?: string | undefined;
 }
 
 const labelOf = (decl: { label?: string | undefined }, id: string): string => decl.label ?? id;
@@ -205,7 +207,7 @@ export class ModelOutline {
       key,
       kind: 'style',
       label,
-      children: acts.length > 0 ? [{ title: 'Acts', items: acts }] : [],
+      children: [{ title: 'Acts', items: acts, record: 'acts' }],
     };
   }
 
@@ -219,7 +221,7 @@ export class ModelOutline {
       key,
       kind: space.kind,
       label,
-      children: attributes.length > 0 ? [{ title: 'Attributes', items: attributes }] : [],
+      children: [{ title: 'Attributes', items: attributes, record: 'attributes' }],
     };
   }
 
@@ -236,20 +238,23 @@ export class ModelOutline {
     this.agents.set(path, { label, decl });
     this.#note(key, label, parent);
     const groups: OutlineGroup[] = [];
-    const add = (title: string, items: readonly OutlineItem[]) => {
-      if (items.length > 0) groups.push({ title, items });
+    // Every record is listed, so that elements can be added to an empty one.
+    const add = (title: string, items: readonly OutlineItem[], record: string) => {
+      groups.push({ title, items, record });
     };
     const isScape = !('kind' in decl) || decl.kind !== 'agent';
     add(
       isScape ? 'Parameters' : 'Attributes',
       this.#attributes(decl.attributes, path, isScape ? 'scape' : 'agent', key),
+      'attributes',
     );
-    add('Acts', this.#acts(path, path, label, decl.acts, key, termOf));
+    add('Acts', this.#acts(path, path, label, decl.acts, key, termOf), 'acts');
     add(
       'Styles',
       Object.entries(decl.styles ?? {}).map(([styleId, style]) =>
         this.#style(path, styleId, style, key, termOf),
       ),
+      'styles',
     );
     if (isScape) {
       const scape = decl as Scape;
@@ -258,6 +263,7 @@ export class ModelOutline {
         Object.entries(scape.spaces ?? {}).map(([spaceId, space]) =>
           this.#space(join(path, spaceId), space, key),
         ),
+        'spaces',
       );
       add(
         'Value layers',
@@ -267,12 +273,14 @@ export class ModelOutline {
           this.#note(layerKey, layerLabel, key);
           return { key: layerKey, kind: 'layer', label: layerLabel, children: [] };
         }),
+        'valueLayers',
       );
       add(
         'Agents',
         Object.entries(scape.agents ?? {}).map(([agentId, agent]) =>
           this.#agent(agent, join(path, agentId), agent.kind, termOf, key),
         ),
+        'agents',
       );
     }
     return { key, kind, label, children: groups };

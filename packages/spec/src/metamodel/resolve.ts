@@ -64,6 +64,71 @@ export interface ResolveOptions {
   readonly bases?: readonly unknown[] | undefined;
 }
 
+/**
+ * Where an element or field of a flat model is written: the file, the keys
+ * from that file's root down to it, and the path it has in the model before
+ * agent types are made flat. For an element of a plain file the keys are its
+ * path; for one an overlay adds or replaces they start with the entry
+ * (`['replace', 'agents.sugarCell.acts.growBack', 'targets']`); for one an
+ * agent type inherits they lead to the parent type's element.
+ */
+export interface Origin {
+  /** The model ID of the file. */
+  readonly file: string;
+  readonly keys: readonly string[];
+  /**
+   * The path in the model before agent types are made flat, which is what an
+   * overlay's paths address: the flat path, or for an inherited element the
+   * path of the parent type's element.
+   */
+  readonly defined: string;
+  /** For an inherited element, the path of the agent type that defines it (`person`). */
+  readonly inheritedFrom?: string | undefined;
+}
+
+/**
+ * The origin of every path of a flat model: the model's root (`''`), each key
+ * of each object below it (`agents.person.acts.walk.targets`), down to arrays
+ * and values, which are not divided further.
+ */
+export type Origins = ReadonlyMap<string, Origin>;
+
+/** A path of the model and a key in it. */
+const pathTo = (path: string, key: string) => (path === '' ? key : `${path}.${key}`);
+
+/** Notes the origin of a value written in a file and of everything in it. */
+function record(
+  origins: Map<string, Origin>,
+  value: unknown,
+  path: string,
+  file: string,
+  keys: readonly string[],
+): void {
+  origins.set(path, { file, keys, defined: path });
+  if (!isPlain(value)) return;
+  for (const [key, member] of Object.entries(value)) {
+    record(origins, member, pathTo(path, key), file, [...keys, key]);
+  }
+}
+
+/** Forgets the origins of a path and of everything below it. */
+function forget(origins: Map<string, Origin>, path: string): void {
+  for (const key of [...origins.keys()]) {
+    if (key === path || key.startsWith(`${path}.`)) origins.delete(key);
+  }
+}
+
+/** Gives a path the origins of another and of everything below it, as inherited from a type. */
+function inherit(origins: Map<string, Origin>, from: string, to: string, type: string): void {
+  for (const [key, origin] of [...origins]) {
+    if (key !== from && !key.startsWith(`${from}.`)) continue;
+    origins.set(`${to}${key.slice(from.length)}`, {
+      ...origin,
+      inheritedFrom: origin.inheritedFrom ?? type,
+    });
+  }
+}
+
 type Plain = Record<string, unknown>;
 
 /** A copy of JSON, so that what is resolved never changes the file it came from. */
@@ -130,6 +195,26 @@ export function resolveModel(source: unknown, options: ResolveOptions = {}): Mod
 }
 
 /**
+ * Like {@link resolveModel}, and says where each path of the flat model is
+ * written ({@link Origins}): which file, and where in it.
+ */
+export function resolveModelWithOrigins(
+  source: unknown,
+  options: ResolveOptions = {},
+): { model: Model; origins: Origins } {
+  const origins = new Map<string, Origin>();
+  const merged = applyOverlays(
+    source,
+    indexBases(options.bases ?? [], MODEL_OVERLAY),
+    [],
+    MODEL_OVERLAY,
+    origins,
+  );
+  const model = parseModel(resolveTypes(clone(merged), origins));
+  return { model, origins };
+}
+
+/**
  * Applies a file's chain of overlays, giving the plain object it stands for
  * with no root `extends`, not yet checked for shape. The bases are found by
  * `id` among `options.bases`; the source and the bases are never changed.
@@ -173,13 +258,17 @@ function applyOverlays(
   bases: Map<string, unknown>,
   chain: string[],
   kind: OverlayKind,
+  origins?: Map<string, Origin>,
 ): Plain {
   const noun = kind.noun;
   if (!isPlain(source)) {
     fail(`(${noun})`, [{ path: '', message: `A ${noun} file is an object` }]);
   }
   const file = typeof source['id'] === 'string' ? source['id'] : `(${noun})`;
-  if (!('extends' in source)) return source;
+  if (!('extends' in source)) {
+    if (origins) record(origins, source, '', file, []);
+    return source;
+  }
   const ENVELOPE = envelope(kind);
 
   const problems: Omit<Diagnostic, 'severity' | 'file'>[] = [];
@@ -227,10 +316,15 @@ function applyOverlays(
   }
   if (problems.length > 0) fail(file, problems);
 
-  const resolved = clone(applyOverlays(bases.get(base as string), bases, [...chain, file], kind));
+  const resolved = clone(
+    applyOverlays(bases.get(base as string), bases, [...chain, file], kind, origins),
+  );
   resolved['id'] = source['id'];
+  origins?.set('id', { file, keys: ['id'], defined: 'id' });
   for (const key of kind.text) {
-    if (typeof source[key] === 'string') resolved[key] = source[key];
+    if (typeof source[key] !== 'string') continue;
+    resolved[key] = source[key];
+    origins?.set(key, { file, keys: [key], defined: key });
   }
 
   // Removed first, then replaced, then added, each in the order written: a path can be removed
@@ -239,8 +333,10 @@ function applyOverlays(
     const at = `remove[${index}]`;
     const place = locate(resolved, path, at, problem);
     if (!place) return;
-    if (place.exists) delete place.parent[place.key];
-    else problem(at, `There is nothing at \`${path}\` to remove`);
+    if (place.exists) {
+      delete place.parent[place.key];
+      if (origins) forget(origins, path);
+    } else problem(at, `There is nothing at \`${path}\` to remove`);
   });
   for (const section of ['replace', 'add'] as const) {
     for (const [path, value] of Object.entries((source[section] as Plain | undefined) ?? {})) {
@@ -256,7 +352,13 @@ function applyOverlays(
         );
       } else if (section === 'add' && place.exists) {
         problem(at, `There is already something at \`${path}\`; to change it, use \`replace\``);
-      } else place.parent[place.key] = clone(value);
+      } else {
+        place.parent[place.key] = clone(value);
+        if (origins) {
+          forget(origins, path);
+          record(origins, value, path, file, [section, path]);
+        }
+      }
     }
   }
   if (problems.length > 0) fail(file, problems);
@@ -313,7 +415,11 @@ interface TypeNode {
 const ATTRIBUTE_FIELDS = new Set(['attribute', 'diffused', 'diffusionRate', 'evaporationRate']);
 const ATTRIBUTE_LISTS = new Set(['multiValue', 'attributes']);
 
-function rewriteReferences(value: unknown, from: string, to: string): unknown {
+/**
+ * What an inherited act or style names of the type `from` (`person.status`),
+ * made to name the same of `to` (`citizen.status`).
+ */
+export function rewriteReferences(value: unknown, from: string, to: string): unknown {
   const rewrite = (text: unknown) =>
     typeof text === 'string' && text.startsWith(`${from}.`)
       ? `${to}${text.slice(from.length)}`
@@ -329,7 +435,7 @@ function rewriteReferences(value: unknown, from: string, to: string): unknown {
   return result;
 }
 
-function resolveTypes(model: Plain): Plain {
+function resolveTypes(model: Plain, origins?: Map<string, Origin>): Plain {
   const file = typeof model['id'] === 'string' ? model['id'] : '(model)';
   const nodes = new Map<string, TypeNode>();
   const collect = (scape: Plain, prefix: string, at: string) => {
@@ -421,14 +527,49 @@ function resolveTypes(model: Plain): Plain {
     }
     node.holder[node.id] = flat;
     node.agent = flat;
+    if (origins) inheritOrigins(origins, node, parent, own);
   };
 
   for (const node of wanted) resolveNode(node, []);
   if (problems.length > 0) fail(file, problems);
 
   for (const node of wanted) {
-    if (node.agent['abstract'] === true) delete node.holder[node.id];
-    else delete node.agent['abstract'];
+    if (node.agent['abstract'] === true) {
+      delete node.holder[node.id];
+      if (origins) forget(origins, node.at);
+    } else {
+      delete node.agent['abstract'];
+      origins?.delete(`${node.at}.abstract`);
+    }
   }
   return model;
+}
+
+/**
+ * The origins of a type made flat: what it takes from its parent type is
+ * where the parent has it (already flat), and what it has of its own stays.
+ */
+function inheritOrigins(
+  origins: Map<string, Origin>,
+  node: TypeNode,
+  parent: TypeNode,
+  own: Plain,
+): void {
+  origins.delete(`${node.at}.extends`);
+  for (const section of ['attributes', 'acts', 'styles', 'execution'] as const) {
+    const fromParent = parent.agent[section];
+    if (!isPlain(fromParent)) continue;
+    const fromChild = isPlain(own[section]) ? own[section] : undefined;
+    const container = `${node.at}.${section}`;
+    if (!fromChild) {
+      const origin = origins.get(`${parent.at}.${section}`);
+      if (origin) {
+        origins.set(container, { ...origin, inheritedFrom: origin.inheritedFrom ?? parent.path });
+      }
+    }
+    for (const id of Object.keys(fromParent)) {
+      if (fromChild && Object.hasOwn(fromChild, id)) continue;
+      inherit(origins, `${parent.at}.${section}.${id}`, `${container}.${id}`, parent.path);
+    }
+  }
 }
