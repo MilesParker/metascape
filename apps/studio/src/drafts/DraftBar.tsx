@@ -88,7 +88,9 @@ export function DraftBar({
     try {
       const result = await saveDraft(draft);
       const names = result.paths.map((path) => path.slice(path.lastIndexOf('/') + 1)).join(', ');
-      toast(`${result.how === 'written' ? 'Saved' : 'Downloaded'} ${names}`);
+      toast(
+        `${result.how === 'written' ? 'Saved' : 'Downloaded'} ${names}${result.codeNotRenamed ? '. Method code is not renamed here.' : ''}`,
+      );
     } catch (error) {
       toast((error as Error).message, 'info');
     } finally {
@@ -134,6 +136,9 @@ export function DraftBar({
   const tooltip = [
     notice,
     state.behind.length > 0 ? 'The saved file changed since this draft was started.' : undefined,
+    !dev && state.codeRenames.length > 0
+      ? 'Method code is not renamed here: rename it by hand.'
+      : undefined,
     state.persistent ? undefined : 'The draft is kept until this page is closed.',
   ]
     .filter(Boolean)

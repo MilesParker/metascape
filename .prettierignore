@@ -4,3 +4,4 @@ package-lock.json
 LICENSE
 apps/studio/src/catalog/manifest.json
 .claude
+**/*.generated.ts

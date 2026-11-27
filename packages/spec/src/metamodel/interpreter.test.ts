@@ -473,20 +473,14 @@ describe('acts', () => {
     });
 
   it('runs a method implementation with the agent, its scape and the seeded random stream (R21)', () => {
-    const make = (run: MethodFunction) =>
+    const make = (run: MethodFunction<{ n: number }, { count: number }>) =>
       compileModel(methodModel({ kind: 'method', selected: 'step' }), {
         methods: new Map([['code', defineMethod(run)]]),
       });
     const root = new RootScape(
-      make((agent, scape, random) =>
-        agent.set(
-          'n',
-          (agent.get('n') as number) +
-            (scape.get('count') as number) +
-            random.int(0, 0) +
-            scape.period,
-        ),
-      ),
+      make((agent, scape, random) => {
+        agent.n += scape.count + random.int(0, 0) + scape.period;
+      }),
       { seed: 1 },
     );
     root.run(2);
@@ -494,7 +488,9 @@ describe('acts', () => {
     expect(value(membersOf(root, 'As')[0]!, 'n')).toBe(9);
     const draws = (seed: number) => {
       const run = new RootScape(
-        make((agent, _scape, random) => agent.set('n', random.int(1, 1000))),
+        make((agent, _scape, random) => {
+          agent.n = random.int(1, 1000);
+        }),
         { seed },
       );
       run.iterate();
@@ -504,7 +500,7 @@ describe('acts', () => {
   });
 
   it('does not evaluate a method body held in the model unless allowed (R21)', () => {
-    const body = "agent.set('n', agent.get('n') + 1);";
+    const body = 'agent.n += 1;';
     const model = methodModel({ kind: 'method', selected: 'step', body });
     expect(() => compileModel(model)).toThrow(MethodCodeError);
     expect(() => compileModel(model)).toThrow(/not run unless allowed: `a: code`/);
@@ -512,7 +508,14 @@ describe('acts', () => {
 
   it("runs the suite's implementation of the method's own name, and needs one (R21)", () => {
     const code = methodModel({ kind: 'method', selected: 'step' });
-    const seven = new Map([['code', defineMethod((agent) => agent.set('n', 7))]]);
+    const seven = new Map([
+      [
+        'code',
+        defineMethod<{ n: number }>((agent) => {
+          agent.n = 7;
+        }),
+      ],
+    ]);
     const given = new RootScape(compileModel(code, { methods: seven }), { seed: 1 });
     given.iterate();
     expect(value(membersOf(given, 'As')[0]!, 'n')).toBe(7);
@@ -536,17 +539,32 @@ describe('acts', () => {
     }
   });
 
+  it('sets attributes as properties through the run: coerced, and nothing else is set (R21)', () => {
+    const run = (body: string) => {
+      const root = new RootScape(
+        compileModel(methodModel({ kind: 'method', selected: 'step', body }), {
+          allowMethodBodies: true,
+        }),
+        { seed: 1 },
+      );
+      root.iterate();
+      return membersOf(root, 'As').map((a) => value(a, 'n'));
+    };
+    // An integer attribute truncates, as for a set act.
+    expect(run('agent.n = 2.7;')).toEqual([2, 2, 2]);
+    expect(run('agent.n = agent.id; scape.total = agent.n;').length).toBe(3);
+    // A property no attribute has is no place to put a value: a misspelt name fails.
+    expect(() => run('agent.nn = 1;')).toThrow(/Method `code` failed/);
+  });
+
   it('evaluates a method body when allowed, with the same API (R21)', () => {
     const make = (body: string) =>
       compileModel(methodModel({ kind: 'method', selected: 'step', body }), {
         allowMethodBodies: true,
       });
-    const root = new RootScape(
-      make(
-        "agent.set('n', agent.get('n') + scape.get('count') + random.int(0, 0) + scape.period);",
-      ),
-      { seed: 1 },
-    );
+    const root = new RootScape(make('agent.n += scape.count + random.int(0, 0) + scape.period;'), {
+      seed: 1,
+    });
     root.run(2);
     expect(value(membersOf(root, 'As')[0]!, 'n')).toBe(9);
     expect(() => new RootScape(make('Math.random();'), { seed: 1 }).iterate()).toThrow(

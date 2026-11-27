@@ -15,20 +15,33 @@ const suiteFiles = import.meta.glob<unknown>('../{mscape,coded}/**/*.suite.json'
 
 /** The JSON files suites name, loaded on demand, by path from this folder. */
 export const jsonFiles = import.meta.glob<unknown>(
-  ['../mscape/**/*.mscape.json', '../mscape/**/*.mview.json', '../mscape/**/*.run.json'],
+  [
+    '../mscape/**/*.mscape.json',
+    '../mscape/**/*.mview.json',
+    '../mscape/**/*.run.json',
+    '../mscape/**/*.test.json',
+  ],
   { import: 'default' },
 );
 
 /**
- * The text of each model file, loaded on demand, by path from this folder, as
- * {@link jsonFiles} has them: what an editor keeps the layout of when it saves.
+ * The text of each file of the suites' folders (model files, mviews, run
+ * specs, run tests and suite files), loaded on demand, by path from this
+ * folder, as {@link jsonFiles} has them: what an editor keeps the layout of
+ * when it saves.
  */
-export const modelTexts = import.meta.glob<string>('../mscape/**/*.mscape.json', {
-  query: '?raw',
-  import: 'default',
-});
+export const modelTexts = import.meta.glob<string>(
+  [
+    '../mscape/**/*.mscape.json',
+    '../mscape/**/*.mview.json',
+    '../mscape/**/*.run.json',
+    '../mscape/**/*.test.json',
+    '../mscape/**/*.suite.json',
+  ],
+  { query: '?raw', import: 'default' },
+);
 
-/** Loads the text of a model file, by the path {@link jsonFiles} has it at. */
+/** Loads the text of a file of a suite's folder, by the path {@link jsonFiles} has it at. */
 export function textLoader(file: string): () => Promise<string> {
   const load = Object.hasOwn(modelTexts, file) ? modelTexts[file] : undefined;
   return () => {
@@ -46,6 +59,7 @@ export function textLoader(file: string): () => Promise<string> {
 export const methodFiles = import.meta.glob<Record<string, unknown>>([
   '../methods/*/*/*.ts',
   '!../methods/**/*.test.ts',
+  '!../methods/**/*.generated.ts',
 ]);
 
 /** The TypeScript modules suites name, loaded on demand, by path from this folder. */
@@ -93,4 +107,51 @@ export async function modelsOf(suiteId: string): Promise<readonly Model[]> {
   const load = suiteLoaders[suiteId];
   if (!load) throw new Error(`There is no suite ${suiteId}`);
   return (await load()).models;
+}
+
+/** A file of a suite's folder: its path from the repo's root, its JSON, and its text as on disk. */
+export interface SuiteFolderFile {
+  readonly path: string;
+  readonly json: unknown;
+  readonly text?: string | undefined;
+}
+
+/** What a draft of a suite is made over: every file of its folder. */
+export interface SuiteFolder {
+  /** The suite file's path from the repo's root. */
+  readonly suite: string;
+  readonly files: readonly SuiteFolderFile[];
+}
+
+/**
+ * Every file of an mscape suite's folder, with its text: what a draft of the
+ * suite and a rename across it read. Only the suite's own folder is read.
+ */
+export async function suiteFolderOf(suiteId: string): Promise<SuiteFolder> {
+  const source = suiteSources.find((candidate) => candidate.id === suiteId);
+  if (!source || !source.folder.startsWith('../mscape/'))
+    throw new Error(`There is no mscape suite ${suiteId}`);
+  const prefix = `${source.folder}/`;
+  const text = (file: string) =>
+    Object.hasOwn(modelTexts, file)
+      ? modelTexts[file]!().catch(() => undefined)
+      : Promise.resolve(undefined);
+  const files = await Promise.all([
+    ...Object.entries(jsonFiles)
+      .filter(([file]) => file.startsWith(prefix))
+      .map(async ([file, load]) => ({
+        path: repoPathOf(file),
+        json: await load(),
+        text: await text(file),
+      })),
+    text(source.file).then((saved) => ({
+      path: repoPathOf(source.file),
+      json: source.json,
+      text: saved,
+    })),
+  ]);
+  return {
+    suite: repoPathOf(source.file),
+    files: files.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0)),
+  };
 }

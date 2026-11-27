@@ -282,10 +282,112 @@ file changed (or a refusal that says why). Then the model is resolved and checke
 - **Labels and descriptions** stay the model's own notes and are edited as text.
 - **Method acts** name their method; their code is reviewed TypeScript and is not edited here.
 
+## Levels
+
+Decided with the owner (2026-11-27). This replaces "The file being designed" and "Within the file, at
+the definition" above, where they differ.
+
+**An element is edited only where it is defined.** A level is where elements are defined: a model
+file, and within it an agent type. Design shows what a level has, its own elements and those it
+takes from the levels below it, but only its own can be edited. The rest are shown as they run,
+locked, marked with the level they come from (`↰ person`, "From Sugarscape II-1"); a click on one
+goes to where it is defined, with it selected.
+
+- **Agent types.** Abstract types are in the hierarchy. Design reads a resolved model that keeps
+  them, marked abstract; the checker and Run get the model without them, as now. Editing a type's
+  element marks the types the change reaches and those that replace it (person's `walk` reaches
+  cop; citizen has its own).
+- **Overlays.** In an overlay, what comes from the base is locked. To change the base, open the
+  base model.
+- **Override.** The one way to change, at a level, what it takes from below. In a type it copies the
+  element into the type under the same ID, which the resolver already takes as the type's own
+  replacement; an inherited act that leads to it then leads to the copy, so nothing else of the flow
+  changes. In an overlay it writes a `replace` of the element. Removing an override brings back what
+  is below. An element that is overridden is marked as such. Acts, attributes, styles, and the
+  fields of a structure element (an overlay may override one attribute's `default` alone, as the
+  files do now).
+- **Lines.** A line from a level's own act to an act it takes from below is allowed (citizen's
+  `walkAllowed` to person's `stepSite`); a line from a locked act is not, since a parent does not
+  name its children's acts and a base does not name its overlay's.
+- **Removing** what a level takes from below is not offered (the resolver cannot remove an
+  inherited element); overriding is.
+- **Existing files.** An overlay's `replace` entries written by hand, at any depth, are overrides
+  and show as such; the editor keeps them as they are.
+
+### Levels: what was built
+
+Status: **built** (2026-11-27), on "Levels" above. In `@metascape/spec` (`metamodel/resolve.ts`,
+`edit/edit.ts`) and Design (`editor.ts`, `LevelTag.tsx`, `Hierarchy.tsx`, `ActGraph.tsx`,
+`ItemSheet.tsx`, `DesignPage.tsx`).
+
+**Resolving.** `resolveModelWithOrigins(source, { bases, keepAbstract: true })` keeps abstract types,
+made flat and marked `abstract: true` (the schema has no `abstract`: it is taken off to check the shape
+and put back; `Agent.abstract` says it is only ever on such a model). `openModel` resolves this way, so
+Design shows them; `resolveModel`, the checker, the draft's diagnostics and Run are as before. Checked
+over every model file: without its abstract types the model is the one `resolveModel` gives. Origins
+now also say:
+
+- `overrides`: on an element that replaces one of the level below, that level (`{ file, type }`): a
+  type's own element of an ID its parent has, or the root of an overlay's `replace` entry, at any depth.
+  What a type inherits of an override is not marked.
+- `reaches` and `replacedIn`: on a type's attribute, act or style, and on what types inherit of it, the
+  types that take it as it is and those that have their own (person's `walk`: `['cop']`,
+  `['citizen']`).
+- `levelOf(path, origin)` gives an element's level (`{ file, type }`); `typeOfPath` the type a path is in.
+
+**Editing core.** `lockOf(open, path)` gives the level a path is taken from, or nothing for what the
+level has of its own (overrides included; a path not there is judged by the nearest above it; an
+overlay's own label and description are its own). `overrideAt(open, path)` gives the override a path is
+or is within. Refused, with a sentence naming the element and its level (`stepGo comes from Person.
+Override it to change it here.`): `set` of a locked path; `add` within a locked element (not to an
+agent's, scape's or space's records, whose new elements are the level's own); `remove` and `removeAct`
+of a locked element, and of an override (`Remove the override to bring that back.`); `addAct`, `connect`
+and `disconnect` from a locked act (a line from the level's own act to one it takes from below is
+allowed). New edits:
+
+- `override` (a path): in a type, copies the inherited attribute, act or style (the whole one the path is
+  in) into the type under its ID, as it runs there (in the type's terms); in the flat model it keeps its
+  place and what leads to it leads to the copy. In an overlay, writes a `replace` of the act or style the
+  path is in, or of the element or field at the path (`…capacity.default` alone), dropping finer entries.
+  A type that is itself from the base gets the element as an `add` on the type.
+- `removeOverride` (a path): takes away the override the path is, or is within, or else every override
+  within it (II-7's `growBack.description` and `growBack.targets`), and the agent's record if only the
+  override was in it. Override then remove gives the same bytes.
+- `orderRootActs` is unchanged: it writes the level's own rule order (see the questions).
+
+**Design.**
+
+- Abstract types are in the hierarchy, of kind `abstract`. Design opens on a non-abstract type's rule.
+- Locked elements are shown as they run: muted in the hierarchy, a dashed border on a block, dashed
+  read-only fields in the sheet, no field picker and no add handle. Each is marked `↰ <level>`: the type's
+  label, or the base's name shortened to what tells it apart (`Sugarscape II-1`, `Model I`), the whole
+  name in the tooltip. A click on the mark of the selected element goes to where it is defined: the type's
+  element in this model, or the element in the base's Design; on another element it selects that element.
+- Overrides are marked `⇄ <level>` in the accent colour, which goes to what they replace.
+- The selected row has one control: × for the level's own element, Override (pen) for a locked attribute,
+  act, style, space or value layer, Remove override (undo arrow) for an override. A selected locked or
+  overridden block has the same control on its corner. Backspace on an override removes the override. In
+  an overlay, a field of a base element in the sheet has its own Override on hover, and an overridden field
+  its label in the accent colour and Remove override.
+- With an element of a type selected, the types its change reaches are marked `↳` and those with their
+  own `⇄`, on their rows.
+- `analyseFlows` leaves out a target that is not there: an abstract type's flow may lead to an act only
+  the types that extend it have (Sugarscape Spice II-1's `sugarAgent`).
+
+**Checked** in `npm run dev`, light and dark: Civil Violence I (person `abstract`; person's Random Walk
+reaches Cop, Citizen has its own; overriding it in Cop, run, override removed: Saved); Sugarscape II-2
+(base's `harvest` overridden, Max vision's default overridden alone and set to 8, run, both removed:
+Saved; a mark's click opened II-1's Design with the element selected); Sugarscape IV-e (Negotiating
+Agent's `movement` overridden, which Sexual Spice Agent then takes from it, run, undone). `git diff
+models/` is empty. A draft left in the browser from an earlier check (II-2's label "drafted") was undone.
+
+**Not built.** Overriding a whole agent or scape from a base (its fields are overridden one by one), and
+overriding a field that has no value in the base.
+
 ## Not in this round
 
 New models (from nothing, or as an overlay of an open one), suite files and mviews, renaming IDs,
-overriding an inherited element in one child, coded models, and linking with a running model.
+coded models, and linking with a running model.
 
 ## Work
 
@@ -300,23 +402,125 @@ overriding an inherited element in one child, coded models, and linking with a r
 
 Filled in as the work goes; see the end of this file's history for the round's report.
 
-- Saved files are written as the editor's serializer gives them, not through Prettier: `models/mscape/**/*.json` is in `.prettierignore`, and Prettier would rewrite most of those files (it joins short arrays). Right?
+Decided by the owner (2026-11-27):
+
+- **Files are Prettier's.** `models/mscape` is formatted with Prettier and no longer in `.prettierignore`;
+  the editor's `printJson` and the `.metaabm` translation lay files out as Prettier does.
+- **One click** on a field selects it and opens its values.
+- **IDs can be renamed** (the owner asked why not; there was no reason beyond the work of updating what
+  refers to an ID in other files).
+- **Inherited elements are edited in the type that defines them**, not from a type that inherits them; the
+  approach is "Levels", below, and overlays follow the same rule (owner, 2026-11-27).
+
 - A label is a model's name, and the address is made from the name, so a saved label change is a new name but the old address until the manifest is rebuilt (`UPDATE_CATALOG=1`). Should addresses come from the file's `id`?
 - A built Studio downloads the changed file and leaves the draft as it is, since it cannot know where the file went. Is that enough, or should the draft be dropped after a download?
 - Two models built on one base each have their own draft; a saved change to the base shows in the other model only after Vite's reload. Is a draft per model enough?
-- Edited files keep each array's and object's line breaks, and only what an edit makes new is laid out as Prettier would, so a file written by `JSON.stringify` (74 of the 102) gets short arrays on one line beside long broken ones. Format `models/mscape` with Prettier once and take it out of `.prettierignore`?
 - Removing an inherited element removes it where it is defined, from every type that has it, as editing it does. Or should removing from one type wait for overriding?
 - An act added after an inherited act goes into the parent type's acts, so every type that inherits gets it; a line from an inherited act to a type's own act is refused. Right until overriding exists?
 - Removing a rule also takes it out of `execution.rules`, though the plan leaves other references for the checker. Right?
 - An edit whose file would not resolve is refused, not kept as a draft with errors, since Design cannot show a model that does not resolve. Right?
 - New fields go in the order the files use (`kind` or `type`, the names, the fields as `types.ts` lists them, `targets` last), not the Zod schema's order, which puts `targets` before `kind`. Right?
-- A field is edited on a second click (or a double click), so that a first click still only selects and highlights. Or should one click open its values?
 - Removing an act joins its sources to the targets only it led to, so a chain stays a chain; removing a rule removes the acts only its flow reaches. Right?
 - A new act starts with fields to change (a query `0 == 0`, a set of its selection's first attribute). Or should adding ask for its fields first?
 - In a value's list, typed words find; a number, `true`, `false` or quoted text is a literal. Should bare text be a symbol literal too?
 - In an overlay, what comes from the base is muted and named in a tooltip, so most of an overlay is muted. Enough, or should the base's elements be hidden or grouped?
 - Refusals are the editing core's sentences, which name paths (`agents.person.acts`). Name elements by their labels instead?
 - Rules are put in order for an agent, not for a style (`orderRootActs` takes an agent). Should a style's acts be ordered too?
+- Levels: putting rules in order writes the level's own rule order, in an overlay a `replace` of the base's, with no override first. Right?
+- Levels: overriding a rule copies the rule alone; the acts of its flow stay locked until each is overridden. Should a rule's override take its flow?
+- Levels: removing an override leaves the level's own acts that only it led to unconnected (the checker says so). Should they go with it?
+- Levels: a base's agent or scape is not overridden whole, only field by field; and a field the base has no value for is not overridden alone. Enough?
+- Levels: an overlay's hand-written field overrides of an act leave the act locked in the graph except through Override, which replaces the act whole. Right?
+- Levels: a mark goes below only when its element is selected, so that a click on a row's mark selects the row. Right?
+- Levels: every row of an overlay carries its base's mark (`↰ Sugarscape II-1`); is that too much, or should a level with nothing of its own on a row go unmarked?
+- Renames: an mview or run spec shared by models not built on one another (Epidemic's three variants) renames the element in each of them that has it. Right, or refuse and ask for a model's own mview?
+- Renames: renaming a model's own ID leaves its address and the base marks of other open models as they were until a reload. Enough?
+- Renames: Run's address after a rename follows parameters and a rule known by its ID; the charts chosen there (`c`) are not followed. Enough?
+- Suite drafts: saving is refused while any model a changed file makes has errors, though only the model shown says so before Save. Should the bar name them sooner?
+
+# Renames and suite drafts: what was built
+
+Status: **built** (2026-11-27), on the owner's decision that IDs can be renamed (see "Open for the owner").
+This replaces "An ID does not change once made" under "Operations" and "A draft is per model" under "Files on
+disk". In `@metascape/spec` (`edit/rename.ts`, `edit/suite.ts`), the catalogue (`suiteFolderOf`), Studio's
+drafts (`drafts/draft.ts`, `registry.ts`, `save.ts`, `run-model.ts`, `dev-save.ts`) and Design (`editor.ts`,
+`edit-ui.tsx`, `ItemSheet.tsx`).
+
+**A suite's files.** `suiteLayout(suite, files)` reads which files make and show each mscape model of a suite:
+its chain of model files, its mview and the mviews that one builds on, its run spec files and those they
+incorporate (a run spec file no entry names goes with the models of its `model`), and the run tests of those
+run specs (by `runSpec`, and the tests they contain); `modelsOf` gives, for each file, the models it makes or
+shows, and `chains` the chain of every model file of the folder.
+
+**Renaming.** `renameElement({ suite, files, model, path, to, hasMethods })` takes every file of the suite's
+folder (JSON and saved text), the model file designed, the element's flat path (`''` for the model itself)
+and the new ID (and whether the suite has methods); it gives the changed files (text laid out after the saved
+text, and JSON), the element's new path and what the code of the suite's methods is to follow
+(`codeRenames`, see docs/methods.md, "Typed attributes"), or a refusal. An attribute (of an agent, a scape, the root scape or a space), an option, an act (a
+group's member, a style's act), an agent or scape, a style, a space, a value layer, or the model.
+
+- **Where it is defined.** Refused from a level that takes the element from below (`Vision comes from
+Sugarscape II-1. Rename it there.`) or overrides it (`Random Walk overrides Person. Rename it there; the
+override follows.`). From where it is defined, the element is renamed with its copies in the types that
+  extend its type, inherited or overridden (citizen's own `walk` when person's is renamed), in its file and in
+  every model file built on it.
+- **Model files.** The element's key keeps its place; every field that names it or anything in it
+  (`indexReferences` on each model's flat model, written back where `origins` says the field is written, in
+  the defining type's terms), an agent type's `extends`, an overlay's `add` and `replace` paths and what they
+  hold, and its `remove` paths.
+- **Other files.** Measurements (agent, attribute, option, `where`) in mviews' charts and measures, run tests'
+  constraints and run specs' stop conditions; histograms and space views (agent, attribute, space, style);
+  an mview's period parameter, explorations (parameters and rule switches), fields and live parameters, and
+  an mview overlay's entries; run specs' parameters, in files and written in the suite file. The model's own
+  ID: its `id`, the overlays built on it, and its run specs' `model`.
+- **Shared files.** A file several models are shown or run with (Epidemic's mview, shown with Epidemic,
+  Epidemic Contact and Epidemic Plague) names the element of each at once. Where it names the element and
+  another of its models has the element too, the element is renamed in that model as well, where that model
+  defines it.
+- **Refused:** a new ID that is not an ID, or that is taken beside the element (in any model the rename
+  reaches, the types that extend its type included); in a suite with methods, an
+  attribute named `id`, `cell` or `period`, which a method's agent has itself (adding one is refused as
+  well); a method act that a model the rename does not reach also has; and a rename that
+  would leave a model, its mview, run specs or run tests with more errors than before (each reached model is
+  resolved and checked, before and after).
+
+**Suite drafts.** `SuiteDraft` holds the changed files of a whole suite's folder over the saved ones, with
+undo and redo across all of it; `setFiles` changes several files as one step. It is kept in IndexedDB under
+`suite:<suite ID>` (drafts kept per model before are no longer read). Each model's `Draft` is its view of the
+suite's draft, with the API Design and Run used before: its own chain resolved and checked, `changed` the
+suite's changed files, and `shown`, the model's mview and run specs as the draft has them, which Run compiles
+with. `openDraft(suiteId, modelId, model)` opens the suite's draft once, over `suiteFolderOf(suiteId)`: every
+file of the folder with its text. Saving sends every changed file in one
+request; it is refused while the model shown, or another model a changed file makes, has errors (`The draft
+leaves errors in SugarscapeIVa.mscape.json`).
+
+**Saving.** The dev endpoint takes `{ files: [{ path, text }] }` (or one `{ path, text }`), and writes only
+files that already exist below `models/mscape` and end `.mscape.json`, `.mview.json`, `.run.json`,
+`.test.json` or `.suite.json`. Each must parse: a run spec, run test or suite file as one, an mview or model
+file by resolving, an overlay with the folder's other files of its kind as bases, those sent with it as they
+are sent. All are checked before any is written, so a base and its overlays renamed together are saved
+together.
+
+**Design.** The selected item's sheet has an ID field under its label (the model's own ID on the root scape),
+and each option of a state attribute its ID beside its label; an act's ID is under its label and description
+(double click its header). A field takes a new ID on Enter or leaving it; where the element is not defined at
+this level the field is disabled. After a rename the address's `act` and `sel` name the new IDs, and the run
+the model was left at in Run has its parameters, and a rule known by its ID, renamed.
+
+**Checked.** Tests on the real suites: Sugarscape II-1's `vision` (the overlays' acts and types that inherit
+it, `Sugarscape.mview.json`, `SugarscapeIII2.mview.json`; refused from II-2), Civil Violence I's `walk` (with
+citizen's override and Civil Violence II's rule orders; refused from citizen), the agent type `person`
+(`extends`), Epidemic's parameters (its run specs), `status` and `individual` (the mview and run test, and
+Epidemic Contact and Plague with it), Epidemic Regional's option `dead` and its own ID (its run spec), Stupid
+Model 5's method act (an attribute its code names is no longer refused: the methods' type check fails there, docs/methods.md, "Typed attributes"). Through Design's editor and a suite draft, each of the
+four renames named in the brief runs in Run's compile with the same trace as the saved model, the new ID for
+the old, and undo leaves no changed file. The dev endpoint, live, refused a file that is not a run spec.
+**Not checked in a browser**: Chrome could not be reached from this session, so the ID fields were not
+tried by hand. `git diff models/` is empty.
+
+**Not built.** Renaming a mview's own views, a run spec's or run test's ID, or a suite's; the code of a suite's
+methods follows a rename only where the dev server saves (docs/methods.md); a built Studio says so. The draft of a model outside any suite file
+cannot rename.
 
 # Drafts and saving: what was built
 
@@ -432,14 +636,14 @@ whose variants share its ID; it now gives bases to an overlay only, as the catal
 
 **Acts in the graph.**
 
-- A field (or an operator's symbol) is changed by clicking it again once it is selected, or by a double click: a
+- A field (or an operator's symbol) is changed by clicking it (owner, 2026-11-27: one click): a
   list of what fits there, filtered by typing. For a value: the options of the states the act names, the
   attributes of the act's selection and of each selection upstream (choosing another selection's attribute
   names it), parameters, the rule's evaluates and the library's constants; a typed number, `true`, `false` or
   quoted text is a literal. For an attribute: the selection's attributes and the parameters. For a function:
   logical ones for a query, all for an evaluate; its inputs are kept, and padded where it needs more. Agents,
   spaces, and the selections upstream where those are named.
-- An act's selection is changed the same way in its header. A double click on the header edits its label and
+- An act's selection is changed the same way, by a click, in its header. A double click on the header edits its label and
   description; the rule's title and an evaluate's name are its label.
 - A selected block has a handle under it: a click adds an act after it (query, evaluate, set, select, create,
   all, any, none, move, die, leave), a drag to another block connects them. A selected line has `+` (an act

@@ -27,7 +27,8 @@ current: remove items when they are done.
 - **Experiments.** Sweeps and side-by-side runs are not built.
 - **Model editor.** Design shows and edits mscape models (2026-11-26), with drafts, undo and saving from
   `npm run dev`; see `docs/model-editor.md`, whose "Open for the owner" list holds the editing round's
-  questions. Not yet: new models, suites and mviews, renaming IDs, overriding an inherited element.
+  questions. Since 2026-11-27: an element is edited where it is defined, with overrides ("Levels"), and IDs
+  are renamed across a suite, with drafts per suite. Not yet: new models, and editing suites and mviews.
 - **Network layout.** `layout: 'force'` is still drawn as a circle.
 - **Web Worker execution.** Models run on the main thread with a per-frame time budget.
 

@@ -51,6 +51,25 @@ describe.each(files)('the origins of $name', ({ source, folder }) => {
     expect([...origins.keys()].sort()).toEqual([...pathsOf(model)].sort());
   });
 
+  it('with the abstract types kept, are of the same model and those types', () => {
+    const kept = resolveModelWithOrigins(source, { bases: others, keepAbstract: true });
+    const abstract: string[] = [];
+    const strip = (scape: Record<string, unknown>, at: string) => {
+      const agents = scape['agents'] as Record<string, Record<string, unknown>> | undefined;
+      for (const [id, agent] of Object.entries(agents ?? {})) {
+        if (agent['abstract'] === true) {
+          abstract.push(`${at}agents.${id}`);
+          delete agents![id];
+        } else strip(agent, `${at}agents.${id}.`);
+      }
+    };
+    const flat = structuredClone(kept.model) as unknown as Record<string, unknown>;
+    strip(flat, '');
+    expect(flat).toEqual(model);
+    expect([...kept.origins.keys()].sort()).toEqual([...pathsOf(kept.model)].sort());
+    for (const at of abstract) expect(kept.origins.get(at)?.file).toBeDefined();
+  });
+
   it('each name a file and what that file has there', () => {
     const byId = new Map(others.map((base) => [base['id'], base]));
     for (const [path, origin] of origins) {

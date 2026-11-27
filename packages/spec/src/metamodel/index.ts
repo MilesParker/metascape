@@ -76,15 +76,19 @@ export {
 } from './schema';
 export {
   isOverlay,
+  levelOf,
   MODEL_OVERLAY,
   resolveModel,
   resolveModelWithOrigins,
   resolveOverlays,
+  typeOfPath,
+  type Level,
   type Origin,
   type Origins,
   type OverlayFile,
   type OverlayKind,
   type ResolveOptions,
+  type ResolveWithOriginsOptions,
 } from './resolve';
 export { traceRun } from './trace';
 export * from './types';

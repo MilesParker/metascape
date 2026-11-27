@@ -20,12 +20,18 @@ const compiled = new WeakMap<Draft, { revision: number; result: RunModel }>();
 const changedFrom = (draft: Draft, files: readonly DraftFile[]): boolean =>
   files.some((file) => JSON.stringify(file.json) !== JSON.stringify(draft.original.get(file.path)));
 
-function compile(catalogue: Model, files: readonly DraftFile[]): Model {
+function compile(
+  catalogue: Model,
+  files: readonly DraftFile[],
+  shown: DraftState['shown'] = {},
+): Model {
   const source = mscapeSourceOf(catalogue);
   if (!source) throw new Error(`${catalogue.name} has no mscape model to compile`);
   const [own, ...bases] = files;
   return fromMscape(own!.json, {
     ...source.options,
+    // The mview and run specs as the draft has them (a rename changes them with the model).
+    ...shown,
     provenance: catalogue.provenance ?? {},
     ...(catalogue.tags && { tags: catalogue.tags }),
     bases: bases.map((file) => file.json),
@@ -48,7 +54,9 @@ export function runModelOf(draft: Draft, state: DraftState, catalogue: Model): R
 function choose(draft: Draft, state: DraftState, catalogue: Model): RunModel {
   const savedFiles = draft.savedFiles();
   const saved = (): Model =>
-    changedFrom(draft, savedFiles) ? compile(catalogue, savedFiles) : catalogue;
+    changedFrom(draft, savedFiles)
+      ? compile(catalogue, savedFiles, state.status === 'saved' ? state.shown : {})
+      : catalogue;
   if (state.status === 'saved') return { model: saved(), running: 'saved' };
   if (state.status === 'errors')
     return {
@@ -57,7 +65,7 @@ function choose(draft: Draft, state: DraftState, catalogue: Model): RunModel {
       problem: 'The draft has errors, so the saved model runs.',
     };
   try {
-    return { model: compile(catalogue, state.files), running: 'draft' };
+    return { model: compile(catalogue, state.files, state.shown), running: 'draft' };
   } catch (error) {
     return {
       model: saved(),

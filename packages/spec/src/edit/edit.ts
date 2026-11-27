@@ -1,28 +1,37 @@
 // SPDX-License-Identifier: EPL-2.0
 //
 // Editing a model: edits stated against the flat model, each written into the
-// one file of the model being designed (docs/model-editor.md, "Editing: plan").
+// one file of the model being designed (docs/model-editor.md, "Editing: plan"
+// and "Levels").
+//
+// An element is edited only where it is defined. A level is a model file, and
+// within it an agent type. What a level takes from below (an overlay from its
+// base, a type from its parent) is locked: an edit to it is refused, and
+// `override` copies it into the level, where it is the level's own;
+// `removeOverride` brings back what is below.
 //
 // - A plain file (no `extends`) is edited in place.
-// - In an overlay, what comes from a base becomes a `replace` entry at the
-//   path of what changed (one field, not the whole act) or a `remove` entry;
-//   what the overlay itself adds or replaces is edited inside its entry.
-// - What an agent type inherits from another type is edited where it is
-//   defined, in the parent type, since that is the sharing the author wrote.
-//   What is added to a type is its own.
+// - In an overlay, what it adds or replaces is edited inside its entry; an
+//   override of a base's element is a `replace` entry.
+// - In an agent type, an override is the type's own element of the same ID,
+//   which the resolver takes in place of the parent's.
 //
 // The other files (the bases) are never changed. Each edit gives the text of
 // the changed file, or says why it cannot be made; the caller opens the model
 // again from that text, and checks it.
 import { ModelFormatError } from '../metamodel/schema';
 import {
+  levelOf,
   MODEL_OVERLAY,
   resolveModelWithOrigins,
   resolveOverlays,
   rewriteReferences,
+  type Level,
+  type Origin,
   type Origins,
 } from '../metamodel/resolve';
 import { ROOT_ACT_KINDS, type Act, type Model } from '../metamodel/types';
+import { reservedIdReason } from '../suite/method-types';
 import { arrange, idFromLabel, kindAt, putKey, RECORDS, reorderKeys } from './fields';
 import { JsonTextError, printJson } from './json-text';
 
@@ -54,6 +63,11 @@ export interface OpenModel {
   readonly id: string;
   /** The file, as read. */
   readonly source: Readonly<Plain>;
+  /**
+   * The flat model, with its abstract agent types (marked `abstract: true`),
+   * for editing. The checker and the runtime get it without them
+   * (`resolveModel`).
+   */
   readonly model: Model;
   readonly origins: Origins;
 }
@@ -90,7 +104,16 @@ export type Edit =
   /** Removes an act and the lines into it (and takes it out of the rule order). */
   | { readonly kind: 'removeAct'; readonly acts: string; readonly act: string }
   /** Puts an agent's root acts (`''` for the root scape's) in a new order: the model's rule order. */
-  | { readonly kind: 'orderRootActs'; readonly agent: string; readonly order: readonly string[] };
+  | { readonly kind: 'orderRootActs'; readonly agent: string; readonly order: readonly string[] }
+  /**
+   * Makes what the level takes from below its own, as it is: an attribute,
+   * act or style a type inherits (copied into the type under its ID), or in
+   * an overlay a base's act or style, or a base's element or field
+   * (`agents.sugarCell.attributes.capacity.default`), as a `replace`.
+   */
+  | { readonly kind: 'override'; readonly path: string }
+  /** Takes away the level's override at a path (or those within it), bringing back what is below. */
+  | { readonly kind: 'removeOverride'; readonly path: string };
 
 /** What an edit gives: the changed file's text, or why it was not made. */
 export type EditResult =
@@ -111,9 +134,47 @@ export function openModel(files: ModelFiles): OpenModel {
   const bases = (files.bases ?? []).map((base) =>
     typeof base === 'string' ? read(base, '(base)') : base,
   );
-  const { model, origins } = resolveModelWithOrigins(source, { bases });
+  const { model, origins } = resolveModelWithOrigins(source, { bases, keepAbstract: true });
   return { files, id: model.id, source, model, origins };
 }
+
+/**
+ * The level below that a path of the model being designed takes from, if it
+ * is locked there: its base's file, or the agent type it is inherited from.
+ * Undefined for what the level has of its own (overrides included). A path
+ * not in the model is judged by the nearest one above it that is.
+ */
+export function lockOf(
+  open: Pick<OpenModel, 'id' | 'origins' | 'source'>,
+  path: string,
+): Level | undefined {
+  // An overlay holds its own label, plural label and description.
+  if ('extends' in open.source && MODEL_OVERLAY.text.includes(path)) return undefined;
+  let at = path;
+  let origin = open.origins.get(at);
+  while (!origin && at !== '') {
+    at = parentOf(at);
+    origin = open.origins.get(at);
+  }
+  if (!origin) return undefined;
+  if (origin.file === open.id && origin.inheritedFrom === undefined) return undefined;
+  return levelOf(at, origin);
+}
+
+/** The override a path is, or is within, at the level of the model being designed: its path. */
+export function overrideAt(
+  open: Pick<OpenModel, 'id' | 'origins'>,
+  path: string,
+): string | undefined {
+  for (let at = path; ; at = parentOf(at)) {
+    const origin = open.origins.get(at);
+    if (origin && isOwnOverride(open, origin)) return at;
+    if (at === '') return undefined;
+  }
+}
+
+const isOwnOverride = (open: Pick<OpenModel, 'id'>, origin: Origin) =>
+  origin.overrides !== undefined && origin.file === open.id && origin.inheritedFrom === undefined;
 
 function read(text: string, file: string): Plain {
   let value: unknown;
@@ -140,9 +201,13 @@ const refuse = (reason: string): never => {
 const code = (text: string) => `\`${text}\``;
 
 /** Makes an edit. The model's file is not changed: the result is its new text. */
-export function applyEdit(open: OpenModel, edit: Edit): EditResult {
+export function applyEdit(
+  open: OpenModel,
+  edit: Edit,
+  options: { readonly hasMethods?: boolean | undefined } = {},
+): EditResult {
   try {
-    const draft = new Draft(open);
+    const draft = new Draft(open, options.hasMethods === true);
     const added = perform(draft, edit);
     return { ok: true, text: printJson(draft.source, open.files.text), file: draft.source, added };
   } catch (error) {
@@ -165,11 +230,19 @@ class Draft {
   readonly overlay: boolean;
   readonly #bases: readonly Plain[];
   model!: Model;
+  /** The file being designed, as {@link lockOf} reads it. */
+  get open(): Pick<OpenModel, 'id' | 'origins' | 'source'> {
+    return this;
+  }
   origins!: Origins;
   /** The model before agent types are made flat, as the files have it (keys in their order). */
   merged!: Plain;
 
-  constructor(open: OpenModel) {
+  constructor(
+    open: OpenModel,
+    /** Whether the suite has methods: an attribute of its agents is not named as a method's agent is. */
+    readonly hasMethods = false,
+  ) {
     this.source = clone(open.source) as Plain;
     this.id = open.id;
     this.overlay = 'extends' in this.source;
@@ -179,8 +252,28 @@ class Draft {
     this.refresh();
   }
 
+  /** A level's name, for a refusal: the base model's label, or the agent type's. */
+  levelName(level: Level): string {
+    if (level.file !== this.id) {
+      const base = this.#bases.find((file) => file['id'] === level.file);
+      return typeof base?.['label'] === 'string' ? base['label'] : level.file;
+    }
+    return this.labelAt(typeAt(level.type ?? ''));
+  }
+
+  /** The label of the element at a path of the flat model, or its ID. */
+  labelAt(path: string): string {
+    const element = this.get(path);
+    return isPlain(element) && typeof element['label'] === 'string'
+      ? element['label']
+      : lastOf(path) || this.id;
+  }
+
   refresh(): void {
-    const { model, origins } = resolveModelWithOrigins(this.source, { bases: this.#bases });
+    const { model, origins } = resolveModelWithOrigins(this.source, {
+      bases: this.#bases,
+      keepAbstract: true,
+    });
     this.model = model;
     this.origins = origins;
     this.merged = resolveOverlays(this.source, { bases: this.#bases }, MODEL_OVERLAY);
@@ -365,6 +458,15 @@ class Draft {
   }
 }
 
+/** The path of an agent type in the model (`region.farmer` → `agents.region.agents.farmer`). */
+const typeAt = (type: string) =>
+  type === ''
+    ? ''
+    : type
+        .split('.')
+        .map((id) => `agents.${id}`)
+        .join('.');
+
 /** The key of the record at a path, if a record is there (for the order of its elements). */
 function recordKey(path: string): string | undefined {
   return kindAt(path) === 'record' ? lastOf(path) : undefined;
@@ -445,7 +547,133 @@ function perform(draft: Draft, edit: Edit): string | undefined {
     case 'orderRootActs':
       orderRootActs(draft, edit.agent, edit.order);
       return undefined;
+    case 'override':
+      override(draft, edit.path);
+      return undefined;
+    case 'removeOverride':
+      removeOverride(draft, edit.path);
+      return undefined;
   }
+}
+
+// Levels.
+
+/** The element a path is in, for its name: an agent's attribute, act, style, space or value layer, or the agent. */
+function elementOf(path: string): string {
+  const keys = path === '' ? [] : path.split('.');
+  let i = 0;
+  while (keys[i] === 'agents' && keys[i + 1] !== undefined) i += 2;
+  const section = keys[i];
+  if (section === undefined || keys[i + 1] === undefined || !RECORDS.has(section)) {
+    return keys.slice(0, i).join('.');
+  }
+  let end = i + 2;
+  if (
+    (section === 'spaces' && keys[end] === 'attributes') ||
+    (section === 'styles' && keys[end] === 'acts')
+  ) {
+    if (keys[end + 1] !== undefined) end += 2;
+  }
+  return keys.slice(0, end).join('.');
+}
+
+/** Refuses an edit to what the level takes from below. */
+function ensureOwn(draft: Draft, path: string, element = elementOf(path)): void {
+  const lock = lockOf(draft.open, path);
+  if (lock) {
+    refuse(
+      `${draft.labelAt(element)} comes from ${draft.levelName(lock)}. Override it to change it here.`,
+    );
+  }
+}
+
+/** Refuses to remove what the level takes from below, or an override (whose removal brings back what is below). */
+function ensureRemovable(draft: Draft, path: string): void {
+  const lock = lockOf(draft.open, path);
+  const label = draft.labelAt(elementOf(path));
+  if (lock)
+    refuse(`${label} comes from ${draft.levelName(lock)}. It can be overridden here, not removed.`);
+  if (overrideAt(draft.open, path) === path) {
+    const below = draft.origins.get(path)!.overrides!;
+    refuse(`${label} overrides ${draft.levelName(below)}. Remove the override to bring that back.`);
+  }
+}
+
+/**
+ * What an override at a path copies. In a type, the attribute, act or style
+ * it inherits (the resolver replaces by ID). In an overlay, the act (in an
+ * agent's or a style's acts) or style the path is in, else the element or
+ * field at the path.
+ */
+function overrideElement(path: string, inherited: boolean): string | undefined {
+  const keys = path.split('.');
+  let i = 0;
+  while (keys[i] === 'agents' && keys[i + 1] !== undefined) i += 2;
+  const section = keys[i];
+  if (keys[i + 1] === undefined) return inherited ? undefined : path;
+  if (inherited) {
+    return section === 'attributes' || section === 'acts' || section === 'styles'
+      ? keys.slice(0, i + 2).join('.')
+      : undefined;
+  }
+  if (section === 'acts') return keys.slice(0, i + 2).join('.');
+  if (section === 'styles') {
+    return keys
+      .slice(0, keys[i + 2] === 'acts' && keys[i + 3] !== undefined ? i + 4 : i + 2)
+      .join('.');
+  }
+  return path;
+}
+
+function override(draft: Draft, path: string): void {
+  let at = path;
+  while (at !== '' && !draft.has(at)) at = parentOf(at);
+  const lock = lockOf(draft.open, path);
+  if (!lock) refuse(`${draft.labelAt(elementOf(path))} is defined here.`);
+  const inherited = draft.origins.get(at)?.inheritedFrom !== undefined;
+  const element = overrideElement(path, inherited);
+  if (element === undefined) {
+    refuse(
+      `Only an attribute, act or style is overridden in a type. This comes from ${draft.levelName(lock!)}.`,
+    );
+  }
+  if (!draft.has(element!)) refuse(`There is no ${code(element!)}`);
+  // Written at the element's path in its own type, in this file, as it runs here.
+  draft.write(element!, clone(draft.get(element!)));
+}
+
+function removeOverride(draft: Draft, path: string): void {
+  const at = overrideAt(draft.open, path);
+  const roots =
+    at !== undefined
+      ? [at]
+      : [...draft.origins]
+          .filter(
+            ([other, origin]) =>
+              other !== path && below(other, path) && isOwnOverride(draft.open, origin),
+          )
+          .map(([other]) => other);
+  if (roots.length === 0) refuse(`${draft.labelAt(elementOf(path))} overrides nothing.`);
+  for (const root of roots) {
+    draft.erase(draft.origins.get(root)!.defined);
+    // An agent's record that only held the override goes with it.
+    if (draft.overlay) {
+      const added = draft.source['add'];
+      if (isPlain(added)) {
+        for (const [entry, value] of Object.entries(added)) {
+          if (isPlain(value) && Object.keys(value).length === 0) delete added[entry];
+        }
+        if (Object.keys(added).length === 0) delete draft.source['add'];
+      }
+    } else {
+      const record = parentOf(root);
+      const holder = pathIn(draft.source, record);
+      if (isPlain(holder) && Object.keys(holder).length === 0 && kindAt(record) === 'record') {
+        delete (pathIn(draft.source, parentOf(record)) as Plain)[lastOf(record)];
+      }
+    }
+  }
+  draft.refresh();
 }
 
 const FIXED_ROOT = new Set(['id', 'schemaVersion', 'extends', 'language']);
@@ -463,11 +691,12 @@ function setField(draft: Draft, path: string, value: unknown): void {
       if (kindAt(parentOf(at)) === 'record') refuse(`There is no ${code(at)}; add it first`);
     }
   }
+  ensureOwn(draft, path);
   draft.set(path, value);
 }
 
 /** The agent types that extend a type, directly or through others, by their paths in the model. */
-function subtypesOf(merged: Plain, type: string): string[] {
+export function subtypesOf(merged: Plain, type: string): string[] {
   /** The parent type of each type that extends one, both by reference (`person`). */
   const parents = new Map<string, string>();
   const paths = new Map<string, string>();
@@ -527,6 +756,10 @@ function addTo(draft: Draft, seen: string, record: string, element: Readonly<Pla
         ? element['type']
         : lastOf(seen).replace(/s$/, '');
   const id = idFromLabel(label, takenIds(draft, seen, record), fallback);
+  if (draft.hasMethods && lastOf(seen) === 'attributes' && kindAt(parentOf(seen)) !== 'space') {
+    const reason = reservedIdReason(id);
+    if (reason) refuse(reason);
+  }
   const path = join(seen, id);
   const at = join(record, id);
   draft.write(at, toDefinition(path, at, clone(element)));
@@ -539,6 +772,8 @@ function addElement(draft: Draft, parent: string, element: Readonly<Plain>): str
   }
   const owner = parentOf(parent);
   if (owner !== '' && !draft.has(owner)) refuse(`There is no ${code(owner)}`);
+  // A new element of an agent, scape or space is the level's own, wherever the rest of the record comes from.
+  if (!['model', 'agent', 'space'].includes(kindAt(owner))) ensureOwn(draft, owner);
   // What is added to an agent type is its own, even where the type inherits the rest of the record.
   return addTo(draft, parent, join(draft.defined(owner), lastOf(parent)), element);
 }
@@ -546,6 +781,7 @@ function addElement(draft: Draft, parent: string, element: Readonly<Plain>): str
 function removeElement(draft: Draft, path: string): void {
   if (path === '' || FIXED_ROOT.has(path)) refuse(`${code(path || '(model)')} is not removed`);
   if (!draft.has(path)) refuse(`There is nothing at ${code(path)} to remove`);
+  ensureRemovable(draft, path);
   draft.delete(path);
 }
 
@@ -592,6 +828,7 @@ function addAct(
   given: Readonly<Plain>,
 ): string {
   const from = actAt(draft, acts, after);
+  ensureOwn(draft, `${actPath(acts, after)}.targets`, actPath(acts, after));
   const kind = given['kind'];
   if (typeof kind !== 'string') refuse('An act has a kind');
   if (ROOT_KINDS.has(kind as string)) {
@@ -649,12 +886,8 @@ function definedActs(draft: Draft, acts: string, ref: string): string {
 function connect(draft: Draft, acts: string, from: string, to: string): void {
   const source = actAt(draft, acts, from);
   const target = actAt(draft, acts, to);
-  const home = definedActs(draft, acts, from);
-  if (home !== definedActs(draft, acts, to)) {
-    refuse(
-      `${code(from)} is defined in ${code(home)}, and ${code(to)} is not: a line from it would be shared by every type that has it`,
-    );
-  }
+  // A line goes from the level's own act, to any act the level has (its own, or one it takes from below).
+  ensureOwn(draft, `${actPath(acts, from)}.targets`, actPath(acts, from));
   if (from === to) refuse('An act does not lead to itself');
   if (ROOT_KINDS.has(target.kind)) refuse(`${code(to)} is a root act: nothing leads to it`);
   const targets = targetsOf(source);
@@ -667,6 +900,7 @@ function connect(draft: Draft, acts: string, from: string, to: string): void {
 function disconnect(draft: Draft, acts: string, from: string, to: string): void {
   const targets = targetsOf(actAt(draft, acts, from));
   if (!targets.includes(to)) refuse(`${code(from)} does not lead to ${code(to)}`);
+  ensureOwn(draft, `${actPath(acts, from)}.targets`, actPath(acts, from));
   setTargets(
     draft,
     acts,
@@ -678,6 +912,7 @@ function disconnect(draft: Draft, acts: string, from: string, to: string): void 
 function removeAct(draft: Draft, acts: string, ref: string): void {
   actAt(draft, acts, ref);
   const path = actPath(acts, ref);
+  ensureRemovable(draft, path);
   const within = path.slice(acts.length);
   const defined = draft.origins.get(path)!.defined;
   // An inherited act is seen in each type that inherits it, each with its own lines into it.

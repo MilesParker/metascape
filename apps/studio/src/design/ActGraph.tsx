@@ -4,8 +4,8 @@
 // SVG, at one scale. A selection scope is a region in its colour, labelled,
 // with the choice marked where the flow leaves it.
 import type { FlowNode } from '@metascape/spec';
-import { Plus, X } from 'lucide-react';
-import { InheritedTag } from './InheritedTag';
+import { PenLine, Plus, Undo2, X } from 'lucide-react';
+import { LevelTag } from './LevelTag';
 import {
   useEffect,
   useLayoutEffect,
@@ -202,7 +202,7 @@ const problemShadow = (problems: readonly ActProblem[]): CSSProperties | undefin
         boxShadow: `inset 0 -2px 0 var(${problems.some((p) => p.severity === 'error') ? '--danger' : '--warn'})`,
       };
 
-/** What a field does when clicked: select what it names, and arm it; a second click (or a double click) edits it. */
+/** What a field does when clicked: select what it names and open its values. */
 interface FieldActions {
   readonly armed: string | undefined;
   readonly onArm: (id: string | undefined) => void;
@@ -272,16 +272,11 @@ function Field({
       title={title}
       onClick={(event) => {
         event.stopPropagation();
-        if (editable && armed) {
-          actions.onEdit(token.slot!, event.currentTarget);
-          return;
-        }
-        if (editable) actions.onArm(id);
         if (element !== undefined) onSelect(element);
-      }}
-      onDoubleClick={(event) => {
-        event.stopPropagation();
-        if (editable) actions.onEdit(token.slot!, event.currentTarget);
+        if (editable) {
+          actions.onArm(id);
+          actions.onEdit(token.slot!, event.currentTarget);
+        }
       }}
     >
       {content}
@@ -343,11 +338,7 @@ function TokenView({
           title={title || undefined}
           onClick={(event) => {
             event.stopPropagation();
-            if (actions.armed === id) actions.onEdit(token.slot!, event.currentTarget);
-            else actions.onArm(id);
-          }}
-          onDoubleClick={(event) => {
-            event.stopPropagation();
+            actions.onArm(id);
             actions.onEdit(token.slot!, event.currentTarget);
           }}
         >
@@ -365,11 +356,7 @@ function TokenView({
             className="min-w-0 truncate rounded text-left text-sm font-semibold hover:bg-line/50"
             onClick={(event) => {
               event.stopPropagation();
-              if (actions.armed === id) actions.onEdit(token.slot!, event.currentTarget);
-              else actions.onArm(id);
-            }}
-            onDoubleClick={(event) => {
-              event.stopPropagation();
+              actions.onArm(id);
               actions.onEdit(token.slot!, event.currentTarget);
             }}
           >
@@ -397,6 +384,7 @@ function Block({
   onSelectionEdit,
   onTextEdit,
   onHandle,
+  onLevel,
 }: {
   readonly act: PlacedAct;
   readonly reading: Reading;
@@ -412,6 +400,8 @@ function Block({
   readonly onSelectionEdit: (element: Element) => void;
   readonly onTextEdit: (element: Element) => void;
   readonly onHandle: (event: ReactPointerEvent<HTMLButtonElement>) => void;
+  /** Overrides the act, or removes its override; undefined where neither is open. */
+  readonly onLevel: ((element: Element) => void) | undefined;
 }): ReactElement {
   const node = act.node;
   const key = actKey(owner.key, node.id);
@@ -439,7 +429,7 @@ function Block({
       className={cn(
         'absolute flex flex-col rounded-md border bg-surface shadow-[0_1px_1px_oklch(0_0_0/0.04)] transition-opacity',
         isRoot ? 'border-line-strong' : 'border-line',
-        mark && !mark.changed && 'border-dashed',
+        mark?.from && !mark.changed && 'border-dashed',
         state === 'selected' && 'outline-2 outline-offset-1 outline-fg',
         state === 'related' && 'outline-1 outline-offset-1 outline-fg',
         state === 'dim' && 'opacity-40',
@@ -488,7 +478,7 @@ function Block({
             />
           )}
           <span className="shrink-0 font-mono text-faint">{reading.kind}</span>
-          {mark?.type !== undefined && <InheritedTag type={mark.type} />}
+          {mark && <LevelTag mark={mark} active={state === 'selected'} />}
         </button>
         <button
           type="button"
@@ -502,15 +492,11 @@ function Block({
           title={acting ? `Acting agent · ${selectionLabel}` : `Selection · ${selectionLabel}`}
           onClick={(event) => {
             event.stopPropagation();
-            if (selectionEditable && armedSelection) onSelectionEdit(event.currentTarget);
-            else {
-              if (selectionEditable) actions.onArm(`${node.id}/selected`);
-              onSelect(key);
+            onSelect(key);
+            if (selectionEditable) {
+              actions.onArm(`${node.id}/selected`);
+              onSelectionEdit(event.currentTarget);
             }
-          }}
-          onDoubleClick={(event) => {
-            event.stopPropagation();
-            if (selectionEditable) onSelectionEdit(event.currentTarget);
           }}
         >
           {selectionLabel}
@@ -537,6 +523,20 @@ function Block({
           ))}
         </div>
       ))}
+      {onLevel && state === 'selected' && (
+        <button
+          type="button"
+          aria-label={mark?.overrides ? 'Remove override' : 'Override'}
+          title={mark?.overrides ? 'Remove override' : 'Override'}
+          className="absolute -top-2.5 -right-2.5 grid size-5 place-items-center rounded-full border border-line-strong bg-surface text-muted shadow-pop hover:text-fg"
+          onClick={(event) => {
+            event.stopPropagation();
+            onLevel(event.currentTarget);
+          }}
+        >
+          {mark?.overrides ? <Undo2 className="size-3" /> : <PenLine className="size-3" />}
+        </button>
+      )}
       {actions && state === 'selected' && (
         <button
           type="button"
@@ -804,13 +804,25 @@ export function ActGraph({
       message: diagnostic.message,
     }));
 
+  // What the level takes from below is shown as it runs, and not edited here.
+  const lockedNode = (node: FlowNode) => editor?.locked(actPath(owner.key, node.id)) !== false;
   const actionsFor = (node: FlowNode): FieldActions | undefined =>
-    editor && {
-      armed,
-      onArm: setArmed,
-      onEdit: (slot, element) =>
-        setEditing({ kind: 'field', edit: { owner, node, slot, spot: spotOf(element) } }),
-    };
+    editor && !lockedNode(node)
+      ? {
+          armed,
+          onArm: setArmed,
+          onEdit: (slot, element) =>
+            setEditing({ kind: 'field', edit: { owner, node, slot, spot: spotOf(element) } }),
+        }
+      : undefined;
+
+  /** Overrides a locked act, or removes an act's override. */
+  const levelAction = (node: FlowNode): ((element: Element) => void) | undefined => {
+    const path = actPath(owner.key, node.id);
+    if (!editor || !(editor.overridden(path) || editor.locked(path))) return undefined;
+    const kind = editor.overridden(path) ? 'removeOverride' : 'override';
+    return (element) => attempt(editor, spotOf(element), { kind, path });
+  };
 
   /** The handle under a selected block: a click adds an act after it, a drag connects it to another. */
   const onHandle = (node: FlowNode) => (event: ReactPointerEvent<HTMLButtonElement>) => {
@@ -1019,6 +1031,7 @@ export function ActGraph({
                 setEditing({ kind: 'text', node: act.node, spot: spotOf(element) })
               }
               onHandle={onHandle(act.node)}
+              onLevel={levelAction(act.node)}
             />
           ))}
           {marks.map((mark, i) => (
@@ -1094,6 +1107,7 @@ export function ActGraph({
       )}
       {editing?.kind === 'text' && (
         <ActText
+          outline={outline}
           edit={{ owner, node: editing.node, spot: editing.spot }}
           onClose={() => setEditing(undefined)}
         />

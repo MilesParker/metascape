@@ -3,6 +3,7 @@
 // Saving a draft: in `npm run dev` the changed files are written into the
 // repo by the dev server (../../dev-save.ts); in a built Studio each is
 // downloaded.
+import type { CodeRename } from '@metascape/spec';
 import type { Draft } from './draft';
 import { SAVE_ENDPOINT } from './endpoint';
 
@@ -12,8 +13,10 @@ export const serializeFile = (json: unknown): string => `${JSON.stringify(json, 
 export interface SaveResult {
   /** `written`: into the repo by the dev server; `downloaded`: by the browser. */
   readonly how: 'written' | 'downloaded';
-  /** The repo paths of the files. */
+  /** The repo paths of the files, the code of the suite's methods among them where the dev server changed it. */
   readonly paths: readonly string[];
+  /** The renames the code of the suite's methods needed and a built Studio could not make. */
+  readonly codeNotRenamed?: readonly CodeRename[];
 }
 
 export interface SaveOptions {
@@ -41,9 +44,13 @@ export function downloadText(name: string, text: string): void {
 }
 
 /**
- * Saves the draft's changed files. A draft with errors is not saved. In dev
- * the saved files become the draft's saved files; downloaded files do not,
- * since nothing is known of where the user kept them.
+ * Saves the changed files of the draft's suite. A draft with errors is not
+ * saved, nor one where another model a changed file makes has errors. In dev
+ * the files are sent together, checked together and written, and then are
+ * the draft's saved files; downloaded files are not, since nothing is known
+ * of where the user kept them. In dev the code of the suite's methods follows
+ * the draft's renames, written with the files or not at all; a built Studio
+ * cannot change code and says which renames it did not make.
  */
 export async function saveDraft(draft: Draft, options: SaveOptions = {}): Promise<SaveResult> {
   const state = draft.state;
@@ -51,6 +58,11 @@ export async function saveDraft(draft: Draft, options: SaveOptions = {}): Promis
     throw new Error('A draft with errors is not saved. Fix them or discard the draft.');
   const paths = state.changed;
   if (paths.length === 0) return { how: 'written', paths };
+  const others = draft.suite.modelsWithErrors().filter((file) => file !== draft.file);
+  if (others.length > 0) {
+    const names = others.map((file) => file.slice(file.lastIndexOf('/') + 1)).join(', ');
+    throw new Error(`The draft leaves errors in ${names}, so it is not saved.`);
+  }
   const serialize =
     options.serialize ??
     ((json: unknown, path: string) =>
@@ -60,23 +72,25 @@ export async function saveDraft(draft: Draft, options: SaveOptions = {}): Promis
     const download = options.download ?? downloadText;
     for (const path of paths)
       download(path.slice(path.lastIndexOf('/') + 1), serialize(draft.fileAt(path), path));
-    return { how: 'downloaded', paths };
+    const codeNotRenamed = draft.suite.pendingRenames();
+    return { how: 'downloaded', paths, ...(codeNotRenamed.length > 0 && { codeNotRenamed }) };
   }
   const send = options.fetch ?? fetch;
-  for (const path of paths) {
-    const text = serialize(draft.fileAt(path), path);
-    const response = await send(SAVE_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ path, text }),
-    });
-    if (!response.ok) {
-      const body = (await response.json().catch(() => undefined)) as { error?: string } | undefined;
-      throw new Error(body?.error ?? `The dev server refused ${path} (${response.status})`);
-    }
-    draft.markSaved(path, text);
-    // Vite reloads the page when the file is written: keep the draft before it does.
-    await draft.flush();
+  const files = paths.map((path) => ({ path, text: serialize(draft.fileAt(path), path) }));
+  const renamed = draft.suite.pendingRenames().length > 0;
+  const response = await send(SAVE_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ files, codeRenames: draft.suite.pendingRenames() }),
+  });
+  if (!response.ok) {
+    const body = (await response.json().catch(() => undefined)) as { error?: string } | undefined;
+    throw new Error(body?.error ?? `The dev server refused the files (${response.status})`);
   }
-  return { how: 'written', paths };
+  const written = (await response.json().catch(() => undefined)) as
+    { paths?: string[] } | undefined;
+  for (const file of files) draft.markSaved(file.path, file.text);
+  if (renamed) draft.suite.markRenamesApplied();
+  await draft.flush();
+  return { how: 'written', paths: written?.paths ?? paths };
 }

@@ -5,7 +5,9 @@
 // refers to an element (docs/model-editor.md, "Editing core: what was built").
 export {
   applyEdit,
+  lockOf,
   openModel,
+  overrideAt,
   type Edit,
   type EditResult,
   type ModelFiles,
@@ -14,3 +16,12 @@ export {
 export { idFromLabel } from './fields';
 export { JsonTextError, printJson } from './json-text';
 export { indexReferences, referencesTo, type Reference } from './references';
+export { renameElement, type Rename, type RenameFile, type RenameResult } from './rename';
+export {
+  suiteFileKind,
+  suiteLayout,
+  type SuiteFile,
+  type SuiteFileKind,
+  type SuiteLayout,
+  type SuiteModel,
+} from './suite';

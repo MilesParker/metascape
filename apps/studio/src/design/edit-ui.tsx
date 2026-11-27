@@ -4,15 +4,17 @@
 // field's values to choose from, an act's label and description as text, and
 // the acts that can be added after another.
 import type { Edit, FlowNode, Input } from '@metascape/spec';
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { Command } from 'cmdk';
 import { Check } from 'lucide-react';
 import { createContext, useContext, useEffect, useState, type ReactElement } from 'react';
 import { create } from 'zustand';
+import { renameInRun } from '../shell/ModelMenu';
 import { Popover, PopoverAnchor, PopoverContent } from '../ui/primitives';
 import { agentOfSelection, choicesFor, inputsFor, literalOf, selectionsUpstream } from './choices';
 import type { ModelEditor, Outcome, Step } from './editor';
 import type { ActOwner, ModelOutline } from './outline';
-import { actPath, actsPath } from './paths';
+import { actPath, actsPath, agentPath, pathOfKey, placeOf } from './paths';
 import type { Slot } from './reading';
 
 /** A place on screen, from an element's bounding box. */
@@ -64,6 +66,71 @@ export function attempt(
   if (!outcome.ok) refuse(outcome.reason, at);
   else useRefusal.getState().clear();
   return outcome;
+}
+
+const below = (path: string, ancestor: string) =>
+  path === ancestor || path.startsWith(`${ancestor}.`);
+
+/**
+ * Renames an element's ID, and moves what Design shows (the graph open and the
+ * item selected) to the new ID. A refusal is shown where it was tried.
+ */
+export function useRename(outline: ModelOutline): (path: string, to: string, at: Element) => void {
+  const editor = useEditor();
+  const navigate = useNavigate({ from: '/models/$modelId/design' });
+  const search = useSearch({ from: '/models/$modelId/design' });
+  const { modelId } = useParams({ from: '/models/$modelId/design' });
+  return (path, to, at) => {
+    if (!editor) {
+      refuse('The draft does not resolve: undo or discard it', spotOf(at));
+      return;
+    }
+    if (to.trim() === (path === '' ? editor.open.id : path.slice(path.lastIndexOf('.') + 1)))
+      return;
+    let element: unknown = editor.model;
+    for (const key of path.split('.'))
+      element =
+        typeof element === 'object' && element !== null
+          ? (element as Record<string, unknown>)[key]
+          : undefined;
+    const labelled =
+      typeof element === 'object' &&
+      element !== null &&
+      'label' in element &&
+      element.label !== undefined;
+    const outcome = editor.rename(path, to);
+    if (!outcome.ok) {
+      refuse(outcome.reason, spotOf(at));
+      return;
+    }
+    useRefusal.getState().clear();
+    const renamed = outcome.path;
+    if (path === '' || renamed === undefined) return;
+    const follow = (at: string) => (below(at, path) ? `${renamed}${at.slice(path.length)}` : at);
+    // Run's parameters are named by attribute, its rules by label, else ID.
+    const rootAct = /^(?:agents\.[^.]+\.)*acts\.[^.]+$/.test(path);
+    const unlabelled = rootAct && !labelled;
+    renameInRun(modelId, {
+      parameter: (ref) => {
+        const dot = ref.lastIndexOf('.');
+        const owner = dot < 0 ? '' : agentPath(ref.slice(0, dot));
+        const at = follow(`${owner === '' ? '' : `${owner}.`}attributes.${ref.slice(dot + 1)}`);
+        return at
+          .split('.')
+          .filter((_, i) => i % 2 === 1)
+          .join('.');
+      },
+      rule: (name) =>
+        unlabelled && name === path.slice(path.lastIndexOf('.') + 1) ? to.trim() : name,
+    });
+    const move = (key: string | undefined): string | undefined => {
+      const at = key === undefined ? undefined : pathOfKey(outline, key);
+      if (key === undefined || at === undefined || !below(at, path)) return key;
+      return placeOf(`${renamed}${at.slice(path.length)}`).key;
+    };
+    const act = search.act === undefined ? undefined : move(`act:${search.act}`)?.slice(4);
+    void navigate({ search: { ...search, act, sel: move(search.sel) }, replace: true });
+  };
 }
 
 /** The last refused edit's reason, under where it was tried, until the next click. */
@@ -184,7 +251,7 @@ export function FieldPicker({
   const editor = useEditor();
   const { owner, node, slot, spot } = edit;
   const [search, setSearch] = useState('');
-  if (slot.role === 'label') return <ActText edit={edit} onClose={onClose} />;
+  if (slot.role === 'label') return <ActText edit={edit} outline={outline} onClose={onClose} />;
   const choices = choicesFor(outline, owner, node, slot, evaluates);
   const groups = [...new Set(choices.map((choice) => choice.group))];
   const literal = slot.role === 'value' ? literalOf(search) : undefined;
@@ -255,6 +322,7 @@ export function TextField({
   autoFocus,
   className,
   label,
+  disabled,
 }: {
   readonly value: string;
   readonly placeholder?: string;
@@ -263,6 +331,7 @@ export function TextField({
   readonly autoFocus?: boolean;
   readonly className?: string;
   readonly label: string;
+  readonly disabled?: boolean;
 }): ReactElement {
   const [text, setText] = useState(value);
   const [shown, setShown] = useState(value);
@@ -278,6 +347,7 @@ export function TextField({
     value: text,
     placeholder,
     autoFocus,
+    disabled,
     className:
       className ??
       'w-full rounded-md border border-line bg-surface px-2 py-1 text-[13px] text-fg placeholder:text-faint focus:border-accent focus:outline-none',
@@ -311,17 +381,24 @@ export function textEdit(
   return { kind: 'set', path: at, value };
 }
 
-/** An act's label and description, as text. */
+const ID_INPUT =
+  'w-full rounded-md border border-line bg-surface px-2 py-1 font-mono text-xs text-muted placeholder:text-faint focus:border-accent focus:text-fg focus:outline-none';
+
+/** An act's label, description and ID, as text. */
 export function ActText({
   edit,
+  outline,
   onClose,
 }: {
   readonly edit: Omit<FieldEdit, 'slot'>;
+  readonly outline: ModelOutline;
   readonly onClose: () => void;
 }): ReactElement {
   const editor = useEditor();
+  const rename = useRename(outline);
   const { owner, node, spot } = edit;
   const path = actPath(owner.key, node.id);
+  const id = node.id.slice(node.id.lastIndexOf('.') + 1);
   const commit = (field: 'label' | 'description', text: string, element: Element) => {
     const change = textEdit(path, field, text, node.act[field] !== undefined);
     if (change) attempt(editor, spotOf(element), change);
@@ -343,6 +420,18 @@ export function ActText({
           value={node.act.description ?? ''}
           onCommit={(text, element) => commit('description', text, element)}
         />
+        {editor?.renamable(path) && (
+          <TextField
+            label="ID"
+            placeholder="ID"
+            className={ID_INPUT}
+            value={id}
+            onCommit={(text, element) => {
+              rename(path, text, element);
+              onClose();
+            }}
+          />
+        )}
       </div>
     </At>
   );

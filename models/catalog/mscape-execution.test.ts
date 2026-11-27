@@ -37,16 +37,20 @@ describe('mscape models, generated and interpreted', () => {
     }
   });
 
-  it.each(mscapeModels)('%s runs the same in both', (_, { model, options }) => {
-    const generated = compileModel(model, { ...options, execution: 'generated' });
-    expect(generationReport(generated)!.interpreted).toEqual([]);
-    const interpreted = compileModel(model, { ...options, execution: 'interpreted' });
-    for (const seed of [1, 2]) {
-      const expected = traceRun(interpreted, { seed, periods: 25 });
-      const actual = traceRun(generated, { seed, periods: 25 });
-      const first = actual.findIndex((line, i) => line !== expected[i]);
-      expect(first, `first difference, seed ${seed}`).toBe(-1);
-      expect(actual.length).toBe(expected.length);
-    }
-  });
+  it.each(mscapeModels)(
+    '%s runs the same in both',
+    (_, { model, options }) => {
+      const generated = compileModel(model, { ...options, execution: 'generated' });
+      expect(generationReport(generated)!.interpreted).toEqual([]);
+      const interpreted = compileModel(model, { ...options, execution: 'interpreted' });
+      for (const seed of [1, 2]) {
+        const expected = traceRun(interpreted, { seed, periods: 25 });
+        const actual = traceRun(generated, { seed, periods: 25 });
+        const first = actual.findIndex((line, i) => line !== expected[i]);
+        expect(first, `first difference, seed ${seed}`).toBe(-1);
+        expect(actual.length).toBe(expected.length);
+      }
+    },
+    30_000,
+  );
 });

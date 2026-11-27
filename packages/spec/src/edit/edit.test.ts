@@ -6,7 +6,16 @@ import { format } from 'prettier';
 import { describe, expect, it } from 'vitest';
 import { checkModel } from '../metamodel/check';
 import type { Act } from '../metamodel/types';
-import { applyEdit, openModel, type Edit, type ModelFiles, type OpenModel } from './edit';
+import { resolveModel } from '../metamodel/resolve';
+import {
+  applyEdit,
+  lockOf,
+  openModel,
+  overrideAt,
+  type Edit,
+  type ModelFiles,
+  type OpenModel,
+} from './edit';
 import { referencesTo } from './references';
 
 const mscape = fileURLToPath(new URL('../../../../models/mscape/', import.meta.url));
@@ -135,26 +144,77 @@ describe('Sugarscape II-2, an overlay of II-1', () => {
     expect(same.text).toBe(sugarscape.text);
   });
 
-  it("replaces one field of the base's element, not the element", async () => {
-    const edited = edit(sugarscape, [
-      { kind: 'set', path: 'agents.sugarCell.attributes.capacity.description', value: 'At most.' },
-    ]);
-    expect(fileOf(edited)['replace']).toMatchObject({
-      'agents.sugarCell.attributes.capacity.description': 'At most.',
+  it("refuses an edit to the base's element", () => {
+    const path = 'agents.sugarCell.attributes.capacity';
+    expect(lockOf(open, `${path}.description`)).toEqual({
+      file: 'sugarscapeII1',
+      type: 'sugarCell',
     });
+    expect(
+      refused(sugarscape, { kind: 'set', path: `${path}.description`, value: 'At most.' }),
+    ).toBe(
+      'capacity comes from Sugarscape II-1: Immediate growback. Override it to change it here.',
+    );
+    expect(refused(sugarscape, { kind: 'set', path: `${path}.units`, value: 'sugar' })).toMatch(
+      /Override it/,
+    );
+    expect(refused(sugarscape, { kind: 'remove', path })).toMatch(/overridden here, not removed/);
+    expect(lockOf(open, 'label')).toBeUndefined();
+    expect(lockOf(open, 'agents.sugarCell.acts.oneMore.function')).toBeUndefined();
+  });
+
+  it("overrides one field of the base's element, and removes the override", async () => {
+    const path = 'agents.sugarCell.attributes.capacity.description';
+    const edited = edit(sugarscape, [
+      { kind: 'override', path },
+      { kind: 'set', path, value: 'At most.' },
+    ]);
+    expect(fileOf(edited)['replace']).toMatchObject({ [path]: 'At most.' });
+    expect(edited.origins.get(path)?.overrides).toEqual({ file: 'sugarscapeII1' });
+    expect(overrideAt(edited, path)).toBe(path);
     expect(agentOf(edited, 'sugarCell').attributes!['capacity']).toMatchObject({
       description: 'At most.',
     });
     expect(await prettier(edited.text)).toBe(edited.text);
+    expect(refused({ ...sugarscape, text: edited.text }, { kind: 'remove', path })).toMatch(
+      /Remove the override/,
+    );
+    const back = edit({ ...sugarscape, text: edited.text }, [{ kind: 'removeOverride', path }]);
+    expect(back.text).toBe(sugarscape.text);
   });
 
-  it('adds a field the base does not have', () => {
+  it("overrides a base's act whole, which the level then edits", () => {
+    const path = 'agents.sugarAgent.acts.spend';
+    const base = actOf(open, 'sugarAgent', 'spend') as Act & { targets?: string[] };
     const edited = edit(sugarscape, [
-      { kind: 'set', path: 'agents.sugarCell.attributes.capacity.units', value: 'sugar' },
+      { kind: 'override', path: `${path}.description` },
+      {
+        kind: 'addAct',
+        acts: 'agents.sugarAgent.acts',
+        after: 'spend',
+        act: {
+          kind: 'evaluate',
+          label: 'Spent',
+          function: 'identity',
+          inputs: [{ evaluate: 'spend' }],
+        },
+      },
     ]);
-    expect(fileOf(edited)['add']).toMatchObject({
-      'agents.sugarCell.attributes.capacity.units': 'sugar',
+    expect(fileOf(edited)['replace']).toMatchObject({
+      [path]: { ...base, targets: [...(base.targets ?? []), 'spent'] },
     });
+    expect(fileOf(edited)['add']).toHaveProperty(['agents.sugarAgent.acts.spent']);
+    expect(
+      refused(sugarscape, {
+        kind: 'addAct',
+        acts: 'agents.sugarAgent.acts',
+        after: 'spend',
+        act: { kind: 'evaluate', label: 'Spent' },
+      }),
+    ).toMatch(/comes from Sugarscape II-1/);
+    expect(refused({ ...sugarscape, text: edited.text }, { kind: 'override', path })).toMatch(
+      /is defined here/,
+    );
   });
 
   it('edits what the overlay adds or replaces inside its entry', async () => {
@@ -174,15 +234,14 @@ describe('Sugarscape II-2, an overlay of II-1', () => {
     expect(await prettier(edited.text)).toBe(edited.text);
   });
 
-  it('removes an element of the base with a `remove` entry', () => {
+  it('removes a field of what it overrides, in its entry', () => {
     const edited = edit(sugarscape, [
-      { kind: 'remove', path: 'agents.sugarCell.attributes.capacity.description' },
+      { kind: 'remove', path: 'agents.sugarCell.acts.growBack.description' },
     ]);
-    expect(fileOf(edited)['remove']).toEqual([
-      'agents.sugarCell.acts.toCapacityAtOnce',
-      'agents.sugarCell.attributes.capacity.description',
+    expect(fileOf(edited)['replace']).not.toHaveProperty([
+      'agents.sugarCell.acts.growBack',
+      'description',
     ]);
-    expect(agentOf(edited, 'sugarCell').attributes!['capacity']).not.toHaveProperty('description');
   });
 
   it('takes away its own entry for an element the overlay added, with the lines into it', () => {
@@ -197,22 +256,24 @@ describe('Sugarscape II-2, an overlay of II-1', () => {
     expect(added['agents.sugarCell.acts.notMore']).not.toHaveProperty('targets');
   });
 
-  it("removes a replaced element: the replacement goes, and the base's is removed", () => {
-    // What named the rule is left for the checker to report.
-    const edited = edit(
-      sugarscape,
-      [{ kind: 'remove', path: 'agents.sugarCell.acts.growBack' }],
-      [
-        ...['oneMore', 'notMore', 'grown'].map((id) => `agents.sugarCell.acts.${id}.selected`),
-        ...['oneMore', 'notMore', 'grown'].map((id) => `agents.sugarCell.acts.${id}`),
+  it("takes a replaced element's override away, not the element", () => {
+    const path = 'agents.sugarCell.acts.growBack';
+    expect(open.origins.get(path)?.overrides).toEqual({ file: 'sugarscapeII1' });
+    expect(
+      refused(sugarscape, { kind: 'removeAct', acts: 'agents.sugarCell.acts', act: 'growBack' }),
+    ).toBe(
+      'growBack overrides Sugarscape II-1: Immediate growback. Remove the override to bring that back.',
+    );
+    const result = applyEdit(open, { kind: 'removeOverride', path });
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.file).not.toHaveProperty('replace');
+    expect(
+      openModel({ ...sugarscape, text: result.text }).model.agents!['sugarCell']!.acts!['growBack'],
+    ).toEqual(
+      openModel({ text: sugarscape.bases![0] as string }).model.agents!['sugarCell']!.acts![
+        'growBack'
       ],
     );
-    const own = fileOf(edited);
-    expect(own).not.toHaveProperty('replace');
-    expect(own['remove']).toEqual([
-      'agents.sugarCell.acts.toCapacityAtOnce',
-      'agents.sugarCell.acts.growBack',
-    ]);
   });
 
   it('adds an act between two the overlay added, inside its entries', () => {
@@ -245,27 +306,6 @@ describe('Sugarscape II-2, an overlay of II-1', () => {
       'inputs',
       'targets',
     ]);
-  });
-
-  it("adds an act after one of the base's, replacing only that act's targets", () => {
-    const base = actOf(open, 'sugarAgent', 'spend') as Act & { targets?: string[] };
-    const edited = edit(sugarscape, [
-      {
-        kind: 'addAct',
-        acts: 'agents.sugarAgent.acts',
-        after: 'spend',
-        act: {
-          kind: 'evaluate',
-          label: 'Spent',
-          function: 'identity',
-          inputs: [{ evaluate: 'spend' }],
-        },
-      },
-    ]);
-    expect(fileOf(edited)['replace']).toMatchObject({
-      'agents.sugarAgent.acts.spend.targets': [...(base.targets ?? []), 'spent'],
-    });
-    expect(fileOf(edited)['add']).toHaveProperty(['agents.sugarAgent.acts.spent']);
   });
 
   it("orders the rules of the base's agent by the agent's rule order", () => {
@@ -303,15 +343,61 @@ describe('Sugarscape II-2, an overlay of II-1', () => {
   });
 });
 
+describe('Sugarscape II-7, whose overrides are of fields', () => {
+  const files: ModelFiles = {
+    text: text('brookings/sugarscape/SugarscapeII7.mscape.json'),
+    bases: ['SugarscapeII2', 'SugarscapeII1'].map((id) =>
+      text(`brookings/sugarscape/${id}.mscape.json`),
+    ),
+  };
+  const open = openModel(files);
+  const growBack = 'agents.sugarCell.acts.growBack';
+
+  it('edits the fields it overrides, and not the others', () => {
+    expect(overrideAt(open, `${growBack}.targets`)).toBe(`${growBack}.targets`);
+    expect(overrideAt(open, growBack)).toBeUndefined();
+    expect(lockOf(open, `${growBack}.space`)).toEqual({ file: 'sugarscapeII2', type: 'sugarCell' });
+    expect(lockOf(open, `${growBack}.targets`)).toBeUndefined();
+  });
+
+  it('takes away the overrides within an element', () => {
+    const result = applyEdit(open, { kind: 'removeOverride', path: growBack });
+    if (!result.ok) throw new Error(result.reason);
+    expect(
+      Object.keys((result.file['replace'] as Plain | undefined) ?? {}).filter((path) =>
+        path.startsWith(growBack),
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe("Civil Violence I's person type", () => {
   const open = openModel(civilViolence);
 
-  it('says that an inherited act is defined in the parent type', () => {
+  it('keeps the abstract type, marked, for editing', () => {
+    expect(open.model.agents!['person']).toMatchObject({ kind: 'agent', abstract: true });
+    expect(resolveModel(JSON.parse(civilViolence.text))).not.toHaveProperty(['agents', 'person']);
+  });
+
+  it('says that an inherited act is defined in the parent type, and which types it reaches', () => {
     expect(open.origins.get('agents.cop.acts.stepGo')).toEqual({
       file: 'civilViolenceI',
       keys: ['agents', 'person', 'acts', 'stepGo'],
       defined: 'agents.person.acts.stepGo',
       inheritedFrom: 'person',
+      reaches: ['citizen', 'cop'],
+    });
+    expect(open.origins.get('agents.person.acts.walk')).toMatchObject({
+      reaches: ['cop'],
+      replacedIn: ['citizen'],
+    });
+    expect(open.origins.get('agents.citizen.acts.walk')?.overrides).toEqual({
+      file: 'civilViolenceI',
+      type: 'person',
+    });
+    expect(lockOf(open, 'agents.cop.acts.stepGo.label')).toEqual({
+      file: 'civilViolenceI',
+      type: 'person',
     });
     expect(open.origins.get('agents.citizen.acts.walk')?.keys).toEqual([
       'agents',
@@ -322,13 +408,46 @@ describe("Civil Violence I's person type", () => {
     expect(open.origins.get('agents.cop.attributes.rank')?.inheritedFrom).toBeUndefined();
   });
 
-  it('edits an inherited act where the parent defines it, for every type that has it', () => {
+  it('edits an act in the type that defines it, for every type that has it', () => {
+    expect(
+      refused(civilViolence, { kind: 'set', path: 'agents.cop.acts.stepGo.label', value: 'Step' }),
+    ).toBe('stepGo comes from Person. Override it to change it here.');
     const edited = edit(civilViolence, [
-      { kind: 'set', path: 'agents.cop.acts.stepGo.label', value: 'Step' },
+      { kind: 'set', path: 'agents.person.acts.stepGo.label', value: 'Step' },
     ]);
     expect(actOf(edited, 'cop', 'stepGo')!.label).toBe('Step');
     expect(actOf(edited, 'citizen', 'stepGo')!.label).toBe('Step');
     expect(diff(civilViolence.text, edited.text)).toEqual(['+"label": "Step",']);
+  });
+
+  it('overrides an inherited act in one type, and removes the override', () => {
+    const edited = edit(civilViolence, [
+      { kind: 'override', path: 'agents.cop.acts.stepGo.label' },
+      { kind: 'set', path: 'agents.cop.acts.stepGo.label', value: 'Step' },
+    ]);
+    expect(actOf(edited, 'cop', 'stepGo')!.label).toBe('Step');
+    expect(actOf(edited, 'citizen', 'stepGo')!.label).toBeUndefined();
+    const cop = (fileOf(edited)['agents'] as Plain)['cop'] as { acts: Plain };
+    expect(Object.keys(cop.acts).at(-1)).toBe('stepGo');
+    // In the flat model it keeps its place, and what led to it leads to it still.
+    expect(Object.keys(agentOf(edited, 'cop').acts!)).toEqual(
+      Object.keys(agentOf(open, 'cop').acts!),
+    );
+    expect(edited.origins.get('agents.cop.acts.stepGo')?.overrides).toEqual({
+      file: 'civilViolenceI',
+      type: 'person',
+    });
+    expect(edited.origins.get('agents.person.acts.stepGo')).toMatchObject({
+      reaches: ['citizen'],
+      replacedIn: ['cop'],
+    });
+    const back = edit({ text: edited.text }, [
+      { kind: 'removeOverride', path: 'agents.cop.acts.stepGo' },
+    ]);
+    expect(back.text).toBe(civilViolence.text);
+    expect(
+      refused(civilViolence, { kind: 'override', path: 'agents.cop.execution.rules' }),
+    ).toMatch(/is defined here/);
   });
 
   it("adds an element to a type's own record, with an ID no type that has the record uses", () => {
@@ -340,22 +459,23 @@ describe("Civil Violence I's person type", () => {
     expect(Object.keys(cop.acts).at(-1)).toBe('walk2');
   });
 
-  it("adds an act after an inherited one to the parent's acts", () => {
+  it('adds an act after an inherited one only once it is overridden', () => {
+    const step: Edit = {
+      kind: 'addAct',
+      acts: 'agents.cop.acts',
+      after: 'stepGo',
+      act: { kind: 'leave', label: 'Step Off' },
+    };
+    expect(refused(civilViolence, step)).toMatch(/comes from Person/);
     const edited = edit(civilViolence, [
-      {
-        kind: 'addAct',
-        acts: 'agents.cop.acts',
-        after: 'stepGo',
-        act: { kind: 'leave', label: 'Step Off' },
-      },
+      { kind: 'override', path: 'agents.cop.acts.stepGo' },
+      step,
     ]);
     expect(actOf(edited, 'cop', 'stepOff')).toMatchObject({ selected: 'walk' });
-    expect(actOf(edited, 'citizen', 'stepOff')).toMatchObject({ selected: 'walk' });
-    const person = (fileOf(edited)['agents'] as Plain)['person'] as { acts: Plain };
-    expect(person.acts).toHaveProperty('stepOff');
+    expect(actOf(edited, 'citizen', 'stepOff')).toBeUndefined();
   });
 
-  it("does not draw a line from an inherited act to a type's own", () => {
+  it("draws a line from a type's own act to an inherited one, not from an inherited one", () => {
     expect(
       refused(civilViolence, {
         kind: 'connect',
@@ -363,7 +483,14 @@ describe("Civil Violence I's person type", () => {
         from: 'stepGo',
         to: 'setRank',
       }),
-    ).toMatch(/is defined in/);
+    ).toMatch(/comes from Person/);
+    const result = applyEdit(open, {
+      kind: 'connect',
+      acts: 'agents.cop.acts',
+      from: 'setRank',
+      to: 'stepGo',
+    });
+    expect(result.ok).toBe(true);
   });
 
   it("orders a type's rules by its own rule order when it inherits some", () => {
@@ -378,9 +505,12 @@ describe("Civil Violence I's person type", () => {
     expect(agentOf(edited, 'cop').execution!.rules).toEqual([...rules].reverse());
   });
 
-  it('removes an inherited act, and the lines into it, where it is defined', () => {
+  it('removes an act, and the lines into it, in the type that defines it', () => {
+    expect(
+      refused(civilViolence, { kind: 'removeAct', acts: 'agents.cop.acts', act: 'stepGo' }),
+    ).toMatch(/not removed/);
     const edited = edit(civilViolence, [
-      { kind: 'removeAct', acts: 'agents.cop.acts', act: 'stepGo' },
+      { kind: 'removeAct', acts: 'agents.person.acts', act: 'stepGo' },
     ]);
     for (const type of ['cop', 'citizen']) {
       expect(actOf(edited, type, 'stepGo')).toBeUndefined();
@@ -514,18 +644,33 @@ describe('an inherited act that names its type', () => {
     }),
   };
 
-  it("is written in the parent's terms", () => {
-    const edited = edit(files, [
+  it("is overridden in the type's terms", () => {
+    const edited = edit(files, [{ kind: 'override', path: 'agents.citizen.acts.settle' }]);
+    const citizen = (fileOf(edited)['agents'] as Plain)['citizen'] as { acts: Plain };
+    expect(citizen.acts['settle']).toMatchObject({ attribute: 'citizen.mood' });
+  });
+});
+
+describe('an attribute of a suite with methods', () => {
+  const add = (label: string, hasMethods: boolean) =>
+    applyEdit(
+      openModel(epidemic),
       {
-        kind: 'set',
-        path: 'agents.citizen.acts.settle.parameter',
-        value: { attribute: 'citizen.calm' },
+        kind: 'add',
+        parent: 'agents.individual.attributes',
+        element: { type: 'real', label },
       },
-    ]);
-    const person = (fileOf(edited)['agents'] as Plain)['person'] as { acts: Plain };
-    expect(person.acts['settle']).toMatchObject({ parameter: { attribute: 'person.calm' } });
-    expect(actOf(edited, 'citizen', 'settle')).toMatchObject({
-      parameter: { attribute: 'citizen.calm' },
-    });
+      { hasMethods },
+    );
+
+  it('is not given an ID a method’s agent has itself', () => {
+    for (const label of ['Cell', 'Period', 'Id'])
+      expect(add(label, true)).toEqual({
+        ok: false,
+        reason: expect.stringContaining('is a property a method'),
+      });
+    // Where the suite has no methods, or the ID is another, it is added.
+    expect(add('Cell', false).ok).toBe(true);
+    expect(add('Cellular', true).ok).toBe(true);
   });
 });

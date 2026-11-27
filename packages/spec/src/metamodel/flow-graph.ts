@@ -106,7 +106,10 @@ export function analyseFlows(acts: Record<ActId, Act> | undefined, termOf: TermO
   });
   for (const node of nodes.values()) {
     for (const target of node.act.targets ?? []) {
-      const to = nodes.get(target)!;
+      // A target that is not there (the checker reports it; an abstract type's flow may lead to
+      // an act only the types that extend it have) is left out.
+      const to = nodes.get(target);
+      if (!to) continue;
       node.targets.push(to);
       to.sources.push(node);
     }

@@ -421,11 +421,12 @@ _Decided (owner, 2026-11-17):_ both see the same API. An implementation is a fun
 arguments, and a body is the statements of one, written in TypeScript without type annotations, so
 that it runs without a compiler:
 
-- `agent`: the agent bound by the method's `selected` (default: the agent whose flow it is), as
-  `get(attribute)`, `set(attribute, value)`, `id`, and `cell`, the grid cell it stands on, seen
-  the same way. Attributes are named by ID. `set` runs the attribute's watches, as a set act does.
-- `scape`: the scape the agent is in (the root scape's own for the root), with the same `get` and
-  `set` for its attributes (the model's parameters), and `period`.
+- `agent`: the agent bound by the method's `selected` (default: the agent whose flow it is), whose
+  attributes are properties named by their IDs (`agent.size += consumption`; setting one runs its
+  watches, as a set act does; _decided 2026-11-27, replacing `get` and `set`: docs/methods.md,
+  "Typed attributes"_), `id`, and `cell`, the grid cell it stands on, seen the same way.
+- `scape`: the scape the agent is in (the root scape's own for the root), with its attributes (the
+  model's parameters) as properties in the same way, and `period`.
 - `random`: the model's seeded stream, as the acting agent draws from it: `unit()`, `int(min, max)`
   (both inclusive), `chance(p)` and `pick(items)`.
 
@@ -437,13 +438,12 @@ stays determined by its seed. An implementation should keep to the same: it draw
 `random`. StupidModel5's `ConsumeFood`, ported by hand, reads:
 
 ```ts
-export const consumeFood = defineMethod((agent) => {
+export const consumeFood = defineMethod<StupidModel.Bug>((agent) => {
   const habitat = agent.cell;
-  if (!habitat) throw new Error('The bug stands on no habitat');
-  const availability = habitat.get('foodAvailability') as number;
-  const consumption = Math.min(availability, agent.get('maxConsumption') as number);
-  agent.set('size', (agent.get('size') as number) + consumption);
-  habitat.set('foodAvailability', availability - consumption);
+  const availability = habitat.foodAvailability;
+  const consumption = Math.min(availability, agent.maxConsumption);
+  agent.size += consumption;
+  habitat.foodAvailability = availability - consumption;
 });
 ```
 

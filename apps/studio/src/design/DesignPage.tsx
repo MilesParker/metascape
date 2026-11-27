@@ -16,23 +16,40 @@ import { ModelMenu, ModeSwitch } from '../shell/ModelMenu';
 import { TopBar } from '../shell/TopBar';
 import { ActGraph, type LineKey } from './ActGraph';
 import { attempt, EditorContext, RefusalNote, useEditor, type Spot } from './edit-ui';
-import { ModelEditor, type Step } from './editor';
+import { ModelEditor, type Step, type Where } from './editor';
 import { Hierarchy } from './Hierarchy';
-import { ModelOutline, parseActKey, type ActOwner, type ElementKey } from './outline';
-import { actsPath, agentPath, pathOfKey } from './paths';
+import { GoToContext } from './LevelTag';
+import { agentKey, ModelOutline, parseActKey, type ActOwner, type ElementKey } from './outline';
+import { actPath, actsPath, agentPath, pathOfKey, placeOf } from './paths';
 import { ModelReadings, reachedFrom } from './relations';
 
 export function DesignPage(): ReactElement {
-  const { entry, source, draft } = useLoaderData({ from: '/models/$modelId/design' });
+  const { entry, source, draft, modelOfFile } = useLoaderData({
+    from: '/models/$modelId/design',
+  });
+  const navigate = useNavigate({ from: '/models/$modelId/design' });
   // Design shows the draft: the model its files resolve to now (the last that did, if they do not).
   const state = useDraftState(draft);
   const editor = useMemo(() => ModelEditor.of(draft, state), [draft, state]);
   const model = editor?.model ?? state.model;
   const outline = useMemo(() => new ModelOutline(model, source.options), [model, source]);
   const readings = useMemo(() => new ModelReadings(outline), [outline]);
+  // An element below goes to where it is defined: a type of this model, or a base model's Design.
+  const goTo = (where: Where): void => {
+    const sel = placeOf(where.path).key;
+    if (where.kind === 'type' || where.file === editor?.open.id) {
+      void navigate({ search: { sel } });
+      return;
+    }
+    const modelId = modelOfFile.get(where.file);
+    if (modelId)
+      void navigate({ to: '/models/$modelId/design', params: { modelId }, search: { sel } });
+  };
   return (
     <EditorContext.Provider value={editor}>
-      <Design key={entry.id} entry={entry} outline={outline} readings={readings} draft={draft} />
+      <GoToContext.Provider value={goTo}>
+        <Design key={entry.id} entry={entry} outline={outline} readings={readings} draft={draft} />
+      </GoToContext.Provider>
       <RefusalNote />
     </EditorContext.Provider>
   );
@@ -43,8 +60,16 @@ export function DesignPage(): ReactElement {
  * root act's flow reaches; another act's sources are joined to the targets
  * that only it led to, so that a chain stays a chain.
  */
-function removeActSteps(outline: ModelOutline, owner: ActOwner, node: FlowNode): Step[] {
+function removeActSteps(
+  editor: ModelEditor | undefined,
+  outline: ModelOutline,
+  owner: ActOwner,
+  node: FlowNode,
+): Step[] {
   const acts = actsPath(owner.key);
+  const path = actPath(owner.key, node.id);
+  // An override is not removed: its removal brings back what is below.
+  if (editor?.overridden(path)) return [{ kind: 'removeOverride', path }];
   if (node.role === 'root') {
     const others = new Set(
       outline
@@ -52,8 +77,10 @@ function removeActSteps(outline: ModelOutline, owner: ActOwner, node: FlowNode):
         .filter((id) => id !== node.id)
         .flatMap((id) => reachedFrom(owner, id)),
     );
+    // What the level takes from below stays.
     return reachedFrom(owner, node.id)
       .filter((n) => !others.has(n))
+      .filter((n) => n === node || !editor?.locked(actPath(owner.key, n.id)))
       .map((n) => ({ kind: 'removeAct', acts, act: n.id }));
   }
   const steps: Step[] = [{ kind: 'removeAct', acts, act: node.id }];
@@ -82,11 +109,18 @@ function Design({
   const [line, setLine] = useState<LineKey>();
 
   const requested = search.act ? `act:${search.act}` : undefined;
+  const selection = search.sel;
+  // An act selected with no graph asked for (from where another level shows it) shows its root's.
+  const holding =
+    selection?.startsWith('act:') && !(requested && readings.refsOfRoot.has(requested))
+      ? [...readings.refsOfRoot].find(([, refs]) => refs.has(selection))?.[0]
+      : undefined;
   const shownKey =
-    requested && readings.refsOfRoot.has(requested) ? requested : outline.firstRootAct();
+    requested && readings.refsOfRoot.has(requested)
+      ? requested
+      : (holding ?? outline.firstRootAct());
   const shown = shownKey ? parseActKey(shownKey) : undefined;
   const owner = shown ? outline.owners.get(shown.owner) : undefined;
-  const selection = search.sel;
 
   useEffect(() => {
     document.title = `${entry.name} · Design · Metascape Studio`;
@@ -123,12 +157,17 @@ function Design({
       const actOwner = outline.owners.get(at.owner);
       const node = actOwner?.graph.nodes.get(at.path);
       if (!actOwner || !node) return;
-      const outcome = attempt(editor, spot, ...removeActSteps(outline, actOwner, node));
-      if (outcome.ok) select(node.role === 'root' ? undefined : shownKey);
+      const overridden = editor?.overridden(actPath(actOwner.key, node.id)) === true;
+      const outcome = attempt(editor, spot, ...removeActSteps(editor, outline, actOwner, node));
+      if (outcome.ok && !overridden) select(node.role === 'root' ? undefined : shownKey);
       return;
     }
     const path = pathOfKey(outline, key);
     if (path === undefined) return;
+    if (editor?.overridden(path)) {
+      attempt(editor, spot, { kind: 'removeOverride', path });
+      return;
+    }
     const outcome = attempt(editor, spot, { kind: 'remove', path });
     if (outcome.ok) select(undefined);
   };
@@ -212,6 +251,15 @@ function Design({
   ]);
 
   const related = useMemo(() => readings.relatedInHierarchy(selection), [readings, selection]);
+  // The types a change of the selected element reaches, and those that have their own.
+  const reach = useMemo(() => {
+    const found = new Map<ElementKey, 'reaches' | 'replaced'>();
+    const path = selection ? pathOfKey(outline, selection) : undefined;
+    const types = editor?.reachOf(path);
+    for (const type of types?.reaches ?? []) found.set(agentKey(type), 'reaches');
+    for (const type of types?.replacedIn ?? []) found.set(agentKey(type), 'replaced');
+    return found;
+  }, [editor, outline, selection]);
   // Each problem on the item it names; an act's on the root acts whose graphs hold it.
   const problems = useMemo(() => {
     const found = new Map<ElementKey, 'error' | 'warning'>();
@@ -232,6 +280,7 @@ function Design({
       selection={selection}
       shown={shownKey}
       related={related}
+      reach={reach}
       problems={problems}
       onSelect={select}
       onRemove={(key, element) => {

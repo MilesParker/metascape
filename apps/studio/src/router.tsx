@@ -41,7 +41,7 @@ export const modelRoute = createRoute({
     const model = models.get(entry.id);
     if (!model) throw notFound();
     // The draft Design and Run share; coded models have none.
-    return { entry, model, draft: await openDraft(entry.id, model) };
+    return { entry, model, draft: await openDraft(entry.suiteId, entry.id, model) };
   },
   // The model code stays loaded; only the suite module is fetched, once.
   staleTime: Infinity,
@@ -66,9 +66,15 @@ export const designRoute = createRoute({
     const source = mscapeSourceOf(model);
     // Coded models have no mscape model to show: they run.
     if (!source) throw redirect({ to: '/models/$modelId', params, search: {} });
-    const draft = await openDraft(entry.id, model);
+    const draft = await openDraft(entry.suiteId, entry.id, model);
     if (!draft) throw redirect({ to: '/models/$modelId', params, search: {} });
-    return { entry, source, draft };
+    // The address of the model of each file of the suite, by the file's model ID, for its bases.
+    const modelOfFile = new Map<string, string>();
+    for (const [id, other] of models) {
+      const json = mscapeSourceOf(other)?.files[0]?.json as { id?: unknown } | undefined;
+      if (typeof json?.id === 'string' && !modelOfFile.has(json.id)) modelOfFile.set(json.id, id);
+    }
+    return { entry, source, draft, modelOfFile };
   },
   staleTime: Infinity,
   pendingMs: 120,

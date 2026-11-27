@@ -310,6 +310,12 @@ interface AgentBase extends Named {
 /** An agent type. MetaABM's `SAgent`. */
 export interface Agent extends AgentBase {
   kind: 'agent';
+  /**
+   * A type only there to be inherited from. Only in a model resolved for
+   * editing (`resolveModelWithOrigins` with `keepAbstract`); the checker and
+   * the runtime never see an abstract type.
+   */
+  abstract?: true | undefined;
 }
 
 /**

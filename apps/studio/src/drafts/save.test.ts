@@ -32,11 +32,11 @@ const open = () =>
 const relabelled = (label: string): Json => ({ ...(files[0]!.json as Json), label });
 
 describe('saving a draft', () => {
-  it('writes the changed files in dev, one request each, and then they are the saved files', async () => {
+  it('writes the changed files in dev, in one request, and then they are the saved files', async () => {
     const draft = await open();
     const path = files[0]!.path;
     draft.set(path, relabelled('Saved'));
-    const sent: { url: string; body: { path: string; text: string } }[] = [];
+    const sent: { url: string; body: { files: { path: string; text: string }[] } }[] = [];
     const result = await saveDraft(draft, {
       dev: true,
       fetch: ((url: string, init: RequestInit) => {
@@ -46,8 +46,7 @@ describe('saving a draft', () => {
     });
     expect(result).toEqual({ how: 'written', paths: [path] });
     expect(sent).toHaveLength(1);
-    expect(sent[0]!.body.path).toBe(path);
-    expect(sent[0]!.body.text).toBe(serializeFile(relabelled('Saved')));
+    expect(sent[0]!.body.files).toEqual([{ path, text: serializeFile(relabelled('Saved')) }]);
     expect(draft.state.status).toBe('saved');
   });
 
@@ -75,7 +74,11 @@ describe('saving a draft', () => {
     await saveDraft(draft, {
       dev: true,
       fetch: ((_url: string, init: RequestInit) => {
-        sent.push((JSON.parse(init.body as string) as { text: string }).text);
+        sent.push(
+          ...(JSON.parse(init.body as string) as { files: { text: string }[] }).files.map(
+            (f) => f.text,
+          ),
+        );
         return Promise.resolve(new Response('{"ok":true}'));
       }) as typeof fetch,
     });

@@ -10,9 +10,8 @@
 //
 // The method keeps no state of its own: what lasts between steps is in the beaver's attributes,
 // read at the start of a step and written back at its end.
-import { defineMethod, type MethodAgent } from '@metascape/spec';
-
-const vector = (agent: MethodAgent, id: string) => [...(agent.get(id) as readonly number[])];
+import { defineMethod } from '@metascape/spec';
+import type * as Bb from './types.generated';
 
 /** Bits of the next state in a rule entry (legacy `mode`): 2 for fewer than four states, else 3. */
 const nextStateBits = (states: number) => (states < 4 ? 2 : 3);
@@ -37,26 +36,6 @@ interface Beaver {
   currentRule: number[];
 }
 
-const VECTORS = [
-  'rule',
-  'tape',
-  'subRuleUsed',
-  'subRuleOnes',
-  'statusUsed',
-  'rules',
-  'newRules',
-  'fitness',
-  'currentRule',
-] as const;
-const NUMBERS = [
-  'transitions',
-  'lastSubRule',
-  'writtenOnes',
-  'steps',
-  'averageOnes',
-  'maxOnes',
-] as const;
-
 /**
  * Runs the beaver's trials for one step (legacy `Beaver.step` and `subStep`): the Trials per step,
  * and for the static beaver one more on its first step (legacy `firstTime`), which the initialize
@@ -76,16 +55,29 @@ const NUMBERS = [
  * The last trial's machine is left on the beaver; its credits and states reached are what the
  * genetic algorithm records as fitness at the start of the next trial, in this step or the next.
  */
-export const runTrials = defineMethod((agent, scape, random) => {
-  const beaver = {
-    kind: agent.get('kind') as string,
-    ...Object.fromEntries(VECTORS.map((id) => [id, vector(agent, id)])),
-    ...Object.fromEntries(NUMBERS.map((id) => [id, agent.get(id) as number])),
-  } as Beaver;
-  const states = scape.get('states') as number;
-  const maxTrans = scape.get('maxTransitions') as number;
-  const first = agent.get('firstTime') === true;
-  const trials = (scape.get('subStepsPerStep') as number) + (beaver.kind === 's' && first ? 1 : 0);
+export const runTrials = defineMethod<Bb.Beaver, Bb.Scape>((agent, scape, random) => {
+  const beaver: Beaver = {
+    kind: agent.kind,
+    rule: [...agent.rule],
+    tape: [...agent.tape],
+    subRuleUsed: [...agent.subRuleUsed],
+    subRuleOnes: [...agent.subRuleOnes],
+    statusUsed: [...agent.statusUsed],
+    rules: [...agent.rules],
+    newRules: [...agent.newRules],
+    fitness: [...agent.fitness],
+    currentRule: [...agent.currentRule],
+    transitions: agent.transitions,
+    lastSubRule: agent.lastSubRule,
+    writtenOnes: agent.writtenOnes,
+    steps: agent.steps,
+    averageOnes: agent.averageOnes,
+    maxOnes: agent.maxOnes,
+  };
+  const states = scape.states;
+  const maxTrans = scape.maxTransitions;
+  const first = agent.firstTime;
+  const trials = scape.subStepsPerStep + (beaver.kind === 's' && first ? 1 : 0);
   const unit = () => random.unit();
 
   for (let t = 0; t < trials; t++) {
@@ -107,8 +99,22 @@ export const runTrials = defineMethod((agent, scape, random) => {
     // The legacy code then calls write(), which only prints the machine to the console.
   }
 
-  for (const id of [...VECTORS, ...NUMBERS]) agent.set(id, beaver[id]);
-  if (first) agent.set('firstTime', false);
+  agent.rule = beaver.rule;
+  agent.tape = beaver.tape;
+  agent.subRuleUsed = beaver.subRuleUsed;
+  agent.subRuleOnes = beaver.subRuleOnes;
+  agent.statusUsed = beaver.statusUsed;
+  agent.rules = beaver.rules;
+  agent.newRules = beaver.newRules;
+  agent.fitness = beaver.fitness;
+  agent.currentRule = beaver.currentRule;
+  agent.transitions = beaver.transitions;
+  agent.lastSubRule = beaver.lastSubRule;
+  agent.writtenOnes = beaver.writtenOnes;
+  agent.steps = beaver.steps;
+  agent.averageOnes = beaver.averageOnes;
+  agent.maxOnes = beaver.maxOnes;
+  if (first) agent.firstTime = false;
 });
 
 /**

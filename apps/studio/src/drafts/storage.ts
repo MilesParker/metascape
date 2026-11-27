@@ -10,6 +10,8 @@ export interface StoredDraft {
   readonly future: readonly Record<string, unknown>[];
   /** A fingerprint of each saved file the draft changes, as it was when kept. */
   readonly basis: Readonly<Record<string, string>>;
+  /** The renames already made in the code of the suite's methods, which the steps' renames are counted from. */
+  readonly applied?: readonly unknown[];
 }
 
 /** Where drafts are kept, by model. Never throws: a store that fails keeps drafts in memory. */

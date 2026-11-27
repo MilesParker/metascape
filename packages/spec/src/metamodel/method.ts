@@ -8,22 +8,25 @@
 // docs/metamodel-review.md, docs/methods.md). Both see the same API.
 import { CellOccupant, type Agent, type Random } from '@metascape/engine';
 import type { Datum } from './functions';
+import type { ModelIndex, OwnerInfo } from './model-index';
 import { InterpScape, isHolder, type Holder, type RunState } from './runtime';
 import { isValueMethod, type ValueMethod } from './value-method';
 
-/** An agent or scape as a method sees it: its attributes, by ID. */
+/**
+ * What an agent has as a method sees it, whatever its type: its number in the
+ * run. Its attributes are properties of the same names, typed by the suite's
+ * generated types file (docs/methods.md, "Typed attributes"): `defineMethod<
+ * StupidModel.Bug>` gives `agent.size`, and, for an agent that stands on a grid
+ * of cells that are agents of the model, `agent.cell`, the cell it stands on.
+ * Reading a property reads the attribute and setting it sets the attribute,
+ * as the run does: a derived attribute is worked out, a set runs its watches.
+ */
 export interface MethodAgent {
   /** The agent's number in the run. */
   readonly id: number;
-  /** The value of one of the agent's attributes. */
-  get(attribute: string): Datum;
-  /** Sets one of the agent's attributes. Its watches run, as for a set act. */
-  set(attribute: string, value: Datum): void;
-  /** The grid cell the agent stands on, if it stands on one whose cells are agents of the model. */
-  readonly cell: MethodAgent | undefined;
 }
 
-/** The scape an agent is in, as a method sees it. */
+/** The scape an agent is in, as a method sees it: its attributes, as for an agent, and the period. */
 export interface MethodScape extends MethodAgent {
   /** The current period. */
   readonly period: number;
@@ -45,9 +48,14 @@ export interface MethodRandom {
  * What a method does for the agent its flow binds (the agent of the act's
  * `selected`, else the agent whose flow it is). `agent` is that agent, `scape`
  * the scape it is in (the root scape's own for the root), and `random` the
- * model's seeded stream, as the agent draws from it.
+ * model's seeded stream, as the agent draws from it. `Agent` and `Scape` are
+ * their attributes' types, from the suite's generated types file.
  */
-export type MethodFunction = (agent: MethodAgent, scape: MethodScape, random: MethodRandom) => void;
+export type MethodFunction<Agent extends object = object, Scape extends object = object> = (
+  agent: MethodAgent & Agent,
+  scape: MethodScape & Scape,
+  random: MethodRandom,
+) => void;
 
 /**
  * A method implementation: an export of a file of a suite's methods folder,
@@ -59,9 +67,15 @@ export interface MethodImplementation {
   readonly run: MethodFunction;
 }
 
-/** Makes a method implementation, to be exported from a file of a suite's methods folder. */
-export function defineMethod(run: MethodFunction): MethodImplementation {
-  return Object.freeze({ kind: 'methodImplementation', run });
+/**
+ * Makes a method implementation, to be exported from a file of a suite's
+ * methods folder. Name the types of the agent and of its scape from the
+ * suite's generated types file: `defineMethod<StupidModel.Bug>(...)`.
+ */
+export function defineMethod<Agent extends object = object, Scape extends object = object>(
+  run: MethodFunction<Agent, Scape>,
+): MethodImplementation {
+  return Object.freeze({ kind: 'methodImplementation', run: run as MethodFunction });
 }
 
 /** Whether a value is a method implementation, made with {@link defineMethod}. */
@@ -153,21 +167,93 @@ const SEEDED_MATH: Readonly<Partial<Math>> = Object.freeze(
   ),
 );
 
-function view(holder: Holder & Agent, state: RunState): MethodAgent {
-  const attribute = (id: string) => {
-    const found = holder.info.attribute.get(id);
-    if (!found) throw new Error(`${holder.info.label} has no attribute \`${id}\``);
-    return found;
-  };
-  return {
-    id: holder.id,
-    get: (id) => state.read(holder, attribute(id)),
-    set: (id, value) => state.write(holder, attribute(id), value),
-    get cell() {
-      const cell = holder instanceof CellOccupant ? holder.hostCell : undefined;
-      return cell && isHolder(cell) ? view(cell as Holder & Agent, state) : undefined;
+const HOLDER = Symbol('holder');
+const STATE = Symbol('state');
+
+/** What a view is made of: the holder it shows and the run it reads and writes through. */
+interface View {
+  readonly [HOLDER]: Holder & Agent;
+  readonly [STATE]: RunState;
+}
+
+/** Makes the view of a holder: an object whose properties are its attributes. */
+type ViewClass = new (holder: Holder & Agent, state: RunState) => object;
+
+/** The view class of each agent, scape or space type, made once. */
+const viewClasses = new WeakMap<OwnerInfo, ViewClass>();
+
+/**
+ * The class of the views of one agent type: its prototype has an accessor for
+ * each attribute that reads and writes through the run (`state.read` and
+ * `state.write`: derived attributes, watches, coercion and tracing as for the
+ * model's own acts), `id`, `cell` for an agent that stands on cells that are
+ * agents of the model, and `period` for a scape. A view is sealed, so that a
+ * misspelt property in a method body (code held as text, which no type check
+ * sees) cannot be set.
+ */
+function viewClassOf(info: OwnerInfo): ViewClass {
+  let found = viewClasses.get(info);
+  if (found) return found;
+  class Viewed implements View {
+    readonly [HOLDER]: Holder & Agent;
+    readonly [STATE]: RunState;
+    constructor(holder: Holder & Agent, state: RunState) {
+      this[HOLDER] = holder;
+      this[STATE] = state;
+      Object.preventExtensions(this);
+    }
+  }
+  for (const attribute of info.attributes) {
+    Object.defineProperty(Viewed.prototype, attribute.id, {
+      get(this: View) {
+        return this[STATE].read(this[HOLDER], attribute);
+      },
+      set(this: View, value: Datum) {
+        this[STATE].write(this[HOLDER], attribute, value);
+      },
+      enumerable: true,
+    });
+  }
+  Object.defineProperty(Viewed.prototype, 'id', {
+    get(this: View) {
+      return this[HOLDER].id;
     },
-  };
+  });
+  if (info.kind === 'scape') {
+    Object.defineProperty(Viewed.prototype, 'period', {
+      get(this: View) {
+        return this[STATE].period;
+      },
+    });
+  }
+  if (info.kind !== 'space' && info.host?.fill) {
+    Object.defineProperty(Viewed.prototype, 'cell', {
+      get(this: View) {
+        const holder = this[HOLDER];
+        const cell = holder instanceof CellOccupant ? holder.hostCell : undefined;
+        if (!cell || !isHolder(cell))
+          throw new Error(`${holder.info.label} stands on no cell of the model`);
+        return viewOf(cell as Holder & Agent, this[STATE]);
+      },
+    });
+  }
+  found = Viewed;
+  viewClasses.set(info, found);
+  return found;
+}
+
+function viewOf(holder: Holder & Agent, state: RunState): object {
+  const ViewOf = viewClassOf(holder.info);
+  return new ViewOf(holder, state);
+}
+
+/**
+ * Makes the accessors of every agent and scape type of a model, once, when the
+ * model is compiled, so that running a method makes only the small object that
+ * holds the agent.
+ */
+export function prepareViews(index: ModelIndex): void {
+  for (const info of index.agents) viewClassOf(info);
 }
 
 /**
@@ -216,14 +302,12 @@ export function createMethod(implementation: MethodFunction, actId: string): Met
       chance: (p = 0.5) => random.chance(p),
       pick: (items) => random.pick(items),
     };
-    const scapeView: MethodScape = {
-      ...view(scapeHolder, state),
-      get period() {
-        return state.period;
-      },
-    };
     try {
-      implementation(view(agent as Holder & Agent, state), scapeView, api);
+      implementation(
+        viewOf(agent as Holder & Agent, state) as MethodAgent,
+        viewOf(scapeHolder, state) as MethodScape,
+        api,
+      );
     } catch (error) {
       throw new Error(`Method \`${actId}\` failed: ${(error as Error).message}`, {
         cause: error,

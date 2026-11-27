@@ -20,6 +20,40 @@ export type Mode = 'run' | 'design';
 /** The run each model was left at, so that coming back from Design finds it again. */
 const lastRun = new Map<string, WorkbenchSearch>();
 
+/**
+ * Makes the run a model was left at name what a rename in Design renamed: its
+ * parameters (by attribute) and its rules (by name).
+ */
+export function renameInRun(
+  modelId: string,
+  rename: { readonly parameter: (ref: string) => string; readonly rule: (name: string) => string },
+): void {
+  const search = lastRun.get(modelId);
+  if (!search) return;
+  const p =
+    search.p &&
+    Object.fromEntries(
+      Object.entries(search.p).map(([ref, value]) => [rename.parameter(ref), value]),
+    );
+  const r =
+    search.r &&
+    Object.fromEntries(
+      Object.entries(search.r).map(([scape, settings]) => [
+        scape,
+        {
+          ...settings,
+          rules: settings.rules.map((rule) => {
+            const off = rule.startsWith('!');
+            const [name = '', occurrence] = (off ? rule.slice(1) : rule).split('#');
+            const renamed = rename.rule(name);
+            return `${off ? '!' : ''}${renamed}${occurrence === undefined ? '' : `#${occurrence}`}`;
+          }),
+        },
+      ]),
+    );
+  lastRun.set(modelId, { ...search, ...(p && { p }), ...(r && { r }) });
+}
+
 /** Switches a model between Run and Design, keeping the model. */
 export function ModeSwitch({
   entry,

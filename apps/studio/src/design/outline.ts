@@ -121,10 +121,18 @@ export class ModelOutline {
       .map((node) => node.id);
   }
 
-  /** The first rule of the model, else its first root act: what Design shows first. */
+  /**
+   * The first rule of the model, else its first root act: what Design shows
+   * first. Abstract types' come last: they are only there to be inherited from.
+   */
   firstRootAct(): ElementKey | undefined {
     let first: ElementKey | undefined;
-    for (const owner of this.owners.values()) {
+    const isAbstract = (owner: ActOwner) => {
+      const decl = this.agents.get(owner.agent)?.decl;
+      return decl !== undefined && 'abstract' in decl && decl.abstract === true;
+    };
+    const owners = [...this.owners.values()];
+    for (const owner of [...owners.filter((o) => !isAbstract(o)), ...owners.filter(isAbstract)]) {
       for (const id of this.rootActs(owner)) {
         const key = actKey(owner.key, id);
         if (owner.graph.nodes.get(id)!.act.kind === 'rule') return key;
@@ -278,7 +286,13 @@ export class ModelOutline {
       add(
         'Agents',
         Object.entries(scape.agents ?? {}).map(([agentId, agent]) =>
-          this.#agent(agent, join(path, agentId), agent.kind, termOf, key),
+          this.#agent(
+            agent,
+            join(path, agentId),
+            agent.kind === 'agent' && agent.abstract ? 'abstract' : agent.kind,
+            termOf,
+            key,
+          ),
         ),
         'agents',
       );

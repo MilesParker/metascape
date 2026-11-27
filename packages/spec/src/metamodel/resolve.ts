@@ -64,6 +64,16 @@ export interface ResolveOptions {
   readonly bases?: readonly unknown[] | undefined;
 }
 
+/** How a model is resolved for editing. */
+export interface ResolveWithOriginsOptions extends ResolveOptions {
+  /**
+   * Keeps the abstract agent types, made flat and marked `abstract: true`, as
+   * Design shows them. Such a model is for editing only: the checker and the
+   * runtime get it without them.
+   */
+  readonly keepAbstract?: boolean | undefined;
+}
+
 /**
  * Where an element or field of a flat model is written: the file, the keys
  * from that file's root down to it, and the path it has in the model before
@@ -84,6 +94,51 @@ export interface Origin {
   readonly defined: string;
   /** For an inherited element, the path of the agent type that defines it (`person`). */
   readonly inheritedFrom?: string | undefined;
+  /**
+   * For an element that replaces one of the level below, at its own level:
+   * that level. An agent type's element of the same ID as its parent's
+   * (`{ file, type: 'person' }`), or the root of an overlay's `replace`
+   * entry (`{ file: 'sugarscapeII1' }`). What inherits an override is not
+   * marked.
+   */
+  readonly overrides?: Level | undefined;
+  /**
+   * For an element of an agent type (an attribute, act or style) that other
+   * types extend, the types that take it as it is (`['cop']`)…
+   */
+  readonly reaches?: readonly string[] | undefined;
+  /** …and those that have their own in its place (`['citizen']`), by their paths. */
+  readonly replacedIn?: readonly string[] | undefined;
+}
+
+/**
+ * Where elements are defined: a model file, and within it an agent type (by
+ * its path, `person`), or the model's root scape (no type).
+ */
+export interface Level {
+  readonly file: string;
+  readonly type?: string | undefined;
+}
+
+/** The agent type a path of the flat model is in, by its path (`agents.region.agents.farmer.acts…` → `region.farmer`). */
+export function typeOfPath(path: string): string | undefined {
+  const keys = path === '' ? [] : path.split('.');
+  const type: string[] = [];
+  for (let i = 0; keys[i] === 'agents' && keys[i + 1] !== undefined; i += 2)
+    type.push(keys[i + 1]!);
+  return type.length > 0 ? type.join('.') : undefined;
+}
+
+/** The path of an agent type in the model, from its path among types (`region.farmer` → `agents.region.agents.farmer`). */
+const typeAt = (type: string) =>
+  type
+    .split('.')
+    .map((id) => `agents.${id}`)
+    .join('.');
+
+/** The level that defines a path of the flat model, from its origin. */
+export function levelOf(path: string, origin: Origin): Level {
+  return { file: origin.file, type: origin.inheritedFrom ?? typeOfPath(path) };
 }
 
 /**
@@ -118,12 +173,15 @@ function forget(origins: Map<string, Origin>, path: string): void {
   }
 }
 
+/** An origin as a level above takes it: what it overrides is the level below's override, not the taker's. */
+const taken = ({ overrides: _, ...origin }: Origin): Origin => origin;
+
 /** Gives a path the origins of another and of everything below it, as inherited from a type. */
 function inherit(origins: Map<string, Origin>, from: string, to: string, type: string): void {
   for (const [key, origin] of [...origins]) {
     if (key !== from && !key.startsWith(`${from}.`)) continue;
     origins.set(`${to}${key.slice(from.length)}`, {
-      ...origin,
+      ...taken(origin),
       inheritedFrom: origin.inheritedFrom ?? type,
     });
   }
@@ -200,7 +258,7 @@ export function resolveModel(source: unknown, options: ResolveOptions = {}): Mod
  */
 export function resolveModelWithOrigins(
   source: unknown,
-  options: ResolveOptions = {},
+  options: ResolveWithOriginsOptions = {},
 ): { model: Model; origins: Origins } {
   const origins = new Map<string, Origin>();
   const merged = applyOverlays(
@@ -210,8 +268,19 @@ export function resolveModelWithOrigins(
     MODEL_OVERLAY,
     origins,
   );
-  const model = parseModel(resolveTypes(clone(merged), origins));
+  const abstract: string[] = [];
+  const flat = resolveTypes(clone(merged), origins, options.keepAbstract ? abstract : undefined);
+  // The schema has no `abstract`: it is taken off to check the shape, and put back.
+  for (const at of abstract) delete (pathIn(flat, at) as Plain)['abstract'];
+  const model = parseModel(flat);
+  for (const at of abstract) (pathIn(model, at) as Plain)['abstract'] = true;
   return { model, origins };
+}
+
+function pathIn(root: unknown, path: string): unknown {
+  let value = root;
+  for (const key of path.split('.')) value = isPlain(value) ? value[key] : undefined;
+  return value;
 }
 
 /**
@@ -355,8 +424,12 @@ function applyOverlays(
       } else {
         place.parent[place.key] = clone(value);
         if (origins) {
+          const below = origins.get(path);
           forget(origins, path);
           record(origins, value, path, file, [section, path]);
+          if (section === 'replace' && below) {
+            origins.set(path, { ...origins.get(path)!, overrides: { file: below.file } });
+          }
         }
       }
     }
@@ -435,7 +508,11 @@ export function rewriteReferences(value: unknown, from: string, to: string): unk
   return result;
 }
 
-function resolveTypes(model: Plain, origins?: Map<string, Origin>): Plain {
+/**
+ * Makes agent types flat. Abstract types are taken out, or, given `kept`,
+ * left in (marked `abstract: true`) with their paths put in `kept`.
+ */
+function resolveTypes(model: Plain, origins?: Map<string, Origin>, kept?: string[]): Plain {
   const file = typeof model['id'] === 'string' ? model['id'] : '(model)';
   const nodes = new Map<string, TypeNode>();
   const collect = (scape: Plain, prefix: string, at: string) => {
@@ -532,9 +609,12 @@ function resolveTypes(model: Plain, origins?: Map<string, Origin>): Plain {
 
   for (const node of wanted) resolveNode(node, []);
   if (problems.length > 0) fail(file, problems);
+  if (origins) markReach(origins, wanted);
 
   for (const node of wanted) {
-    if (node.agent['abstract'] === true) {
+    if (node.agent['abstract'] === true && kept) {
+      kept.push(node.at);
+    } else if (node.agent['abstract'] === true) {
       delete node.holder[node.id];
       if (origins) forget(origins, node.at);
     } else {
@@ -564,12 +644,70 @@ function inheritOrigins(
     if (!fromChild) {
       const origin = origins.get(`${parent.at}.${section}`);
       if (origin) {
-        origins.set(container, { ...origin, inheritedFrom: origin.inheritedFrom ?? parent.path });
+        origins.set(container, {
+          ...taken(origin),
+          inheritedFrom: origin.inheritedFrom ?? parent.path,
+        });
       }
     }
     for (const id of Object.keys(fromParent)) {
-      if (fromChild && Object.hasOwn(fromChild, id)) continue;
-      inherit(origins, `${parent.at}.${section}.${id}`, `${container}.${id}`, parent.path);
+      const from = `${parent.at}.${section}.${id}`;
+      if (fromChild && Object.hasOwn(fromChild, id)) {
+        // The type's own element of the same ID replaces the parent's: an override.
+        const below = origins.get(from);
+        const at = `${container}.${id}`;
+        if (below && section !== 'execution') {
+          origins.set(at, {
+            ...origins.get(at)!,
+            overrides: { file: below.file, type: below.inheritedFrom ?? parent.path },
+          });
+        }
+        continue;
+      }
+      inherit(origins, from, `${container}.${id}`, parent.path);
     }
+  }
+}
+
+/**
+ * Notes, on each element of a type that others extend (and on what they
+ * inherit of it), the types that take it and those that replace it.
+ */
+function markReach(origins: Map<string, Origin>, nodes: readonly TypeNode[]): void {
+  const reach = new Map<string, { reaches: string[]; replacedIn: string[] }>();
+  const of = (defined: string) => {
+    let found = reach.get(defined);
+    if (!found) reach.set(defined, (found = { reaches: [], replacedIn: [] }));
+    return found;
+  };
+  for (const node of nodes) {
+    for (const section of ['attributes', 'acts', 'styles'] as const) {
+      const record = node.agent[section];
+      if (!isPlain(record)) continue;
+      for (const id of Object.keys(record)) {
+        const origin = origins.get(`${node.at}.${section}.${id}`);
+        if (origin?.inheritedFrom !== undefined) of(origin.defined).reaches.push(node.path);
+      }
+    }
+  }
+  // A type's own element of an ID its parent has replaces what the type below has there.
+  for (const node of nodes) {
+    for (const section of ['attributes', 'acts', 'styles'] as const) {
+      const record = node.agent[section];
+      if (!isPlain(record)) continue;
+      for (const id of Object.keys(record)) {
+        const below = origins.get(`${node.at}.${section}.${id}`)?.overrides?.type;
+        if (below !== undefined) of(`${typeAt(below)}.${section}.${id}`).replacedIn.push(node.path);
+      }
+    }
+  }
+  for (const [path, origin] of origins) {
+    const found = reach.get(origin.defined);
+    if (!found) continue;
+    origins.set(path, {
+      ...origin,
+      ...(found.reaches.length > 0 ? { reaches: found.reaches } : {}),
+      ...(found.replacedIn.length > 0 ? { replacedIn: found.replacedIn } : {}),
+    });
   }
 }

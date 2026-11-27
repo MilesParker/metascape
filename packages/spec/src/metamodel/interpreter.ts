@@ -81,6 +81,7 @@ import {
 import {
   compileMethodBody,
   isMethodImplementation,
+  prepareViews,
   type MethodFunction,
   type MethodImplementations,
 } from './method';
@@ -606,6 +607,8 @@ function methodsOf(
     }
   }
   if (bodies.length > 0) throw new MethodCodeError(bodies);
+  // The accessors a method reads and sets attributes through, made once for each agent type.
+  if ([...found.values()].some((own) => own.size > 0)) prepareViews(index);
   return found;
 }
 

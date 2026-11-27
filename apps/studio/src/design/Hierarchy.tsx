@@ -4,13 +4,15 @@
 // layers and styles, with each agent's (and style's) root acts in the
 // model's own order. Elements are added to a group, removed from their row,
 // and the selected one's own fields are edited under it; an agent's rules are
-// put in order by dragging them.
-import { ChevronRight, Plus, X } from 'lucide-react';
+// put in order by dragging them. What the level takes from below is marked
+// with that level and locked; the selected one's row overrides it, and an
+// override's row removes the override.
+import { ChevronRight, CornerDownRight, PenLine, Plus, Replace, Undo2, X } from 'lucide-react';
 import { useEffect, useRef, useState, type DragEvent, type ReactElement } from 'react';
 import { cn } from '../lib/cn';
 import { attempt, refuse, spotOf, TextField, useEditor } from './edit-ui';
 import { markText } from './editor';
-import { InheritedTag } from './InheritedTag';
+import { LevelTag } from './LevelTag';
 import { ItemSheet } from './ItemSheet';
 import {
   parseActKey,
@@ -41,6 +43,8 @@ interface TreeProps {
   /** The root act whose graph is shown. */
   readonly shown: ElementKey | undefined;
   readonly related: ReadonlySet<ElementKey>;
+  /** For an agent type's element selected: the types a change of it reaches, and those that have their own. */
+  readonly reach: ReadonlyMap<ElementKey, 'reaches' | 'replaced'>;
   /** Items holding a related item, which show it while closed. */
   readonly holding: ReadonlySet<ElementKey>;
   /** The worst problem of each item, an act's being its root act's. */
@@ -226,7 +230,14 @@ function Item({
     item.key === outline.root.key ? undefined : editor?.markOf(pathOfKey(outline, item.key));
   const problems = editor?.problems.get(item.key) ?? [];
   const hidden = !open && severity === undefined && troubled.has(item.key);
-  const removable = editor !== undefined && item.key !== outline.root.key;
+  const path = pathOfKey(outline, item.key);
+  const overridden = path !== undefined && editor?.overridden(path) === true;
+  // Attributes, acts, styles, spaces and value layers are overridden whole from their row.
+  const overridable =
+    path !== undefined && !item.key.startsWith('agent:') && editor?.locked(path) === true;
+  const removable =
+    editor !== undefined && item.key !== outline.root.key && !overridden && !overridable;
+  const reach = props.reach.get(item.key);
   const dropHere = dragging?.over === item.key && dragging.key !== item.key;
 
   const onDragOver = (event: DragEvent<HTMLDivElement>) => {
@@ -307,10 +318,18 @@ function Item({
             .filter(Boolean)
             .join('\n')}
         >
-          <span className={cn('min-w-0 flex-1 truncate', mark && !mark.changed && 'text-muted')}>
+          <span
+            className={cn('min-w-0 flex-1 truncate', mark?.from && !mark.changed && 'text-muted')}
+          >
             {item.label}
           </span>
-          {mark?.type !== undefined && <InheritedTag type={mark.type} />}
+          {mark && <LevelTag mark={mark} active={selected} />}
+          {reach === 'reaches' && (
+            <CornerDownRight className="size-3 shrink-0 text-accent" aria-label="Reached" />
+          )}
+          {reach === 'replaced' && (
+            <Replace className="size-3 shrink-0 text-faint" aria-label="Has its own" />
+          )}
           <span className="shrink-0 font-mono text-2xs text-faint">{item.kind}</span>
           {(severity !== undefined || hidden) && (
             <span
@@ -323,6 +342,32 @@ function Item({
             />
           )}
         </button>
+        {editor && selected && overridden && (
+          <button
+            type="button"
+            aria-label={`Remove override of ${item.label}`}
+            title="Remove override"
+            className="grid size-5 shrink-0 place-items-center rounded text-faint hover:text-fg"
+            onClick={(event) =>
+              attempt(editor, spotOf(event.currentTarget), { kind: 'removeOverride', path: path! })
+            }
+          >
+            <Undo2 className="size-3.5" />
+          </button>
+        )}
+        {editor && selected && overridable && (
+          <button
+            type="button"
+            aria-label={`Override ${item.label}`}
+            title="Override"
+            className="grid size-5 shrink-0 place-items-center rounded text-faint hover:text-fg"
+            onClick={(event) =>
+              attempt(editor, spotOf(event.currentTarget), { kind: 'override', path: path! })
+            }
+          >
+            <PenLine className="size-3.5" />
+          </button>
+        )}
         {removable && selected && (
           <button
             type="button"
@@ -352,6 +397,7 @@ export function Hierarchy({
   selection,
   shown,
   related,
+  reach,
   problems,
   onSelect,
   onRemove,
@@ -360,6 +406,7 @@ export function Hierarchy({
   readonly selection: ElementKey | undefined;
   readonly shown: ElementKey | undefined;
   readonly related: ReadonlySet<ElementKey>;
+  readonly reach: ReadonlyMap<ElementKey, 'reaches' | 'replaced'>;
   /** The worst problem of each item, an act's being its root act's. */
   readonly problems: ReadonlyMap<ElementKey, 'error' | 'warning'>;
   readonly onSelect: (key: ElementKey) => void;
@@ -433,6 +480,7 @@ export function Hierarchy({
           selection={selection}
           shown={shown}
           related={related}
+          reach={reach}
           holding={holding}
           problems={problems}
           troubled={troubled}

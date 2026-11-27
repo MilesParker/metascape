@@ -58,7 +58,8 @@ it:
   reads must be recorded).
 - **Method acts.** A method's implementation, the bundled method of its name in its suite's
   methods folder, given to `compileModel` (R21, `docs/methods.md`), is passed to the generated
-  code as a constant and called. A method body held as text in the model
+  code as a constant and called; it reads and sets attributes as properties, through accessors made
+  once per agent type that go through `RunState.read` and `write`, as for the interpreter. A method body held as text in the model
   stays under D2: it is compiled only if `allowMethodBodies` is set, exactly as for the interpreter,
   and the function made from it is passed as a constant. The body's text never goes into generated
   code.

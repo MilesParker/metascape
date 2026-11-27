@@ -4,22 +4,63 @@
 // shows: an attribute's type, default, bounds and options; a space's kind,
 // dimensions, neighborhood and border; every element's label and
 // description. Root acts have none: their block is where they are edited.
+// What the level takes from below is shown as it runs and not edited; in an
+// overlay, a field of the base's element is overridden alone from its row.
 import type { Attribute, Edit, Space } from '@metascape/spec';
-import { Plus, X } from 'lucide-react';
+import { PenLine, Plus, Undo2, X } from 'lucide-react';
 import type { ReactElement, ReactNode } from 'react';
-import { attempt, refuse, spotOf, TextField, textEdit, useEditor } from './edit-ui';
+import { cn } from '../lib/cn';
+import { attempt, refuse, spotOf, TextField, textEdit, useEditor, useRename } from './edit-ui';
 import type { ElementKey, ModelOutline } from './outline';
 import { pathOfKey } from './paths';
 import { newAttribute } from './structure';
 
 const INPUT =
-  'h-6 w-full min-w-0 rounded border border-line bg-surface px-1.5 text-xs text-fg placeholder:text-faint focus:border-accent focus:outline-none';
+  'h-6 w-full min-w-0 rounded border border-line bg-surface px-1.5 text-xs text-fg placeholder:text-faint focus:border-accent focus:outline-none disabled:border-dashed disabled:bg-transparent disabled:text-muted';
+const ID_INPUT = `${INPUT} font-mono text-muted focus:text-fg`;
 
-function Row({ label, children }: { readonly label: string; readonly children: ReactNode }) {
+/** A field's row: its label, its value, and where it is overridden alone, the override's control. */
+function Row({
+  label,
+  field,
+  children,
+}: {
+  readonly label: string;
+  /** The field's path in the model. */
+  readonly field: string;
+  readonly children: ReactNode;
+}) {
+  const editor = useEditor();
+  const locked = editor?.locked(field) === true;
+  const overridden = editor?.overridden(field) === true;
+  // Only a base's field that is there is overridden alone; a type's are overridden with their element.
+  const alone = locked && editor!.fromBase(field) && editor!.open.origins.has(field);
+  const level = (kind: 'override' | 'removeOverride', element: Element) =>
+    attempt(editor, spotOf(element), { kind, path: field });
   return (
-    <div className="grid grid-cols-[minmax(48px,72px)_minmax(0,1fr)] items-start gap-1.5">
-      <span className="truncate pt-1 text-2xs text-faint">{label}</span>
-      {children}
+    <div className="group/field grid grid-cols-[minmax(48px,72px)_minmax(0,1fr)_16px] items-start gap-1.5">
+      <span className={cn('truncate pt-1 text-2xs', overridden ? 'text-accent' : 'text-faint')}>
+        {label}
+      </span>
+      <fieldset disabled={locked} className="min-w-0 disabled:text-muted">
+        {children}
+      </fieldset>
+      {(alone || overridden) && (
+        <button
+          type="button"
+          aria-label={`${overridden ? 'Remove override of' : 'Override'} ${label}`}
+          title={overridden ? 'Remove override' : 'Override'}
+          className={cn(
+            'mt-1 grid size-4 place-items-center rounded text-faint hover:text-fg',
+            !overridden && 'opacity-0 group-hover/field:opacity-100 focus-visible:opacity-100',
+          )}
+          onClick={(event) =>
+            level(overridden ? 'removeOverride' : 'override', event.currentTarget)
+          }
+        >
+          {overridden ? <Undo2 className="size-3" /> : <PenLine className="size-3" />}
+        </button>
+      )}
     </div>
   );
 }
@@ -52,6 +93,7 @@ function Choose<T extends string>({
   );
 }
 
+const join = (path: string, key: string) => (path === '' ? key : `${path}.${key}`);
 const isPlain = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -90,8 +132,17 @@ function retyped(decl: Attribute, type: string): Record<string, unknown> {
   return next;
 }
 
-function AttributeFields({ path, decl }: { readonly path: string; readonly decl: Attribute }) {
+function AttributeFields({
+  path,
+  decl,
+  outline,
+}: {
+  readonly path: string;
+  readonly decl: Attribute;
+  readonly outline: ModelOutline;
+}) {
   const editor = useEditor();
+  const rename = useRename(outline);
   const run = (element: Element, ...edits: Edit[]) => attempt(editor, spotOf(element), ...edits);
   const number = (field: 'default' | 'min' | 'max', text: string, element: Element) => {
     const trimmed = text.trim();
@@ -109,7 +160,7 @@ function AttributeFields({ path, decl }: { readonly path: string; readonly decl:
   };
   return (
     <>
-      <Row label="Type">
+      <Row label="Type" field={`${path}.type`}>
         <Choose
           label="Type"
           value={decl.type}
@@ -121,7 +172,7 @@ function AttributeFields({ path, decl }: { readonly path: string; readonly decl:
       </Row>
       {decl.type === 'state' ? (
         <>
-          <Row label="Options">
+          <Row label="Options" field={`${path}.options`}>
             <div className="space-y-1">
               {Object.entries(decl.options).map(([id, option]) => (
                 <div key={id} className="flex items-center gap-1">
@@ -138,6 +189,12 @@ function AttributeFields({ path, decl }: { readonly path: string; readonly decl:
                       );
                       if (change) run(element, change);
                     }}
+                  />
+                  <TextField
+                    label={`ID of ${option.label ?? id}`}
+                    className={`${ID_INPUT} w-24 shrink-0`}
+                    value={id}
+                    onCommit={(text, element) => rename(`${path}.options.${id}`, text, element)}
                   />
                   <button
                     type="button"
@@ -167,7 +224,7 @@ function AttributeFields({ path, decl }: { readonly path: string; readonly decl:
               </button>
             </div>
           </Row>
-          <Row label="Default">
+          <Row label="Default" field={`${path}.defaultOption`}>
             <Choose
               label="Default"
               value={decl.defaultOption ?? Object.keys(decl.options)[0] ?? ''}
@@ -182,7 +239,7 @@ function AttributeFields({ path, decl }: { readonly path: string; readonly decl:
           </Row>
         </>
       ) : decl.type === 'boolean' ? (
-        <Row label="Default">
+        <Row label="Default" field={`${path}.default`}>
           <Choose
             label="Default"
             value={decl.default === undefined ? '' : (String(decl.default) as 'true' | 'false')}
@@ -196,13 +253,13 @@ function AttributeFields({ path, decl }: { readonly path: string; readonly decl:
           />
         </Row>
       ) : Array.isArray(decl.default) ? (
-        <Row label="Default">
+        <Row label="Default" field={`${path}.default`}>
           <span className="truncate font-mono text-xs" title={JSON.stringify(decl.default)}>
             {JSON.stringify(decl.default)}
           </span>
         </Row>
       ) : decl.type === 'symbol' ? (
-        <Row label="Default">
+        <Row label="Default" field={`${path}.default`}>
           <TextField
             label="Default"
             className={INPUT}
@@ -218,6 +275,7 @@ function AttributeFields({ path, decl }: { readonly path: string; readonly decl:
             <Row
               key={field}
               label={field === 'default' ? 'Default' : field === 'min' ? 'Min' : 'Max'}
+              field={`${path}.${field}`}
             >
               <TextField
                 label={field}
@@ -264,7 +322,7 @@ function SpaceFields({ path, space }: { readonly path: string; readonly space: S
   };
   return (
     <>
-      <Row label="Kind">
+      <Row label="Kind" field={`${path}.kind`}>
         <Choose
           label="Kind"
           value={space.kind === 'geography' ? '' : space.kind}
@@ -274,7 +332,7 @@ function SpaceFields({ path, space }: { readonly path: string; readonly space: S
       </Row>
       {(space.kind === 'grid' || space.kind === 'continuous') && (
         <>
-          <Row label="Dimensions">
+          <Row label="Dimensions" field={`${path}.dimensions`}>
             <div className="flex gap-1">
               {space.dimensions.map((dimension, i) => (
                 <Choose
@@ -294,7 +352,7 @@ function SpaceFields({ path, space }: { readonly path: string; readonly space: S
               ))}
             </div>
           </Row>
-          <Row label="Border">
+          <Row label="Border" field={`${path}.borderRule`}>
             {typeof space.borderRule === 'object' ? (
               <span className="truncate text-xs">
                 periodic while{' '}
@@ -317,7 +375,7 @@ function SpaceFields({ path, space }: { readonly path: string; readonly space: S
         </>
       )}
       {space.kind === 'grid' && (
-        <Row label="Neighborhood">
+        <Row label="Neighborhood" field={`${path}.neighborhood`}>
           <Choose
             label="Neighborhood"
             value={space.neighborhood}
@@ -341,6 +399,7 @@ export function ItemSheet({
   readonly outline: ModelOutline;
 }): ReactElement | null {
   const editor = useEditor();
+  const rename = useRename(outline);
   if (!editor || itemKey.startsWith('act:')) return null;
   const path = pathOfKey(outline, itemKey);
   if (path === undefined) return null;
@@ -356,7 +415,7 @@ export function ItemSheet({
       className="my-1 mr-1 space-y-1.5 rounded-md border border-line bg-surface p-2"
       onClick={(event) => event.stopPropagation()}
     >
-      <Row label="Label">
+      <Row label="Label" field={join(path, 'label')}>
         <TextField
           label="Label"
           className={INPUT}
@@ -364,13 +423,25 @@ export function ItemSheet({
           onCommit={(value, target) => text('label', value, target)}
         />
       </Row>
+      <div className="grid grid-cols-[minmax(48px,72px)_minmax(0,1fr)_16px] items-start gap-1.5">
+        <span className="truncate pt-1 text-2xs text-faint">ID</span>
+        <span title={editor.renamable(path) ? undefined : 'Renamed where it is defined'}>
+          <TextField
+            label="ID"
+            className={ID_INPUT}
+            value={path === '' ? editor.open.id : path.slice(path.lastIndexOf('.') + 1)}
+            disabled={!editor.renamable(path)}
+            onCommit={(value, target) => rename(path, value, target)}
+          />
+        </span>
+      </div>
       {itemKey.startsWith('attr:') && (
-        <AttributeFields path={path} decl={element as unknown as Attribute} />
+        <AttributeFields path={path} decl={element as unknown as Attribute} outline={outline} />
       )}
       {itemKey.startsWith('space:') && (
         <SpaceFields path={path} space={element as unknown as Space} />
       )}
-      <Row label="Description">
+      <Row label="Description" field={join(path, 'description')}>
         <TextField
           label="Description"
           multiline

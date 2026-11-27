@@ -60,8 +60,9 @@ method API's types:
 
 ```ts
 import { defineMethod } from '@metascape/spec';
+import type * as StupidModel from './types.generated';
 
-export const consumeFood = defineMethod((agent, scape, random) => {
+export const consumeFood = defineMethod<StupidModel.Bug>((agent, scape, random) => {
   // ...
 });
 ```
@@ -70,6 +71,107 @@ The export's name is the method act's name: its ID in the model, a plain identif
 of a methods file must be made with `defineMethod` or `defineValueMethod`; keep helpers and
 constants unexported, or in another module. There is no list of methods to add it to: the catalogue finds the methods folders
 when it is built.
+
+## Typed attributes (decided, owner, 2026-11-27)
+
+A method implementation reads and sets attributes as typed properties, not by name:
+`agent.size += consumption`, not `agent.set('size', ...)`. A wrong or renamed ID is then a compile
+error in the method file, not a failure when the model runs.
+
+- **Underneath, the run still reads and writes.** Each property is an accessor that goes through the
+  run's `read` and `write`, so derived attributes are worked out, watches run, values are coerced to
+  their type and reads are traced, as with `get` and `set`. The accessors are made once per agent
+  type when the model is compiled, not per agent.
+- **Types are generated from the resolved model.** Each suite has a generated file of its agent
+  types' attributes and their types (a real or integer a number, a boolean a boolean, a symbol a
+  string, a vector an array, a state the union of its option IDs), resolved so that what comes from
+  a base model or a parent type is there. `defineMethod<Suite.Bug>` names the type.
+- **They are kept current.** The generator runs from a script; Studio's dev save endpoint runs it
+  after saving a model, and `npm run check` fails when a generated file is out of date. A rename in
+  the editor is made in the method code too, when the files are saved, so the type check goes on
+  passing; where it is not (a rename by hand), it breaks the type check where the method names the
+  old ID, which replaces the editor's search of method code for quoted IDs.
+
+**What was built (2026-11-27).**
+
+- **Accessors.** `prepareViews` in `packages/spec/src/metamodel/method.ts` makes, once for each agent,
+  scape and cell type when a model with methods is compiled, a class whose prototype has a getter and a
+  setter for each attribute, going through `RunState.read` and `write`, and `id`, `period` (a scape)
+  and `cell` (an agent standing on cells that are agents of the model). A method call makes one small
+  sealed object per agent, so a property that is no attribute cannot be set in a method body. The
+  generated execution calls the same runner, so both modes read and set the same way: the traces of the
+  StupidModel and Busy Beavers models, three seeds each, are the same as before, in both. `get` and `set`
+  are gone from the method API: nothing needed a name chosen at run time (Busy Beavers' lists of
+  attribute IDs became plain statements).
+- **Types.** `defineMethod<Agent, Scape>` takes the types, `MethodFunction<Agent, Scape>` is the
+  function. `packages/spec/src/suite/method-types.ts` writes the text of a suite's file from its
+  resolved models; `packages/spec/scripts/method-types.ts` finds the suites that have methods and
+  writes `models/methods/<org>/<suite>/types.generated.ts`. A method imports it as a namespace and names
+  a type: `import type * as StupidModel from './types.generated'`, `defineMethod<StupidModel.Bug>`. Each
+  agent type is an interface named for its path in PascalCase (`region.farmer` is `RegionFarmer`); the
+  root scape is `Scape`. A derived attribute is `readonly`; a vector is a `readonly` array, which is a
+  value to replace, as the run has it. An agent type that stands on cells that are agents of the model
+  has `readonly cell`, of the cell's type, and reading it where the agent stands on none is an error.
+- **Where the models of a suite differ,** an agent type is one interface for the suite with every
+  attribute any of its models gives it, as a property that is always there; its comment says `Only in`
+  the models that have it, and a type the models give differently is the union (a state's options, a
+  number and a vector). A method runs only in a model that has what it reads (its method act is there),
+  so the suite's types need not say which; the cost is that a method run in a model without an
+  attribute reads `undefined` instead of failing.
+- **Kept current.** `npm run method-types` writes the files that are out of date; `npm run check` runs
+  `npm run method-types:check` first and fails if one is; the dev save endpoint
+  (`apps/studio/dev-save.ts`) writes them after it saves a model of a suite with methods. The files are
+  not formatted or linted (`*.generated.ts`).
+- **Rename.** The editor no longer searches method code for quoted IDs, and no longer refuses to
+  rename a method act whose code exports its name. See "Renames follow into the code" below.
+
+## Renames follow into the code (decided, owner, 2026-11-27)
+
+A rename in the editor also renames the ID in the suite's method code, with no prompt.
+
+- **What follows.** `renameElement` gives, besides the changed files, `codeRenames`: the changes of
+  ID that the code of the suite's methods follows, in order: an attribute (the property of its agent
+  type's generated interface, in every type that has it, subtypes included), an agent or scape type
+  (the generated interface, and those of the types in it), and a method act (the export of its name).
+  Elements the code cannot name (acts that are not method acts, options, spaces, a model's own ID) have
+  none. The draft keeps them with each step, so undo before saving takes them back, and redo brings them
+  again; after a save, undo takes the rename back in the code on the next save, as it does in the files.
+- **Type-aware, at the save.** The dev save endpoint (`apps/studio/dev-save.ts`) gives the renames to
+  `planMethodFiles` (`packages/spec/scripts/method-code.ts`), which makes each one with the TypeScript
+  language service's rename locations of the property, interface or export, over the suite's methods
+  folder and the project's modules as they are. A name that is only text (a string, a comment, a local
+  variable of the same name) is not touched. It then makes the suite's types file again from the models
+  as they will be saved and type checks the methods folder. All of it is done in memory before anything
+  is written, and then the model files and the code are written all or none (each is written beside its
+  target, and put in place when every one is; if one cannot be, those already placed are put back).
+- **Refused, with a plain reason, and nothing written:** the methods would not type check after the
+  rename; or the code uses a renamed attribute while a model of the suite still has the old ID that the
+  rename does not reach (`The code of the suite's methods uses girth, but a model of the suite still has
+size ... Rename it there too.`).
+- **A built Studio cannot change code.** Download saves the model files and the toast says `Method code is
+not renamed here.`; the Download button's tooltip says so while a draft has renames of code. The
+  renames are in the result of `saveDraft` (`codeNotRenamed`).
+- **Shown on StupidModel (2026-11-27):** with `npm run dev` running, the files of the editor's rename of
+  `size` (to `girth`) and then of the method act `consumeFood` (to `eat`) were sent to the dev save
+  endpoint as the draft sends them; `consume-food.ts` followed (`agent.girth += consumption`,
+  `export const eat`), `types.generated.ts` was made again, and `npm run check` passed its generated-file
+  check, formatting, lint and type check on the renamed files. Its tests did not: seventeen of them name
+  the original IDs (`consumeFood`, `size`; the suite's methods-folder test, the AMP model test, the
+  translation of StupidModel 5, and the new tests of this section), as tests of a model do. Every file was
+  then put back (`git diff models/` is empty).
+
+## Names a method's agent has itself (decided, owner, 2026-11-27)
+
+A save whose models would make a suite's types impossible is refused: in a suite with methods an
+attribute of an agent or scape cannot be named `id`, `cell` or `period`, which a method's agent and
+scape have themselves. The dev save endpoint refuses it with `The models would have no types for the
+suite's methods: bug.id: ...` and writes nothing, and the editor refuses such an ID when it is chosen,
+in a rename and in an added attribute (whose ID is made from its label).
+
+## Method bodies (decided, owner, 2026-11-27)
+
+A method body held as text in a model stays as it is: JavaScript, checked by no types; setting a
+property that is no attribute fails when it runs.
 
 ## How a value method is declared
 
@@ -161,16 +263,16 @@ of any model in the suite gets a warning.
 An implementation receives three arguments, and nothing else (D1):
 
 - `agent`: the agent the act's `selected` binds (by default the agent whose flow it is).
-  `agent.get(id)` reads an attribute, `agent.set(id, value)` changes one (and runs its watches,
-  as a set act does), `agent.id` is its number in the run, and `agent.cell` is the grid cell it
-  stands on, seen the same way, if there is one.
-- `scape`: the scape the agent is in, with the same `get` and `set` for the scape's attributes
-  (the model's parameters among them), and `scape.period`.
+  `agent.size` reads an attribute and `agent.size = 3` changes one (and runs its watches, as a set
+  act does), `agent.id` is its number in the run, and `agent.cell` is the grid cell it stands on,
+  seen the same way, if its type stands on cells that are agents of the model.
+- `scape`: the scape the agent is in, with its attributes (the model's parameters among them) as
+  properties in the same way, and `scape.period`.
 - `random`: the model's seeded stream: `unit()`, `int(min, max)` (both inclusive), `chance(p)` and
   `pick(items)`.
 
 Attributes are named by their IDs in the model, so every model that shares a method must use the
-same IDs for what it reads and sets. A method sees no other agents of its flow; it reaches another
+same IDs for what it reads and sets; the type check of the methods says where one does not. A method sees no other agents of its flow; it reaches another
 agent only through the agent's cell. Draw every random number from `random`, never from
 `Math.random`, and read no clock, so that a run stays the same for the same seed. Keep no state of
 your own between calls: what must last belongs in an attribute.
@@ -197,20 +299,20 @@ what it eats. In the original this was a method written in Java. It is now
 
 ```ts
 import { defineMethod } from '@metascape/spec';
+import type * as StupidModel from './types.generated';
 
-export const consumeFood = defineMethod((agent) => {
+export const consumeFood = defineMethod<StupidModel.Bug>((agent) => {
   const habitat = agent.cell;
-  if (!habitat) throw new Error('The bug stands on no habitat');
-  const availability = habitat.get('foodAvailability') as number;
-  const consumption = Math.min(availability, agent.get('maxConsumption') as number);
-  agent.set('size', (agent.get('size') as number) + consumption);
-  habitat.set('foodAvailability', availability - consumption);
+  const availability = habitat.foodAvailability;
+  const consumption = Math.min(availability, agent.maxConsumption);
+  agent.size += consumption;
+  habitat.foodAvailability = availability - consumption;
 });
 ```
 
 The bug's method act `consumeFood` in `models/mscape/amp/stupid-model/StupidModel5.mscape.json`
 holds no body, so it runs this, for each bug its rule `grow` selects. The bug reads its habitat
-through `agent.cell` and changes the habitat's food. The tests in
+through `agent.cell`, typed by the suite's generated types, and changes the habitat's food. The tests in
 `packages/spec/src/metamodel/escape-examples.test.ts` and `models/mscape/amp/amp.test.ts` run the
 model and check that bugs grow by what they eat, and by no more than their maximum consumption.
 StupidModel 5 is translated from its `.metaabm` original; the translation reads the suite's methods
