@@ -21,9 +21,7 @@ export function ShortcutsDialog(): ReactElement {
         <div className="mt-4 grid max-h-[60vh] gap-x-8 gap-y-4 overflow-auto sm:grid-cols-2 scrollbar-thin">
           {groups.map((group) => (
             <section key={group}>
-              <h3 className="mb-1.5 text-2xs font-medium tracking-wide text-faint uppercase">
-                {group}
-              </h3>
+              <h3 className="caps mb-1.5 text-faint">{group}</h3>
               <dl className="space-y-1">
                 {commands
                   .filter((c) => c.group === group)

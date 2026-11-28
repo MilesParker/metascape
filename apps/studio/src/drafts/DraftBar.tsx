@@ -6,17 +6,22 @@ import { toast } from '../shell/toast';
 import { Button } from '../ui/button';
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from '../ui/primitives';
 import type { Draft, DraftState } from './draft';
+import type { RunModel } from './run-model';
 import { useDraftState } from './registry';
 import { saveDraft } from './save';
 
 const LISTED = 12;
 
-/** What the draft is called on a page. */
-function label(state: DraftState, mode: 'run' | 'design'): string {
+/** What the draft is called on a page: in Run, what runs. */
+function label(state: DraftState, run: RunModel | undefined): string {
+  if (run) return run.running === 'draft' ? 'Running the draft' : 'Saved model';
   if (state.status === 'saved') return 'Saved';
-  if (state.status === 'draft') return mode === 'run' ? 'Running the draft' : 'Draft';
-  return mode === 'run' ? 'Draft has errors' : 'Draft with errors';
+  return state.status === 'draft' ? 'Draft' : 'Draft with errors';
 }
+
+/** Whether the draft is shown as wrong: it has errors, or Run cannot run it. */
+const failing = (state: DraftState, run: RunModel | undefined): boolean =>
+  state.status === 'errors' || run?.running === 'saved';
 
 /** The draft's problems, as a menu from its status. */
 function Problems({
@@ -66,18 +71,21 @@ function Problems({
 /**
  * The draft of the model open: whether it is saved, a draft, or a draft with
  * errors, its problems, and Save and Discard while it differs from the saved
- * files. Run shows it only while there is a draft.
+ * files. Run shows it beside the run controls, only while there is a draft,
+ * and says whether the draft or the saved model runs.
  */
 export function DraftBar({
   draft,
   mode,
-  notice,
+  run,
 }: {
   readonly draft: Draft;
   readonly mode: 'run' | 'design';
-  /** What Run says besides the status, such as that the saved model runs. */
-  readonly notice?: string | undefined;
+  /** In Run, what runs: the draft, or the saved model and why. */
+  readonly run?: RunModel | undefined;
 }): ReactElement | null {
+  const notice = run?.problem;
+  const shown = mode === 'run' ? run : undefined;
   const state = useDraftState(draft);
   const [saving, setSaving] = useState(false);
   const dev = import.meta.env.DEV;
@@ -144,40 +152,44 @@ export function DraftBar({
     .filter(Boolean)
     .join(' ');
   return (
-    <div className="flex items-center gap-1.5 text-xs">
+    <div className="flex min-w-0 items-center gap-1.5 text-xs">
       <Problems state={state}>
         <button
           type="button"
           title={tooltip || undefined}
           className={cn(
-            'flex items-center gap-1.5 rounded-md px-2 py-1 hover:bg-panel',
-            state.status === 'saved' ? 'text-muted' : 'text-fg',
+            'flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 whitespace-nowrap hover:bg-panel',
+            state.status === 'saved' && !shown ? 'text-muted' : 'text-fg',
           )}
         >
           <span
             className={cn(
-              'size-1.5 rounded-full',
-              state.status === 'saved' && 'bg-ok',
-              state.status === 'draft' && 'bg-warn',
-              state.status === 'errors' && 'bg-danger',
+              'size-1.5 shrink-0 rounded-full',
+              failing(state, shown) ? 'bg-danger' : state.status === 'saved' ? 'bg-ok' : 'bg-warn',
             )}
             aria-hidden="true"
           />
-          {label(state, mode)}
-          {state.errors > 0 ? (
-            <span className="text-faint">
-              · {state.errors} {state.errors === 1 ? 'error' : 'errors'}
-            </span>
-          ) : (
-            state.warnings > 0 && (
-              <span className="text-faint">
-                · {state.warnings} {state.warnings === 1 ? 'warning' : 'warnings'}
+          <span className="truncate">
+            {label(state, shown)}
+            {state.errors > 0 ? (
+              <span className={shown ? 'text-danger' : 'text-faint'}>
+                {' '}
+                · {shown && 'draft has '}
+                {state.errors} {state.errors === 1 ? 'error' : 'errors'}
               </span>
-            )
-          )}
+            ) : shown?.running === 'saved' ? (
+              <span className="text-danger"> · draft does not compile</span>
+            ) : (
+              state.warnings > 0 && (
+                <span className="text-faint">
+                  {' '}
+                  · {state.warnings} {state.warnings === 1 ? 'warning' : 'warnings'}
+                </span>
+              )
+            )}
+          </span>
         </button>
       </Problems>
-      {notice && <span className="max-w-[40ch] truncate text-muted">{notice}</span>}
       {state.changed.length > 0 && mode === 'design' && (
         <>
           <Button variant="ghost" size="sm" onClick={() => draft.discard()}>

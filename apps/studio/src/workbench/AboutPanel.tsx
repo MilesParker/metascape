@@ -153,7 +153,7 @@ export function ProvenanceBlock({ provenance }: { readonly provenance: Provenanc
           .filter(([, value]) => value)
           .map(([label, value]) => (
             <div key={label}>
-              <dt className="text-2xs font-medium tracking-wide text-faint uppercase">{label}</dt>
+              <dt className="caps text-faint">{label}</dt>
               <dd className={cn('mt-0.5 text-pretty', label === 'Published in' && 'italic')}>
                 {value}
               </dd>

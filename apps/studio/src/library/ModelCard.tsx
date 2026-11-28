@@ -57,24 +57,23 @@ export function SuiteCard({
       to="/models/$modelId"
       params={{ modelId: model.id }}
       search={{}}
-      className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-pop focus-visible:outline-2 focus-visible:outline-accent"
+      className="group flex flex-col rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
     >
-      <Thumb model={model} className="aspect-[16/10] p-3" />
-      <div className="flex flex-1 flex-col gap-1 p-3.5">
+      <Thumb
+        model={model}
+        className="aspect-[16/10] rounded-lg border border-line p-3 transition-colors duration-150 group-hover:border-fg/60"
+      />
+      <div className="flex flex-1 flex-col gap-1 px-0.5 pt-3">
         <h3
-          className="text-sm leading-snug font-semibold tracking-tight text-fg group-hover:text-accent"
+          className="text-[15px] leading-snug font-semibold tracking-tight text-fg decoration-1 underline-offset-3 group-hover:underline"
           title={suite.name}
         >
           {count > 1 ? suite.name : model.name}
         </h3>
         <p className="line-clamp-2 text-[13px] text-muted">{summary}</p>
-        <div className="mt-auto flex items-center gap-3 pt-2 text-2xs text-faint">
-          {count > 1 && (
-            <span className="tnum">
-              {count} {suite.path === 'tutorial' ? 'steps' : 'models'}
-            </span>
-          )}
-          <span className="ml-auto">{sourceOf(suite)}</span>
+        <div className="caps tnum mt-auto pt-1.5 text-faint">
+          {sourceOf(suite)}
+          {count > 1 && ` · ${count} ${suite.path === 'tutorial' ? 'steps' : 'models'}`}
         </div>
       </div>
     </Link>

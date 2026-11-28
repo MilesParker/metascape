@@ -1,21 +1,23 @@
 // SPDX-License-Identifier: EPL-2.0
 //
-// The fields of the element selected in the hierarchy that nothing else
-// shows: an attribute's type, default, bounds and options; a space's kind,
-// dimensions, neighborhood and border; every element's label and
-// description. Root acts have none: their block is where they are edited.
-// What the level takes from below is shown as it runs and not edited; in an
-// overlay, a field of the base's element is overridden alone from its row.
+// An element's own fields, which nothing else shows, in the detail view: an
+// attribute's type, default, bounds and options; a space's kind, dimensions,
+// neighborhood and border; what an agent type or an overlay extends; every
+// element's label and description. Acts have none: their block is where they
+// are edited. What the level takes from below is shown as it runs and not
+// edited; in an overlay, a field of the base's element is overridden alone
+// from its row.
 import type { Attribute, Edit, Space } from '@metascape/spec';
 import { PenLine, Plus, Undo2, X } from 'lucide-react';
-import type { ReactElement, ReactNode } from 'react';
+import { useContext, type ReactElement, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { attempt, refuse, spotOf, TextField, textEdit, useEditor, useRename } from './edit-ui';
+import { GoToContext } from './LevelTag';
 import type { ElementKey, ModelOutline } from './outline';
 import { pathOfKey } from './paths';
 import { newAttribute } from './structure';
 
-const INPUT =
+export const INPUT =
   'h-6 w-full min-w-0 rounded border border-line bg-surface px-1.5 text-xs text-fg placeholder:text-faint focus:border-accent focus:outline-none disabled:border-dashed disabled:bg-transparent disabled:text-muted';
 const ID_INPUT = `${INPUT} font-mono text-muted focus:text-fg`;
 
@@ -132,17 +134,8 @@ function retyped(decl: Attribute, type: string): Record<string, unknown> {
   return next;
 }
 
-function AttributeFields({
-  path,
-  decl,
-  outline,
-}: {
-  readonly path: string;
-  readonly decl: Attribute;
-  readonly outline: ModelOutline;
-}) {
+function AttributeFields({ path, decl }: { readonly path: string; readonly decl: Attribute }) {
   const editor = useEditor();
-  const rename = useRename(outline);
   const run = (element: Element, ...edits: Edit[]) => attempt(editor, spotOf(element), ...edits);
   const number = (field: 'default' | 'min' | 'max', text: string, element: Element) => {
     const trimmed = text.trim();
@@ -175,7 +168,7 @@ function AttributeFields({
           <Row label="Options" field={`${path}.options`}>
             <div className="space-y-1">
               {Object.entries(decl.options).map(([id, option]) => (
-                <div key={id} className="flex items-center gap-1">
+                <div key={id} className="flex items-center gap-1" title={id}>
                   <TextField
                     label={`Option ${option.label ?? id}`}
                     className={INPUT}
@@ -189,12 +182,6 @@ function AttributeFields({
                       );
                       if (change) run(element, change);
                     }}
-                  />
-                  <TextField
-                    label={`ID of ${option.label ?? id}`}
-                    className={`${ID_INPUT} w-24 shrink-0`}
-                    value={id}
-                    onCommit={(text, element) => rename(`${path}.options.${id}`, text, element)}
                   />
                   <button
                     type="button"
@@ -390,13 +377,36 @@ function SpaceFields({ path, space }: { readonly path: string; readonly space: S
   );
 }
 
-/** The selected item's own fields, under it in the hierarchy. */
+/** What an agent type or an overlay's model extends, as a link to it. */
+function Extends({ agent }: { readonly agent: string }): ReactElement | null {
+  const editor = useEditor();
+  const goTo = useContext(GoToContext);
+  const where = editor?.extendsOf(agent);
+  if (!where) return null;
+  return (
+    <div className="grid grid-cols-[minmax(48px,72px)_minmax(0,1fr)_16px] items-start gap-1.5">
+      <span className="truncate pt-1 text-2xs text-faint">Extends</span>
+      <button
+        type="button"
+        className="h-6 min-w-0 truncate text-left text-xs text-fg hover:underline"
+        title={where.title ?? where.label}
+        onClick={() => goTo?.(where)}
+      >
+        {where.label}
+      </button>
+    </div>
+  );
+}
+
+/** An element's own fields: in a box under its row, or as the head of the detail view. */
 export function ItemSheet({
   itemKey,
   outline,
+  boxed = false,
 }: {
   readonly itemKey: ElementKey;
   readonly outline: ModelOutline;
+  readonly boxed?: boolean;
 }): ReactElement | null {
   const editor = useEditor();
   const rename = useRename(outline);
@@ -412,7 +422,10 @@ export function ItemSheet({
   return (
     <div
       data-sheet
-      className="my-1 mr-1 space-y-1.5 rounded-md border border-line bg-surface p-2"
+      className={cn(
+        'space-y-1.5',
+        boxed && 'my-1 ml-5 rounded-md border border-line bg-surface p-2',
+      )}
       onClick={(event) => event.stopPropagation()}
     >
       <Row label="Label" field={join(path, 'label')}>
@@ -435,8 +448,9 @@ export function ItemSheet({
           />
         </span>
       </div>
+      {itemKey.startsWith('agent:') && <Extends agent={itemKey.slice(6)} />}
       {itemKey.startsWith('attr:') && (
-        <AttributeFields path={path} decl={element as unknown as Attribute} outline={outline} />
+        <AttributeFields path={path} decl={element as unknown as Attribute} />
       )}
       {itemKey.startsWith('space:') && (
         <SpaceFields path={path} space={element as unknown as Space} />

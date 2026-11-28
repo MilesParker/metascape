@@ -12,7 +12,7 @@ import { useCommands, type Command } from '../lib/commands';
 import { cn } from '../lib/cn';
 import { readLocal, writeLocal } from '../lib/storage';
 import { toast } from '../shell/toast';
-import { ModelMenu, ModeSwitch } from '../shell/ModelMenu';
+import { ModelMenu, ModeSwitch, takePlayOnArrival } from '../shell/ModelMenu';
 import { TopBar } from '../shell/TopBar';
 import { Button } from '../ui/button';
 import {
@@ -358,10 +358,10 @@ const RAIL_STRIP = 20;
 function worldShare(sideBySide: boolean): number {
   if (typeof window === 'undefined') return 60;
   const main = { width: window.innerWidth - 340, height: window.innerHeight - 48 };
-  // The run controls and the view's title take about 80 px under and over the world.
+  // The view's title takes about 40 px over the world.
   const share = sideBySide
-    ? ((main.height - 80) / main.width) * 100
-    : ((main.width * 0.9 + 80) / main.height) * 100;
+    ? ((main.height - 40) / main.width) * 100
+    : ((main.width * 0.9 + 40) / main.height) * 100;
   return Math.round(Math.max(35, Math.min(75, share)));
 }
 
@@ -419,8 +419,9 @@ function Workbench({
   };
 
   const header = present ? (
-    <header className="flex h-11 shrink-0 items-center gap-3 border-b border-line bg-bg px-4">
-      <h1 className="min-w-0 flex-1 truncate text-base font-semibold">{entry.name}</h1>
+    <header className="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-bg px-4">
+      <h1 className="max-w-[40%] shrink-0 truncate text-base font-semibold">{entry.name}</h1>
+      <Transport session={session} large />
       <Button size="sm" onClick={() => session.setPresent(false)}>
         <LogOut /> Stop presenting <span className="text-faint">Esc</span>
       </Button>
@@ -429,7 +430,6 @@ function Workbench({
     <TopBar
       actions={
         <>
-          {draft && <DraftBar draft={draft} mode="run" notice={run?.problem} />}
           <ExportMenu session={session} />
           {wide && (
             <Tip label="Hide everything but the model" keys="⇧P">
@@ -443,24 +443,21 @@ function Workbench({
     >
       <ModelMenu entry={entry} mode="run" />
       {designable && <ModeSwitch entry={entry} mode="run" />}
+      <Transport
+        session={session}
+        status={draft && run && <DraftBar draft={draft} mode="run" run={run} />}
+      />
     </TopBar>
   );
 
-  const stageColumn = (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="min-h-0 flex-1">
-        <Stage session={session} />
-      </div>
-      <Transport session={session} large={present} />
-    </div>
-  );
+  const stageColumn = <Stage session={session} />;
 
   if (!wide) {
-    // Phones and narrow windows: the world, its run controls, then charts and the panel below.
+    // Narrow windows: the world, then charts and the panel below.
     return (
       <div className="flex min-h-full flex-col">
         {header}
-        <div className="h-[min(100vw+80px,70vh)] min-h-[320px] shrink-0">{stageColumn}</div>
+        <div className="h-[min(100vw+40px,70vh)] min-h-[320px] shrink-0">{stageColumn}</div>
         {hasDock && (
           <div className="h-[420px] shrink-0 border-t border-line">
             <ChartDock session={session} />
@@ -580,5 +577,10 @@ function WorkbenchFor({
     [draft, state, model],
   );
   const session = useSession(entry, run?.model ?? model);
+  // Run from Design: play as soon as the model is here.
+  const runner = session.runner;
+  useEffect(() => {
+    if (takePlayOnArrival(entry.id)) runner.start();
+  }, [entry.id, runner]);
   return <Workbench session={session} draft={draft} run={run} />;
 }

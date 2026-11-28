@@ -8,9 +8,11 @@
 import {
   applyEdit,
   lockOf,
+  MODEL_OVERLAY,
   openModel,
   overrideAt,
   renameElement,
+  resolveOverlays,
   typeOfPath,
   type Diagnostic,
   type Edit,
@@ -64,6 +66,8 @@ export class ModelEditor {
   readonly #baseLabels = new Map<string, { short: string; whole: string }>();
   /** The diagnostics of each element, by key. */
   readonly problems = new Map<ElementKey, Diagnostic[]>();
+  /** The model with its overlays applied and its agent types not yet made flat, which still says what each extends. */
+  #merged: Record<string, unknown> | undefined;
 
   private constructor(
     readonly draft: Draft,
@@ -232,6 +236,33 @@ export class ModelEditor {
     const origin = path === undefined ? undefined : this.open.origins.get(path);
     if (!origin?.reaches && !origin?.replacedIn) return undefined;
     return { reaches: [...(origin.reaches ?? [])], replacedIn: [...(origin.replacedIn ?? [])] };
+  }
+
+  /**
+   * What an agent or scape extends, by its agent path (`''` for the model):
+   * an agent type its parent type, an overlay's model its base.
+   */
+  extendsOf(agent: string): Where | undefined {
+    if (agent === '') {
+      const base = this.open.source['extends'];
+      return typeof base === 'string' ? this.#base(base, '') : undefined;
+    }
+    if (this.#merged === undefined) {
+      try {
+        this.#merged = resolveOverlays(
+          this.open.source,
+          { bases: this.open.files.bases },
+          MODEL_OVERLAY,
+        );
+      } catch {
+        this.#merged = {};
+      }
+    }
+    let at: unknown = this.#merged;
+    for (const id of agent.split('.'))
+      at = isPlain(at) && isPlain(at['agents']) ? at['agents'][id] : undefined;
+    const parent = isPlain(at) ? at['extends'] : undefined;
+    return typeof parent === 'string' ? this.#type(parent, agentPathOf(parent)) : undefined;
   }
 
   #type(type: string, path: string): Where {

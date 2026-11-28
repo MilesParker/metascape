@@ -546,11 +546,7 @@ function Section({
       {items.map(({ group, items: groupItems }) =>
         groupItems.length === 0 ? null : (
           <div key={group ?? ''} className="divide-y divide-line/60">
-            {group && (
-              <h4 className="pt-3 pb-0.5 text-2xs font-medium tracking-wide text-faint uppercase">
-                {group}
-              </h4>
-            )}
+            {group && <h4 className="caps pt-3 pb-0.5 text-faint">{group}</h4>}
             {groupItems.map((item) =>
               item.kind === 'one' ? (
                 <ParameterField key={item.name} name={item.name} controller={controller} />

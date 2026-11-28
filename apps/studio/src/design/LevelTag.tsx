@@ -16,10 +16,13 @@ export const GoToContext = createContext<((where: Where) => void) | undefined>(u
 export function LevelTag({
   mark,
   active,
+  compact = false,
 }: {
   readonly mark: Mark;
   /** Whether its element is selected, so that a click goes below. */
   readonly active: boolean;
+  /** The mark alone, without the level's name, which its tooltip gives. */
+  readonly compact?: boolean;
 }): ReactElement | null {
   const goTo = useContext(GoToContext);
   const where = mark.from ?? mark.overrides;
@@ -45,7 +48,7 @@ export function LevelTag({
       }}
     >
       <Icon className="size-3 shrink-0" aria-hidden="true" />
-      <span className="truncate">{where.label}</span>
+      {!compact && <span className="truncate">{where.label}</span>}
     </span>
   );
 }

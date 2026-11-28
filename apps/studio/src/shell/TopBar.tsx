@@ -32,7 +32,7 @@ export function TopBar({
         className="flex items-center gap-2 rounded-md pr-1 text-[13px] font-medium text-muted hover:text-fg"
       >
         <Logo className="size-6" />
-        <span className="hidden sm:inline">Library</span>
+        <span className="hidden xl:inline">Library</span>
       </Link>
       <div className="flex min-w-0 flex-1 items-center gap-2">{children}</div>
       <div className="flex items-center gap-1">

@@ -174,7 +174,8 @@ from.
 
 - **Address.** `?act=<owner>/<act>` is the root act shown (the owner is an agent path, empty
   for the root scape, or `<agent>:<style>`); `?sel=` is the item selected. Without `act`, the
-  model's first rule is shown. Coming back to Run restores the run the model was left at.
+  model's first rule is shown. Coming back to Run restores the run the model was left at, and coming
+  back to Design restores the act and selection.
 - **A field naming an evaluate** shows the evaluate's label; its expression is in the field's
   tooltip and selecting the field highlights the evaluate's block. An evaluate's own block
   reads `name =` on its first line and the expression below.
@@ -561,6 +562,25 @@ JSON and a newline, as most files are); `saveDraft` takes another `serialize`, f
 **Run runs the draft** (`runModelOf`). With no errors the draft is compiled from its files and run, and the top
 bar says "Running the draft"; with errors the saved model runs and says so. A change of the draft restarts Run.
 
+**Moving between Design and Run** (2026-11-27, from the owner's review: no live run panel inside Design, too
+cluttered; instead put the run controls by the Run/Design switch and give a quick way to run with changes).
+
+- **The run controls are in the top bar,** after the Run/Design switch: play, step, restart, speed, the time,
+  why the run ended, "Restart to apply" and the seed. The row under the world is gone, so the controls are in
+  one place in both modes. Present keeps them in its own header, larger.
+- **Design shows one play button** in the same place as Run's. It opens Run with the draft and plays it; Space
+  does the same. While the draft has errors it is dimmed and says "Draft has errors". The Run segment still
+  opens Run paused.
+- **What runs is beside the time in Run:** "Running the draft", or "Saved model · draft has 2 errors" (or
+  "· draft does not compile") in red, which opens the list of problems. Nothing shows while there is no draft.
+  The sentence that said the saved model runs is now only in that status's tooltip.
+- **Each mode comes back to where it was left:** Run to its run (seed, parameters, rules, as before), Design to
+  its act and selection (`lastDesign` in `shell/ModelMenu.tsx`). Run restarts when the draft changed, as before;
+  the run's period is not kept across a switch.
+- **Narrow windows:** below 1280 px the "Library" word, the suite name, the speed read-out and the seed are
+  hidden (the logo still goes home, the slider still sets the speed, the seed is still in the address), so the
+  controls and the status fit at 1000 px.
+
 **Choices.** Files are not formatted with Prettier (see the questions above). Saved files not saved by an
 editor's serializer may differ in layout from the original. The Library and addresses now find a model by its
 place in its suite, not by its name, so that a saved label does not lose the model.
@@ -673,3 +693,114 @@ draft and was undone; `git diff models/` is empty.
 **Not built.** Editing a schedule's start, interval, priority and pick, a cause's result, a build act's agents,
 multi-values, vectors (shown, not edited), a border that follows an attribute, a style's kind, an agent's
 `extends` and `abstract`, groups, and the number of a space's dimensions. Method acts show as before.
+
+# Navigator and detail view: what was built
+
+Status: **built** (2026-11-27). In `apps/studio/src/design`: `Hierarchy.tsx` (the navigator),
+`Detail.tsx` (new), `ItemSheet.tsx`, `LevelTag.tsx`, `editor.ts` (`extendsOf`), `DesignPage.tsx`. This
+replaces "Structure in the hierarchy" under "Editing UI: what was built", and the hierarchy's part in
+"Levels: what was built", where they differ.
+
+The owner (2026-11-27): "The hierarchical nature of Scapes is paramount. (See paper if this isn't clear.)
+So this structure must be preserved. But the attributes should not show in the left hand view, but instead
+in the detail view. Make the left hand view purely a navigator, no in place editing. Rules will be
+selectable as children of scapes." On `extends`: "Models are strictly hierarchical. The only question is
+what to do about extends. I think we can just indicate that clearly in the structure view."
+
+The paper (Parker, "Ascape: Abstracting complexity", 2001) has a model as a composite: every scape is an
+agent of the scape above it, the root is just another scape, and rules belong to scapes and run across
+their members.
+
+**Three panels.** The navigator on the left, the graph in the middle, the detail view in a fixed panel on
+the right. All three are resizable, as before.
+
+**Navigator.** The root scape, and under each scape or agent, in this order: its root acts in rule order,
+its spaces, value layers, agent types and scapes, and styles (a style's acts under it). No group headings,
+no attributes, no `+`, `×`, sheets or dragging. Each row is a label and its kind; an abstract type's kind
+is `abstract`, a type that extends another says `extends Person`, and an overlay's model `extends
+Sugarscape II-1`. What a level takes from below is muted with `↰`, an override is marked `⇄` in the accent
+colour, both as the mark alone, the level's name in the tooltip (the type's row already names it). So
+under Citizen, Place and Random Walk are `⇄` and Grievance is its own; under Cop, Random Walk is `↰`. The
+types a change reaches (`↳`, `⇄`) are marked as before. An attribute is not in the navigator, so what is
+said of one (related to the selection, a problem) is shown on its owner's row.
+
+**Detail view.** It shows a scape, agent, space, value layer or style, chosen by the selection:
+
+- the element itself when it is selected;
+- for an attribute, its owner, with the attribute's fields open under its row;
+- for an act, from the navigator or the graph, its owner, with the rule it is in marked: its block is where
+  it is edited, so the detail view shows what it belongs to and, marked, the attributes it reads and sets;
+- for a function, or nothing selected, the owner of the rule shown.
+
+At its head: the kind, the level mark in full (a click goes where the element is defined), and, when the
+element itself is selected, its one control (×, Override, Remove override). Then its fields: label, ID,
+`Extends` (a link to the parent type or the base model; not editable, as before), a space's kind,
+dimensions, border and neighborhood, and the description. Then its records, each with `+`: Parameters (the
+root scape's attributes) or Attributes, a row each with its default and type; Acts, in rule order, put in
+order by dragging or with Alt+↑ and Alt+↓; and Spaces, Value layers, Agents and Styles, whose rows select
+the element. A selected attribute or act row has the one control. Rows of what is taken from below are
+muted and carry the mark alone; the selected row shows the level's name.
+
+An option list shows the options' labels; an option's ID is in its tooltip, and option IDs are no longer
+renamed here (the old field showed the ID in place of the label at the sheet's width). Removing an element
+leaves what held it selected.
+
+**Highlighting.** Unchanged in `relations.ts`: what is related to the selection is marked in the navigator
+(an attribute on its owner's row), in the detail view's rows, and in the graph.
+
+**Checked** in Studio at 960 × 617 px, light and dark: Civil Violence Model I (State's default set, Check
+Jail moved down with Alt+↓, an act selected in the graph showing Citizen with Jail periods left marked,
+Cop's Random Walk overridden and run as the draft, an attribute added, given a default and removed),
+Epidemic (rules reordered by dragging; City's border, neighborhood and label), Sugarscape II-2 (base
+parameters locked; Max vision's default overridden alone and set; a locked space's mark opened II-1's Design
+with it selected), ABCDEF Diffusion (vector defaults, a style). Each was undone; `git diff models/` is empty.
+
+# Look and feel: what was built
+
+Status: **built** (2026-11-27). Tokens and type in `apps/studio/src/styles.css`; the act graph in
+`design/ActGraph.tsx` and `design/metrics.ts`; the Library in `library/`.
+
+The owner (2026-11-27), on the whole of Studio: "There is something sterile and unwelcoming about the
+whole design. Note that we should design for daytime mode as primary." On the act graph, rejecting a
+redraw of acts as one-line rows: "I think it's overly complicated feeling. They should stay as draggable,
+selectable components. One thing to consider is the semantics of Any and All. I think we might as well
+just say OR and AND. And I don't think we need full width. But we do need to make selection relationships
+much more clear. And fields should be in the same vertical lanes as they are now. Really, I just wanted to
+make the existing structure look better."
+
+**Palette, daytime first.** Neutrals are a stone grey with a slight warmth (hue about 100, low chroma), not
+Tailwind's blue-greys and not cream. Text is a blue-black ink; secondary text is a warm graphite. The one
+accent is an ink blue, darker and quieter than the violet it replaces, used for play, focus and the current
+choice. The dark theme is the same desk at night: warm charcoal surfaces and paper-coloured text. The act
+graph and the world sit on a slightly darker `stage`, so blocks and pictures read as sheets on a desk.
+
+**Type.** IBM Plex Sans and IBM Plex Mono replace Geist: a humanist grotesque with a technical lineage
+reads warmer at 12–13 px and has a real italic, which the act notes use. Plex Sans has a width axis; the act
+graph's fields, notes and scope labels are set semi-condensed, so more of a name fits. Headings that name a
+kind or a section (an act's kind, the detail view's Attributes and Acts, chart and parameter groups, menu
+groups) share one small-capitals style, `caps`.
+
+**Surfaces.** Borders, not shadows; a shadow only on what floats (menus, popovers, the selected block).
+Corners are smaller everywhere (2–8 px) through the theme's radius tokens.
+
+**Library.** A suite is a plate, not a card: the picture framed on the stage colour, and its name, summary
+and source beneath it on the page. Hover outlines the plate and underlines the name.
+
+**Act blocks.** The same blocks, rows and lanes, laid out by the same code.
+
+- The kind is the block's heading, in small capitals and ink: `QUERY`, `SET`, `EVALUATE`. `any` and `all`
+  read `OR` and `AND` (display only; the model's kinds are unchanged), here and in the add menu.
+- The acting agent is named once, on the root block. A block acting on a selection scope has an edge in
+  the scope's colour, and names the scope where the flow comes to it from another selection; inside the
+  region, the region's label names it. A block on the acting agent has no edge. Its selection control
+  still appears on hover, for editing.
+- A field is as wide as its name, up to the block's width, so "Movement Drift Probability" is no longer
+  cut. Widths are estimated from the text, not measured, so a rule always lays out the same way.
+- References are shapes and values are text: an attribute is a filled box, an evaluate a box with a heavy
+  left edge, agents and spaces pills; options are italic, literals and constants monospace, without boxes.
+  This is what made the blocks read as a form.
+- A field read from a scope is filled and outlined in the scope's colour; where that is not the block's
+  own selection, the scope's name leads the field, set off by a rule.
+- Selecting: the selected block has a double ink outline and a shadow; related blocks an ink outline; the
+  rest stay readable at 65% (was 40%). The region of the scope the selected act works on is drawn heavier.
+- Regions are an opaque pale tint of their colour, so they read clearly on the stage in both themes.

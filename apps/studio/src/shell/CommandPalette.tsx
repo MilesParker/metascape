@@ -22,7 +22,7 @@ export function CommandPalette(): ReactElement {
   const item =
     'flex cursor-default items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] text-fg data-[selected=true]:bg-accent-soft [&_svg]:size-4 [&_svg]:text-muted';
   const heading =
-    '[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-2xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:text-faint [&_[cmdk-group-heading]]:uppercase';
+    '[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:caps [&_[cmdk-group-heading]]:text-faint';
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

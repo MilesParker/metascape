@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: EPL-2.0
 //
-// Design: how a model is made, and where it is changed. Its structure as a
-// hierarchy, and the graph of the root act chosen in it. Every edit goes
-// through the editing core into the model's draft (../drafts).
+// Design: how a model is made, and where it is changed. The scape hierarchy
+// as a navigator, the graph of the root act chosen in it, and the detail view
+// of what is selected, where the structure is edited. Every edit goes through
+// the editing core into the model's draft (../drafts).
 import type { FlowNode } from '@metascape/spec';
 import { useLoaderData, useNavigate, useSearch } from '@tanstack/react-router';
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
@@ -15,6 +16,7 @@ import { useCommands } from '../lib/commands';
 import { ModelMenu, ModeSwitch } from '../shell/ModelMenu';
 import { TopBar } from '../shell/TopBar';
 import { ActGraph, type LineKey } from './ActGraph';
+import { Detail } from './Detail';
 import { attempt, EditorContext, RefusalNote, useEditor, type Spot } from './edit-ui';
 import { ModelEditor, type Step, type Where } from './editor';
 import { Hierarchy } from './Hierarchy';
@@ -169,7 +171,8 @@ function Design({
       return;
     }
     const outcome = attempt(editor, spot, { kind: 'remove', path });
-    if (outcome.ok) select(undefined);
+    // What held it stays in view.
+    if (outcome.ok) select(outline.parents.get(key));
   };
 
   /** Where a refusal of a key's edit is shown: at the selected item, or the middle of the window. */
@@ -283,6 +286,16 @@ function Design({
       reach={reach}
       problems={problems}
       onSelect={select}
+    />
+  );
+  const detail = (
+    <Detail
+      outline={outline}
+      selection={selection}
+      shown={shownKey}
+      related={related}
+      problems={problems}
+      onSelect={select}
       onRemove={(key, element) => {
         const box = element.getBoundingClientRect();
         remove(key, { x: box.left, y: box.top, w: box.width, h: box.height });
@@ -315,12 +328,16 @@ function Design({
         <ModeSwitch entry={entry} mode="design" />
       </TopBar>
       <Group orientation="horizontal" className="min-h-0 flex-1" id="design">
-        <Panel id="hierarchy" defaultSize="300px" minSize="200px" maxSize="45%">
+        <Panel id="hierarchy" defaultSize="260px" minSize="180px" maxSize="40%">
           <div className="h-full border-r border-line">{hierarchy}</div>
         </Panel>
         <Separator className="w-1 bg-line transition-colors hover:bg-accent data-[separator=active]:bg-accent" />
-        <Panel id="graph" minSize="40%">
+        <Panel id="graph" minSize="30%">
           {graph}
+        </Panel>
+        <Separator className="w-1 bg-line transition-colors hover:bg-accent data-[separator=active]:bg-accent" />
+        <Panel id="detail" defaultSize="340px" minSize="240px" maxSize="45%">
+          <div className="h-full border-l border-line">{detail}</div>
         </Panel>
       </Group>
     </div>

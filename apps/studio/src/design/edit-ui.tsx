@@ -15,7 +15,7 @@ import { agentOfSelection, choicesFor, inputsFor, literalOf, selectionsUpstream 
 import type { ModelEditor, Outcome, Step } from './editor';
 import type { ActOwner, ModelOutline } from './outline';
 import { actPath, actsPath, agentPath, pathOfKey, placeOf } from './paths';
-import type { Slot } from './reading';
+import { kindWord, type Slot } from './reading';
 
 /** A place on screen, from an element's bounding box. */
 export type Spot = Readonly<{ x: number; y: number; w: number; h: number }>;
@@ -168,7 +168,7 @@ export function RefusalNote(): ReactElement | null {
 const ITEM =
   'flex cursor-default items-center gap-2 rounded-md px-2 py-1 text-[13px] text-fg data-[selected=true]:bg-accent-soft';
 const HEADING =
-  '[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-0.5 [&_[cmdk-group-heading]]:text-2xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-faint';
+  '[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-0.5 [&_[cmdk-group-heading]]:caps [&_[cmdk-group-heading]]:text-faint';
 
 /** A popover at a place on screen. */
 function At({
@@ -562,8 +562,13 @@ export function AddActMenu({
         />
         <Command.List className="max-h-[300px] overflow-auto p-1 scrollbar-thin">
           {ADDABLE.map((kind) => (
-            <Command.Item key={kind} value={kind} onSelect={() => add(kind)} className={ITEM}>
-              <span className="font-mono text-xs">{kind}</span>
+            <Command.Item
+              key={kind}
+              value={`${kindWord(kind)} ${kind}`}
+              onSelect={() => add(kind)}
+              className={ITEM}
+            >
+              <span className="font-mono text-xs">{kindWord(kind)}</span>
             </Command.Item>
           ))}
         </Command.List>

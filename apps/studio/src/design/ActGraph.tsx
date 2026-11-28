@@ -33,11 +33,11 @@ import { LANE_W, layoutActs, type ActLayout, type PlacedAct } from './layout';
 import {
   blockHeight,
   FIELD_H,
-  FIELD_W,
   HEADER_H,
   LINE_H,
   linesOf,
   NOTE_H,
+  ofWidth,
   PAD_X,
   PAD_Y,
   tokenWidth,
@@ -162,17 +162,20 @@ function scopesOf(layout: ActLayout): {
   return { scopes, colours, marks };
 }
 
-/** How a field is marked by what it holds. Colour is kept for selection scopes. */
+/**
+ * How a field is marked by what it holds. Colour is kept for selection
+ * scopes: a reference is a shape (a box, a pill), a value is plain text.
+ */
 const FIELD_FORMS: Readonly<Record<string, string>> = {
-  attribute: 'rounded-[4px] border border-line-strong bg-surface',
-  evaluate: 'rounded-[4px] border border-l-[3px] border-line-strong bg-surface',
-  agent: 'rounded-full border border-line-strong bg-surface px-2.5',
-  space: 'rounded-full border border-dashed border-line-strong bg-surface px-2.5',
-  selection: 'rounded-full border bg-surface px-2.5 font-medium',
-  act: 'rounded-[4px] border border-dotted border-line-strong bg-surface',
-  option: 'rounded-[4px] bg-panel italic',
-  constant: 'font-mono text-muted',
-  literal: 'font-mono',
+  attribute: 'rounded-[3px] bg-field font-medium',
+  evaluate: 'rounded-[3px] border-l-[3px] border-muted/70 bg-field font-medium',
+  agent: 'rounded-full border border-line-strong bg-surface px-2',
+  space: 'rounded-full border border-dashed border-line-strong bg-surface px-2',
+  selection: 'rounded-full border bg-surface px-2 font-semibold',
+  act: 'rounded-[3px] border border-dotted border-line-strong',
+  option: 'italic',
+  constant: 'font-mono text-[11.5px] text-muted',
+  literal: 'font-mono text-[11.5px]',
   function: 'font-medium',
 };
 
@@ -195,12 +198,15 @@ interface ActProblem {
   readonly message: string;
 }
 
-const problemShadow = (problems: readonly ActProblem[]): CSSProperties | undefined =>
+const problemEdge = (problems: readonly ActProblem[]): string | undefined =>
   problems.length === 0
     ? undefined
-    : {
-        boxShadow: `inset 0 -2px 0 var(${problems.some((p) => p.severity === 'error') ? '--danger' : '--warn'})`,
-      };
+    : `inset 0 -2px 0 var(${problems.some((p) => p.severity === 'error') ? '--danger' : '--warn'})`;
+
+const problemShadow = (problems: readonly ActProblem[]): CSSProperties | undefined => {
+  const edge = problemEdge(problems);
+  return edge === undefined ? undefined : { boxShadow: edge };
+};
 
 /** What a field does when clicked: select what it names and open its values. */
 interface FieldActions {
@@ -230,6 +236,7 @@ function Field({
   const scoped = colour !== undefined;
   const editable = actions !== undefined && token.slot !== undefined;
   const armed = editable && actions.armed === id;
+  const edge = problemEdge(problems);
   const style: CSSProperties = {
     width: tokenWidth(token),
     height: FIELD_H,
@@ -238,10 +245,15 @@ function Field({
       background: 'var(--scope-field)',
       color: 'var(--scope-text)',
     }),
-    ...problemShadow(problems),
+    // A scoped reference is outlined in its scope's colour, whatever its form.
+    ...((scoped || edge) && {
+      boxShadow: [scoped && token.type !== 'selection' && 'inset 0 0 0 1px var(--scope-line)', edge]
+        .filter(Boolean)
+        .join(', '),
+    }),
   };
   const className = cn(
-    'flex shrink-0 items-center gap-1 overflow-hidden px-1.5 text-left text-xs whitespace-nowrap',
+    'flex shrink-0 items-center gap-1 overflow-hidden px-1.5 text-left text-xs whitespace-nowrap font-stretch-semi-condensed',
     FIELD_FORMS[token.type],
     scoped && `scope-${colour}`,
     ((token.element !== undefined && token.element === selection) || armed) &&
@@ -251,9 +263,15 @@ function Field({
   const content = (
     <>
       {token.of !== undefined && (
-        <span className="max-w-[44px] shrink-0 truncate text-[10px] opacity-75">{token.of}</span>
+        <span
+          className="flex shrink-0 items-center gap-1 text-[10px] font-semibold opacity-80"
+          style={{ maxWidth: ofWidth(token) + 5 }}
+        >
+          <span className="min-w-0 truncate">{token.of}</span>
+          <span className="h-3 w-px shrink-0 bg-current opacity-40" aria-hidden="true" />
+        </span>
       )}
-      <span className="min-w-0 truncate pr-0.5">{token.text}</span>
+      <span className="min-w-0 truncate">{token.text}</span>
     </>
   );
   if (token.element === undefined && !editable) {
@@ -267,7 +285,7 @@ function Field({
   return (
     <button
       type="button"
-      className={cn(className, 'hover:brightness-95 dark:hover:brightness-125')}
+      className={cn(className, 'hover:brightness-[.96] dark:hover:brightness-125')}
       style={style}
       title={title}
       onClick={(event) => {
@@ -347,13 +365,17 @@ function TokenView({
       );
     }
     case 'word':
-      return <span className="shrink-0 text-xs whitespace-nowrap text-muted">{token.text}</span>;
+      return (
+        <span className="shrink-0 text-xs whitespace-nowrap text-muted font-stretch-semi-condensed">
+          {token.text}
+        </span>
+      );
     case 'title':
       if (actions !== undefined && token.slot !== undefined)
         return (
           <button
             type="button"
-            className="min-w-0 truncate rounded text-left text-sm font-semibold hover:bg-line/50"
+            className="min-w-0 truncate rounded text-left text-[15px] font-semibold tracking-tight hover:bg-line/50"
             onClick={(event) => {
               event.stopPropagation();
               actions.onArm(id);
@@ -363,7 +385,11 @@ function TokenView({
             {token.text}
           </button>
         );
-      return <span className="min-w-0 truncate text-sm font-semibold">{token.text}</span>;
+      return (
+        <span className="min-w-0 truncate text-[15px] font-semibold tracking-tight">
+          {token.text}
+        </span>
+      );
     case 'break':
       return <></>;
   }
@@ -372,6 +398,7 @@ function TokenView({
 function Block({
   act,
   reading,
+  readingOf,
   owner,
   outline,
   colours,
@@ -388,6 +415,8 @@ function Block({
 }: {
   readonly act: PlacedAct;
   readonly reading: Reading;
+  /** The reading of another act of the graph. */
+  readonly readingOf: (node: FlowNode) => Reading | undefined;
   readonly owner: ActOwner;
   readonly outline: ModelOutline;
   readonly colours: ReadonlyMap<string, number>;
@@ -421,25 +450,37 @@ function Block({
   const own = problems.filter((p) => !slots.some((slot) => problemsAt([p], slot).length > 0));
   const selectionEditable = actions !== undefined && !isRoot && 'selected' in node.act;
   const armedSelection = actions?.armed === `${node.id}/selected`;
+  // The acting agent is named once, on the root. A scope is named by its region's
+  // label, and outside it where the flow comes to it from another selection.
+  const selectionShown =
+    isRoot ||
+    (selectionColour !== undefined &&
+      node.region?.select.id !== reading.selection &&
+      !node.sources.some(
+        (source) =>
+          readingOf(source)?.selection === reading.selection &&
+          source.region?.select.id !== reading.selection,
+      ));
   return (
     <div
       role="group"
       data-act={node.id}
       aria-label={`${reading.kind} ${node.act.label ?? node.id}`}
       className={cn(
-        'absolute flex flex-col rounded-md border bg-surface shadow-[0_1px_1px_oklch(0_0_0/0.04)] transition-opacity',
-        isRoot ? 'border-line-strong' : 'border-line',
+        'group/block absolute flex flex-col rounded-md border bg-surface transition-[opacity,box-shadow] duration-150',
+        isRoot ? 'border-line-strong' : 'border-line hover:border-line-strong',
         mark?.from && !mark.changed && 'border-dashed',
-        state === 'selected' && 'outline-2 outline-offset-1 outline-fg',
-        state === 'related' && 'outline-1 outline-offset-1 outline-fg',
-        state === 'dim' && 'opacity-40',
+        selectionColour !== undefined && `scope-${selectionColour}`,
+        state === 'selected' && 'shadow-pop outline-2 outline-offset-2 outline-fg',
+        state === 'related' && 'outline-[1.5px] outline-offset-1 outline-fg',
+        state === 'dim' && 'opacity-65',
       )}
       style={{
         left: act.x,
         top: act.y,
         width: act.w,
         height: act.h,
-        padding: `${PAD_Y}px ${PAD_X}px`,
+        padding: `${PAD_Y}px ${PAD_X}px ${PAD_Y}px ${PAD_X + 4}px`,
       }}
       onClick={(event) => {
         event.stopPropagation();
@@ -447,7 +488,15 @@ function Block({
         onSelect(key);
       }}
     >
-      <div className="flex w-full items-center gap-2 text-2xs" style={{ height: HEADER_H }}>
+      {/* The edge says which selection the act works on: its scope's colour, or none for the acting agent. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[-1px] bottom-[-1px] left-[-1px] w-[4px] rounded-l-md"
+        style={{
+          background: selectionColour !== undefined ? 'var(--scope-line)' : undefined,
+        }}
+      />
+      <div className="flex w-full items-center gap-2" style={{ height: HEADER_H }}>
         <button
           type="button"
           className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
@@ -462,6 +511,7 @@ function Block({
           }}
           title={[
             node.act.description ?? node.act.label ?? node.id,
+            acting && !isRoot ? `Acting agent · ${selectionLabel}` : undefined,
             mark && markText(mark),
             ...own.map((p) => p.message),
           ]
@@ -477,33 +527,40 @@ function Block({
               aria-label={own.map((p) => p.message).join('; ')}
             />
           )}
-          <span className="shrink-0 font-mono text-faint">{reading.kind}</span>
+          <span className="caps shrink-0 text-fg/75">{reading.kind}</span>
           {mark && <LevelTag mark={mark} active={state === 'selected'} />}
         </button>
-        <button
-          type="button"
-          className={cn(
-            'min-w-0 truncate rounded px-0.5',
-            selectionColour !== undefined ? `scope-${selectionColour} font-medium` : 'text-muted',
-            selectionEditable && 'hover:bg-line/50',
-            armedSelection && 'outline-2 outline-offset-1 outline-fg',
-          )}
-          style={selectionColour !== undefined ? { color: 'var(--scope-text)' } : undefined}
-          title={acting ? `Acting agent · ${selectionLabel}` : `Selection · ${selectionLabel}`}
-          onClick={(event) => {
-            event.stopPropagation();
-            onSelect(key);
-            if (selectionEditable) {
-              actions.onArm(`${node.id}/selected`);
-              onSelectionEdit(event.currentTarget);
-            }
-          }}
-        >
-          {selectionLabel}
-        </button>
+        {(selectionShown || selectionEditable) && (
+          <button
+            type="button"
+            className={cn(
+              'min-w-0 truncate rounded px-0.5 text-2xs font-stretch-semi-condensed',
+              selectionColour !== undefined ? 'font-semibold' : 'text-muted',
+              !selectionShown &&
+                'opacity-0 group-hover/block:opacity-100 focus-visible:opacity-100',
+              selectionEditable && 'hover:bg-line/50',
+              armedSelection && 'opacity-100 outline-2 outline-offset-1 outline-fg',
+            )}
+            style={selectionColour !== undefined ? { color: 'var(--scope-text)' } : undefined}
+            title={acting ? `Acting agent · ${selectionLabel}` : `Selection · ${selectionLabel}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onSelect(key);
+              if (selectionEditable) {
+                actions.onArm(`${node.id}/selected`);
+                onSelectionEdit(event.currentTarget);
+              }
+            }}
+          >
+            {selectionLabel}
+          </button>
+        )}
       </div>
       {reading.note && (
-        <div className="truncate text-2xs text-muted italic" style={{ height: NOTE_H }}>
+        <div
+          className="truncate text-xs leading-4 text-muted italic font-stretch-semi-condensed"
+          style={{ height: NOTE_H }}
+        >
           {reading.note}
         </div>
       )}
@@ -747,6 +804,13 @@ export function ActGraph({
   const selectedNode = shownSelection?.startsWith('act:')
     ? [...related].find((node) => actKey(owner.key, node.id) === shownSelection)
     : undefined;
+  // The scope the selected act works on, or is: its region is drawn heavier.
+  const focusScope = (() => {
+    if (!selectedNode) return undefined;
+    if (selectedNode.role === 'select' || selectedNode.role === 'create') return selectedNode;
+    const reading = graphReadings.get(selectedNode);
+    return reading ? owner.graph.nodes.get(reading.selection) : undefined;
+  })();
   const scroller = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const [armed, setArmed] = useState<string>();
@@ -931,9 +995,9 @@ export function ActGraph({
                   y={box.y}
                   width={box.w}
                   height={box.h}
-                  rx={10}
+                  rx={8}
                   style={{ fill: 'var(--scope-fill)', stroke: 'var(--scope-line)' }}
-                  strokeWidth={1}
+                  strokeWidth={focusScope === scope.node ? 2 : 1}
                 />
               )),
             )}
@@ -989,12 +1053,12 @@ export function ActGraph({
                 key={scope.node.id}
                 className={cn(
                   `scope-${scope.colour}`,
-                  'pointer-events-none absolute truncate text-2xs font-semibold',
+                  'pointer-events-none absolute truncate text-2xs font-semibold tracking-wide font-stretch-semi-condensed',
                 )}
                 style={{
                   left: box.x + 10,
                   top: box.y + 3,
-                  maxWidth: Math.max(FIELD_W, box.w - 20),
+                  maxWidth: Math.max(100, box.w - 20),
                   color: 'var(--scope-text)',
                 }}
               >
@@ -1007,6 +1071,7 @@ export function ActGraph({
               key={act.node.id}
               act={act}
               reading={graphReadings.get(act.node)!}
+              readingOf={(node) => graphReadings.get(node)}
               owner={owner}
               outline={outline}
               colours={colours}
@@ -1040,7 +1105,7 @@ export function ActGraph({
               title={mark.title}
               className={cn(
                 `scope-${mark.colour}`,
-                'pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-full border bg-surface px-1.5 text-[10px] leading-[14px] font-semibold',
+                'pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-full border bg-surface px-2 text-[10.5px] leading-[15px] font-semibold',
               )}
               style={{
                 left: mark.x,

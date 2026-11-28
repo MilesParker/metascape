@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: EPL-2.0
-import { useNavigate, useSearch } from '@tanstack/react-router';
-import { ChevronDown } from 'lucide-react';
+import { useLoaderData, useNavigate, useSearch } from '@tanstack/react-router';
+import { ChevronDown, Play } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { pathPosition, shortName, siblingsOf, suiteOf, type ManifestModel } from '../catalog';
+import type { DraftState } from '../drafts/draft';
+import { useDraftState } from '../drafts/registry';
 import { cn } from '../lib/cn';
-import type { WorkbenchSearch } from '../lib/url-state';
+import { displayKeys, useCommands } from '../lib/commands';
+import type { DesignSearch, WorkbenchSearch } from '../lib/url-state';
+import { Button } from '../ui/button';
 import {
   Menu,
   MenuContent,
@@ -12,6 +16,7 @@ import {
   MenuSeparator,
   MenuTrigger,
   Segmented,
+  Tip,
 } from '../ui/primitives';
 
 /** Run shows a model running; Design shows how it is made. */
@@ -54,7 +59,88 @@ export function renameInRun(
   lastRun.set(modelId, { ...search, ...(p && { p }), ...(r && { r }) });
 }
 
-/** Switches a model between Run and Design, keeping the model. */
+/** Where each model was left in Design (its act and selection), for coming back. */
+const lastDesign = new Map<string, DesignSearch>();
+
+/** Models to play as soon as Run opens them: those run from Design. */
+const playOnArrival = new Set<string>();
+
+/** Whether Run should play this model now it has opened it; asks once. */
+export function takePlayOnArrival(modelId: string): boolean {
+  return playOnArrival.delete(modelId);
+}
+
+/**
+ * Moves a model between Run and Design, each coming back to where it was left:
+ * Run to its run (seed, parameters, rules), Design to its act and selection.
+ * `play` starts the run on arrival.
+ */
+function useSwitchMode(
+  entry: ManifestModel,
+  mode: Mode,
+): (next: Mode, options?: { play?: boolean }) => void {
+  const navigate = useNavigate();
+  const search = useSearch({ strict: false }) as WorkbenchSearch & DesignSearch;
+  return (next, options) => {
+    if (next === mode) return;
+    if (next === 'design') {
+      lastRun.set(entry.id, search);
+      void navigate({
+        to: '/models/$modelId/design',
+        params: { modelId: entry.id },
+        search: lastDesign.get(entry.id) ?? {},
+      });
+    } else {
+      lastDesign.set(entry.id, { act: search.act, sel: search.sel });
+      if (options?.play) playOnArrival.add(entry.id);
+      void navigate({
+        to: '/models/$modelId',
+        params: { modelId: entry.id },
+        search: lastRun.get(entry.id) ?? {},
+      });
+    }
+  };
+}
+
+/** Design's play: runs the model with the draft's changes, in Run. */
+function PlayDraft({
+  status,
+  onPlay,
+}: {
+  readonly status: DraftState['status'];
+  readonly onPlay: () => void;
+}): ReactElement {
+  const blocked = status === 'errors';
+  const label = blocked ? 'Draft has errors' : status === 'draft' ? 'Run the draft' : 'Run';
+  useCommands([{ id: 'play', label, group: 'Run', keys: 'space', enabled: !blocked, run: onPlay }]);
+  return (
+    <Tip label={label} keys={blocked ? undefined : displayKeys('space')}>
+      <Button
+        variant="primary"
+        size="icon"
+        className={cn('rounded-full', blocked && 'cursor-not-allowed opacity-45')}
+        aria-label={label}
+        aria-disabled={blocked}
+        onClick={() => {
+          if (!blocked) onPlay();
+        }}
+      >
+        <Play className="translate-x-px fill-current" />
+      </Button>
+    </Tip>
+  );
+}
+
+function DesignPlay({ onPlay }: { readonly onPlay: () => void }): ReactElement {
+  const { draft } = useLoaderData({ from: '/models/$modelId/design' });
+  const state = useDraftState(draft);
+  return <PlayDraft status={state.status} onPlay={onPlay} />;
+}
+
+/**
+ * Switches a model between Run and Design, keeping the model. In Design a
+ * play button beside it runs the draft in Run.
+ */
 export function ModeSwitch({
   entry,
   mode,
@@ -62,34 +148,20 @@ export function ModeSwitch({
   readonly entry: ManifestModel;
   readonly mode: Mode;
 }): ReactElement {
-  const navigate = useNavigate();
-  const search = useSearch({ strict: false }) as WorkbenchSearch;
+  const switchTo = useSwitchMode(entry, mode);
   return (
-    <Segmented<Mode>
-      label="Mode"
-      value={mode}
-      options={[
-        { value: 'run', label: 'Run' },
-        { value: 'design', label: 'Design' },
-      ]}
-      onChange={(next) => {
-        if (next === mode) return;
-        if (next === 'design') {
-          lastRun.set(entry.id, search);
-          void navigate({
-            to: '/models/$modelId/design',
-            params: { modelId: entry.id },
-            search: {},
-          });
-        } else {
-          void navigate({
-            to: '/models/$modelId',
-            params: { modelId: entry.id },
-            search: lastRun.get(entry.id) ?? {},
-          });
-        }
-      }}
-    />
+    <div className="flex shrink-0 items-center gap-2">
+      <Segmented<Mode>
+        label="Mode"
+        value={mode}
+        options={[
+          { value: 'run', label: 'Run' },
+          { value: 'design', label: 'Design' },
+        ]}
+        onChange={(next) => switchTo(next)}
+      />
+      {mode === 'design' && <DesignPlay onPlay={() => switchTo('run', { play: true })} />}
+    </div>
   );
 }
 
@@ -116,7 +188,7 @@ export function ModelMenu({
             className="flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-[13px] hover:bg-panel"
           >
             {siblings.length > 1 && (
-              <span className="hidden max-w-[18ch] truncate text-muted lg:inline">
+              <span className="hidden max-w-[18ch] truncate text-muted xl:inline">
                 {suite.name}
                 <span className="text-faint"> /</span>
               </span>

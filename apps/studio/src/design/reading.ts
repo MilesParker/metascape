@@ -84,11 +84,16 @@ export interface Reading {
 }
 
 const KIND_WORDS: Readonly<Record<string, string>> = {
+  any: 'OR',
+  all: 'AND',
   buildGrid: 'build grid',
   buildSpace: 'build space',
   buildNetwork: 'build network',
   buildGeography: 'build geography',
 };
+
+/** An act's kind as Studio shows it: `any` and `all` read as OR and AND. */
+export const kindWord = (kind: string): string => KIND_WORDS[kind] ?? kind;
 
 const STOP = new Set([
   'a',
@@ -495,7 +500,7 @@ export class ActReader {
       default:
         break;
     }
-    const kind = KIND_WORDS[act.kind] ?? act.kind;
+    const kind = kindWord(act.kind);
     if (noteChecked) note = noteFor(act.label, tokens, kind);
     const refs = new Set<ElementKey>();
     for (const token of tokens)

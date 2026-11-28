@@ -7,7 +7,7 @@ import {
   timeUnit,
 } from '@metascape/react';
 import { Copy, Pause, Play, RotateCcw, StepForward, Undo2 } from 'lucide-react';
-import { useState, type ReactElement } from 'react';
+import { useState, type ReactElement, type ReactNode } from 'react';
 import { displayKeys } from '../lib/commands';
 import { cn } from '../lib/cn';
 import { toast } from '../shell/toast';
@@ -71,25 +71,25 @@ function Clock({
       {formatNumber(now)}
     </span>
   );
-  if (ended) return <div className="flex items-baseline gap-2 px-1">{readout}</div>;
+  if (ended) return <div className="flex shrink-0 items-baseline gap-2 px-1">{readout}</div>;
   return (
     <Popover>
       <Tip label={`Run to a ${unit.singular}`}>
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="flex items-baseline gap-2 rounded-md px-1.5 py-0.5 hover:bg-line/50"
+            className="flex shrink-0 items-baseline gap-2 rounded-md px-1.5 py-0.5 hover:bg-line/50"
           >
             {readout}
             {scale && (
-              <span className="hidden font-mono text-2xs text-faint tnum sm:inline">
+              <span className="hidden font-mono text-2xs text-faint tnum 2xl:inline">
                 iteration {root.iteration}
               </span>
             )}
           </button>
         </PopoverTrigger>
       </Tip>
-      <PopoverContent align="start" side="top" className="w-60">
+      <PopoverContent align="start" side="bottom" className="w-60">
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -129,14 +129,14 @@ function Seed({ session }: { readonly session: Session }): ReactElement {
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="hidden h-7 items-center gap-1.5 rounded-md px-2 text-xs text-muted hover:bg-panel hover:text-fg lg:inline-flex"
+            className="hidden h-7 items-center gap-1.5 rounded-md px-2 text-xs text-muted hover:bg-panel hover:text-fg xl:inline-flex"
           >
             <span className="text-faint">Seed</span>
             <span className="max-w-[10ch] truncate font-mono tnum text-fg">{seed}</span>
           </button>
         </PopoverTrigger>
       </Tip>
-      <PopoverContent side="top" className="w-72 space-y-3">
+      <PopoverContent side="bottom" align="end" className="w-72 space-y-3">
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -180,14 +180,18 @@ function Seed({ session }: { readonly session: Session }): ReactElement {
 }
 
 /**
- * The row under the world: play, step, restart, speed, the time (click it to
- * run to a time), why the run ended, changes waiting for a restart, and the seed.
+ * The run controls, in the top bar beside the Run/Design switch: play, step,
+ * restart, speed, the time (click it to run to a time), what runs (`status`),
+ * why the run ended, changes waiting for a restart, and the seed.
  */
 export function Transport({
   session,
+  status,
   large = false,
 }: {
   readonly session: Session;
+  /** What runs, beside the time: the draft or the saved model. */
+  readonly status?: ReactNode;
   readonly large?: boolean;
 }): ReactElement {
   const { runner, root, snapshot, parameters } = session;
@@ -202,15 +206,8 @@ export function Transport({
   const pending = parameters.pending;
 
   return (
-    <div
-      role="group"
-      aria-label="Run controls"
-      className={cn(
-        'flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-t border-line bg-panel px-2',
-        large ? 'py-3' : 'py-1.5',
-      )}
-    >
-      <div className="flex items-center gap-0.5">
+    <div role="group" aria-label="Run controls" className="flex min-w-0 flex-1 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-0.5">
         <Tip label={running ? 'Pause' : 'Play'} keys={displayKeys('space')}>
           <Button
             variant="primary"
@@ -251,9 +248,9 @@ export function Transport({
         </Tip>
       </div>
 
-      <div className="flex min-w-36 items-center gap-2 px-1">
+      <div className="flex shrink-0 items-center gap-2 px-1">
         <Slider
-          className="w-24 sm:w-28"
+          className="w-20 lg:w-24"
           min={0}
           max={MAX_POSITION}
           step={1}
@@ -266,12 +263,17 @@ export function Transport({
             runner.setSpeed(positionToSpeed(next));
           }}
         />
-        <span className="w-[11ch] truncate font-mono text-2xs text-muted tnum" aria-hidden="true">
+        <span
+          className="hidden w-[13ch] truncate font-mono text-2xs text-muted tnum xl:inline"
+          aria-hidden="true"
+        >
           {speedText(speed, unit.plural)}
         </span>
       </div>
 
       <Clock session={session} large={large} />
+
+      {status}
 
       {reason && (
         <span
@@ -284,7 +286,7 @@ export function Transport({
         </span>
       )}
 
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto flex shrink-0 items-center gap-1">
         {pending.length > 0 && (
           <div className="flex items-center gap-1">
             <Tip

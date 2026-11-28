@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: EPL-2.0 */
 @import 'tailwindcss';
-@import '@fontsource-variable/geist';
-@import '@fontsource-variable/geist-mono';
+@import '@fontsource-variable/ibm-plex-sans/standard.css';
+@import '@fontsource-variable/ibm-plex-sans/standard-italic.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
 @import 'uplot/dist/uPlot.min.css';
 
 /* `dark:` follows the chosen theme, or the system's when none is chosen. */
@@ -17,92 +19,99 @@
 }
 
 /*
- * Design tokens. The shell is calm and neutral in both themes; colour belongs
- * to the data. Every surface, canvas and chart reads these variables, and the
- * `--ms-*` names bridge them to @metascape/react's views and charts.
+ * Design tokens. Daytime first: stone-grey paper, blue-black ink, one ink-blue
+ * accent, borders rather than shadows. The dark theme is the same desk at
+ * night: warm charcoal, paper-coloured text. Colour belongs to the data (and,
+ * in Design's act graph, to selection scopes). Every surface, canvas and
+ * chart reads these variables; the `--ms-*` names bridge them to
+ * @metascape/react's views and charts, which read hex.
  */
 :root {
   color-scheme: light;
-  --bg: oklch(0.985 0.002 260);
-  --panel: oklch(0.97 0.003 260);
-  --surface: oklch(1 0 0);
-  --raised: oklch(1 0 0);
-  --stage: oklch(0.94 0.004 260);
-  --line: oklch(0.9 0.004 260);
-  --line-strong: oklch(0.82 0.006 260);
-  --text: oklch(0.22 0.01 265);
-  --muted: oklch(0.5 0.012 265);
-  --faint: oklch(0.65 0.01 265);
-  --accent: oklch(0.56 0.21 278);
-  --accent-fg: oklch(0.99 0 0);
-  --accent-soft: oklch(0.56 0.21 278 / 0.12);
-  --warn: oklch(0.7 0.16 65);
-  --warn-soft: oklch(0.75 0.16 70 / 0.16);
-  --ok: oklch(0.6 0.15 155);
-  --danger: oklch(0.56 0.2 25);
-  --shadow: 0 1px 2px oklch(0.2 0.02 265 / 0.06), 0 8px 24px -8px oklch(0.2 0.02 265 / 0.16);
+  --bg: oklch(0.972 0.005 100);
+  --panel: oklch(0.958 0.007 100);
+  --surface: oklch(0.995 0.003 100);
+  --raised: oklch(0.998 0.002 100);
+  --stage: oklch(0.936 0.009 100);
+  --field: oklch(0.948 0.008 100);
+  --line: oklch(0.88 0.01 100);
+  --line-strong: oklch(0.77 0.013 100);
+  --text: oklch(0.26 0.03 262);
+  --muted: oklch(0.49 0.016 90);
+  --faint: oklch(0.63 0.014 90);
+  --accent: oklch(0.48 0.12 258);
+  --accent-fg: oklch(0.99 0.003 100);
+  --accent-soft: oklch(0.48 0.12 258 / 0.1);
+  --warn: oklch(0.68 0.15 70);
+  --warn-soft: oklch(0.75 0.15 75 / 0.18);
+  --ok: oklch(0.58 0.13 150);
+  --danger: oklch(0.55 0.19 28);
+  --shadow: 0 1px 0 oklch(0.3 0.02 90 / 0.06), 0 8px 20px -8px oklch(0.3 0.03 90 / 0.22);
 
   --ms-bg: var(--bg);
-  --ms-surface: #ffffff;
-  --ms-text: #1f2329;
-  --ms-text-muted: #6b7280;
-  --ms-border: #dfe2e7;
-  --ms-grid: #eceef1;
-  --ms-accent: #5b4ef0;
-  --ms-font: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --ms-font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --ms-surface: #fefefb;
+  --ms-text: #1e2735;
+  --ms-text-muted: #67635a;
+  --ms-border: #d6d4cd;
+  --ms-grid: #e6e5df;
+  --ms-accent: #2f5da0;
+  --ms-font: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --ms-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg: oklch(0.17 0.006 265);
-    --panel: oklch(0.195 0.006 265);
-    --surface: oklch(0.215 0.007 265);
-    --raised: oklch(0.25 0.008 265);
-    --stage: oklch(0.13 0.005 265);
-    --line: oklch(0.28 0.008 265);
-    --line-strong: oklch(0.36 0.01 265);
-    --text: oklch(0.93 0.004 265);
-    --muted: oklch(0.7 0.01 265);
-    --faint: oklch(0.55 0.01 265);
-    --accent: oklch(0.7 0.17 280);
-    --accent-fg: oklch(0.16 0.02 280);
-    --accent-soft: oklch(0.7 0.17 280 / 0.16);
-    --warn-soft: oklch(0.75 0.16 70 / 0.14);
-    --shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 12px 32px -12px oklch(0 0 0 / 0.6);
-    --ms-surface: #1f2228;
-    --ms-text: #e9ebef;
-    --ms-text-muted: #a2a8b3;
-    --ms-border: #343841;
-    --ms-grid: #2a2e35;
-    --ms-accent: #9a8cff;
+    --bg: oklch(0.215 0.006 90);
+    --panel: oklch(0.235 0.007 90);
+    --surface: oklch(0.255 0.007 90);
+    --raised: oklch(0.29 0.008 90);
+    --stage: oklch(0.18 0.006 90);
+    --field: oklch(0.31 0.008 90);
+    --field: oklch(0.31 0.008 90);
+    --line: oklch(0.33 0.008 90);
+    --line-strong: oklch(0.43 0.01 90);
+    --text: oklch(0.93 0.01 95);
+    --muted: oklch(0.72 0.012 90);
+    --faint: oklch(0.57 0.01 90);
+    --accent: oklch(0.76 0.1 252);
+    --accent-fg: oklch(0.2 0.03 260);
+    --accent-soft: oklch(0.76 0.1 252 / 0.16);
+    --warn-soft: oklch(0.75 0.15 75 / 0.14);
+    --shadow: 0 1px 0 oklch(0 0 0 / 0.25), 0 12px 28px -10px oklch(0 0 0 / 0.6);
+    --ms-surface: #2b2924;
+    --ms-text: #eae8e1;
+    --ms-text-muted: #a29e96;
+    --ms-border: #373531;
+    --ms-grid: #302e2a;
+    --ms-accent: #82b5ef;
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: oklch(0.17 0.006 265);
-  --panel: oklch(0.195 0.006 265);
-  --surface: oklch(0.215 0.007 265);
-  --raised: oklch(0.25 0.008 265);
-  --stage: oklch(0.13 0.005 265);
-  --line: oklch(0.28 0.008 265);
-  --line-strong: oklch(0.36 0.01 265);
-  --text: oklch(0.93 0.004 265);
-  --muted: oklch(0.7 0.01 265);
-  --faint: oklch(0.55 0.01 265);
-  --accent: oklch(0.7 0.17 280);
-  --accent-fg: oklch(0.16 0.02 280);
-  --accent-soft: oklch(0.7 0.17 280 / 0.16);
-  --warn-soft: oklch(0.75 0.16 70 / 0.14);
-  --shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 12px 32px -12px oklch(0 0 0 / 0.6);
-  --ms-surface: #1f2228;
-  --ms-text: #e9ebef;
-  --ms-text-muted: #a2a8b3;
-  --ms-border: #343841;
-  --ms-grid: #2a2e35;
-  --ms-accent: #9a8cff;
+  --bg: oklch(0.215 0.006 90);
+  --panel: oklch(0.235 0.007 90);
+  --surface: oklch(0.255 0.007 90);
+  --raised: oklch(0.29 0.008 90);
+  --stage: oklch(0.18 0.006 90);
+  --field: oklch(0.31 0.008 90);
+  --line: oklch(0.33 0.008 90);
+  --line-strong: oklch(0.43 0.01 90);
+  --text: oklch(0.93 0.01 95);
+  --muted: oklch(0.72 0.012 90);
+  --faint: oklch(0.57 0.01 90);
+  --accent: oklch(0.76 0.1 252);
+  --accent-fg: oklch(0.2 0.03 260);
+  --accent-soft: oklch(0.76 0.1 252 / 0.16);
+  --warn-soft: oklch(0.75 0.15 75 / 0.14);
+  --shadow: 0 1px 0 oklch(0 0 0 / 0.25), 0 12px 28px -10px oklch(0 0 0 / 0.6);
+  --ms-surface: #2b2924;
+  --ms-text: #eae8e1;
+  --ms-text-muted: #a29e96;
+  --ms-border: #373531;
+  --ms-grid: #302e2a;
+  --ms-accent: #82b5ef;
 }
 
 @theme inline {
@@ -111,6 +120,7 @@
   --color-surface: var(--surface);
   --color-raised: var(--raised);
   --color-stage: var(--stage);
+  --color-field: var(--field);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-fg: var(--text);
@@ -123,9 +133,14 @@
   --color-warn-soft: var(--warn-soft);
   --color-ok: var(--ok);
   --color-danger: var(--danger);
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --shadow-pop: var(--shadow);
+  --radius-sm: 2px;
+  --radius: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
 }
@@ -144,7 +159,6 @@
     font-size: 13px;
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
-    font-feature-settings: 'ss01';
   }
   :focus-visible {
     outline: 2px solid var(--accent);
@@ -161,6 +175,15 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Small capitals for headings and kinds: the act graph's kinds, panel sections, menu groups. */
+@utility caps {
+  font-size: 10.5px;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
 }
 
 @utility tnum {
@@ -313,22 +336,22 @@
   --scope-hue: 285;
 }
 [class*='scope-'] {
-  --scope-line: oklch(0.6 0.13 var(--scope-hue));
-  --scope-fill: oklch(0.64 0.13 var(--scope-hue) / 0.09);
-  --scope-field: oklch(0.64 0.13 var(--scope-hue) / 0.14);
-  --scope-text: oklch(0.44 0.13 var(--scope-hue));
+  --scope-line: oklch(0.6 0.12 var(--scope-hue));
+  --scope-fill: oklch(0.958 0.022 var(--scope-hue));
+  --scope-field: oklch(0.94 0.04 var(--scope-hue));
+  --scope-text: oklch(0.42 0.12 var(--scope-hue));
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) [class*='scope-'] {
-    --scope-line: oklch(0.68 0.12 var(--scope-hue));
-    --scope-fill: oklch(0.68 0.12 var(--scope-hue) / 0.1);
-    --scope-field: oklch(0.68 0.12 var(--scope-hue) / 0.2);
-    --scope-text: oklch(0.83 0.1 var(--scope-hue));
+    --scope-line: oklch(0.66 0.11 var(--scope-hue));
+    --scope-fill: oklch(0.245 0.025 var(--scope-hue));
+    --scope-field: oklch(0.33 0.05 var(--scope-hue));
+    --scope-text: oklch(0.84 0.09 var(--scope-hue));
   }
 }
 :root[data-theme='dark'] [class*='scope-'] {
-  --scope-line: oklch(0.68 0.12 var(--scope-hue));
-  --scope-fill: oklch(0.68 0.12 var(--scope-hue) / 0.1);
-  --scope-field: oklch(0.68 0.12 var(--scope-hue) / 0.2);
-  --scope-text: oklch(0.83 0.1 var(--scope-hue));
+  --scope-line: oklch(0.66 0.11 var(--scope-hue));
+  --scope-fill: oklch(0.245 0.025 var(--scope-hue));
+  --scope-field: oklch(0.33 0.05 var(--scope-hue));
+  --scope-text: oklch(0.84 0.09 var(--scope-hue));
 }

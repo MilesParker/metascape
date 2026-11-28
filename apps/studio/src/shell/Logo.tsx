@@ -5,8 +5,8 @@ import type { ReactElement } from 'react';
 export function Logo({ className }: { readonly className?: string }): ReactElement {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-      <rect width="24" height="24" rx="6" className="fill-fg" />
-      <g className="fill-accent">
+      <rect width="24" height="24" rx="4" className="fill-fg" />
+      <g className="fill-bg">
         <rect x="5" y="5" width="4" height="4" rx="1" />
         <rect x="10" y="5" width="4" height="4" rx="1" opacity="0.45" />
         <rect x="5" y="10" width="4" height="4" rx="1" opacity="0.45" />

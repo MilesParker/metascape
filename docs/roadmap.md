@@ -28,7 +28,8 @@ current: remove items when they are done.
 - **Model editor.** Design shows and edits mscape models (2026-11-26), with drafts, undo and saving from
   `npm run dev`; see `docs/model-editor.md`, whose "Open for the owner" list holds the editing round's
   questions. Since 2026-11-27: an element is edited where it is defined, with overrides ("Levels"), and IDs
-  are renamed across a suite, with drafts per suite. Not yet: new models, and editing suites and mviews.
+  are renamed across a suite, with drafts per suite; the hierarchy is a navigator of scapes and their rules,
+  and structure is edited in a detail view. Not yet: new models, and editing suites and mviews.
 - **Network layout.** `layout: 'force'` is still drawn as a circle.
 - **Web Worker execution.** Models run on the main thread with a per-frame time budget.
 

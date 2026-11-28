@@ -157,15 +157,7 @@ export function MenuItem({ className, ...props }: ComponentProps<typeof M.Item>)
 }
 
 export function MenuLabel({ className, ...props }: ComponentProps<typeof M.Label>): ReactElement {
-  return (
-    <M.Label
-      className={cn(
-        'px-2 pt-1.5 pb-1 text-2xs font-medium tracking-wide text-faint uppercase',
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <M.Label className={cn('caps px-2 pt-1.5 pb-1 text-faint', className)} {...props} />;
 }
 
 export const MenuSeparator = (): ReactElement => <M.Separator className="my-1 h-px bg-line" />;
