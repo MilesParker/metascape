@@ -31,7 +31,7 @@
       "kind": "build",
       "label": "Build StupidModel1",
       "pluralLabel": "Build StupidModel1s",
-      "targets": ["createBugs", "createHabitats", "fillGrid"]
+      "targets": ["createBugs", "createHabitats"]
     },
     "createBugs": {
       "kind": "create",
@@ -50,15 +50,6 @@
       "agentCount": {
         "attribute": "habitatCount"
       }
-    },
-    "fillGrid": {
-      "kind": "buildGrid",
-      "label": "Fill Grid",
-      "pluralLabel": "Fill Grids",
-      "selected": "buildStupidModel1",
-      "agents": ["bug"],
-      "space": "grid2D",
-      "fillAgent": "habitat"
     }
   },
   "agents": {
@@ -232,6 +223,8 @@
       "borderRule": "periodic",
       "neighborhood": "moore",
       "dimensions": ["width", "height"],
+      "cells": "habitat",
+      "occupants": ["bug"],
       "attributes": {
         "width": {
           "type": "integer",

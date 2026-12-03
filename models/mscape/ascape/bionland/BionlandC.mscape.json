@@ -7,7 +7,7 @@
   "remove": ["acts.createBions", "agents.bion"],
   "replace": {
     "acts.setUp.targets": ["cells"],
-    "acts.fillTerritory.agents": ["red", "orange", "blue"],
+    "spaces.territory.occupants": ["red", "orange", "blue"],
     "agents.tile.styles.tileStyle.acts.paint.inputs": [
       {
         "literal": 0,
@@ -76,7 +76,7 @@
           "type": "real"
         }
       ],
-      "targets": ["createRed", "createOrange", "createBlue", "fillTerritory"]
+      "targets": ["createRed", "createOrange", "createBlue"]
     },
     "acts.createRed": {
       "kind": "create",

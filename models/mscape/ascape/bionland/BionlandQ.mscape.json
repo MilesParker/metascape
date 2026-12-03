@@ -55,6 +55,7 @@
         "periodic": "periodic"
       },
       "dimensions": ["width", "height"],
+      "occupants": ["red", "orange", "blue"],
       "attributes": {
         "width": {
           "type": "real",
@@ -85,7 +86,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the bions of each species and the plane they live on.",
-      "targets": ["createRed", "createOrange", "createBlue", "fillTerritory"]
+      "targets": ["createRed", "createOrange", "createBlue"]
     },
     "createRed": {
       "kind": "create",
@@ -110,12 +111,6 @@
       "agentCount": {
         "attribute": "initialPopulationSize"
       }
-    },
-    "fillTerritory": {
-      "kind": "buildSpace",
-      "selected": "setUp",
-      "space": "territory",
-      "agents": ["red", "orange", "blue"]
     }
   },
   "agents": {

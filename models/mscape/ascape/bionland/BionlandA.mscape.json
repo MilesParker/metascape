@@ -13,6 +13,8 @@
       "neighborhood": "moore",
       "borderRule": "periodic",
       "dimensions": ["width", "height"],
+      "cells": "tile",
+      "occupants": ["bion"],
       "attributes": {
         "width": {
           "type": "integer",
@@ -37,7 +39,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the bions and the lattice they live on.",
-      "targets": ["createBions", "fillTerritory"]
+      "targets": ["createBions"]
     },
     "createBions": {
       "kind": "create",
@@ -46,13 +48,6 @@
       "agentCount": {
         "literal": 100
       }
-    },
-    "fillTerritory": {
-      "kind": "buildGrid",
-      "selected": "setUp",
-      "space": "territory",
-      "agents": ["bion"],
-      "fillAgent": "tile"
     }
   },
   "agents": {

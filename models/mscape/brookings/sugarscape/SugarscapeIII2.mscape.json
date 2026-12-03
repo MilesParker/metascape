@@ -12,7 +12,7 @@
   "replace": {
     "acts.createAgents.agent": "sexualAgent",
     "acts.createAgents.description": "Creates the initial population of sexual agents. Each places itself on a free cell and draws its traits in its Initialize act.",
-    "acts.fillLattice.agents": ["sexualAgent"],
+    "spaces.lattice.occupants": ["sexualAgent"],
     "agents.sugarAgent.description": "The basic Sugarscape agent of Epstein and Axtell (1996), Growing Artificial Societies, Brookings Institution Press and MIT Press, chapter II (legacy SugarAgent): vision, a sugar metabolism, a sugar stock, an age and a death age. Here it is only inherited from: the sexual agent extends it, and a selection of sugar agents would not find sexual agents. Its death rule is the sexual agent's, which adds old age. Each period the agents act in a fresh random order, each running all its rules before the next (Ascape's agent order)."
   },
   "add": {

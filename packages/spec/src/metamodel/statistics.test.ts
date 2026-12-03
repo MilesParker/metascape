@@ -191,6 +191,7 @@ describe('several views of a lattice, each with a style', () => {
         kind: 'grid',
         neighborhood: 'moore',
         dimensions: ['width', 'height'],
+        cells: 'tile',
         attributes: {
           width: { type: 'integer', default: 2 },
           height: { type: 'integer', default: 2 },
@@ -198,8 +199,7 @@ describe('several views of a lattice, each with a style', () => {
       },
     },
     acts: {
-      setUp: { kind: 'build', targets: ['fillBoard'] },
-      fillBoard: { kind: 'buildGrid', selected: 'setUp', space: 'board', fillAgent: 'tile' },
+      setUp: { kind: 'build' },
     },
     agents: {
       tile: { kind: 'agent', styles: { redStyle: look('colorRed'), blueStyle: look('colorBlue') } },

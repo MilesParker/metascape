@@ -31,11 +31,10 @@
     },
     "acts.createAgents.agent": "spiceAgent",
     "acts.createAgents.description": "Creates the initial population of spice agents. Each places itself on a free cell and draws its traits in its Initialize act.",
-    "acts.fillLattice.agents": ["spiceAgent"],
-    "acts.fillLattice.fillAgent": "spiceCell",
-    "acts.fillLattice.description": "Fills the lattice with a spice cell in every site, one agent at most to a cell. The coded port's lattice is a constant 50 by 50; here the size is a parameter and the peaks of both landscapes scale with it.",
+    "spaces.lattice.occupants": ["spiceAgent"],
+    "spaces.lattice.cells": "spiceCell",
     "spaces.lattice.label": "Sugar and Spice Lattice",
-    "spaces.lattice.description": "The cells the agents, sugar and spice share (the legacy SpiceScape), 50 by 50 by default. The lattice is periodic, a torus, and a cell's neighbours are the four around it (von Neumann). The coded port's size is a constant."
+    "spaces.lattice.description": "The cells the agents, sugar and spice share (the legacy SpiceScape), 50 by 50 by default. The lattice is periodic, a torus, and a cell's neighbours are the four around it (von Neumann). The coded port's size is a constant; here the size is a parameter, and the peaks of both landscapes scale with it."
   },
   "add": {
     "attributes.spiceMoundness": {

@@ -30,7 +30,7 @@
       "kind": "build",
       "label": "Build WikiExample",
       "pluralLabel": "Build WikiExamples",
-      "targets": ["createIndividuals", "buildGrid2D"]
+      "targets": ["createIndividuals"]
     },
     "createIndividuals": {
       "kind": "create",
@@ -40,15 +40,6 @@
       "agentCount": {
         "attribute": "individualCount"
       }
-    },
-    "buildGrid2D": {
-      "kind": "buildGrid",
-      "label": "Build Grid 2D",
-      "pluralLabel": "Build Grid 2Ds",
-      "selected": "buildWikiExample",
-      "agents": ["individual"],
-      "space": "city",
-      "fillAgent": "block"
     }
   },
   "agents": {
@@ -293,6 +284,8 @@
       "pluralLabel": "Citys",
       "neighborhood": "moore",
       "dimensions": ["width", "height"],
+      "cells": "block",
+      "occupants": ["individual"],
       "attributes": {
         "width": {
           "type": "integer",

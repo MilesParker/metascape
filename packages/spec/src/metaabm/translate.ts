@@ -157,6 +157,17 @@ const ROOT_TYPES = new Set([
   'APerform',
 ]);
 
+/**
+ * The acts that build a space (MetaABM's `ABuildProjection`). The mscape metamodel
+ * has no such acts: their agents and fill agent are the space's own occupants and cells.
+ */
+const BUILD_SPACE_TYPES: ReadonlyMap<string, Space['kind']> = new Map([
+  ['ABuildGrid', 'grid'],
+  ['ABuildSpace', 'continuous'],
+  ['ABuildNetwork', 'network'],
+  ['ABuildGeography', 'geography'],
+]);
+
 /** The attributes that tell what an element is, not what it says. */
 const STRUCTURAL_ATTRIBUTES = /^(ID|xsi:type|xmi:|xmlns)/;
 
@@ -248,6 +259,14 @@ class Translator {
   private readonly movedIn = new Map<XNode, XNode[]>();
   /** Every translated act, for the check of `sources` against `targets`. */
   private readonly acts: { node: XNode; targets: XNode[]; sources: XNode[] }[] = [];
+  /** The occupants and cells of spaces, from the acts that build them, in the order of the acts. */
+  private readonly builds: {
+    node: XNode;
+    kind: Space['kind'];
+    space: string;
+    cells: string | undefined;
+    occupants: string[];
+  }[] = [];
 
   constructor(
     private readonly root: XNode,
@@ -285,6 +304,7 @@ class Translator {
     this.findBooleans(this.root);
     this.findHomes();
     const model = this.model(this.root);
+    if (model) this.placeOccupants(model);
     this.checkLinks();
     if (model) this.writeOutSelections(model);
     return { model, diagnostics: this.diagnostics };
@@ -1148,6 +1168,7 @@ class Translator {
     const targetText = reader.attr('targets');
     const targetNodes = this.actTargets(node, 'targets', targetText);
     const targetIds = targetNodes
+      .filter((t) => !BUILD_SPACE_TYPES.has(this.type(t)))
       .map((t) => this.actPath(t))
       .filter((id): id is string => id !== undefined);
     const targets = targetIds.length > 0 ? targetIds : undefined;
@@ -1386,11 +1407,22 @@ class Translator {
       case 'ABuildSpace':
       case 'ABuildNetwork':
       case 'ABuildGeography': {
-        const selected = this.selected(reader, node);
+        // Not an act in the mscape metamodel: its agents are the occupants of
+        // the space, and the fill agent its cells (placeOccupants).
+        this.selected(reader, node);
         const space = this.spaceIdOf(reader, node, 'projection');
-        if (space === undefined) return this.missing(node, 'projection');
-        const agents = this.agentIds(node, 'agents', reader.attr('agents'));
-        const attributes = this.attributeRefs(node, 'attributes', reader.attr('attributes'));
+        const occupants = this.agentIds(node, 'agents', reader.attr('agents')) ?? [];
+        const fill = type === 'ABuildGrid' ? reader.attr('fillAgent') : undefined;
+        const cells = fill === undefined ? undefined : this.agentId(node, 'fillAgent', fill);
+        if (reader.attr('attributes') !== undefined) {
+          this.report(
+            node,
+            'warning',
+            'dropped',
+            'The attributes of an act that builds a space are not translated.',
+            'attributes',
+          );
+        }
         for (const name of ['networkType', 'spaceType']) {
           if (reader.attr(name) !== undefined) {
             this.report(
@@ -1402,23 +1434,9 @@ class Translator {
             );
           }
         }
-        const common = { ...named, selected, agents, space, attributes };
-        if (type === 'ABuildGrid') {
-          const fill = reader.attr('fillAgent');
-          return clean<Act>({
-            kind: 'buildGrid',
-            ...common,
-            fillAgent: fill === undefined ? undefined : this.agentId(node, 'fillAgent', fill),
-            targets,
-          });
-        }
-        const kind =
-          type === 'ABuildSpace'
-            ? 'buildSpace'
-            : type === 'ABuildNetwork'
-              ? 'buildNetwork'
-              : 'buildGeography';
-        return clean<Act>({ kind, ...common, targets });
+        if (space === undefined) return this.missing(node, 'projection');
+        this.builds.push({ node, kind: BUILD_SPACE_TYPES.get(type)!, space, cells, occupants });
+        return undefined;
       }
       default:
         this.report(node, 'error', 'unsupported', `The act type ${type} is not known.`);
@@ -1758,6 +1776,82 @@ class Translator {
       return undefined;
     }
     return literalOf(text);
+  }
+
+  // ─────────────────────────── Occupants ───────────────────────────
+
+  /**
+   * Writes the agents and fill agent of each act that builds a space onto the
+   * space, as its `occupants` and `cells`, before its attributes. The act is
+   * not in the translation.
+   */
+  private placeOccupants(model: Model): void {
+    for (const { node, kind, space, cells, occupants } of this.builds) {
+      const ids = space.split('.');
+      let scape: Model | Scape | undefined = model;
+      for (const id of ids.slice(0, -1)) {
+        const next: Agent | Scape | undefined = scape?.agents?.[id];
+        scape = next?.kind === 'scape' ? next : undefined;
+      }
+      const id = ids.at(-1)!;
+      const spaces = scape?.spaces;
+      const found = spaces?.[id];
+      if (!spaces || !found) continue;
+      if (found.kind !== kind) {
+        this.report(
+          node,
+          'error',
+          'invalid',
+          `The act builds a ${kind} space, and \`${space}\` is a ${found.kind} space.`,
+          'projection',
+        );
+        continue;
+      }
+      if (found.kind === 'geography') {
+        this.report(
+          node,
+          'warning',
+          'unsupported',
+          'Geographies are not supported: the agents the act builds it with are not translated.',
+        );
+        continue;
+      }
+      const had = found.kind === 'continuous' ? undefined : found.cells;
+      if (had !== undefined && cells !== undefined && had !== cells) {
+        this.report(
+          node,
+          'error',
+          'invalid',
+          `\`${space}\` is filled with \`${had}\` by another act; a space has one agent type for its cells.`,
+          'fillAgent',
+        );
+      }
+      const all = [...(found.occupants ?? [])];
+      for (const agent of occupants) if (!all.includes(agent)) all.push(agent);
+      const placed: Record<string, unknown> = {};
+      const members = () => {
+        if ((had ?? cells) !== undefined) placed['cells'] = had ?? cells;
+        if (all.length > 0) placed['occupants'] = all;
+      };
+      for (const [key, value] of Object.entries(found)) {
+        if (key === 'cells' || key === 'occupants') continue;
+        if (key === 'attributes') members();
+        placed[key] = value;
+      }
+      if (!('attributes' in found)) members();
+      spaces[id] = placed as unknown as Space;
+      const named = [cells === undefined ? '' : 'cells', occupants.length > 0 ? 'occupants' : '']
+        .filter((field) => field !== '')
+        .join(' and ');
+      this.report(
+        node,
+        'note',
+        'moved',
+        named === ''
+          ? 'The act is not translated: it builds the space with no agents.'
+          : `The act is not translated: the agents it builds the space with are the space's ${named}.`,
+      );
+    }
   }
 
   // ───────────────────────────── Links ─────────────────────────────

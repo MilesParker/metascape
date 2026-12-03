@@ -44,6 +44,7 @@
       "label": "Strategy",
       "description": "A strip one agent high, 191 wide, whose ends join up: the ring of agents. Distance along it is distance along the ring. The legacy model fixes the number of agents, which is private there; here it is the width of the ring (and the height is 1).",
       "borderRule": "periodic",
+      "cells": "normCell",
       "attributes": {
         "width": {
           "type": "integer",
@@ -62,20 +63,6 @@
           "max": 1
         }
       }
-    }
-  },
-  "acts": {
-    "setUp": {
-      "kind": "build",
-      "description": "Makes the ring of agents.",
-      "targets": ["fillRing"]
-    },
-    "fillRing": {
-      "kind": "buildGrid",
-      "space": "ring",
-      "agents": [],
-      "fillAgent": "normCell",
-      "selected": "setUp"
     }
   },
   "agents": {

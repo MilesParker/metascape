@@ -72,8 +72,10 @@ describe('the Escape examples', () => {
     });
   });
 
-  it('keep every act of the models', () => {
-    const count = (text: string) => (text.match(/<members /g) ?? []).length;
+  it('keep every act of the models but those that build spaces', () => {
+    const count = (text: string) =>
+      (text.match(/<members /g) ?? []).length -
+      (text.match(/<members xsi:type="act:ABuild(Grid|Space|Network|Geography)"/g) ?? []).length;
     const acts = (model: unknown): number => {
       let n = 0;
       const visit = (value: unknown) => {
@@ -198,15 +200,23 @@ describe('the AMF test models', () => {
     expect(java).toHaveLength(16);
   });
 
-  it('TestMovement translates, moving the acts of one flow to its agent, and has one bad read', () => {
+  it('TestMovement translates, moving the acts of one flow to its agent, and has two errors', () => {
     const { model, diagnostics } = translate('TestMovement');
     expect(diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
     // It reads a network agent's attribute from a selection of moving agents,
-    // with no network agent selected upstream (D7).
+    // with no network agent selected upstream (D7). And it selects state agents
+    // in the grid, which they are not in: the act that builds the grid places
+    // only the moving and the network agents.
     expect(errors('TestMovement')).toEqual([
       'agents.basicMovementAgent.acts.identityMovingTowardGoalTwice.inputs[0].attribute',
+      'agents.basicMovementAgent.acts.setStateConditionNeighbor.agent',
     ]);
-    expect(diagnostics.filter((d) => d.kind === 'moved')).toHaveLength(9);
+    expect(model?.spaces?.['grid']).toMatchObject({
+      cells: 'basicCell',
+      occupants: ['basicMovementAgent', 'networkAgent'],
+    });
+    // Nine acts moved to the agent whose flow they are on, and two acts that build spaces.
+    expect(diagnostics.filter((d) => d.kind === 'moved')).toHaveLength(11);
     expect(model?.agents?.['basicMovementAgent']?.acts?.['goalinArea2']).toBeDefined();
     expect(model?.agents?.['networkAgent']?.acts?.['goalinArea2']).toBeUndefined();
   });

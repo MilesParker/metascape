@@ -34,5 +34,11 @@
     "severity": "note",
     "kind": "dropped",
     "message": "The automatic Dimensions array of a space is not translated: the space lists its size attributes as dimensions."
+  },
+  {
+    "path": "//@rootActivity/@members[ID='fillGrid']",
+    "severity": "note",
+    "kind": "moved",
+    "message": "The act is not translated: the agents it builds the space with are the space's cells and occupants."
   }
 ]

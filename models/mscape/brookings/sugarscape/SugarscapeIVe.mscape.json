@@ -7,7 +7,7 @@
   "replace": {
     "acts.createAgents.agent": "sexualSpiceAgent",
     "acts.createAgents.description": "Creates the initial population of sexual spice agents. Each places itself on a free cell and draws its traits in its Initialize act.",
-    "acts.fillLattice.agents": ["sexualSpiceAgent"],
+    "spaces.lattice.occupants": ["sexualSpiceAgent"],
     "agents.spiceAgent.description": "The basic spice agent of Epstein and Axtell (1996), Growing Artificial Societies, chapter IV (legacy SpiceAgent, which extends SugarAgent): vision, a sugar and a spice metabolism, sugar and spice stocks, an age and a death age. Here it is only inherited from: the negotiating agent extends it, and the sexual spice agent the negotiating agent, and a selection of spice agents would not find sexual spice agents. Each period the agents act in a fresh random order, each running all its rules before the next (Ascape's agent order)."
   },
   "add": {

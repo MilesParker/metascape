@@ -144,6 +144,24 @@
     "message": "The root group's label (\"Actions\") is not translated: the mscape metamodel holds an agent's acts directly."
   },
   {
+    "path": "//@rootActivity/@members[ID='buildInstrumentHolder']",
+    "severity": "note",
+    "kind": "moved",
+    "message": "The act is not translated: the agents it builds the space with are the space's occupants."
+  },
+  {
+    "path": "//@rootActivity/@members[ID='buildFirmInstruments']",
+    "severity": "note",
+    "kind": "moved",
+    "message": "The act is not translated: the agents it builds the space with are the space's occupants."
+  },
+  {
+    "path": "//@rootActivity/@members[ID='buildBidFirmss']",
+    "severity": "note",
+    "kind": "moved",
+    "message": "The act is not translated: the agents it builds the space with are the space's occupants."
+  },
+  {
     "path": "//@agents[ID='firm']/@rootActivity/@members[ID='setOfferPriceToLastPrice']/@parameter",
     "severity": "note",
     "kind": "defaulted",

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EPL-2.0
 //
-// The elements of a model's structure that the hierarchy adds: their kinds,
+// The elements Structure, Details and Acts add: their kinds,
 // and what a new one starts as.
 import type { ModelOutline } from './outline';
 
@@ -21,7 +21,7 @@ export function newAttribute(type: string, label: string): Record<string, unknow
 }
 
 /** A new space of a kind: a grid or continuous space has a width and a height to be sized by. */
-function newSpace(kind: string, label: string): Record<string, unknown> {
+export function newSpace(kind: string, label: string): Record<string, unknown> {
   if (kind === 'network') return { kind, label };
   const type = kind === 'grid' ? 'integer' : 'real';
   return {

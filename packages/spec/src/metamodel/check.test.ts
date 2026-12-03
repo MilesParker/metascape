@@ -184,7 +184,8 @@ describe('references', () => {
   it('resolves agents and spaces, of the right kind', () => {
     const diagnostics = checkModel(
       variant((m) => {
-        Object.assign(m.acts!.fillGrid!, { space: 'bug', fillAgent: 'grid2D' });
+        Object.assign(m.acts!.createBugs!, { space: 'bug' });
+        Object.assign(m.spaces!.grid2D!, { cells: 'grid2D', occupants: ['bugs'] });
         Object.assign(bugAct(m, 'nearbySpace'), { agent: 'habitats' });
         m.spaces!.links = { kind: 'network' };
         Object.assign(m.acts!.createHabitats!, { space: 'links' });
@@ -197,11 +198,20 @@ describe('references', () => {
         Object.assign(m.acts!.createBugs!, { targets: ['connectAll'] });
       }),
     );
-    expectFound(diagnostics, 'acts.fillGrid.space', '`bug` is an agent; a space is expected here.');
     expectFound(
       diagnostics,
-      'acts.fillGrid.fillAgent',
+      'acts.createBugs.space',
+      '`bug` is an agent; a space is expected here.',
+    );
+    expectFound(
+      diagnostics,
+      'spaces.grid2D.cells',
       '`grid2D` is a space; an agent or scape is expected here.',
+    );
+    expectFound(
+      diagnostics,
+      'spaces.grid2D.occupants[0]',
+      '`bugs` is not an agent or scape of this model (did you mean `bug`?)',
     );
     expectFound(
       diagnostics,
@@ -292,7 +302,7 @@ describe('IDs (R1)', () => {
         agentCount: { attribute: 'region.bugCount' },
       };
       Object.assign(m.acts!.buildStupidModel1!, {
-        targets: ['createBugs', 'createHabitats', 'fillGrid', 'createRegionBugs'],
+        targets: ['createBugs', 'createHabitats', 'createRegionBugs'],
       });
     });
     expect(checkModel(model)).toEqual([]);
@@ -908,6 +918,37 @@ describe('attributes and spaces', () => {
       '`depth` is not an attribute of this space.',
     );
   });
+
+  const errorsAt = (diagnostics: Diagnostic[]) =>
+    diagnostics.filter((d) => d.severity === 'error').map((d) => d.path);
+
+  it('selects, places and moves an agent type only in a space it is in', () => {
+    expect(errorsAt(checkModel(stupidModel1))).toEqual([]);
+    const diagnostics = checkModel(
+      variant((m) => {
+        Object.assign(m.spaces!.grid2D!, { occupants: [] });
+        Object.assign(m.acts!.createBugs!, { space: 'grid2D' });
+        Object.assign(bugAct(m, 'nearbySpace'), { agent: 'bug' });
+      }),
+    );
+    const outside =
+      '`bug` is not in `grid2D`: the space names it neither among its occupants nor as its cells.';
+    expectFound(diagnostics, 'acts.createBugs.space', outside);
+    expectFound(diagnostics, `${BUG}.nearbySpace.agent`, outside);
+    expectFound(diagnostics, `${BUG}.movetoHabitatinGrid2D.destination`, outside);
+    // The cells are in their grid.
+    expect(errorsAt(diagnostics)).not.toContain(`${BUG}.randomHabitat.agent`);
+  });
+
+  it('takes a network that declares neither cells nor occupants to hold whatever its acts link', () => {
+    const diagnostics = checkModel(
+      variant((m) => {
+        m.spaces!.links = { kind: 'network' };
+        Object.assign(bugAct(m, 'nearbySpace'), { agent: 'bug', space: 'links' });
+      }),
+    );
+    expect(errorsAt(diagnostics)).toEqual([]);
+  });
 });
 
 describe('not supported yet', () => {
@@ -924,13 +965,8 @@ describe('not supported yet', () => {
           agent: 'habitat',
           sourceURL: 'habitats.csv',
         };
-        m.acts!.buildWorld = {
-          kind: 'buildGeography',
-          selected: 'buildStupidModel1',
-          space: 'world',
-        };
         Object.assign(m.acts!.buildStupidModel1!, {
-          targets: ['createBugs', 'createHabitats', 'fillGrid', 'loadHabitats', 'buildWorld'],
+          targets: ['createBugs', 'createHabitats', 'loadHabitats'],
         });
       }),
     );
@@ -942,7 +978,6 @@ describe('not supported yet', () => {
         ['extensions[0]', 'Extensions (here `systemDynamics`) are not supported yet.'],
         ['acts.createBugs.shape', 'Shaped agents are not supported yet.'],
         ['acts.loadHabitats', 'Loading agents is not supported yet.'],
-        ['acts.buildWorld', 'Building geographies is not supported yet.'],
       ]),
     );
   });

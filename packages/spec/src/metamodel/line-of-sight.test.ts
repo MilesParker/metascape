@@ -22,15 +22,8 @@ function gridModel(
     id: 'test',
     language: 'typescript',
     acts: {
-      build: { kind: 'build', targets: ['createBug', 'fill'] },
+      build: { kind: 'build', targets: ['createBug'] },
       createBug: { kind: 'create', selected: 'build', agent: 'bug', agentCount: { literal: 1 } },
-      fill: {
-        kind: 'buildGrid',
-        selected: 'build',
-        agents: ['bug'],
-        space: 'grid',
-        fillAgent: 'cell',
-      },
     },
     agents: {
       bug: {
@@ -55,6 +48,8 @@ function gridModel(
         neighborhood,
         borderRule: periodic ? 'periodic' : 'aperiodic',
         dimensions: ['width', 'height'],
+        cells: 'cell',
+        occupants: ['bug'],
         attributes: {
           width: { type: 'integer', default: 9 },
           height: { type: 'integer', default: 9 },

@@ -3,7 +3,6 @@
 // Measurements (the measures of ATest constraints and of chart series) in
 // terms of a model, and in terms of the statistics the interpreter collects.
 import type { RootScape } from '@metascape/engine';
-import { actsOf } from '../metamodel/model-index';
 import type { Agent, Attribute, AttributeRef, Model, Scape } from '../metamodel/types';
 import type { Constraint, Measurement } from './types';
 
@@ -52,8 +51,8 @@ export function measuredAttributes(measurements: readonly Measurement[]): Attrib
 /** Whether an agent type is the cells of a grid, which the interpreter does not count. */
 function isCell(model: Model, agent: string): boolean {
   const visit = (scape: Model | Scape): boolean =>
-    [scape, ...Object.values(scape.agents ?? {})].some((holder) =>
-      actsOf(holder.acts).some(([, act]) => act.kind === 'buildGrid' && act.fillAgent === agent),
+    Object.values(scape.spaces ?? {}).some(
+      (space) => space.kind === 'grid' && space.cells === agent,
     ) || Object.values(scape.agents ?? {}).some((child) => child.kind === 'scape' && visit(child));
   return visit(model);
 }

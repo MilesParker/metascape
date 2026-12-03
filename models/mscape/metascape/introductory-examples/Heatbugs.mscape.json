@@ -86,6 +86,8 @@
       "label": "Heat and bugs",
       "description": "The sites the bugs live on and whose heat diffuses, 50 by 50 by default. The edges join up, so the lattice is a torus, and a site has eight neighbours.",
       "borderRule": "periodic",
+      "cells": "heatCell",
+      "occupants": ["heatBug"],
       "attributes": {
         "width": {
           "type": "integer",
@@ -110,7 +112,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the bugs and the lattice they live on.",
-      "targets": ["createBugs", "fillLattice"]
+      "targets": ["createBugs"]
     },
     "createBugs": {
       "kind": "create",
@@ -118,13 +120,6 @@
       "agentCount": {
         "attribute": "bugs"
       },
-      "selected": "setUp"
-    },
-    "fillLattice": {
-      "kind": "buildGrid",
-      "space": "lattice",
-      "agents": ["heatBug"],
-      "fillAgent": "heatCell",
       "selected": "setUp"
     }
   },

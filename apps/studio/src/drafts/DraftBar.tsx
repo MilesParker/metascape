@@ -1,10 +1,18 @@
 // SPDX-License-Identifier: EPL-2.0
+import { Copy } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 import { cn } from '../lib/cn';
 import { useCommands } from '../lib/commands';
 import { toast } from '../shell/toast';
 import { Button } from '../ui/button';
-import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from '../ui/primitives';
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuLabel,
+  MenuSeparator,
+  MenuTrigger,
+} from '../ui/primitives';
 import type { Draft, DraftState } from './draft';
 import type { RunModel } from './run-model';
 import { useDraftState } from './registry';
@@ -44,7 +52,11 @@ function Problems({
             `${state.warnings} ${state.warnings === 1 ? 'warning' : 'warnings'}`}
         </MenuLabel>
         {shown.map((diagnostic, i) => (
-          <MenuItem key={i} className="items-start" onSelect={(event) => event.preventDefault()}>
+          <MenuItem
+            key={i}
+            className="cursor-text items-start select-text"
+            onSelect={(event) => event.preventDefault()}
+          >
             <span
               className={cn(
                 'mt-1.5 size-1.5 shrink-0 rounded-full',
@@ -63,6 +75,17 @@ function Problems({
         {state.diagnostics.length > LISTED && (
           <MenuLabel>and {state.diagnostics.length - LISTED} more</MenuLabel>
         )}
+        <MenuSeparator />
+        <MenuItem
+          onSelect={() => {
+            const text = state.diagnostics
+              .map((d) => `${d.severity}: ${d.message} (${d.path || 'the model'})`)
+              .join('\n');
+            void navigator.clipboard?.writeText(text).then(() => toast('Problems copied'));
+          }}
+        >
+          <Copy /> Copy all
+        </MenuItem>
       </MenuContent>
     </Menu>
   );

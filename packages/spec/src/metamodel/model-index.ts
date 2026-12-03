@@ -289,34 +289,25 @@ export function indexModel(model: Model): ModelIndex {
 
   const root = scapeInfo(model, model.id, '', undefined);
 
-  // Which agents each space holds comes from the builder acts (MetaABM's ABuildProjection).
+  // The cells and occupants of each space are declared on it.
   for (const scape of agents.filter((a): a is ScapeInfo => a.kind === 'scape')) {
     for (const [actId, act] of actsOf(scape.decl.acts)) {
       if (act.kind === 'load') unsupported.push(`loading agents (\`${actId}\`)`);
       if (act.kind === 'create' && act.shape !== undefined) {
         unsupported.push(`shaped agents (\`${actId}\`)`);
       }
-      if (act.kind === 'buildGeography') unsupported.push(`building geographies (\`${actId}\`)`);
-      if (act.kind !== 'buildGrid' && act.kind !== 'buildSpace' && act.kind !== 'buildNetwork') {
-        continue;
-      }
-      const space = owners.get(act.space) as SpaceInfo;
-      const members = (act.agents ?? []).map((agentId) => owners.get(agentId) as AgentInfo);
-      for (const member of members) if (!space.members.includes(member)) space.members.push(member);
-      if (
-        (act.kind === 'buildGrid' || act.kind === 'buildNetwork') &&
-        act.fillAgent !== undefined
-      ) {
-        const fill = owners.get(act.fillAgent) as AgentInfo;
-        space.fill ??= fill;
-        if (!fill.fills.includes(space)) fill.fills.push(space);
-      }
     }
-  }
-  for (const agent of agents) {
-    for (const [actId, act] of actsOf(agent.decl.acts)) {
-      if (agent.kind !== 'scape' && act.kind.startsWith('build') && act.kind !== 'build') {
-        unsupported.push(`\`${actId}\` of agent \`${agent.id}\`: only scapes build spaces`);
+    for (const space of scape.spaces) {
+      const decl = space.decl;
+      if (decl.kind === 'geography') continue;
+      for (const ref of decl.occupants ?? []) {
+        const member = owners.get(ref) as AgentInfo;
+        if (!space.members.includes(member)) space.members.push(member);
+      }
+      if (decl.kind !== 'continuous' && decl.cells !== undefined) {
+        const fill = owners.get(decl.cells) as AgentInfo;
+        space.fill = fill;
+        fill.fills.push(space);
       }
     }
   }

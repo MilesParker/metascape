@@ -90,7 +90,7 @@
     "setUp": {
       "kind": "build",
       "description": "Builds the world: the agents, then a lattice of sugar cells for them to stand on.",
-      "targets": ["createAgents", "fillLattice"]
+      "targets": ["createAgents"]
     },
     "createAgents": {
       "kind": "create",
@@ -100,14 +100,6 @@
       "agentCount": {
         "attribute": "initialPopulation"
       }
-    },
-    "fillLattice": {
-      "kind": "buildGrid",
-      "description": "Fills the lattice with a sugar cell in every site, one agent at most to a cell. The coded port's lattice is a constant 50 by 50; here the size is a parameter and the peaks of the landscape scale with it.",
-      "selected": "setUp",
-      "agents": ["sugarAgent"],
-      "space": "lattice",
-      "fillAgent": "sugarCell"
     }
   },
   "agents": {
@@ -966,10 +958,12 @@
     "lattice": {
       "kind": "grid",
       "label": "Sugar Lattice",
-      "description": "The cells the agents and sugar share, 50 by 50 by default. Edges wrap, so the lattice is a torus, and a cell's neighbours are the four around it (von Neumann). The coded port's size is a constant.",
+      "description": "The cells the agents and sugar share, 50 by 50 by default. Edges wrap, so the lattice is a torus, and a cell's neighbours are the four around it (von Neumann). The coded port's size is a constant; here the size is a parameter, and the peaks of the landscape scale with it.",
       "neighborhood": "vonNeumann",
       "borderRule": "periodic",
       "dimensions": ["width", "height"],
+      "cells": "sugarCell",
+      "occupants": ["sugarAgent"],
       "attributes": {
         "width": {
           "type": "integer",

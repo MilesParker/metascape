@@ -40,6 +40,8 @@
       "borderRule": {
         "periodic": "periodic"
       },
+      "cells": "site",
+      "occupants": ["resident"],
       "attributes": {
         "width": {
           "type": "integer",
@@ -69,14 +71,7 @@
   "acts": {
     "setUp": {
       "kind": "build",
-      "targets": ["fillTown", "sites"]
-    },
-    "fillTown": {
-      "kind": "buildGrid",
-      "space": "town",
-      "agents": ["resident"],
-      "fillAgent": "site",
-      "selected": "setUp"
+      "targets": ["sites"]
     },
     "sites": {
       "kind": "evaluate",

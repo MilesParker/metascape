@@ -266,6 +266,31 @@ describe('renaming across a suite', { timeout: 30_000 }, () => {
     expect(fileOf(result, 'Epidemic.mview.json').text).not.toMatch(/"individual"/);
   });
 
+  it('renames the cells and occupants a space names (Epidemic Regional)', () => {
+    const city = ({ files, result }: { files: RenameFile[]; result: RenameResult }) =>
+      resolvedAfter(epidemic, files, result, 'EpidemicRegional.mscape.json').agents?.['city'];
+    const cells = rename(
+      epidemic,
+      'Epidemic.suite.json',
+      'EpidemicRegional.mscape.json',
+      'agents.city.agents.place',
+      'lot',
+    );
+    expect(city(cells)).toMatchObject({
+      spaces: { map: { cells: 'city.lot', occupants: ['city.individual'] } },
+    });
+    const occupants = rename(
+      epidemic,
+      'Epidemic.suite.json',
+      'EpidemicRegional.mscape.json',
+      'agents.city.agents.individual',
+      'person',
+    );
+    expect(city(occupants)).toMatchObject({
+      spaces: { map: { cells: 'city.place', occupants: ['city.person'] } },
+    });
+  });
+
   it('renames the model itself, and its run specs follow', () => {
     const { result } = rename(
       epidemic,

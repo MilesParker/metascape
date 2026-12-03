@@ -77,6 +77,7 @@
       "description": "A square plane whose edges are joined up.",
       "borderRule": "periodic",
       "dimensions": ["size", "size"],
+      "occupants": ["boid"],
       "attributes": {
         "size": {
           "type": "real",
@@ -93,7 +94,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the boids and the plane they fly over.",
-      "targets": ["makeBoids", "fillWorld"]
+      "targets": ["makeBoids"]
     },
     "makeBoids": {
       "kind": "create",
@@ -102,12 +103,6 @@
       "agentCount": {
         "attribute": "count"
       }
-    },
-    "fillWorld": {
-      "kind": "buildSpace",
-      "selected": "setUp",
-      "space": "world",
-      "agents": ["boid"]
     }
   },
   "agents": {

@@ -62,6 +62,8 @@
       "label": "Ring",
       "description": "The people in a row whose ends join up: a ring. Its length is the population.",
       "borderRule": "periodic",
+      "cells": "site",
+      "occupants": ["person"],
       "attributes": {
         "population": {
           "type": "integer",
@@ -77,14 +79,15 @@
       "kind": "network",
       "label": "Contacts",
       "description": "Who is in contact with whom: the ring of neighbors, with a few shortcuts. A link works both ways.",
-      "directed": false
+      "directed": false,
+      "occupants": ["person"]
     }
   },
   "acts": {
     "setUp": {
       "kind": "build",
       "description": "Makes the people, the ring of sites they stand on, and the network of their contacts.",
-      "targets": ["createPeople", "fillRing", "wireContacts"]
+      "targets": ["createPeople"]
     },
     "createPeople": {
       "kind": "create",
@@ -92,19 +95,6 @@
       "agentCount": {
         "attribute": "ring.population"
       },
-      "selected": "setUp"
-    },
-    "fillRing": {
-      "kind": "buildGrid",
-      "space": "ring",
-      "agents": ["person"],
-      "fillAgent": "site",
-      "selected": "setUp"
-    },
-    "wireContacts": {
-      "kind": "buildNetwork",
-      "space": "contacts",
-      "agents": ["person"],
       "selected": "setUp"
     }
   },

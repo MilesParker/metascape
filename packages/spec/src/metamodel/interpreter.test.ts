@@ -69,19 +69,12 @@ function gridModel(bugActs: Record<string, Act>, options: GridOptions = {}): Mod
       ...options.rootAttributes,
     },
     acts: group({
-      build: { kind: 'build', targets: ['createBugs', 'fill'] },
+      build: { kind: 'build', targets: ['createBugs'] },
       createBugs: {
         kind: 'create',
         selected: 'build',
         agent: 'bug',
         agentCount: { attribute: 'bugCount' },
-      },
-      fill: {
-        kind: 'buildGrid',
-        selected: 'build',
-        agents: ['bug'],
-        space: 'grid',
-        fillAgent: 'cell',
       },
       ...options.rootActs,
     }),
@@ -107,6 +100,8 @@ function gridModel(bugActs: Record<string, Act>, options: GridOptions = {}): Mod
         neighborhood: options.neighborhood ?? 'moore',
         borderRule: options.periodic === false ? 'aperiodic' : 'periodic',
         dimensions: ['width', 'height'],
+        cells: 'cell',
+        occupants: ['bug'],
         attributes: {
           width: { type: 'integer', default: options.width ?? 5 },
           height: { type: 'integer', default: options.height ?? 5 },
@@ -1222,14 +1217,13 @@ describe('nested scapes', () => {
     language: 'typescript',
     attributes: { cityCount: { type: 'integer', default: 2 } },
     acts: group({
-      build: { kind: 'build', targets: ['cities', 'region'] },
+      build: { kind: 'build', targets: ['cities'] },
       cities: {
         kind: 'create',
         selected: 'build',
         agent: 'city',
         agentCount: { attribute: 'cityCount' },
       },
-      region: { kind: 'buildGrid', selected: 'build', agents: ['city'], space: 'regionMap' },
     }),
     spaces: {
       regionMap: {
@@ -1237,6 +1231,7 @@ describe('nested scapes', () => {
         label: 'Region',
         neighborhood: 'moore',
         dimensions: ['width', 'height'],
+        occupants: ['city'],
         attributes: {
           width: { type: 'integer', default: 3 },
           height: { type: 'integer', default: 3 },
@@ -1254,19 +1249,12 @@ describe('nested scapes', () => {
           spot: { kind: 'select', selected: 'settle', space: 'regionMap', targets: ['free'] },
           free: { kind: 'query', selected: 'spot', function: 'available', targets: ['go'] },
           go: { kind: 'move', selected: 'settle', destination: 'spot' },
-          found: { kind: 'build', targets: ['folk', 'streets'] },
+          found: { kind: 'build', targets: ['folk'] },
           folk: {
             kind: 'create',
             selected: 'found',
             agent: 'city.person',
             agentCount: { attribute: 'city.people' },
-          },
-          streets: {
-            kind: 'buildGrid',
-            selected: 'found',
-            agents: ['city.person'],
-            space: 'city.map',
-            fillAgent: 'city.lot',
           },
         }),
         spaces: {
@@ -1276,6 +1264,8 @@ describe('nested scapes', () => {
             neighborhood: 'moore',
             borderRule: 'periodic',
             dimensions: ['width', 'height'],
+            cells: 'city.lot',
+            occupants: ['city.person'],
             attributes: {
               width: { type: 'integer', default: 4 },
               height: { type: 'integer', default: 4 },
@@ -1426,13 +1416,9 @@ describe('nested scapes', () => {
       {
         bugs: 6,
         bugAttributes: { friends: { type: 'integer' } },
-        rootActs: {
-          network: { kind: 'buildNetwork', selected: 'build', agents: ['bug'], space: 'net' },
-        },
       },
     );
-    model.acts!.build = { kind: 'build', targets: ['createBugs', 'fill', 'network'] };
-    model.spaces!.net = { kind: 'network', label: 'Friends' };
+    model.spaces!.net = { kind: 'network', label: 'Friends', occupants: ['bug'] };
     const root = new RootScape(compileModel(model), { seed: 4 });
     const graph = scapeNamed(root, 'Friends').space as Graph<Agent>;
     expect(scapeNamed(root, 'Friends').members).toHaveLength(6);
@@ -1450,15 +1436,9 @@ describe('nested scapes', () => {
       id: 'test',
       language: 'typescript',
       acts: group({
-        build: { kind: 'build', targets: ['walkers', 'goals', 'place'] },
+        build: { kind: 'build', targets: ['walkers', 'goals'] },
         walkers: { kind: 'create', selected: 'build', agent: 'walker', agentCount: { literal: 3 } },
         goals: { kind: 'create', selected: 'build', agent: 'goal', agentCount: { literal: 2 } },
-        place: {
-          kind: 'buildSpace',
-          selected: 'build',
-          agents: ['walker', 'goal'],
-          space: 'plane',
-        },
       }),
       spaces: {
         plane: {
@@ -1466,6 +1446,7 @@ describe('nested scapes', () => {
           label: 'Plane',
           borderRule: 'periodic',
           dimensions: ['width', 'height'],
+          occupants: ['walker', 'goal'],
           attributes: {
             width: { type: 'real', default: 50 },
             height: { type: 'real', default: 50 },

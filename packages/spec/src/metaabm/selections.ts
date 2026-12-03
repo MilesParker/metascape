@@ -50,6 +50,8 @@ const join = (prefix: string, id: string) => (prefix === '' ? id : `${prefix}.${
  */
 export function writeOutSelections(model: Model): WrittenSelection[] {
   const owners = new Map<string, OwnerEntry>();
+  /** The agent type of a space's cells, by the space's path. */
+  const cellAgents = new Map<string, string>();
   const actables: { owner: string; agent: string; acts: Record<ActId, Act> }[] = [];
   const visitScape = (scape: Model | Scape, ref: string) => {
     owners.set(ref, { kind: 'scape', attributes: new Set(Object.keys(scape.attributes ?? {})) });
@@ -59,6 +61,9 @@ export function writeOutSelections(model: Model): WrittenSelection[] {
         kind: 'space',
         attributes: new Set(Object.keys(space.attributes ?? {})),
       });
+      if ((space.kind === 'grid' || space.kind === 'network') && space.cells !== undefined) {
+        cellAgents.set(join(ref, id), space.cells);
+      }
     }
     for (const [id, agent] of Object.entries(scape.agents ?? {})) {
       const agentRef = join(ref, id);
@@ -77,14 +82,6 @@ export function writeOutSelections(model: Model): WrittenSelection[] {
     }
   };
   visitScape(model, '');
-
-  const cellAgents = new Map<string, string>();
-  for (const { acts } of actables) {
-    for (const [, act] of actsOf(acts)) {
-      if (act.kind === 'buildGrid' && act.fillAgent !== undefined)
-        cellAgents.set(act.space, act.fillAgent);
-    }
-  }
 
   const written: WrittenSelection[] = [];
   for (const actable of actables) {

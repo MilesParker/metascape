@@ -107,7 +107,7 @@
       "kind": "build",
       "label": "Build Demographic Prisonner's Dillema",
       "pluralLabel": "Build Demographic Prisonner's Dillemas",
-      "targets": ["createPlayers", "buildGrid"]
+      "targets": ["createPlayers"]
     },
     "createPlayers": {
       "kind": "create",
@@ -117,15 +117,6 @@
       "agentCount": {
         "attribute": "playerCount"
       }
-    },
-    "buildGrid": {
-      "kind": "buildGrid",
-      "label": "Build Grid",
-      "pluralLabel": "Build Grids",
-      "selected": "buildDemographicPrisonnersDillema",
-      "agents": ["player"],
-      "space": "gameSpace",
-      "fillAgent": "playCell"
     }
   },
   "agents": {
@@ -924,6 +915,8 @@
       "borderRule": "periodic",
       "neighborhood": "vonNeumann",
       "dimensions": ["width", "height"],
+      "cells": "playCell",
+      "occupants": ["player"],
       "attributes": {
         "width": {
           "type": "integer",

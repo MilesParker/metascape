@@ -46,22 +46,7 @@
       "kind": "build",
       "label": "Build",
       "description": "Makes the employees, the network of employment and the lattice of slots the firms are drawn in. Each employee founds a firm of its own when it starts.",
-      "targets": ["fillSlots", "employment", "hire"]
-    },
-    "fillSlots": {
-      "kind": "buildGrid",
-      "label": "Fill slots",
-      "selected": "build",
-      "agents": ["firm"],
-      "space": "slots",
-      "fillAgent": "slot"
-    },
-    "employment": {
-      "kind": "buildNetwork",
-      "label": "Employment",
-      "selected": "build",
-      "agents": ["employee", "firm"],
-      "space": "employment"
+      "targets": ["hire"]
     },
     "hire": {
       "kind": "create",
@@ -1219,7 +1204,8 @@
     "employment": {
       "kind": "network",
       "label": "Employment",
-      "description": "Links each employee to the firm it works in (legacy Firm.hire and terminate, which add the employee to the firm's own scape and remove it)."
+      "description": "Links each employee to the firm it works in (legacy Firm.hire and terminate, which add the employee to the firm's own scape and remove it).",
+      "occupants": ["employee", "firm"]
     },
     "slots": {
       "kind": "grid",
@@ -1228,6 +1214,8 @@
       "borderRule": "aperiodic",
       "dimensions": ["width", "height"],
       "description": "Where the firms are drawn: each firm keeps the first slot that was free when it was formed, row by row, until it dissolves, as the legacy fixed-position firm views lay out firms. 23 by 23 holds the 500 firms of the start; with more employees than slots, the firms that find no free slot are not drawn.",
+      "cells": "slot",
+      "occupants": ["firm"],
       "attributes": {
         "width": {
           "type": "integer",

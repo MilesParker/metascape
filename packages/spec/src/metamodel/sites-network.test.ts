@@ -8,20 +8,13 @@ import type { Model, NetworkSpace } from './types';
 
 // Walkers standing on the nodes of a network that makes its own, as they would on the cells of a grid.
 
-const model = (route: Partial<NetworkSpace>, fillAgent: string | undefined = 'stop'): Model => ({
+const model = (route: Partial<NetworkSpace>): Model => ({
   schemaVersion: 2,
   id: 'test',
   language: 'typescript',
   acts: {
-    build: { kind: 'build', targets: ['walkers', 'stops'] },
+    build: { kind: 'build', targets: ['walkers'] },
     walkers: { kind: 'create', selected: 'build', agent: 'walker', agentCount: { literal: 2 } },
-    stops: {
-      kind: 'buildNetwork',
-      selected: 'build',
-      agents: ['walker'],
-      space: 'route',
-      ...(fillAgent ? { fillAgent } : {}),
-    },
   },
   spaces: {
     route: {
@@ -29,6 +22,8 @@ const model = (route: Partial<NetworkSpace>, fillAgent: string | undefined = 'st
       label: 'Route',
       directed: true,
       size: 'count',
+      cells: 'stop',
+      occupants: ['walker'],
       attributes: { count: { type: 'integer', default: 1 } },
       ...route,
     },

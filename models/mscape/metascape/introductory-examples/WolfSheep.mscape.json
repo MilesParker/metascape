@@ -71,6 +71,8 @@
       "description": "The patches of grass, 40 by 40 by default. The edges join up, so the meadow is a torus, and a patch has eight neighbours. A patch holds any number of animals.",
       "borderRule": "periodic",
       "multiOccupant": true,
+      "cells": "patch",
+      "occupants": ["sheep", "wolf"],
       "attributes": {
         "width": {
           "type": "integer",
@@ -95,7 +97,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the sheep, the wolves and the meadow they live on.",
-      "targets": ["createSheep", "createWolves", "fillMeadow"]
+      "targets": ["createSheep", "createWolves"]
     },
     "createSheep": {
       "kind": "create",
@@ -111,13 +113,6 @@
       "agentCount": {
         "attribute": "initialWolves"
       },
-      "selected": "setUp"
-    },
-    "fillMeadow": {
-      "kind": "buildGrid",
-      "space": "meadow",
-      "agents": ["sheep", "wolf"],
-      "fillAgent": "patch",
       "selected": "setUp"
     }
   },

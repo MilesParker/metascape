@@ -385,30 +385,44 @@ class Checker {
 
   run(): Diagnostic[] {
     this.collectScape(this.model, '', `scape \`${this.model.id}\``, []);
+    this.checkSpaceMembers();
     for (const actable of this.actables) new ActChecker(this, actable).run();
     return this.diagnostics;
   }
 
-  #cellAgents: Map<string, string> | undefined;
-
-  /** The agent a grid's cells are, by the grid's path, from the build grid acts that fill it. */
+  /** The agent type of a grid's cells, or of a sized network's nodes, by the space's path. */
   cellAgentOf(space: SpaceRef): string | undefined {
-    if (!this.#cellAgents) {
-      const found = new Map<string, string>();
-      const visit = (members: Record<ActId, Act>) => {
-        for (const act of Object.values(members)) {
-          if (act.kind === 'group') visit(act.members);
-          else if (
-            (act.kind === 'buildGrid' || act.kind === 'buildNetwork') &&
-            act.fillAgent !== undefined
-          )
-            found.set(act.space, act.fillAgent);
-        }
-      };
-      for (const actable of this.actables) visit(actable.acts);
-      this.#cellAgents = found;
+    const found = this.owners.get(space)?.space;
+    return found?.kind === 'grid' || found?.kind === 'network' ? found.cells : undefined;
+  }
+
+  /**
+   * Whether an agent type is in a space: one of its occupants, or its cells.
+   * Undefined if that cannot be told: the space is not found, or it is a
+   * network that declares neither, which holds whatever its connect acts link.
+   */
+  holds(space: SpaceRef, agent: AgentRef): boolean | undefined {
+    const found = this.owners.get(space)?.space;
+    if (!found || found.kind === 'geography') return undefined;
+    const cells = found.kind === 'continuous' ? undefined : found.cells;
+    if (found.kind === 'network' && cells === undefined && !found.occupants?.length) {
+      return undefined;
     }
-    return this.#cellAgents.get(space);
+    return cells === agent || (found.occupants ?? []).includes(agent);
+  }
+
+  /** The cells and occupants of every space name agents of the model. */
+  private checkSpaceMembers(): void {
+    for (const owner of this.owners.values()) {
+      const space = owner.space;
+      if (!space || space.kind === 'geography') continue;
+      if (space.kind !== 'continuous' && space.cells !== undefined) {
+        this.resolveAgent(space.cells, [...owner.path, 'cells']);
+      }
+      space.occupants?.forEach((ref, index) =>
+        this.resolveAgent(ref, [...owner.path, 'occupants', index]),
+      );
+    }
   }
 
   error(path: Path, message: string): void {
@@ -683,11 +697,19 @@ class Checker {
             `The size \`${space.size}\` must be an integer; it is ${describeAttributeType(attribute)}.`,
           );
         }
-      } else if (space.multiOccupant !== undefined) {
-        this.error(
-          [...path, 'multiOccupant'],
-          'Only a network with a size has nodes of its own for agents to stand on.',
-        );
+      } else {
+        if (space.multiOccupant !== undefined) {
+          this.error(
+            [...path, 'multiOccupant'],
+            'Only a network with a size has nodes of its own for agents to stand on.',
+          );
+        }
+        if (space.cells !== undefined) {
+          this.error(
+            [...path, 'cells'],
+            'Only a network with a size has nodes of its own to fill; without one its nodes are its occupants.',
+          );
+        }
       }
       return;
     }
@@ -874,6 +896,7 @@ class ActChecker {
     this.checkReachable();
     for (const info of this.acts.values()) this.checkFlow(info);
     for (const info of this.acts.values()) this.checkReads(info);
+    for (const info of this.acts.values()) this.checkOccupancy(info);
     this.checkSelections();
   }
 
@@ -1036,46 +1059,6 @@ class ActChecker {
             `\`${act.result}\` is a ${result.act.kind} act; a cause runs a root act.`,
           );
         }
-        break;
-      }
-      case 'buildGrid':
-      case 'buildSpace':
-      case 'buildNetwork':
-      case 'buildGeography': {
-        const kind = (
-          {
-            buildGrid: 'grid',
-            buildSpace: 'continuous',
-            buildNetwork: 'network',
-            buildGeography: 'geography',
-          } as const
-        )[act.kind];
-        const built = checker.resolveSpace(act.space, [...path, 'space'], kind);
-        if (
-          act.kind === 'buildNetwork' &&
-          act.fillAgent !== undefined &&
-          built?.kind === 'network' &&
-          built.size === undefined
-        ) {
-          checker.error(
-            [...path, 'fillAgent'],
-            'Only a network with a size has nodes of its own to fill; without one its nodes are the agents it holds.',
-          );
-        }
-        act.agents?.forEach((agentId, index) =>
-          checker.resolveAgent(agentId, [...path, 'agents', index]),
-        );
-        act.attributes?.forEach((ref, index) =>
-          checker.resolveAttribute(ref, [...path, 'attributes', index]),
-        );
-        if (
-          (act.kind === 'buildGrid' || act.kind === 'buildNetwork') &&
-          act.fillAgent !== undefined
-        ) {
-          checker.resolveAgent(act.fillAgent, [...path, 'fillAgent']);
-        }
-        if (act.kind === 'buildGeography')
-          checker.warn(path, 'Building geographies is not supported yet.');
         break;
       }
       case 'method': {
@@ -1546,6 +1529,34 @@ class ActChecker {
           );
         }
       });
+    }
+  }
+
+  /**
+   * An agent type is selected, placed or moved only in a space it is in: one
+   * that names it among its occupants or as its cells.
+   */
+  private checkOccupancy({ act, path }: ActInfo): void {
+    const outside = (space: SpaceRef, agent: AgentRef) =>
+      this.checker.holds(space, agent) === false;
+    const message = (space: SpaceRef, agent: AgentRef) =>
+      `\`${agent}\` is not in \`${space}\`: the space names it neither among its occupants nor as its cells.`;
+    if (act.kind === 'select' && act.agent !== undefined && act.space !== undefined) {
+      if (outside(act.space, act.agent)) {
+        this.checker.error([...path, 'agent'], message(act.space, act.agent));
+      }
+    } else if ((act.kind === 'create' || act.kind === 'load') && act.space !== undefined) {
+      if (outside(act.space, act.agent)) {
+        this.checker.error([...path, 'space'], message(act.space, act.agent));
+      }
+    } else if (act.kind === 'move' && act.destination !== undefined) {
+      const destination = this.acts.get(act.destination)?.act;
+      const moved = this.selectionAgent(act.selected);
+      if (destination?.kind === 'select' && destination.space !== undefined && moved) {
+        if (outside(destination.space, moved)) {
+          this.checker.error([...path, 'destination'], message(destination.space, moved));
+        }
+      }
     }
   }
 

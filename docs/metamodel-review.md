@@ -88,10 +88,14 @@ decided for each, under [Review items](#review-items); the owner decided the las
 | `SImplemented`, `SImplementation`, `SImplementationMode`       | —                                                                                                      | Java package, class and paths for code generation. Dropped (**R9**).                                                                                                                          |
 | `IModelExtension`, `IAgentChild`, `IAttributeChild`            | `extensions`                                                                                           | Extension points. The only user is the system dynamics extension (`sd.ecore`), in the SIR example (**R10**).                                                                                  |
 
-Membership in projections comes from the builder acts, not from the agent. `ABuildGrid.agents`
-lists the agents that may occupy a grid and `fillAgent` its cells; `ABuildNetwork.agents` and
-`ABuildSpace.agents` work the same way. So an agent can be in a grid and a network at once, which
-fixes that gap. The earlier schema's `agent.space` and `as: cell | occupant` go.
+In MetaABM, membership in projections comes from the builder acts, not from the agent.
+`ABuildGrid.agents` lists the agents that may occupy a grid and `fillAgent` its cells;
+`ABuildNetwork.agents` and `ABuildSpace.agents` work the same way. **Departure (owner,
+2026-12-01):** the mscape metamodel declares them on the space instead, as its `cells` (MetaABM's
+`fillAgent`) and `occupants` (its `agents`), and has no builder acts, so what a scape is made of is
+read from its structure, not from behaviour (`scapes-and-occupants.md`). An agent can still be in a
+grid and a network at once. The earlier schema's `agent.space` and `as: cell | occupant` stay gone:
+occupancy belongs to the space, and an agent may occupy any number of spaces.
 
 ## Functions
 
@@ -120,36 +124,36 @@ times each. Notable among them are `uniformAdditiveDistribution` (7), `randomIs`
 The act graph moves over as it is: each agent has a record of acts keyed by ID. Every act lists its
 `targets` and names the selection it works within (`selected`).
 
-| MetaABM                                                                          | New mscape metamodel                                              | Notes                                                                                                                             |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `AAct` (`targets`, `selected`, `group`)                                          | act: `targets`, `selected`                                        | `group` is the containing group.                                                                                                  |
-| `AGroup` (`members`)                                                             | group                                                             | The container of an agent's acts; groups can nest (**R5**).                                                                       |
-| `ASelect` (`agent`, `space`, `for`)                                              | select                                                            | `for` (`ONE`/`ALL`) is obsolete: cardinality is set by query terms instead (**R13**).                                             |
-| `ARule`                                                                          | rule                                                              | Once per agent per period, or for `pick` of them. The guide calls the order of rules "technically undefined" (**R14**).           |
-| `ASchedule` (`start`, `interval`, `priority`, `pick`)                            | schedule                                                          | Not used in the examples. `pick` is how many agents it runs for, as a rule's.                                                     |
-| `ABuild`                                                                         | build                                                             | Once per context, before any initialize.                                                                                          |
-| `AInitialize`                                                                    | initialize                                                        | Once per agent at the start (**R15**).                                                                                            |
-| `AWatch` (`attribute`)                                                           | watch                                                             | Fires whenever the attribute is set, even to the value it already has. 6 uses, in the Epidemic family (**R16**).                  |
-| `ADerive` (`attribute`)                                                          | derive                                                            | Computes a derived attribute; its value is the last evaluate on the path. 4 uses (**R16**).                                       |
-| `ADiffuse` (`diffused`, `diffusionRate`, `evaporationRate`)                      | diffuse                                                           | Neighbourhood and update scheme come from the space (**R17**).                                                                    |
-| `APerform`                                                                       | perform                                                           | Runs only when a cause names it.                                                                                                  |
-| `ACause` (`result`)                                                              | cause                                                             | Runs a root act on the current selection. Recursion is allowed. 1 use.                                                            |
-| `AQuery`                                                                         | query: `function`, `inputs`                                       | A sink and a control.                                                                                                             |
-| `AAll`, `AAny`, `ANone`                                                          | all, any, none                                                    | Intersection, union and difference (**R18**).                                                                                     |
-| `AEvaluate`                                                                      | evaluate: `function`, `inputs`                                    | A sink whose value flows to its targets.                                                                                          |
-| `ASet` (`attribute`, `parameter`)                                                | set                                                               | `parameter` is a value: an attribute, a literal, or an evaluate.                                                                  |
-| `AMove`, `ALeave`, `ADie` (`destination`)                                        | move, leave, die                                                  | Only move has a `destination` (**R19**).                                                                                          |
-| `AConnect` (`within`, `directed`), `ADisconnect`, `AReplace`                     | connect, disconnect, replace                                      | `replace` covers "clear all links of an agent, then connect".                                                                     |
-| `ACreateAgents` (`agentCount`)                                                   | create                                                            | A kind of select, so later acts can work on the new agents.                                                                       |
-| `ACreateShapedAgents`, `ALoadAgents`, `ALoadShapedAgents` (`shape`, `sourceURL`) | kept in the mscape metamodel, rejected by the interpreter for now | Not used by the examples (**R7**).                                                                                                |
-| `ABuildGrid` (`agents`, `fillAgent`, `projection`)                               | build grid                                                        |                                                                                                                                   |
-| `ABuildSpace` (`spaceType`)                                                      | build space                                                       | `spaceType` is deprecated (**R20**).                                                                                              |
-| `ABuildNetwork` (`networkType`)                                                  | build network                                                     | `networkType` is deprecated, and never set in the examples: every file takes the default, `Barabasi`, without using it (**R20**). |
-| `ABuildGeography`                                                                | build geography                                                   | Unused (**R7**).                                                                                                                  |
-| `AMethod` (`body`, `generate`)                                                   | method                                                            | Implemented by the suite's method of its name, or a body run only if allowed (**R21**).                                           |
-| `AInput` (`selected`, `value`, `literal`)                                        | input: a value read from a selection                              | `selected` says whose attribute is read, which is how selections are "woven" through a flow.                                      |
-| `ALiteral` (`valueLiteral`), `AMultiValue` (`values`)                            | literal, multi-value                                              | A multi-value lists the state attributes a distribution varies by (**R22**).                                                      |
-| `AShaped`                                                                        | `shape` on create                                                 |                                                                                                                                   |
+| MetaABM                                                                          | New mscape metamodel                                              | Notes                                                                                                                                                                     |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AAct` (`targets`, `selected`, `group`)                                          | act: `targets`, `selected`                                        | `group` is the containing group.                                                                                                                                          |
+| `AGroup` (`members`)                                                             | group                                                             | The container of an agent's acts; groups can nest (**R5**).                                                                                                               |
+| `ASelect` (`agent`, `space`, `for`)                                              | select                                                            | `for` (`ONE`/`ALL`) is obsolete: cardinality is set by query terms instead (**R13**).                                                                                     |
+| `ARule`                                                                          | rule                                                              | Once per agent per period, or for `pick` of them. The guide calls the order of rules "technically undefined" (**R14**).                                                   |
+| `ASchedule` (`start`, `interval`, `priority`, `pick`)                            | schedule                                                          | Not used in the examples. `pick` is how many agents it runs for, as a rule's.                                                                                             |
+| `ABuild`                                                                         | build                                                             | Once per context, before any initialize.                                                                                                                                  |
+| `AInitialize`                                                                    | initialize                                                        | Once per agent at the start (**R15**).                                                                                                                                    |
+| `AWatch` (`attribute`)                                                           | watch                                                             | Fires whenever the attribute is set, even to the value it already has. 6 uses, in the Epidemic family (**R16**).                                                          |
+| `ADerive` (`attribute`)                                                          | derive                                                            | Computes a derived attribute; its value is the last evaluate on the path. 4 uses (**R16**).                                                                               |
+| `ADiffuse` (`diffused`, `diffusionRate`, `evaporationRate`)                      | diffuse                                                           | Neighbourhood and update scheme come from the space (**R17**).                                                                                                            |
+| `APerform`                                                                       | perform                                                           | Runs only when a cause names it.                                                                                                                                          |
+| `ACause` (`result`)                                                              | cause                                                             | Runs a root act on the current selection. Recursion is allowed. 1 use.                                                                                                    |
+| `AQuery`                                                                         | query: `function`, `inputs`                                       | A sink and a control.                                                                                                                                                     |
+| `AAll`, `AAny`, `ANone`                                                          | all, any, none                                                    | Intersection, union and difference (**R18**).                                                                                                                             |
+| `AEvaluate`                                                                      | evaluate: `function`, `inputs`                                    | A sink whose value flows to its targets.                                                                                                                                  |
+| `ASet` (`attribute`, `parameter`)                                                | set                                                               | `parameter` is a value: an attribute, a literal, or an evaluate.                                                                                                          |
+| `AMove`, `ALeave`, `ADie` (`destination`)                                        | move, leave, die                                                  | Only move has a `destination` (**R19**).                                                                                                                                  |
+| `AConnect` (`within`, `directed`), `ADisconnect`, `AReplace`                     | connect, disconnect, replace                                      | `replace` covers "clear all links of an agent, then connect".                                                                                                             |
+| `ACreateAgents` (`agentCount`)                                                   | create                                                            | A kind of select, so later acts can work on the new agents.                                                                                                               |
+| `ACreateShapedAgents`, `ALoadAgents`, `ALoadShapedAgents` (`shape`, `sourceURL`) | kept in the mscape metamodel, rejected by the interpreter for now | Not used by the examples (**R7**).                                                                                                                                        |
+| `ABuildGrid` (`agents`, `fillAgent`, `projection`)                               | the grid's `occupants` and `cells`                                | Departure: no act. The translation writes the act's `agents` and `fillAgent` onto the space it builds.                                                                    |
+| `ABuildSpace` (`spaceType`)                                                      | the continuous space's `occupants`                                | Departure: no act, as for `ABuildGrid`. `spaceType` is deprecated (**R20**).                                                                                              |
+| `ABuildNetwork` (`networkType`)                                                  | the network's `occupants`                                         | Departure: no act, as for `ABuildGrid`. `networkType` is deprecated, and never set in the examples: every file takes the default, `Barabasi`, without using it (**R20**). |
+| `ABuildGeography`                                                                | —                                                                 | Unused (**R7**). Its agents are not translated.                                                                                                                           |
+| `AMethod` (`body`, `generate`)                                                   | method                                                            | Implemented by the suite's method of its name, or a body run only if allowed (**R21**).                                                                                   |
+| `AInput` (`selected`, `value`, `literal`)                                        | input: a value read from a selection                              | `selected` says whose attribute is read, which is how selections are "woven" through a flow.                                                                              |
+| `ALiteral` (`valueLiteral`), `AMultiValue` (`values`)                            | literal, multi-value                                              | A multi-value lists the state attributes a distribution varies by (**R22**).                                                                                              |
+| `AShaped`                                                                        | `shape` on create                                                 |                                                                                                                                                                           |
 
 ## Execution semantics the interpreter needs
 
@@ -560,8 +564,9 @@ Structure and references:
   Euclidean, since EMF does not write default values (three Escape grids omit it), so the
   translation writes `euclidean` then.
 - **Left out of the structure:** a style's attributes (`SStyle` is attributed in the ecore; no
-  example uses it) and `SContext.library` (user libraries, R9). `ABuildProjection.attributes` is
-  kept as a list of attribute references, though nothing sets it and its meaning is unknown.
+  example uses it) and `SContext.library` (user libraries, R9). `ABuildProjection.attributes` goes
+  with the builder acts (the translation warns if one is set); nothing sets it and its meaning is
+  unknown.
 - **Typed references** are type aliases (`ActRef`, `AgentRef`, `AttributeRef` and so on), not branded
   types, so a model written in TypeScript stays a plain object literal. The checker resolves them.
 - **Execution settings** (R14) are an optional `execution` on agents and scapes: an addition
@@ -794,8 +799,10 @@ with one change made then: an attribute read with no selection named has no fall
   shape of their type's style (oval as a circle, rectangle as a square).
 - **Moves.** _Decided (owner, 2026-11-17):_ a move onto a taken cell of a single-occupant grid does nothing (Ascape threw). A
   move into a grid of another scape instance makes the agent a member of that scape, as the
-  generator's code did. An agent placed in no grid by a builder act stands on one once moved there
-  (EpidemicPlague's fleas).
+  generator's code did. An occupant of a grid is created on no cell and stands on one once moved there
+  (EpidemicPlague's fleas). Selecting, creating or moving an agent type in a space that names it
+  neither among its occupants nor as its cells is an error (2026-12-01); a network that names
+  neither holds whatever its connect acts link.
 - **Create.** Without `agentCount`, one agent is created, as the generated loop did. Creating the
   cell type of a grid creates nothing: a grid makes its cells (the generator skipped those
   creates). A created agent stands nowhere until moved; one in a continuous space is placed at
@@ -831,9 +838,8 @@ agents)` did. The Escape examples have one rule on their cells.
   attributes, as Ascape's CSAMM statistics); nested scapes' populations are not collected yet.
   Each instance of a nested scape made while the model is built gets views of its spaces.
 - **Not run yet**: geography, value layers, shaped and loaded agents, shape styles, extensions, an
-  agent on two grids or in a grid and a continuous space, spaces of more than two dimensions, and
-  builder acts of agents that are not scapes. The interpreter lists what a model uses of these in
-  one error.
+  agent on two grids or in a grid and a continuous space, and spaces of more than two dimensions.
+  The interpreter lists what a model uses of these in one error.
 
 The catalogue (`models/mscape/amp`), decided while replacing the code ports:
 
@@ -869,8 +875,8 @@ needed it, the example was left out or does without, as listed:
   A move now goes `distance` along a `heading` as well (below), so it could be written; it has not been.
 - **A network with nodes of its own** (added 2026-11-22, for Bionland Steps R and S). A network's nodes were
   the agents it held, linked to each other. A network with a `size` (an integer attribute of the space, as a
-  grid's dimensions are) makes its nodes itself, as a grid makes its cells: `buildNetwork` has a `fillAgent`,
-  the agent type of the nodes, and the `agents` it lists are occupants that stand on them, one to a node unless
+  grid's dimensions are) makes its nodes itself, as a grid makes its cells: its `cells` are the agent type of the
+  nodes, and its `occupants` stand on them, one to a node unless
   the space is `multiOccupant`. A place in it is a node, `neighbor` is the nodes it links to, `within` and
   `distance` count links, and a move toward or away from another agent steps along one link. So a network is
   a space of sites as a grid is; a small-world lattice is a grid whose neighbours are given by links, and

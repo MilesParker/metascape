@@ -28,7 +28,8 @@ The coded port is a class hierarchy (`GAS_Base` → `GAS_II_1` → …). The msc
   and `sugarCell` (sugar, capacity), the cell filling the 50 × 50 periodic von Neumann `lattice`.
   `execution: { order: 'agent' }` on the agent matches Ascape's `AGENT_ORDER`; the cells keep rule
   order and run before the agents, as in the port.
-- **Build**: one `create` (`initialPopulation` agents) and one `buildGrid`.
+- **Build**: one `create` (`initialPopulation` agents). The lattice declares its cells and occupants
+  (until 2026-12-01 a `buildGrid` act did, `scapes-and-occupants.md`).
 - **Agent initialize**: place on a free cell (a select of cells with `available`, then a move: the
   same distribution as `findRandomUnoccupiedCell`), and one `randomInRange` evaluate plus a set for
   each of death age, age (drawn after, from `0..deathAge`), vision, metabolism and initial sugar.

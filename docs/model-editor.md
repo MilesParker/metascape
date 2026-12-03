@@ -1,5 +1,9 @@
 # Studio model editor: first version
 
+> 2026-12-01: the next round (Structure, Details, Acts; cells and occupants declared on spaces) is
+> specified in `docs/scapes-and-occupants.md`, and built (2026-12-02): it replaces the navigator, the
+> detail view and the item sheet described below.
+
 Status: **spec** for the first version (November 2026), from a design discussion with the owner.
 Everything below marked as decided is the owner's decision. Where this spec leaves something to
 the implementer, decide it on real models and say what you chose.

@@ -20,19 +20,12 @@ function model(bugs: number): Model {
     language: 'typescript',
     attributes: { bugCount: { type: 'integer', default: bugs } },
     acts: {
-      build: { kind: 'build', targets: ['createBugs', 'fill'] },
+      build: { kind: 'build', targets: ['createBugs'] },
       createBugs: {
         kind: 'create',
         selected: 'build',
         agent: 'bug',
         agentCount: { attribute: 'bugCount' },
-      },
-      fill: {
-        kind: 'buildGrid',
-        selected: 'build',
-        agents: ['bug'],
-        space: 'grid',
-        fillAgent: 'cell',
       },
     },
     agents: {
@@ -110,6 +103,8 @@ function model(bugs: number): Model {
         neighborhood: 'vonNeumann',
         borderRule: 'periodic',
         dimensions: ['width', 'height'],
+        cells: 'cell',
+        occupants: ['bug'],
         attributes: {
           width: { type: 'integer', default: 3 },
           height: { type: 'integer', default: 3 },

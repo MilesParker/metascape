@@ -78,6 +78,8 @@ const ORDER: Readonly<Record<ObjectKind, readonly string[]>> = {
     'directed',
     'size',
     'multipleLinks',
+    'cells',
+    'occupants',
     'attributes',
   ],
   style: ['kind', ...NAMED, 'shape', 'acts'],
@@ -86,7 +88,6 @@ const ORDER: Readonly<Record<ObjectKind, readonly string[]>> = {
     ...NAMED,
     'selected',
     'agent',
-    'agents',
     'space',
     'agentCount',
     'sourceURL',
@@ -104,8 +105,6 @@ const ORDER: Readonly<Record<ObjectKind, readonly string[]>> = {
     'result',
     'heading',
     'distance',
-    'fillAgent',
-    'attributes',
     'start',
     'interval',
     'priority',
@@ -165,8 +164,7 @@ function elementOf(record: string): ObjectKind {
 /** The kind of what is at `key` within an object of kind `kind` (an element, within a record). */
 export function kindWithin(kind: ObjectKind, key: string, record?: string): ObjectKind {
   if (kind === 'record') return elementOf(record ?? '');
-  // A build act's `attributes` is a list of attributes, not a record of them.
-  if (RECORDS.has(key) && !(kind === 'act' && key === 'attributes')) return 'record';
+  if (RECORDS.has(key)) return 'record';
   if (key === 'execution' && (kind === 'model' || kind === 'agent')) return 'execution';
   if (kind === 'act' && (VALUE_FIELDS.has(key) || key === 'inputs')) return 'value';
   return 'other';

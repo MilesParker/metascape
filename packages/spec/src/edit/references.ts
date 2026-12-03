@@ -95,9 +95,9 @@ export function indexReferences(model: Model): ReadonlyMap<string, readonly Refe
     each('selected', inActs);
     each('destination', inActs);
     each('result', inActs);
-    for (const key of ['agent', 'agents', 'fillAgent']) each(key, owner);
+    each('agent', owner);
     for (const key of ['space', 'within']) each(key, owner);
-    for (const key of ['attribute', 'diffused', 'diffusionRate', 'evaporationRate', 'attributes']) {
+    for (const key of ['attribute', 'diffused', 'diffusionRate', 'evaporationRate']) {
       each(key, attribute);
     }
     for (const key of ['parameter', 'agentCount', 'heading', 'distance', 'pick']) {
@@ -151,6 +151,13 @@ export function indexReferences(model: Model): ReadonlyMap<string, readonly Refe
         note(`${at}.borderRule.periodic`, own(border['periodic']));
       }
       if (typeof space['size'] === 'string') note(`${at}.size`, own(space['size']));
+      if (typeof space['cells'] === 'string') note(`${at}.cells`, owner(space['cells']));
+      const occupants = space['occupants'];
+      if (Array.isArray(occupants)) {
+        occupants.forEach(
+          (ref, i) => typeof ref === 'string' && note(`${at}.occupants[${i}]`, owner(ref)),
+        );
+      }
     }
     for (const [id, member] of Object.entries((agent['agents'] as Plain | undefined) ?? {})) {
       if (isPlain(member)) visitAgent(member, join(path, `agents.${id}`));

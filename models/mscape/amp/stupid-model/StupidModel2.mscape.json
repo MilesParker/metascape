@@ -36,7 +36,7 @@
       "kind": "build",
       "label": "Build basicModel",
       "pluralLabel": "Build basicModels",
-      "targets": ["createBugs", "createHabitats", "fillGrid"]
+      "targets": ["createBugs", "createHabitats"]
     },
     "createBugs": {
       "kind": "create",
@@ -55,15 +55,6 @@
       "agentCount": {
         "attribute": "habitatCount"
       }
-    },
-    "fillGrid": {
-      "kind": "buildGrid",
-      "label": "Fill Grid",
-      "pluralLabel": "Fill Grids",
-      "selected": "buildbasicModel",
-      "agents": ["bug"],
-      "space": "grid2D",
-      "fillAgent": "habitat"
     }
   },
   "agents": {
@@ -305,6 +296,8 @@
       "borderRule": "periodic",
       "neighborhood": "moore",
       "dimensions": ["width", "height"],
+      "cells": "habitat",
+      "occupants": ["bug"],
       "attributes": {
         "width": {
           "type": "integer",

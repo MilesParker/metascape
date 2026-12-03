@@ -25,15 +25,7 @@ export const life: Model = {
     },
   },
   acts: {
-    build: { kind: 'build', label: 'Build', targets: ['fillWorld'] },
-    fillWorld: {
-      kind: 'buildGrid',
-      label: 'Fill World',
-      selected: 'build',
-      agents: [],
-      space: 'world',
-      fillAgent: 'cell',
-    },
+    build: { kind: 'build', label: 'Build' },
   },
   agents: {
     cell: {
@@ -216,6 +208,7 @@ export const life: Model = {
       borderRule: 'periodic',
       neighborhood: 'moore',
       dimensions: ['width', 'height'],
+      cells: 'cell',
       attributes: {
         width: { type: 'integer', label: 'Width', default: 40, min: 3, max: 200 },
         height: { type: 'integer', label: 'Height', default: 40, min: 3, max: 200 },

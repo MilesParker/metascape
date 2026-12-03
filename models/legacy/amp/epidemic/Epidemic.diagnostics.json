@@ -112,5 +112,11 @@
     "severity": "note",
     "kind": "defaulted",
     "message": "No neighborhood is given, so it is the default, Euclidean."
+  },
+  {
+    "path": "//@rootActivity/@members[ID='buildCity']",
+    "severity": "note",
+    "kind": "moved",
+    "message": "The act is not translated: the agents it builds the space with are the space's occupants."
   }
 ]

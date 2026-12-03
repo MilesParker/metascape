@@ -21,19 +21,12 @@ function model(acts: Record<string, Act>, selectTargets: readonly string[] = [])
     language: 'typescript',
     attributes: { bugCount: { type: 'integer', default: 1 } },
     acts: {
-      build: { kind: 'build', targets: ['createBugs', 'fill'] },
+      build: { kind: 'build', targets: ['createBugs'] },
       createBugs: {
         kind: 'create',
         selected: 'build',
         agent: 'bug',
         agentCount: { attribute: 'bugCount' },
-      },
-      fill: {
-        kind: 'buildGrid',
-        selected: 'build',
-        agents: ['bug'],
-        space: 'grid',
-        fillAgent: 'cell',
       },
     },
     agents: {
@@ -100,6 +93,8 @@ function model(acts: Record<string, Act>, selectTargets: readonly string[] = [])
         neighborhood: 'moore',
         borderRule: 'periodic',
         dimensions: ['width', 'height'],
+        cells: 'cell',
+        occupants: ['bug'],
         attributes: {
           width: { type: 'integer', default: 5 },
           height: { type: 'integer', default: 5 },

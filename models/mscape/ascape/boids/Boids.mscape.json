@@ -85,6 +85,7 @@
       "description": "A square plane, 50 by 50, whose edges are joined up.",
       "borderRule": "periodic",
       "dimensions": ["width", "height"],
+      "occupants": ["boid", "obstacle"],
       "attributes": {
         "width": {
           "type": "real",
@@ -109,7 +110,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the red boids, the blue boids and the obstacles, and the plane they are on.",
-      "targets": ["makeRed", "makeBlue", "makeObstacles", "fillWorld"]
+      "targets": ["makeRed", "makeBlue", "makeObstacles"]
     },
     "makeRed": {
       "kind": "create",
@@ -152,12 +153,6 @@
       "agentCount": {
         "attribute": "numObstacles"
       }
-    },
-    "fillWorld": {
-      "kind": "buildSpace",
-      "selected": "setUp",
-      "space": "world",
-      "agents": ["boid", "obstacle"]
     }
   },
   "agents": {

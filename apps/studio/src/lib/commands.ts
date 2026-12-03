@@ -168,7 +168,9 @@ export function useShortcuts(): void {
       for (const command of allCommands(sources)) {
         if (!command.keys || command.enabled === false) continue;
         if (!matchesKeys(command.keys, event)) continue;
-        if (inField && !command.keys.includes('mod') && command.keys !== 'escape') continue;
+        // A function key types nothing, so it works in a field too.
+        const typed = !command.keys.includes('mod') && !/^f\d+$/.test(command.keys);
+        if (inField && typed && command.keys !== 'escape') continue;
         // Space belongs to a control reached with the keyboard. One that was
         // clicked only holds focus by accident: let go of it so the key
         // does not press it again, and play or pause instead.

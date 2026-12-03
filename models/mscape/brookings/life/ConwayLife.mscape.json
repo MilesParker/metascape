@@ -14,22 +14,6 @@
       "max": 1
     }
   },
-  "acts": {
-    "build": {
-      "kind": "build",
-      "label": "Build",
-      "description": "Builds the lattice, one cell in every site.",
-      "targets": ["fillLattice"]
-    },
-    "fillLattice": {
-      "kind": "buildGrid",
-      "label": "Fill lattice",
-      "selected": "build",
-      "agents": [],
-      "space": "world",
-      "fillAgent": "cell"
-    }
-  },
   "agents": {
     "cell": {
       "kind": "agent",
@@ -326,6 +310,7 @@
       "borderRule": "periodic",
       "neighborhood": "moore",
       "dimensions": ["width", "height"],
+      "cells": "cell",
       "attributes": {
         "width": {
           "type": "integer",

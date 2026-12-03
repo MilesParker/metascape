@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: EPL-2.0
 //
-// Design: how a model is made, and where it is changed. The scape hierarchy
-// as a navigator, the graph of the root act chosen in it, and the detail view
-// of what is selected, where the structure is edited. Every edit goes through
-// the editing core into the model's draft (../drafts).
+// Design: how a model is made, and where it is changed. Three windows:
+// Structure, the hierarchy of scapes; Details under it, where the scape
+// selected is edited; and Acts, its agent's root acts as tabs over the graph
+// of the one chosen. Every edit goes through the editing core into the
+// model's draft (../drafts).
 import type { FlowNode } from '@metascape/spec';
 import { useLoaderData, useNavigate, useSearch } from '@tanstack/react-router';
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
@@ -16,14 +17,24 @@ import { useCommands } from '../lib/commands';
 import { ModelMenu, ModeSwitch } from '../shell/ModelMenu';
 import { TopBar } from '../shell/TopBar';
 import { ActGraph, type LineKey } from './ActGraph';
-import { Detail } from './Detail';
-import { attempt, EditorContext, RefusalNote, useEditor, type Spot } from './edit-ui';
+import { ActTabs } from './ActTabs';
+import { Details } from './Details';
+import {
+  attempt,
+  EditorContext,
+  RefusalNote,
+  TextField,
+  useEditor,
+  useRename,
+  type Spot,
+} from './edit-ui';
 import { ModelEditor, type Step, type Where } from './editor';
-import { Hierarchy } from './Hierarchy';
 import { GoToContext } from './LevelTag';
 import { agentKey, ModelOutline, parseActKey, type ActOwner, type ElementKey } from './outline';
 import { actPath, actsPath, agentPath, pathOfKey, placeOf } from './paths';
 import { ModelReadings, reachedFrom } from './relations';
+import { agentOfAct, firstTab, Scapes } from './scapes';
+import { Structure } from './Structure';
 
 export function DesignPage(): ReactElement {
   const { entry, source, draft, modelOfFile } = useLoaderData({
@@ -36,6 +47,7 @@ export function DesignPage(): ReactElement {
   const model = editor?.model ?? state.model;
   const outline = useMemo(() => new ModelOutline(model, source.options), [model, source]);
   const readings = useMemo(() => new ModelReadings(outline), [outline]);
+  const scapes = useMemo(() => new Scapes(outline), [outline]);
   // An element below goes to where it is defined: a type of this model, or a base model's Design.
   const goTo = (where: Where): void => {
     const sel = placeOf(where.path).key;
@@ -50,7 +62,14 @@ export function DesignPage(): ReactElement {
   return (
     <EditorContext.Provider value={editor}>
       <GoToContext.Provider value={goTo}>
-        <Design key={entry.id} entry={entry} outline={outline} readings={readings} draft={draft} />
+        <Design
+          key={entry.id}
+          entry={entry}
+          outline={outline}
+          readings={readings}
+          scapes={scapes}
+          draft={draft}
+        />
       </GoToContext.Provider>
       <RefusalNote />
     </EditorContext.Provider>
@@ -94,35 +113,97 @@ function removeActSteps(
   return steps;
 }
 
+const ID_INPUT =
+  'h-6 w-full min-w-0 rounded border border-line bg-surface px-1.5 font-mono text-xs text-fg focus:border-accent focus:outline-none';
+
+/** An element's ID, to be renamed: a field at the element until Enter, Escape or leaving it. */
+function RenameBox({
+  outline,
+  path,
+  spot,
+  onClose,
+}: {
+  readonly outline: ModelOutline;
+  readonly path: string;
+  readonly spot: Spot;
+  readonly onClose: () => void;
+}): ReactElement {
+  const editor = useEditor();
+  const rename = useRename(outline);
+  const id = path === '' ? (editor?.open.id ?? '') : path.slice(path.lastIndexOf('.') + 1);
+  return (
+    <div
+      className="fixed z-50 w-60 rounded-lg border border-line bg-raised p-2 shadow-pop"
+      style={{ left: Math.max(8, Math.min(spot.x, innerWidth - 248)), top: spot.y + spot.h + 4 }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) onClose();
+      }}
+    >
+      <TextField
+        label="ID"
+        autoFocus
+        className={ID_INPUT}
+        value={id}
+        onCommit={(to, element) => {
+          rename(path, to, element);
+          onClose();
+        }}
+      />
+    </div>
+  );
+}
+
 function Design({
   entry,
   outline,
   readings,
+  scapes,
   draft,
 }: {
   readonly entry: ManifestModel;
   readonly outline: ModelOutline;
   readonly readings: ModelReadings;
+  readonly scapes: Scapes;
   readonly draft: Draft;
 }): ReactElement {
   const search = useSearch({ from: '/models/$modelId/design' });
   const navigate = useNavigate({ from: '/models/$modelId/design' });
   const editor = useEditor();
   const [line, setLine] = useState<LineKey>();
+  const [renaming, setRenaming] = useState<{ readonly path: string; readonly spot: Spot }>();
 
-  const requested = search.act ? `act:${search.act}` : undefined;
   const selection = search.sel;
-  // An act selected with no graph asked for (from where another level shows it) shows its root's.
+  const requested = search.act ? `act:${search.act}` : undefined;
+  const asked =
+    requested !== undefined && readings.refsOfRoot.has(requested) ? requested : undefined;
+  // An act that is not a root act shows the graph of a root act that holds it: the one asked for, if it does.
   const holding =
-    selection?.startsWith('act:') && !(requested && readings.refsOfRoot.has(requested))
-      ? [...readings.refsOfRoot].find(([, refs]) => refs.has(selection))?.[0]
+    selection?.startsWith('act:') && !readings.refsOfRoot.has(selection)
+      ? asked && readings.refsOfRoot.get(asked)!.has(selection)
+        ? asked
+        : [...readings.refsOfRoot].find(([, refs]) => refs.has(selection))?.[0]
       : undefined;
-  const shownKey =
-    requested && readings.refsOfRoot.has(requested)
-      ? requested
-      : (holding ?? outline.firstRootAct());
-  const shown = shownKey ? parseActKey(shownKey) : undefined;
-  const owner = shown ? outline.owners.get(shown.owner) : undefined;
+  const graphKey = holding ?? asked;
+  const selectedRow = scapes.rowOf(selection);
+  // Acts has the agent of the graph asked for; else the selected scape's; else the first rule's.
+  const actsAgent = (() => {
+    if (graphKey !== undefined) return agentOfAct(graphKey);
+    if (selectedRow !== undefined) return scapes.rows.get(selectedRow)?.agent;
+    const first = outline.firstRootAct();
+    return first === undefined ? '' : agentOfAct(first);
+  })();
+  const tabs = scapes.tabsOf(actsAgent);
+  const inTabs = (key: ElementKey | undefined) =>
+    key !== undefined && tabs.some((tab) => tab.key === key);
+  const shownKey = inTabs(selection) ? selection : inTabs(graphKey) ? graphKey : firstTab(tabs);
+  const shownTab = tabs.find((tab) => tab.key === shownKey);
+  // Details has the selected scape, else the one whose acts are shown.
+  const subject =
+    selectedRow ??
+    scapes.rowOf(shownKey) ??
+    (actsAgent === undefined ? undefined : scapes.rowOf(agentKey(actsAgent))) ??
+    scapes.root.key;
+  const subjectRow = scapes.rows.get(subject) ?? scapes.root;
 
   useEffect(() => {
     document.title = `${entry.name} · Design · Metascape Studio`;
@@ -131,19 +212,24 @@ function Design({
     };
   }, [entry]);
 
+  /** Selects an element; a root act's graph is shown. */
   const select = (key: ElementKey | undefined): void => {
     setLine(undefined);
     if (key && readings.refsOfRoot.has(key)) {
-      // A root act: show its graph.
       void navigate({ search: { act: key.slice(4), sel: key } });
     } else {
       void navigate({ search: { ...search, sel: key }, replace: true });
     }
   };
+  /** Shows a scape: it is selected, and Acts has its agent's rules. */
+  const pick = (key: ElementKey): void => {
+    setLine(undefined);
+    void navigate({ search: { sel: key } });
+  };
 
   /** Removes an element, an act (with what follows from that) or the line selected. */
   const remove = (key: ElementKey | undefined, spot: Spot): void => {
-    if (line && owner) {
+    if (line) {
       const outcome = attempt(editor, spot, {
         kind: 'disconnect',
         acts: actsPath(line.owner),
@@ -161,7 +247,10 @@ function Design({
       if (!actOwner || !node) return;
       const overridden = editor?.overridden(actPath(actOwner.key, node.id)) === true;
       const outcome = attempt(editor, spot, ...removeActSteps(editor, outline, actOwner, node));
-      if (outcome.ok && !overridden) select(node.role === 'root' ? undefined : shownKey);
+      if (!outcome.ok || overridden) return;
+      // A rule removed leaves its agent's scape in view.
+      if (node.role === 'root') pick(scapes.rowOf(key) ?? scapes.root.key);
+      else select(shownKey);
       return;
     }
     const path = pathOfKey(outline, key);
@@ -170,9 +259,16 @@ function Design({
       attempt(editor, spot, { kind: 'removeOverride', path });
       return;
     }
-    const outcome = attempt(editor, spot, { kind: 'remove', path });
+    // A space goes with its cell agent: the row stood for both.
+    const cells = key.startsWith('space:') ? scapes.rows.get(key)?.agent : undefined;
+    const steps: Step[] = [{ kind: 'remove', path }];
+    if (cells !== undefined) steps.push({ optional: { kind: 'remove', path: agentPath(cells) } });
+    const outcome = attempt(editor, spot, ...steps);
+    if (!outcome.ok) return;
     // What held it stays in view.
-    if (outcome.ok) select(outline.parents.get(key));
+    const parent = scapes.rows.has(key) ? scapes.parentOf(key) : outline.parents.get(key);
+    if (parent !== undefined && scapes.rows.has(parent)) pick(parent);
+    else select(parent);
   };
 
   /** Where a refusal of a key's edit is shown: at the selected item, or the middle of the window. */
@@ -188,7 +284,7 @@ function Design({
     return { x: innerWidth / 2 - 120, y: innerHeight / 3, w: 0, h: 0 };
   };
 
-  /** The root act selected, moved up or down among its agent's root acts. */
+  /** The root act selected, moved earlier or later among its agent's root acts. */
   const move = (by: -1 | 1): void => {
     const at = selection ? parseActKey(selection) : undefined;
     const actOwner = at ? outline.owners.get(at.owner) : undefined;
@@ -209,6 +305,9 @@ function Design({
     (line !== undefined || (selection !== undefined && selection !== outline.root.key));
   const rootSelected =
     editor !== undefined && selection !== undefined && readings.refsOfRoot.has(selection);
+  const renamePath = selection === undefined ? undefined : pathOfKey(outline, selection);
+  const renamable =
+    editor !== undefined && renamePath !== undefined && editor.renamable(renamePath);
   useCommands([
     {
       id: 'escape',
@@ -237,32 +336,54 @@ function Design({
     },
     {
       id: 'design-move-up',
-      label: 'Move rule up',
+      label: 'Move rule earlier',
       group: 'Draft',
-      keys: 'alt+arrowup',
+      keys: 'alt+arrowleft',
       enabled: rootSelected,
       run: () => move(-1),
     },
     {
       id: 'design-move-down',
-      label: 'Move rule down',
+      label: 'Move rule later',
       group: 'Draft',
-      keys: 'alt+arrowdown',
+      keys: 'alt+arrowright',
       enabled: rootSelected,
       run: () => move(1),
+    },
+    {
+      id: 'design-rename',
+      label: 'Rename ID',
+      group: 'Draft',
+      keys: 'f2',
+      enabled: renamable,
+      run: () => {
+        if (renamePath !== undefined) setRenaming({ path: renamePath, spot: spotOfSelection() });
+      },
     },
   ]);
 
   const related = useMemo(() => readings.relatedInHierarchy(selection), [readings, selection]);
+  const relatedRows = useMemo(() => {
+    const rows = new Set<ElementKey>();
+    for (const key of related) {
+      const row = scapes.rowOf(key);
+      if (row !== undefined && row !== subject) rows.add(row);
+    }
+    return rows;
+  }, [related, scapes, subject]);
   // The types a change of the selected element reaches, and those that have their own.
   const reach = useMemo(() => {
     const found = new Map<ElementKey, 'reaches' | 'replaced'>();
     const path = selection ? pathOfKey(outline, selection) : undefined;
     const types = editor?.reachOf(path);
-    for (const type of types?.reaches ?? []) found.set(agentKey(type), 'reaches');
-    for (const type of types?.replacedIn ?? []) found.set(agentKey(type), 'replaced');
+    const note = (type: string, how: 'reaches' | 'replaced') => {
+      const row = scapes.rowOf(agentKey(type));
+      if (row !== undefined) found.set(row, how);
+    };
+    for (const type of types?.reaches ?? []) note(type, 'reaches');
+    for (const type of types?.replacedIn ?? []) note(type, 'replaced');
     return found;
-  }, [editor, outline, selection]);
+  }, [editor, outline, scapes, selection]);
   // Each problem on the item it names; an act's on the root acts whose graphs hold it.
   const problems = useMemo(() => {
     const found = new Map<ElementKey, 'error' | 'warning'>();
@@ -276,39 +397,27 @@ function Design({
     }
     return found;
   }, [editor, readings]);
+  // Each row's worst problem, of its own or of what its scape has.
+  const rowProblems = useMemo(() => {
+    const found = new Map<ElementKey, 'error' | 'warning'>();
+    for (const [key, severity] of problems) {
+      const row = scapes.rowOf(key);
+      if (row !== undefined && found.get(row) !== 'error') found.set(row, severity);
+    }
+    return found;
+  }, [problems, scapes]);
 
-  const hierarchy = (
-    <Hierarchy
-      outline={outline}
-      selection={selection}
-      shown={shownKey}
-      related={related}
-      reach={reach}
-      problems={problems}
-      onSelect={select}
-    />
-  );
-  const detail = (
-    <Detail
-      outline={outline}
-      selection={selection}
-      shown={shownKey}
-      related={related}
-      problems={problems}
-      onSelect={select}
-      onRemove={(key, element) => {
-        const box = element.getBoundingClientRect();
-        remove(key, { x: box.left, y: box.top, w: box.width, h: box.height });
-      }}
-    />
-  );
+  const onRemove = (key: ElementKey, element: Element) => {
+    const box = element.getBoundingClientRect();
+    remove(key, { x: box.left, y: box.top, w: box.width, h: box.height });
+  };
   const graph =
-    owner && shown ? (
+    shownTab?.act !== undefined ? (
       <ActGraph
         outline={outline}
         readings={readings}
-        owner={owner}
-        rootId={shown.path}
+        owner={shownTab.owner}
+        rootId={shownTab.act}
         selection={selection}
         onSelect={select}
         line={line}
@@ -320,6 +429,7 @@ function Design({
     ) : (
       <div className="grid h-full place-items-center bg-stage text-muted">No acts</div>
     );
+  const separator = 'bg-line transition-colors hover:bg-accent data-[separator=active]:bg-accent';
 
   return (
     <div className="flex h-full flex-col">
@@ -327,19 +437,65 @@ function Design({
         <ModelMenu entry={entry} mode="design" />
         <ModeSwitch entry={entry} mode="design" />
       </TopBar>
-      <Group orientation="horizontal" className="min-h-0 flex-1" id="design">
-        <Panel id="hierarchy" defaultSize="260px" minSize="180px" maxSize="40%">
-          <div className="h-full border-r border-line">{hierarchy}</div>
+      <Group orientation="horizontal" className="min-h-0 flex-1" id="design-windows">
+        <Panel id="left" defaultSize="340px" minSize="240px" maxSize="50%">
+          <Group orientation="vertical" className="h-full" id="design-left">
+            <Panel id="structure" defaultSize="38%" minSize="12%">
+              <Structure
+                outline={outline}
+                scapes={scapes}
+                subject={subject}
+                selection={selection}
+                related={relatedRows}
+                reach={reach}
+                problems={rowProblems}
+                onPick={pick}
+                onRemove={onRemove}
+              />
+            </Panel>
+            <Separator className={`h-1 ${separator}`} />
+            <Panel id="details" minSize="20%">
+              <Details
+                key={subjectRow.key}
+                outline={outline}
+                scapes={scapes}
+                row={subjectRow}
+                selection={selection}
+                related={related}
+                problems={problems}
+                onSelect={select}
+                onPick={pick}
+                onRemove={onRemove}
+              />
+            </Panel>
+          </Group>
         </Panel>
-        <Separator className="w-1 bg-line transition-colors hover:bg-accent data-[separator=active]:bg-accent" />
-        <Panel id="graph" minSize="30%">
-          {graph}
-        </Panel>
-        <Separator className="w-1 bg-line transition-colors hover:bg-accent data-[separator=active]:bg-accent" />
-        <Panel id="detail" defaultSize="340px" minSize="240px" maxSize="45%">
-          <div className="h-full border-l border-line">{detail}</div>
+        <Separator className={`w-1 ${separator}`} />
+        <Panel id="acts" minSize="30%">
+          <div className="flex h-full flex-col">
+            <ActTabs
+              outline={outline}
+              agent={actsAgent}
+              tabs={tabs}
+              shown={shownKey}
+              selection={selection}
+              related={related}
+              problems={problems}
+              onSelect={select}
+              onRemove={onRemove}
+            />
+            <div className="min-h-0 flex-1">{graph}</div>
+          </div>
         </Panel>
       </Group>
+      {renaming && (
+        <RenameBox
+          outline={outline}
+          path={renaming.path}
+          spot={renaming.spot}
+          onClose={() => setRenaming(undefined)}
+        />
+      )}
     </div>
   );
 }

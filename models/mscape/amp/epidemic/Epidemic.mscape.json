@@ -102,7 +102,7 @@
       "kind": "build",
       "label": "Build Epidemic",
       "pluralLabel": "Build Epidemics",
-      "targets": ["createIndividuals", "buildCity"]
+      "targets": ["createIndividuals"]
     },
     "createIndividuals": {
       "kind": "create",
@@ -112,14 +112,6 @@
       "agentCount": {
         "attribute": "individualCount"
       }
-    },
-    "buildCity": {
-      "kind": "buildGrid",
-      "label": "Build City",
-      "pluralLabel": "Build Citys",
-      "selected": "buildEpidemic",
-      "agents": ["individual"],
-      "space": "city"
     }
   },
   "agents": {
@@ -987,6 +979,7 @@
       "borderRule": "aperiodic",
       "neighborhood": "euclidean",
       "dimensions": ["width", "height"],
+      "occupants": ["individual"],
       "attributes": {
         "width": {
           "type": "integer",

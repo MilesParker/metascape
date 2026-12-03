@@ -40,7 +40,7 @@ export const stupidModel1: Model = {
       kind: 'build',
       label: 'Build StupidModel1',
       pluralLabel: 'Build StupidModel1s',
-      targets: ['createBugs', 'createHabitats', 'fillGrid'],
+      targets: ['createBugs', 'createHabitats'],
     },
     createBugs: {
       kind: 'create',
@@ -55,15 +55,6 @@ export const stupidModel1: Model = {
       selected: 'buildStupidModel1',
       agent: 'habitat',
       agentCount: { attribute: 'habitatCount' },
-    },
-    fillGrid: {
-      kind: 'buildGrid',
-      label: 'Fill Grid',
-      pluralLabel: 'Fill Grids',
-      selected: 'buildStupidModel1',
-      agents: ['bug'],
-      space: 'grid2D',
-      fillAgent: 'habitat',
     },
   },
   agents: {
@@ -233,6 +224,8 @@ export const stupidModel1: Model = {
       borderRule: 'periodic',
       neighborhood: 'moore',
       dimensions: ['width', 'height'],
+      cells: 'habitat',
+      occupants: ['bug'],
       attributes: {
         width: {
           type: 'integer',

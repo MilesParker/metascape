@@ -100,6 +100,8 @@
       "label": "Sugarscape",
       "description": "The sites the agents and sugar share, 50 by 50 by default. Edges join up, so the lattice is a torus, and a site has four neighbours (von Neumann).",
       "borderRule": "periodic",
+      "cells": "sugarCell",
+      "occupants": ["walker"],
       "attributes": {
         "width": {
           "type": "integer",
@@ -124,7 +126,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the agents and the lattice they live on.",
-      "targets": ["createWalkers", "fillLand"]
+      "targets": ["createWalkers"]
     },
     "createWalkers": {
       "kind": "create",
@@ -132,13 +134,6 @@
       "agentCount": {
         "attribute": "agents"
       },
-      "selected": "setUp"
-    },
-    "fillLand": {
-      "kind": "buildGrid",
-      "space": "land",
-      "agents": ["walker"],
-      "fillAgent": "sugarCell",
       "selected": "setUp"
     }
   },

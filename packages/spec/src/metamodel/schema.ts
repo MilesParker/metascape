@@ -122,13 +122,16 @@ const dimensional = {
   borderRule: borderRule.optional(),
 };
 
+const occupants = z.array(path).optional();
 const space: z.ZodType<Space> = z.discriminatedUnion('kind', [
-  z.strictObject({ ...dimensional, kind: z.literal('continuous') }),
+  z.strictObject({ ...dimensional, kind: z.literal('continuous'), occupants }),
   z.strictObject({
     ...dimensional,
     kind: z.literal('grid'),
     neighborhood,
     multiOccupant: z.boolean().optional(),
+    cells: path.optional(),
+    occupants,
   }),
   z.strictObject({
     ...named,
@@ -138,6 +141,8 @@ const space: z.ZodType<Space> = z.discriminatedUnion('kind', [
     size: id.optional(),
     multiOccupant: z.boolean().optional(),
     multipleLinks: z.boolean().optional(),
+    cells: path.optional(),
+    occupants,
   }),
   z.strictObject({ ...named, attributes, kind: z.literal('geography') }),
 ]);
@@ -164,12 +169,6 @@ const input: z.ZodType<Input> = z.union([
 const flow = { ...named, targets: z.array(path).optional() };
 const selectedFlow = { ...flow, selected: path };
 const root = { ...flow, space: path.optional() };
-const buildSpace = {
-  ...selectedFlow,
-  agents: z.array(path).optional(),
-  space: path,
-  attributes: z.array(attributeRef).optional(),
-};
 const sink = { ...selectedFlow, function: id, inputs: z.array(input).optional() };
 
 const pickCount: z.ZodType<PickCount> = z.union([
@@ -275,10 +274,6 @@ const act: z.ZodType<Act> = z.discriminatedUnion('kind', [
     selected: path.optional(),
     body: z.string().optional(),
   }),
-  z.strictObject({ ...buildSpace, kind: z.literal('buildGrid'), fillAgent: path.optional() }),
-  z.strictObject({ ...buildSpace, kind: z.literal('buildSpace') }),
-  z.strictObject({ ...buildSpace, kind: z.literal('buildNetwork'), fillAgent: path.optional() }),
-  z.strictObject({ ...buildSpace, kind: z.literal('buildGeography') }),
 ]);
 
 const acts = z.record(id, act).optional();

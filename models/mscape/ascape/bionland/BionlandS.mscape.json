@@ -67,6 +67,8 @@
       "description": "The nodes the bions stand on, and the links between them that the bions step along.",
       "directed": true,
       "size": "graphSize",
+      "cells": "node",
+      "occupants": ["red", "orange", "blue"],
       "attributes": {
         "graphSize": {
           "type": "integer",
@@ -83,7 +85,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the bions of each species and the graph they live on.",
-      "targets": ["createRed", "createOrange", "createBlue", "fillGraph"]
+      "targets": ["createRed", "createOrange", "createBlue"]
     },
     "createRed": {
       "kind": "create",
@@ -108,13 +110,6 @@
       "agentCount": {
         "attribute": "initialScapeSize"
       }
-    },
-    "fillGraph": {
-      "kind": "buildNetwork",
-      "selected": "setUp",
-      "space": "graph",
-      "agents": ["red", "orange", "blue"],
-      "fillAgent": "node"
     }
   },
   "agents": {

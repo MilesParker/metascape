@@ -84,17 +84,6 @@ const everyAct: Record<string, Act> = {
   },
   cause: { kind: 'cause', selected: 'rule', result: 'perform' },
   method: { kind: 'method', selected: 'rule', body: 'return;' },
-  buildGrid: {
-    kind: 'buildGrid',
-    selected: 'build',
-    agents: ['cell'],
-    space: 'grid',
-    attributes: ['cell.heat'],
-    fillAgent: 'cell',
-  },
-  buildSpace: { kind: 'buildSpace', selected: 'build', space: 'plane' },
-  buildNetwork: { kind: 'buildNetwork', selected: 'build', space: 'links' },
-  buildGeography: { kind: 'buildGeography', selected: 'build', space: 'world' },
   group: { kind: 'group', label: 'Group', members: { inner: { kind: 'group', members: {} } } },
 };
 
@@ -142,15 +131,25 @@ const everything: Model = {
       neighborhood: 'vonNeumann',
       borderRule: 'periodic',
       multiOccupant: true,
+      cells: 'cell',
+      occupants: ['region'],
       attributes: { w: { type: 'integer' } },
     },
     plane: {
       kind: 'continuous',
       dimensions: ['w'],
       borderRule: 'aperiodic',
+      occupants: ['region.farmer'],
       attributes: { w: { type: 'real' } },
     },
-    links: { kind: 'network', directed: true },
+    links: { kind: 'network', directed: true, occupants: ['region.farmer'] },
+    sites: {
+      kind: 'network',
+      size: 'n',
+      cells: 'cell',
+      occupants: ['region'],
+      attributes: { n: { type: 'integer' } },
+    },
     world: { kind: 'geography' },
   },
   valueLayers: { layer: { label: 'Layer' } },
@@ -210,6 +209,6 @@ describe('modelJsonSchema', () => {
     const schema = modelJsonSchema();
     expect(schema.type).toBe('object');
     expect(schema.required).toEqual(expect.arrayContaining(['schemaVersion', 'id', 'language']));
-    expect(JSON.stringify(schema)).toContain('buildGrid');
+    expect(JSON.stringify(schema)).toContain('occupants');
   });
 });

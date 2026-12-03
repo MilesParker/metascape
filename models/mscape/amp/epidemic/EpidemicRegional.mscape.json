@@ -114,16 +114,7 @@
       "kind": "build",
       "label": "Build Region",
       "pluralLabel": "Build Regions",
-      "targets": ["buildRegionalMap", "createAgents"]
-    },
-    "buildRegionalMap": {
-      "kind": "buildGrid",
-      "label": "Build Regional Map",
-      "pluralLabel": "Build Regional Maps",
-      "selected": "buildRegion",
-      "agents": ["city"],
-      "space": "regionalMap",
-      "fillAgent": "regionalLocation"
+      "targets": ["createAgents"]
     },
     "createAgents": {
       "kind": "create",
@@ -187,7 +178,7 @@
           "kind": "build",
           "label": "Build Epidemic",
           "pluralLabel": "Build Epidemics",
-          "targets": ["createIndividuals", "buildCity"]
+          "targets": ["createIndividuals"]
         },
         "createIndividuals": {
           "kind": "create",
@@ -197,15 +188,6 @@
           "agentCount": {
             "attribute": "city.individualCount"
           }
-        },
-        "buildCity": {
-          "kind": "buildGrid",
-          "label": "Build City",
-          "pluralLabel": "Build Citys",
-          "selected": "buildEpidemic",
-          "agents": ["city.individual"],
-          "space": "city.map",
-          "fillAgent": "city.place"
         },
         "setupLocation": {
           "kind": "initialize",
@@ -1344,6 +1326,8 @@
           "borderRule": "aperiodic",
           "neighborhood": "moore",
           "dimensions": ["width", "height"],
+          "cells": "city.place",
+          "occupants": ["city.individual"],
           "attributes": {
             "width": {
               "type": "integer",
@@ -1378,6 +1362,8 @@
       "borderRule": "periodic",
       "neighborhood": "moore",
       "dimensions": ["width", "height"],
+      "cells": "regionalLocation",
+      "occupants": ["city"],
       "attributes": {
         "width": {
           "type": "integer",

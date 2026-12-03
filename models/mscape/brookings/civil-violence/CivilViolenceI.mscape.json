@@ -113,7 +113,7 @@
       "kind": "build",
       "label": "Build",
       "description": "Sets up the world: the number of citizens and cops from the initial densities, then a lattice of sites for them to stand on.",
-      "targets": ["sites", "fillLattice"]
+      "targets": ["sites"]
     },
     "sites": {
       "kind": "evaluate",
@@ -200,15 +200,6 @@
       "agentCount": {
         "evaluate": "copCount"
       }
-    },
-    "fillLattice": {
-      "kind": "buildGrid",
-      "label": "Fill Lattice",
-      "description": "Fills the lattice with a site in every cell, for the citizens and cops to stand on. Unlike the original, the lattice size is a parameter.",
-      "selected": "build",
-      "agents": ["citizen", "cop"],
-      "space": "lattice",
-      "fillAgent": "site"
     },
     "drift": {
       "kind": "rule",
@@ -1650,6 +1641,8 @@
       "neighborhood": "euclidean",
       "borderRule": "periodic",
       "dimensions": ["width", "height"],
+      "cells": "site",
+      "occupants": ["citizen", "cop"],
       "attributes": {
         "width": {
           "type": "integer",

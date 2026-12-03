@@ -108,6 +108,8 @@
       "label": "Torus",
       "description": "The sites the players live on: 30 by 30 by default, a square whose edges join up, so it is a torus. A site has four neighbours (von Neumann). The coded model has one grid size, the side of the square; here the torus has a width and a height.",
       "borderRule": "periodic",
+      "cells": "site",
+      "occupants": ["player"],
       "attributes": {
         "width": {
           "type": "integer",
@@ -132,7 +134,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the players, no more than there are sites, and the torus they live on.",
-      "targets": ["sites", "fillTorus"]
+      "targets": ["sites"]
     },
     "sites": {
       "kind": "evaluate",
@@ -168,13 +170,6 @@
       "agentCount": {
         "evaluate": "startingPlayers"
       },
-      "selected": "setUp"
-    },
-    "fillTorus": {
-      "kind": "buildGrid",
-      "space": "torus",
-      "agents": ["player"],
-      "fillAgent": "site",
       "selected": "setUp"
     }
   },

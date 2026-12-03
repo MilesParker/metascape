@@ -40,7 +40,7 @@ export const schelling: Model = {
     },
   },
   acts: {
-    build: { kind: 'build', label: 'Build', targets: ['sites', 'fillTown'] },
+    build: { kind: 'build', label: 'Build', targets: ['sites'] },
     sites: {
       kind: 'evaluate',
       selected: 'build',
@@ -68,14 +68,6 @@ export const schelling: Model = {
       selected: 'build',
       agent: 'resident',
       agentCount: { evaluate: 'residentCount' },
-    },
-    fillTown: {
-      kind: 'buildGrid',
-      label: 'Fill Town',
-      selected: 'build',
-      agents: ['resident'],
-      space: 'town',
-      fillAgent: 'site',
     },
   },
   agents: {
@@ -378,6 +370,8 @@ export const schelling: Model = {
       label: 'Town',
       neighborhood: 'moore',
       dimensions: ['width', 'height'],
+      cells: 'site',
+      occupants: ['resident'],
       attributes: {
         width: { type: 'integer', label: 'Width', default: 30, min: 5, max: 200 },
         height: { type: 'integer', label: 'Height', default: 30, min: 5, max: 200 },

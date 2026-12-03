@@ -46,22 +46,6 @@
       "description": "Share of persons who, once eligible, retire with probability one half each year (the legacy fractionRandom, 0.05)."
     }
   },
-  "acts": {
-    "build": {
-      "kind": "build",
-      "label": "Build",
-      "description": "Builds the lattice, one person in every site.",
-      "targets": ["fillLattice"]
-    },
-    "fillLattice": {
-      "kind": "buildGrid",
-      "label": "Fill lattice",
-      "selected": "build",
-      "agents": [],
-      "space": "population",
-      "fillAgent": "person"
-    }
-  },
   "agents": {
     "person": {
       "kind": "agent",
@@ -1109,6 +1093,7 @@
       "borderRule": "periodic",
       "neighborhood": "moore",
       "dimensions": ["width", "height"],
+      "cells": "person",
       "attributes": {
         "width": {
           "type": "integer",

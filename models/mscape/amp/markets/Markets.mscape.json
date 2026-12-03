@@ -98,13 +98,7 @@
       "kind": "build",
       "label": "Build Trading",
       "pluralLabel": "Build Tradings",
-      "targets": [
-        "createTraders",
-        "createFirms",
-        "buildInstrumentHolder",
-        "buildFirmInstruments",
-        "buildBidFirmss"
-      ]
+      "targets": ["createTraders", "createFirms"]
     },
     "createTraders": {
       "kind": "create",
@@ -123,30 +117,6 @@
       "agentCount": {
         "attribute": "firmCount"
       }
-    },
-    "buildInstrumentHolder": {
-      "kind": "buildNetwork",
-      "label": "Build Instrument Holder",
-      "pluralLabel": "Build Instrument Holders",
-      "selected": "buildTrading",
-      "agents": ["instrument", "trader"],
-      "space": "instrumentHolders"
-    },
-    "buildFirmInstruments": {
-      "kind": "buildNetwork",
-      "label": "Build Firm Instruments",
-      "pluralLabel": "Build Firm Instrumentss",
-      "selected": "buildTrading",
-      "agents": ["firm", "instrument"],
-      "space": "firmInstruments"
-    },
-    "buildBidFirmss": {
-      "kind": "buildNetwork",
-      "label": "Build Bid Firmss",
-      "pluralLabel": "Build Bid Firmsss",
-      "selected": "buildTrading",
-      "agents": ["trader", "firm"],
-      "space": "targetBuyFirms"
     }
   },
   "agents": {
@@ -1256,17 +1226,20 @@
     "instrumentHolders": {
       "kind": "network",
       "label": "InstrumentHolders",
-      "pluralLabel": "InstrumentHolderss"
+      "pluralLabel": "InstrumentHolderss",
+      "occupants": ["instrument", "trader"]
     },
     "firmInstruments": {
       "kind": "network",
       "label": "FirmInstruments",
-      "pluralLabel": "FirmInstrumentss"
+      "pluralLabel": "FirmInstrumentss",
+      "occupants": ["firm", "instrument"]
     },
     "targetBuyFirms": {
       "kind": "network",
       "label": "Target Buy Firms",
-      "pluralLabel": "Target Buy Firmss"
+      "pluralLabel": "Target Buy Firmss",
+      "occupants": ["trader", "firm"]
     }
   }
 }

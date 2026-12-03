@@ -38,6 +38,8 @@
       "label": "Lattice",
       "description": "The sites the players live on, 30 by 30: a von Neumann torus, whose sites have four neighbours and whose edges join up.",
       "borderRule": "periodic",
+      "cells": "site",
+      "occupants": ["player"],
       "attributes": {
         "width": {
           "type": "integer",
@@ -62,7 +64,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the players and the lattice they live on.",
-      "targets": ["createPlayers", "fillLattice"]
+      "targets": ["createPlayers"]
     },
     "createPlayers": {
       "kind": "create",
@@ -70,13 +72,6 @@
       "agentCount": {
         "attribute": "nPlayers"
       },
-      "selected": "setUp"
-    },
-    "fillLattice": {
-      "kind": "buildGrid",
-      "space": "lattice",
-      "agents": ["player"],
-      "fillAgent": "site",
       "selected": "setUp"
     }
   },

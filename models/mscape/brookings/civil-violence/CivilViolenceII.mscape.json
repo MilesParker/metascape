@@ -42,7 +42,7 @@
   "replace": {
     "attributes.initialCopDensity.default": 0,
     "attributes.initialCopDensity.description": "Cops as a fraction of lattice sites. Model II has none unless a run puts them in.",
-    "acts.build.targets": ["sites", "fillLattice", "makeChronicle"],
+    "acts.build.targets": ["sites", "makeChronicle"],
     "agents.citizen.description": "A citizen takes its whole turn (walking, being released, deciding, splitting, ageing, dying, attacking) before the next citizen takes theirs, as the legacy scape runs, so that a citizen that decides late finds fewer of the other group about, the others having been killed.",
     "agents.citizen.acts.place.description": "A citizen starts on a random site with a random hardship and risk aversion, a group at random (the greens and blues in equal chance) and an age at random up to the death age.",
     "agents.citizen.acts.place.targets": [

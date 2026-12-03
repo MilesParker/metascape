@@ -13,7 +13,8 @@ catalogue entry is "Civil Violence: Model I", beside the coded models (which has
 All of Model I's behaviour is acts, as flows of agents with path context:
 
 - **Build:** the number of citizens and cops is a chain of evaluates (sites, density, `floor`) into two `create`
-  acts, and one `buildGrid` fills a 40 x 40 periodic Euclidean lattice with `site` cells for both agents.
+  acts. The lattice, 40 x 40, periodic and Euclidean, declares `site` as its cells and both agents as its
+  occupants (a `buildGrid` act did this until 2026-12-01, `scapes-and-occupants.md`).
 - **Initialize:** hardship and risk aversion are `randomUnit` draws; each agent moves to a random `available` site.
 - **Random walk:** one random `neighbor` site, then a `move`. A move onto a taken cell does nothing (D9), which is
   Ascape's "try one neighbour, stay if occupied" without a test for availability.

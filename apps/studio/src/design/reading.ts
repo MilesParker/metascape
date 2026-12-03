@@ -86,10 +86,6 @@ export interface Reading {
 const KIND_WORDS: Readonly<Record<string, string>> = {
   any: 'OR',
   all: 'AND',
-  buildGrid: 'build grid',
-  buildSpace: 'build space',
-  buildNetwork: 'build network',
-  buildGeography: 'build geography',
 };
 
 /** An act's kind as Studio shows it: `any` and `all` read as OR and AND. */
@@ -482,20 +478,6 @@ export class ActReader {
         break;
       case 'method':
         word('code');
-        break;
-      case 'buildGrid':
-      case 'buildSpace':
-      case 'buildNetwork':
-      case 'buildGeography':
-        push(...space('space', act.space));
-        if (act.agents && act.agents.length > 0) {
-          word('of');
-          for (const agent of act.agents) push(this.#agent(agent));
-        }
-        if ((act.kind === 'buildGrid' || act.kind === 'buildNetwork') && act.fillAgent) {
-          word('filled with');
-          push(...agent('fillAgent', act.fillAgent));
-        }
         break;
       default:
         break;

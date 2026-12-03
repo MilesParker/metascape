@@ -18,6 +18,10 @@
  * Shape of the mscape metamodel, which follows MetaABM:
  * - A model is its root scape. A scape holds agents, which may themselves be
  *   scapes, and spaces. Containment is nesting.
+ * - Every agent is in a scape. An agent type stands for its own scape, a list
+ *   of its agents named by its plural label, unless it is the cells of a space:
+ *   a grid is the scape of its cells. An agent may also occupy any number of
+ *   spaces, which name the types they hold as their `cells` and `occupants`.
  * - Every element is keyed by its ID in the record that holds it. IDs are
  *   unique among siblings.
  * - Behaviour is a graph of acts. Each act lists the acts its flow goes on to
@@ -193,21 +197,32 @@ interface DimensionalSpace extends SpaceBase {
 /** A continuous space. MetaABM's `SContinuousSpace`. */
 export interface ContinuousSpace extends DimensionalSpace {
   kind: 'continuous';
+  /** The agent and scape types that move in this space. */
+  occupants?: AgentRef[] | undefined;
 }
 
-/** A grid of cells. MetaABM's `SGrid`. */
+/**
+ * A grid of cells. MetaABM's `SGrid`. The grid is the scape of its cells: their
+ * agent type has no list of its own. MetaABM names the cells and occupants in
+ * the act that builds the grid (`ABuildGrid`'s `fillAgent` and `agents`).
+ */
 export interface GridSpace extends DimensionalSpace {
   kind: 'grid';
   neighborhood: Neighborhood;
   /** Whether a cell may hold more than one occupant. Default false. */
   multiOccupant?: boolean | undefined;
+  /** The agent type of the cells, which can hold occupants. Without one, the cells are plain. */
+  cells?: AgentRef | undefined;
+  /** The agent and scape types that stand on the cells. */
+  occupants?: AgentRef[] | undefined;
 }
 
 /**
- * A network of links. MetaABM's `SNetwork`. Its nodes are the agents it holds,
- * or, if it has a `size`, nodes of its own that the agents it holds stand on,
- * as they stand on the cells of a grid: a small-world lattice is both, a space of
- * sites that other agents occupy whose neighbours are given by links.
+ * A network of links. MetaABM's `SNetwork`. Its nodes are its occupants, or,
+ * if it has a `size`, nodes of its own (its `cells`) that its occupants stand
+ * on, as they stand on the cells of a grid: a small-world lattice is both, a
+ * space of sites that other agents occupy whose neighbours are given by links.
+ * A network that declares neither is made by its connect acts.
  */
 export interface NetworkSpace extends SpaceBase {
   kind: 'network';
@@ -215,10 +230,14 @@ export interface NetworkSpace extends SpaceBase {
   directed?: boolean | undefined;
   /**
    * The number of nodes the network makes of its own, as a grid makes its cells:
-   * an integer attribute of this space. Without it, the agents the network holds
-   * are its nodes.
+   * an integer attribute of this space. Without it, the network's occupants are
+   * its nodes.
    */
   size?: AttributeId | undefined;
+  /** The agent type of the nodes the network makes of its own; only with a `size`. */
+  cells?: AgentRef | undefined;
+  /** The agent and scape types that are its nodes, or with a `size` stand on them. */
+  occupants?: AgentRef[] | undefined;
   /** Whether a node may hold more than one occupant; only with a `size`. Default false. */
   multiOccupant?: boolean | undefined;
   /**
@@ -713,43 +732,6 @@ export interface MethodAct extends FlowAct {
   body?: string | undefined;
 }
 
-/**
- * What every builder act has: it places agents in a space. MetaABM's
- * `ABuildProjection`, without the deprecated `networkType` and `spaceType`.
- */
-interface BuildSpaceBase extends SelectedAct {
-  /** The agents the space holds. */
-  agents?: AgentRef[] | undefined;
-  space: SpaceRef;
-  attributes?: AttributeRef[] | undefined;
-}
-
-/** Builds a grid, filling its cells with `fillAgent`. MetaABM's `ABuildGrid`. */
-export interface BuildGridAct extends BuildSpaceBase {
-  kind: 'buildGrid';
-  fillAgent?: AgentRef | undefined;
-}
-
-/** Builds a continuous space. MetaABM's `ABuildSpace`. */
-export interface BuildContinuousAct extends BuildSpaceBase {
-  kind: 'buildSpace';
-}
-
-/**
- * Builds a network. Its links are made by connect acts. A network with a size
- * has nodes of its own, filled with `fillAgent` as a grid's cells are, and the
- * agents it holds stand on them. MetaABM's `ABuildNetwork`, which has no fill agent.
- */
-export interface BuildNetworkAct extends BuildSpaceBase {
-  kind: 'buildNetwork';
-  fillAgent?: AgentRef | undefined;
-}
-
-/** Builds a geography. MetaABM's `ABuildGeography`. Not supported yet. */
-export interface BuildGeographyAct extends BuildSpaceBase {
-  kind: 'buildGeography';
-}
-
 export type Act =
   | GroupAct
   | RootAct
@@ -767,11 +749,7 @@ export type Act =
   | DisconnectAct
   | ReplaceAct
   | CauseAct
-  | MethodAct
-  | BuildGridAct
-  | BuildContinuousAct
-  | BuildNetworkAct
-  | BuildGeographyAct;
+  | MethodAct;
 
 export type ActKind = Act['kind'];
 

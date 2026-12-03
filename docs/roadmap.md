@@ -9,6 +9,11 @@ current: remove items when they are done.
   preferred.
 - **Demographic PD wealth.** In the introductory `prisoners-dilemma` model, wealth grows very
   large in cooperator clusters; check against Epstein's model.
+- **Sizes and counts below the top level.** A run can set the root scape's attributes and its
+  spaces' sizes, but not those of a nested scape: each instance takes the declared defaults
+  (Epidemic Regional: every city has the same 20 by 50 map and `individualCount`). A space's size
+  cannot name a model attribute either, as a vector's `size` can. One way: let a space's size, and
+  a nested scape's attribute, name an attribute of an enclosing scape, read when that scape is made.
 
 ## Next work
 
@@ -29,7 +34,9 @@ current: remove items when they are done.
   `npm run dev`; see `docs/model-editor.md`, whose "Open for the owner" list holds the editing round's
   questions. Since 2026-11-27: an element is edited where it is defined, with overrides ("Levels"), and IDs
   are renamed across a suite, with drafts per suite; the hierarchy is a navigator of scapes and their rules,
-  and structure is edited in a detail view. Not yet: new models, and editing suites and mviews.
+  and structure is edited in a detail view. Since 2026-12-02 Design is three windows, Structure (scapes),
+  Details and Acts (rules as tabs): Part 2 of `docs/scapes-and-occupants.md`, which lists what it leaves
+  for the owner. Not yet: new models, and editing suites and mviews.
 - **Network layout.** `layout: 'force'` is still drawn as a circle.
 - **Web Worker execution.** Models run on the main thread with a per-frame time budget.
 

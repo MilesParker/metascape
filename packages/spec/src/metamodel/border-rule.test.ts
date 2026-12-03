@@ -15,19 +15,12 @@ function model(periodic: Attribute = periodicAttribute, rule: Model['spaces'] = 
     language: 'typescript',
     attributes: { bugCount: { type: 'integer', default: 1 } },
     acts: {
-      build: { kind: 'build', targets: ['createBugs', 'fill'] },
+      build: { kind: 'build', targets: ['createBugs'] },
       createBugs: {
         kind: 'create',
         selected: 'build',
         agent: 'bug',
         agentCount: { attribute: 'bugCount' },
-      },
-      fill: {
-        kind: 'buildGrid',
-        selected: 'build',
-        agents: ['bug'],
-        space: 'grid',
-        fillAgent: 'cell',
       },
     },
     agents: {
@@ -71,6 +64,8 @@ function model(periodic: Attribute = periodicAttribute, rule: Model['spaces'] = 
         neighborhood: 'moore',
         borderRule: { periodic: 'periodic' },
         dimensions: ['width', 'height'],
+        cells: 'cell',
+        occupants: ['bug'],
         attributes: {
           width: { type: 'integer', default: 5 },
           height: { type: 'integer', default: 5 },

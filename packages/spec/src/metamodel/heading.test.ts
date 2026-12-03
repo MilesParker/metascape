@@ -15,10 +15,9 @@ const model = (acts: Record<string, Act>, borderRule: 'periodic' | 'aperiodic'):
   id: 'test',
   language: 'typescript',
   acts: {
-    build: { kind: 'build', targets: ['walkers', 'goals', 'place'] },
+    build: { kind: 'build', targets: ['walkers', 'goals'] },
     walkers: { kind: 'create', selected: 'build', agent: 'walker', agentCount: { literal: 4 } },
     goals: { kind: 'create', selected: 'build', agent: 'goal', agentCount: { literal: 2 } },
-    place: { kind: 'buildSpace', selected: 'build', agents: ['walker', 'goal'], space: 'plane' },
   },
   spaces: {
     plane: {
@@ -26,6 +25,7 @@ const model = (acts: Record<string, Act>, borderRule: 'periodic' | 'aperiodic'):
       label: 'Plane',
       borderRule,
       dimensions: ['width', 'height'],
+      occupants: ['walker', 'goal'],
       attributes: {
         width: { type: 'real', default: SIZE },
         height: { type: 'real', default: SIZE },

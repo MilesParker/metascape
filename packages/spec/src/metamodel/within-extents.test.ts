@@ -20,8 +20,7 @@ function model(periodic: boolean, dx: Input, dy: Input): Model {
     id: 'test',
     language: 'typescript',
     acts: {
-      build: { kind: 'build', targets: ['fill'] },
-      fill: { kind: 'buildGrid', selected: 'build', agents: [], space: 'grid', fillAgent: 'cell' },
+      build: { kind: 'build' },
     },
     agents: {
       cell: {
@@ -72,6 +71,7 @@ function model(periodic: boolean, dx: Input, dy: Input): Model {
         neighborhood: 'moore',
         borderRule: periodic ? 'periodic' : 'aperiodic',
         dimensions: ['width', 'height'],
+        cells: 'cell',
         attributes: {
           width: { type: 'integer', default: 6 },
           height: { type: 'integer', default: 5 },
@@ -101,9 +101,8 @@ function plane(periodic: boolean): Model {
     id: 'test',
     language: 'typescript',
     acts: {
-      build: { kind: 'build', targets: ['bugs', 'place'] },
+      build: { kind: 'build', targets: ['bugs'] },
       bugs: { kind: 'create', selected: 'build', agent: 'bug', agentCount: { literal: 40 } },
-      place: { kind: 'buildSpace', selected: 'build', agents: ['bug'], space: 'plane' },
     },
     agents: {
       bug: {
@@ -154,6 +153,7 @@ function plane(periodic: boolean): Model {
         label: 'Plane',
         borderRule: periodic ? 'periodic' : 'aperiodic',
         dimensions: ['width', 'height'],
+        occupants: ['bug'],
         attributes: {
           width: { type: 'real', default: 10 },
           height: { type: 'real', default: 10 },

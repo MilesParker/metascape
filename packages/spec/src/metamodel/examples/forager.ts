@@ -26,21 +26,13 @@ export const forager: Model = {
     immigration: { type: 'real', label: 'Immigration', default: 0.0002, min: 0, max: 1 },
   },
   acts: {
-    build: { kind: 'build', label: 'Build', targets: ['createForagers', 'fillLand'] },
+    build: { kind: 'build', label: 'Build', targets: ['createForagers'] },
     createForagers: {
       kind: 'create',
       label: 'Create Foragers',
       selected: 'build',
       agent: 'forager',
       agentCount: { attribute: 'foragers' },
-    },
-    fillLand: {
-      kind: 'buildGrid',
-      label: 'Fill Land',
-      selected: 'build',
-      agents: ['forager'],
-      space: 'land',
-      fillAgent: 'patch',
     },
   },
   agents: {
@@ -460,6 +452,8 @@ export const forager: Model = {
       label: 'Land',
       neighborhood: 'vonNeumann',
       dimensions: ['width', 'height'],
+      cells: 'patch',
+      occupants: ['forager'],
       attributes: {
         width: { type: 'integer', label: 'Width', default: 40, min: 5, max: 200 },
         height: { type: 'integer', label: 'Height', default: 40, min: 5, max: 200 },

@@ -39,15 +39,7 @@
       "kind": "build",
       "label": "Set up",
       "description": "Builds the lattice with a dead cell in every site, then, for a named starting pattern, brings its cells to life in the middle of the lattice.",
-      "targets": ["fillLattice", "originX"]
-    },
-    "fillLattice": {
-      "kind": "buildGrid",
-      "label": "Fill lattice",
-      "selected": "setUp",
-      "agents": [],
-      "space": "world",
-      "fillAgent": "cell"
+      "targets": ["originX"]
     },
     "originX": {
       "kind": "evaluate",
@@ -1212,6 +1204,7 @@
       },
       "neighborhood": "moore",
       "dimensions": ["width", "height"],
+      "cells": "cell",
       "attributes": {
         "width": {
           "type": "integer",

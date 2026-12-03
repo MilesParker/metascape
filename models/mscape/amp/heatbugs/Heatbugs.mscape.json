@@ -61,7 +61,7 @@
       "kind": "build",
       "label": "Build Heatbugs",
       "pluralLabel": "Build Heatbugss",
-      "targets": ["createHeatBugs", "buildGrids"]
+      "targets": ["createHeatBugs"]
     },
     "createHeatBugs": {
       "kind": "create",
@@ -71,15 +71,6 @@
       "agentCount": {
         "attribute": "heatBugCount"
       }
-    },
-    "buildGrids": {
-      "kind": "buildGrid",
-      "label": "Build Grids",
-      "pluralLabel": "Build Gridss",
-      "selected": "buildHeatbugs",
-      "agents": ["heatBug"],
-      "space": "heatGrid",
-      "fillAgent": "heatCell"
     }
   },
   "agents": {
@@ -596,6 +587,8 @@
       "pluralLabel": "Heat Grids",
       "neighborhood": "moore",
       "dimensions": ["width", "height"],
+      "cells": "heatCell",
+      "occupants": ["heatBug"],
       "attributes": {
         "width": {
           "type": "integer",

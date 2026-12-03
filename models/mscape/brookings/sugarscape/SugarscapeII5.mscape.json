@@ -4,16 +4,7 @@
   "extends": "sugarscapeII2",
   "label": "Sugarscape II-5: Neighbor networks",
   "description": "The II-2 model in which each agent records the agents on its neighboring cells after it acts, giving a social network of neighbors that changes as agents move.",
-  "replace": {
-    "acts.setUp.targets": ["createAgents", "fillLattice", "fillNetwork"]
-  },
   "add": {
-    "acts.fillNetwork": {
-      "kind": "buildNetwork",
-      "selected": "setUp",
-      "space": "neighbors",
-      "agents": ["sugarAgent"]
-    },
     "agents.sugarAgent.attributes.links": {
       "type": "integer",
       "label": "Links",
@@ -101,7 +92,8 @@
       "kind": "network",
       "directed": true,
       "label": "Neighbors",
-      "description": "Each agent is linked to the agents on its neighbouring cells as of the last time it took its turn, so the network changes as agents move. A link from A to B means B was A's neighbour when A last ran the rule. The legacy network is per agent, and so directed."
+      "description": "Each agent is linked to the agents on its neighbouring cells as of the last time it took its turn, so the network changes as agents move. A link from A to B means B was A's neighbour when A last ran the rule. The legacy network is per agent, and so directed.",
+      "occupants": ["sugarAgent"]
     }
   }
 }

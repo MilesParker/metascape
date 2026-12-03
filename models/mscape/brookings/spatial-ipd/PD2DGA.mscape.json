@@ -130,6 +130,8 @@
       "label": "Player's View",
       "description": "The lattice, 20 by 20 by default: a von Neumann torus, whose sites have four neighbours and whose edges join up. (In the legacy model, changing its size after the model was created had no effect.)",
       "borderRule": "periodic",
+      "cells": "site",
+      "occupants": ["player"],
       "attributes": {
         "width": {
           "type": "integer",
@@ -154,7 +156,7 @@
     "setUp": {
       "kind": "build",
       "description": "Makes the players and the lattice they live on.",
-      "targets": ["createPlayers", "fillEnvironment"]
+      "targets": ["createPlayers"]
     },
     "createPlayers": {
       "kind": "create",
@@ -162,13 +164,6 @@
       "agentCount": {
         "attribute": "numberOfAgents"
       },
-      "selected": "setUp"
-    },
-    "fillEnvironment": {
-      "kind": "buildGrid",
-      "space": "environment",
-      "agents": ["player"],
-      "fillAgent": "site",
       "selected": "setUp"
     },
     "deriveBits": {

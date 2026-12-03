@@ -136,5 +136,11 @@
     "severity": "note",
     "kind": "defaulted",
     "message": "No type is given, so it is the default, integer."
+  },
+  {
+    "path": "//@rootActivity/@members[ID='buildGrid']",
+    "severity": "note",
+    "kind": "moved",
+    "message": "The act is not translated: the agents it builds the space with are the space's cells and occupants."
   }
 ]
