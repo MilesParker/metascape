@@ -2,7 +2,7 @@
 import { useLoaderData, useNavigate, useSearch } from '@tanstack/react-router';
 import { ChevronDown, Play } from 'lucide-react';
 import type { ReactElement } from 'react';
-import { pathPosition, shortName, siblingsOf, suiteOf, type ManifestModel } from '../catalog';
+import { shortName, siblingsOf, suiteOf, type ManifestModel } from '../catalog';
 import type { DraftState } from '../drafts/draft';
 import { useDraftState } from '../drafts/registry';
 import { cn } from '../lib/cn';
@@ -165,7 +165,14 @@ export function ModeSwitch({
   );
 }
 
-/** The model's name, as a menu of the other models in its suite. */
+/** A name without its source in brackets: "Epidemic" for "Epidemic (AMP)". */
+const bare = (name: string): string => name.replace(/\s*\(.*\)$/, '');
+
+/**
+ * The model's name, as a menu of the other models in its suite: the suite's
+ * name before it, unless the two are the same. Its place in the suite shows
+ * in the menu.
+ */
 export function ModelMenu({
   entry,
   mode,
@@ -176,7 +183,8 @@ export function ModelMenu({
 }): ReactElement {
   const suite = suiteOf(entry);
   const siblings = siblingsOf(entry);
-  const position = pathPosition(entry);
+  const short = shortName(entry);
+  const withSuite = siblings.length > 1 && bare(short) !== bare(suite.name);
   const navigate = useNavigate();
   return (
     <div className="flex min-w-0 items-center gap-1">
@@ -185,22 +193,15 @@ export function ModelMenu({
         <MenuTrigger asChild>
           <button
             type="button"
-            className="flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-[13px] hover:bg-panel"
+            className="flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-ui hover:bg-field"
           >
-            {siblings.length > 1 && (
+            {withSuite && (
               <span className="hidden max-w-[18ch] truncate text-muted xl:inline">
                 {suite.name}
                 <span className="text-faint"> /</span>
               </span>
             )}
-            <h1 className="min-w-0 truncate font-semibold">
-              {siblings.length > 1 ? shortName(entry) : entry.name}
-            </h1>
-            {position && (
-              <span className="font-mono text-2xs text-faint tnum">
-                {position.index + 1}/{position.count}
-              </span>
-            )}
+            <h1 className="min-w-0 truncate font-semibold">{withSuite ? short : entry.name}</h1>
             <ChevronDown className="size-3.5 shrink-0 text-faint" />
           </button>
         </MenuTrigger>
@@ -223,13 +224,13 @@ export function ModelMenu({
                   }
                 >
                   {suite.path && (
-                    <span className="w-5 shrink-0 pt-px text-right font-mono text-2xs text-faint tnum">
+                    <span className="w-5 shrink-0 pt-px text-right text-small text-faint tnum">
                       {i + 1}
                     </span>
                   )}
                   <span className="min-w-0">
                     <span className="block truncate font-medium">{shortName(model)}</span>
-                    <span className="line-clamp-2 text-2xs text-muted">{model.summary}</span>
+                    <span className="line-clamp-2 text-small text-muted">{model.summary}</span>
                   </span>
                 </MenuItem>
               );

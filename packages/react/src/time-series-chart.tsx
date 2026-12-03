@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactElement } from 'react';
 import type uPlot from 'uplot';
 import { decimate } from './decimate';
 import { formatNumber, humanize, seriesLabel, timeUnit } from './labels';
-import { DEFAULT_PALETTE } from './palette';
+import { seriesPalette } from './palette';
 import { readableOn, themeColor, useThemeVersion } from './theme';
 
 const HEIGHT_RATIO = 0.5;
@@ -71,8 +71,8 @@ export function seriesColors(
   background: string,
   text: string,
 ): string[] {
-  return spec.series.map((id, i) =>
-    readableOn(spec.colors?.[id] ?? DEFAULT_PALETTE[i % DEFAULT_PALETTE.length]!, background, text),
+  return seriesPalette(spec.series, spec.colors).map((color) =>
+    readableOn(color, background, text),
   );
 }
 
@@ -140,7 +140,7 @@ export function TimeSeriesChart({
     const grid = themeColor(container, '--ms-grid', themeColor(container, '--ms-border', '#ddd'));
     const surface = themeColor(container, '--ms-surface', '#fff');
     const accent = themeColor(container, '--ms-accent', '#2f6fd0');
-    const font = `11px ${themeColor(container, '--ms-font-mono', 'ui-monospace, monospace')}`;
+    const font = `12px ${themeColor(container, '--ms-font', 'system-ui, sans-serif')}`;
     const colors = seriesColors(spec, surface, strong);
     const [ghostLow, ghostHigh] = ghostExtent(ghost, spec.series);
     const measure = (): { width: number; height: number } => {
@@ -267,7 +267,7 @@ export function TimeSeriesChart({
               .map((mark) => ({ mark, px: u.valToPos(mark.period, 'x', true) }))
               .filter(({ px }) => px >= left && px <= left + width)
               .sort((a, b) => a.px - b.px);
-            context.font = `${10 * dpr}px ${themeColor(u.root, '--ms-font', 'system-ui, sans-serif')}`;
+            context.font = `${12 * dpr}px ${themeColor(u.root, '--ms-font', 'system-ui, sans-serif')}`;
             context.textBaseline = 'top';
             shown.forEach(({ mark, px }, i) => {
               context.strokeStyle = accent;

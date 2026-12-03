@@ -67,7 +67,7 @@ function Row({
       <div
         data-key={row.key}
         className={cn(
-          'group relative flex h-7 items-center gap-2 rounded-md pr-1 text-[13px]',
+          'group relative flex h-7 items-center gap-2 rounded-md pr-1 text-ui',
           row.key === subject ? 'bg-line' : 'hover:bg-line/50',
           selected && 'font-medium',
         )}
@@ -107,7 +107,7 @@ function Row({
           {reach === 'replaced' && (
             <Replace className="size-3 shrink-0 text-faint" aria-label="Has its own" />
           )}
-          <span className="min-w-0 shrink truncate text-xs text-faint" title={structure}>
+          <span className="min-w-0 shrink truncate text-small text-faint" title={structure}>
             {structure}
           </span>
           {severity !== undefined && (
@@ -174,9 +174,9 @@ export function Structure(props: StructureProps): ReactElement {
   };
 
   return (
-    <section aria-label="Structure" className="flex h-full flex-col bg-panel">
+    <section aria-label="Structure" className="flex h-full flex-col bg-bg">
       <header className="flex h-8 shrink-0 items-center gap-1 pr-2 pl-3">
-        <h2 className="caps min-w-0 flex-1 text-faint">Structure</h2>
+        <h2 className="min-w-0 flex-1 font-semibold">Structure</h2>
         {editor && <AddButton label="Add a scape" kinds={SCAPE_KINDS} onAdd={add} />}
       </header>
       <nav className="min-h-0 flex-1 overflow-auto px-2 pb-2 scrollbar-thin">

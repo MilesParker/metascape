@@ -86,10 +86,8 @@ function Tab({
         onDrop(event.currentTarget);
       }}
       className={cn(
-        'relative flex h-7 max-w-60 shrink-0 items-center gap-1.5 rounded-t-md border border-b-0 pr-1.5 pl-3 text-[13px]',
-        current
-          ? 'z-[1] border-line bg-stage text-fg'
-          : 'border-transparent text-muted hover:bg-line/40 hover:text-fg',
+        'relative flex max-w-60 shrink-0 items-stretch gap-1.5 pr-1.5 pl-2.5 text-ui',
+        current ? 'text-fg' : 'text-muted hover:text-fg',
         dragging?.key === tab.key && 'opacity-50',
       )}
     >
@@ -113,7 +111,8 @@ function Tab({
         role="tab"
         aria-selected={current}
         className={cn(
-          'flex min-w-0 items-center gap-1.5 text-left',
+          "relative flex min-w-0 items-center gap-1.5 text-left after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:content-['']",
+          current && 'after:bg-fg',
           (current || props.related.has(tab.key)) && 'font-medium',
         )}
         onClick={() => onSelect(tab.key)}
@@ -211,13 +210,12 @@ export function ActTabs(props: ActTabsProps): ReactElement {
   };
 
   return (
-    <div className="flex h-9 shrink-0 items-end bg-panel pl-3 shadow-[inset_0_-1px_0_var(--color-line)]">
-      <h2 className="caps mr-3 shrink-0 self-center text-faint">Acts</h2>
+    <div className="flex h-9 shrink-0 items-stretch bg-bg pl-1 shadow-[inset_0_-1px_0_var(--color-line)]">
       <div
         ref={strip}
         role="tablist"
         aria-label="Acts"
-        className="flex min-w-0 items-end overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
+        className="flex min-w-0 items-stretch overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
       >
         {rules.map((tab) => (
           <Tab
@@ -230,10 +228,7 @@ export function ActTabs(props: ActTabsProps): ReactElement {
           />
         ))}
         {styles.length > 0 && (
-          <span
-            className="mx-2 mb-1.5 h-4 w-px shrink-0 self-end bg-line-strong"
-            aria-hidden="true"
-          />
+          <span className="mx-2 h-4 w-px shrink-0 self-center bg-line-strong" aria-hidden="true" />
         )}
         {styles.map((tab) => (
           <Tab
@@ -249,7 +244,7 @@ export function ActTabs(props: ActTabsProps): ReactElement {
       {editor && agent !== undefined && (
         <AddButton
           key={agent}
-          className="mb-1 ml-1"
+          className="ml-1 self-center"
           label="Add a rule"
           kinds={[...(RECORD_KINDS['acts'] ?? []), 'style']}
           onAdd={add}

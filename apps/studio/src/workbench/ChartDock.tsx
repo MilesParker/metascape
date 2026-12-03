@@ -130,7 +130,7 @@ function ChartMenu({
       </PopoverTrigger>
       <PopoverContent className="w-[min(92vw,420px)] space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-muted">Show as</span>
+          <span className="text-small font-medium text-muted">Show as</span>
           <Segmented
             label="Chart type"
             value={choice.type}
@@ -156,9 +156,9 @@ function ChartMenu({
           />
         </div>
         <div className="max-h-72 overflow-auto rounded-md border border-line scrollbar-thin">
-          <table className="w-full text-xs">
+          <table className="w-full text-small">
             <caption className="sr-only">Series shown in {spec.title}</caption>
-            <thead className="sticky top-0 bg-raised">
+            <thead className="sticky top-0 bg-surface">
               <tr className="border-b border-line">
                 <th scope="col" className="px-2 py-1.5 text-left font-medium text-muted">
                   Measure
@@ -254,7 +254,7 @@ export function ChartCard({
       )}
     >
       <header className="flex h-8 shrink-0 items-center gap-1 pr-1 pl-3">
-        <h3 className="min-w-0 flex-1 truncate text-xs font-medium" title={spec.title}>
+        <h3 className="min-w-0 flex-1 truncate text-small font-medium" title={spec.title}>
           {spec.title}
         </h3>
         <ChartMenu session={session} view={view} />
@@ -334,10 +334,10 @@ export function ChartDock({ session }: { readonly session: Session }): ReactElem
   return (
     <div className="flex h-full min-h-0 flex-col bg-bg">
       <div className="flex h-9 shrink-0 items-center gap-2 border-b border-line px-3">
-        <h2 className="caps text-faint">Charts</h2>
+        <h2 className="font-semibold">Charts</h2>
         <div className="ml-auto flex items-center gap-3">
           {ghost && (
-            <label className="flex items-center gap-2 text-xs text-muted">
+            <label className="flex items-center gap-2 text-small text-muted">
               <Switch
                 checked={showGhost}
                 onCheckedChange={setShowGhost}

@@ -8,17 +8,17 @@
     "summary": "Two groups of citizens multiply and die, and the rebels among them attack the other group.",
     "views.agentView.legend": [
       {
-        "color": "#0000ff",
+        "color": "#3b7dd8",
         "label": "Quiet citizen, blue group",
         "mark": "agent"
       },
       {
-        "color": "#00ff00",
+        "color": "#3fa45b",
         "label": "Quiet citizen, green group",
         "mark": "agent"
       },
       {
-        "color": "#ff0000",
+        "color": "#d9483b",
         "label": "Active (rebelling) citizen",
         "mark": "agent"
       },
@@ -43,7 +43,7 @@
         "attribute": "state",
         "qualifier": "active",
         "label": "Active",
-        "color": "#ff0000"
+        "color": "#d9483b"
       },
       {
         "measure": "count",
@@ -51,7 +51,7 @@
         "attribute": "group",
         "qualifier": "blue",
         "label": "Blue",
-        "color": "#0000ff"
+        "color": "#3b7dd8"
       },
       {
         "measure": "count",
@@ -59,7 +59,7 @@
         "attribute": "group",
         "qualifier": "green",
         "label": "Green",
-        "color": "#00ff00"
+        "color": "#3fa45b"
       },
       {
         "measure": "count",
@@ -77,14 +77,14 @@
         "agent": ".",
         "attribute": "blueLegitimacy",
         "label": "Blue Legitimacy",
-        "color": "#0000ff"
+        "color": "#3b7dd8"
       },
       {
         "measure": "average",
         "agent": ".",
         "attribute": "greenLegitimacy",
         "label": "Green Legitimacy",
-        "color": "#00ff00"
+        "color": "#3fa45b"
       }
     ]
   }

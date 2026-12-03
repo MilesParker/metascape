@@ -598,21 +598,7 @@
             "colour": {
               "kind": "evaluate",
               "selected": "paint",
-              "function": "colorRGB",
-              "inputs": [
-                {
-                  "literal": 1,
-                  "type": "real"
-                },
-                {
-                  "literal": 0,
-                  "type": "real"
-                },
-                {
-                  "literal": 0,
-                  "type": "real"
-                }
-              ],
+              "function": "colorRed",
               "targets": ["fill"]
             },
             "fill": {
@@ -836,21 +822,7 @@
             "colour": {
               "kind": "evaluate",
               "selected": "paint",
-              "function": "colorRGB",
-              "inputs": [
-                {
-                  "literal": 1,
-                  "type": "real"
-                },
-                {
-                  "literal": 0.78,
-                  "type": "real"
-                },
-                {
-                  "literal": 0,
-                  "type": "real"
-                }
-              ],
+              "function": "colorOrange",
               "targets": ["fill"]
             },
             "fill": {
@@ -1074,21 +1046,7 @@
             "colour": {
               "kind": "evaluate",
               "selected": "paint",
-              "function": "colorRGB",
-              "inputs": [
-                {
-                  "literal": 0,
-                  "type": "real"
-                },
-                {
-                  "literal": 0,
-                  "type": "real"
-                },
-                {
-                  "literal": 1,
-                  "type": "real"
-                }
-              ],
+              "function": "colorBlue",
               "targets": ["fill"]
             },
             "fill": {

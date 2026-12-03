@@ -12,17 +12,17 @@
       "background": "#ffffff",
       "legend": [
         {
-          "color": "#ff0000",
+          "color": "#d9483b",
           "label": "Red bion",
           "mark": "agent"
         },
         {
-          "color": "#ffc800",
+          "color": "#e8833a",
           "label": "Orange bion",
           "mark": "agent"
         },
         {
-          "color": "#0000ff",
+          "color": "#3b7dd8",
           "label": "Blue bion",
           "mark": "agent"
         }

@@ -51,7 +51,10 @@ function useMediaQuery(query: string): boolean {
   return matches;
 }
 
-/** The selected agent or cell, at the top of the side panel. */
+/**
+ * The selected agent or cell, at the foot of the side panel: it takes its
+ * room from below, so the tabs and what they show stay where they are.
+ */
 function Inspector({ session }: { readonly session: Session }): ReactElement | null {
   const selection = useWorkbench((state) => state.selection);
   const select = useWorkbench((state) => state.select);
@@ -59,10 +62,10 @@ function Inspector({ session }: { readonly session: Session }): ReactElement | n
   return (
     <section
       aria-label="Inspector"
-      className="max-h-[45%] shrink-0 overflow-auto border-b border-line px-3 py-2 scrollbar-thin"
+      className="max-h-[45%] shrink-0 overflow-auto border-t border-line px-3 py-2 scrollbar-thin"
     >
       <header className="mb-1 flex items-center gap-1">
-        <h2 className="min-w-0 flex-1 truncate text-xs font-semibold">
+        <h2 className="min-w-0 flex-1 truncate text-small font-semibold">
           {agentTitle(selection.agent)}
         </h2>
         <Tip label="Close" keys="Esc">
@@ -81,7 +84,7 @@ function Inspector({ session }: { readonly session: Session }): ReactElement | n
   );
 }
 
-/** Parameters, Rules and About, with the inspector above them. */
+/** About, Parameters and Rules, with the inspector below them. */
 function Rail({ session }: { readonly session: Session }): ReactElement {
   const tab = useWorkbench((state) => state.railTab);
   const setTab = useWorkbench((state) => state.setRailTab);
@@ -102,19 +105,14 @@ function Rail({ session }: { readonly session: Session }): ReactElement {
   }, [session.entry.id, tab]);
 
   return (
-    <aside
-      ref={body}
-      aria-label="Model controls"
-      className="flex h-full min-h-0 flex-col border-l border-line bg-panel"
-    >
-      <Inspector session={session} />
+    <aside ref={body} aria-label="Model controls" className="flex h-full min-h-0 flex-col bg-bg">
       <Tabs
         value={tab}
         onValueChange={(next) => setTab(next as RailTab)}
         className="flex min-h-0 flex-1 flex-col"
       >
-        <div className="flex h-10 shrink-0 items-center gap-1 border-b border-line px-2">
-          <TabsList aria-label="Model controls">
+        <div className="flex h-10 shrink-0 items-stretch border-b border-line px-1.5">
+          <TabsList aria-label="Model controls" className="-mb-px">
             <TabsTrigger value="about">About</TabsTrigger>
             <TabsTrigger value="parameters">
               Parameters
@@ -154,6 +152,7 @@ function Rail({ session }: { readonly session: Session }): ReactElement {
           <RulesPanel controller={session.rules} />
         </TabsContent>
       </Tabs>
+      <Inspector session={session} />
     </aside>
   );
 }
@@ -177,7 +176,7 @@ function saveImage(session: Session): void {
   out.height = canvas.height;
   const context = out.getContext('2d');
   if (!context) return;
-  context.fillStyle = getComputedStyle(canvas).getPropertyValue('--stage') || '#111';
+  context.fillStyle = getComputedStyle(canvas).getPropertyValue('--bg') || '#111';
   context.fillRect(0, 0, out.width, out.height);
   context.drawImage(canvas, 0, 0);
   out.toBlob((blob) => {
@@ -341,7 +340,7 @@ function RailStrip({ onOpen }: { readonly onOpen: () => void }): ReactElement {
         type="button"
         onClick={onOpen}
         aria-label="Show panel"
-        className="flex h-full w-full items-center justify-center border-l border-line bg-panel text-faint hover:bg-line/50 hover:text-fg"
+        className="flex h-full w-full items-center justify-center bg-bg text-faint hover:bg-field hover:text-fg"
       >
         <ChevronLeft className="size-4" />
       </button>
@@ -420,7 +419,7 @@ function Workbench({
 
   const header = present ? (
     <header className="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-bg px-4">
-      <h1 className="max-w-[40%] shrink-0 truncate text-base font-semibold">{entry.name}</h1>
+      <h1 className="max-w-[40%] shrink-0 truncate text-large font-semibold">{entry.name}</h1>
       <Transport session={session} large />
       <Button size="sm" onClick={() => session.setPresent(false)}>
         <LogOut /> Stop presenting <span className="text-faint">Esc</span>
@@ -470,17 +469,18 @@ function Workbench({
     );
   }
 
+  // A hairline; the group keeps a wider area to drag, and the line shows it under the pointer.
   const separator = (vertical: boolean): ReactElement => (
     <Separator
       className={cn(
-        'bg-line transition-colors hover:bg-accent data-[separator=active]:bg-accent',
-        vertical ? 'w-1' : 'h-1',
+        'relative z-10 bg-line transition-colors data-[separator=active]:bg-accent data-[separator=active]:shadow-[0_0_0_1px_var(--accent)] data-[separator=focus]:bg-accent data-[separator=hover]:bg-accent data-[separator=hover]:shadow-[0_0_0_1px_var(--accent)]',
+        vertical ? 'w-px' : 'h-px',
       )}
     />
   );
 
   return (
-    <div className={cn('flex h-full flex-col', present && 'text-[15px]')}>
+    <div className={cn('flex h-full flex-col', present && 'text-large')}>
       {header}
       <Group orientation="horizontal" className="min-h-0 flex-1" id={`wb-h-${entry.id}`}>
         <Panel id="main" minSize="45%">

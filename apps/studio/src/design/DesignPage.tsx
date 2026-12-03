@@ -114,7 +114,7 @@ function removeActSteps(
 }
 
 const ID_INPUT =
-  'h-6 w-full min-w-0 rounded border border-line bg-surface px-1.5 font-mono text-xs text-fg focus:border-accent focus:outline-none';
+  'h-6 w-full min-w-0 rounded border border-line bg-surface px-1.5 font-mono text-small text-fg focus:border-accent focus:outline-none';
 
 /** An element's ID, to be renamed: a field at the element until Enter, Escape or leaving it. */
 function RenameBox({
@@ -133,7 +133,7 @@ function RenameBox({
   const id = path === '' ? (editor?.open.id ?? '') : path.slice(path.lastIndexOf('.') + 1);
   return (
     <div
-      className="fixed z-50 w-60 rounded-lg border border-line bg-raised p-2 shadow-pop"
+      className="fixed z-50 w-60 rounded-lg border border-line bg-surface p-2 shadow-pop"
       style={{ left: Math.max(8, Math.min(spot.x, innerWidth - 248)), top: spot.y + spot.h + 4 }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) onClose();
@@ -427,9 +427,11 @@ function Design({
         }}
       />
     ) : (
-      <div className="grid h-full place-items-center bg-stage text-muted">No acts</div>
+      <div className="grid h-full place-items-center bg-bg text-muted">No acts</div>
     );
-  const separator = 'bg-line transition-colors hover:bg-accent data-[separator=active]:bg-accent';
+  // A hairline; the group keeps a wider area to drag, and the line shows it under the pointer.
+  const separator =
+    'relative z-10 bg-line transition-colors data-[separator=active]:bg-accent data-[separator=active]:shadow-[0_0_0_1px_var(--accent)] data-[separator=focus]:bg-accent data-[separator=hover]:bg-accent data-[separator=hover]:shadow-[0_0_0_1px_var(--accent)]';
 
   return (
     <div className="flex h-full flex-col">
@@ -453,7 +455,7 @@ function Design({
                 onRemove={onRemove}
               />
             </Panel>
-            <Separator className={`h-1 ${separator}`} />
+            <Separator className={`h-px ${separator}`} />
             <Panel id="details" minSize="20%">
               <Details
                 key={subjectRow.key}
@@ -470,7 +472,7 @@ function Design({
             </Panel>
           </Group>
         </Panel>
-        <Separator className={`w-1 ${separator}`} />
+        <Separator className={`w-px ${separator}`} />
         <Panel id="acts" minSize="30%">
           <div className="flex h-full flex-col">
             <ActTabs

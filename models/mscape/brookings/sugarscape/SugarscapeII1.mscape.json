@@ -919,6 +919,52 @@
                   "type": "real"
                 }
               ],
+              "targets": ["sugarRed"]
+            },
+            "sugarRed": {
+              "kind": "evaluate",
+              "description": "Yellow is (227, 179, 65): each part goes up to its value over 255.",
+              "selected": "look",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "share"
+                },
+                {
+                  "literal": 0.8901960784313725,
+                  "type": "real"
+                }
+              ],
+              "targets": ["sugarGreen"]
+            },
+            "sugarGreen": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "share"
+                },
+                {
+                  "literal": 0.7019607843137254,
+                  "type": "real"
+                }
+              ],
+              "targets": ["sugarBlue"]
+            },
+            "sugarBlue": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "mul",
+              "inputs": [
+                {
+                  "evaluate": "share"
+                },
+                {
+                  "literal": 0.2549019607843137,
+                  "type": "real"
+                }
+              ],
               "targets": ["yellow"]
             },
             "yellow": {
@@ -927,13 +973,13 @@
               "function": "colorRGB",
               "inputs": [
                 {
-                  "evaluate": "share"
+                  "evaluate": "sugarRed"
                 },
                 {
-                  "evaluate": "share"
+                  "evaluate": "sugarGreen"
                 },
                 {
-                  "constant": "zero"
+                  "evaluate": "sugarBlue"
                 }
               ],
               "targets": ["square"]

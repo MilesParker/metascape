@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EPL-2.0
 /// <reference types="node" />
-import { RootScape } from '@metascape/engine';
+import { colors, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { ampFiles, readAmp } from '../amp-examples';
 import { checkMView } from '../mview/check';
@@ -457,6 +457,11 @@ describe('the Escape run files, run', () => {
       title: 'Status',
       series: ['individual.status.dead', 'individual.status.recovered'],
       labels: { 'individual.status.dead': 'Dead', 'individual.status.recovered': 'Well again' },
+      // As the individual's style draws each status.
+      colors: {
+        'individual.status.dead': colors.black,
+        'individual.status.recovered': colors.green,
+      },
     });
   });
 

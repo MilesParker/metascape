@@ -8,14 +8,19 @@ import { Button } from '../ui/button';
 import { Tip } from '../ui/primitives';
 import { Logo } from './Logo';
 
-/** The bar across the top of every page: the way home, the page's own items, and the theme. */
+/**
+ * The bar across the top of every page: the way home, the page's own items, and the theme.
+ * On the Library itself (`home`) the way home is the logo alone, since the page's heading names it.
+ */
 export function TopBar({
   children,
   actions,
+  home = false,
   className,
 }: {
   readonly children?: ReactNode;
   readonly actions?: ReactNode;
+  readonly home?: boolean;
   readonly className?: string;
 }): ReactElement {
   const toggleTheme = useTheme((state) => state.toggle);
@@ -29,10 +34,11 @@ export function TopBar({
       <Link
         to="/"
         search={{}}
-        className="flex items-center gap-2 rounded-md pr-1 text-[13px] font-medium text-muted hover:text-fg"
+        aria-label={home ? 'Library' : undefined}
+        className="flex items-center gap-2 rounded-md pr-1 text-ui font-medium text-muted hover:text-fg"
       >
         <Logo className="size-6" />
-        <span className="hidden xl:inline">Library</span>
+        {!home && <span className="hidden xl:inline">Library</span>}
       </Link>
       <div className="flex min-w-0 flex-1 items-center gap-2">{children}</div>
       <div className="flex items-center gap-1">

@@ -29,22 +29,22 @@ import {
   type Spot,
 } from './edit-ui';
 import { markText, type Mark } from './editor';
-import { LANE_W, layoutActs, type ActLayout, type PlacedAct } from './layout';
+import { BLOCK_W, LANE_W, layoutActs, type ActLayout, type PlacedAct } from './layout';
 import {
   blockHeight,
   FIELD_H,
   HEADER_H,
+  isReference,
   LINE_H,
   linesOf,
   NOTE_H,
   ofWidth,
   PAD_X,
   PAD_Y,
-  tokenWidth,
 } from './metrics';
 import { actKey, type ActOwner, type ElementKey, type ModelOutline } from './outline';
 import { actPath, actsPath, placeOf } from './paths';
-import type { Reading, Slot, Token } from './reading';
+import type { FieldType, Reading, Slot, Token } from './reading';
 import { relatedInGraph, type ModelReadings } from './relations';
 
 const SCOPE_COLOURS = 6;
@@ -164,19 +164,23 @@ function scopesOf(layout: ActLayout): {
 
 /**
  * How a field is marked by what it holds. Colour is kept for selection
- * scopes: a reference is a shape (a box, a pill), a value is plain text.
+ * scopes: every reference to a model element is a faint fill, its kind in
+ * the tooltip; an evaluate adds a heavy left edge, as a computed value.
+ * Values and functions are plain text.
  */
-const FIELD_FORMS: Readonly<Record<string, string>> = {
-  attribute: 'rounded-[3px] bg-field font-medium',
-  evaluate: 'rounded-[3px] border-l-[3px] border-muted/70 bg-field font-medium',
-  agent: 'rounded-full border border-line-strong bg-surface px-2',
-  space: 'rounded-full border border-dashed border-line-strong bg-surface px-2',
-  selection: 'rounded-full border bg-surface px-2 font-semibold',
-  act: 'rounded-[3px] border border-dotted border-line-strong',
-  option: 'italic',
-  constant: 'font-mono text-[11.5px] text-muted',
-  literal: 'font-mono text-[11.5px]',
-  function: 'font-medium',
+const REFERENCE = 'rounded-md bg-field px-1.5';
+const VALUE = 'rounded-md px-0.5';
+const FIELD_FORMS: Readonly<Record<FieldType, string>> = {
+  attribute: REFERENCE,
+  evaluate: `${REFERENCE} border-l-[3px] border-muted/70`,
+  agent: REFERENCE,
+  space: REFERENCE,
+  selection: REFERENCE,
+  act: REFERENCE,
+  option: VALUE,
+  constant: VALUE,
+  literal: VALUE,
+  function: VALUE,
 };
 
 /** A field's problems: the diagnostics whose path is at or below its place in the act. */
@@ -217,6 +221,7 @@ interface FieldActions {
 
 function Field({
   token,
+  width,
   id,
   colours,
   selection,
@@ -225,6 +230,7 @@ function Field({
   onSelect,
 }: {
   readonly token: Extract<Token, { kind: 'field' }>;
+  readonly width: number;
   readonly id: string;
   readonly colours: ReadonlyMap<string, number>;
   readonly selection: ElementKey | undefined;
@@ -238,33 +244,25 @@ function Field({
   const armed = editable && actions.armed === id;
   const edge = problemEdge(problems);
   const style: CSSProperties = {
-    width: tokenWidth(token),
+    width,
     height: FIELD_H,
-    ...(scoped && {
-      borderColor: 'var(--scope-line)',
-      background: 'var(--scope-field)',
-      color: 'var(--scope-text)',
-    }),
-    // A scoped reference is outlined in its scope's colour, whatever its form.
-    ...((scoped || edge) && {
-      boxShadow: [scoped && token.type !== 'selection' && 'inset 0 0 0 1px var(--scope-line)', edge]
-        .filter(Boolean)
-        .join(', '),
-    }),
+    // A reference read from a scope, or naming one, takes the same form in the scope's colour.
+    ...(scoped && { background: 'var(--scope-field)', color: 'var(--scope-text)' }),
+    ...(edge && { boxShadow: edge }),
   };
   const className = cn(
-    'flex shrink-0 items-center gap-1 overflow-hidden px-1.5 text-left text-xs whitespace-nowrap font-stretch-semi-condensed',
+    'flex shrink-0 items-center gap-1 overflow-hidden text-left text-ui whitespace-nowrap font-stretch-semi-condensed',
     FIELD_FORMS[token.type],
     scoped && `scope-${colour}`,
     ((token.element !== undefined && token.element === selection) || armed) &&
-      'outline-2 outline-offset-1 outline-fg',
+      'outline-2 outline-offset-1 outline-accent',
   );
   const title = [token.title, ...problems.map((p) => p.message)].join('\n');
   const content = (
     <>
       {token.of !== undefined && (
         <span
-          className="flex shrink-0 items-center gap-1 text-[10px] font-semibold opacity-80"
+          className="flex shrink-0 items-center gap-1 text-small font-semibold opacity-80"
           style={{ maxWidth: ofWidth(token) + 5 }}
         >
           <span className="min-w-0 truncate">{token.of}</span>
@@ -285,7 +283,12 @@ function Field({
   return (
     <button
       type="button"
-      className={cn(className, 'hover:brightness-[.96] dark:hover:brightness-125')}
+      className={cn(
+        className,
+        isReference(token.type)
+          ? 'hover:brightness-[.96] dark:hover:brightness-125'
+          : 'hover:bg-line/60',
+      )}
       style={style}
       title={title}
       onClick={(event) => {
@@ -304,6 +307,7 @@ function Field({
 
 function TokenView({
   token,
+  width,
   id,
   colours,
   selection,
@@ -312,6 +316,7 @@ function TokenView({
   onSelect,
 }: {
   readonly token: Token;
+  readonly width: number;
   readonly id: string;
   readonly colours: ReadonlyMap<string, number>;
   readonly selection: ElementKey | undefined;
@@ -324,6 +329,7 @@ function TokenView({
       return (
         <Field
           token={token}
+          width={width}
           id={id}
           colours={colours}
           selection={selection}
@@ -336,11 +342,11 @@ function TokenView({
       const editable = actions !== undefined && token.slot !== undefined;
       const here = problemsAt(problems, token.slot);
       const className = cn(
-        'shrink-0 text-center font-mono text-xs text-muted',
+        'shrink-0 text-center text-ui text-muted',
         editable && 'rounded hover:bg-line/60 hover:text-fg',
-        editable && actions.armed === id && 'outline-2 outline-offset-1 outline-fg',
+        editable && actions.armed === id && 'outline-2 outline-offset-1 outline-accent',
       );
-      const style = { width: tokenWidth(token), ...problemShadow(here) };
+      const style = { width, ...problemShadow(here) };
       const title = [token.title, ...here.map((p) => p.message)].filter(Boolean).join('\n');
       if (!editable)
         return (
@@ -366,7 +372,7 @@ function TokenView({
     }
     case 'word':
       return (
-        <span className="shrink-0 text-xs whitespace-nowrap text-muted font-stretch-semi-condensed">
+        <span className="shrink-0 text-ui whitespace-nowrap text-muted font-stretch-semi-condensed">
           {token.text}
         </span>
       );
@@ -375,7 +381,7 @@ function TokenView({
         return (
           <button
             type="button"
-            className="min-w-0 truncate rounded text-left text-[15px] font-semibold tracking-tight hover:bg-line/50"
+            className="min-w-0 truncate rounded text-left text-large font-semibold tracking-tight hover:bg-line/50"
             onClick={(event) => {
               event.stopPropagation();
               actions.onArm(id);
@@ -386,7 +392,7 @@ function TokenView({
           </button>
         );
       return (
-        <span className="min-w-0 truncate text-[15px] font-semibold tracking-tight">
+        <span className="min-w-0 truncate text-large font-semibold tracking-tight">
           {token.text}
         </span>
       );
@@ -411,6 +417,7 @@ function Block({
   onSelectionEdit,
   onTextEdit,
   onHandle,
+  ports,
   onLevel,
 }: {
   readonly act: PlacedAct;
@@ -429,6 +436,8 @@ function Block({
   readonly onSelectionEdit: (element: Element) => void;
   readonly onTextEdit: (element: Element) => void;
   readonly onHandle: (event: ReactPointerEvent<HTMLButtonElement>) => void;
+  /** Where the act's flows leave its bottom edge, from its left. */
+  readonly ports: readonly number[];
   /** Overrides the act, or removes its override; undefined where neither is open. */
   readonly onLevel: ((element: Element) => void) | undefined;
 }): ReactElement {
@@ -442,7 +451,7 @@ function Block({
   const selectionLabel = acting
     ? (outline.agents.get(owner.agent)?.label ?? owner.agent)
     : (selectionNode?.act.label ?? reading.selection);
-  const lines = linesOf(reading);
+  const lines = linesOf(reading, act.w);
   // What no field shows: the act's own problems, and those of fields not drawn.
   const slots = reading.tokens.flatMap((token) =>
     (token.kind === 'field' || token.kind === 'symbol') && token.slot ? [token.slot] : [],
@@ -450,6 +459,7 @@ function Block({
   const own = problems.filter((p) => !slots.some((slot) => problemsAt([p], slot).length > 0));
   const selectionEditable = actions !== undefined && !isRoot && 'selected' in node.act;
   const armedSelection = actions?.armed === `${node.id}/selected`;
+  const dashed = mark?.from !== undefined && !mark.changed;
   // The acting agent is named once, on the root. A scope is named by its region's
   // label, and outside it where the flow comes to it from another selection.
   const selectionShown =
@@ -467,11 +477,11 @@ function Block({
       data-act={node.id}
       aria-label={`${reading.kind} ${node.act.label ?? node.id}`}
       className={cn(
-        'group/block absolute flex flex-col rounded-md border bg-surface transition-[opacity,box-shadow] duration-150',
+        'group/block absolute flex flex-col rounded-md border bg-surface transition-opacity duration-150',
         isRoot ? 'border-line-strong' : 'border-line hover:border-line-strong',
-        mark?.from && !mark.changed && 'border-dashed',
+        dashed && 'border-dashed',
         selectionColour !== undefined && `scope-${selectionColour}`,
-        state === 'selected' && 'shadow-pop outline-2 outline-offset-2 outline-fg',
+        state === 'selected' && 'outline-2 outline-offset-1 outline-accent',
         state === 'related' && 'outline-[1.5px] outline-offset-1 outline-fg',
         state === 'dim' && 'opacity-65',
       )}
@@ -480,6 +490,8 @@ function Block({
         top: act.y,
         width: act.w,
         height: act.h,
+        // The selection is the ring alone; a dashed border still says where the act comes from.
+        ...(state === 'selected' && !dashed && { borderColor: 'transparent' }),
         padding: `${PAD_Y}px ${PAD_X}px ${PAD_Y}px ${PAD_X + 4}px`,
       }}
       onClick={(event) => {
@@ -527,19 +539,20 @@ function Block({
               aria-label={own.map((p) => p.message).join('; ')}
             />
           )}
-          <span className="caps shrink-0 text-fg/75">{reading.kind}</span>
+          <span className="shrink-0 text-small font-medium text-muted">{reading.kind}</span>
           {mark && <LevelTag mark={mark} active={state === 'selected'} />}
         </button>
         {(selectionShown || selectionEditable) && (
           <button
             type="button"
             className={cn(
-              'min-w-0 truncate rounded px-0.5 text-2xs font-stretch-semi-condensed',
+              'min-w-0 truncate rounded px-0.5 text-small font-stretch-semi-condensed',
               selectionColour !== undefined ? 'font-semibold' : 'text-muted',
               !selectionShown &&
+                state !== 'selected' &&
                 'opacity-0 group-hover/block:opacity-100 focus-visible:opacity-100',
               selectionEditable && 'hover:bg-line/50',
-              armedSelection && 'opacity-100 outline-2 outline-offset-1 outline-fg',
+              armedSelection && 'opacity-100 outline-2 outline-offset-1 outline-accent',
             )}
             style={selectionColour !== undefined ? { color: 'var(--scope-text)' } : undefined}
             title={acting ? `Acting agent · ${selectionLabel}` : `Selection · ${selectionLabel}`}
@@ -558,7 +571,7 @@ function Block({
       </div>
       {reading.note && (
         <div
-          className="truncate text-xs leading-4 text-muted italic font-stretch-semi-condensed"
+          className="truncate text-small leading-4 text-muted italic font-stretch-semi-condensed"
           style={{ height: NOTE_H }}
         >
           {reading.note}
@@ -566,13 +579,15 @@ function Block({
       )}
       {lines.map((line, i) => (
         <div key={i} className="flex items-center gap-1" style={{ height: LINE_H }}>
-          {line.map((token, j) => (
+          {line.map(({ token, width }, j) => (
             <TokenView
               key={j}
               id={`${node.id}/${i}/${j}`}
               token={token}
+              width={width}
               colours={colours}
-              selection={selection}
+              // A selected act's ring already marks it: its own name is not marked again.
+              selection={selection === key ? undefined : selection}
               problems={problems}
               actions={actions}
               onSelect={onSelect}
@@ -594,18 +609,32 @@ function Block({
           {mark?.overrides ? <Undo2 className="size-3" /> : <PenLine className="size-3" />}
         </button>
       )}
-      {actions && state === 'selected' && (
-        <button
-          type="button"
-          aria-label="Add or connect"
-          title="Add an act · drag to connect"
-          className="absolute -bottom-2.5 left-1/2 grid size-5 -translate-x-1/2 cursor-crosshair touch-none place-items-center rounded-full border border-line-strong bg-surface text-muted shadow-pop hover:text-fg"
-          onClick={(event) => event.stopPropagation()}
-          onPointerDown={onHandle}
-        >
-          <Plus className="size-3" />
-        </button>
-      )}
+      {/* Ports where the flows leave: a click adds an act after this one, a drag connects it to another. */}
+      {actions &&
+        ports.map((x) => (
+          <button
+            key={x}
+            type="button"
+            aria-label="Add or connect"
+            title="Add an act · drag to connect"
+            className={cn(
+              'group/port absolute grid size-[17px] -translate-x-1/2 cursor-crosshair touch-none place-items-center',
+              state !== 'selected' &&
+                'opacity-0 group-hover/block:opacity-100 focus-visible:opacity-100',
+            )}
+            // Centred on the bottom edge, outside the block's 1 px border.
+            style={{ left: x - 1, bottom: -9.5 }}
+            onClick={(event) => event.stopPropagation()}
+            onPointerDown={onHandle}
+          >
+            <span
+              className={cn(
+                'size-[9px] rounded-full border-[1.5px] bg-surface group-hover/port:scale-125 group-hover/port:border-accent group-hover/port:bg-accent',
+                state === 'selected' ? 'border-accent' : 'border-line-strong',
+              )}
+            />
+          </button>
+        ))}
     </div>
   );
 }
@@ -706,6 +735,28 @@ function Thumbnail({
   );
 }
 
+/**
+ * Where each act's flows leave its bottom edge, from its left: each line's
+ * start, or the centres of its lanes where it has none.
+ */
+function portsOf(layout: ActLayout): Map<FlowNode, number[]> {
+  const ports = new Map<FlowNode, number[]>();
+  for (const act of layout.acts.values()) {
+    const starts = layout.lines
+      .filter((l) => l.from === act.node)
+      .map((l) => l.points[0]![0] - act.x);
+    const xs =
+      starts.length > 0
+        ? starts
+        : Array.from({ length: act.hi - act.lo + 1 }, (_, i) => i * LANE_W + BLOCK_W / 2);
+    ports.set(
+      act.node,
+      [...new Set(xs)].sort((a, b) => a - b),
+    );
+  }
+  return ports;
+}
+
 const corners = (points: readonly (readonly [number, number])[]): string => {
   // Orthogonal lines with small rounded corners.
   const r = 5;
@@ -792,10 +843,14 @@ export function ActGraph({
   const rootKey = actKey(owner.key, rootId);
   const graphReadings = readings.graph(rootKey);
   const layout = useMemo(
-    () => layoutActs(owner.graph, rootId, (node) => blockHeight(graphReadings.get(node)!)),
+    () =>
+      layoutActs(owner.graph, rootId, (node, width) =>
+        blockHeight(graphReadings.get(node)!, width),
+      ),
     [owner, rootId, graphReadings],
   );
   const { scopes, colours, marks } = useMemo(() => scopesOf(layout), [layout]);
+  const ports = useMemo(() => portsOf(layout), [layout]);
   const shownSelection = selection === rootKey ? undefined : selection;
   const related = useMemo(
     () => relatedInGraph(owner, graphReadings, shownSelection),
@@ -896,13 +951,17 @@ export function ActGraph({
     const box = content.current?.getBoundingClientRect();
     if (!box) return;
     const start = { x: event.clientX, y: event.clientY };
+    // The new line leaves from the port's centre.
+    const port = handle.getBoundingClientRect();
+    const x0 = port.left + port.width / 2 - box.left;
+    const y0 = port.top + port.height / 2 - box.top;
     let moved = false;
     const move = (e: PointerEvent) => {
       if (!moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 4) moved = true;
       if (moved)
         setDrag({
-          x0: start.x - box.left,
-          y0: start.y - box.top,
+          x0,
+          y0,
           x: e.clientX - box.left,
           y: e.clientY - box.top,
         });
@@ -944,7 +1003,7 @@ export function ActGraph({
     <div className="relative h-full min-h-0">
       <div
         ref={scroller}
-        className="h-full overflow-auto bg-stage scrollbar-thin"
+        className="h-full overflow-auto bg-bg scrollbar-thin"
         onClick={() => {
           setArmed(undefined);
           onLine(undefined);
@@ -983,7 +1042,7 @@ export function ActGraph({
                 markerHeight="7"
                 orient="auto-start-reverse"
               >
-                <path d="M0,0 L8,4 L0,8 z" className="fill-fg" />
+                <path d="M0,0 L8,4 L0,8 z" className="fill-accent" />
               </marker>
             </defs>
             {scopes.flatMap((scope) =>
@@ -1002,6 +1061,7 @@ export function ActGraph({
               )),
             )}
             {layout.lines.map((l) => {
+              // The selected line, and the flows of the selected act, are in the accent.
               const chosen = shownLine?.from === l.from.id && shownLine.to === l.to.id;
               const strong =
                 chosen ||
@@ -1012,8 +1072,8 @@ export function ActGraph({
                   <path
                     d={d}
                     fill="none"
-                    className={strong ? 'stroke-fg' : 'stroke-line-strong'}
-                    strokeWidth={chosen ? 2.5 : strong ? 2 : 1.5}
+                    className={strong ? 'stroke-accent' : 'stroke-line-strong'}
+                    strokeWidth={chosen ? 2.5 : 1.5}
                     markerEnd={`url(#${strong ? 'act-arrow-strong' : 'act-arrow'})`}
                   />
                   {editor && (
@@ -1040,7 +1100,7 @@ export function ActGraph({
                 y1={drag.y0}
                 x2={drag.x}
                 y2={drag.y}
-                className="stroke-fg"
+                className="stroke-accent"
                 strokeWidth={1.5}
                 strokeDasharray="4 3"
               />
@@ -1053,7 +1113,7 @@ export function ActGraph({
                 key={scope.node.id}
                 className={cn(
                   `scope-${scope.colour}`,
-                  'pointer-events-none absolute truncate text-2xs font-semibold tracking-wide font-stretch-semi-condensed',
+                  'pointer-events-none absolute truncate text-small font-semibold tracking-wide font-stretch-semi-condensed',
                 )}
                 style={{
                   left: box.x + 10,
@@ -1096,6 +1156,7 @@ export function ActGraph({
                 setEditing({ kind: 'text', node: act.node, spot: spotOf(element) })
               }
               onHandle={onHandle(act.node)}
+              ports={ports.get(act.node) ?? []}
               onLevel={levelAction(act.node)}
             />
           ))}
@@ -1105,7 +1166,7 @@ export function ActGraph({
               title={mark.title}
               className={cn(
                 `scope-${mark.colour}`,
-                'pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-full border bg-surface px-2 text-[10.5px] leading-[15px] font-semibold',
+                'pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-full border bg-surface px-2 text-small leading-[15px] font-semibold',
               )}
               style={{
                 left: mark.x,
@@ -1126,7 +1187,7 @@ export function ActGraph({
                 type="button"
                 aria-label="Add an act between"
                 title="Add an act between"
-                className="grid size-5 place-items-center text-muted hover:bg-panel hover:text-fg"
+                className="grid size-5 place-items-center text-muted hover:bg-field hover:text-fg"
                 onClick={(event) => {
                   event.stopPropagation();
                   setEditing({
@@ -1143,7 +1204,7 @@ export function ActGraph({
                 type="button"
                 aria-label="Remove the line"
                 title="Remove the line"
-                className="grid size-5 place-items-center border-l border-line text-muted hover:bg-panel hover:text-fg"
+                className="grid size-5 place-items-center border-l border-line text-muted hover:bg-field hover:text-fg"
                 onClick={(event) => {
                   event.stopPropagation();
                   const outcome = attempt(editor, spotOf(event.currentTarget), {

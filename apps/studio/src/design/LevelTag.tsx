@@ -36,7 +36,7 @@ export function LevelTag({
     <span
       role={active ? 'link' : undefined}
       className={cn(
-        'flex max-w-[40%] min-w-0 shrink items-center gap-0.5 rounded text-2xs',
+        'flex max-w-[40%] min-w-0 shrink items-center gap-0.5 rounded text-small',
         mark.from ? 'text-faint' : 'text-accent',
         active && 'cursor-pointer hover:text-fg hover:underline',
       )}

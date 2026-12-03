@@ -28,13 +28,13 @@ export function LibraryPage(): ReactElement {
 
   return (
     <div className="flex h-full flex-col">
-      <TopBar />
+      <TopBar home />
       <main className="flex-1 overflow-y-auto scrollbar-thin">
         <div className="mx-auto max-w-[1400px] px-4 pb-24 sm:px-8">
           <header className="flex flex-wrap items-end gap-x-8 gap-y-4 pt-8 pb-6 sm:pt-10">
             <div className="min-w-0 flex-1">
-              <h1 className="text-[28px] leading-tight font-semibold tracking-tight">Library</h1>
-              <p className="mt-1 text-[13px] text-muted">
+              <h1 className="text-title leading-tight font-semibold tracking-tight">Library</h1>
+              <p className="mt-1 text-ui text-muted">
                 {listedModels.length} agent-based models in {listedSuites.length} suites, from
                 Ascape, Eclipse AMP, the Brookings Institution and Metascape.
               </p>
@@ -66,7 +66,7 @@ export function LibraryPage(): ReactElement {
                 }}
                 placeholder="Search names, topics, authors"
                 aria-label="Search models"
-                className="h-9 w-full rounded-md border border-line-strong/70 bg-surface pr-10 pl-9 text-sm placeholder:text-faint focus:border-accent focus:outline-none"
+                className="h-9 w-full rounded-md border border-line-strong/70 bg-surface pr-10 pl-9 text-ui placeholder:text-faint focus:border-accent focus:outline-none"
               />
               <Kbd className="absolute top-1/2 right-2.5 -translate-y-1/2">/</Kbd>
             </div>

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { colors, toCss, type Color } from '@metascape/engine';
+import { colors, type Color } from '@metascape/engine';
 
 /** Colours given to series in order when a spec does not choose its own. */
 export const DEFAULT_PALETTE: readonly Color[] = [
@@ -15,11 +15,17 @@ export const DEFAULT_PALETTE: readonly Color[] = [
   colors.gray,
 ];
 
-/** The CSS colour for the series with this id and position: from the spec, else the palette. */
-export function seriesColor(
+/**
+ * The colour of each series of a chart: the one the spec chooses, else the
+ * palette's for its position, from the palette colours no series of the chart
+ * is given.
+ */
+export function seriesPalette(
+  series: readonly string[],
   chosen: Readonly<Record<string, Color>> | undefined,
-  id: string,
-  index: number,
-): string {
-  return toCss(chosen?.[id] ?? DEFAULT_PALETTE[index % DEFAULT_PALETTE.length]!);
+): Color[] {
+  const taken = new Set(series.flatMap((id) => chosen?.[id] ?? []));
+  const free = DEFAULT_PALETTE.filter((color) => !taken.has(color));
+  const palette = free.length > 0 ? free : DEFAULT_PALETTE;
+  return series.map((id, i) => chosen?.[id] ?? palette[i % palette.length]!);
 }

@@ -10,7 +10,7 @@
       "space": "lattice",
       "legend": [
         {
-          "color": "#ff0000",
+          "color": "#d9483b",
           "label": "Agent",
           "mark": "agent"
         },
@@ -23,11 +23,11 @@
           "label": "Some spice"
         },
         {
-          "color": "#ffff00",
+          "color": "#e3b341",
           "label": "Most sugar"
         },
         {
-          "color": "#808000",
+          "color": "#725a21",
           "label": "Some sugar"
         },
         {

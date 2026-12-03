@@ -12,19 +12,19 @@
         "measure": "count",
         "agent": "red",
         "label": "Red",
-        "color": "#ff0000"
+        "color": "#d9483b"
       },
       {
         "measure": "count",
         "agent": "orange",
         "label": "Orange",
-        "color": "#ffc800"
+        "color": "#e8833a"
       },
       {
         "measure": "count",
         "agent": "blue",
         "label": "Blue",
-        "color": "#0000ff"
+        "color": "#3b7dd8"
       }
     ]
   }

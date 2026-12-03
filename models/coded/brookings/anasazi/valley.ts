@@ -16,6 +16,7 @@
 import {
   type Array2D,
   CellOccupant,
+  colors,
   type Color,
   HostCell,
   LatticeRanks,
@@ -36,17 +37,20 @@ import {
 } from './data/decode';
 import { gaussian, javaInt } from './java-random';
 
-/** java.awt.Color constants used by the legacy draw features. */
+/**
+ * java.awt.Color constants used by the legacy draw features: the engine's tuned set where it has
+ * the colour, Java's values otherwise.
+ */
 export const AWT = {
   white: rgb(255, 255, 255),
   black: rgb(0, 0, 0),
-  red: rgb(255, 0, 0),
-  green: rgb(0, 255, 0),
-  blue: rgb(0, 0, 255),
-  yellow: rgb(255, 255, 0),
+  red: colors.red,
+  green: colors.green,
+  blue: colors.blue,
+  yellow: colors.yellow,
   pink: rgb(255, 175, 175),
-  orange: rgb(255, 200, 0),
-  gray: rgb(128, 128, 128),
+  orange: colors.orange,
+  gray: colors.gray,
   lightGray: rgb(192, 192, 192),
   cyan: rgb(0, 255, 255),
 } as const satisfies Record<string, Color>;

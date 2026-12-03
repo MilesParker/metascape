@@ -100,7 +100,7 @@ function Legend({ spec }: { readonly spec: ViewSpec }): ReactElement | null {
   const legend = useMemo(() => legendOf(spec), [spec]);
   if (!legend?.declared) return null;
   return (
-    <ul className="max-h-full min-w-0 space-y-1 overflow-auto p-2 text-xs scrollbar-thin">
+    <ul className="max-h-full min-w-0 space-y-1 overflow-auto p-2 text-small scrollbar-thin">
       {legend.entries.map((entry, i) => (
         <li key={i} className="flex items-center gap-2">
           <span
@@ -171,7 +171,10 @@ function StageTile({
       }}
     >
       <header className="flex h-8 shrink-0 items-center gap-1 px-2">
-        <h3 className="min-w-0 flex-1 truncate text-xs font-medium text-muted" title={spec.title}>
+        <h3
+          className="min-w-0 flex-1 truncate text-small font-medium text-muted"
+          title={spec.title}
+        >
           {spec.title}
           {spec.type === 'grid' && latticeOf(spec).height === 1 && (
             <span className="ml-2 text-faint">· one row per {timeUnit(root).singular}</span>
@@ -259,7 +262,7 @@ function HoverCard({
   const top = hover.y + 14 + height > bounds.height ? hover.y - 14 - height : hover.y + 14;
   return (
     <div
-      className="pointer-events-none absolute z-20 w-52 rounded-md border border-line bg-raised/95 px-2.5 py-2 text-xs shadow-pop backdrop-blur"
+      className="pointer-events-none absolute z-20 w-52 rounded-md border border-line bg-surface/95 px-2.5 py-2 text-small shadow-pop backdrop-blur"
       style={{ left: Math.max(4, left), top: Math.max(4, top) }}
     >
       <p className="mb-1 font-medium">{agentTitle(hover.agent)}</p>
@@ -267,7 +270,7 @@ function HoverCard({
         {rows.map((row) => (
           <div key={row.key} className="contents">
             <dt className="truncate text-muted">{row.label}</dt>
-            <dd className="text-right font-mono tnum">{row.value}</dd>
+            <dd className="text-right tnum">{row.value}</dd>
           </div>
         ))}
       </dl>
@@ -289,9 +292,9 @@ export function InspectorBody({
   return (
     <>
       {!agent.alive && (
-        <p className="mb-2 rounded bg-warn-soft px-2 py-1 text-2xs">Gone; last values shown.</p>
+        <p className="mb-2 rounded bg-warn-soft px-2 py-1 text-small">Gone; last values shown.</p>
       )}
-      <table className="w-full text-xs" data-frame={session.frame}>
+      <table className="w-full text-small" data-frame={session.frame}>
         <caption className="sr-only">{agentTitle(agent)}</caption>
         <tbody>
           {rows.map((row) => (
@@ -299,7 +302,7 @@ export function InspectorBody({
               <th scope="row" className="py-1 pr-3 text-left font-normal text-muted">
                 {row.label}
               </th>
-              <td className="py-1 text-right font-mono tnum">{row.value}</td>
+              <td className="py-1 text-right tnum">{row.value}</td>
             </tr>
           ))}
         </tbody>
@@ -340,7 +343,7 @@ export function Stage({ session }: { readonly session: Session }): ReactElement 
     <div
       ref={stageRef}
       data-stage
-      className="relative h-full min-h-0 overflow-hidden bg-stage"
+      className="relative h-full min-h-0 overflow-hidden bg-bg"
       onPointerLeave={() => useWorkbench.getState().setHover(undefined)}
     >
       {chartsOnly ? (

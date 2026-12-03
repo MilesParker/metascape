@@ -4,7 +4,7 @@
 // Original: Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.
 // All rights reserved. Used under the BSD license in LICENSES/brookings-models-license.txt.
 // This port: Copyright (c) 2026 Miles Parker and contributors, under EPL-2.0.
-import { type Color, defineModel, int, type Model, real, rgb } from '@metascape/engine';
+import { colors, type Color, defineModel, int, type Model, real, rgb } from '@metascape/engine';
 import {
   actionSettings,
   buildActionModel,
@@ -19,12 +19,12 @@ const LABELS = ['.6', '.5', '.4', '.9', '.8', '.7'];
 
 /** Chart colours of the legacy ABCDEF charts: blue, green, red, orange, cyan, magenta per series. */
 const CHART_COLORS: readonly Color[] = [
-  rgb(255, 0, 0),
-  rgb(0, 255, 0),
-  rgb(0, 0, 255),
+  colors.red,
+  colors.green,
+  colors.blue,
   rgb(255, 0, 255),
   rgb(0, 255, 255),
-  rgb(255, 200, 0),
+  colors.orange,
 ];
 
 const DESCRIPTION =

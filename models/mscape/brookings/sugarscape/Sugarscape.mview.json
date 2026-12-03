@@ -9,9 +9,9 @@
       "description": "The lattice from above. The colours come from the styles of the model: cells shade from black to yellow with their sugar, and agents are red.",
       "space": "lattice",
       "legend": [
-        { "color": "#ff0000", "label": "Agent", "mark": "agent" },
-        { "color": "#ffff00", "label": "Most sugar" },
-        { "color": "#808000", "label": "Some sugar" },
+        { "color": "#d9483b", "label": "Agent", "mark": "agent" },
+        { "color": "#e3b341", "label": "Most sugar" },
+        { "color": "#725a21", "label": "Some sugar" },
         { "color": "#000000", "label": "No sugar" }
       ]
     },

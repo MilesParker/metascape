@@ -72,15 +72,15 @@
               "function": "colorRGB",
               "inputs": [
                 {
-                  "literal": 0,
+                  "literal": 0.24705882352941178,
                   "type": "real"
                 },
                 {
-                  "literal": 1,
+                  "literal": 0.6431372549019608,
                   "type": "real"
                 },
                 {
-                  "literal": 0,
+                  "literal": 0.3568627450980392,
                   "type": "real"
                 }
               ],

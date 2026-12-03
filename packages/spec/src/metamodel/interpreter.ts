@@ -60,7 +60,7 @@ import {
   stopConditions,
   type RunSpecLookup,
 } from '../runspec/runs';
-import type { RunSpec } from '../runspec/types';
+import type { Measurement, RunSpec } from '../runspec/types';
 import { assertValidModel } from './check';
 import { UnsafeNameError } from './codegen/emit';
 import { generateBehaviour } from './codegen/generate';
@@ -85,6 +85,7 @@ import {
   type MethodFunction,
   type MethodImplementations,
 } from './method';
+import { stateColors } from './style-colors';
 import { isValueMethod, valueMethodFunction, valueMethodImplementation } from './value-method';
 import {
   ContinuousInstance,
@@ -323,9 +324,11 @@ function chartSpec(model: Model, chart: ChartView, viewId: string): ViewSpec {
       isFormulaSeries(m) ? m.label : (m.label ?? measurementLabel(model, m)),
     ]),
   );
-  const colored = chart.series.flatMap((m, i) =>
-    m.color === undefined ? [] : [[ids[i]!, colorOf(m.color)] as const],
-  );
+  const colored = chart.series.flatMap((m, i) => {
+    if (m.color !== undefined) return [[ids[i]!, colorOf(m.color)] as const];
+    const state = isFormulaSeries(m) ? undefined : stateColorOf(model, m);
+    return state === undefined ? [] : [[ids[i]!, state] as const];
+  });
   const common = {
     title: chart.title,
     series: ids,
@@ -407,6 +410,20 @@ function histogramSpec(viewId: string, histogram: HistogramView): ViewSpec {
 
 /** A colour written `#rrggbb`. */
 const colorOf = (text: string): Color => Number.parseInt(text.slice(1), 16);
+
+/**
+ * The colour of a series that counts an option of a state attribute, as the
+ * agent's style draws that option; undefined if the style does not colour it
+ * in a way that can be read from its flow.
+ */
+function stateColorOf(model: Model, m: Measurement): Color | undefined {
+  if (m.measure !== 'count' || m.attribute === undefined || typeof m.qualifier !== 'string') {
+    return undefined;
+  }
+  const agent = agentAt(model, m.agent);
+  const ref = m.agent === '.' || m.agent === model.id ? m.attribute : `${m.agent}.${m.attribute}`;
+  return agent && stateColors(agent, ref)?.get(m.qualifier);
+}
 
 /**
  * What an mview gives an engine model besides its charts: its summary, its

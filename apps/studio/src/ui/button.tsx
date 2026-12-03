@@ -5,17 +5,17 @@ import { cn } from '../lib/cn';
 
 const variants = {
   default:
-    'bg-raised text-fg border border-line hover:border-line-strong hover:bg-panel shadow-[0_1px_0_oklch(0_0_0/0.03)]',
+    'bg-surface text-fg border border-line hover:border-line-strong hover:bg-field shadow-[0_1px_0_oklch(0_0_0/0.03)]',
   primary: 'bg-accent text-accent-fg border border-transparent hover:brightness-110',
   ghost: 'text-muted hover:text-fg hover:bg-accent-soft/60 border border-transparent',
-  subtle: 'bg-panel text-fg border border-transparent hover:bg-line/60',
+  subtle: 'bg-field text-fg border border-transparent hover:bg-line/60',
   warn: 'bg-warn-soft text-fg border border-warn/50 hover:border-warn',
 } as const;
 
 const sizes = {
-  sm: 'h-7 px-2.5 text-xs gap-1.5',
-  md: 'h-8 px-3 text-[13px] gap-2',
-  lg: 'h-10 px-4 text-sm gap-2',
+  sm: 'h-7 px-2.5 text-small gap-1.5',
+  md: 'h-8 px-3 text-ui gap-2',
+  lg: 'h-10 px-4 text-ui gap-2',
   icon: 'h-8 w-8 justify-center',
   'icon-sm': 'h-7 w-7 justify-center',
   'icon-lg': 'h-11 w-11 justify-center',

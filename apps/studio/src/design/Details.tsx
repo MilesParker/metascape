@@ -21,7 +21,15 @@ import {
   type ElementKey,
   type ModelOutline,
 } from './outline';
-import { AddButton, Choose, FIELD_GRID, FieldRow, INPUT, LevelControl } from './panel-ui';
+import {
+  AddButton,
+  Choose,
+  FIELD_GRID,
+  FIELD_NAME,
+  FieldRow,
+  LevelControl,
+  VALUE,
+} from './panel-ui';
 import { agentPath, pathOfKey, placeOf } from './paths';
 import type { ScapeRow, Scapes } from './scapes';
 import { newAttribute, newSpace, RECORD_KINDS } from './new-element';
@@ -89,10 +97,10 @@ function Extends({ agent }: { readonly agent: string }): ReactElement | null {
   if (!where) return null;
   return (
     <div className={FIELD_GRID}>
-      <span className="truncate pt-1 text-xs text-muted">Extends</span>
+      <span className={cn(FIELD_NAME, 'text-muted')}>Extends</span>
       <button
         type="button"
-        className="h-6 min-w-0 truncate text-left text-xs text-fg hover:underline"
+        className="h-6 min-w-0 truncate text-left text-small text-fg hover:underline"
         title={where.title ?? where.label}
         onClick={() => goTo?.(where)}
       >
@@ -121,7 +129,7 @@ function NameField({
     <FieldRow label={label} field={join(path, field)}>
       <TextField
         label={label}
-        className={INPUT}
+        className={VALUE}
         value={value}
         onCommit={(text, element) => run(element, textEdit(path, field, text, had))}
       />
@@ -188,7 +196,7 @@ function ListAspects({
       {!abstract && (
         // A new space is the scape's own, whatever level the agent type is from.
         <div className={FIELD_GRID}>
-          <span className="truncate pt-1 text-xs text-muted">Kind</span>
+          <span className={cn(FIELD_NAME, 'text-muted')}>Kind</span>
           <Choose
             label="Kind"
             value="list"
@@ -237,7 +245,7 @@ function Cells({
       <div className="flex items-center gap-1">
         <TextField
           label="Cells"
-          className={INPUT}
+          className={VALUE}
           value={cellAgent.label}
           disabled={editor?.locked(labelPath) === true}
           onCommit={(text, element) =>
@@ -312,7 +320,7 @@ function Occupants({
       {occupants.map((agent) => (
         <span
           key={agent}
-          className="group/token flex h-5 items-center gap-0.5 rounded bg-line/70 pr-0.5 pl-1.5 text-xs"
+          className="group/token flex h-5 items-center gap-0.5 rounded bg-line/70 pr-0.5 pl-1.5 text-small"
         >
           <button type="button" className="hover:underline" onClick={() => onPick(agentKey(agent))}>
             {scapeLabel(outline, agent)}
@@ -378,7 +386,7 @@ function Flag({
   const run = useRun();
   return (
     <FieldRow label="" field={`${path}.${field}`}>
-      <label className="flex h-6 items-center gap-1.5 text-xs">
+      <label className="flex h-6 items-center gap-1.5 text-small">
         <input
           type="checkbox"
           checked={checked}
@@ -416,10 +424,10 @@ function SizeNames({
         const attribute = space.attributes?.[id];
         return (
           <Fragment key={i}>
-            {i > 0 && <span className="text-xs text-faint">×</span>}
+            {i > 0 && <span className="text-small text-faint">×</span>}
             <TextField
               label={ids.length > 1 ? `${label} ${i + 1}` : label}
-              className={INPUT}
+              className={VALUE}
               value={attribute?.label ?? id}
               onCommit={(text, element) =>
                 run(
@@ -541,7 +549,7 @@ function SpaceAspects({
           </FieldRow>
           <FieldRow label="Border" field={`${path}.borderRule`}>
             {typeof space.borderRule === 'object' ? (
-              <span className="block truncate pt-1 text-xs">
+              <span className="block truncate px-1.5 pt-[3px]">
                 periodic while{' '}
                 {space.attributes?.[space.borderRule.periodic]?.label ?? space.borderRule.periodic}
               </span>
@@ -648,7 +656,7 @@ function AttributeRow({
         <fieldset disabled={locked} className="flex min-w-0 flex-1 items-center gap-1.5">
           <TextField
             label="Name"
-            className={cn(INPUT, related && 'font-medium')}
+            className={cn(VALUE, related && 'font-medium')}
             value={info.label}
             onCommit={(text, element) =>
               run(element, textEdit(path, 'label', text, decl.label !== undefined))
@@ -657,7 +665,7 @@ function AttributeRow({
           {mark && <LevelTag mark={mark} active={selected} compact />}
           <Choose
             label="Type"
-            className={cn(INPUT, 'w-20 shrink-0')}
+            className="w-20 shrink-0"
             value={decl.type}
             options={TYPES.map((type) => ({ value: type, label: type }))}
             onChange={(type, element) =>
@@ -685,12 +693,15 @@ function AttributeRow({
         </span>
       </div>
       {decl.type === 'state' && (
-        <fieldset disabled={locked} className="mt-0.5 space-y-0.5 pr-[106px] pl-5">
+        <fieldset
+          disabled={locked}
+          className="mt-0.5 ml-2.5 border-l border-line pr-[106px] pl-1.5"
+        >
           {Object.entries(decl.options).map(([option, value]) => (
             <div key={option} className="flex items-center gap-1" title={option}>
               <TextField
                 label={`Option ${value.label ?? option}`}
-                className={INPUT}
+                className={VALUE}
                 value={value.label ?? option}
                 onCommit={(text, element) =>
                   run(
@@ -755,9 +766,9 @@ export function Details(props: DetailsProps): ReactElement {
   };
 
   return (
-    <section aria-label="Details" className="flex h-full flex-col bg-panel">
+    <section aria-label="Details" className="flex h-full flex-col bg-bg">
       <header className="flex h-8 shrink-0 items-center gap-1 pr-2 pl-3">
-        <h2 className="caps min-w-0 flex-1 text-faint">Details</h2>
+        <h2 className="min-w-0 flex-1 font-semibold">Details</h2>
         {editor && agent !== undefined && (
           <AddButton
             key={row.key}

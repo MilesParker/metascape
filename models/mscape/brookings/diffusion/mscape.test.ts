@@ -125,7 +125,8 @@ describe('Diffusion, as mscape models', () => {
   });
 
   it('draws each action in its colour, or in a grey in black and white', () => {
-    const colours = [0xff0000, 0x00ff00, 0x0000ff, 0xff00ff, 0x00ffff, 0xffc800];
+    // The tuned red, green, blue and orange; Java's magenta and cyan.
+    const colours = [0xd9483b, 0x3fa45b, 0x3b7dd8, 0xff00ff, 0x00ffff, 0xe8833a];
     const greys = [0xffffff, 0x808080, 0x000000, 0xc0c0c0, 0x404040, 0xe0e0e0];
     const options = ['a', 'b', 'c', 'd', 'e', 'f'];
     for (const [model, expected] of [

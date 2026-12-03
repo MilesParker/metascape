@@ -12,11 +12,11 @@ export function WorkbenchPending(): ReactElement {
   return (
     <div className="flex h-full flex-col">
       <TopBar />
-      <div className="grid flex-1 place-items-center bg-stage">
+      <div className="grid flex-1 place-items-center bg-bg">
         {entry && (
           <div className="flex flex-col items-center gap-4 opacity-80">
             <Thumb model={entry} className="size-56 animate-pulse rounded-xl" />
-            <p className="text-sm text-muted">Loading {entry.name}…</p>
+            <p className="text-ui text-muted">Loading {entry.name}…</p>
           </div>
         )}
       </div>
@@ -30,7 +30,7 @@ export function WorkbenchError({ error }: ErrorComponentProps): ReactElement {
       <TopBar />
       <div className="grid flex-1 place-items-center p-8 text-center">
         <div>
-          <h1 className="text-lg font-semibold">Could not open the model</h1>
+          <h1 className="text-title font-semibold">Could not open the model</h1>
           <p className="mt-2 max-w-prose text-muted">
             {error instanceof Error ? error.message : String(error)}
           </p>

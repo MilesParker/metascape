@@ -20,9 +20,9 @@ export function CommandPalette(): ReactElement {
   );
   const groups = [...new Set(commands.map((c) => c.group))];
   const item =
-    'flex cursor-default items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] text-fg data-[selected=true]:bg-accent-soft [&_svg]:size-4 [&_svg]:text-muted';
+    'flex cursor-default items-center gap-2.5 rounded-md px-2.5 py-2 text-ui text-fg data-[selected=true]:bg-accent-soft [&_svg]:size-4 [&_svg]:text-muted';
   const heading =
-    '[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:caps [&_[cmdk-group-heading]]:text-faint';
+    '[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-small [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted';
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -34,7 +34,7 @@ export function CommandPalette(): ReactElement {
             <Command.Input
               autoFocus
               placeholder="Command or model"
-              className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-faint"
+              className="h-12 flex-1 bg-transparent text-ui outline-none placeholder:text-faint"
             />
             <Kbd>Esc</Kbd>
           </div>
@@ -79,7 +79,7 @@ export function CommandPalette(): ReactElement {
                 >
                   <Boxes />
                   <span className="min-w-0 flex-1 truncate">{model.name}</span>
-                  <span className="hidden text-2xs text-faint sm:inline">
+                  <span className="hidden text-small text-faint sm:inline">
                     {suiteOf(model).collection}
                   </span>
                   <CornerDownLeft className="opacity-0 [[data-selected=true]_&]:opacity-100" />

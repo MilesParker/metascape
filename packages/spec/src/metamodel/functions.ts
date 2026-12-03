@@ -7,7 +7,7 @@
 // runtime they generate code for. Where the library's descriptions, the
 // generators and the runtime disagree, the choice made is recorded under
 // "Ambiguities" in docs/metamodel-review.md.
-import type { Color, Random } from '@metascape/engine';
+import { colors, type Color, type Random } from '@metascape/engine';
 import type { LibraryFunction, PrototypeType } from './types';
 
 /** A value that flows between acts: a boolean, a number, or a symbol or state option (a string). */
@@ -336,7 +336,29 @@ const graphic = (draw: (style: StyleAccumulator, args: readonly Argument[]) => v
     },
   }) satisfies FunctionImplementation;
 
-/** A named colour, with the value `java.awt.Color` gives it, as the generators use. */
+/**
+ * The colours the named colour functions draw: the engine's tuned set, not the pure colours of
+ * `java.awt.Color` the generators wrote (owner decision, 2026-12-02). Black and white are the same
+ * in both.
+ */
+export const NAMED_COLORS = {
+  colorRed: colors.red,
+  colorYellow: colors.yellow,
+  colorBlue: colors.blue,
+  colorOrange: colors.orange,
+  colorGreen: colors.green,
+  colorPurple: colors.purple,
+  colorBlack: colors.black,
+  colorWhite: colors.white,
+  colorGray: colors.gray,
+} as const satisfies Record<string, Color>;
+
+/** The colour `colorRGB` draws for red, green and blue in 0..1 (clamped), as the generators wrote it. */
+export function unitRgb(red: number, green: number, blue: number): Color {
+  const channel = (value: number) => Math.round(Math.max(0, Math.min(1, value)) * 255);
+  return (channel(red) << 16) | (channel(green) << 8) | channel(blue);
+}
+
 const named = (color: Color) =>
   graphic((style) => {
     style.color = color;
@@ -565,7 +587,7 @@ export const coreFunctions: Readonly<Record<string, FunctionImplementation>> = {
     },
   },
 
-  // Graphics: colours as java.awt.Color, which the generators used.
+  // Graphics. Named colours are the engine's tuned set; RGB values are as given.
   shapeOval: shape('oval'),
   shapeRectangle: shape('rectangle'),
   shapeMarker: shape('marker'),
@@ -575,19 +597,17 @@ export const coreFunctions: Readonly<Record<string, FunctionImplementation>> = {
     style.inset += num(args[0]);
   }),
   colorRGB: graphic((style, args) => {
-    const channel = (value: Argument | undefined) =>
-      Math.round(Math.max(0, Math.min(1, num(value))) * 255);
-    style.color = (channel(args[0]) << 16) | (channel(args[1]) << 8) | channel(args[2]);
+    style.color = unitRgb(num(args[0]), num(args[1]), num(args[2]));
   }),
-  colorRed: named(0xff0000),
-  colorYellow: named(0xffff00),
-  colorBlue: named(0x0000ff),
-  colorOrange: named(0xffc800),
-  colorGreen: named(0x00ff00),
-  colorPurple: named(0x800080),
-  colorBlack: named(0x000000),
-  colorWhite: named(0xffffff),
-  colorGray: named(0x808080),
+  colorRed: named(NAMED_COLORS.colorRed),
+  colorYellow: named(NAMED_COLORS.colorYellow),
+  colorBlue: named(NAMED_COLORS.colorBlue),
+  colorOrange: named(NAMED_COLORS.colorOrange),
+  colorGreen: named(NAMED_COLORS.colorGreen),
+  colorPurple: named(NAMED_COLORS.colorPurple),
+  colorBlack: named(NAMED_COLORS.colorBlack),
+  colorWhite: named(NAMED_COLORS.colorWhite),
+  colorGray: named(NAMED_COLORS.colorGray),
   graphicOutline: graphic((style) => style.draw(false)),
   graphicFill: graphic((style) => style.draw(true)),
 

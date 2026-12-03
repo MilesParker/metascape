@@ -70,11 +70,14 @@ function cells(item: Item): string[] {
   return found;
 }
 
-/** Lays out the graph of the root act `rootId`; `heightOf` gives each act's block height. */
+/**
+ * Lays out the graph of the root act `rootId`; `heightOf` gives an act's block
+ * height at the width its lanes give it.
+ */
 export function layoutActs(
   graph: FlowGraph,
   rootId: string,
-  heightOf: (node: FlowNode) => number,
+  heightOf: (node: FlowNode, width: number) => number,
 ): ActLayout {
   const root = graph.nodes.get(rootId);
   if (!root) return { acts: new Map(), lines: [], width: 0, height: 0, rows: 0, lanes: 0 };
@@ -208,6 +211,12 @@ export function layoutActs(
   for (const item of items)
     if (item.kind === 'exit') exitLane.set(`${item.from.id}>${item.to.id}`, item.lane);
   const center = (lane: number) => MARGIN + lane * LANE_W + BLOCK_W / 2;
+  const widthOf = (node: FlowNode) => {
+    const span = spans.get(node)!;
+    return (span.hi - span.lo) * LANE_W + BLOCK_W;
+  };
+  const heights = new Map<FlowNode, number>();
+  for (const node of ordered) heights.set(node, heightOf(node, widthOf(node)));
   const rows = Math.max(...[...row.values()]) + 1;
 
   interface Pending {
@@ -285,7 +294,7 @@ export function layoutActs(
   const rowHeight = new Array<number>(rows).fill(0);
   for (const node of ordered) {
     const r = row.get(node)!;
-    rowHeight[r] = Math.max(rowHeight[r]!, heightOf(node));
+    rowHeight[r] = Math.max(rowHeight[r]!, heights.get(node)!);
   }
   const gapHeight = trackCount.map((count) =>
     Math.max(GAP_MIN, count === 0 ? 0 : 2 * TRACK_PAD + (count - 1) * TRACK_H),
@@ -309,8 +318,8 @@ export function layoutActs(
       hi: span.hi,
       x: MARGIN + span.lo * LANE_W,
       y: rowTop[r]!,
-      w: (span.hi - span.lo) * LANE_W + BLOCK_W,
-      h: heightOf(node),
+      w: widthOf(node),
+      h: heights.get(node)!,
     });
   }
   const lines: Line[] = pending.map((line) => {

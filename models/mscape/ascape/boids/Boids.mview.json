@@ -13,12 +13,12 @@
       "background": "#ffffff",
       "legend": [
         {
-          "color": "#ff0000",
+          "color": "#d9483b",
           "label": "Red boid",
           "mark": "agent"
         },
         {
-          "color": "#0000ff",
+          "color": "#3b7dd8",
           "label": "Blue boid",
           "mark": "agent"
         }
@@ -97,7 +97,7 @@
             }
           },
           "label": "Red",
-          "color": "#ff0000"
+          "color": "#d9483b"
         },
         {
           "formula": {
@@ -151,7 +151,7 @@
             }
           },
           "label": "Blue",
-          "color": "#0000ff"
+          "color": "#3b7dd8"
         }
       ],
       "yMin": 0,
@@ -170,7 +170,7 @@
             "value": "red"
           },
           "label": "Red",
-          "color": "#ff0000"
+          "color": "#d9483b"
         },
         {
           "measure": "average",
@@ -181,7 +181,7 @@
             "value": "blue"
           },
           "label": "Blue",
-          "color": "#0000ff"
+          "color": "#3b7dd8"
         }
       ],
       "yMin": 0

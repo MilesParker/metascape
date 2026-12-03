@@ -14,20 +14,20 @@ export function ShortcutsDialog(): ReactElement {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="p-5">
-        <DialogTitle className="text-base font-semibold">Keyboard shortcuts</DialogTitle>
+        <DialogTitle className="text-large font-semibold">Keyboard shortcuts</DialogTitle>
         <DialogDescription className="mt-1 text-muted">
           Everything here is also in the command palette.
         </DialogDescription>
         <div className="mt-4 grid max-h-[60vh] gap-x-8 gap-y-4 overflow-auto sm:grid-cols-2 scrollbar-thin">
           {groups.map((group) => (
             <section key={group}>
-              <h3 className="caps mb-1.5 text-faint">{group}</h3>
+              <h3 className="mb-1.5 font-semibold">{group}</h3>
               <dl className="space-y-1">
                 {commands
                   .filter((c) => c.group === group)
                   .map((c) => (
                     <div key={c.id} className="flex items-center justify-between gap-4">
-                      <dt className="text-[13px]">{c.label}</dt>
+                      <dt className="text-ui">{c.label}</dt>
                       <dd>
                         <Kbd>{displayKeys(c.keys!)}</Kbd>
                       </dd>

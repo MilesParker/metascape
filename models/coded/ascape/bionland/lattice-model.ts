@@ -11,6 +11,7 @@ import {
   Array2DMoore,
   Array2DVonNeumann,
   CellOccupant,
+  colors,
   type Color,
   gridView,
   HostCell,
@@ -38,8 +39,8 @@ import {
 /** The three bion species, in the order of Ascape's rule lists. */
 export const SPECIES = ['Red', 'Orange', 'Blue'] as const;
 
-/** Java's `Color.red`, `Color.orange` and `Color.blue`. */
-export const SPECIES_COLORS: readonly Color[] = [0xff0000, 0xffc800, 0x0000ff];
+/** Java's `Color.red`, `Color.orange` and `Color.blue`, drawn in the engine's tuned set. */
+export const SPECIES_COLORS: readonly Color[] = [colors.red, colors.orange, colors.blue];
 
 /** Where the legacy provenance of every step is written once. */
 export const BIONLAND_COPYRIGHT =
@@ -269,7 +270,7 @@ export interface LatticeWorld {
 function tileLegend(style: TileStyle): LegendEntry[] {
   switch (style) {
     case 'green':
-      return [{ color: 0x00ff00, label: 'Tile' }];
+      return [{ color: colors.green, label: 'Tile' }];
     case 'lightGray':
       return [{ color: 0xc0c0c0, label: 'Tile' }];
     case 'black':
@@ -293,7 +294,7 @@ function tileColor(style: TileStyle, tile: BionTile): Color {
   const [r, o, b] = tile.energy;
   switch (style) {
     case 'green':
-      return 0x00ff00;
+      return colors.green;
     case 'lightGray':
       return 0xc0c0c0;
     case 'black':

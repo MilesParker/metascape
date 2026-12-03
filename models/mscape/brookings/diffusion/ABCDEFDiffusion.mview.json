@@ -11,42 +11,48 @@
         "agent": "cell",
         "attribute": "action",
         "qualifier": "a",
-        "label": "Plays A"
+        "label": "Plays A",
+        "color": "#d9483b"
       },
       {
         "measure": "count",
         "agent": "cell",
         "attribute": "action",
         "qualifier": "b",
-        "label": "Plays B"
+        "label": "Plays B",
+        "color": "#3fa45b"
       },
       {
         "measure": "count",
         "agent": "cell",
         "attribute": "action",
         "qualifier": "c",
-        "label": "Plays C"
+        "label": "Plays C",
+        "color": "#3b7dd8"
       },
       {
         "measure": "count",
         "agent": "cell",
         "attribute": "action",
         "qualifier": "d",
-        "label": "Plays D"
+        "label": "Plays D",
+        "color": "#ff00ff"
       },
       {
         "measure": "count",
         "agent": "cell",
         "attribute": "action",
         "qualifier": "e",
-        "label": "Plays E"
+        "label": "Plays E",
+        "color": "#00ffff"
       },
       {
         "measure": "count",
         "agent": "cell",
         "attribute": "action",
         "qualifier": "f",
-        "label": "Plays F"
+        "label": "Plays F",
+        "color": "#e8833a"
       }
     ]
   }

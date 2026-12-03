@@ -56,7 +56,7 @@ describe('RulesPanel', () => {
   it('still switches them off', () => {
     const { root } = panel();
     const model = screen.getByRole('region', { name: 'Rules of the model' });
-    fireEvent.click(within(model).getByRole('switch', { name: 'Stop on' }));
+    fireEvent.click(within(model).getByRole('checkbox', { name: 'Stop' }));
     expect(readScapeSettings(root.findScape('Stop period')).rules[0]!.enabled).toBe(false);
   });
 });

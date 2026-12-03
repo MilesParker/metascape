@@ -143,12 +143,24 @@ describe('TimeSeriesChart', () => {
     expect(box.childElementCount).toBe(0);
   });
 
-  it('swaps colours that would vanish on the background for the text colour', () => {
+  it('moves colours that would vanish on the background toward the text colour', () => {
     const colors = seriesColors(
       { series: ['a', 'b'], colors: { a: 0x000000, b: 0xff0000 } },
       '#1f2228',
       '#eee',
     );
-    expect(colors).toEqual(['#eee', '#ff0000']);
+    expect(colors).toEqual(['#777777', '#ff0000']);
+    expect(seriesColors({ series: ['a'], colors: { a: 0xffff00 } }, '#ffffff', '#222222')).toEqual([
+      '#919111',
+    ]);
+  });
+
+  it('gives series without a colour palette colours no other series has', () => {
+    const colors = seriesColors(
+      { series: ['a', 'b'], colors: { b: 0x3b7dd8 } },
+      '#ffffff',
+      '#222222',
+    );
+    expect(colors).toEqual(['#e8833a', '#3b7dd8']);
   });
 });

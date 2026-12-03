@@ -9,7 +9,7 @@ export function NotFound(): ReactElement {
       <TopBar />
       <main className="grid flex-1 place-items-center p-8 text-center">
         <div>
-          <h1 className="text-xl font-semibold">Not found</h1>
+          <h1 className="text-title font-semibold">Not found</h1>
           <p className="mt-2 text-muted">The address may be from an older version.</p>
           <Link
             to="/"

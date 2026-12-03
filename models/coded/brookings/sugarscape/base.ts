@@ -383,15 +383,18 @@ export function clearSelection(scape: { readonly rules: { enabled: boolean }[] }
   for (const entry of scape.rules) entry.enabled = false;
 }
 
-/** Java AWT colours used by the legacy views. */
+/**
+ * Java AWT colours used by the legacy views: the engine's tuned set where it has the colour,
+ * Java's values otherwise.
+ */
 export const awt = {
   black: rgb(0, 0, 0),
   white: rgb(255, 255, 255),
-  red: rgb(255, 0, 0),
-  blue: rgb(0, 0, 255),
-  yellow: rgb(255, 255, 0),
+  red: colors.red,
+  blue: colors.blue,
+  yellow: colors.yellow,
   pink: rgb(255, 175, 175),
-  green: rgb(0, 255, 0),
+  green: colors.green,
 } as const;
 
 const sugarGradient = gradient(awt.black, awt.yellow);

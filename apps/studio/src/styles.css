@@ -25,15 +25,16 @@
  * in Design's act graph, to selection scopes). Every surface, canvas and
  * chart reads these variables; the `--ms-*` names bridge them to
  * @metascape/react's views and charts, which read hex.
+ *
+ * Three surfaces: the ground (`bg`) under panels, the world and the act
+ * graph; sheets (`surface`) for blocks, charts, menus and fields; and a fill
+ * (`field`) for chips and hovered rows.
  */
 :root {
   color-scheme: light;
-  --bg: oklch(0.972 0.005 100);
-  --panel: oklch(0.958 0.007 100);
+  --bg: oklch(0.965 0.006 100);
   --surface: oklch(0.995 0.003 100);
-  --raised: oklch(0.998 0.002 100);
-  --stage: oklch(0.936 0.009 100);
-  --field: oklch(0.948 0.008 100);
+  --field: oklch(0.935 0.009 100);
   --line: oklch(0.88 0.01 100);
   --line-strong: oklch(0.77 0.013 100);
   --text: oklch(0.26 0.03 262);
@@ -56,18 +57,13 @@
   --ms-grid: #e6e5df;
   --ms-accent: #2f5da0;
   --ms-font: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --ms-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
     --bg: oklch(0.215 0.006 90);
-    --panel: oklch(0.235 0.007 90);
-    --surface: oklch(0.255 0.007 90);
-    --raised: oklch(0.29 0.008 90);
-    --stage: oklch(0.18 0.006 90);
-    --field: oklch(0.31 0.008 90);
+    --surface: oklch(0.26 0.007 90);
     --field: oklch(0.31 0.008 90);
     --line: oklch(0.33 0.008 90);
     --line-strong: oklch(0.43 0.01 90);
@@ -91,10 +87,7 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --bg: oklch(0.215 0.006 90);
-  --panel: oklch(0.235 0.007 90);
-  --surface: oklch(0.255 0.007 90);
-  --raised: oklch(0.29 0.008 90);
-  --stage: oklch(0.18 0.006 90);
+  --surface: oklch(0.26 0.007 90);
   --field: oklch(0.31 0.008 90);
   --line: oklch(0.33 0.008 90);
   --line-strong: oklch(0.43 0.01 90);
@@ -116,10 +109,7 @@
 
 @theme inline {
   --color-bg: var(--bg);
-  --color-panel: var(--panel);
   --color-surface: var(--surface);
-  --color-raised: var(--raised);
-  --color-stage: var(--stage);
   --color-field: var(--field);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
@@ -141,8 +131,16 @@
   --radius-md: 4px;
   --radius-lg: 6px;
   --radius-xl: 8px;
-  --text-2xs: 0.6875rem;
-  --text-2xs--line-height: 1rem;
+  /* Four sizes: notes, kinds and units; controls and lists; names to read; titles. */
+  --text-*: initial;
+  --text-small: 12px;
+  --text-small--line-height: 16px;
+  --text-ui: 13px;
+  --text-ui--line-height: 19px;
+  --text-large: 15px;
+  --text-large--line-height: 21px;
+  --text-title: 22px;
+  --text-title--line-height: 28px;
 }
 
 @layer base {
@@ -157,7 +155,7 @@
     color: var(--text);
     font-family: var(--font-sans);
     font-size: 13px;
-    line-height: 1.45;
+    line-height: 19px;
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible {
@@ -175,15 +173,6 @@
       transition-duration: 0.01ms !important;
     }
   }
-}
-
-/* Small capitals for headings and kinds: the act graph's kinds, panel sections, menu groups. */
-@utility caps {
-  font-size: 10.5px;
-  line-height: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
 }
 
 @utility tnum {
@@ -236,11 +225,10 @@
   margin: 4px 0 0;
   padding: 0 4px;
   list-style: none;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .ms-legend-time {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--faint);
 }
@@ -257,7 +245,6 @@
   max-width: 22ch;
 }
 .ms-legend-value {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
@@ -276,8 +263,9 @@
 .ms-svg-value,
 .ms-svg-tick {
   /* As the time-series axes draw theirs. */
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   fill: var(--muted);
 }
 .ms-bars-box {
@@ -291,7 +279,6 @@
 }
 .ms-svg-value {
   fill: var(--text);
-  font-family: var(--font-mono);
 }
 .ms-svg-axis {
   stroke: var(--line-strong);

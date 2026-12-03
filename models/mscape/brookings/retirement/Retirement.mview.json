@@ -11,10 +11,10 @@
       "space": "population",
       "title": "Population (rows are cohorts)",
       "legend": [
-        { "color": "#0000ff", "label": "Working (imitator)" },
-        { "color": "#ff0000", "label": "Retired (imitator)" },
+        { "color": "#3b7dd8", "label": "Working (imitator)" },
+        { "color": "#d9483b", "label": "Retired (imitator)" },
         { "color": "#ff00ff", "label": "Rational: retires once eligible" },
-        { "color": "#ffff00", "label": "Random: retires by chance" },
+        { "color": "#e3b341", "label": "Random: retires by chance" },
         { "color": "#ffffff", "label": "Dead" }
       ]
     },
@@ -42,7 +42,7 @@
           "agent": "person",
           "attribute": "status",
           "qualifier": "dead",
-          "color": "#808080"
+          "color": "#8a8f98"
         }
       ],
       "yMin": 0

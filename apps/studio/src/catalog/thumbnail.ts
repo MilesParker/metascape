@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: EPL-2.0
 import type { Color, RootScape, ViewSpec } from '@metascape/engine';
-import { DEFAULT_PALETTE, historyDepth, latticeOf, paintGrid } from '@metascape/react';
+import {
+  DEFAULT_PALETTE,
+  historyDepth,
+  latticeOf,
+  paintGrid,
+  seriesPalette,
+} from '@metascape/react';
 
 /*
  * Draws a small picture of a model's main view without a browser, for the
@@ -168,8 +174,9 @@ export function renderThumbnail(root: RootScape, iterations: number): Picture | 
     const first = periods[0]!;
     const last = periods[count - 1]! - first || 1;
     const pad = 10;
+    const colors = seriesPalette(view.series, view.colors);
     series.forEach((values, s) => {
-      const color = view.colors?.[view.series[s]!] ?? DEFAULT_PALETTE[s % DEFAULT_PALETTE.length]!;
+      const color = colors[s]!;
       for (let i = 1; i < count; i++) {
         const [a, b] = [values[i - 1]!, values[i]!];
         if (!Number.isFinite(a) || !Number.isFinite(b)) continue;

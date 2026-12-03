@@ -680,21 +680,7 @@
     },
     "agents.citizen.styles.citizenStyle.acts.redColor": {
       "kind": "evaluate",
-      "function": "colorRGB",
-      "inputs": [
-        {
-          "literal": 1,
-          "type": "real"
-        },
-        {
-          "literal": 0,
-          "type": "real"
-        },
-        {
-          "literal": 0,
-          "type": "real"
-        }
-      ],
+      "function": "colorRed",
       "selected": "look",
       "targets": ["redShape"]
     },
@@ -726,21 +712,7 @@
     "agents.citizen.styles.citizenStyle.acts.blueColor": {
       "kind": "evaluate",
       "selected": "look",
-      "function": "colorRGB",
-      "inputs": [
-        {
-          "literal": 0,
-          "type": "real"
-        },
-        {
-          "literal": 0,
-          "type": "real"
-        },
-        {
-          "literal": 1,
-          "type": "real"
-        }
-      ],
+      "function": "colorBlue",
       "targets": ["blueShape"]
     },
     "agents.citizen.styles.citizenStyle.acts.blueShape": {
@@ -771,21 +743,7 @@
     "agents.citizen.styles.citizenStyle.acts.greenColor": {
       "kind": "evaluate",
       "selected": "look",
-      "function": "colorRGB",
-      "inputs": [
-        {
-          "literal": 0,
-          "type": "real"
-        },
-        {
-          "literal": 1,
-          "type": "real"
-        },
-        {
-          "literal": 0,
-          "type": "real"
-        }
-      ],
+      "function": "colorGreen",
       "targets": ["greenShape"]
     },
     "agents.citizen.styles.citizenStyle.acts.greenShape": {

@@ -7,7 +7,7 @@ import {
 } from '@metascape/engine';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { seriesLabel } from './labels';
-import { DEFAULT_PALETTE } from './palette';
+import { seriesPalette } from './palette';
 import { readableOn, themeColor } from './theme';
 
 /** Short readable text for a number: integers as is, others to four significant digits. */
@@ -68,15 +68,12 @@ export function BarsChart({ spec, root, frame }: BarsChartProps): ReactElement {
   const page = typeof document === 'undefined' ? undefined : document.documentElement;
   const surface = page ? themeColor(page, '--ms-surface', '#fff') : '#fff';
   const text = page ? themeColor(page, '--ms-text', '#222') : '#222';
+  const colors = seriesPalette(spec.series, spec.colors);
   const rows = spec.series.map((id, i) => ({
     id,
     label: seriesLabel(root, id, spec),
     value: root.data.latest(id),
-    color: readableOn(
-      spec.colors?.[id] ?? DEFAULT_PALETTE[i % DEFAULT_PALETTE.length]!,
-      surface,
-      text,
-    ),
+    color: readableOn(colors[i]!, surface, text),
   }));
   const finite = rows.map((r) => r.value).filter(Number.isFinite);
   const low = Math.min(0, ...finite);

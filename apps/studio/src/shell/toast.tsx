@@ -35,7 +35,7 @@ function Item({ toast: item }: { readonly toast: Toast }): ReactElement {
     return () => clearTimeout(timer);
   }, [item.id, dismiss]);
   return (
-    <div className="pointer-events-auto flex items-center gap-2 rounded-lg border border-line bg-raised px-3 py-2 text-[13px] shadow-pop">
+    <div className="pointer-events-auto flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-ui shadow-pop">
       {item.tone === 'ok' ? (
         <Check className="size-4 text-ok" />
       ) : (

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { RootScape } from '@metascape/engine';
+import { colors, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import type { MView } from '../mview/types';
 import { checkMView } from '../mview/check';
@@ -223,7 +223,7 @@ describe('several views of a lattice, each with a style', () => {
     }[];
     expect(grids.map((view) => view.title)).toEqual(['Red', 'Blue']);
     const cell = (root.scapes.find((s) => s.members.length === 4)!.members as unknown[])[0];
-    expect(grids.map((view) => view.cellColor(cell))).toEqual([0xff0000, 0x0000ff]);
+    expect(grids.map((view) => view.cellColor(cell))).toEqual([colors.red, colors.blue]);
     const wrong: MView = {
       ...views,
       views: { nobody: { kind: 'space', space: 'board', style: 'greenStyle' } },

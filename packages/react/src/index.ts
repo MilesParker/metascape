@@ -67,7 +67,7 @@ export { ChartCustomizer, type ChartCustomizerProps } from './chart-customizer';
 export { useRunner, useRunnerState, type RunnerSnapshot } from './hooks';
 export { ModelRunner, ProvenanceNote, type ModelRunnerProps } from './model-runner';
 export { NetworkView, type NetworkViewProps } from './network-view';
-export { DEFAULT_PALETTE } from './palette';
+export { DEFAULT_PALETTE, seriesPalette } from './palette';
 export { ParameterForm, type FormValue, type ParameterFormProps } from './parameter-form';
 export { RulesPanel, type RulesPanelProps } from './rules-panel';
 export {

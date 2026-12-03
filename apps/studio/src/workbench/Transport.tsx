@@ -64,8 +64,8 @@ function Clock({
     setText('');
   };
   const readout = (
-    <span className={cn('font-mono font-medium tnum', large ? 'text-xl' : 'text-[15px]')}>
-      <span className="mr-1.5 font-sans text-xs font-normal text-faint">
+    <span className={cn('font-medium tnum', large ? 'text-title' : 'text-large')}>
+      <span className="mr-1.5 font-sans text-small font-normal text-faint">
         {humanize(unit.singular)}
       </span>
       {formatNumber(now)}
@@ -82,7 +82,7 @@ function Clock({
           >
             {readout}
             {scale && (
-              <span className="hidden font-mono text-2xs text-faint tnum 2xl:inline">
+              <span className="hidden text-small text-faint tnum 2xl:inline">
                 iteration {root.iteration}
               </span>
             )}
@@ -97,7 +97,7 @@ function Clock({
           }}
           className="space-y-2"
         >
-          <label className="block text-xs font-medium text-muted" htmlFor="run-to">
+          <label className="block text-small font-medium text-muted" htmlFor="run-to">
             Run to {unit.singular}
           </label>
           <div className="flex gap-2">
@@ -108,7 +108,7 @@ function Clock({
               placeholder={formatNumber(now + 100)}
               onChange={(event) => setText(event.target.value)}
               aria-invalid={text !== '' && !valid}
-              className="font-mono tnum"
+              className="tnum"
             />
             <Button type="submit" variant="primary" disabled={!valid}>
               Run
@@ -129,10 +129,10 @@ function Seed({ session }: { readonly session: Session }): ReactElement {
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="hidden h-7 items-center gap-1.5 rounded-md px-2 text-xs text-muted hover:bg-panel hover:text-fg xl:inline-flex"
+            className="hidden h-7 items-center gap-1.5 rounded-md px-2 text-small text-muted hover:bg-field hover:text-fg xl:inline-flex"
           >
             <span className="text-faint">Seed</span>
-            <span className="max-w-[10ch] truncate font-mono tnum text-fg">{seed}</span>
+            <span className="max-w-[10ch] truncate tnum text-fg">{seed}</span>
           </button>
         </PopoverTrigger>
       </Tip>
@@ -146,7 +146,7 @@ function Seed({ session }: { readonly session: Session }): ReactElement {
           }}
           className="space-y-2"
         >
-          <label htmlFor="seed" className="block text-xs font-medium text-muted">
+          <label htmlFor="seed" className="block text-small font-medium text-muted">
             Seed
           </label>
           <div className="flex gap-2">
@@ -154,7 +154,7 @@ function Seed({ session }: { readonly session: Session }): ReactElement {
               id="seed"
               value={draft ?? seed}
               onChange={(event) => setDraft(event.target.value)}
-              className="font-mono tnum"
+              className="tnum"
             />
             <Button type="submit" disabled={draft === undefined || draft.trim() === seed}>
               Use
@@ -264,7 +264,7 @@ export function Transport({
           }}
         />
         <span
-          className="hidden w-[13ch] truncate font-mono text-2xs text-muted tnum xl:inline"
+          className="hidden w-[13ch] truncate text-small text-muted tnum xl:inline"
           aria-hidden="true"
         >
           {speedText(speed, unit.plural)}
@@ -278,7 +278,7 @@ export function Transport({
       {reason && (
         <span
           role="status"
-          className={cn('min-w-0 truncate text-xs', reason.failed ? 'text-danger' : 'text-fg')}
+          className={cn('min-w-0 truncate text-small', reason.failed ? 'text-danger' : 'text-fg')}
           title={reason.text}
           data-testid="run-ended"
         >

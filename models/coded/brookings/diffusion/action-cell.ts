@@ -4,7 +4,7 @@
 // Original: Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.
 // All rights reserved. Used under the BSD license in LICENSES/brookings-models-license.txt.
 // This port: Copyright (c) 2026 Miles Parker and contributors, under EPL-2.0.
-import { type Array2D, type Color, HostCell, rgb } from '@metascape/engine';
+import { type Array2D, colors, type Color, HostCell, rgb } from '@metascape/engine';
 
 /** The payoff-relevant type of a cell: low (L), medium (M) or high (H). */
 export type Characteristic = 'L' | 'M' | 'H';
@@ -91,14 +91,17 @@ export class ActionCell extends HostCell {
   }
 }
 
-/** Legacy `Color.red`, `green`, `blue`, `magenta`, `cyan`, `orange` for actions A to F. */
+/**
+ * Legacy `Color.red`, `green`, `blue`, `magenta`, `cyan`, `orange` for actions A to F: the engine's
+ * tuned set where it has the colour, Java's values for magenta and cyan.
+ */
 export const ACTION_COLORS: readonly Color[] = [
-  rgb(255, 0, 0),
-  rgb(0, 255, 0),
-  rgb(0, 0, 255),
+  colors.red,
+  colors.green,
+  colors.blue,
   rgb(255, 0, 255),
   rgb(0, 255, 255),
-  rgb(255, 200, 0),
+  colors.orange,
 ];
 
 /**
@@ -109,7 +112,7 @@ export const ACTION_COLORS: readonly Color[] = [
  */
 export const ACTION_GREYS: readonly Color[] = [
   rgb(255, 255, 255),
-  rgb(128, 128, 128),
+  colors.gray,
   rgb(0, 0, 0),
   rgb(192, 192, 192),
   rgb(64, 64, 64),

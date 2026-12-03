@@ -6,13 +6,24 @@
 import { PenLine, Plus, Undo2, X } from 'lucide-react';
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
-import { Popover, PopoverContent, PopoverTrigger } from '../ui/primitives';
+import { ChoiceMenu, Popover, PopoverContent, PopoverTrigger, QUIET_FIELD } from '../ui/primitives';
 import { attempt, spotOf, TextField, useEditor } from './edit-ui';
 import type { ElementKey, ModelOutline } from './outline';
 import { pathOfKey } from './paths';
 
+/** A field to type into, boxed: in a popover that adds an element. */
 export const INPUT =
-  'h-6 w-full min-w-0 rounded border border-line bg-surface px-1.5 text-xs text-fg placeholder:text-faint focus:border-accent focus:outline-none disabled:border-dashed disabled:bg-transparent disabled:text-muted';
+  'h-6 w-full min-w-0 rounded border border-line bg-surface px-1.5 text-ui text-fg placeholder:text-faint focus:border-accent focus:outline-none';
+
+/** A value in Details: text at rest, a field under the pointer and while it has focus. */
+export const VALUE = `h-6 w-full min-w-0 rounded px-1.5 text-ui placeholder:text-faint ${QUIET_FIELD}`;
+
+/** A choice in Details: its value as text, a fill under the pointer and while its menu is open. */
+export const CHOICE =
+  'h-6 w-full min-w-0 rounded px-1.5 text-ui text-fg hover:bg-field data-[state=open]:bg-field disabled:text-muted disabled:hover:bg-transparent';
+
+/** A field's name in Details, level with its value. */
+export const FIELD_NAME = 'truncate pt-[3px] text-ui';
 
 /** The columns of a field's row: its name, its value, its override control. */
 export const FIELD_GRID = 'grid grid-cols-[84px_minmax(0,1fr)_20px] items-start gap-1.5';
@@ -37,9 +48,7 @@ export function FieldRow({
     attempt(editor, spotOf(element), { kind, path: field });
   return (
     <div className={cn('group/field', FIELD_GRID)}>
-      <span className={cn('truncate pt-1 text-xs', overridden ? 'text-accent' : 'text-muted')}>
-        {label}
-      </span>
+      <span className={cn(FIELD_NAME, overridden ? 'text-accent' : 'text-muted')}>{label}</span>
       <fieldset disabled={locked} className="min-w-0 disabled:text-muted">
         {children}
       </fieldset>
@@ -77,19 +86,13 @@ export function Choose<T extends string>({
   readonly className?: string;
 }): ReactElement {
   return (
-    <select
-      aria-label={label}
-      className={className ?? INPUT}
+    <ChoiceMenu
+      label={label}
       value={value}
-      onChange={(event) => onChange(event.target.value as T, event.currentTarget)}
-    >
-      {value === '' && <option value="">—</option>}
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
+      options={options}
+      onChange={onChange}
+      className={cn(CHOICE, className)}
+    />
   );
 }
 
@@ -170,18 +173,13 @@ export function AddButton({
       <PopoverContent align="start" className="w-72 p-2">
         <div className="flex items-center gap-1.5">
           {kinds.length > 1 && (
-            <select
-              aria-label="Kind"
-              className={cn(INPUT, 'w-auto shrink-0 font-mono text-2xs')}
+            <ChoiceMenu
+              label="Kind"
+              className={cn(INPUT, 'w-auto shrink-0')}
               value={kind}
-              onChange={(event) => setKind(event.target.value)}
-            >
-              {kinds.map((k) => (
-                <option key={k} value={k}>
-                  {k}
-                </option>
-              ))}
-            </select>
+              options={kinds.map((k) => ({ value: k, label: k }))}
+              onChange={setKind}
+            />
           )}
           <TextField
             label="Label"

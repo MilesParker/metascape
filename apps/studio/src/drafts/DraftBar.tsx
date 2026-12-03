@@ -66,7 +66,7 @@ function Problems({
             />
             <span className="min-w-0">
               <span className="block break-words">{diagnostic.message}</span>
-              <span className="block truncate font-mono text-2xs text-faint">
+              <span className="block truncate font-mono text-small text-faint">
                 {diagnostic.path || 'the model'}
               </span>
             </span>
@@ -175,13 +175,13 @@ export function DraftBar({
     .filter(Boolean)
     .join(' ');
   return (
-    <div className="flex min-w-0 items-center gap-1.5 text-xs">
+    <div className="flex min-w-0 items-center gap-1.5 text-small">
       <Problems state={state}>
         <button
           type="button"
           title={tooltip || undefined}
           className={cn(
-            'flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 whitespace-nowrap hover:bg-panel',
+            'flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 whitespace-nowrap hover:bg-field',
             state.status === 'saved' && !shown ? 'text-muted' : 'text-fg',
           )}
         >

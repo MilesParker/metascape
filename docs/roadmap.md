@@ -37,6 +37,24 @@ current: remove items when they are done.
   and structure is edited in a detail view. Since 2026-12-02 Design is three windows, Structure (scapes),
   Details and Acts (rules as tabs): Part 2 of `docs/scapes-and-occupants.md`, which lists what it leaves
   for the owner. Not yet: new models, and editing suites and mviews.
+- **Studio look.** A five-step pass on type, fields, colour, the act graph and chrome, from the
+  proposal at https://claude.ai/artifact/RvjLEtdcjQVEi8M6monwdM. Built on 2026-12-02: four type sizes
+  and three surfaces; values in Details and Parameters as text until touched, with Studio's menu in
+  place of select boxes. The owner decided the same day: the named style colours (`colorGreen` and the
+  rest) draw the engine's tuned set, not Java's pure colours, while RGB values stay as given; a chart
+  counting a state attribute takes each state's colour from the model's style where the style colours
+  it and the chart does not choose its own; series names stay in the legend, never as text inside the
+  plot; act graph references take one form (see `docs/model-editor.md`). Colour, the act graph and
+  lists and chrome were built the same day, so all five steps are in. The owner then had the mscape
+  suites that gave Java's named colours as pure RGB values (Bionland, Boids, Civil Violence, Diffusion,
+  Retirement, and Sugarscape's sugar and pollution) take the tuned set too, with their mview legends and
+  series; magenta, cyan, pink and points on Java's own RGB gradients stay. Left: Emergence of Firms
+  still shades between pure colours (and its coded port between others); a style that picks its colour
+  from a list (Diffusion's actions) cannot be read for chart colours, so the ABC and ABCDEF mviews give
+  each series its action's colour, as the coded charts do; Library cards and the model menu
+  need short summaries written into the suites; the suites shown whole on Library cards are listed in
+  `library/ModelCard.tsx`, not in the suite files; in Boids (Ascape) the Obstacles view spills over the
+  chart below it.
 - **Network layout.** `layout: 'force'` is still drawn as a circle.
 - **Web Worker execution.** Models run on the main thread with a per-frame time budget.
 

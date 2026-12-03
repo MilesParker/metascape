@@ -8,21 +8,21 @@
   "replace": {
     "views.lattice.legend": [
       {
-        "color": "#0000ff",
+        "color": "#3b7dd8",
         "label": "Blue culture",
         "mark": "agent"
       },
       {
-        "color": "#ff0000",
+        "color": "#d9483b",
         "label": "Red culture",
         "mark": "agent"
       },
       {
-        "color": "#ffff00",
+        "color": "#e3b341",
         "label": "Most sugar"
       },
       {
-        "color": "#808000",
+        "color": "#725a21",
         "label": "Some sugar"
       },
       {
@@ -44,7 +44,7 @@
           "attribute": "blue",
           "qualifier": true,
           "label": "Blue",
-          "color": "#0000ff"
+          "color": "#3b7dd8"
         },
         {
           "formula": {
@@ -65,7 +65,7 @@
             ]
           },
           "label": "Red",
-          "color": "#ff0000"
+          "color": "#d9483b"
         }
       ]
     }

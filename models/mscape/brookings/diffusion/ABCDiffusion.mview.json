@@ -11,21 +11,24 @@
         "agent": "cell",
         "attribute": "action",
         "qualifier": "a",
-        "label": "Plays A"
+        "label": "Plays A",
+        "color": "#d9483b"
       },
       {
         "measure": "count",
         "agent": "cell",
         "attribute": "action",
         "qualifier": "b",
-        "label": "Plays B"
+        "label": "Plays B",
+        "color": "#3fa45b"
       },
       {
         "measure": "count",
         "agent": "cell",
         "attribute": "action",
         "qualifier": "c",
-        "label": "Plays C"
+        "label": "Plays C",
+        "color": "#3b7dd8"
       }
     ]
   }

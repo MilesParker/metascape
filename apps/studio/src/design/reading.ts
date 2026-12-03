@@ -88,8 +88,18 @@ const KIND_WORDS: Readonly<Record<string, string>> = {
   all: 'AND',
 };
 
-/** An act's kind as Studio shows it: `any` and `all` read as OR and AND. */
-export const kindWord = (kind: string): string => KIND_WORDS[kind] ?? kind;
+/** An act's kind as Studio shows it, in sentence case: `any` and `all` read as OR and AND. */
+export const kindWord = (kind: string): string =>
+  KIND_WORDS[kind] ?? kind.charAt(0).toUpperCase() + kind.slice(1);
+
+const SYMBOLS: Readonly<Record<string, string>> = {
+  '!=': '≠',
+  '<=': '≤',
+  '>=': '≥',
+};
+
+/** An operator's symbol as Studio shows it: `!=`, `<=` and `>=` read ≠, ≤ and ≥. */
+export const symbolText = (symbol: string): string => SYMBOLS[symbol] ?? symbol;
 
 const STOP = new Set([
   'a',
@@ -300,7 +310,9 @@ export class ActReader {
     const fn = this.outline.functions.get(fnId);
     const label = fn?.label ?? fnId;
     const symbol =
-      fn && (fn.kind === 'operator' || fn.kind === 'logicalOperator') ? fn.symbol : undefined;
+      fn && (fn.kind === 'operator' || fn.kind === 'logicalOperator') && fn.symbol !== undefined
+        ? symbolText(fn.symbol)
+        : undefined;
     const args = inputs.map((input, i) =>
       this.#value(input, selected, root, false, slot('inputs', 'value', i)),
     );

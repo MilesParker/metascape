@@ -130,7 +130,8 @@ Dilemma's cooperate/defect pairs), where at least one line must cross.
   selection.
 - **Fields are in reading order**, as code would put them, not a row of captioned slots. A set
   reads `Status ← Exposed`. An operator reads infix with its `symbol` from the function library
-  (`Transmission Draw < Contact Transmission Probability`); other functions read as a name with
+  (`Transmission Draw < Contact Transmission Probability`), where `!=`, `<=` and `>=` read ≠, ≤
+  and ≥ (display only: model files and the library keep them); other functions read as a name with
   arguments. Work out the form for each act kind from the schema (`packages/spec/src/metamodel`).
 - **The model's content, not generated text.** Labels such as "Set Vulnerable Status to Exposed"
   repeat the fields. An act's label is closer to internal documentation: a short note that
@@ -194,9 +195,12 @@ from.
   say ("Vulnerable Neighbor" over `Neighbor`; not "Susceptible" over `Status == Susceptible`).
   Selects, evaluates and root acts always show their labels, as the scope's, the value's and
   the rule's names.
-- **Fields are marked by form, not colour:** attribute a box; evaluate a box with a heavy left
-  edge; agent a pill; space a dashed pill; a named selection a pill in its scope's colour;
-  option italic; literal and constant monospace; function plain.
+- **Fields are marked by form, not colour.** Decided by the owner on 2026-12-02, replacing pills
+  for agents and dashed pills for spaces: every reference to a model element (agent, scape,
+  space, attribute, parameter) takes one form, a faint fill, and its kind is in the tooltip. An
+  evaluate keeps a heavy left edge, as a computed value. A named selection takes the same form
+  in its scope's colour. Values (options, literals, constants) and functions are plain text. A
+  dashed outline reads as empty or as somewhere to drop, so references never have one.
 - **Layout.** Rows by longest path. Lanes over the dominator tree: a chain runs down one lane,
   a fan-out spans its targets' lanes, and an act whose line goes to a join keeps a lane free
   down to it, so the join spans the lanes that feed it and the lines run straight. Where a
@@ -669,8 +673,9 @@ whose variants share its ID; it now gives bases to an overlay only, as the catal
   spaces, and the selections upstream where those are named.
 - An act's selection is changed the same way, by a click, in its header. A double click on the header edits its label and
   description; the rule's title and an evaluate's name are its label.
-- A selected block has a handle under it: a click adds an act after it (query, evaluate, set, select, create,
-  all, any, none, move, die, leave), a drag to another block connects them. A selected line has `+` (an act
+- A block has ports, small dots on its bottom edge where its flows leave (at its lane centres where none
+  does), shown on hover and on the selected block: a click on one adds an act after it (query, evaluate,
+  set, select, create, all, any, none, move, die, leave), a drag to another block connects them. A selected line has `+` (an act
   between) and `×` (remove the line). Backspace or Delete removes the selection.
 - The layout is redone after each change; nothing is placed by hand.
 
@@ -784,7 +789,7 @@ graph's fields, notes and scope labels are set semi-condensed, so more of a name
 kind or a section (an act's kind, the detail view's Attributes and Acts, chart and parameter groups, menu
 groups) share one small-capitals style, `caps`.
 
-**Surfaces.** Borders, not shadows; a shadow only on what floats (menus, popovers, the selected block).
+**Surfaces.** Borders, not shadows; a shadow only on what floats (menus, popovers).
 Corners are smaller everywhere (2–8 px) through the theme's radius tokens.
 
 **Library.** A suite is a plate, not a card: the picture framed on the stage colour, and its name, summary
@@ -792,19 +797,25 @@ and source beneath it on the page. Hover outlines the plate and underlines the n
 
 **Act blocks.** The same blocks, rows and lanes, laid out by the same code.
 
-- The kind is the block's heading, in small capitals and ink: `QUERY`, `SET`, `EVALUATE`. `any` and `all`
-  read `OR` and `AND` (display only; the model's kinds are unchanged), here and in the add menu.
+- The kind is the block's heading, in sentence case at the small size: `Query`, `Set`, `Evaluate`. `any`
+  and `all` read `OR` and `AND` (display only; the model's kinds are unchanged), here and in the add menu.
 - The acting agent is named once, on the root block. A block acting on a selection scope has an edge in
   the scope's colour, and names the scope where the flow comes to it from another selection; inside the
   region, the region's label names it. A block on the acting agent has no edge. Its selection control
-  still appears on hover, for editing.
-- A field is as wide as its name, up to the block's width, so "Movement Drift Probability" is no longer
-  cut. Widths are estimated from the text, not measured, so a rule always lays out the same way.
-- References are shapes and values are text: an attribute is a filled box, an evaluate a box with a heavy
-  left edge, agents and spaces pills; options are italic, literals and constants monospace, without boxes.
-  This is what made the blocks read as a form.
-- A field read from a scope is filled and outlined in the scope's colour; where that is not the block's
-  own selection, the scope's name leads the field, set off by a rule.
-- Selecting: the selected block has a double ink outline and a shadow; related blocks an ink outline; the
-  rest stay readable at 65% (was 40%). The region of the scope the selected act works on is drawn heavier.
+  still appears on hover and on the selected block, for editing.
+- A field is as wide as its name, up to the width of a block one lane wide, so "Movement Drift
+  Probability" is no longer cut. A block's fields fill its own width, so a block spanning two lanes
+  reads `Movement Draw < Movement Probability` on one line. A closing bracket or comma stays on the line
+  of what it follows. Widths are estimated from the text, not measured, so a rule always lays out the
+  same way; the estimate uses Plex Sans's advance widths, measured once (2026-12-02).
+- References take one form (2026-12-02, replacing shapes and pills): every reference to a model element
+  (agent, scape, space, attribute, parameter, act) is a faint fill, its kind in the tooltip; an evaluate
+  adds a heavy left edge. Options, literals, constants and functions are plain text, without italics or
+  monospace. No reference has a dashed outline.
+- A field read from a scope, or naming one, takes the same fill in the scope's colour; where that is not
+  the block's own selection, the scope's name leads the field, set off by a rule.
+- Selecting (2026-12-02): the selected block has a 2 px ring in the accent, offset 1 px, with no shadow,
+  and its flows are drawn in the accent at normal weight; fields naming the selected element are ringed in
+  the accent too, except the selected act's own name. Related blocks have an ink outline; the rest stay
+  readable at 65% (was 40%). The region of the scope the selected act works on is drawn heavier.
 - Regions are an opaque pale tint of their colour, so they read clearly on the stage in both themes.

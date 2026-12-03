@@ -12,7 +12,7 @@ import { RotateCcw, Search } from 'lucide-react';
 import { Fragment, useId, useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { Button } from '../ui/button';
-import { Input, Segmented, Slider, Switch, Tip } from '../ui/primitives';
+import { ChoiceMenu, Input, Segmented, Slider, Switch, Tip } from '../ui/primitives';
 
 const labelOf = (name: string, parameter: Parameter): string => parameter.label ?? humanize(name);
 
@@ -124,7 +124,8 @@ function NumberField({
         if (event.key === 'Enter') commit();
         if (event.key === 'Escape') setDraft(undefined);
       }}
-      className={cn('h-6 px-1.5 text-right font-mono text-xs tnum', className)}
+      className={cn('h-6 px-1.5 text-right tnum', className)}
+      quiet
     />
   );
 }
@@ -156,7 +157,7 @@ function FieldShell({
     .filter(Boolean)
     .join(' ');
   const name = (
-    <label htmlFor={id} className="min-w-0 flex-1 truncate text-[13px]">
+    <label htmlFor={id} className="min-w-0 flex-1 text-ui text-pretty break-words">
       {label}
     </label>
   );
@@ -188,11 +189,11 @@ function FieldShell({
           </Tip>
         )}
         {value}
-        {unit && <span className="text-2xs text-faint">{unit}</span>}
+        {unit && <span className="text-small text-faint">{unit}</span>}
       </div>
       {control && <div className="mt-1 pl-3">{control}</div>}
       {error ? (
-        <p id={`${id}-hint`} className="mt-1 pl-3 text-2xs leading-snug text-danger">
+        <p id={`${id}-hint`} className="mt-1 pl-3 text-small leading-snug text-danger">
           {error}
         </p>
       ) : (
@@ -200,7 +201,7 @@ function FieldShell({
           // Shown while the field has focus, for those not using a mouse.
           <p
             id={`${id}-hint`}
-            className="mt-1 hidden pl-3 text-2xs leading-snug text-faint group-focus-within/field:block"
+            className="mt-1 hidden pl-3 text-small leading-snug text-faint group-focus-within/field:block"
           >
             {hint}
           </p>
@@ -259,18 +260,15 @@ function ParameterField({
         {...shell}
         value={
           short ? null : (
-            <select
+            <ChoiceMenu
               id={id}
+              label={label}
               value={String(value)}
-              onChange={(event) => set(event.target.value)}
-              className="h-7 max-w-[55%] rounded-md border border-line bg-surface px-1.5 text-xs"
-            >
-              {parameter.options.map((option) => (
-                <option key={option} value={option}>
-                  {humanize(option)}
-                </option>
-              ))}
-            </select>
+              options={parameter.options.map((o) => ({ value: o, label: humanize(o) }))}
+              onChange={(next) => set(next)}
+              align="end"
+              className="h-6 max-w-[55%] rounded px-1.5 hover:bg-field data-[state=open]:bg-field"
+            />
           )
         }
         control={
@@ -296,7 +294,8 @@ function ParameterField({
             id={id}
             value={String(value)}
             onChange={(event) => set(event.target.value)}
-            className="h-7 text-xs"
+            className="h-6 px-1.5"
+            quiet
           />
         }
       />
@@ -359,7 +358,7 @@ function VectorTable({
       >
         <span aria-hidden="true" />
         {columns.map((column, at) => (
-          <span key={at} className="text-center text-2xs text-faint">
+          <span key={at} className="text-center text-small text-faint">
             {column}
           </span>
         ))}
@@ -375,7 +374,7 @@ function VectorTable({
           ]
             .filter(Boolean)
             .join(' ');
-          const heading = <span className="min-w-0 truncate text-[13px]">{label}</span>;
+          const heading = <span className="min-w-0 truncate text-ui">{label}</span>;
           return (
             <Fragment key={name}>
               {hint ? (
@@ -420,7 +419,7 @@ function VectorTable({
           );
         })}
       </div>
-      {error && <p className="mt-1 pl-3 text-2xs leading-snug text-danger">{error}</p>}
+      {error && <p className="mt-1 pl-3 text-small leading-snug text-danger">{error}</p>}
     </div>
   );
 }
@@ -539,14 +538,14 @@ function Section({
   if (items.every((g) => g.items.length === 0)) return null;
   return (
     <section className="px-3 pb-2">
-      <h3 className="sticky top-0 z-[1] -mx-3 flex items-baseline gap-2 bg-panel/95 px-3 pt-3 pb-1 backdrop-blur">
-        <span className="text-xs font-semibold">{title}</span>
-        <span className="text-2xs text-faint">{hint}</span>
+      <h3 className="sticky top-0 z-[1] -mx-3 flex items-baseline gap-2 bg-bg/95 px-3 pt-3 pb-1 backdrop-blur">
+        <span className="text-small font-semibold">{title}</span>
+        <span className="text-small text-faint">{hint}</span>
       </h3>
       {items.map(({ group, items: groupItems }) =>
         groupItems.length === 0 ? null : (
           <div key={group ?? ''} className="divide-y divide-line/60">
-            {group && <h4 className="caps pt-3 pb-0.5 text-faint">{group}</h4>}
+            {group && <h4 className="pt-3 pb-0.5 font-semibold">{group}</h4>}
             {groupItems.map((item) =>
               item.kind === 'one' ? (
                 <ParameterField key={item.name} name={item.name} controller={controller} />
@@ -648,19 +647,16 @@ export function ParametersPanel({
       {(runs || names.length > LONG_LIST || controller.changed.length > 0) && (
         <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
           {runs && (
-            <select
-              aria-label="Run"
+            <ChoiceMenu
+              label="Run"
               value={runs.current ?? ''}
-              onChange={(event) => runs.choose(event.target.value || undefined)}
-              className="h-7 shrink-0 rounded-md border border-line bg-surface px-1.5 text-xs"
-            >
-              <option value="">Defaults</option>
-              {runs.names.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: '', label: 'Defaults' },
+                ...runs.names.map((name) => ({ value: name, label: name })),
+              ]}
+              onChange={(next) => runs.choose(next || undefined)}
+              className="h-7 max-w-40 shrink-0 rounded-md border border-line bg-surface px-2 hover:border-line-strong [&>svg]:opacity-100"
+            />
           )}
           {names.length > LONG_LIST && (
             <div className="relative flex-1">
@@ -671,7 +667,7 @@ export function ParametersPanel({
                 onChange={(event) => setFilter(event.target.value)}
                 placeholder="Filter"
                 aria-label="Filter parameters"
-                className="h-7 pl-7 text-xs"
+                className="h-7 pl-7 text-small"
               />
             </div>
           )}

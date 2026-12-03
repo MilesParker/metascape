@@ -19,7 +19,7 @@
             "value": "r"
           },
           "label": "RAOnes",
-          "color": "#ffff00"
+          "color": "#e3b341"
         },
         {
           "measure": "maximum",
@@ -30,7 +30,7 @@
             "value": "g"
           },
           "label": "GAOnes",
-          "color": "#00ff00"
+          "color": "#3fa45b"
         },
         {
           "measure": "maximum",
@@ -63,7 +63,7 @@
             "value": "r"
           },
           "label": "RMOnes",
-          "color": "#ff0000"
+          "color": "#d9483b"
         },
         {
           "measure": "maximum",
@@ -74,7 +74,7 @@
             "value": "g"
           },
           "label": "GMOnes",
-          "color": "#0000ff"
+          "color": "#3b7dd8"
         },
         {
           "measure": "maximum",

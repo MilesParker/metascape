@@ -2,6 +2,7 @@
 import {
   Array2D,
   CellOccupant,
+  colors,
   Graph,
   readScapeSettings,
   RootScape,
@@ -160,10 +161,12 @@ describe('StupidModel 1', () => {
   it('draws bugs as red ovals and habitats as green rectangles', () => {
     const root = new RootScape(compileModel(stupidModel1), { seed: 1 });
     expect(styleOf(bugs(root)[0]!)).toEqual([
-      { shape: 'oval', color: 0xff0000, fill: true, inset: 0 },
+      { shape: 'oval', color: colors.red, fill: true, inset: 0 },
     ]);
     const cell = gridOf(root).at(0, 0)!;
-    expect(styleOf(cell)).toEqual([{ shape: 'rectangle', color: 0x00ff00, fill: true, inset: 0 }]);
+    expect(styleOf(cell)).toEqual([
+      { shape: 'rectangle', color: colors.green, fill: true, inset: 0 },
+    ]);
     const view = root.allViews.find((v) => v.type === 'grid');
     expect(view).toMatchObject({ title: 'Grid 2D', occupantShape: 'circle' });
   });

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { toCss } from '@metascape/engine';
+import { mix, toCss } from '@metascape/engine';
 import { useSyncExternalStore } from 'react';
 
 /** Background used when the theme defines no `--ms-surface`. */
@@ -86,14 +86,30 @@ export function parseCssColor(css: string): number | undefined {
   return undefined;
 }
 
+/** The contrast below which a series colour is taken as too faint to see. */
+const LEAST_CONTRAST = 1.6;
+/** The contrast a colour too faint to see is moved to. */
+const MOVED_CONTRAST = 3;
+
 /**
- * A series colour that stays visible on the given background: colours with
- * too little contrast (black on a dark theme, white on a light one) are swapped
- * for the theme's text colour.
+ * A series colour that stays visible on the given background: a colour with
+ * too little contrast (black on a dark theme, white or bright yellow on a light
+ * one) is moved toward the theme's text colour until it stands out clearly, so
+ * that it keeps its hue where it has one.
  */
-export function readableOn(color: number, background: string, fallback: string): string {
+export function readableOn(color: number, background: string, text: string): string {
   const bg = parseCssColor(background);
   if (bg === undefined) return toCss(color);
-  const [light, dark] = [luminance(color), luminance(bg)].sort((a, b) => b - a) as [number, number];
-  return (light + 0.05) / (dark + 0.05) < 1.6 ? fallback : toCss(color);
+  const contrast = (c: number): number => {
+    const [light, dark] = [luminance(c), luminance(bg)].sort((a, b) => b - a) as [number, number];
+    return (light + 0.05) / (dark + 0.05);
+  };
+  if (contrast(color) >= LEAST_CONTRAST) return toCss(color);
+  const toward = parseCssColor(text);
+  if (toward === undefined) return text;
+  for (let step = 1; step <= 10; step++) {
+    const moved = mix(color, toward, step / 10);
+    if (contrast(moved) >= MOVED_CONTRAST) return toCss(moved);
+  }
+  return text;
 }

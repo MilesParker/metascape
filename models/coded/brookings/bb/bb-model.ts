@@ -4,16 +4,25 @@
 // Original: Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.
 // All rights reserved. Used under the BSD license in LICENSES/brookings-models-license.txt.
 // This port: Copyright (c) 2026 Miles Parker and contributors, under EPL-2.0.
-import { type Color, defineModel, int, rgb, Scape, stat, timeSeriesView } from '@metascape/engine';
+import {
+  colors,
+  type Color,
+  defineModel,
+  int,
+  rgb,
+  Scape,
+  stat,
+  timeSeriesView,
+} from '@metascape/engine';
 import { Beaver, type BeaverConfig, type BeaverType } from './beaver';
 
 const MEASURES: readonly { name: string; type: BeaverType; max: boolean; color: Color }[] = [
-  { name: 'RAOnes', type: 'r', max: false, color: rgb(255, 255, 0) },
-  { name: 'GAOnes', type: 'g', max: false, color: rgb(0, 255, 0) },
+  { name: 'RAOnes', type: 'r', max: false, color: colors.yellow },
+  { name: 'GAOnes', type: 'g', max: false, color: colors.green },
   { name: 'MAOnes', type: 'm', max: false, color: rgb(255, 175, 175) },
   { name: 'SMOnes', type: 's', max: true, color: rgb(0, 0, 0) },
-  { name: 'RMOnes', type: 'r', max: true, color: rgb(255, 0, 0) },
-  { name: 'GMOnes', type: 'g', max: true, color: rgb(0, 0, 255) },
+  { name: 'RMOnes', type: 'r', max: true, color: colors.red },
+  { name: 'GMOnes', type: 'g', max: true, color: colors.blue },
   { name: 'MMOnes', type: 'm', max: true, color: rgb(255, 0, 255) },
 ];
 

@@ -145,15 +145,15 @@ export function ProvenanceBlock({ provenance }: { readonly provenance: Provenanc
   ];
   return (
     <section aria-labelledby="provenance" className="rounded-lg border border-line bg-surface p-3">
-      <h3 id="provenance" className="mb-2 text-xs font-semibold">
+      <h3 id="provenance" className="mb-2 text-small font-semibold">
         Provenance
       </h3>
-      <dl className="space-y-2 text-xs">
+      <dl className="space-y-2 text-small">
         {rows
           .filter(([, value]) => value)
           .map(([label, value]) => (
             <div key={label}>
-              <dt className="caps text-faint">{label}</dt>
+              <dt className="text-small text-muted">{label}</dt>
               <dd className={cn('mt-0.5 text-pretty', label === 'Published in' && 'italic')}>
                 {value}
               </dd>
@@ -170,7 +170,7 @@ export function Explorations({ session }: { readonly session: Session }): ReactE
   if (explorations.length === 0) return null;
   return (
     <section aria-labelledby="things-to-try">
-      <h3 id="things-to-try" className="mb-2 text-xs font-semibold">
+      <h3 id="things-to-try" className="mb-2 text-small font-semibold">
         Things to try
       </h3>
       <ul className="space-y-2">
@@ -192,9 +192,9 @@ export function Explorations({ session }: { readonly session: Session }): ReactE
             >
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-medium">{exploration.title}</p>
+                  <p className="text-ui font-medium">{exploration.title}</p>
                   {exploration.description && (
-                    <p className="mt-0.5 text-xs text-muted">{exploration.description}</p>
+                    <p className="mt-0.5 text-small text-muted">{exploration.description}</p>
                   )}
                 </div>
                 {mine ? (
@@ -211,7 +211,7 @@ export function Explorations({ session }: { readonly session: Session }): ReactE
                 )}
               </div>
               {changes.length > 0 && (
-                <ul className="mt-1.5 space-y-0.5 font-mono text-2xs text-muted tnum">
+                <ul className="mt-1.5 space-y-0.5 text-small text-muted tnum">
                   {changes.map((line) => (
                     <li key={line} className="flex items-center gap-1.5">
                       {applied ? (
@@ -238,10 +238,8 @@ export function AboutPanel({ session }: { readonly session: Session }): ReactEle
   return (
     <div data-rail-scroll className="h-full space-y-5 overflow-y-auto p-3 scrollbar-thin">
       <section>
-        <h2 className="text-sm font-semibold tracking-tight">{model.name}</h2>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-muted text-pretty">
-          {model.description}
-        </p>
+        <h2 className="text-ui font-semibold tracking-tight">{model.name}</h2>
+        <p className="mt-1.5 text-ui leading-relaxed text-muted text-pretty">{model.description}</p>
         {entry.tags.length > 0 && (
           <ul className="mt-2 flex flex-wrap gap-1">
             {entry.tags.map((tag) => (
@@ -249,7 +247,7 @@ export function AboutPanel({ session }: { readonly session: Session }): ReactEle
                 <Link
                   to="/"
                   search={{ q: tag }}
-                  className="inline-flex h-5 items-center rounded-full border border-line px-2 text-2xs text-muted hover:border-line-strong hover:text-fg"
+                  className="inline-flex h-5 items-center rounded-full border border-line px-2 text-small text-muted hover:border-line-strong hover:text-fg"
                 >
                   {tag}
                 </Link>

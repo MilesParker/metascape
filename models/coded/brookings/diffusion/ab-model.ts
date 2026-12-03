@@ -6,12 +6,12 @@
 // This port: Copyright (c) 2026 Miles Parker and contributors, under EPL-2.0.
 import {
   Array2DVonNeumann,
+  colors,
   defineModel,
   gridView,
   HostCell,
   int,
   real,
-  rgb,
   Scape,
   stat,
   timeSeriesView,
@@ -100,10 +100,10 @@ export const abDiffusion = defineModel({
       gridView<ABCell>({
         title: 'Cells',
         scape: cells,
-        cellColor: (cell) => (cell.isA ? rgb(255, 255, 0) : rgb(0, 0, 0)),
+        cellColor: (cell) => (cell.isA ? colors.yellow : colors.black),
         legend: [
-          { color: rgb(255, 255, 0), label: 'Plays A' },
-          { color: rgb(0, 0, 0), label: 'Plays B' },
+          { color: colors.yellow, label: 'Plays A' },
+          { color: colors.black, label: 'Plays B' },
         ],
       }),
     );
@@ -111,7 +111,7 @@ export const abDiffusion = defineModel({
       timeSeriesView({
         title: 'Cells playing each action',
         series: ['A', 'B'],
-        colors: { A: rgb(255, 255, 0), B: rgb(128, 128, 128) },
+        colors: { A: colors.yellow, B: colors.gray },
       }),
     );
   },

@@ -15,7 +15,7 @@ import { agentOfSelection, choicesFor, inputsFor, literalOf, selectionsUpstream 
 import type { ModelEditor, Outcome, Step } from './editor';
 import type { ActOwner, ModelOutline } from './outline';
 import { actPath, actsPath, agentPath, pathOfKey, placeOf } from './paths';
-import { kindWord, type Slot } from './reading';
+import { kindWord, symbolText, type Slot } from './reading';
 
 /** A place on screen, from an element's bounding box. */
 export type Spot = Readonly<{ x: number; y: number; w: number; h: number }>;
@@ -152,7 +152,7 @@ export function RefusalNote(): ReactElement | null {
   return (
     <div
       role="alert"
-      className="fixed z-50 max-w-[360px] rounded-md border border-danger/50 bg-raised px-2.5 py-1.5 text-xs text-fg shadow-pop"
+      className="fixed z-50 max-w-[360px] rounded-md border border-danger/50 bg-surface px-2.5 py-1.5 text-small text-fg shadow-pop"
       style={{
         left: Math.max(8, Math.min(at.x, innerWidth - 368)),
         top: at.y + at.h + 6 > innerHeight - 60 ? at.y - 40 : at.y + at.h + 6,
@@ -166,9 +166,9 @@ export function RefusalNote(): ReactElement | null {
 // ───────────────────────────── Popovers ─────────────────────────────
 
 const ITEM =
-  'flex cursor-default items-center gap-2 rounded-md px-2 py-1 text-[13px] text-fg data-[selected=true]:bg-accent-soft';
+  'flex cursor-default items-center gap-2 rounded-md px-2 py-1 text-ui text-fg data-[selected=true]:bg-accent-soft';
 const HEADING =
-  '[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-0.5 [&_[cmdk-group-heading]]:caps [&_[cmdk-group-heading]]:text-faint';
+  '[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-0.5 [&_[cmdk-group-heading]]:text-small [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted';
 
 /** A popover at a place on screen. */
 function At({
@@ -267,7 +267,7 @@ export function FieldPicker({
           value={search}
           onValueChange={setSearch}
           placeholder={slot.role === 'value' ? 'Find, or type a value' : 'Find'}
-          className="h-9 w-full border-b border-line bg-transparent px-3 text-[13px] outline-none placeholder:text-faint"
+          className="h-9 w-full border-b border-line bg-transparent px-3 text-ui outline-none placeholder:text-faint"
         />
         <Command.List className="max-h-[320px] overflow-auto p-1 scrollbar-thin">
           {literal && (
@@ -286,7 +286,9 @@ export function FieldPicker({
               </Command.Item>
             </Command.Group>
           )}
-          <Command.Empty className="px-3 py-4 text-center text-xs text-muted">None</Command.Empty>
+          <Command.Empty className="px-3 py-4 text-center text-small text-muted">
+            None
+          </Command.Empty>
           {groups.map((group) => (
             <Command.Group key={group} heading={group} className={HEADING}>
               {choices
@@ -300,7 +302,9 @@ export function FieldPicker({
                   >
                     <span className="min-w-0 flex-1 truncate">{choice.label}</span>
                     {choice.hint && (
-                      <span className="shrink-0 font-mono text-2xs text-faint">{choice.hint}</span>
+                      <span className="shrink-0 font-mono text-small text-faint">
+                        {symbolText(choice.hint)}
+                      </span>
                     )}
                     {choice.current && <Check className="size-3.5 shrink-0 text-muted" />}
                   </Command.Item>
@@ -350,7 +354,7 @@ export function TextField({
     disabled,
     className:
       className ??
-      'w-full rounded-md border border-line bg-surface px-2 py-1 text-[13px] text-fg placeholder:text-faint focus:border-accent focus:outline-none',
+      'w-full rounded-md border border-line bg-surface px-2 py-1 text-ui text-fg placeholder:text-faint focus:border-accent focus:outline-none',
     onChange: (event: { target: { value: string } }) => setText(event.target.value),
     onBlur: (event: { currentTarget: Element }) => commit(event.currentTarget),
     onKeyDown: (event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -382,7 +386,7 @@ export function textEdit(
 }
 
 const ID_INPUT =
-  'w-full rounded-md border border-line bg-surface px-2 py-1 font-mono text-xs text-muted placeholder:text-faint focus:border-accent focus:text-fg focus:outline-none';
+  'w-full rounded-md border border-line bg-surface px-2 py-1 font-mono text-small text-muted placeholder:text-faint focus:border-accent focus:text-fg focus:outline-none';
 
 /** An act's label, description and ID, as text. */
 export function ActText({
@@ -558,7 +562,7 @@ export function AddActMenu({
         <Command.Input
           autoFocus
           placeholder="Add"
-          className="h-8 w-full border-b border-line bg-transparent px-3 text-[13px] outline-none placeholder:text-faint"
+          className="h-8 w-full border-b border-line bg-transparent px-3 text-ui outline-none placeholder:text-faint"
         />
         <Command.List className="max-h-[300px] overflow-auto p-1 scrollbar-thin">
           {ADDABLE.map((kind) => (
@@ -568,7 +572,7 @@ export function AddActMenu({
               onSelect={() => add(kind)}
               className={ITEM}
             >
-              <span className="font-mono text-xs">{kindWord(kind)}</span>
+              <span className="text-small">{kindWord(kind)}</span>
             </Command.Item>
           ))}
         </Command.List>

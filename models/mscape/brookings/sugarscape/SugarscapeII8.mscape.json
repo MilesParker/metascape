@@ -266,7 +266,7 @@
               "evaluate": "smogStep0"
             },
             {
-              "literal": 1,
+              "literal": 0.6431372549019608,
               "type": "real"
             }
           ],
@@ -286,6 +286,36 @@
             }
           ],
           "selected": "look",
+          "targets": ["smogR1"]
+        },
+        "smogR1": {
+          "kind": "evaluate",
+          "function": "mul",
+          "inputs": [
+            {
+              "evaluate": "smogStep0"
+            },
+            {
+              "literal": 0.24705882352941178,
+              "type": "real"
+            }
+          ],
+          "selected": "look",
+          "targets": ["smogB1"]
+        },
+        "smogB1": {
+          "kind": "evaluate",
+          "function": "mul",
+          "inputs": [
+            {
+              "evaluate": "smogStep0"
+            },
+            {
+              "literal": 0.3568627450980392,
+              "type": "real"
+            }
+          ],
+          "selected": "look",
           "targets": ["smogColor"]
         },
         "smogColor": {
@@ -293,15 +323,13 @@
           "function": "colorRGB",
           "inputs": [
             {
-              "literal": 0,
-              "type": "real"
+              "evaluate": "smogR1"
             },
             {
               "evaluate": "smogGSum1"
             },
             {
-              "literal": 0,
-              "type": "real"
+              "evaluate": "smogB1"
             }
           ],
           "selected": "look",
