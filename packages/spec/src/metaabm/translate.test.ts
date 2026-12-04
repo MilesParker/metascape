@@ -145,7 +145,7 @@ describe('translateMetaabm', () => {
       attributes: `<attributes label="N" ID="n" sType="INTEGER"/>`,
       agent: `${rule} targets="${at('s')}"/>
         <members xsi:type="act:ASelect" label="S" ID="s" sources="${at('rule')}" selected="${at('rule')}" agent="//@agents[ID='a']" space="//@projections[ID='grid']" targets="${at('q')}"/>
-        <members xsi:type="act:AQuery" label="Q" ID="q" sources="${at('s')}" selected="${at('s')}">
+        <members xsi:type="act:AEvaluate" label="Q" ID="q" sources="${at('s')}" selected="${at('s')}">
           <inputs selected="${at('rule')}" value="//@attributes[ID='n']"/>
           <inputs selected="${at('s')}" value="//@attributes[ID='n']"/>
           <function xsi:type="function:FLogicalOperator" href="http://metaabm.org/core_library.metaabm#//@library[ID='coreFunctions']/@subs[ID='operators']/@subs[ID='logicalOperators']/@functions[ID='lesser']"/>

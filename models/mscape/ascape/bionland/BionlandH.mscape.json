@@ -1,91 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "bionlandH",
   "extends": "bionlandG",
   "label": "Bionland: Step H",
   "description": "Bions now follow gradients of tile energy: toward the energy of the species they eat and away from the energy of the species that eats them. An energy gain parameter sets what energy is worth. (Ascape org.ascape.examples.bionland.Model_H. Step H: adds the \"move toward/away from maximum energy\" rules (which replace the move-away rules in use) and the bion energy gain parameter. Authors and citation are not stated in the sources.)",
-  "remove": [
-    "agents.red.acts.moveAwayBlue",
-    "agents.red.acts.nearestBlue",
-    "agents.red.acts.nearestBlueDirection",
-    "agents.red.acts.nearestBluePick",
-    "agents.red.acts.nearestBlueWithin",
-    "agents.red.acts.nearestBlueSees",
-    "agents.red.acts.nearestBlueStep",
-    "agents.orange.acts.moveAwayRed",
-    "agents.orange.acts.nearestRed",
-    "agents.orange.acts.nearestRedDirection",
-    "agents.orange.acts.nearestRedPick",
-    "agents.orange.acts.nearestRedWithin",
-    "agents.orange.acts.nearestRedSees",
-    "agents.orange.acts.nearestRedStep",
-    "agents.blue.acts.moveAwayOrange",
-    "agents.blue.acts.nearestOrange",
-    "agents.blue.acts.nearestOrangeDirection",
-    "agents.blue.acts.nearestOrangePick",
-    "agents.blue.acts.nearestOrangeWithin",
-    "agents.blue.acts.nearestOrangeSees",
-    "agents.blue.acts.nearestOrangeStep"
-  ],
-  "replace": {
-    "agents.red.acts.hereLeave.targets": ["cost"],
-    "agents.red.acts.paid.inputs": [
-      {
-        "attribute": "red.storedEnergy"
-      },
-      {
-        "evaluate": "cost"
-      }
-    ],
-    "agents.red.execution.rules": [
-      "randomWalk",
-      "moveTowardOrangeEnergy",
-      "moveAwayBlueEnergy",
-      "consumeOrange",
-      "consumeBlue",
-      "leaveEnergy",
-      "fission",
-      "death"
-    ],
-    "agents.orange.acts.hereLeave.targets": ["cost"],
-    "agents.orange.acts.paid.inputs": [
-      {
-        "attribute": "orange.storedEnergy"
-      },
-      {
-        "evaluate": "cost"
-      }
-    ],
-    "agents.orange.execution.rules": [
-      "randomWalk",
-      "moveTowardBlueEnergy",
-      "moveAwayRedEnergy",
-      "consumeRed",
-      "consumeBlue",
-      "leaveEnergy",
-      "fission",
-      "death"
-    ],
-    "agents.blue.acts.hereLeave.targets": ["cost"],
-    "agents.blue.acts.paid.inputs": [
-      {
-        "attribute": "blue.storedEnergy"
-      },
-      {
-        "evaluate": "cost"
-      }
-    ],
-    "agents.blue.execution.rules": [
-      "randomWalk",
-      "moveTowardRedEnergy",
-      "moveAwayOrangeEnergy",
-      "consumeRed",
-      "consumeOrange",
-      "leaveEnergy",
-      "fission",
-      "death"
-    ]
-  },
   "add": {
     "attributes.bionEnergyGain": {
       "type": "real",
@@ -107,57 +25,30 @@
       "selected": "moveTowardOrangeEnergy",
       "agent": "tile",
       "space": "territory",
-      "targets": [
-        "richestOrangeDirection",
-        "richestOrangePick",
-        "richestOrangeWithin",
-        "richestOrangeSelf"
-      ]
-    },
-    "agents.red.acts.richestOrangeDirection": {
-      "kind": "query",
-      "selected": "richestOrange",
-      "function": "toward",
-      "targets": ["richestOrangeSees"]
-    },
-    "agents.red.acts.richestOrangePick": {
-      "kind": "query",
-      "selected": "richestOrange",
-      "function": "maximize",
-      "inputs": [
+      "targets": ["richestOrangeStep"],
+      "where": [
         {
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "red.vision",
+              "selected": "moveTowardOrangeEnergy"
+            }
+          ]
+        }
+      ],
+      "take": {
+        "maximize": {
           "attribute": "tile.orangeEnergy"
         }
-      ],
-      "targets": ["richestOrangeSees"]
-    },
-    "agents.red.acts.richestOrangeWithin": {
-      "kind": "query",
-      "selected": "richestOrange",
-      "function": "within",
-      "inputs": [
-        {
-          "attribute": "red.vision",
-          "selected": "moveTowardOrangeEnergy"
-        }
-      ],
-      "targets": ["richestOrangeSees"]
-    },
-    "agents.red.acts.richestOrangeSelf": {
-      "kind": "query",
-      "selected": "richestOrange",
-      "function": "includeSelf",
-      "targets": ["richestOrangeSees"]
-    },
-    "agents.red.acts.richestOrangeSees": {
-      "kind": "all",
-      "selected": "richestOrange",
-      "targets": ["richestOrangeStep"]
+      },
+      "includeSelf": true
     },
     "agents.red.acts.richestOrangeStep": {
       "kind": "move",
       "selected": "moveTowardOrangeEnergy",
-      "destination": "richestOrange"
+      "destination": "richestOrange",
+      "step": "toward"
     },
     "agents.red.acts.moveAwayBlueEnergy": {
       "kind": "rule",
@@ -171,52 +62,30 @@
       "selected": "moveAwayBlueEnergy",
       "agent": "tile",
       "space": "territory",
-      "targets": ["richestBlueDirection", "richestBluePick", "richestBlueWithin", "richestBlueSelf"]
-    },
-    "agents.red.acts.richestBlueDirection": {
-      "kind": "query",
-      "selected": "richestBlue",
-      "function": "away",
-      "targets": ["richestBlueSees"]
-    },
-    "agents.red.acts.richestBluePick": {
-      "kind": "query",
-      "selected": "richestBlue",
-      "function": "maximize",
-      "inputs": [
+      "targets": ["richestBlueStep"],
+      "where": [
         {
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "red.vision",
+              "selected": "moveAwayBlueEnergy"
+            }
+          ]
+        }
+      ],
+      "take": {
+        "maximize": {
           "attribute": "tile.blueEnergy"
         }
-      ],
-      "targets": ["richestBlueSees"]
-    },
-    "agents.red.acts.richestBlueWithin": {
-      "kind": "query",
-      "selected": "richestBlue",
-      "function": "within",
-      "inputs": [
-        {
-          "attribute": "red.vision",
-          "selected": "moveAwayBlueEnergy"
-        }
-      ],
-      "targets": ["richestBlueSees"]
-    },
-    "agents.red.acts.richestBlueSelf": {
-      "kind": "query",
-      "selected": "richestBlue",
-      "function": "includeSelf",
-      "targets": ["richestBlueSees"]
-    },
-    "agents.red.acts.richestBlueSees": {
-      "kind": "all",
-      "selected": "richestBlue",
-      "targets": ["richestBlueStep"]
+      },
+      "includeSelf": true
     },
     "agents.red.acts.richestBlueStep": {
       "kind": "move",
       "selected": "moveAwayBlueEnergy",
-      "destination": "richestBlue"
+      "destination": "richestBlue",
+      "step": "away"
     },
     "agents.red.acts.cost": {
       "kind": "evaluate",
@@ -245,52 +114,30 @@
       "selected": "moveTowardBlueEnergy",
       "agent": "tile",
       "space": "territory",
-      "targets": ["richestBlueDirection", "richestBluePick", "richestBlueWithin", "richestBlueSelf"]
-    },
-    "agents.orange.acts.richestBlueDirection": {
-      "kind": "query",
-      "selected": "richestBlue",
-      "function": "toward",
-      "targets": ["richestBlueSees"]
-    },
-    "agents.orange.acts.richestBluePick": {
-      "kind": "query",
-      "selected": "richestBlue",
-      "function": "maximize",
-      "inputs": [
+      "targets": ["richestBlueStep"],
+      "where": [
         {
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "orange.vision",
+              "selected": "moveTowardBlueEnergy"
+            }
+          ]
+        }
+      ],
+      "take": {
+        "maximize": {
           "attribute": "tile.blueEnergy"
         }
-      ],
-      "targets": ["richestBlueSees"]
-    },
-    "agents.orange.acts.richestBlueWithin": {
-      "kind": "query",
-      "selected": "richestBlue",
-      "function": "within",
-      "inputs": [
-        {
-          "attribute": "orange.vision",
-          "selected": "moveTowardBlueEnergy"
-        }
-      ],
-      "targets": ["richestBlueSees"]
-    },
-    "agents.orange.acts.richestBlueSelf": {
-      "kind": "query",
-      "selected": "richestBlue",
-      "function": "includeSelf",
-      "targets": ["richestBlueSees"]
-    },
-    "agents.orange.acts.richestBlueSees": {
-      "kind": "all",
-      "selected": "richestBlue",
-      "targets": ["richestBlueStep"]
+      },
+      "includeSelf": true
     },
     "agents.orange.acts.richestBlueStep": {
       "kind": "move",
       "selected": "moveTowardBlueEnergy",
-      "destination": "richestBlue"
+      "destination": "richestBlue",
+      "step": "toward"
     },
     "agents.orange.acts.moveAwayRedEnergy": {
       "kind": "rule",
@@ -304,52 +151,30 @@
       "selected": "moveAwayRedEnergy",
       "agent": "tile",
       "space": "territory",
-      "targets": ["richestRedDirection", "richestRedPick", "richestRedWithin", "richestRedSelf"]
-    },
-    "agents.orange.acts.richestRedDirection": {
-      "kind": "query",
-      "selected": "richestRed",
-      "function": "away",
-      "targets": ["richestRedSees"]
-    },
-    "agents.orange.acts.richestRedPick": {
-      "kind": "query",
-      "selected": "richestRed",
-      "function": "maximize",
-      "inputs": [
+      "targets": ["richestRedStep"],
+      "where": [
         {
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "orange.vision",
+              "selected": "moveAwayRedEnergy"
+            }
+          ]
+        }
+      ],
+      "take": {
+        "maximize": {
           "attribute": "tile.redEnergy"
         }
-      ],
-      "targets": ["richestRedSees"]
-    },
-    "agents.orange.acts.richestRedWithin": {
-      "kind": "query",
-      "selected": "richestRed",
-      "function": "within",
-      "inputs": [
-        {
-          "attribute": "orange.vision",
-          "selected": "moveAwayRedEnergy"
-        }
-      ],
-      "targets": ["richestRedSees"]
-    },
-    "agents.orange.acts.richestRedSelf": {
-      "kind": "query",
-      "selected": "richestRed",
-      "function": "includeSelf",
-      "targets": ["richestRedSees"]
-    },
-    "agents.orange.acts.richestRedSees": {
-      "kind": "all",
-      "selected": "richestRed",
-      "targets": ["richestRedStep"]
+      },
+      "includeSelf": true
     },
     "agents.orange.acts.richestRedStep": {
       "kind": "move",
       "selected": "moveAwayRedEnergy",
-      "destination": "richestRed"
+      "destination": "richestRed",
+      "step": "away"
     },
     "agents.orange.acts.cost": {
       "kind": "evaluate",
@@ -378,52 +203,30 @@
       "selected": "moveTowardRedEnergy",
       "agent": "tile",
       "space": "territory",
-      "targets": ["richestRedDirection", "richestRedPick", "richestRedWithin", "richestRedSelf"]
-    },
-    "agents.blue.acts.richestRedDirection": {
-      "kind": "query",
-      "selected": "richestRed",
-      "function": "toward",
-      "targets": ["richestRedSees"]
-    },
-    "agents.blue.acts.richestRedPick": {
-      "kind": "query",
-      "selected": "richestRed",
-      "function": "maximize",
-      "inputs": [
+      "targets": ["richestRedStep"],
+      "where": [
         {
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "blue.vision",
+              "selected": "moveTowardRedEnergy"
+            }
+          ]
+        }
+      ],
+      "take": {
+        "maximize": {
           "attribute": "tile.redEnergy"
         }
-      ],
-      "targets": ["richestRedSees"]
-    },
-    "agents.blue.acts.richestRedWithin": {
-      "kind": "query",
-      "selected": "richestRed",
-      "function": "within",
-      "inputs": [
-        {
-          "attribute": "blue.vision",
-          "selected": "moveTowardRedEnergy"
-        }
-      ],
-      "targets": ["richestRedSees"]
-    },
-    "agents.blue.acts.richestRedSelf": {
-      "kind": "query",
-      "selected": "richestRed",
-      "function": "includeSelf",
-      "targets": ["richestRedSees"]
-    },
-    "agents.blue.acts.richestRedSees": {
-      "kind": "all",
-      "selected": "richestRed",
-      "targets": ["richestRedStep"]
+      },
+      "includeSelf": true
     },
     "agents.blue.acts.richestRedStep": {
       "kind": "move",
       "selected": "moveTowardRedEnergy",
-      "destination": "richestRed"
+      "destination": "richestRed",
+      "step": "toward"
     },
     "agents.blue.acts.moveAwayOrangeEnergy": {
       "kind": "rule",
@@ -437,57 +240,30 @@
       "selected": "moveAwayOrangeEnergy",
       "agent": "tile",
       "space": "territory",
-      "targets": [
-        "richestOrangeDirection",
-        "richestOrangePick",
-        "richestOrangeWithin",
-        "richestOrangeSelf"
-      ]
-    },
-    "agents.blue.acts.richestOrangeDirection": {
-      "kind": "query",
-      "selected": "richestOrange",
-      "function": "away",
-      "targets": ["richestOrangeSees"]
-    },
-    "agents.blue.acts.richestOrangePick": {
-      "kind": "query",
-      "selected": "richestOrange",
-      "function": "maximize",
-      "inputs": [
+      "targets": ["richestOrangeStep"],
+      "where": [
         {
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "blue.vision",
+              "selected": "moveAwayOrangeEnergy"
+            }
+          ]
+        }
+      ],
+      "take": {
+        "maximize": {
           "attribute": "tile.orangeEnergy"
         }
-      ],
-      "targets": ["richestOrangeSees"]
-    },
-    "agents.blue.acts.richestOrangeWithin": {
-      "kind": "query",
-      "selected": "richestOrange",
-      "function": "within",
-      "inputs": [
-        {
-          "attribute": "blue.vision",
-          "selected": "moveAwayOrangeEnergy"
-        }
-      ],
-      "targets": ["richestOrangeSees"]
-    },
-    "agents.blue.acts.richestOrangeSelf": {
-      "kind": "query",
-      "selected": "richestOrange",
-      "function": "includeSelf",
-      "targets": ["richestOrangeSees"]
-    },
-    "agents.blue.acts.richestOrangeSees": {
-      "kind": "all",
-      "selected": "richestOrange",
-      "targets": ["richestOrangeStep"]
+      },
+      "includeSelf": true
     },
     "agents.blue.acts.richestOrangeStep": {
       "kind": "move",
       "selected": "moveAwayOrangeEnergy",
-      "destination": "richestOrange"
+      "destination": "richestOrange",
+      "step": "away"
     },
     "agents.blue.acts.cost": {
       "kind": "evaluate",
@@ -504,5 +280,108 @@
       ],
       "targets": ["paid"]
     }
-  }
+  },
+  "replace": {
+    "agents.red.execution.rules": [
+      "randomWalk",
+      "moveTowardOrangeEnergy",
+      "moveAwayBlueEnergy",
+      "consumeOrange",
+      "consumeBlue",
+      "leaveEnergy",
+      "fission",
+      "death"
+    ],
+    "agents.orange.execution.rules": [
+      "randomWalk",
+      "moveTowardBlueEnergy",
+      "moveAwayRedEnergy",
+      "consumeRed",
+      "consumeBlue",
+      "leaveEnergy",
+      "fission",
+      "death"
+    ],
+    "agents.blue.execution.rules": [
+      "randomWalk",
+      "moveTowardRedEnergy",
+      "moveAwayOrangeEnergy",
+      "consumeRed",
+      "consumeOrange",
+      "leaveEnergy",
+      "fission",
+      "death"
+    ],
+    "agents.red.acts.underfootLeave": {
+      "kind": "select",
+      "selected": "leaveEnergy",
+      "agent": "tile",
+      "space": "territory",
+      "targets": ["cost"],
+      "where": [
+        {
+          "function": "here"
+        }
+      ]
+    },
+    "agents.red.acts.paid.inputs": [
+      {
+        "attribute": "red.storedEnergy"
+      },
+      {
+        "evaluate": "cost"
+      }
+    ],
+    "agents.orange.acts.underfootLeave": {
+      "kind": "select",
+      "selected": "leaveEnergy",
+      "agent": "tile",
+      "space": "territory",
+      "targets": ["cost"],
+      "where": [
+        {
+          "function": "here"
+        }
+      ]
+    },
+    "agents.orange.acts.paid.inputs": [
+      {
+        "attribute": "orange.storedEnergy"
+      },
+      {
+        "evaluate": "cost"
+      }
+    ],
+    "agents.blue.acts.underfootLeave": {
+      "kind": "select",
+      "selected": "leaveEnergy",
+      "agent": "tile",
+      "space": "territory",
+      "targets": ["cost"],
+      "where": [
+        {
+          "function": "here"
+        }
+      ]
+    },
+    "agents.blue.acts.paid.inputs": [
+      {
+        "attribute": "blue.storedEnergy"
+      },
+      {
+        "evaluate": "cost"
+      }
+    ]
+  },
+  "remove": [
+    "agents.red.acts.moveAwayBlue",
+    "agents.red.acts.nearestBlue",
+    "agents.red.acts.nearestBlueStep",
+    "agents.orange.acts.moveAwayRed",
+    "agents.orange.acts.nearestRed",
+    "agents.orange.acts.nearestRedStep",
+    "agents.blue.acts.moveAwayOrange",
+    "agents.blue.acts.nearestOrange",
+    "agents.blue.acts.nearestOrangeStep"
+  ]
 }

@@ -63,10 +63,11 @@ export function join(parts: readonly Code[], separator: Code): Code {
 
 /**
  * The prefixes of names made from model IDs: a for an attribute, t an agent
- * type, s a space, e an exit, f a function, p a method, r a root act, x the
- * agent bound by an act, m and q remembered values, k other constants.
+ * type, s a space, e a select's set, f a function, p a method, r a root act,
+ * x the agent bound by an act, m and q remembered values, c a remembered
+ * choice, k other constants.
  */
-export type Prefix = 'a' | 't' | 's' | 'e' | 'f' | 'p' | 'r' | 'x' | 'm' | 'q' | 'k';
+export type Prefix = 'a' | 't' | 's' | 'e' | 'f' | 'p' | 'r' | 'x' | 'm' | 'q' | 'c' | 'k';
 
 const PREFIXES: ReadonlySet<string> = new Set([
   'a',
@@ -79,6 +80,7 @@ const PREFIXES: ReadonlySet<string> = new Set([
   'x',
   'm',
   'q',
+  'c',
   'k',
 ]);
 
@@ -124,10 +126,11 @@ export function name(prefix: Prefix, ...parts: readonly (string | number)[]): Co
 
 /** The generator's own local names, each with a count. */
 export type LocalKind =
-  'Found' | 'Ties' | 'Best' | 'Value' | 'C' | 'N' | 'I' | 'O' | 'Sp' | 'From' | 'H';
+  'Found' | 'Chosen' | 'Ties' | 'Best' | 'Value' | 'C' | 'N' | 'I' | 'O' | 'Sp' | 'From' | 'H';
 
 const LOCAL_KINDS: ReadonlySet<string> = new Set([
   'Found',
+  'Chosen',
   'Ties',
   'Best',
   'Value',

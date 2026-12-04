@@ -121,19 +121,9 @@ export class MethodCodeError extends Error {
   }
 }
 
-/** Every act of an agent or style, by its path (`step`, `moves.step`), depth first, in the order written. */
-export function actsOf(
-  acts: Record<ActId, Act> | undefined,
-): [string, Exclude<Act, { kind: 'group' }>][] {
-  const found: [string, Exclude<Act, { kind: 'group' }>][] = [];
-  const visit = (members: Record<ActId, Act>, prefix: string) => {
-    for (const [id, act] of Object.entries(members)) {
-      if (act.kind === 'group') visit(act.members, `${prefix}${id}.`);
-      else found.push([`${prefix}${id}`, act]);
-    }
-  };
-  if (acts) visit(acts, '');
-  return found;
+/** Every act of an agent or style, by its ID, in the order written. */
+export function actsOf(acts: Record<ActId, Act> | undefined): [ActId, Act][] {
+  return acts ? Object.entries(acts) : [];
 }
 
 const child = (path: string, id: string) => (path === '' ? id : `${path}.${id}`);

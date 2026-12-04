@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "sugarscapeIVi",
   "extends": "sugarscapeIVf",
   "label": "Sugarscape IV-i: Reproduction with negotiation",

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "schelling",
   "label": "Schelling segregation",
   "description": "Thomas Schelling's segregation model ('Dynamic Models of Segregation', Journal of Mathematical Sociology, 1971). Residents of two groups live on a grid with some empty sites and move to a random vacancy whenever too small a share of their neighbors is like themselves. Even a mild preference for like neighbors drives strongly segregated neighborhoods that nobody intended.",
@@ -299,13 +299,12 @@
           "agent": "site",
           "space": "town",
           "selected": "settle",
-          "targets": ["startFree"]
-        },
-        "startFree": {
-          "kind": "query",
-          "function": "available",
-          "selected": "startSite",
-          "targets": ["startHere"]
+          "targets": ["startHere"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "startHere": {
           "kind": "move",
@@ -316,107 +315,67 @@
           "kind": "perform",
           "space": "town",
           "description": "Works out how happy the resident is where it stands: the share of its occupied neighbouring sites that hold its own group, or 1 when it has no neighbours at all (nothing to be unhappy about), and whether that is below its tolerance. Caused by the resident's own turn, and again after every turn, so the statistics describe the town as it is when the period ends.",
-          "targets": [
-            "noNeighboursYet",
-            "noLikeYet",
-            "around",
-            "hasNeighbours",
-            "hasNone",
-            "belowTolerance"
-          ]
-        },
-        "noNeighboursYet": {
-          "kind": "set",
-          "attribute": "resident.neighboursSeen",
-          "parameter": {
-            "constant": "zero"
-          },
-          "selected": "assess"
-        },
-        "noLikeYet": {
-          "kind": "set",
-          "attribute": "resident.likeSeen",
-          "parameter": {
-            "constant": "zero"
-          },
-          "selected": "assess"
+          "targets": ["countNeighbour", "countLike", "hasNeighbours", "hasNone", "belowTolerance"]
         },
         "around": {
           "kind": "select",
           "agent": "resident",
           "space": "town",
           "selected": "assess",
-          "targets": ["nextTo", "everyone"]
-        },
-        "nextTo": {
-          "kind": "query",
-          "function": "neighbor",
-          "selected": "around",
-          "targets": ["aroundWhere"]
-        },
-        "everyone": {
-          "kind": "query",
-          "function": "all",
-          "selected": "around",
-          "targets": ["aroundWhere"]
-        },
-        "aroundWhere": {
-          "kind": "all",
-          "selected": "around",
-          "targets": ["oneMoreNeighbour", "sameGroup"]
-        },
-        "oneMoreNeighbour": {
-          "kind": "evaluate",
-          "function": "increment",
-          "inputs": [
+          "where": [
             {
-              "attribute": "resident.neighboursSeen",
-              "selected": "assess"
+              "function": "neighbor"
             }
           ],
+          "take": "all"
+        },
+        "sameGroup": {
+          "kind": "select",
+          "agent": "resident",
+          "space": "town",
           "selected": "assess",
-          "targets": ["countNeighbour"]
+          "where": [
+            {
+              "function": "neighbor"
+            },
+            {
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "resident.group"
+                },
+                {
+                  "attribute": "resident.group",
+                  "selected": "assess"
+                }
+              ]
+            }
+          ],
+          "take": "all"
+        },
+        "aroundCount": {
+          "kind": "evaluate",
+          "selected": "around",
+          "function": "count"
+        },
+        "sameGroupCount": {
+          "kind": "evaluate",
+          "selected": "sameGroup",
+          "function": "count"
         },
         "countNeighbour": {
           "kind": "set",
           "attribute": "resident.neighboursSeen",
           "parameter": {
-            "evaluate": "oneMoreNeighbour"
+            "evaluate": "aroundCount"
           },
           "selected": "assess"
-        },
-        "sameGroup": {
-          "kind": "query",
-          "function": "equal",
-          "inputs": [
-            {
-              "attribute": "resident.group"
-            },
-            {
-              "attribute": "resident.group",
-              "selected": "assess"
-            }
-          ],
-          "selected": "around",
-          "targets": ["oneMoreLike"]
-        },
-        "oneMoreLike": {
-          "kind": "evaluate",
-          "function": "increment",
-          "inputs": [
-            {
-              "attribute": "resident.likeSeen",
-              "selected": "assess"
-            }
-          ],
-          "selected": "assess",
-          "targets": ["countLike"]
         },
         "countLike": {
           "kind": "set",
           "attribute": "resident.likeSeen",
           "parameter": {
-            "evaluate": "oneMoreLike"
+            "evaluate": "sameGroupCount"
           },
           "selected": "assess"
         },
@@ -528,13 +487,12 @@
           "agent": "site",
           "space": "town",
           "selected": "relocate",
-          "targets": ["isEmpty"]
-        },
-        "isEmpty": {
-          "kind": "query",
-          "function": "available",
-          "selected": "newHome",
-          "targets": ["moveOut"]
+          "targets": ["moveOut"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "moveOut": {
           "kind": "move",
@@ -609,7 +567,7 @@
               "selected": "look"
             },
             "inGroupB": {
-              "kind": "none",
+              "kind": "not",
               "selected": "look",
               "targets": ["orangeColor"]
             },

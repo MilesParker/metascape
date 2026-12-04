@@ -9,6 +9,7 @@ import type { RunSpec } from '../runspec/types';
 import { ampFiles, readAmp } from '../amp-examples';
 import { runFileId, translateApar, translateAtest } from './apar';
 import { translateMetaabm } from './translate';
+import { upgradedModel } from '../metamodel/upgrade';
 
 const examples = new URL('../../examples/', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, examples), 'utf8');
@@ -127,7 +128,7 @@ describe('the APar tests of AMP', () => {
 });
 
 describe('translating APar', () => {
-  const model: Model = {
+  const model: Model = upgradedModel({
     schemaVersion: 2,
     id: 'world',
     language: 'typescript',
@@ -146,7 +147,7 @@ describe('translating APar', () => {
         attributes: { width: { type: 'integer', label: 'Width', default: 5 } },
       },
     },
-  };
+  });
   const translate = (text: string) => translateApar(text, { id: 'spec', models: () => model });
 
   it('reads names by capitalized ID, sweeps, links and comments', () => {
@@ -221,7 +222,7 @@ describe('translating APar', () => {
 });
 
 describe('translating ATest', () => {
-  const model: Model = {
+  const model: Model = upgradedModel({
     schemaVersion: 2,
     id: 'world',
     language: 'typescript',
@@ -239,7 +240,7 @@ describe('translating ATest', () => {
         },
       },
     },
-  };
+  });
   const spec: RunSpec = { schemaVersion: 1, id: 'Base', model: 'world' };
   const translate = (text: string, id = 'test') =>
     translateAtest(text, {

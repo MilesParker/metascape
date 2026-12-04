@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "sugarscapeIVa",
   "extends": "sugarscapeIV1",
   "label": "Sugarscape IV-a: Trade as in the book",
@@ -51,26 +51,13 @@
       "selected": "trade",
       "agent": "spiceAgent",
       "space": "lattice",
-      "targets": ["partnerNear", "partnerEach"]
-    },
-    "agents.spiceAgent.acts.partnerNear": {
-      "kind": "query",
-      "description": "On a neighbouring cell.",
-      "selected": "partners",
-      "function": "neighbor",
-      "targets": ["partner"]
-    },
-    "agents.spiceAgent.acts.partnerEach": {
-      "kind": "query",
-      "description": "Every one of them, each a partner of its own.",
-      "selected": "partners",
-      "function": "all",
-      "targets": ["partner"]
-    },
-    "agents.spiceAgent.acts.partner": {
-      "kind": "all",
-      "selected": "partners",
-      "targets": ["bargain"]
+      "targets": ["bargain"],
+      "where": [
+        {
+          "function": "neighbor"
+        }
+      ],
+      "take": "all"
     },
     "agents.spiceAgent.acts.bargain": {
       "kind": "evaluate",

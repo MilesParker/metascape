@@ -33,8 +33,8 @@ describe('the core library', () => {
   it('reports duplicate function IDs across sub-libraries', () => {
     const library: Library = {
       subs: {
-        operators: { functions: { pow: { kind: 'operator', symbol: '^' } } },
-        math: { functions: { pow: { kind: 'genericFunction' } } },
+        operators: { functions: { pow: { symbol: '^' } } },
+        math: { functions: { pow: {} } },
       },
     };
     expect(checkLibrary(library)).toEqual([
@@ -47,6 +47,8 @@ describe('the core library', () => {
   });
 
   it('has every function the AMP examples use', () => {
+    // But for the query terms that are now a select's own: all, includeSelf, nearest, minimize,
+    // maximize (`take` and `includeSelf`) and toward (`step` of a move).
     const used = [
       'identical',
       'available',
@@ -80,15 +82,9 @@ describe('the core library', () => {
       'min',
       'randomToLimit',
       'randomIs',
-      'all',
       'graphicOutline',
       'here',
-      'includeSelf',
       'greaterorEqual',
-      'toward',
-      'nearest',
-      'maximize',
-      'minimize',
       'randomState',
       'abs',
       'lesserorEqual',
@@ -111,6 +107,7 @@ describe('the core library', () => {
   it('keeps the sub-libraries of the original', () => {
     expect(Object.keys(coreLibrary.subs ?? {})).toEqual([
       'operators',
+      'aggregates',
       'spatial',
       'random',
       'graphic',
@@ -127,14 +124,13 @@ describe('the core library', () => {
 
   it('types prototypes', () => {
     expect(functions.get('within')).toMatchObject({
-      kind: 'genericLogical',
+      output: { type: 'boolean' },
       inputs: { distance: { type: 'numeric', label: 'Distance' } },
     });
     expect(functions.get('randomUnit')).toMatchObject({
-      kind: 'genericFunction',
       output: { type: 'real' },
     });
-    expect(functions.get('add')).toMatchObject({ kind: 'operator', symbol: '+' });
+    expect(functions.get('add')).toMatchObject({ symbol: '+', output: { type: 'numeric' } });
     expect(functions.get('uniformAdditiveDistribution')?.inputs?.states).toMatchObject({
       type: 'generic',
       multiple: true,
@@ -144,12 +140,13 @@ describe('the core library', () => {
   it('gives `not` a boolean input and `randomState` the type of its state', () => {
     expect(functions.get('not')?.inputs?.arg0?.type).toBe('boolean');
     const randomState = functions.get('randomState');
-    expect(randomState?.kind === 'genericFunction' && randomState.output?.type).toBe('generic');
+    expect(randomState?.output?.type).toBe('generic');
   });
 
-  it('declares no output for logical functions and operators', () => {
-    for (const [id, fn] of functions) {
-      if (fn.kind !== 'genericFunction') expect('output' in fn, id).toBe(false);
+  it('makes `and`, `or`, `not` and `choose` functions, and conditions of the comparisons', () => {
+    for (const id of ['and', 'or', 'not', 'lesser', 'equal']) {
+      expect(functions.get(id)?.output?.type, id).toBe('boolean');
     }
+    expect(functions.get('choose')?.output?.type).toBe('generic');
   });
 });

@@ -142,5 +142,11 @@
     "severity": "note",
     "kind": "moved",
     "message": "The act is not translated: the agents it builds the space with are the space's cells and occupants."
+  },
+  {
+    "path": "/",
+    "severity": "note",
+    "kind": "moved",
+    "message": "player: the flows run in another order: `movetoDemographicPrisonnersDillemainGameSpace` now runs before `playNeighbor`."
   }
 ]

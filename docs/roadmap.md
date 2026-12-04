@@ -17,6 +17,9 @@ current: remove items when they are done.
 
 ## Next work
 
+- **Dataflow, after schema version 3.** Version 3 is built (`docs/dataflow-review.md`, Built,
+  2026-12-04). Left: the review's Studio changes (P2 and the rest) and its open questions for
+  the owner.
 - **Studio metadata, suite by suite.** The redesign (see `docs/design-brief.md`, as
   amended by `docs/design-changes.md`) renders everything from model metadata with
   fallbacks. Declared legends, readable series labels, time units, `live` parameters, rule
@@ -55,6 +58,13 @@ current: remove items when they are done.
   need short summaries written into the suites; the suites shown whole on Library cards are listed in
   `library/ModelCard.tsx`, not in the suite files; in Boids (Ascape) the Obstacles view spills over the
   chart below it.
+- **Evaluates with no edges are not shown.** The act graph and a rule's readings take only the
+  acts a rule's edges reach (`layoutActs`, `reachedFrom`), so at least 45 evaluates in 7 models
+  (Bionland Q and S, Boids, Emergence of Firms, Epidemic, PD2DGA, Population; Bionland Q's
+  `chaseGap`) are neither drawn nor built in Studio, and removing a rule leaves them in the file.
+  Since schema version 3 they stand on their own (`docs/dataflow-review.md`, P1), with the
+  aggregates and the selects only aggregates name; their place in Studio is one of the review's
+  "Studio changes".
 - **Network layout.** `layout: 'force'` is still drawn as a circle.
 - **Web Worker execution.** Models run on the main thread with a per-frame time budget.
 

@@ -1,44 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "bionlandE",
   "extends": "bionlandD",
   "label": "Bionland: Step E",
   "description": "Each species leaves a coloured energy on the tile it stands on, and eats the energy of the other two species from its tile; the tile colour mixes the three energies. (Ascape org.ascape.examples.bionland.Model_E. Step E: adds tile energies, the leave-energy rule, consume-energy rules and the leakage and consumption parameters. Authors and citation are not stated in the sources.)",
-  "replace": {
-    "agents.tile.styles.tileStyle.acts.look.targets": ["redAndOrange"],
-    "agents.tile.styles.tileStyle.acts.paint.inputs": [
-      {
-        "evaluate": "redAndOrange"
-      },
-      {
-        "evaluate": "orangeShade"
-      },
-      {
-        "attribute": "tile.blueEnergy"
-      }
-    ],
-    "agents.red.execution.rules": [
-      "randomWalk",
-      "moveAwayBlue",
-      "consumeOrange",
-      "consumeBlue",
-      "leaveEnergy"
-    ],
-    "agents.orange.execution.rules": [
-      "randomWalk",
-      "moveAwayRed",
-      "consumeRed",
-      "consumeBlue",
-      "leaveEnergy"
-    ],
-    "agents.blue.execution.rules": [
-      "randomWalk",
-      "moveAwayOrange",
-      "consumeRed",
-      "consumeOrange",
-      "leaveEnergy"
-    ]
-  },
   "add": {
     "attributes.bionEnergyLeakage": {
       "type": "real",
@@ -119,13 +84,12 @@
       "selected": "consumeOrange",
       "agent": "tile",
       "space": "territory",
-      "targets": ["underfootOrangeHere"]
-    },
-    "agents.red.acts.underfootOrangeHere": {
-      "kind": "query",
-      "selected": "underfootOrange",
-      "function": "here",
-      "targets": ["eatenOrange"]
+      "targets": ["eatenOrange"],
+      "where": [
+        {
+          "function": "here"
+        }
+      ]
     },
     "agents.red.acts.eatenOrange": {
       "kind": "evaluate",
@@ -178,13 +142,12 @@
       "selected": "consumeBlue",
       "agent": "tile",
       "space": "territory",
-      "targets": ["underfootBlueHere"]
-    },
-    "agents.red.acts.underfootBlueHere": {
-      "kind": "query",
-      "selected": "underfootBlue",
-      "function": "here",
-      "targets": ["eatenBlue"]
+      "targets": ["eatenBlue"],
+      "where": [
+        {
+          "function": "here"
+        }
+      ]
     },
     "agents.red.acts.eatenBlue": {
       "kind": "evaluate",
@@ -237,13 +200,12 @@
       "selected": "leaveEnergy",
       "agent": "tile",
       "space": "territory",
-      "targets": ["hereLeave"]
-    },
-    "agents.red.acts.hereLeave": {
-      "kind": "query",
-      "selected": "underfootLeave",
-      "function": "here",
-      "targets": ["grown"]
+      "targets": ["grown"],
+      "where": [
+        {
+          "function": "here"
+        }
+      ]
     },
     "agents.red.acts.grown": {
       "kind": "evaluate",
@@ -296,13 +258,12 @@
       "selected": "consumeRed",
       "agent": "tile",
       "space": "territory",
-      "targets": ["underfootRedHere"]
-    },
-    "agents.orange.acts.underfootRedHere": {
-      "kind": "query",
-      "selected": "underfootRed",
-      "function": "here",
-      "targets": ["eatenRed"]
+      "targets": ["eatenRed"],
+      "where": [
+        {
+          "function": "here"
+        }
+      ]
     },
     "agents.orange.acts.eatenRed": {
       "kind": "evaluate",
@@ -355,13 +316,12 @@
       "selected": "consumeBlue",
       "agent": "tile",
       "space": "territory",
-      "targets": ["underfootBlueHere"]
-    },
-    "agents.orange.acts.underfootBlueHere": {
-      "kind": "query",
-      "selected": "underfootBlue",
-      "function": "here",
-      "targets": ["eatenBlue"]
+      "targets": ["eatenBlue"],
+      "where": [
+        {
+          "function": "here"
+        }
+      ]
     },
     "agents.orange.acts.eatenBlue": {
       "kind": "evaluate",
@@ -414,13 +374,12 @@
       "selected": "leaveEnergy",
       "agent": "tile",
       "space": "territory",
-      "targets": ["hereLeave"]
-    },
-    "agents.orange.acts.hereLeave": {
-      "kind": "query",
-      "selected": "underfootLeave",
-      "function": "here",
-      "targets": ["grown"]
+      "targets": ["grown"],
+      "where": [
+        {
+          "function": "here"
+        }
+      ]
     },
     "agents.orange.acts.grown": {
       "kind": "evaluate",
@@ -473,13 +432,12 @@
       "selected": "consumeRed",
       "agent": "tile",
       "space": "territory",
-      "targets": ["underfootRedHere"]
-    },
-    "agents.blue.acts.underfootRedHere": {
-      "kind": "query",
-      "selected": "underfootRed",
-      "function": "here",
-      "targets": ["eatenRed"]
+      "targets": ["eatenRed"],
+      "where": [
+        {
+          "function": "here"
+        }
+      ]
     },
     "agents.blue.acts.eatenRed": {
       "kind": "evaluate",
@@ -532,13 +490,12 @@
       "selected": "consumeOrange",
       "agent": "tile",
       "space": "territory",
-      "targets": ["underfootOrangeHere"]
-    },
-    "agents.blue.acts.underfootOrangeHere": {
-      "kind": "query",
-      "selected": "underfootOrange",
-      "function": "here",
-      "targets": ["eatenOrange"]
+      "targets": ["eatenOrange"],
+      "where": [
+        {
+          "function": "here"
+        }
+      ]
     },
     "agents.blue.acts.eatenOrange": {
       "kind": "evaluate",
@@ -591,13 +548,12 @@
       "selected": "leaveEnergy",
       "agent": "tile",
       "space": "territory",
-      "targets": ["hereLeave"]
-    },
-    "agents.blue.acts.hereLeave": {
-      "kind": "query",
-      "selected": "underfootLeave",
-      "function": "here",
-      "targets": ["grown"]
+      "targets": ["grown"],
+      "where": [
+        {
+          "function": "here"
+        }
+      ]
     },
     "agents.blue.acts.grown": {
       "kind": "evaluate",
@@ -638,5 +594,40 @@
         "evaluate": "capped"
       }
     }
+  },
+  "replace": {
+    "agents.red.execution.rules": [
+      "randomWalk",
+      "moveAwayBlue",
+      "consumeOrange",
+      "consumeBlue",
+      "leaveEnergy"
+    ],
+    "agents.orange.execution.rules": [
+      "randomWalk",
+      "moveAwayRed",
+      "consumeRed",
+      "consumeBlue",
+      "leaveEnergy"
+    ],
+    "agents.blue.execution.rules": [
+      "randomWalk",
+      "moveAwayOrange",
+      "consumeRed",
+      "consumeOrange",
+      "leaveEnergy"
+    ],
+    "agents.tile.styles.tileStyle.acts.look.targets": ["redAndOrange"],
+    "agents.tile.styles.tileStyle.acts.paint.inputs": [
+      {
+        "evaluate": "redAndOrange"
+      },
+      {
+        "evaluate": "orangeShade"
+      },
+      {
+        "attribute": "tile.blueEnergy"
+      }
+    ]
   }
 }

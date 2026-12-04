@@ -145,7 +145,7 @@ describe('renaming across a suite', { timeout: 30_000 }, () => {
     );
     // Civil Violence II, an overlay of I, names the rule in its rule orders.
     expect(changed(result)).toEqual(['CivilViolenceI.mscape.json', 'CivilViolenceII.mscape.json']);
-    expect(diff(files, result, 'CivilViolenceII.mscape.json')[1]).toContain(
+    expect(diff(files, result, 'CivilViolenceII.mscape.json').join('\n')).toContain(
       '"agents.cop.execution.rules": ["patrol", "wander"]',
     );
     const json = fileOf(result, 'CivilViolenceI.mscape.json').json as {

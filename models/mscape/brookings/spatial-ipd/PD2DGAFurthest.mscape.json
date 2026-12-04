@@ -1,14 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "pd2dgaFurthest",
   "extends": "pd2dga",
   "label": "Spatial IPD (GA): PD2DGA_FURTHEST",
   "description": "Plays the furthest neighbor: each player plays the neighbor whose chromosome is least like its own.",
-  "remove": [
-    "agents.player.acts.playRandomNeighbor",
-    "agents.player.acts.playRandomNeighborBias",
-    "agents.player.acts.playRandomNeighborPlays"
-  ],
   "add": {
     "agents.player.acts.playFurthest": {
       "kind": "rule",
@@ -41,5 +36,10 @@
       "crossover",
       "mutation"
     ]
-  }
+  },
+  "remove": [
+    "agents.player.acts.playRandomNeighbor",
+    "agents.player.acts.playRandomNeighborBias",
+    "agents.player.acts.playRandomNeighborPlays"
+  ]
 }

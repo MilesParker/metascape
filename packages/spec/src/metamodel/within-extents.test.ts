@@ -5,6 +5,7 @@ import { checkModel } from './check';
 import { compileModel, generationReport } from './interpreter';
 import type { Holder, InterpAgent } from './runtime';
 import type { Input, Model } from './types';
+import { upgradedModel } from './upgrade';
 
 /*
  * `withinExtents`: what is at most one distance from the origin along X and another along Y,
@@ -15,7 +16,7 @@ import type { Input, Model } from './types';
  */
 
 function model(periodic: boolean, dx: Input, dy: Input): Model {
-  return {
+  return upgradedModel({
     schemaVersion: 2,
     id: 'test',
     language: 'typescript',
@@ -78,7 +79,7 @@ function model(periodic: boolean, dx: Input, dy: Input): Model {
         },
       },
     },
-  };
+  });
 }
 
 function found(m: Model, execution: 'interpreted' | 'generated'): number[] {
@@ -96,7 +97,7 @@ function found(m: Model, execution: 'interpreted' | 'generated'): number[] {
 const every = (n: number) => Array.from({ length: 30 }, () => n);
 
 function plane(periodic: boolean): Model {
-  return {
+  return upgradedModel({
     schemaVersion: 2,
     id: 'test',
     language: 'typescript',
@@ -160,7 +161,7 @@ function plane(periodic: boolean): Model {
         },
       },
     },
-  };
+  });
 }
 
 /** What each bug of the plane found, and what it should have, from the positions. */

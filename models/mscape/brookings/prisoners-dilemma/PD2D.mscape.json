@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "pd2d",
   "label": "Demographic PD: PD2D",
   "description": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge.",
@@ -247,13 +247,12 @@
           "agent": "site",
           "space": "environment",
           "selected": "start",
-          "targets": ["startFree"]
-        },
-        "startFree": {
-          "kind": "query",
-          "function": "available",
-          "selected": "startSite",
-          "targets": ["startHere"]
+          "targets": ["startHere"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "startHere": {
           "kind": "move",
@@ -271,13 +270,12 @@
           "agent": "site",
           "space": "environment",
           "selected": "randomWalk",
-          "targets": ["adjacent"]
-        },
-        "adjacent": {
-          "kind": "query",
-          "function": "neighbor",
-          "selected": "nextSite",
-          "targets": ["step"]
+          "targets": ["step"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ]
         },
         "step": {
           "kind": "move",
@@ -295,13 +293,12 @@
           "agent": "player",
           "space": "environment",
           "selected": "playRandomNeighbor",
-          "targets": ["adjacentPlayer"]
-        },
-        "adjacentPlayer": {
-          "kind": "query",
-          "function": "neighbor",
-          "selected": "opponent",
-          "targets": ["theyCooperate", "theyDefect"]
+          "targets": ["theyCooperate", "theyDefect"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ]
         },
         "iCooperate": {
           "kind": "query",
@@ -360,7 +357,7 @@
           "targets": ["bothDefect", "suckered"]
         },
         "bothCooperate": {
-          "kind": "all",
+          "kind": "and",
           "selected": "opponent",
           "targets": ["bothCooperateMine", "bothCooperateTheirs"]
         },
@@ -409,7 +406,7 @@
           }
         },
         "bothDefect": {
-          "kind": "all",
+          "kind": "and",
           "selected": "opponent",
           "targets": ["bothDefectMine", "bothDefectTheirs"]
         },
@@ -458,7 +455,7 @@
           }
         },
         "suckered": {
-          "kind": "all",
+          "kind": "and",
           "selected": "opponent",
           "targets": ["suckeredMine", "suckeredTheirs"]
         },
@@ -507,7 +504,7 @@
           }
         },
         "tempted": {
-          "kind": "all",
+          "kind": "and",
           "selected": "opponent",
           "targets": ["temptedMine", "temptedTheirs"]
         },
@@ -580,24 +577,15 @@
           "agent": "site",
           "space": "environment",
           "selected": "fissioning",
-          "targets": ["nextToParent", "birthFree"]
-        },
-        "nextToParent": {
-          "kind": "query",
-          "function": "neighbor",
-          "selected": "birthSite",
-          "targets": ["birthPlace"]
-        },
-        "birthFree": {
-          "kind": "query",
-          "function": "available",
-          "selected": "birthSite",
-          "targets": ["birthPlace"]
-        },
-        "birthPlace": {
-          "kind": "all",
-          "selected": "birthSite",
-          "targets": ["afterBirth", "child"]
+          "targets": ["afterBirth", "child"],
+          "where": [
+            {
+              "function": "neighbor"
+            },
+            {
+              "function": "available"
+            }
+          ]
         },
         "afterBirth": {
           "kind": "evaluate",
@@ -665,7 +653,7 @@
           "targets": ["inherits", "mutantToss"]
         },
         "inherits": {
-          "kind": "none",
+          "kind": "not",
           "selected": "child",
           "targets": ["copiesCooperator"]
         },
@@ -695,7 +683,7 @@
           }
         },
         "mutantDefects": {
-          "kind": "none",
+          "kind": "not",
           "selected": "child",
           "targets": ["mutantDefector"]
         },
@@ -723,7 +711,7 @@
           "targets": ["copiesCooperator"]
         },
         "copiesCooperator": {
-          "kind": "all",
+          "kind": "and",
           "selected": "child",
           "targets": ["inheritCooperator"]
         },
@@ -795,7 +783,7 @@
           "targets": ["dead"]
         },
         "dead": {
-          "kind": "any",
+          "kind": "or",
           "selected": "death",
           "targets": ["dies"]
         },
@@ -860,7 +848,7 @@
               "selected": "look"
             },
             "defects": {
-              "kind": "none",
+              "kind": "not",
               "selected": "look",
               "targets": ["redColor"]
             },

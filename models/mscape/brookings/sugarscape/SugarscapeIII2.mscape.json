@@ -1,20 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "sugarscapeIII2",
   "extends": "sugarscapeII2",
   "label": "Sugarscape III-2: Sexual reproduction and vision",
   "description": "Agents of two sexes reproduce with fertile neighbours, passing on vision and metabolism, and die of starvation or old age; agents are coloured by vision to show its evolution. GAS_III_2 extends GAS_SexBase, which extends GAS_Base and installs its own rules; this is an overlay of II-2, the closest model before it, which already grows sugar back one unit a period. Its sexual agent extends II-2's sugar agent, which it makes abstract, as SexualAgent extends SugarAgent, and replaces death by starvation with death by starvation or old age.",
-  "remove": [
-    "agents.sugarAgent.acts.starvation",
-    "agents.sugarAgent.acts.noSugar",
-    "agents.sugarAgent.acts.starve"
-  ],
-  "replace": {
-    "acts.createAgents.agent": "sexualAgent",
-    "acts.createAgents.description": "Creates the initial population of sexual agents. Each places itself on a free cell and draws its traits in its Initialize act.",
-    "spaces.lattice.occupants": ["sexualAgent"],
-    "agents.sugarAgent.description": "The basic Sugarscape agent of Epstein and Axtell (1996), Growing Artificial Societies, Brookings Institution Press and MIT Press, chapter II (legacy SugarAgent): vision, a sugar metabolism, a sugar stock, an age and a death age. Here it is only inherited from: the sexual agent extends it, and a selection of sugar agents would not find sexual agents. Its death rule is the sexual agent's, which adds old age. Each period the agents act in a fresh random order, each running all its rules before the next (Ascape's agent order)."
-  },
   "add": {
     "agents.sugarAgent.abstract": true,
     "agents.sexualAgent": {
@@ -47,7 +36,7 @@
           "type": "real",
           "size": 7,
           "immutable": true,
-          "default": [1.0, 0.0, 0.302, 0.6, 1.0, 1.0, 1.0],
+          "default": [1, 0, 0.302, 0.6, 1, 1, 1],
           "label": "Red of each vision",
           "description": "The red of the colour an agent of each vision is drawn in, from 0 to 1, an item for each vision from 0 (the legacy GAS_III_2.colorForVision; every agent has the same). The first item is white: the legacy table leaves that place unused."
         },
@@ -55,7 +44,7 @@
           "type": "real",
           "size": 7,
           "immutable": true,
-          "default": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+          "default": [1, 0, 0, 0, 0, 0, 0],
           "label": "Green of each vision",
           "description": "The green of the colour an agent of each vision is drawn in, from 0 to 1, an item for each vision from 0 (the legacy GAS_III_2.colorForVision; every agent has the same). The first item is white: the legacy table leaves that place unused."
         },
@@ -63,7 +52,7 @@
           "type": "real",
           "size": 7,
           "immutable": true,
-          "default": [1.0, 1.0, 1.0, 1.0, 0.6, 0.302, 0.0],
+          "default": [1, 1, 1, 1, 0.6, 0.302, 0],
           "label": "Blue of each vision",
           "description": "The blue of the colour an agent of each vision is drawn in, from 0 to 1, an item for each vision from 0 (the legacy GAS_III_2.colorForVision; every agent has the same). The first item is white: the legacy table leaves that place unused."
         }
@@ -158,7 +147,7 @@
           }
         },
         "isMale": {
-          "kind": "none",
+          "kind": "not",
           "selected": "initialize",
           "targets": ["drawMaleEnd"]
         },
@@ -220,102 +209,65 @@
           "selected": "reproduction",
           "agent": "sexualAgent",
           "space": "lattice",
-          "targets": [
-            "mateNear",
-            "mateEach",
-            "otherSex",
-            "mateRich",
-            "mateOldEnough",
-            "mateYoungEnough"
-          ]
-        },
-        "mateNear": {
-          "kind": "query",
-          "description": "On one of the four cells around the agent.",
-          "selected": "mates",
-          "function": "neighbor",
-          "targets": ["mateEligible"]
-        },
-        "mateEach": {
-          "kind": "query",
-          "description": "Every such agent, not one of them.",
-          "selected": "mates",
-          "function": "all",
-          "targets": ["mateEligible"]
-        },
-        "otherSex": {
-          "kind": "query",
-          "description": "Of the other sex.",
-          "selected": "mates",
-          "function": "different",
-          "inputs": [
+          "targets": ["stillRich", "stillOldEnough", "stillYoungEnough"],
+          "where": [
             {
-              "attribute": "sexualAgent.female",
-              "selected": "mates"
+              "function": "neighbor"
             },
             {
-              "attribute": "sexualAgent.female",
-              "selected": "reproduction"
-            }
-          ],
-          "targets": ["mateEligible"]
-        },
-        "mateRich": {
-          "kind": "query",
-          "description": "Holding at least its initial endowment of sugar.",
-          "selected": "mates",
-          "function": "greaterorEqual",
-          "inputs": [
-            {
-              "attribute": "sexualAgent.sugar",
-              "selected": "mates"
+              "function": "different",
+              "inputs": [
+                {
+                  "attribute": "sexualAgent.female",
+                  "selected": "mates"
+                },
+                {
+                  "attribute": "sexualAgent.female",
+                  "selected": "reproduction"
+                }
+              ]
             },
             {
-              "attribute": "sexualAgent.initialSugarEndowment",
-              "selected": "mates"
-            }
-          ],
-          "targets": ["mateEligible"]
-        },
-        "mateOldEnough": {
-          "kind": "query",
-          "description": "Old enough to be fertile.",
-          "selected": "mates",
-          "function": "greaterorEqual",
-          "inputs": [
-            {
-              "attribute": "sexualAgent.age",
-              "selected": "mates"
+              "function": "greaterorEqual",
+              "inputs": [
+                {
+                  "attribute": "sexualAgent.sugar",
+                  "selected": "mates"
+                },
+                {
+                  "attribute": "sexualAgent.initialSugarEndowment",
+                  "selected": "mates"
+                }
+              ]
             },
             {
-              "attribute": "sexualAgent.beginReproductionAge",
-              "selected": "mates"
-            }
-          ],
-          "targets": ["mateEligible"]
-        },
-        "mateYoungEnough": {
-          "kind": "query",
-          "description": "Young enough to be fertile.",
-          "selected": "mates",
-          "function": "lesserorEqual",
-          "inputs": [
-            {
-              "attribute": "sexualAgent.age",
-              "selected": "mates"
+              "function": "greaterorEqual",
+              "inputs": [
+                {
+                  "attribute": "sexualAgent.age",
+                  "selected": "mates"
+                },
+                {
+                  "attribute": "sexualAgent.beginReproductionAge",
+                  "selected": "mates"
+                }
+              ]
             },
             {
-              "attribute": "sexualAgent.endReproductionAge",
-              "selected": "mates"
+              "function": "lesserorEqual",
+              "inputs": [
+                {
+                  "attribute": "sexualAgent.age",
+                  "selected": "mates"
+                },
+                {
+                  "attribute": "sexualAgent.endReproductionAge",
+                  "selected": "mates"
+                }
+              ]
             }
           ],
-          "targets": ["mateEligible"]
-        },
-        "mateEligible": {
-          "kind": "all",
-          "description": "A mate is all of these. The flow goes on for each mate in turn.",
-          "selected": "mates",
-          "targets": ["stillRich", "stillOldEnough", "stillYoungEnough"]
+          "take": "all"
         },
         "stillRich": {
           "kind": "query",
@@ -367,7 +319,7 @@
           "targets": ["stillFertile"]
         },
         "stillFertile": {
-          "kind": "all",
+          "kind": "and",
           "description": "The agent is fertile itself; the legacy rule stops at the first mate for which it is not.",
           "selected": "reproduction",
           "targets": ["roomHere"]
@@ -378,25 +330,16 @@
           "selected": "reproduction",
           "agent": "sugarCell",
           "space": "lattice",
-          "targets": ["roomHereNear"]
-        },
-        "roomHereNear": {
-          "kind": "query",
-          "selected": "roomHere",
-          "function": "neighbor",
-          "targets": ["roomHereFree"]
-        },
-        "roomHereFree": {
-          "kind": "query",
-          "selected": "roomHere",
-          "function": "available",
-          "targets": ["birth", "noRoomHere"]
-        },
-        "noRoomHere": {
-          "kind": "none",
-          "description": "The select's else: the agent has no free cell around it, so the mate's are looked at.",
-          "selected": "roomHere",
-          "targets": ["roomThere"]
+          "targets": ["birth"],
+          "where": [
+            {
+              "function": "neighbor"
+            },
+            {
+              "function": "available"
+            }
+          ],
+          "else": ["roomThere"]
         },
         "roomThere": {
           "kind": "select",
@@ -404,19 +347,15 @@
           "selected": "mates",
           "agent": "sugarCell",
           "space": "lattice",
-          "targets": ["roomThereNear"]
-        },
-        "roomThereNear": {
-          "kind": "query",
-          "selected": "roomThere",
-          "function": "neighbor",
-          "targets": ["roomThereFree"]
-        },
-        "roomThereFree": {
-          "kind": "query",
-          "selected": "roomThere",
-          "function": "available",
-          "targets": ["birth"]
+          "targets": ["birth"],
+          "where": [
+            {
+              "function": "neighbor"
+            },
+            {
+              "function": "available"
+            }
+          ]
         },
         "birth": {
           "kind": "create",
@@ -614,7 +553,7 @@
           }
         },
         "childIsMale": {
-          "kind": "none",
+          "kind": "not",
           "selected": "birth",
           "targets": ["childMaleEnd"]
         },
@@ -702,7 +641,7 @@
           }
         },
         "visionOfMateInstead": {
-          "kind": "none",
+          "kind": "not",
           "selected": "birth",
           "targets": ["visionOfMate"]
         },
@@ -732,7 +671,7 @@
           }
         },
         "metabolismOfMateInstead": {
-          "kind": "none",
+          "kind": "not",
           "selected": "birth",
           "targets": ["metabolismOfMate"]
         },
@@ -751,19 +690,16 @@
           "selected": "reproduction",
           "agent": "sugarCell",
           "space": "lattice",
-          "targets": ["placeHereNear"]
-        },
-        "placeHereNear": {
-          "kind": "query",
-          "selected": "placeHere",
-          "function": "neighbor",
-          "targets": ["placeHereFree"]
-        },
-        "placeHereFree": {
-          "kind": "query",
-          "selected": "placeHere",
-          "function": "available",
-          "targets": ["arriveHere", "nothingHere"]
+          "targets": ["arriveHere"],
+          "where": [
+            {
+              "function": "neighbor"
+            },
+            {
+              "function": "available"
+            }
+          ],
+          "else": ["placeThere"]
         },
         "arriveHere": {
           "kind": "move",
@@ -771,31 +707,21 @@
           "selected": "birth",
           "destination": "placeHere"
         },
-        "nothingHere": {
-          "kind": "none",
-          "description": "The select's else: no free cell by the agent, so the child is put by the mate.",
-          "selected": "placeHere",
-          "targets": ["placeThere"]
-        },
         "placeThere": {
           "kind": "select",
           "description": "A free cell around the mate, one at random.",
           "selected": "mates",
           "agent": "sugarCell",
           "space": "lattice",
-          "targets": ["placeThereNear"]
-        },
-        "placeThereNear": {
-          "kind": "query",
-          "selected": "placeThere",
-          "function": "neighbor",
-          "targets": ["placeThereFree"]
-        },
-        "placeThereFree": {
-          "kind": "query",
-          "selected": "placeThere",
-          "function": "available",
-          "targets": ["arriveThere"]
+          "targets": ["arriveThere"],
+          "where": [
+            {
+              "function": "neighbor"
+            },
+            {
+              "function": "available"
+            }
+          ]
         },
         "arriveThere": {
           "kind": "move",
@@ -839,7 +765,7 @@
           "targets": ["starveOrOld"]
         },
         "starveOrOld": {
-          "kind": "any",
+          "kind": "or",
           "selected": "death",
           "targets": ["dies"]
         },
@@ -936,7 +862,7 @@
               "targets": ["circle"]
             },
             "pastTable": {
-              "kind": "none",
+              "kind": "not",
               "description": "Any other vision is drawn white, as the coded port draws it (the legacy table would throw).",
               "selected": "look",
               "targets": ["white"]
@@ -962,5 +888,16 @@
         }
       }
     }
-  }
+  },
+  "replace": {
+    "spaces.lattice.occupants": ["sexualAgent"],
+    "agents.sugarAgent.description": "The basic Sugarscape agent of Epstein and Axtell (1996), Growing Artificial Societies, Brookings Institution Press and MIT Press, chapter II (legacy SugarAgent): vision, a sugar metabolism, a sugar stock, an age and a death age. Here it is only inherited from: the sexual agent extends it, and a selection of sugar agents would not find sexual agents. Its death rule is the sexual agent's, which adds old age. Each period the agents act in a fresh random order, each running all its rules before the next (Ascape's agent order).",
+    "acts.createAgents.description": "Creates the initial population of sexual agents. Each places itself on a free cell and draws its traits in its Initialize act.",
+    "acts.createAgents.agent": "sexualAgent"
+  },
+  "remove": [
+    "agents.sugarAgent.acts.starvation",
+    "agents.sugarAgent.acts.noSugar",
+    "agents.sugarAgent.acts.starve"
+  ]
 }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "simple",
   "label": "Simple",
   "description": "The smallest of the Ascape example models (Ascape 5.6.1, edu.brook.Simple.Simple and SimpleAgent; the sources name no author and cite no publication). One agent, the subject, doubles its happiness every period up to a ceiling of 1000. Every other agent is the environment: each period it has a one in ten chance of resetting the subject's happiness to 3. The legacy model numbers its agents in creation order and makes agent 0 the subject; here the subject and the environment are two agent types, which is the same model with the number of agents the total of both. Rules run by rule, in creation order, so the subject acts before the environment each period. Departures from the legacy model: the legacy model also builds a 30 by 30 von Neumann lattice and shows it, but never places an agent on it (the call that would is commented out in CellOccupant), so the lattice is always empty and is left out here; the legacy printing to System.out is dropped; and the legacy bug that makes a second run in one JVM have no agent 0, because a static counter is never reset, does not arise.",
@@ -27,7 +27,9 @@
       "description": "Creates the one agent whose happiness grows (legacy behaviour 0). It is created first, so it acts first.",
       "selected": "setUp",
       "agent": "subject",
-      "agentCount": { "literal": 1 }
+      "agentCount": {
+        "literal": 1
+      }
     },
     "othersCount": {
       "kind": "evaluate",
@@ -35,7 +37,14 @@
       "description": "The number of agents beyond the subject: the number of agents less one.",
       "selected": "setUp",
       "function": "sub",
-      "inputs": [{ "attribute": "numberOfAgents" }, { "literal": 1 }],
+      "inputs": [
+        {
+          "attribute": "numberOfAgents"
+        },
+        {
+          "literal": 1
+        }
+      ],
       "targets": ["createEnvironment"]
     },
     "createEnvironment": {
@@ -44,7 +53,9 @@
       "description": "Creates the agents that only disturb the subject (every legacy agent with behaviour above 0).",
       "selected": "setUp",
       "agent": "environment",
-      "agentCount": { "evaluate": "othersCount" }
+      "agentCount": {
+        "evaluate": "othersCount"
+      }
     }
   },
   "agents": {
@@ -75,7 +86,14 @@
           "kind": "evaluate",
           "selected": "grow",
           "function": "add",
-          "inputs": [{ "attribute": "subject.happiness" }, { "attribute": "subject.happiness" }],
+          "inputs": [
+            {
+              "attribute": "subject.happiness"
+            },
+            {
+              "attribute": "subject.happiness"
+            }
+          ],
           "targets": ["capped"]
         },
         "capped": {
@@ -83,17 +101,29 @@
           "description": "The ceiling of the legacy model (MAXIMUM_HAPPINESS, 1000).",
           "selected": "grow",
           "function": "min",
-          "inputs": [{ "evaluate": "doubled" }, { "literal": 1000, "type": "real" }],
+          "inputs": [
+            {
+              "evaluate": "doubled"
+            },
+            {
+              "literal": 1000,
+              "type": "real"
+            }
+          ],
           "targets": ["setHappiness"]
         },
         "setHappiness": {
           "kind": "set",
           "selected": "grow",
           "attribute": "subject.happiness",
-          "parameter": { "evaluate": "capped" }
+          "parameter": {
+            "evaluate": "capped"
+          }
         }
       },
-      "execution": { "randomOrder": false }
+      "execution": {
+        "randomOrder": false
+      }
     },
     "environment": {
       "kind": "agent",
@@ -119,7 +149,15 @@
           "description": "The environment breaks the subject with probability 1/10.",
           "selected": "disturb",
           "function": "lesser",
-          "inputs": [{ "evaluate": "draw" }, { "literal": 0.1, "type": "real" }],
+          "inputs": [
+            {
+              "evaluate": "draw"
+            },
+            {
+              "literal": 0.1,
+              "type": "real"
+            }
+          ],
           "targets": ["findSubject"]
         },
         "findSubject": {
@@ -136,10 +174,15 @@
           "description": "The legacy setHappiness: back to the starting happiness of 3 (INITIAL_HAPPINESS).",
           "selected": "findSubject",
           "attribute": "subject.happiness",
-          "parameter": { "literal": 3, "type": "real" }
+          "parameter": {
+            "literal": 3,
+            "type": "real"
+          }
         }
       },
-      "execution": { "randomOrder": false }
+      "execution": {
+        "randomOrder": false
+      }
     }
   }
 }

@@ -1,28 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "bionlandC",
   "extends": "bionlandB",
   "label": "Bionland: Step C",
   "description": "Three species of bions (red, orange and blue) share the lattice at a chosen overall density and random-walk on black tiles. (Ascape org.ascape.examples.bionland.Model_C. Step C: replaces the single population with three coloured species sized by an initial population density (28%). Authors and citation are not stated in the sources.)",
-  "remove": ["acts.createBions", "agents.bion"],
-  "replace": {
-    "acts.setUp.targets": ["cells"],
-    "spaces.territory.occupants": ["red", "orange", "blue"],
-    "agents.tile.styles.tileStyle.acts.paint.inputs": [
-      {
-        "literal": 0,
-        "type": "real"
-      },
-      {
-        "literal": 0,
-        "type": "real"
-      },
-      {
-        "literal": 0,
-        "type": "real"
-      }
-    ]
-  },
   "add": {
     "attributes.initialPopulationDensity": {
       "type": "real",
@@ -31,6 +12,255 @@
       "default": 0.28,
       "min": 0.01,
       "max": 0.9
+    },
+    "agents.red": {
+      "kind": "agent",
+      "label": "Red bion",
+      "pluralLabel": "Red bions",
+      "description": "A bion of the red species, which preys on the orange one and is preyed on by the blue one.",
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "space": "territory",
+          "description": "A starting bion takes a random unoccupied site (one that finds none is removed at once), as the legacy initial rule Move to random location does, and its vision and energy.",
+          "targets": ["startSite"]
+        },
+        "startSite": {
+          "kind": "select",
+          "selected": "start",
+          "agent": "tile",
+          "space": "territory",
+          "targets": ["startHere"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
+        },
+        "startHere": {
+          "kind": "move",
+          "selected": "start",
+          "destination": "startSite"
+        },
+        "randomWalk": {
+          "kind": "rule",
+          "label": "Random Walk",
+          "description": "A bion steps to a random neighbouring site if, and only if, that site is unoccupied.",
+          "space": "territory",
+          "targets": ["nextSite"]
+        },
+        "nextSite": {
+          "kind": "select",
+          "selected": "randomWalk",
+          "agent": "tile",
+          "space": "territory",
+          "targets": ["step"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ]
+        },
+        "step": {
+          "kind": "move",
+          "selected": "randomWalk",
+          "destination": "nextSite"
+        }
+      },
+      "styles": {
+        "bionStyle": {
+          "kind": "2d",
+          "description": "A bion is drawn in the colour of its species.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "territory",
+              "targets": ["paint"]
+            },
+            "paint": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "colorRed",
+              "targets": ["fill"]
+            },
+            "fill": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "graphicFill"
+            }
+          }
+        }
+      },
+      "execution": {
+        "order": "agent",
+        "rules": ["randomWalk"]
+      }
+    },
+    "agents.orange": {
+      "kind": "agent",
+      "label": "Orange bion",
+      "pluralLabel": "Orange bions",
+      "description": "A bion of the orange species, which preys on the blue one and is preyed on by the red one.",
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "space": "territory",
+          "description": "A starting bion takes a random unoccupied site (one that finds none is removed at once), as the legacy initial rule Move to random location does, and its vision and energy.",
+          "targets": ["startSite"]
+        },
+        "startSite": {
+          "kind": "select",
+          "selected": "start",
+          "agent": "tile",
+          "space": "territory",
+          "targets": ["startHere"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
+        },
+        "startHere": {
+          "kind": "move",
+          "selected": "start",
+          "destination": "startSite"
+        },
+        "randomWalk": {
+          "kind": "rule",
+          "label": "Random Walk",
+          "description": "A bion steps to a random neighbouring site if, and only if, that site is unoccupied.",
+          "space": "territory",
+          "targets": ["nextSite"]
+        },
+        "nextSite": {
+          "kind": "select",
+          "selected": "randomWalk",
+          "agent": "tile",
+          "space": "territory",
+          "targets": ["step"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ]
+        },
+        "step": {
+          "kind": "move",
+          "selected": "randomWalk",
+          "destination": "nextSite"
+        }
+      },
+      "styles": {
+        "bionStyle": {
+          "kind": "2d",
+          "description": "A bion is drawn in the colour of its species.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "territory",
+              "targets": ["paint"]
+            },
+            "paint": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "colorOrange",
+              "targets": ["fill"]
+            },
+            "fill": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "graphicFill"
+            }
+          }
+        }
+      },
+      "execution": {
+        "order": "agent",
+        "rules": ["randomWalk"]
+      }
+    },
+    "agents.blue": {
+      "kind": "agent",
+      "label": "Blue bion",
+      "pluralLabel": "Blue bions",
+      "description": "A bion of the blue species, which preys on the red one and is preyed on by the orange one.",
+      "acts": {
+        "start": {
+          "kind": "initialize",
+          "space": "territory",
+          "description": "A starting bion takes a random unoccupied site (one that finds none is removed at once), as the legacy initial rule Move to random location does, and its vision and energy.",
+          "targets": ["startSite"]
+        },
+        "startSite": {
+          "kind": "select",
+          "selected": "start",
+          "agent": "tile",
+          "space": "territory",
+          "targets": ["startHere"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
+        },
+        "startHere": {
+          "kind": "move",
+          "selected": "start",
+          "destination": "startSite"
+        },
+        "randomWalk": {
+          "kind": "rule",
+          "label": "Random Walk",
+          "description": "A bion steps to a random neighbouring site if, and only if, that site is unoccupied.",
+          "space": "territory",
+          "targets": ["nextSite"]
+        },
+        "nextSite": {
+          "kind": "select",
+          "selected": "randomWalk",
+          "agent": "tile",
+          "space": "territory",
+          "targets": ["step"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ]
+        },
+        "step": {
+          "kind": "move",
+          "selected": "randomWalk",
+          "destination": "nextSite"
+        }
+      },
+      "styles": {
+        "bionStyle": {
+          "kind": "2d",
+          "description": "A bion is drawn in the colour of its species.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "territory",
+              "targets": ["paint"]
+            },
+            "paint": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "colorBlue",
+              "targets": ["fill"]
+            },
+            "fill": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "graphicFill"
+            }
+          }
+        }
+      },
+      "execution": {
+        "order": "agent",
+        "rules": ["randomWalk"]
+      }
     },
     "acts.cells": {
       "kind": "evaluate",
@@ -101,261 +331,25 @@
       "agentCount": {
         "evaluate": "each"
       }
-    },
-    "agents.red": {
-      "kind": "agent",
-      "label": "Red bion",
-      "pluralLabel": "Red bions",
-      "description": "A bion of the red species, which preys on the orange one and is preyed on by the blue one.",
-      "acts": {
-        "start": {
-          "kind": "initialize",
-          "space": "territory",
-          "description": "A starting bion takes a random unoccupied site (one that finds none is removed at once), as the legacy initial rule Move to random location does, and its vision and energy.",
-          "targets": ["startSite"]
-        },
-        "startSite": {
-          "kind": "select",
-          "selected": "start",
-          "agent": "tile",
-          "space": "territory",
-          "targets": ["startFree"]
-        },
-        "startFree": {
-          "kind": "query",
-          "selected": "startSite",
-          "function": "available",
-          "targets": ["startHere"]
-        },
-        "startHere": {
-          "kind": "move",
-          "selected": "start",
-          "destination": "startSite"
-        },
-        "randomWalk": {
-          "kind": "rule",
-          "label": "Random Walk",
-          "description": "A bion steps to a random neighbouring site if, and only if, that site is unoccupied.",
-          "space": "territory",
-          "targets": ["nextSite"]
-        },
-        "nextSite": {
-          "kind": "select",
-          "selected": "randomWalk",
-          "agent": "tile",
-          "space": "territory",
-          "targets": ["adjacent"]
-        },
-        "adjacent": {
-          "kind": "query",
-          "selected": "nextSite",
-          "function": "neighbor",
-          "targets": ["step"]
-        },
-        "step": {
-          "kind": "move",
-          "selected": "randomWalk",
-          "destination": "nextSite"
-        }
-      },
-      "styles": {
-        "bionStyle": {
-          "kind": "2d",
-          "description": "A bion is drawn in the colour of its species.",
-          "acts": {
-            "look": {
-              "kind": "rule",
-              "space": "territory",
-              "targets": ["paint"]
-            },
-            "paint": {
-              "kind": "evaluate",
-              "selected": "look",
-              "function": "colorRed",
-              "targets": ["fill"]
-            },
-            "fill": {
-              "kind": "evaluate",
-              "selected": "look",
-              "function": "graphicFill"
-            }
-          }
-        }
-      },
-      "execution": {
-        "order": "agent",
-        "rules": ["randomWalk"]
-      }
-    },
-    "agents.orange": {
-      "kind": "agent",
-      "label": "Orange bion",
-      "pluralLabel": "Orange bions",
-      "description": "A bion of the orange species, which preys on the blue one and is preyed on by the red one.",
-      "acts": {
-        "start": {
-          "kind": "initialize",
-          "space": "territory",
-          "description": "A starting bion takes a random unoccupied site (one that finds none is removed at once), as the legacy initial rule Move to random location does, and its vision and energy.",
-          "targets": ["startSite"]
-        },
-        "startSite": {
-          "kind": "select",
-          "selected": "start",
-          "agent": "tile",
-          "space": "territory",
-          "targets": ["startFree"]
-        },
-        "startFree": {
-          "kind": "query",
-          "selected": "startSite",
-          "function": "available",
-          "targets": ["startHere"]
-        },
-        "startHere": {
-          "kind": "move",
-          "selected": "start",
-          "destination": "startSite"
-        },
-        "randomWalk": {
-          "kind": "rule",
-          "label": "Random Walk",
-          "description": "A bion steps to a random neighbouring site if, and only if, that site is unoccupied.",
-          "space": "territory",
-          "targets": ["nextSite"]
-        },
-        "nextSite": {
-          "kind": "select",
-          "selected": "randomWalk",
-          "agent": "tile",
-          "space": "territory",
-          "targets": ["adjacent"]
-        },
-        "adjacent": {
-          "kind": "query",
-          "selected": "nextSite",
-          "function": "neighbor",
-          "targets": ["step"]
-        },
-        "step": {
-          "kind": "move",
-          "selected": "randomWalk",
-          "destination": "nextSite"
-        }
-      },
-      "styles": {
-        "bionStyle": {
-          "kind": "2d",
-          "description": "A bion is drawn in the colour of its species.",
-          "acts": {
-            "look": {
-              "kind": "rule",
-              "space": "territory",
-              "targets": ["paint"]
-            },
-            "paint": {
-              "kind": "evaluate",
-              "selected": "look",
-              "function": "colorOrange",
-              "targets": ["fill"]
-            },
-            "fill": {
-              "kind": "evaluate",
-              "selected": "look",
-              "function": "graphicFill"
-            }
-          }
-        }
-      },
-      "execution": {
-        "order": "agent",
-        "rules": ["randomWalk"]
-      }
-    },
-    "agents.blue": {
-      "kind": "agent",
-      "label": "Blue bion",
-      "pluralLabel": "Blue bions",
-      "description": "A bion of the blue species, which preys on the red one and is preyed on by the orange one.",
-      "acts": {
-        "start": {
-          "kind": "initialize",
-          "space": "territory",
-          "description": "A starting bion takes a random unoccupied site (one that finds none is removed at once), as the legacy initial rule Move to random location does, and its vision and energy.",
-          "targets": ["startSite"]
-        },
-        "startSite": {
-          "kind": "select",
-          "selected": "start",
-          "agent": "tile",
-          "space": "territory",
-          "targets": ["startFree"]
-        },
-        "startFree": {
-          "kind": "query",
-          "selected": "startSite",
-          "function": "available",
-          "targets": ["startHere"]
-        },
-        "startHere": {
-          "kind": "move",
-          "selected": "start",
-          "destination": "startSite"
-        },
-        "randomWalk": {
-          "kind": "rule",
-          "label": "Random Walk",
-          "description": "A bion steps to a random neighbouring site if, and only if, that site is unoccupied.",
-          "space": "territory",
-          "targets": ["nextSite"]
-        },
-        "nextSite": {
-          "kind": "select",
-          "selected": "randomWalk",
-          "agent": "tile",
-          "space": "territory",
-          "targets": ["adjacent"]
-        },
-        "adjacent": {
-          "kind": "query",
-          "selected": "nextSite",
-          "function": "neighbor",
-          "targets": ["step"]
-        },
-        "step": {
-          "kind": "move",
-          "selected": "randomWalk",
-          "destination": "nextSite"
-        }
-      },
-      "styles": {
-        "bionStyle": {
-          "kind": "2d",
-          "description": "A bion is drawn in the colour of its species.",
-          "acts": {
-            "look": {
-              "kind": "rule",
-              "space": "territory",
-              "targets": ["paint"]
-            },
-            "paint": {
-              "kind": "evaluate",
-              "selected": "look",
-              "function": "colorBlue",
-              "targets": ["fill"]
-            },
-            "fill": {
-              "kind": "evaluate",
-              "selected": "look",
-              "function": "graphicFill"
-            }
-          }
-        }
-      },
-      "execution": {
-        "order": "agent",
-        "rules": ["randomWalk"]
-      }
     }
-  }
+  },
+  "replace": {
+    "spaces.territory.occupants": ["red", "orange", "blue"],
+    "acts.setUp.targets": ["cells"],
+    "agents.tile.styles.tileStyle.acts.paint.inputs": [
+      {
+        "literal": 0,
+        "type": "real"
+      },
+      {
+        "literal": 0,
+        "type": "real"
+      },
+      {
+        "literal": 0,
+        "type": "real"
+      }
+    ]
+  },
+  "remove": ["agents.bion", "acts.createBions"]
 }

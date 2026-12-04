@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "epidemic",
   "label": "Epidemic (SIR on a small-world network)",
   "description": "A susceptible-infected-recovered epidemic spreading over a Watts-Strogatz small-world network (Watts and Strogatz, Nature, 1998) with the compartmental logic of Kermack and McKendrick (1927). Each susceptible person is infected with probability 1 - (1 - transmission)^n, where n is the number of infected neighbors; infected people recover after a fixed period and are immune, permanently or for a limited time. Updating is synchronous, so results do not depend on the order of agents. A few random shortcuts make the outbreak far faster than on a pure ring. The run stops once no one is infected. The people stand on a ring and are linked to their contacts; the size of the population is the length of the ring.",
@@ -238,13 +238,12 @@
           "agent": "site",
           "space": "ring",
           "selected": "settle",
-          "targets": ["startFree"]
-        },
-        "startFree": {
-          "kind": "query",
-          "function": "available",
-          "selected": "startSite",
-          "targets": ["startHere"]
+          "targets": ["startHere"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "startHere": {
           "kind": "move",
@@ -331,57 +330,40 @@
           "agent": "person",
           "space": "ring",
           "selected": "wire",
-          "targets": ["everyoneAhead", "reach", "isAfter", "notFar"]
-        },
-        "everyoneAhead": {
-          "kind": "query",
-          "function": "all",
-          "selected": "ringNext",
-          "targets": ["ringNextWhere"]
-        },
-        "reach": {
-          "kind": "query",
-          "function": "within",
-          "inputs": [
+          "targets": ["draw"],
+          "where": [
             {
-              "attribute": "k"
-            }
-          ],
-          "selected": "ringNext",
-          "targets": ["ringNextWhere"]
-        },
-        "isAfter": {
-          "kind": "query",
-          "function": "greater",
-          "inputs": [
-            {
-              "evaluate": "ahead"
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "k"
+                }
+              ]
             },
             {
-              "literal": 0
-            }
-          ],
-          "selected": "ringNext",
-          "targets": ["ringNextWhere"]
-        },
-        "notFar": {
-          "kind": "query",
-          "function": "lesserorEqual",
-          "inputs": [
-            {
-              "evaluate": "ahead"
+              "function": "greater",
+              "inputs": [
+                {
+                  "evaluate": "ahead"
+                },
+                {
+                  "literal": 0
+                }
+              ]
             },
             {
-              "attribute": "k"
+              "function": "lesserorEqual",
+              "inputs": [
+                {
+                  "evaluate": "ahead"
+                },
+                {
+                  "attribute": "k"
+                }
+              ]
             }
           ],
-          "selected": "ringNext",
-          "targets": ["ringNextWhere"]
-        },
-        "ringNextWhere": {
-          "kind": "all",
-          "selected": "ringNext",
-          "targets": ["draw"]
+          "take": "all"
         },
         "draw": {
           "kind": "evaluate",
@@ -442,66 +424,39 @@
           "kind": "initialize",
           "space": "ring",
           "description": "Infects the people with the lowest numbers, as many as the initially infected (all of them, if there are fewer people). Each counts how many have a lower number than its own, and those that count fewer than the number to infect are infected.",
-          "targets": ["unranked", "earlier", "isFirst"]
-        },
-        "unranked": {
-          "kind": "set",
-          "attribute": "person.rank",
-          "parameter": {
-            "literal": 0
-          },
-          "selected": "seed"
+          "targets": ["countEarlier", "isFirst"]
         },
         "earlier": {
           "kind": "select",
           "agent": "person",
           "space": "ring",
           "selected": "seed",
-          "targets": ["everyone", "lowerNumber"]
-        },
-        "everyone": {
-          "kind": "query",
-          "function": "all",
-          "selected": "earlier",
-          "targets": ["earlierWhere"]
-        },
-        "lowerNumber": {
-          "kind": "query",
-          "function": "lesser",
-          "inputs": [
+          "where": [
             {
-              "attribute": "person.key"
-            },
-            {
-              "attribute": "person.key",
-              "selected": "seed"
+              "function": "lesser",
+              "inputs": [
+                {
+                  "attribute": "person.key"
+                },
+                {
+                  "attribute": "person.key",
+                  "selected": "seed"
+                }
+              ]
             }
           ],
-          "selected": "earlier",
-          "targets": ["earlierWhere"]
+          "take": "all"
         },
-        "earlierWhere": {
-          "kind": "all",
-          "selected": "earlier",
-          "targets": ["oneMoreEarlier"]
-        },
-        "oneMoreEarlier": {
+        "earlierCount": {
           "kind": "evaluate",
-          "function": "increment",
-          "inputs": [
-            {
-              "attribute": "person.rank",
-              "selected": "seed"
-            }
-          ],
-          "selected": "seed",
-          "targets": ["countEarlier"]
+          "selected": "earlier",
+          "function": "count"
         },
         "countEarlier": {
           "kind": "set",
           "attribute": "person.rank",
           "parameter": {
-            "evaluate": "oneMoreEarlier"
+            "evaluate": "earlierCount"
           },
           "selected": "seed"
         },
@@ -540,71 +495,41 @@
           "kind": "rule",
           "space": "contacts",
           "description": "Each person counts the infected people among its contacts. Every person counts before any changes, so that the epidemic does not depend on the order people act in: the count is of the period's start.",
-          "targets": ["clearCount", "contact"]
-        },
-        "clearCount": {
-          "kind": "set",
-          "attribute": "person.infectedContacts",
-          "parameter": {
-            "literal": 0
-          },
-          "selected": "countInfected"
+          "targets": ["countContact"]
         },
         "contact": {
           "kind": "select",
           "agent": "person",
           "space": "contacts",
           "selected": "countInfected",
-          "targets": ["everyoneLinked", "linked", "isInfected"]
-        },
-        "everyoneLinked": {
-          "kind": "query",
-          "function": "all",
-          "selected": "contact",
-          "targets": ["contactWhere"]
-        },
-        "linked": {
-          "kind": "query",
-          "function": "neighbor",
-          "selected": "contact",
-          "targets": ["contactWhere"]
-        },
-        "isInfected": {
-          "kind": "query",
-          "function": "equal",
-          "inputs": [
+          "where": [
             {
-              "attribute": "person.health"
+              "function": "neighbor"
             },
             {
-              "option": "person.health.infected"
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "person.health"
+                },
+                {
+                  "option": "person.health.infected"
+                }
+              ]
             }
           ],
-          "selected": "contact",
-          "targets": ["contactWhere"]
+          "take": "all"
         },
-        "contactWhere": {
-          "kind": "all",
-          "selected": "contact",
-          "targets": ["oneMoreContact"]
-        },
-        "oneMoreContact": {
+        "contactCount": {
           "kind": "evaluate",
-          "function": "increment",
-          "inputs": [
-            {
-              "attribute": "person.infectedContacts",
-              "selected": "countInfected"
-            }
-          ],
-          "selected": "countInfected",
-          "targets": ["countContact"]
+          "selected": "contact",
+          "function": "count"
         },
         "countContact": {
           "kind": "set",
           "attribute": "person.infectedContacts",
           "parameter": {
-            "evaluate": "oneMoreContact"
+            "evaluate": "contactCount"
           },
           "selected": "countInfected"
         },
@@ -885,7 +810,7 @@
           "targets": ["staysSame"]
         },
         "staysSame": {
-          "kind": "all",
+          "kind": "and",
           "selected": "apply",
           "targets": ["olderStill"]
         },

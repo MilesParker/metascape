@@ -6,7 +6,7 @@
 import { HostCell, LocatedAgent, type Agent, type Random } from '@metascape/engine';
 import {
   die,
-  exitCandidates,
+  candidatesOf,
   holderFor,
   populationOf,
   isAt,
@@ -31,7 +31,7 @@ import {
 } from '../flows';
 import type { Argument, Datum, SpatialTerm } from '../functions';
 import type { AgentInfo, AttributeInfo, OwnerInfo, SpaceInfo } from '../model-index';
-import { instancesOf, isHolder, type Holder, type RunState } from '../runtime';
+import { instancesOf, isHolder, NoAgentTaken, type Holder, type RunState } from '../runtime';
 
 /** Marks a value not yet remembered on a path. */
 const UNSET: unique symbol = Symbol('unset');
@@ -132,6 +132,13 @@ function unbound(select: string): never {
   throw new Error(`Internal error: \`${select}\` is not bound on this path`);
 }
 
+/** The first agent a select that stands on its own took where it was named, as the interpreter's `agentOf`. */
+function first(chosen: readonly Agent[], select: string): Agent {
+  const agent = chosen[0];
+  if (agent) return agent;
+  throw new NoAgentTaken(select);
+}
+
 /** The helpers, frozen, as generated code sees them. */
 export const HELPERS = Object.freeze({
   U: UNSET,
@@ -159,7 +166,7 @@ export const HELPERS = Object.freeze({
   nearestCells,
   drawFrom,
   sampleFrom,
-  exitCandidates,
+  candidatesOf,
   populationOf,
   spatialValue,
   move,
@@ -167,6 +174,7 @@ export const HELPERS = Object.freeze({
   die,
   link,
   unbound,
+  first,
   integerDivision: (a: number, b: number) => {
     if (b === 0) throw new RangeError('Integer division by zero');
     return Math.trunc(a / b);

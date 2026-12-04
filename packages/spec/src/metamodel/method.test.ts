@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { checkSuiteMethods, methodNamesOf } from './check';
 import { collectMethods, defineMethod, type MethodFiles } from './method';
 import type { Model } from './types';
+import { upgradedModel } from './upgrade';
 
 const eat = defineMethod(() => {});
 const trade = defineMethod(() => {});
@@ -13,7 +14,7 @@ const filesOf = (modules: Record<string, Record<string, unknown>>): MethodFiles 
     Object.entries(modules).map(([path, module]) => [path, () => Promise.resolve(module)]),
   );
 
-const model = {
+const model = upgradedModel({
   schemaVersion: 2,
   id: 'm',
   language: 'typescript',
@@ -29,7 +30,7 @@ const model = {
       },
     },
   },
-} as unknown as Model;
+}) as unknown as Model;
 
 describe("a suite's method implementations, by name (R21)", () => {
   it('gathers the exports of the files of the folder', async () => {

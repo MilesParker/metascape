@@ -1,26 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "bionlandB",
   "extends": "bionlandA",
   "label": "Bionland: Step B",
   "description": "The bions now take a random walk each period, one step to a random neighboring site when it is free, on light gray tiles. (Ascape org.ascape.examples.bionland.Model_B. Step B: adds the random walk rule and light gray tiles. Authors and citation are not stated in the sources.)",
-  "replace": {
-    "agents.tile.styles.tileStyle.acts.paint.inputs": [
-      {
-        "literal": 0.7529411764705882,
-        "type": "real"
-      },
-      {
-        "literal": 0.7529411764705882,
-        "type": "real"
-      },
-      {
-        "literal": 0.7529411764705882,
-        "type": "real"
-      }
-    ],
-    "agents.bion.execution.rules": ["randomWalk"]
-  },
   "add": {
     "agents.bion.acts.randomWalk": {
       "kind": "rule",
@@ -34,18 +17,34 @@
       "selected": "randomWalk",
       "agent": "tile",
       "space": "territory",
-      "targets": ["adjacent"]
-    },
-    "agents.bion.acts.adjacent": {
-      "kind": "query",
-      "selected": "nextSite",
-      "function": "neighbor",
-      "targets": ["step"]
+      "targets": ["step"],
+      "where": [
+        {
+          "function": "neighbor"
+        }
+      ]
     },
     "agents.bion.acts.step": {
       "kind": "move",
       "selected": "randomWalk",
       "destination": "nextSite"
     }
+  },
+  "replace": {
+    "agents.bion.execution.rules": ["randomWalk"],
+    "agents.tile.styles.tileStyle.acts.paint.inputs": [
+      {
+        "literal": 0.7529411764705882,
+        "type": "real"
+      },
+      {
+        "literal": 0.7529411764705882,
+        "type": "real"
+      },
+      {
+        "literal": 0.7529411764705882,
+        "type": "real"
+      }
+    ]
   }
 }

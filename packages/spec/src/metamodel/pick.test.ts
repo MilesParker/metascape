@@ -5,6 +5,7 @@ import { checkModel } from './check';
 import { compileModel, generationReport } from './interpreter';
 import type { Holder, InterpAgent } from './runtime';
 import type { Model, PickCount } from './types';
+import { upgradedModel } from './upgrade';
 
 /*
  * A rule's `pick` (MetaABM's ASchedule.pick, "how many agents to execute the schedule against"):
@@ -13,7 +14,7 @@ import type { Model, PickCount } from './types';
  */
 
 function model(pick: PickCount | undefined, bugs = 10): Model {
-  return {
+  return upgradedModel({
     schemaVersion: 2,
     id: 'test',
     language: 'typescript',
@@ -78,7 +79,7 @@ function model(pick: PickCount | undefined, bugs = 10): Model {
         },
       },
     },
-  };
+  });
 }
 
 type Bug = InterpAgent & Holder;

@@ -5,11 +5,12 @@ import { checkModel } from './check';
 import { compileModel } from './interpreter';
 import type { Holder, InterpAgent, InterpCell } from './runtime';
 import type { Attribute, Model, Space } from './types';
+import { upgradedModel } from './upgrade';
 
 // A grid that is periodic while one of its own boolean attributes is true, so a parameter sets it.
 
 function model(periodic: Attribute = periodicAttribute, rule: Model['spaces'] = undefined): Model {
-  return {
+  return upgradedModel({
     schemaVersion: 2,
     id: 'test',
     language: 'typescript',
@@ -73,7 +74,7 @@ function model(periodic: Attribute = periodicAttribute, rule: Model['spaces'] = 
         },
       },
     },
-  };
+  });
 }
 
 const periodicAttribute: Attribute = { type: 'boolean', label: 'Periodic', default: true };

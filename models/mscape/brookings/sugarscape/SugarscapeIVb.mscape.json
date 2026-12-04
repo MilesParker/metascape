@@ -1,12 +1,12 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "sugarscapeIVb",
   "extends": "sugarscapeIVa",
   "label": "Sugarscape IV-b: One big trade",
   "description": "Trades like the book, except agents make one big trade with each neighbour instead of many little ones. GAS_IV_b extends GAS_IV_1 with the rule TradeT2; this is an overlay of IV-a whose bargain is the value method oneTrade. Kept legacy behaviour (the coded port's README, item 13): Exchange2 with no price works out the big trade but makes the one-unit one, so each agent makes at most one one-unit trade with each neighbour a period.",
   "replace": {
     "agents.spiceAgent.acts.trade.description": "TradeT2, the legacy rule of IV-b: one trade with each neighbour in turn, at the geometric mean of the two MRSs, if the neighbour accepts. The legacy Exchange2 sizes it to the largest quantity both can afford and benefit from, but with no price given it makes the one-unit trade, the sized quantities only having to be positive (kept). The bargain is the value method oneTrade.",
-    "agents.spiceAgent.acts.bargain.function": "oneTrade",
-    "agents.spiceAgent.acts.bargain.description": "The bargain with this neighbour (the value method oneTrade): one trade at the geometric mean of the MRSs, if both gain and their MRSs would not cross. It gives both agents' sugar and spice after it, the trades made (none or one) and the log of its price."
+    "agents.spiceAgent.acts.bargain.description": "The bargain with this neighbour (the value method oneTrade): one trade at the geometric mean of the MRSs, if both gain and their MRSs would not cross. It gives both agents' sugar and spice after it, the trades made (none or one) and the log of its price.",
+    "agents.spiceAgent.acts.bargain.function": "oneTrade"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "life",
   "label": "Game of Life",
   "description": "John Conway's Game of Life (Martin Gardner, Scientific American, October 1970): a two-dimensional cellular automaton in which a live cell survives with two or three live neighbors and a dead cell comes alive with exactly three. Simple local rules produce oscillators, gliders that travel across the lattice and long-lived chaotic growth, and it is the standard demonstration of emergence in agent-based systems. Updating is synchronous: every cell counts its live neighbours (the Count rule) before any cell changes (the Update rule). The lattice is periodic unless its Periodic parameter is off; the start is a random soup or a known pattern in the middle. Departures from the coded model this was written from: the pattern parameter's option is rPentomino, not r-pentomino, since option IDs have no hyphen; and the width, the height and Periodic are parameters of the lattice.",
@@ -143,21 +143,20 @@
       "selected": "setUp",
       "agent": "cell",
       "space": "world",
-      "targets": ["glider_at0"]
-    },
-    "glider_at0": {
-      "kind": "query",
-      "selected": "glider_cell0",
-      "function": "location2D",
-      "inputs": [
+      "targets": ["glider_live0"],
+      "where": [
         {
-          "evaluate": "glider_x0"
-        },
-        {
-          "evaluate": "glider_y0"
+          "function": "location2D",
+          "inputs": [
+            {
+              "evaluate": "glider_x0"
+            },
+            {
+              "evaluate": "glider_y0"
+            }
+          ]
         }
-      ],
-      "targets": ["glider_live0"]
+      ]
     },
     "glider_live0": {
       "kind": "set",
@@ -201,21 +200,20 @@
       "selected": "setUp",
       "agent": "cell",
       "space": "world",
-      "targets": ["glider_at1"]
-    },
-    "glider_at1": {
-      "kind": "query",
-      "selected": "glider_cell1",
-      "function": "location2D",
-      "inputs": [
+      "targets": ["glider_live1"],
+      "where": [
         {
-          "evaluate": "glider_x1"
-        },
-        {
-          "evaluate": "glider_y1"
+          "function": "location2D",
+          "inputs": [
+            {
+              "evaluate": "glider_x1"
+            },
+            {
+              "evaluate": "glider_y1"
+            }
+          ]
         }
-      ],
-      "targets": ["glider_live1"]
+      ]
     },
     "glider_live1": {
       "kind": "set",
@@ -259,21 +257,20 @@
       "selected": "setUp",
       "agent": "cell",
       "space": "world",
-      "targets": ["glider_at2"]
-    },
-    "glider_at2": {
-      "kind": "query",
-      "selected": "glider_cell2",
-      "function": "location2D",
-      "inputs": [
+      "targets": ["glider_live2"],
+      "where": [
         {
-          "evaluate": "glider_x2"
-        },
-        {
-          "evaluate": "glider_y2"
+          "function": "location2D",
+          "inputs": [
+            {
+              "evaluate": "glider_x2"
+            },
+            {
+              "evaluate": "glider_y2"
+            }
+          ]
         }
-      ],
-      "targets": ["glider_live2"]
+      ]
     },
     "glider_live2": {
       "kind": "set",
@@ -317,21 +314,20 @@
       "selected": "setUp",
       "agent": "cell",
       "space": "world",
-      "targets": ["glider_at3"]
-    },
-    "glider_at3": {
-      "kind": "query",
-      "selected": "glider_cell3",
-      "function": "location2D",
-      "inputs": [
+      "targets": ["glider_live3"],
+      "where": [
         {
-          "evaluate": "glider_x3"
-        },
-        {
-          "evaluate": "glider_y3"
+          "function": "location2D",
+          "inputs": [
+            {
+              "evaluate": "glider_x3"
+            },
+            {
+              "evaluate": "glider_y3"
+            }
+          ]
         }
-      ],
-      "targets": ["glider_live3"]
+      ]
     },
     "glider_live3": {
       "kind": "set",
@@ -375,21 +371,20 @@
       "selected": "setUp",
       "agent": "cell",
       "space": "world",
-      "targets": ["glider_at4"]
-    },
-    "glider_at4": {
-      "kind": "query",
-      "selected": "glider_cell4",
-      "function": "location2D",
-      "inputs": [
+      "targets": ["glider_live4"],
+      "where": [
         {
-          "evaluate": "glider_x4"
-        },
-        {
-          "evaluate": "glider_y4"
+          "function": "location2D",
+          "inputs": [
+            {
+              "evaluate": "glider_x4"
+            },
+            {
+              "evaluate": "glider_y4"
+            }
+          ]
         }
-      ],
-      "targets": ["glider_live4"]
+      ]
     },
     "glider_live4": {
       "kind": "set",
@@ -447,21 +442,20 @@
       "selected": "setUp",
       "agent": "cell",
       "space": "world",
-      "targets": ["blinker_at0"]
-    },
-    "blinker_at0": {
-      "kind": "query",
-      "selected": "blinker_cell0",
-      "function": "location2D",
-      "inputs": [
+      "targets": ["blinker_live0"],
+      "where": [
         {
-          "evaluate": "blinker_x0"
-        },
-        {
-          "evaluate": "blinker_y0"
+          "function": "location2D",
+          "inputs": [
+            {
+              "evaluate": "blinker_x0"
+            },
+            {
+              "evaluate": "blinker_y0"
+            }
+          ]
         }
-      ],
-      "targets": ["blinker_live0"]
+      ]
     },
     "blinker_live0": {
       "kind": "set",
@@ -505,21 +499,20 @@
       "selected": "setUp",
       "agent": "cell",
       "space": "world",
-      "targets": ["blinker_at1"]
-    },
-    "blinker_at1": {
-      "kind": "query",
-      "selected": "blinker_cell1",
-      "function": "location2D",
-      "inputs": [
+      "targets": ["blinker_live1"],
+      "where": [
         {
-          "evaluate": "blinker_x1"
-        },
-        {
-          "evaluate": "blinker_y1"
+          "function": "location2D",
+          "inputs": [
+            {
+              "evaluate": "blinker_x1"
+            },
+            {
+              "evaluate": "blinker_y1"
+            }
+          ]
         }
-      ],
-      "targets": ["blinker_live1"]
+      ]
     },
     "blinker_live1": {
       "kind": "set",
@@ -563,21 +556,20 @@
       "selected": "setUp",
       "agent": "cell",
       "space": "world",
-      "targets": ["blinker_at2"]
-    },
-    "blinker_at2": {
-      "kind": "query",
-      "selected": "blinker_cell2",
-      "function": "location2D",
-      "inputs": [
+      "targets": ["blinker_live2"],
+      "where": [
         {
-          "evaluate": "blinker_x2"
-        },
-        {
-          "evaluate": "blinker_y2"
+          "function": "location2D",
+          "inputs": [
+            {
+              "evaluate": "blinker_x2"
+            },
+            {
+              "evaluate": "blinker_y2"
+            }
+          ]
         }
-      ],
-      "targets": ["blinker_live2"]
+      ]
     },
     "blinker_live2": {
       "kind": "set",
@@ -635,21 +627,20 @@
       "selected": "setUp",
       "agent": "cell",
       "space": "world",
-      "targets": ["rPentomino_at0"]
-    },
-    "rPentomino_at0": {
-      "kind": "query",
-      "selected": "rPentomino_cell0",
-      "function": "location2D",
-      "inputs": [
+      "targets": ["rPentomino_live0"],
+      "where": [
         {
-          "evaluate": "rPentomino_x0"
-        },
-        {
-          "evaluate": "rPentomino_y0"
+          "function": "location2D",
+          "inputs": [
+            {
+              "evaluate": "rPentomino_x0"
+            },
+            {
+              "evaluate": "rPentomino_y0"
+            }
+          ]
         }
-      ],
-      "targets": ["rPentomino_live0"]
+      ]
     },
     "rPentomino_live0": {
       "kind": "set",
@@ -693,21 +684,20 @@
       "selected": "setUp",
       "agent": "cell",
       "space": "world",
-      "targets": ["rPentomino_at1"]
-    },
-    "rPentomino_at1": {
-      "kind": "query",
-      "selected": "rPentomino_cell1",
-      "function": "location2D",
-      "inputs": [
+      "targets": ["rPentomino_live1"],
+      "where": [
         {
-          "evaluate": "rPentomino_x1"
-        },
-        {
-          "evaluate": "rPentomino_y1"
+          "function": "location2D",
+          "inputs": [
+            {
+              "evaluate": "rPentomino_x1"
+            },
+            {
+              "evaluate": "rPentomino_y1"
+            }
+          ]
         }
-      ],
-      "targets": ["rPentomino_live1"]
+      ]
     },
     "rPentomino_live1": {
       "kind": "set",
@@ -751,21 +741,20 @@
       "selected": "setUp",
       "agent": "cell",
       "space": "world",
-      "targets": ["rPentomino_at2"]
-    },
-    "rPentomino_at2": {
-      "kind": "query",
-      "selected": "rPentomino_cell2",
-      "function": "location2D",
-      "inputs": [
+      "targets": ["rPentomino_live2"],
+      "where": [
         {
-          "evaluate": "rPentomino_x2"
-        },
-        {
-          "evaluate": "rPentomino_y2"
+          "function": "location2D",
+          "inputs": [
+            {
+              "evaluate": "rPentomino_x2"
+            },
+            {
+              "evaluate": "rPentomino_y2"
+            }
+          ]
         }
-      ],
-      "targets": ["rPentomino_live2"]
+      ]
     },
     "rPentomino_live2": {
       "kind": "set",
@@ -809,21 +798,20 @@
       "selected": "setUp",
       "agent": "cell",
       "space": "world",
-      "targets": ["rPentomino_at3"]
-    },
-    "rPentomino_at3": {
-      "kind": "query",
-      "selected": "rPentomino_cell3",
-      "function": "location2D",
-      "inputs": [
+      "targets": ["rPentomino_live3"],
+      "where": [
         {
-          "evaluate": "rPentomino_x3"
-        },
-        {
-          "evaluate": "rPentomino_y3"
+          "function": "location2D",
+          "inputs": [
+            {
+              "evaluate": "rPentomino_x3"
+            },
+            {
+              "evaluate": "rPentomino_y3"
+            }
+          ]
         }
-      ],
-      "targets": ["rPentomino_live3"]
+      ]
     },
     "rPentomino_live3": {
       "kind": "set",
@@ -867,21 +855,20 @@
       "selected": "setUp",
       "agent": "cell",
       "space": "world",
-      "targets": ["rPentomino_at4"]
-    },
-    "rPentomino_at4": {
-      "kind": "query",
-      "selected": "rPentomino_cell4",
-      "function": "location2D",
-      "inputs": [
+      "targets": ["rPentomino_live4"],
+      "where": [
         {
-          "evaluate": "rPentomino_x4"
-        },
-        {
-          "evaluate": "rPentomino_y4"
+          "function": "location2D",
+          "inputs": [
+            {
+              "evaluate": "rPentomino_x4"
+            },
+            {
+              "evaluate": "rPentomino_y4"
+            }
+          ]
         }
-      ],
-      "targets": ["rPentomino_live4"]
+      ]
     },
     "rPentomino_live4": {
       "kind": "set",
@@ -966,15 +953,7 @@
           "label": "Count",
           "space": "world",
           "description": "First half of a synchronous update: each cell counts its live neighbours and keeps the count, without changing state, so the count does not depend on the order cells run in.",
-          "targets": ["clearCount", "neighbors"]
-        },
-        "clearCount": {
-          "kind": "set",
-          "selected": "count",
-          "attribute": "cell.live",
-          "parameter": {
-            "constant": "zero"
-          }
+          "targets": ["setCount"]
         },
         "neighbors": {
           "kind": "select",
@@ -982,53 +961,32 @@
           "agent": "cell",
           "space": "world",
           "description": "Every neighbouring cell (the eight of a Moore neighbourhood) that is alive: each adds one to the count.",
-          "targets": ["neighbor", "everyNeighbor", "neighborAlive"]
-        },
-        "neighbor": {
-          "kind": "query",
-          "selected": "neighbors",
-          "function": "neighbor",
-          "targets": ["liveNeighbors"]
-        },
-        "everyNeighbor": {
-          "kind": "query",
-          "selected": "neighbors",
-          "function": "all",
-          "targets": ["liveNeighbors"]
-        },
-        "neighborAlive": {
-          "kind": "query",
-          "selected": "neighbors",
-          "function": "identity",
-          "inputs": [
+          "where": [
             {
-              "attribute": "cell.on"
+              "function": "neighbor"
+            },
+            {
+              "function": "identity",
+              "inputs": [
+                {
+                  "attribute": "cell.on"
+                }
+              ]
             }
           ],
-          "targets": ["liveNeighbors"]
+          "take": "all"
         },
-        "liveNeighbors": {
-          "kind": "all",
-          "selected": "neighbors",
-          "targets": ["oneMore"]
-        },
-        "oneMore": {
+        "neighborsCount": {
           "kind": "evaluate",
-          "selected": "count",
-          "function": "increment",
-          "inputs": [
-            {
-              "attribute": "cell.live"
-            }
-          ],
-          "targets": ["setCount"]
+          "selected": "neighbors",
+          "function": "count"
         },
         "setCount": {
           "kind": "set",
           "selected": "count",
           "attribute": "cell.live",
           "parameter": {
-            "evaluate": "oneMore"
+            "evaluate": "neighborsCount"
           }
         },
         "update": {
@@ -1050,7 +1008,7 @@
               "literal": 3
             }
           ],
-          "targets": ["lives", "dies"]
+          "targets": ["lives", "diesEither"]
         },
         "alive": {
           "kind": "query",
@@ -1078,17 +1036,22 @@
           "targets": ["survives"]
         },
         "survives": {
-          "kind": "all",
+          "kind": "and",
           "selected": "update",
-          "targets": ["lives", "dies"]
+          "targets": ["lives", "diesEither"]
         },
         "lives": {
-          "kind": "any",
+          "kind": "or",
           "selected": "update",
           "targets": ["setOn"]
         },
+        "diesEither": {
+          "kind": "or",
+          "selected": "update",
+          "targets": ["dies"]
+        },
         "dies": {
-          "kind": "none",
+          "kind": "not",
           "selected": "update",
           "targets": ["setOff"]
         },
@@ -1135,7 +1098,7 @@
               "targets": ["green", "isDead"]
             },
             "isDead": {
-              "kind": "none",
+              "kind": "not",
               "selected": "look",
               "targets": ["dark"]
             },

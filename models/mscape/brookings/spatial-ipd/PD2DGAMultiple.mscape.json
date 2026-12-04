@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "pd2dgaMultiple",
   "extends": "pd2dga",
   "label": "Spatial IPD (GA): PD2DGAMultiple",

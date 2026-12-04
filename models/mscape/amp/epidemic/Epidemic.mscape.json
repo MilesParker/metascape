@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "epidemic",
   "label": "Epidemic (AMP)",
   "pluralLabel": "Epidemics",
@@ -189,14 +189,12 @@
           "label": "City Location",
           "selected": "initializeLocation",
           "space": "city",
-          "targets": ["cityLocationAvailable"]
-        },
-        "cityLocationAvailable": {
-          "kind": "query",
-          "label": "City Location Available",
-          "selected": "cityLocation",
-          "function": "available",
-          "targets": ["moveIndividualInitial"]
+          "targets": ["moveIndividualInitial"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "moveIndividualInitial": {
           "kind": "move",
@@ -216,27 +214,15 @@
           "label": "Neighboring Location",
           "selected": "movement",
           "space": "city",
-          "targets": ["available", "neighbor"]
-        },
-        "available": {
-          "kind": "query",
-          "label": "Available",
-          "selected": "neighboringLocation",
-          "function": "available",
-          "targets": ["availableNeighboring"]
-        },
-        "neighbor": {
-          "kind": "query",
-          "label": "Neighbor",
-          "selected": "neighboringLocation",
-          "function": "neighbor",
-          "targets": ["availableNeighboring"]
-        },
-        "availableNeighboring": {
-          "kind": "all",
-          "label": "Available Neighboring",
-          "selected": "neighboringLocation",
-          "targets": ["moveIndividual"]
+          "targets": ["moveIndividual"],
+          "where": [
+            {
+              "function": "available"
+            },
+            {
+              "function": "neighbor"
+            }
+          ]
         },
         "moveIndividual": {
           "kind": "move",
@@ -310,14 +296,12 @@
           "selected": "transmission",
           "agent": "individual",
           "space": "city",
-          "targets": ["vulnerableNeighbor"]
-        },
-        "vulnerableNeighbor": {
-          "kind": "query",
-          "label": "Vulnerable Neighbor",
-          "selected": "potentialExposure",
-          "function": "neighbor",
-          "targets": ["susceptible"]
+          "targets": ["susceptible"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ]
         },
         "susceptible": {
           "kind": "query",
@@ -434,7 +418,7 @@
           }
         },
         "survived": {
-          "kind": "none",
+          "kind": "not",
           "label": "Survived",
           "selected": "progression",
           "targets": ["setStatusToRecovered"]
@@ -647,13 +631,13 @@
           }
         },
         "exposurePeriodEndsNoAsymptomatic": {
-          "kind": "all",
+          "kind": "and",
           "label": "Exposure Period Ends No Asymptomatic",
           "selected": "progression",
           "targets": ["setStatusToInfectious"]
         },
         "exposureEndsAsymptomatic": {
-          "kind": "all",
+          "kind": "and",
           "label": "Exposure Ends Asymptomatic",
           "selected": "progression",
           "targets": ["setStatusToAsymptomInfectious"]
@@ -683,7 +667,7 @@
           "targets": ["asymptomaticPeriodExistsandEnds"]
         },
         "asymptomaticPeriodExistsandEnds": {
-          "kind": "all",
+          "kind": "and",
           "label": "Asymptomatic Period Exists and Ends",
           "selected": "progression",
           "targets": ["setStatusToSymptomInfectious"]
@@ -713,7 +697,7 @@
           "targets": ["infectious"]
         },
         "infectious": {
-          "kind": "any",
+          "kind": "or",
           "label": "Infectious",
           "selected": "transmission",
           "targets": ["potentialExposure"]
@@ -771,7 +755,7 @@
           "targets": ["movementDrawPassed"]
         },
         "notDeadAndNotInfectious": {
-          "kind": "all",
+          "kind": "and",
           "label": "Not Dead And Not Infectious",
           "selected": "movement",
           "targets": ["neighboringLocation"]

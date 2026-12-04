@@ -1,19 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "sugarscapeIVf",
   "extends": "sugarscapeIVe",
   "label": "Sugarscape IV-f: Reproduction with trade as in the book",
   "description": "IV-e plus trade as specified in Growing Artificial Societies. GAS_IV_f extends GAS_IV_e and adds the rule TradeT; this is an overlay of IV-e that adds IV-a's trade rule to the sexual spice agent, after its other rules, and the count of trades and of their log prices. Kept legacy behaviour: the agents are negotiating agents, so each unit is offered at the agent's own MRS over or times 2 (NegotiatingAgent.makeOffer), not at the geometric mean of the two MRSs; the bargain is the value method negotiatorsTrade.",
-  "replace": {
-    "agents.sexualSpiceAgent.execution.rules": [
-      "movement",
-      "harvest",
-      "starvation",
-      "metabolism",
-      "reproduction",
-      "trade"
-    ]
-  },
   "add": {
     "agents.sexualSpiceAgent.attributes.trades": {
       "type": "real",
@@ -61,26 +51,13 @@
       "selected": "trade",
       "agent": "sexualSpiceAgent",
       "space": "lattice",
-      "targets": ["partnerNear", "partnerEach"]
-    },
-    "agents.sexualSpiceAgent.acts.partnerNear": {
-      "kind": "query",
-      "description": "On a neighbouring cell.",
-      "selected": "partners",
-      "function": "neighbor",
-      "targets": ["partner"]
-    },
-    "agents.sexualSpiceAgent.acts.partnerEach": {
-      "kind": "query",
-      "description": "Every one of them, each a partner of its own.",
-      "selected": "partners",
-      "function": "all",
-      "targets": ["partner"]
-    },
-    "agents.sexualSpiceAgent.acts.partner": {
-      "kind": "all",
-      "selected": "partners",
-      "targets": ["bargain"]
+      "targets": ["bargain"],
+      "where": [
+        {
+          "function": "neighbor"
+        }
+      ],
+      "take": "all"
     },
     "agents.sexualSpiceAgent.acts.bargain": {
       "kind": "evaluate",
@@ -297,5 +274,15 @@
         "evaluate": "pricesSoFar"
       }
     }
+  },
+  "replace": {
+    "agents.sexualSpiceAgent.execution.rules": [
+      "movement",
+      "harvest",
+      "starvation",
+      "metabolism",
+      "reproduction",
+      "trade"
+    ]
   }
 }

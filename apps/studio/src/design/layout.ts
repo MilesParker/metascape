@@ -261,8 +261,8 @@ export function layoutActs(
   }
   const left = (node: FlowNode) => MARGIN + spans.get(node)!.at * LANE_W;
   const scopes = ordered.flatMap((node) => {
-    if (!node.region) return [];
-    const members = ordered.filter((other) => node.region!.members.has(other));
+    if (node.role !== 'select') return [];
+    const members = [node];
     if (members.length === 0 || members[0] !== node) return [];
     return [
       {
@@ -398,19 +398,12 @@ export function layoutActs(
   }
   // Tracks keep clear of scope boxes and of the choice marks on lines leaving a region.
   const scoped = (node: FlowNode) => node.role === 'select' || node.role === 'create';
-  const marked = (node: FlowNode) =>
-    node.region !== undefined &&
-    node.region.exits.some((exit) => exit.node === node) &&
-    targetsOf(node).some((target) => !node.region!.members.has(target));
+  const marked = (node: FlowNode) => node.role === 'select' && targetsOf(node).length > 0;
   const trackTop = new Array<number>(rows).fill(TRACK_PAD);
   const trackBottom = new Array<number>(rows).fill(TRACK_PAD);
   for (const node of ordered) {
     const r = row.get(node)!;
-    const below = marked(node)
-      ? MARK_H
-      : scoped(node) || node.region !== undefined
-        ? SCOPE_BOTTOM + TRACK_PAD
-        : TRACK_PAD;
+    const below = marked(node) ? MARK_H : scoped(node) ? SCOPE_BOTTOM + TRACK_PAD : TRACK_PAD;
     trackTop[r] = Math.max(trackTop[r]!, heights.get(node)! - rowHeight[r]! + below);
     if (r > 0 && scoped(node)) trackBottom[r - 1] = SCOPE_TOP + TRACK_PAD;
   }

@@ -1,14 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "pd2dgaClosest",
   "extends": "pd2dga",
   "label": "Spatial IPD (GA): PD2DGA_CLOSEST",
   "description": "Plays the closest neighbor: each player plays the neighbor whose chromosome is most like its own, in place of a random one.",
-  "remove": [
-    "agents.player.acts.playRandomNeighbor",
-    "agents.player.acts.playRandomNeighborBias",
-    "agents.player.acts.playRandomNeighborPlays"
-  ],
   "add": {
     "agents.player.acts.playClosest": {
       "kind": "rule",
@@ -41,5 +36,10 @@
       "crossover",
       "mutation"
     ]
-  }
+  },
+  "remove": [
+    "agents.player.acts.playRandomNeighbor",
+    "agents.player.acts.playRandomNeighborBias",
+    "agents.player.acts.playRandomNeighborPlays"
+  ]
 }

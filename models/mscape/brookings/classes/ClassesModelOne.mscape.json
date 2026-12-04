@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "classes",
   "label": "Emergence of Classes: Model One",
   "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. One population of identical agents.",
@@ -86,7 +86,9 @@
       "description": "The low demand's share is the low payoff.",
       "selected": "createLow",
       "attribute": "demand.share",
-      "parameter": { "attribute": "lowPayoff" }
+      "parameter": {
+        "attribute": "lowPayoff"
+      }
     },
     "createMedium": {
       "kind": "create",
@@ -99,14 +101,18 @@
       "kind": "set",
       "selected": "createMedium",
       "attribute": "demand.level",
-      "parameter": { "option": "demand.level.medium" },
+      "parameter": {
+        "option": "demand.level.medium"
+      },
       "targets": ["mediumShare"]
     },
     "mediumShare": {
       "kind": "set",
       "selected": "createMedium",
       "attribute": "demand.share",
-      "parameter": { "attribute": "mediumPayoff" }
+      "parameter": {
+        "attribute": "mediumPayoff"
+      }
     },
     "createHigh": {
       "kind": "create",
@@ -119,21 +125,27 @@
       "kind": "set",
       "selected": "createHigh",
       "attribute": "demand.level",
-      "parameter": { "option": "demand.level.high" },
+      "parameter": {
+        "option": "demand.level.high"
+      },
       "targets": ["highShare"]
     },
     "highShare": {
       "kind": "set",
       "selected": "createHigh",
       "attribute": "demand.share",
-      "parameter": { "attribute": "highPayoff" }
+      "parameter": {
+        "attribute": "highPayoff"
+      }
     },
     "createBargainers": {
       "kind": "create",
       "description": "Creates the population of bargainers. Each draws its memory size and fills its memory in its Start act.",
       "selected": "build",
       "agent": "bargainer",
-      "agentCount": { "attribute": "population" }
+      "agentCount": {
+        "attribute": "population"
+      }
     }
   },
   "agents": {
@@ -148,9 +160,15 @@
           "label": "Level",
           "description": "Which of the three demands this agent stands for. The demands are agents so that the best reply can be found by maximizing a value over them; there is no function that chooses the best of three evaluates.",
           "options": {
-            "low": { "label": "Low" },
-            "medium": { "label": "Medium" },
-            "high": { "label": "High" }
+            "low": {
+              "label": "Low"
+            },
+            "medium": {
+              "label": "Medium"
+            },
+            "high": {
+              "label": "High"
+            }
           }
         },
         "share": {
@@ -175,13 +193,22 @@
           "kind": "derive",
           "description": "What this demand would pay against the memories of the bargainer now choosing: its share times the number of memories it is compatible with. The coded port's three estimates are the same at the payoffs the figures use: the low payoff times all memories, the medium payoff times the medium and low memories, and the high payoff times the low memories. It computes them in 32-bit floats; payoffs here are doubles.",
           "attribute": "demand.payoff",
-          "targets": ["payoffValue"]
+          "value": {
+            "evaluate": "payoffValue"
+          }
         },
         "payoffValue": {
           "kind": "evaluate",
           "selected": "derivePayoff",
           "function": "mul",
-          "inputs": [{ "attribute": "demand.share" }, { "attribute": "demand.compatible" }]
+          "inputs": [
+            {
+              "attribute": "demand.share"
+            },
+            {
+              "attribute": "demand.compatible"
+            }
+          ]
         }
       }
     },
@@ -202,9 +229,15 @@
           "description": "The demand made in the latest encounter.",
           "gatherData": true,
           "options": {
-            "low": { "label": "Low" },
-            "medium": { "label": "Medium" },
-            "high": { "label": "High" }
+            "low": {
+              "label": "Low"
+            },
+            "medium": {
+              "label": "Medium"
+            },
+            "high": {
+              "label": "High"
+            }
           },
           "defaultOption": "medium"
         },
@@ -256,14 +289,23 @@
           "description": "The memory size, drawn between the minimum and maximum memory size, both included.",
           "selected": "start",
           "function": "randomInRange",
-          "inputs": [{ "attribute": "minimumMemorySize" }, { "attribute": "maximumMemorySize" }],
+          "inputs": [
+            {
+              "attribute": "minimumMemorySize"
+            },
+            {
+              "attribute": "maximumMemorySize"
+            }
+          ],
           "targets": ["setMemorySize"]
         },
         "setMemorySize": {
           "kind": "set",
           "selected": "start",
           "attribute": "bargainer.memorySize",
-          "parameter": { "evaluate": "drawMemorySize" },
+          "parameter": {
+            "evaluate": "drawMemorySize"
+          },
           "targets": ["firstMemories"]
         },
         "firstMemories": {
@@ -272,7 +314,9 @@
           "description": "As many memories as the memory size. The first memories are stamped 0.",
           "selected": "start",
           "agent": "bargainer.memory",
-          "agentCount": { "attribute": "bargainer.memorySize" },
+          "agentCount": {
+            "attribute": "bargainer.memorySize"
+          },
           "targets": ["firstRemembered"]
         },
         "firstRemembered": {
@@ -281,51 +325,75 @@
           "description": "Any demand, or with highLowStart only low or high.",
           "selected": "start",
           "agent": "demand",
-          "targets": ["anyStart", "notMedium"]
+          "targets": ["firstShare"],
+          "where": [
+            {
+              "function": "or",
+              "inputs": [
+                {
+                  "evaluate": "anyStart"
+                },
+                {
+                  "evaluate": "notMedium"
+                }
+              ]
+            }
+          ]
         },
         "anyStart": {
-          "kind": "query",
+          "kind": "evaluate",
           "description": "Without highLowStart, every demand may be remembered.",
           "selected": "firstRemembered",
           "function": "not",
-          "inputs": [{ "attribute": "highLowStart" }],
-          "targets": ["startable"]
+          "inputs": [
+            {
+              "attribute": "highLowStart"
+            }
+          ]
         },
         "notMedium": {
-          "kind": "query",
+          "kind": "evaluate",
           "description": "With highLowStart, only the low and high demands may be remembered (the paper's figure 3).",
           "selected": "firstRemembered",
           "function": "different",
-          "inputs": [{ "attribute": "demand.level" }, { "option": "demand.level.medium" }],
-          "targets": ["startable"]
-        },
-        "startable": {
-          "kind": "any",
-          "description": "A demand qualifies if either condition holds.",
-          "selected": "firstRemembered",
-          "targets": ["firstShare"]
+          "inputs": [
+            {
+              "attribute": "demand.level"
+            },
+            {
+              "option": "demand.level.medium"
+            }
+          ]
         },
         "firstShare": {
           "kind": "set",
           "selected": "firstMemories",
           "attribute": "bargainer.memory.share",
-          "parameter": { "attribute": "demand.share", "selected": "firstRemembered" }
+          "parameter": {
+            "attribute": "demand.share",
+            "selected": "firstRemembered"
+          }
         },
         "drawFirstDemand": {
           "kind": "evaluate",
           "description": "Before it has played, the bargainer's latest demand is one of the three at random, as the legacy initialize draws lastStrategy.",
           "selected": "start",
           "function": "randomState",
-          "inputs": [{ "attribute": "bargainer.demand" }],
+          "inputs": [
+            {
+              "attribute": "bargainer.demand"
+            }
+          ],
           "targets": ["setFirstDemand"]
         },
         "setFirstDemand": {
           "kind": "set",
           "selected": "start",
           "attribute": "bargainer.demand",
-          "parameter": { "evaluate": "drawFirstDemand" }
+          "parameter": {
+            "evaluate": "drawFirstDemand"
+          }
         },
-
         "play": {
           "kind": "rule",
           "label": "Play other",
@@ -345,16 +413,12 @@
           "description": "The other bargainer to play.",
           "selected": "play",
           "agent": "bargainer",
-          "targets": ["anyOther"]
-        },
-        "anyOther": {
-          "kind": "query",
-          "label": "Any other agent",
-          "description": "Minimizing a constant ties every candidate, and leaves out the agent choosing.",
-          "selected": "opponent",
-          "function": "minimize",
-          "inputs": [{ "constant": "zero" }],
-          "targets": ["chooseOwn"]
+          "targets": ["chooseOwn"],
+          "take": {
+            "minimize": {
+              "constant": "zero"
+            }
+          }
         },
         "chooseOwn": {
           "kind": "cause",
@@ -375,7 +439,10 @@
           "description": "The bargainer is told the share the opponent demanded.",
           "selected": "play",
           "attribute": "bargainer.heard",
-          "parameter": { "attribute": "bargainer.share", "selected": "opponent" },
+          "parameter": {
+            "attribute": "bargainer.share",
+            "selected": "opponent"
+          },
           "targets": ["hearOwn"]
         },
         "hearOwn": {
@@ -383,7 +450,10 @@
           "description": "The opponent is told the share this bargainer demanded.",
           "selected": "opponent",
           "attribute": "bargainer.heard",
-          "parameter": { "attribute": "bargainer.share", "selected": "play" },
+          "parameter": {
+            "attribute": "bargainer.share",
+            "selected": "play"
+          },
           "targets": ["rememberOwn"]
         },
         "rememberOwn": {
@@ -399,7 +469,6 @@
           "selected": "opponent",
           "result": "remember"
         },
-
         "chooseDemand": {
           "kind": "perform",
           "label": "Choose a demand",
@@ -411,19 +480,16 @@
           "description": "Starts each demand's count of compatible memories at zero, since the count is scratch state reset before each choice.",
           "selected": "chooseDemand",
           "agent": "demand",
-          "targets": ["clearEvery"]
-        },
-        "clearEvery": {
-          "kind": "query",
-          "selected": "clear",
-          "function": "all",
-          "targets": ["clearCompatible"]
+          "targets": ["clearCompatible"],
+          "take": "all"
         },
         "clearCompatible": {
           "kind": "set",
           "selected": "clear",
           "attribute": "demand.compatible",
-          "parameter": { "constant": "zero" }
+          "parameter": {
+            "constant": "zero"
+          }
         },
         "drawHeed": {
           "kind": "evaluate",
@@ -438,7 +504,14 @@
           "description": "True when the draw is above the random strategy probability: the bargainer then follows its memory. Otherwise nothing is counted, every demand ties and the pick is uniform (the legacy playSide: calculate the next strategy if a random float is above the probability, else a random strategy).",
           "selected": "chooseDemand",
           "function": "greater",
-          "inputs": [{ "evaluate": "drawHeed" }, { "attribute": "randomStrategyProbability" }],
+          "inputs": [
+            {
+              "evaluate": "drawHeed"
+            },
+            {
+              "attribute": "randomStrategyProbability"
+            }
+          ],
           "targets": ["weigh"]
         },
         "weigh": {
@@ -446,13 +519,8 @@
           "description": "Each of the three demands in turn, weighed against the bargainer's memories.",
           "selected": "chooseDemand",
           "agent": "demand",
-          "targets": ["weighEvery"]
-        },
-        "weighEvery": {
-          "kind": "query",
-          "selected": "weigh",
-          "function": "all",
-          "targets": ["room"]
+          "targets": ["room"],
+          "take": "all"
         },
         "room": {
           "kind": "evaluate",
@@ -460,8 +528,15 @@
           "description": "What the demand leaves of the pie: 1 minus its share.",
           "selected": "weigh",
           "function": "sub",
-          "inputs": [{ "constant": "unit" }, { "attribute": "demand.share" }],
-          "targets": ["recall"]
+          "inputs": [
+            {
+              "constant": "unit"
+            },
+            {
+              "attribute": "demand.share"
+            }
+          ],
+          "targets": ["countCompatible"]
         },
         "recall": {
           "kind": "select",
@@ -469,40 +544,47 @@
           "description": "The bargainer's own memories whose share fits in what the demand leaves. A selection from the bargainer finds only its own memories, since the search runs in the scape around the selection.",
           "selected": "chooseDemand",
           "agent": "bargainer.memory",
-          "targets": ["recallEvery", "fits"]
+          "where": [
+            {
+              "function": "lesserorEqual",
+              "inputs": [
+                {
+                  "attribute": "bargainer.memory.share"
+                },
+                {
+                  "evaluate": "room"
+                }
+              ]
+            }
+          ],
+          "take": "all"
         },
-        "recallEvery": {
-          "kind": "query",
-          "selected": "recall",
-          "function": "all",
-          "targets": ["recalled"]
-        },
-        "fits": {
-          "kind": "query",
-          "description": "A remembered share fits when it is at most the room left. This is the paper's rule that two demands are compatible when they sum to at most 1; the coded port hard-codes the result for the payoffs the figures use.",
-          "selected": "recall",
-          "function": "lesserorEqual",
-          "inputs": [{ "attribute": "bargainer.memory.share" }, { "evaluate": "room" }],
-          "targets": ["recalled"]
-        },
-        "recalled": {
-          "kind": "all",
-          "selected": "recall",
-          "targets": ["oneMoreCompatible"]
-        },
-        "oneMoreCompatible": {
+        "recallCount": {
           "kind": "evaluate",
-          "description": "Counts one compatible memory for the demand: this act runs once for each memory that fits.",
+          "selected": "recall",
+          "function": "count"
+        },
+        "oneMoreCompatible2": {
+          "kind": "evaluate",
           "selected": "weigh",
-          "function": "increment",
-          "inputs": [{ "attribute": "demand.compatible" }],
-          "targets": ["countCompatible"]
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "demand.compatible",
+              "selected": "weigh"
+            },
+            {
+              "evaluate": "recallCount"
+            }
+          ]
         },
         "countCompatible": {
           "kind": "set",
           "selected": "weigh",
           "attribute": "demand.compatible",
-          "parameter": { "evaluate": "oneMoreCompatible" }
+          "parameter": {
+            "evaluate": "oneMoreCompatible2"
+          }
         },
         "reply": {
           "kind": "select",
@@ -510,29 +592,36 @@
           "description": "The best reply: the demand with the highest expected payoff, ties at random as the coded port breaks them.",
           "selected": "chooseDemand",
           "agent": "demand",
-          "targets": ["best"]
-        },
-        "best": {
-          "kind": "query",
-          "description": "Takes the demand that maximizes the expected payoff.",
-          "selected": "reply",
-          "function": "maximize",
-          "inputs": [{ "attribute": "demand.payoff" }],
-          "targets": ["adoptShare", "isLow", "isMedium", "isHigh"]
+          "targets": ["adoptShare", "isLow", "isMedium", "isHigh"],
+          "take": {
+            "maximize": {
+              "attribute": "demand.payoff"
+            }
+          }
         },
         "adoptShare": {
           "kind": "set",
           "description": "The bargainer's share becomes the chosen demand's share.",
           "selected": "chooseDemand",
           "attribute": "bargainer.share",
-          "parameter": { "attribute": "demand.share", "selected": "reply" }
+          "parameter": {
+            "attribute": "demand.share",
+            "selected": "reply"
+          }
         },
         "isLow": {
           "kind": "query",
           "description": "True if the chosen demand is the low one. The chosen level is turned into the bargainer's demand state by three query and set pairs, since states are typed per attribute and cannot be copied.",
           "selected": "reply",
           "function": "identical",
-          "inputs": [{ "attribute": "demand.level" }, { "option": "demand.level.low" }],
+          "inputs": [
+            {
+              "attribute": "demand.level"
+            },
+            {
+              "option": "demand.level.low"
+            }
+          ],
           "targets": ["demandLow"]
         },
         "demandLow": {
@@ -540,14 +629,23 @@
           "description": "The bargainer's demand is low.",
           "selected": "chooseDemand",
           "attribute": "bargainer.demand",
-          "parameter": { "option": "bargainer.demand.low" }
+          "parameter": {
+            "option": "bargainer.demand.low"
+          }
         },
         "isMedium": {
           "kind": "query",
           "description": "True if the chosen demand is the medium one.",
           "selected": "reply",
           "function": "identical",
-          "inputs": [{ "attribute": "demand.level" }, { "option": "demand.level.medium" }],
+          "inputs": [
+            {
+              "attribute": "demand.level"
+            },
+            {
+              "option": "demand.level.medium"
+            }
+          ],
           "targets": ["demandMedium"]
         },
         "demandMedium": {
@@ -555,14 +653,23 @@
           "description": "The bargainer's demand is medium.",
           "selected": "chooseDemand",
           "attribute": "bargainer.demand",
-          "parameter": { "option": "bargainer.demand.medium" }
+          "parameter": {
+            "option": "bargainer.demand.medium"
+          }
         },
         "isHigh": {
           "kind": "query",
           "description": "True if the chosen demand is the high one.",
           "selected": "reply",
           "function": "identical",
-          "inputs": [{ "attribute": "demand.level" }, { "option": "demand.level.high" }],
+          "inputs": [
+            {
+              "attribute": "demand.level"
+            },
+            {
+              "option": "demand.level.high"
+            }
+          ],
           "targets": ["demandHigh"]
         },
         "demandHigh": {
@@ -570,9 +677,10 @@
           "description": "The bargainer's demand is high.",
           "selected": "chooseDemand",
           "attribute": "bargainer.demand",
-          "parameter": { "option": "bargainer.demand.high" }
+          "parameter": {
+            "option": "bargainer.demand.high"
+          }
         },
-
         "remember": {
           "kind": "perform",
           "label": "Remember",
@@ -584,15 +692,12 @@
           "description": "The memory to forget.",
           "selected": "remember",
           "agent": "bargainer.memory",
-          "targets": ["oldest"]
-        },
-        "oldest": {
-          "kind": "query",
-          "description": "The memory with the smallest stamp, the oldest. Together with Note it replaces the legacy ring buffer: forget the oldest, note the new.",
-          "selected": "forget",
-          "function": "minimize",
-          "inputs": [{ "attribute": "bargainer.memory.stamp" }],
-          "targets": ["forgetOldest"]
+          "targets": ["forgetOldest"],
+          "take": {
+            "minimize": {
+              "attribute": "bargainer.memory.stamp"
+            }
+          }
         },
         "forgetOldest": {
           "kind": "die",
@@ -604,14 +709,20 @@
           "description": "Advances the bargainer's clock by one.",
           "selected": "remember",
           "function": "increment",
-          "inputs": [{ "attribute": "bargainer.clock" }],
+          "inputs": [
+            {
+              "attribute": "bargainer.clock"
+            }
+          ],
           "targets": ["setClock"]
         },
         "setClock": {
           "kind": "set",
           "selected": "remember",
           "attribute": "bargainer.clock",
-          "parameter": { "evaluate": "tick" },
+          "parameter": {
+            "evaluate": "tick"
+          },
           "targets": ["note"]
         },
         "note": {
@@ -625,14 +736,20 @@
           "kind": "set",
           "selected": "note",
           "attribute": "bargainer.memory.share",
-          "parameter": { "attribute": "bargainer.heard", "selected": "remember" },
+          "parameter": {
+            "attribute": "bargainer.heard",
+            "selected": "remember"
+          },
           "targets": ["noteStamp"]
         },
         "noteStamp": {
           "kind": "set",
           "selected": "note",
           "attribute": "bargainer.memory.stamp",
-          "parameter": { "attribute": "bargainer.clock", "selected": "remember" }
+          "parameter": {
+            "attribute": "bargainer.clock",
+            "selected": "remember"
+          }
         }
       }
     }

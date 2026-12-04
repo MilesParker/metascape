@@ -13,8 +13,9 @@ import { describeConstraint, measurementLabel } from './measure';
 import { checkConstraints, lookupIn, resolveRunSpec, runsOf, stopConditions } from './runs';
 import { parseRunSpec, parseRunTest } from './schema';
 import type { RunSpec, RunTest } from './types';
+import { upgradedModel } from '../metamodel/upgrade';
 
-const model: Model = {
+const model: Model = upgradedModel({
   schemaVersion: 2,
   id: 'world',
   language: 'typescript',
@@ -46,7 +47,7 @@ const model: Model = {
       attributes: { width: { type: 'integer', default: 5 } },
     },
   },
-};
+});
 
 const spec = (fields: Partial<RunSpec>): RunSpec => ({
   schemaVersion: 1,

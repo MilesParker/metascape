@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "retirementPopulation",
   "label": "Retirement: Population",
   "description": "Coordination in transient social networks (Axtell and Epstein, 1999), from Ascape 5.6.1 edu.brook.retirement.Population; the Java version was implemented by Miles Parker from a C++ model by Robert Axtell. People aged 50 to 100 decide when to retire. A few are rational and retire as soon as they are eligible, a few retire at random (probability one half per year once eligible), and most imitate: they retire once at least half of the eligible, living people in their social network have retired (and at least one has). People are reborn at the youngest age when they pass the oldest, with a new strategy and a new network, drawn from people of about their own age. The lattice is 100 people in each of 51 cohorts, one row each, and its rows are a ring. Execution is by rule, as in the legacy model, whose comment says the result depends on it: with by-agent execution (agents age asynchronously) retirement often starts from the youngest cohorts; with by-rule execution the reported behaviour is obtained. Every person does Metabolism before anyone does Iterate. Departures from the legacy model: the legacy model keeps a person's age by its row, the row holding the youngest age moving up one row each period, so that its view (a relative view, rotated with it) shows the ages in order; here age is the person's own and rows are fixed cohorts, so the cohorts move through the ages in the view. People reborn at age 100 in the legacy model are first re-initialized with their row's age, still 100, and dead, then again a period later at 50; here they are reborn at 50 at once. Kept, though age is no longer kept by row: the rows are cohorts and the lattice is periodic, so the network of a newborn, drawn from the cohorts within an age difference of its own, takes in the cohorts just younger than it through the periodic boundary, as the legacy model's rows do. That changes the result, and it is the legacy model's own: over 24 seeds of the coded port, the retired share of the eligible at period 60 is 0.86 (deviation 0.18) with the periodic boundary, and 0.99 (deviation 0.003) when networks are drawn by a plain age difference instead, where a newborn finds only older people and retirement spreads faster. The legacy errors for fractions that add up to more than 1 and for a maximum network size below the minimum are not raised. Kept from the legacy model: everyone starts working whatever their age, so all older people are eligible at the start and retirement begins at once; death is found by age equality; dead people keep their network and are reborn only by passing 100; imitators count only eligible, living members in the sample but every retired member in the poll. Not carried: the commented-out age colouring, call-order colouring and network drawing.",
@@ -303,24 +303,13 @@
           "agent": "person",
           "space": "network",
           "description": "Every link of the person's former network (none at the start), one for each time its member was drawn. The legacy setNetwork replaces the list; here each link is removed. A link to the person from another's network stays, as in the legacy model.",
-          "targets": ["oldTie", "everyOldTie"]
-        },
-        "oldTie": {
-          "kind": "query",
-          "selected": "oldTies",
-          "function": "neighbor",
-          "targets": ["formerTies"]
-        },
-        "everyOldTie": {
-          "kind": "query",
-          "selected": "oldTies",
-          "function": "all",
-          "targets": ["formerTies"]
-        },
-        "formerTies": {
-          "kind": "all",
-          "selected": "oldTies",
-          "targets": ["untie"]
+          "targets": ["untie"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ],
+          "take": "all"
         },
         "untie": {
           "kind": "disconnect",
@@ -364,39 +353,26 @@
           "agent": "person",
           "space": "population",
           "description": "The legacy calculateNetwork: as many draws as the network size, with replacement, from the people of the cohorts (rows) within the age difference of the person's own, never the person itself (the legacy findRandom in the rectangle of those rows across the lattice). A person drawn twice is in the network twice and counts twice. The lattice is periodic, so a newborn's network takes in the cohorts just younger than it, through the periodic boundary, as the legacy model's rows do: the people there are about to be reborn, within the age difference, after it.",
-          "targets": ["cohortsNear", "networkDraws"]
-        },
-        "cohortsNear": {
-          "kind": "query",
-          "selected": "ties",
-          "function": "withinExtents",
-          "inputs": [
+          "targets": ["tie"],
+          "where": [
             {
-              "attribute": "population.width",
-              "selected": "beBorn"
-            },
-            {
-              "evaluate": "ageDifference"
+              "function": "withinExtents",
+              "inputs": [
+                {
+                  "attribute": "population.width",
+                  "selected": "beBorn"
+                },
+                {
+                  "evaluate": "ageDifference"
+                }
+              ]
             }
           ],
-          "description": "Every column (no column is farther than the width, measured the shorter way round), and the rows within the age difference, through the periodic boundary.",
-          "targets": ["drawn"]
-        },
-        "networkDraws": {
-          "kind": "query",
-          "selected": "ties",
-          "function": "draw",
-          "inputs": [
-            {
+          "take": {
+            "draw": {
               "evaluate": "networkSize"
             }
-          ],
-          "targets": ["drawn"]
-        },
-        "drawn": {
-          "kind": "all",
-          "selected": "ties",
-          "targets": ["tie"]
+          }
         },
         "tie": {
           "kind": "connect",
@@ -484,7 +460,7 @@
           "result": "beBorn"
         },
         "notOldest": {
-          "kind": "none",
+          "kind": "not",
           "selected": "metabolism",
           "targets": ["aYearOlder"]
         },
@@ -662,23 +638,7 @@
             }
           ],
           "description": "The poll and the sample are counted afresh, then the decision is taken: the branches run in the order of the acts.",
-          "targets": ["clearPoll", "clearSample", "polled", "sampled", "anyRetired"]
-        },
-        "clearPoll": {
-          "kind": "set",
-          "selected": "iterate",
-          "attribute": "person.poll",
-          "parameter": {
-            "constant": "zero"
-          }
-        },
-        "clearSample": {
-          "kind": "set",
-          "selected": "iterate",
-          "attribute": "person.sample",
-          "parameter": {
-            "constant": "zero"
-          }
+          "targets": ["countPoll", "countSample", "anyRetired"]
         },
         "polled": {
           "kind": "select",
@@ -686,56 +646,35 @@
           "agent": "person",
           "space": "network",
           "description": "Each member of the network who has retired, once for each time it was drawn.",
-          "targets": ["pollMember", "pollEvery", "pollRetired"]
-        },
-        "pollMember": {
-          "kind": "query",
-          "selected": "polled",
-          "function": "neighbor",
-          "targets": ["pollCounted"]
-        },
-        "pollEvery": {
-          "kind": "query",
-          "selected": "polled",
-          "function": "all",
-          "targets": ["pollCounted"]
-        },
-        "pollRetired": {
-          "kind": "query",
-          "selected": "polled",
-          "function": "equal",
-          "inputs": [
+          "where": [
             {
-              "attribute": "person.status"
+              "function": "neighbor"
             },
             {
-              "option": "person.status.retired"
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "person.status"
+                },
+                {
+                  "option": "person.status.retired"
+                }
+              ]
             }
           ],
-          "targets": ["pollCounted"]
+          "take": "all"
         },
-        "pollCounted": {
-          "kind": "all",
-          "selected": "polled",
-          "targets": ["pollOneMore"]
-        },
-        "pollOneMore": {
+        "polledCount": {
           "kind": "evaluate",
-          "selected": "iterate",
-          "function": "increment",
-          "inputs": [
-            {
-              "attribute": "person.poll"
-            }
-          ],
-          "targets": ["countPoll"]
+          "selected": "polled",
+          "function": "count"
         },
         "countPoll": {
           "kind": "set",
           "selected": "iterate",
           "attribute": "person.poll",
           "parameter": {
-            "evaluate": "pollOneMore"
+            "evaluate": "polledCount"
           }
         },
         "sampled": {
@@ -744,67 +683,43 @@
           "agent": "person",
           "space": "network",
           "description": "Each member of the network who is eligible and not dead, once for each time it was drawn.",
-          "targets": ["sampleMember", "sampleEvery", "sampleEligible", "sampleAlive"]
-        },
-        "sampleMember": {
-          "kind": "query",
-          "selected": "sampled",
-          "function": "neighbor",
-          "targets": ["sampleCounted"]
-        },
-        "sampleEvery": {
-          "kind": "query",
-          "selected": "sampled",
-          "function": "all",
-          "targets": ["sampleCounted"]
-        },
-        "sampleEligible": {
-          "kind": "query",
-          "selected": "sampled",
-          "function": "identity",
-          "inputs": [
+          "where": [
             {
-              "attribute": "person.eligible"
-            }
-          ],
-          "targets": ["sampleCounted"]
-        },
-        "sampleAlive": {
-          "kind": "query",
-          "selected": "sampled",
-          "function": "different",
-          "inputs": [
-            {
-              "attribute": "person.status"
+              "function": "neighbor"
             },
             {
-              "option": "person.status.dead"
-            }
-          ],
-          "targets": ["sampleCounted"]
-        },
-        "sampleCounted": {
-          "kind": "all",
-          "selected": "sampled",
-          "targets": ["sampleOneMore"]
-        },
-        "sampleOneMore": {
-          "kind": "evaluate",
-          "selected": "iterate",
-          "function": "increment",
-          "inputs": [
+              "function": "identity",
+              "inputs": [
+                {
+                  "attribute": "person.eligible"
+                }
+              ]
+            },
             {
-              "attribute": "person.sample"
+              "function": "different",
+              "inputs": [
+                {
+                  "attribute": "person.status"
+                },
+                {
+                  "option": "person.status.dead"
+                }
+              ]
             }
           ],
-          "targets": ["countSample"]
+          "take": "all"
+        },
+        "sampledCount": {
+          "kind": "evaluate",
+          "selected": "sampled",
+          "function": "count"
         },
         "countSample": {
           "kind": "set",
           "selected": "iterate",
           "attribute": "person.sample",
           "parameter": {
-            "evaluate": "sampleOneMore"
+            "evaluate": "sampledCount"
           }
         },
         "anyRetired": {

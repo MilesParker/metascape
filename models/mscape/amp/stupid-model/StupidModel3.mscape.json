@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "stupidModel3",
   "label": "StupidModel 3",
   "description": "As StupidModel 2, and every habitat also accumulates food by a draw in [0, 0.01) per period. Bugs neither eat nor look for food.",
@@ -79,14 +79,12 @@
           "selected": "initialize",
           "agent": "habitat",
           "space": "grid2D",
-          "targets": ["randomHabitatAvailableQuery"]
-        },
-        "randomHabitatAvailableQuery": {
-          "kind": "query",
-          "label": "RandomHabitat: Available() Query",
-          "selected": "randomHabitat",
-          "function": "available",
-          "targets": ["movetoHabitatinGrid2D"]
+          "targets": ["movetoHabitatinGrid2D"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "movetoHabitatinGrid2D": {
           "kind": "move",
@@ -107,33 +105,21 @@
           "selected": "randomMovement",
           "agent": "habitat",
           "space": "grid2D",
-          "targets": ["nearbySpaceAvailableQuery", "nearbySpaceWithin_BugVision_Query"]
-        },
-        "nearbySpaceAvailableQuery": {
-          "kind": "query",
-          "label": "NearbySpace: Available() Query",
-          "selected": "nearbySpace",
-          "function": "available",
-          "targets": ["nearbySpace_AvailableQueryAndWithin_BugVision_Query_"]
-        },
-        "nearbySpaceWithin_BugVision_Query": {
-          "kind": "query",
-          "label": "NearbySpace: Within(Bug Vision) Query",
-          "selected": "nearbySpace",
-          "function": "within",
-          "inputs": [
+          "targets": ["movetoHabitatinGrid2DCopy"],
+          "where": [
             {
-              "attribute": "bugVision",
-              "selected": "randomMovement"
+              "function": "available"
+            },
+            {
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "bugVision",
+                  "selected": "randomMovement"
+                }
+              ]
             }
-          ],
-          "targets": ["nearbySpace_AvailableQueryAndWithin_BugVision_Query_"]
-        },
-        "nearbySpace_AvailableQueryAndWithin_BugVision_Query_": {
-          "kind": "all",
-          "label": "NearbySpace (Available() Query & Within(Bug Vision) Query)",
-          "selected": "nearbySpace",
-          "targets": ["movetoHabitatinGrid2DCopy"]
+          ]
         },
         "movetoHabitatinGrid2DCopy": {
           "kind": "move",

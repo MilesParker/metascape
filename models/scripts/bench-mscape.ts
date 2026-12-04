@@ -4,7 +4,7 @@
 // the coded ports where there are any (docs/codegen.md). Run with
 // `npx tsx models/scripts/bench-mscape.ts [periods] [seeds] [--profile]`.
 import { RootScape, type Model } from '@metascape/engine';
-import { compileModel, parseModel, type CompileOptions } from '@metascape/spec';
+import { compileModel, resolveModel, type CompileOptions } from '@metascape/spec';
 import heatbugsSource from '../mscape/amp/heatbugs/Heatbugs.mscape.json';
 import classesSource from '../mscape/brookings/classes/ClassesModelOne.mscape.json';
 import { classesModelOne } from '../coded/brookings/classes/models';
@@ -13,6 +13,8 @@ import { cvModelI } from '../coded/brookings/civil-violence/model-i';
 import sugarscapeSource from '../mscape/brookings/sugarscape/SugarscapeII1.mscape.json';
 import { gasII1 } from '../coded/brookings/sugarscape/chapter-2';
 import { heatbugs } from '../coded/metascape/heatbugs/heatbugs';
+import lifeSource from '../mscape/metascape/introductory-examples/Life.mscape.json';
+import schellingSource from '../mscape/metascape/introductory-examples/Schelling.mscape.json';
 
 const args = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
 const periods = Number(args[0] ?? 100);
@@ -25,6 +27,8 @@ const cases: { name: string; source: unknown; coded?: Model }[] = [
   { name: 'Classes Model One', source: classesSource, coded: classesModelOne as Model },
   // The coded Heatbugs is Ascape's, not a port of AMP's: a rough comparison only.
   { name: 'Heatbugs (AMP)', source: heatbugsSource, coded: heatbugs as Model },
+  { name: 'Life', source: lifeSource },
+  { name: 'Schelling', source: schellingSource },
 ];
 
 /** Mean ms per period after warm-up, over the seeds. */
@@ -41,7 +45,7 @@ function time(model: Model): number {
 }
 
 const compile = (source: unknown, execution?: string) =>
-  compileModel(parseModel(source), { execution } as CompileOptions) as Model;
+  compileModel(resolveModel(source), { execution } as CompileOptions) as Model;
 
 const rows: string[] = [];
 for (const { name, source, coded } of cases) {

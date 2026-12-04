@@ -2,8 +2,6 @@
 import type { RunSpec } from '../../runspec/types';
 import type { Model } from '../types';
 
-const real = (value: number) => ({ literal: value, type: 'real' as const });
-
 /**
  * Foragers on a landscape whose patches regrow food. Each period a forager
  * moves to the free neighbouring patch with the most food if that beats its
@@ -12,7 +10,7 @@ const real = (value: number) => ({ literal: value, type: 'real' as const });
  * energy left. Now and then a newcomer arrives on an empty patch.
  */
 export const forager: Model = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   id: 'foragers',
   label: 'Foragers',
   description: 'Movement, eating, reproduction and death on a regrowing landscape.',
@@ -52,7 +50,7 @@ export const forager: Model = {
           kind: 'evaluate',
           selected: 'initialize',
           function: 'randomInRange',
-          inputs: [real(0), { attribute: 'maxFood' }],
+          inputs: [{ literal: 0, type: 'real' }, { attribute: 'maxFood' }],
           targets: ['setInitialFood'],
         },
         setInitialFood: {
@@ -61,8 +59,6 @@ export const forager: Model = {
           attribute: 'patch.food',
           parameter: { evaluate: 'initialFood' },
         },
-
-        // Food grows back, up to the capacity.
         regrow: { kind: 'rule', label: 'Regrow', space: 'land', targets: ['grown'] },
         grown: {
           kind: 'evaluate',
@@ -84,8 +80,6 @@ export const forager: Model = {
           attribute: 'patch.food',
           parameter: { evaluate: 'capped' },
         },
-
-        // Now and then a newcomer arrives on the patch, if it is free.
         immigrate: { kind: 'rule', label: 'Immigrate', space: 'land', targets: ['draw'] },
         draw: {
           kind: 'evaluate',
@@ -105,21 +99,9 @@ export const forager: Model = {
           selected: 'immigrate',
           agent: 'patch',
           space: 'land',
-          targets: ['landingHere', 'landingFree'],
+          targets: ['newcomer'],
+          where: [{ function: 'here' }, { function: 'available' }],
         },
-        landingHere: {
-          kind: 'query',
-          selected: 'landing',
-          function: 'here',
-          targets: ['freeHere'],
-        },
-        landingFree: {
-          kind: 'query',
-          selected: 'landing',
-          function: 'available',
-          targets: ['freeHere'],
-        },
-        freeHere: { kind: 'all', selected: 'landing', targets: ['newcomer'] },
         newcomer: {
           kind: 'create',
           label: 'Newcomer',
@@ -135,7 +117,6 @@ export const forager: Model = {
           label: 'Patch Style',
           acts: {
             look: { kind: 'rule', space: 'land', targets: ['ripeness'] },
-            // From pale (no food) to green (full), channel by channel.
             ripeness: {
               kind: 'evaluate',
               selected: 'look',
@@ -147,42 +128,42 @@ export const forager: Model = {
               kind: 'evaluate',
               selected: 'look',
               function: 'mul',
-              inputs: [{ evaluate: 'ripeness' }, real(0.706)],
+              inputs: [{ evaluate: 'ripeness' }, { literal: 0.706, type: 'real' }],
               targets: ['red'],
             },
             greenShift: {
               kind: 'evaluate',
               selected: 'look',
               function: 'mul',
-              inputs: [{ evaluate: 'ripeness' }, real(0.294)],
+              inputs: [{ evaluate: 'ripeness' }, { literal: 0.294, type: 'real' }],
               targets: ['green'],
             },
             blueShift: {
               kind: 'evaluate',
               selected: 'look',
               function: 'mul',
-              inputs: [{ evaluate: 'ripeness' }, real(0.521)],
+              inputs: [{ evaluate: 'ripeness' }, { literal: 0.521, type: 'real' }],
               targets: ['blue'],
             },
             red: {
               kind: 'evaluate',
               selected: 'look',
               function: 'sub',
-              inputs: [real(0.953), { evaluate: 'redShift' }],
+              inputs: [{ literal: 0.953, type: 'real' }, { evaluate: 'redShift' }],
               targets: ['color'],
             },
             green: {
               kind: 'evaluate',
               selected: 'look',
               function: 'sub',
-              inputs: [real(0.937), { evaluate: 'greenShift' }],
+              inputs: [{ literal: 0.937, type: 'real' }, { evaluate: 'greenShift' }],
               targets: ['color'],
             },
             blue: {
               kind: 'evaluate',
               selected: 'look',
               function: 'sub',
-              inputs: [real(0.878), { evaluate: 'blueShift' }],
+              inputs: [{ literal: 0.878, type: 'real' }, { evaluate: 'blueShift' }],
               targets: ['color'],
             },
             color: {
@@ -206,7 +187,6 @@ export const forager: Model = {
         age: { type: 'integer', label: 'Age', gatherData: true },
       },
       acts: {
-        // At the start: a random free patch, and some energy.
         initialize: {
           kind: 'initialize',
           label: 'Initialize',
@@ -218,20 +198,18 @@ export const forager: Model = {
           selected: 'initialize',
           agent: 'patch',
           space: 'land',
-          targets: ['freePatchAvailable'],
-        },
-        freePatchAvailable: {
-          kind: 'query',
-          selected: 'freePatch',
-          function: 'available',
           targets: ['settle'],
+          where: [{ function: 'available' }],
         },
         settle: { kind: 'move', selected: 'initialize', destination: 'freePatch' },
         initialEnergy: {
           kind: 'evaluate',
           selected: 'initialize',
           function: 'randomInRange',
-          inputs: [real(2), real(10)],
+          inputs: [
+            { literal: 2, type: 'real' },
+            { literal: 10, type: 'real' },
+          ],
           targets: ['setInitialEnergy'],
         },
         setInitialEnergy: {
@@ -240,77 +218,47 @@ export const forager: Model = {
           attribute: 'forager.energy',
           parameter: { evaluate: 'initialEnergy' },
         },
-
         live: {
           kind: 'rule',
           label: 'Live',
           space: 'land',
           targets: ['current', 'site', 'hungrier', 'older', 'rich', 'exhausted'],
         },
-
-        // Move to the free neighbouring patch with the most food, if it has more than this one.
         current: {
           kind: 'select',
           selected: 'live',
           agent: 'patch',
           space: 'land',
-          targets: ['currentHere'],
-        },
-        currentHere: {
-          kind: 'query',
-          selected: 'current',
-          function: 'here',
           targets: ['best'],
+          where: [{ function: 'here' }],
         },
         best: {
           kind: 'select',
           selected: 'live',
           agent: 'patch',
           space: 'land',
-          targets: ['bestNeighbor', 'bestFree', 'better', 'most'],
+          targets: ['moveToBest'],
+          where: [
+            { function: 'neighbor' },
+            { function: 'available' },
+            {
+              function: 'greater',
+              inputs: [
+                { attribute: 'patch.food' },
+                { attribute: 'patch.food', selected: 'current' },
+              ],
+            },
+          ],
+          take: { maximize: { attribute: 'patch.food' } },
         },
-        bestNeighbor: {
-          kind: 'query',
-          selected: 'best',
-          function: 'neighbor',
-          targets: ['bestPatch'],
-        },
-        bestFree: {
-          kind: 'query',
-          selected: 'best',
-          function: 'available',
-          targets: ['bestPatch'],
-        },
-        better: {
-          kind: 'query',
-          selected: 'best',
-          function: 'greater',
-          inputs: [{ attribute: 'patch.food' }, { attribute: 'patch.food', selected: 'current' }],
-          targets: ['bestPatch'],
-        },
-        most: {
-          kind: 'query',
-          selected: 'best',
-          function: 'maximize',
-          inputs: [{ attribute: 'patch.food' }],
-          targets: ['bestPatch'],
-        },
-        bestPatch: { kind: 'all', selected: 'best', targets: ['moveToBest'] },
         moveToBest: { kind: 'move', selected: 'live', destination: 'best' },
-
-        // Eat everything on the patch it is on.
         site: {
           kind: 'select',
           selected: 'live',
           agent: 'patch',
           space: 'land',
-          targets: ['siteHere'],
-        },
-        siteHere: {
-          kind: 'query',
-          selected: 'site',
-          function: 'here',
           targets: ['fed', 'eaten'],
+          where: [{ function: 'here' }],
         },
         fed: {
           kind: 'evaluate',
@@ -331,8 +279,6 @@ export const forager: Model = {
           attribute: 'patch.food',
           parameter: { constant: 'zero' },
         },
-
-        // Pay the metabolism, and grow older.
         hungrier: {
           kind: 'evaluate',
           selected: 'live',
@@ -359,8 +305,6 @@ export const forager: Model = {
           attribute: 'forager.age',
           parameter: { evaluate: 'older' },
         },
-
-        // With enough energy, share it with a child on a free neighbouring patch.
         rich: {
           kind: 'query',
           selected: 'live',
@@ -373,21 +317,9 @@ export const forager: Model = {
           selected: 'live',
           agent: 'patch',
           space: 'land',
-          targets: ['birthNeighbor', 'birthFree'],
+          targets: ['child'],
+          where: [{ function: 'neighbor' }, { function: 'available' }],
         },
-        birthNeighbor: {
-          kind: 'query',
-          selected: 'birthplace',
-          function: 'neighbor',
-          targets: ['freeNeighbor'],
-        },
-        birthFree: {
-          kind: 'query',
-          selected: 'birthplace',
-          function: 'available',
-          targets: ['freeNeighbor'],
-        },
-        freeNeighbor: { kind: 'all', selected: 'birthplace', targets: ['child'] },
         child: {
           kind: 'create',
           label: 'Child',
@@ -400,7 +332,7 @@ export const forager: Model = {
           kind: 'evaluate',
           selected: 'live',
           function: 'div',
-          inputs: [{ attribute: 'forager.energy' }, real(2)],
+          inputs: [{ attribute: 'forager.energy' }, { literal: 2, type: 'real' }],
           targets: ['setChildEnergy', 'setParentEnergy'],
         },
         setChildEnergy: {
@@ -415,8 +347,6 @@ export const forager: Model = {
           attribute: 'forager.energy',
           parameter: { evaluate: 'half' },
         },
-
-        // With no energy left, die.
         exhausted: {
           kind: 'query',
           selected: 'live',
@@ -436,7 +366,11 @@ export const forager: Model = {
               kind: 'evaluate',
               selected: 'look',
               function: 'colorRGB',
-              inputs: [real(0.541), real(0.388), real(0.824)],
+              inputs: [
+                { literal: 0.541, type: 'real' },
+                { literal: 0.388, type: 'real' },
+                { literal: 0.824, type: 'real' },
+              ],
               targets: ['oval'],
             },
             oval: { kind: 'evaluate', selected: 'look', function: 'shapeOval', targets: ['fill'] },

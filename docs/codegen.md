@@ -19,9 +19,9 @@ derive goes through, calls the generated function where there is one; the engine
 plain rules call it directly.
 
 The generator does not have its own reading of the acts. It works from the interpreter's analysis
-in `flows.ts` (the order flows run in, each select's region and exits, the gates and the acts after
-them, the spatial terms of each exit) and writes out what the interpreter's closures would do with
-it:
+in `flow-graph.ts` and `flows.ts` (the order flows run in, the set each select describes: its
+`where`, its `take` and the spatial terms among its terms; the gates and the acts after them) and
+writes out what the interpreter's closures would do with it:
 
 - **Frames become blocks.** The interpreter carries a chain of frames down a flow: each binds a
   selection to an agent and remembers the values of evaluates and queries worked out on it. In
@@ -34,15 +34,24 @@ it:
   does.
 - **Each act is written where the flow reaches it**, as the interpreter fires it once for each
   arrival. A flow that would write more than 5,000 acts is left to the interpreter.
-- **Gates** (queries and logic acts outside a region) become `if` statements on the arrival's own
-  block, with their results remembered as the interpreter remembers them.
-- **Selections** become a loop over the candidates (from the interpreter's own `exitCandidates`),
-  the exit's tests as one expression in the interpreter's order and with its short cuts, then the
-  choice (`R.pick`, or the ties of `nearest`, `minimize` and `maximize`) and the exit's flow for
-  each agent chosen. The nearest of a grid's cells is found by the interpreter's own search by
-  rank (`nearestCells`, below), with the tests as a function of the candidate. A select's else (a `none` fed
-  only by its spatial terms) becomes an `if` on the candidates found being none, around the flow past it
-  on an arrival of its own.
+- **Gates** (queries, and the logic acts `and`, `or` and `not`) become `if` statements on the
+  arrival's own block, with their results remembered as the interpreter remembers them. A query after
+  a select tests the agent it took.
+- **Selections** become a search (`#search`): the candidates from the interpreter's own
+  `candidatesOf`, the `where` terms tested in order, as one expression with its short cuts (a
+  spatial term a grid search already met is skipped), then the `take` (`R.pick` for `one`, the
+  ties of `nearest`, `minimize` and `maximize`, a draw or a sample) into a local `c_…` array, and
+  the select's flow for each agent taken. The nearest of a grid's cells is found by the
+  interpreter's own search by rank (`nearestCells`, below), with the terms as a function of the
+  candidate. A select's `else` is an `if` on that same array being empty, with the flow past it
+  on an arrival of its own: one search decides both.
+- **A select or evaluate that is only named** (no flow reaches it) is worked out where it is named,
+  and remembered on that block, as the interpreter remembers it on the frame. A value read from a
+  standing select reads the first agent it took (`H.first`). An **aggregate** (an evaluate whose
+  function is `count`, `sum`, `mean`, `minimum`, `maximum` or `any`) searches its select from the
+  naming block and reduces over the agents taken: `count` with no input is the array's length and
+  `sum` an inline loop; the others go through the library's reduction. `and`, `or` and `choose`
+  as functions work out only the inputs they need, in order.
 - **Calls of core functions** that are hot and simple (comparisons, arithmetic, Java's integer
   arithmetic, `random*`, `timeNow`, `java.lang.Math`) are written out by templates
   (`templates.ts`), keyed by function ID and used only when the function's implementation is the
@@ -263,7 +272,7 @@ itself could forbid it.
   models' own search work, the same in both modes: each Classes choice recounts every memory (the
   pilot report suggests per-bargainer counts); Heatbugs diffuses over every cell. In Civil
   Violence, with the release now searched by rank, a profile of the generated run puts most of
-  what remains in the walk and vision selections' candidate lists: `exitCandidates` and the
+  what remains in the walk and vision selections' candidate lists: `candidatesOf` and the
   closures it makes on every call take about a quarter of the run under `tsx` (whose `__name`
   wrapping of closures is part of that).
 - **The rule loop.** Each agent's rule is still a call from the engine's scape iteration into the

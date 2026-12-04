@@ -5,43 +5,51 @@ import { checkModel } from './check';
 import { compileModel, generationReport } from './interpreter';
 import type { InterpAgent } from './runtime';
 import type { Model, NetworkSpace } from './types';
+import { upgradedModel } from './upgrade';
 
 // Walkers standing on the nodes of a network that makes its own, as they would on the cells of a grid.
 
-const model = (route: Partial<NetworkSpace>): Model => ({
-  schemaVersion: 2,
-  id: 'test',
-  language: 'typescript',
-  acts: {
-    build: { kind: 'build', targets: ['walkers'] },
-    walkers: { kind: 'create', selected: 'build', agent: 'walker', agentCount: { literal: 2 } },
-  },
-  spaces: {
-    route: {
-      kind: 'network',
-      label: 'Route',
-      directed: true,
-      size: 'count',
-      cells: 'stop',
-      occupants: ['walker'],
-      attributes: { count: { type: 'integer', default: 1 } },
-      ...route,
+const model = (route: Partial<NetworkSpace>): Model =>
+  upgradedModel({
+    schemaVersion: 2,
+    id: 'test',
+    language: 'typescript',
+    acts: {
+      build: { kind: 'build', targets: ['walkers'] },
+      walkers: { kind: 'create', selected: 'build', agent: 'walker', agentCount: { literal: 2 } },
     },
-  },
-  agents: {
-    stop: { kind: 'agent', label: 'Stop', pluralLabel: 'Stops' },
-    walker: {
-      kind: 'agent',
-      label: 'Walker',
-      pluralLabel: 'Walkers',
-      acts: {
-        start: { kind: 'initialize', space: 'route', targets: ['pick'] },
-        pick: { kind: 'select', selected: 'start', agent: 'stop', space: 'route', targets: ['go'] },
-        go: { kind: 'move', selected: 'start', destination: 'pick' },
+    spaces: {
+      route: {
+        kind: 'network',
+        label: 'Route',
+        directed: true,
+        size: 'count',
+        cells: 'stop',
+        occupants: ['walker'],
+        attributes: { count: { type: 'integer', default: 1 } },
+        ...route,
       },
     },
-  },
-});
+    agents: {
+      stop: { kind: 'agent', label: 'Stop', pluralLabel: 'Stops' },
+      walker: {
+        kind: 'agent',
+        label: 'Walker',
+        pluralLabel: 'Walkers',
+        acts: {
+          start: { kind: 'initialize', space: 'route', targets: ['pick'] },
+          pick: {
+            kind: 'select',
+            selected: 'start',
+            agent: 'stop',
+            space: 'route',
+            targets: ['go'],
+          },
+          go: { kind: 'move', selected: 'start', destination: 'pick' },
+        },
+      },
+    },
+  });
 
 const errors = (m: Model) =>
   checkModel(m)

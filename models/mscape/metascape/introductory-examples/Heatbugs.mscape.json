@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "heatbugs",
   "label": "Heatbugs",
   "description": "The Heatbugs model from the Swarm toolkit (Santa Fe Institute, Minar, Burkhart, Langton and Askenazi, 1996). Bugs radiate heat and try to sit at a preferred temperature, while the heat diffuses and evaporates across a torus. No bug is told to cluster, yet the swarm gathers into warm clumps that drift about as each bug seeks the right temperature, a standard illustration of self-organization from purely local rules.",
@@ -684,13 +684,12 @@
           "agent": "heatCell",
           "space": "lattice",
           "selected": "start",
-          "targets": ["startFree"]
-        },
-        "startFree": {
-          "kind": "query",
-          "function": "available",
-          "selected": "startSite",
-          "targets": ["startHere"]
+          "targets": ["startHere"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "startHere": {
           "kind": "move",
@@ -744,13 +743,12 @@
           "agent": "heatCell",
           "space": "lattice",
           "selected": "seek",
-          "targets": ["hereQuery"]
-        },
-        "hereQuery": {
-          "kind": "query",
-          "function": "here",
-          "selected": "currentSite",
-          "targets": ["heated"]
+          "targets": ["heated"],
+          "where": [
+            {
+              "function": "here"
+            }
+          ]
         },
         "heated": {
           "kind": "evaluate",
@@ -853,24 +851,15 @@
           "agent": "heatCell",
           "space": "lattice",
           "selected": "seek",
-          "targets": ["nextDoor", "isEmpty"]
-        },
-        "nextDoor": {
-          "kind": "query",
-          "function": "neighbor",
-          "selected": "anyNeighbour",
-          "targets": ["randomStep"]
-        },
-        "isEmpty": {
-          "kind": "query",
-          "function": "available",
-          "selected": "anyNeighbour",
-          "targets": ["randomStep"]
-        },
-        "randomStep": {
-          "kind": "all",
-          "selected": "anyNeighbour",
-          "targets": ["stepAtRandom"]
+          "targets": ["stepAtRandom"],
+          "where": [
+            {
+              "function": "neighbor"
+            },
+            {
+              "function": "available"
+            }
+          ]
         },
         "stepAtRandom": {
           "kind": "move",
@@ -893,22 +882,22 @@
           "targets": ["tooHot", "calmAndCold"]
         },
         "calm": {
-          "kind": "none",
+          "kind": "not",
           "selected": "seek",
           "targets": ["calmAndCold", "calmAndHot"]
         },
         "tooHot": {
-          "kind": "none",
+          "kind": "not",
           "selected": "seek",
           "targets": ["calmAndHot"]
         },
         "calmAndCold": {
-          "kind": "all",
+          "kind": "and",
           "selected": "seek",
           "targets": ["warmer"]
         },
         "calmAndHot": {
-          "kind": "all",
+          "kind": "and",
           "selected": "seek",
           "targets": ["cooler"]
         },
@@ -918,64 +907,43 @@
           "space": "lattice",
           "selected": "seek",
           "description": "The warmest empty neighbour that is warmer than the site, and no warmer than the ideal.",
-          "targets": ["warmNeighbour", "warmEmpty", "warmest", "warmerThanHere", "notTooWarm"]
-        },
-        "warmNeighbour": {
-          "kind": "query",
-          "function": "neighbor",
-          "selected": "warmer",
-          "targets": ["warmChoice"]
-        },
-        "warmEmpty": {
-          "kind": "query",
-          "function": "available",
-          "selected": "warmer",
-          "targets": ["warmChoice"]
-        },
-        "warmest": {
-          "kind": "query",
-          "function": "maximize",
-          "inputs": [
+          "targets": ["goWarmer"],
+          "where": [
             {
-              "attribute": "heatCell.heat"
-            }
-          ],
-          "selected": "warmer",
-          "targets": ["warmChoice"]
-        },
-        "warmerThanHere": {
-          "kind": "query",
-          "function": "greater",
-          "inputs": [
-            {
-              "attribute": "heatCell.heat"
+              "function": "neighbor"
             },
             {
-              "evaluate": "heated"
-            }
-          ],
-          "selected": "warmer",
-          "targets": ["warmChoice"]
-        },
-        "notTooWarm": {
-          "kind": "query",
-          "function": "lesserorEqual",
-          "inputs": [
-            {
-              "attribute": "heatCell.heat"
+              "function": "available"
             },
             {
-              "attribute": "heatBug.ideal",
-              "selected": "seek"
+              "function": "greater",
+              "inputs": [
+                {
+                  "attribute": "heatCell.heat"
+                },
+                {
+                  "evaluate": "heated"
+                }
+              ]
+            },
+            {
+              "function": "lesserorEqual",
+              "inputs": [
+                {
+                  "attribute": "heatCell.heat"
+                },
+                {
+                  "attribute": "heatBug.ideal",
+                  "selected": "seek"
+                }
+              ]
             }
           ],
-          "selected": "warmer",
-          "targets": ["warmChoice"]
-        },
-        "warmChoice": {
-          "kind": "all",
-          "selected": "warmer",
-          "targets": ["goWarmer"]
+          "take": {
+            "maximize": {
+              "attribute": "heatCell.heat"
+            }
+          }
         },
         "goWarmer": {
           "kind": "move",
@@ -988,64 +956,43 @@
           "space": "lattice",
           "selected": "seek",
           "description": "The coolest empty neighbour that is cooler than the site, and no cooler than the ideal.",
-          "targets": ["coolNeighbour", "coolEmpty", "coolest", "coolerThanHere", "notTooCool"]
-        },
-        "coolNeighbour": {
-          "kind": "query",
-          "function": "neighbor",
-          "selected": "cooler",
-          "targets": ["coolChoice"]
-        },
-        "coolEmpty": {
-          "kind": "query",
-          "function": "available",
-          "selected": "cooler",
-          "targets": ["coolChoice"]
-        },
-        "coolest": {
-          "kind": "query",
-          "function": "minimize",
-          "inputs": [
+          "targets": ["goCooler"],
+          "where": [
             {
-              "attribute": "heatCell.heat"
-            }
-          ],
-          "selected": "cooler",
-          "targets": ["coolChoice"]
-        },
-        "coolerThanHere": {
-          "kind": "query",
-          "function": "lesser",
-          "inputs": [
-            {
-              "attribute": "heatCell.heat"
+              "function": "neighbor"
             },
             {
-              "evaluate": "heated"
-            }
-          ],
-          "selected": "cooler",
-          "targets": ["coolChoice"]
-        },
-        "notTooCool": {
-          "kind": "query",
-          "function": "greaterorEqual",
-          "inputs": [
-            {
-              "attribute": "heatCell.heat"
+              "function": "available"
             },
             {
-              "attribute": "heatBug.ideal",
-              "selected": "seek"
+              "function": "lesser",
+              "inputs": [
+                {
+                  "attribute": "heatCell.heat"
+                },
+                {
+                  "evaluate": "heated"
+                }
+              ]
+            },
+            {
+              "function": "greaterorEqual",
+              "inputs": [
+                {
+                  "attribute": "heatCell.heat"
+                },
+                {
+                  "attribute": "heatBug.ideal",
+                  "selected": "seek"
+                }
+              ]
             }
           ],
-          "selected": "cooler",
-          "targets": ["coolChoice"]
-        },
-        "coolChoice": {
-          "kind": "all",
-          "selected": "cooler",
-          "targets": ["goCooler"]
+          "take": {
+            "minimize": {
+              "attribute": "heatCell.heat"
+            }
+          }
         },
         "goCooler": {
           "kind": "move",

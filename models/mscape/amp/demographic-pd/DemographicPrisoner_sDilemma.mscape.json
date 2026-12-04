@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "demographicPrisoner_sDilemma",
   "label": "Demographic Prisoner's Dilemma (AMP)",
   "description": "Players wander a torus of von Neumann neighbours, each playing a one-shot Prisoner's Dilemma with a random neighbour every period; wealthy players have children, poor or old ones die, and strategies are inherited with some mutation.",
@@ -193,14 +193,15 @@
           "selected": "randomWalk",
           "agent": "playCell",
           "space": "gameSpace",
-          "targets": ["neighbor", "available"]
-        },
-        "neighbor": {
-          "kind": "query",
-          "label": "Neighbor",
-          "selected": "randomNeighbor",
-          "function": "neighbor",
-          "targets": ["availableNeighbor"]
+          "targets": ["movetoDemographicPrisonnersDillemainGameSpace"],
+          "where": [
+            {
+              "function": "neighbor"
+            },
+            {
+              "function": "available"
+            }
+          ]
         },
         "movetoDemographicPrisonnersDillemainGameSpace": {
           "kind": "move",
@@ -237,7 +238,12 @@
           "selected": "moveToRandomLocation",
           "agent": "playCell",
           "space": "gameSpace",
-          "targets": ["spaceAvailable"]
+          "targets": ["movetoPlayerinGameSpac"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "movetoPlayerinGameSpac": {
           "kind": "move",
@@ -341,34 +347,12 @@
           "selected": "playNeighbor",
           "agent": "player",
           "space": "gameSpace",
-          "targets": ["spaceNeighborCopy"]
-        },
-        "spaceAvailable": {
-          "kind": "query",
-          "label": "Space Available",
-          "selected": "randomCell2",
-          "function": "available",
-          "targets": ["movetoPlayerinGameSpac"]
-        },
-        "available": {
-          "kind": "query",
-          "label": "Available",
-          "selected": "randomNeighbor",
-          "function": "available",
-          "targets": ["availableNeighbor"]
-        },
-        "spaceNeighborCopy": {
-          "kind": "query",
-          "label": "Space Neighbor Copy",
-          "selected": "otherPlayer",
-          "function": "neighbor",
-          "targets": ["otherCooperate", "otherDefect"]
-        },
-        "availableNeighbor": {
-          "kind": "all",
-          "label": "Available Neighbor",
-          "selected": "randomNeighbor",
-          "targets": ["movetoDemographicPrisonnersDillemainGameSpace"]
+          "targets": ["otherCooperate", "otherDefect"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ]
         },
         "playerCooperate": {
           "kind": "query",
@@ -419,7 +403,7 @@
           "targets": ["defectCooperate", "bothDefect"]
         },
         "bothCooperate": {
-          "kind": "all",
+          "kind": "and",
           "label": "Both Cooperate",
           "selected": "otherPlayer",
           "targets": [
@@ -428,7 +412,7 @@
           ]
         },
         "defectCooperate": {
-          "kind": "all",
+          "kind": "and",
           "label": "Defect Cooperate",
           "selected": "otherPlayer",
           "targets": [
@@ -437,7 +421,7 @@
           ]
         },
         "cooperateDefect": {
-          "kind": "all",
+          "kind": "and",
           "label": "Cooperate Defect",
           "selected": "otherPlayer",
           "targets": [
@@ -446,7 +430,7 @@
           ]
         },
         "bothDefect": {
-          "kind": "all",
+          "kind": "and",
           "label": "Both Defect",
           "selected": "otherPlayer",
           "targets": ["valueWealthAddPayoffDefectDefect", "valueWealthAddPayoffDefectDefectCopy"]
@@ -575,26 +559,6 @@
             "setWealthToInheiritedWealth"
           ]
         },
-        "birthNeighbor": {
-          "kind": "query",
-          "label": "Birth Neighbor",
-          "selected": "birthLocation",
-          "function": "neighbor",
-          "targets": ["neighborAvailableforBirth"]
-        },
-        "spaceAvailableCopyCopy": {
-          "kind": "query",
-          "label": "Space Available Copy Copy",
-          "selected": "birthLocation",
-          "function": "available",
-          "targets": ["neighborAvailableforBirth"]
-        },
-        "neighborAvailableforBirth": {
-          "kind": "all",
-          "label": "Neighbor Available for Birth",
-          "selected": "birthLocation",
-          "targets": ["createAgents"]
-        },
         "movetoPlayerinGameSpaceCopy": {
           "kind": "move",
           "label": "Move to Player in Game Space Copy",
@@ -607,7 +571,15 @@
           "selected": "fissionRule",
           "agent": "playCell",
           "space": "gameSpace",
-          "targets": ["birthNeighbor", "spaceAvailableCopyCopy"]
+          "targets": ["createAgents"],
+          "where": [
+            {
+              "function": "neighbor"
+            },
+            {
+              "function": "available"
+            }
+          ]
         },
         "setCooperateToCooperate": {
           "kind": "set",
@@ -657,7 +629,7 @@
           }
         },
         "not_ValueRandomUnitLesserMutationRate_": {
-          "kind": "none",
+          "kind": "not",
           "label": "!(Value Random Unit Lesser Mutation Rate)",
           "selected": "createAgents",
           "targets": ["setCooperateToCooperate"]
@@ -828,7 +800,7 @@
               "targets": ["defector", "playerRuleColorBlue"]
             },
             "defector": {
-              "kind": "none",
+              "kind": "not",
               "label": "Defector",
               "selected": "playerRule",
               "targets": ["playerRuleColorRed"]

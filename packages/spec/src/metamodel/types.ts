@@ -30,9 +30,14 @@
  * - Cross-references are paths of IDs, following the nesting, so IDs only need
  *   to be unique among siblings. Agents, spaces and attributes are referred to
  *   by their path from the root scape (`bug`, `region.farmer`, `bug.energy`,
- *   `bugCount`); acts by their path within their agent's or style's acts
- *   (`bugRule`, or `moves.step` for an act in a group). Functions and constants
- *   are referred to by their ID in the function library.
+ *   `bugCount`); acts by their ID within their agent's or style's acts
+ *   (`bugRule`). Functions and constants are referred to by their ID in the
+ *   function library.
+ * - A select holds the set it describes: its conditions (`where`) and how many
+ *   of the set flow on (`take`). Everything after a select comes after the
+ *   choice. A select that no flow reaches stands on its own: it is worked out
+ *   where it is named, by an aggregate (an evaluate that reduces over its
+ *   members) or by a value read from the agent it chooses.
  */
 
 // ─────────────────────────────── IDs ───────────────────────────────
@@ -54,10 +59,7 @@ export type FunctionId = Id;
 /** The ID of a constant, unique across the function library. */
 export type ConstantId = Id;
 
-/**
- * An act, by its path within the acts of its agent (or style): `bugRule`, or
- * `moves.step` for the act `step` in the group `moves`.
- */
+/** An act, by its ID within the acts of its agent (or style): `bugRule`. */
 export type ActRef = string;
 /** An agent or scape, by its path from the root scape: `bug`, `region.farmer`. */
 export type AgentRef = string;
@@ -357,7 +359,7 @@ export interface Scape extends ScapeBase {
 export type ImplementationLanguage = 'typescript';
 
 /** The version of the mscape metamodel described here. */
-export const MODEL_SCHEMA_VERSION = 2;
+export const MODEL_SCHEMA_VERSION = 3;
 
 /** A model: its root scape. */
 export interface Model extends ScapeBase {
@@ -393,42 +395,31 @@ export interface Prototype extends Named {
   multiple?: boolean | undefined;
 }
 
-/** What every function has. MetaABM's `FFunction`. */
-interface FunctionBase extends Named {
+/**
+ * A function of the library. MetaABM's `FFunction`, whose four kinds (operator,
+ * logical operator, generic function and generic logical) are one here: what
+ * set them apart is the type of the output and whether there is a symbol.
+ */
+export interface LibraryFunction extends Named {
   /** The inputs, in order. */
   inputs?: Record<Id, Prototype> | undefined;
-}
-
-/** An operator, such as `+`. Its result type follows its inputs. MetaABM's `FOperator`. */
-export interface OperatorFunction extends FunctionBase {
-  kind: 'operator';
-  symbol?: string | undefined;
-}
-
-/** An operator whose result is a boolean, such as `<`. MetaABM's `FLogicalOperator`. */
-export interface LogicalOperatorFunction extends FunctionBase {
-  kind: 'logicalOperator';
-  symbol?: string | undefined;
-}
-
-/**
- * A function with at most one result. A function with no output (such as
- * `colorRed`) contributes to a flow but has no value. MetaABM's `FGenericFunction`.
- */
-export interface GenericFunction extends FunctionBase {
-  kind: 'genericFunction';
+  /**
+   * The output. Its type `numeric` or `generic` follows the inputs (`+` of two
+   * integers is an integer). A function with no output (such as `colorRed`)
+   * contributes to a flow but has no value. A function whose output is a
+   * boolean is a condition: a query, or a term of a select's `where`, may use it.
+   */
   output?: Prototype | undefined;
+  /** The symbol an operator is written with, such as `+` or `<`. */
+  symbol?: string | undefined;
+  /**
+   * Whether the function is an aggregate: it reduces over the agents an
+   * evaluate's `selected` takes, working its inputs out on each of them, and
+   * gives one value (`count`, `sum`, `mean`).
+   */
+  aggregate?: boolean | undefined;
 }
 
-/** A function whose result is a boolean, such as `neighbor`. MetaABM's `FGenericLogical`. */
-export interface GenericLogicalFunction extends FunctionBase {
-  kind: 'genericLogical';
-}
-
-export type LibraryFunction =
-  OperatorFunction | LogicalOperatorFunction | GenericFunction | GenericLogicalFunction;
-
-/** A library of functions, which may hold further libraries. MetaABM's `FLibrary`. */
 /**
  * A named value of the library, such as `true` or `unit`. MetaABM's core
  * library holds these as attributes of its context.
@@ -439,6 +430,7 @@ export interface Constant extends Named {
   value: LiteralValue;
 }
 
+/** A library of functions, which may hold further libraries. MetaABM's `FLibrary`. */
 export interface Library extends Named {
   constants?: Record<ConstantId, Constant> | undefined;
   functions?: Record<FunctionId, LibraryFunction> | undefined;
@@ -453,7 +445,8 @@ export interface Library extends Named {
  *   act's own selection). Choosing `selected` is how selections are woven
  *   through a flow.
  * - `{ option }`: an option of a state attribute.
- * - `{ evaluate }`: the value of an evaluate act upstream in the same flow.
+ * - `{ evaluate }`: the value of an evaluate act: remembered if the flow has
+ *   reached it, otherwise worked out where it is named.
  * - `{ constant }`: a constant of the function library, such as `unit`. A
  *   numeric constant takes the type of where it is used: `unit` is 1 in a grid
  *   and 1.0 in a continuous space.
@@ -484,14 +477,11 @@ interface FlowAct extends Named {
 
 /** An act that works within a selection made upstream. */
 interface SelectedAct extends FlowAct {
-  /** The select (or create, or root act) whose selection this act works within. */
+  /**
+   * The select (or create, or root act) whose selection this act works within:
+   * one upstream, or a select that stands on its own.
+   */
   selected: ActRef;
-}
-
-/** A group of acts within a group. MetaABM's `AGroup`. */
-export interface GroupAct extends Named {
-  kind: 'group';
-  members: Record<ActId, Act>;
 }
 
 /**
@@ -549,10 +539,18 @@ export interface WatchAct extends RootActBase {
   attribute: AttributeRef;
 }
 
-/** Computes a derived attribute: its value is the last evaluate on the path. MetaABM's `ADerive`. */
-export interface DeriveAct extends RootActBase {
+/**
+ * Computes a derived attribute. MetaABM's `ADerive`, whose value was the last
+ * evaluate its flow reached. It has no flow of its own: its value is worked out
+ * where the attribute is read, as any value is where it is named.
+ */
+export interface DeriveAct extends Omit<RootActBase, 'targets'> {
   kind: 'derive';
   attribute: AttributeRef;
+  /** The derived attribute's value, worked out on the agent it belongs to. */
+  value: Input;
+  /** A derive has no flow: what its value needs is named in it. */
+  targets?: undefined;
 }
 
 /**
@@ -575,16 +573,65 @@ export type RootAct =
   RuleAct | ScheduleAct | BuildAct | InitializeAct | WatchAct | DeriveAct | DiffuseAct | PerformAct;
 
 /**
- * Selects agents of a type, from the agent bound by `selected`. The queries
- * that work within this selection constrain the set; a cardinality query (`all`,
- * `nearest`, `minimize`, `maximize`) says how many flow on, and without one a
- * single agent is chosen at random. MetaABM's `ASelect`.
+ * A condition of a select's set: a spatial term (`neighbor`, `within`, `here`,
+ * `available`, `lineOfSight`, `withinExtents`, `location2D`), which also says
+ * where to look, or a function whose output is a boolean. Its inputs are
+ * worked out on each candidate: an attribute with no `selected` is the
+ * candidate's. MetaABM's `AQuery` attached to an `ASelect`.
+ */
+export interface Term {
+  function: FunctionId;
+  inputs?: Input[] | undefined;
+}
+
+/**
+ * How many agents of a select's set flow on: `one` at random, `all` of them,
+ * the `nearest` to the agent the select searches from, the one that minimizes
+ * or maximizes a value worked out on each, or a number drawn at random with
+ * (`draw`) or without (`sample`) replacement, worked out once for the
+ * selection. MetaABM's cardinality queries.
+ */
+export type Take =
+  | 'one'
+  | 'all'
+  | 'nearest'
+  | { minimize: Value }
+  | { maximize: Value }
+  | { draw: Value }
+  | { sample: Value };
+
+/**
+ * Selects agents of a type, from the agent bound by `selected`: those that meet
+ * every condition of `where`, tested in order; `take` says how many flow on.
+ * The acts after the select come after the choice, once for each agent taken:
+ * a query after it tests the agent taken. MetaABM's `ASelect` and its queries.
+ *
+ * A select that no flow reaches stands on its own and is worked out where it
+ * is named: by an aggregate, which reduces over the agents it takes, or by a
+ * value read from it, which is read on the first agent it takes.
  */
 export interface SelectAct extends SelectedAct {
   kind: 'select';
   /** The agent type to select. Without one, a select in a grid selects cells or locations. */
   agent?: AgentRef | undefined;
   space?: SpaceRef | undefined;
+  /** The conditions every agent of the set meets, tested in order. Default: none. */
+  where?: Term[] | undefined;
+  /** How many of the set flow on. Default `one`. */
+  take?: Take | undefined;
+  /**
+   * With `take` `nearest`, `minimize` or `maximize`: whether one of the agents
+   * tied for best flows on, chosen at random, or `all` of them. Default `one`.
+   */
+  ties?: 'one' | 'all' | undefined;
+  /**
+   * Whether the agent the select searches from may be in its set. Default
+   * false: a select that looks around an agent (by a spatial term or by
+   * nearness) leaves that agent and its own place out.
+   */
+  includeSelf?: boolean | undefined;
+  /** The acts the flow goes on to when the set is empty, the select bound to nothing. */
+  else?: ActRef[] | undefined;
 }
 
 /**
@@ -615,15 +662,23 @@ export interface LoadAct extends SelectedAct {
 
 export type SelectLikeAct = RootAct | SelectAct | CreateAct | LoadAct;
 
-/** A constraint on its selection, which passes what satisfies it. MetaABM's `AQuery`. */
+/**
+ * A test of the agents bound on the path: the flow goes on past it when the
+ * function, a condition, holds. MetaABM's `AQuery`.
+ */
 export interface QueryAct extends SelectedAct {
   kind: 'query';
-  /** A logical function. */
+  /** A function whose output is a boolean. */
   function: FunctionId;
   inputs?: Input[] | undefined;
 }
 
-/** Computes a value, which flows to its targets. Evaluates are pure. MetaABM's `AEvaluate`. */
+/**
+ * Computes a value, which acts name by its ID. Evaluates are pure, but for
+ * style functions. Its inputs are worked out left to right. An evaluate whose
+ * function is an aggregate reduces over the agents its `selected`, a select,
+ * takes, and gives one value. MetaABM's `AEvaluate`.
+ */
 export interface EvaluateAct extends SelectedAct {
   kind: 'evaluate';
   function: FunctionId;
@@ -631,13 +686,13 @@ export interface EvaluateAct extends SelectedAct {
 }
 
 /**
- * A set operation on flows of queries and logic acts: `all` passes what
- * reaches it along every incoming path (intersection), `any` what reaches it
- * along at least one (union), `none` what reaches it along none (difference).
- * MetaABM's `AAll`, `AAny` and `ANone`.
+ * Combines the conditions of the flows that reach it: `and` goes on when the
+ * flow reaches it along every incoming path, `or` along at least one, and
+ * `not`, which has one, when it does not reach it along that one. MetaABM's
+ * `AAll`, `AAny` and `ANone`.
  */
 export interface LogicAct extends SelectedAct {
-  kind: 'all' | 'any' | 'none';
+  kind: 'and' | 'or' | 'not';
 }
 
 /** Sets an attribute of the agent bound by `selected`. MetaABM's `ASet`. */
@@ -649,13 +704,19 @@ export interface SetAct extends SelectedAct {
 
 /**
  * Moves the agent bound by `selected` to the agent or location bound by
- * `destination`, or by a heading. MetaABM's `AMove`, with `heading` and
- * `distance` added for a continuous space, where agents move by a velocity.
+ * `destination`, or a step toward or away from it, or by a heading. MetaABM's
+ * `AMove`, with `heading` and `distance` added for a continuous space, where
+ * agents move by a velocity, and the `toward` and `away` query terms as `step`.
  */
 export interface MoveAct extends SelectedAct {
   kind: 'move';
   /** A select upstream: where to move, or toward or away from. One of this and `heading`. */
   destination?: ActRef | undefined;
+  /**
+   * A step `toward` or `away` from the destination rather than onto it: one
+   * cell on a grid, `distance` in a continuous space. Default: onto it.
+   */
+  step?: 'toward' | 'away' | undefined;
   /**
    * The direction to move in, in radians, as `atan2(dy, dx)` gives it: 0 is
    * along the first axis. In a continuous space; the agent keeps to the space
@@ -733,7 +794,6 @@ export interface MethodAct extends FlowAct {
 }
 
 export type Act =
-  | GroupAct
   | RootAct
   | SelectAct
   | CreateAct

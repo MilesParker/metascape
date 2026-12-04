@@ -15,7 +15,7 @@ import {
   type Scalar,
   type Vector,
 } from './functions';
-import type { GenericFunction, GenericLogicalFunction, Prototype } from './types';
+import type { LibraryFunction, Prototype } from './types';
 
 /** The type of an input of a value method: a boolean, a number, a symbol or a vector. */
 export type ValueMethodInputType = 'boolean' | 'integer' | 'real' | 'numeric' | 'symbol' | 'vector';
@@ -123,10 +123,10 @@ export function isValueMethod(value: unknown): value is ValueMethod {
 
 /**
  * A value method as a function of the library, so that a call of it is typed
- * and checked as a call of a library function is: a generic logical function
- * if it returns a boolean (it may then be a query), else a generic function.
+ * and checked as a call of a library function is: one that returns a boolean
+ * is a condition (it may then be a query).
  */
-export function valueMethodFunction(method: ValueMethod): GenericFunction | GenericLogicalFunction {
+export function valueMethodFunction(method: ValueMethod): LibraryFunction {
   const { label, description, inputs, output } = method.signature;
   const prototypes: Record<string, Prototype> = Object.fromEntries(
     Object.entries(inputs).map(([id, input]) => {
@@ -143,14 +143,10 @@ export function valueMethodFunction(method: ValueMethod): GenericFunction | Gene
     ...(description !== undefined && { description }),
     inputs: prototypes,
   };
-  const fn: GenericFunction | GenericLogicalFunction =
-    output === 'boolean'
-      ? { kind: 'genericLogical', ...named }
-      : {
-          kind: 'genericFunction',
-          ...named,
-          output: { type: output.endsWith('[]') ? 'vector' : (output as Prototype['type']) },
-        };
+  const fn: LibraryFunction = {
+    ...named,
+    output: { type: output.endsWith('[]') ? 'vector' : (output as Prototype['type']) },
+  };
   // The result is of the declared type whatever the inputs, and the method is
   // not applied to each item of a vector given for a single value.
   declareResultType(fn, output);

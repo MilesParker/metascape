@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { methodTypesOf, methodsFolderOf, type SuiteFolderFile } from './method-types';
+import { upgradedModel } from '../metamodel/upgrade';
 
 const repo = fileURLToPath(new URL('../../../../', import.meta.url));
 
@@ -28,13 +29,14 @@ const suite = (models: string[]) => ({
   models: models.map((file) => ({ file })),
 });
 
-const model = (id: string, bug: Record<string, unknown>) => ({
-  schemaVersion: 2,
-  id,
-  language: 'typescript',
-  attributes: { count: { type: 'integer', default: 1 } },
-  agents: { bug: { kind: 'agent', attributes: bug } },
-});
+const model = (id: string, bug: Record<string, unknown>) =>
+  upgradedModel({
+    schemaVersion: 2,
+    id,
+    language: 'typescript',
+    attributes: { count: { type: 'integer', default: 1 } },
+    agents: { bug: { kind: 'agent', attributes: bug } },
+  });
 
 describe("the types of a suite's methods", () => {
   it('gives each agent type its attributes, typed, with the union over the suite’s models', () => {

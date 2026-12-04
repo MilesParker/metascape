@@ -144,7 +144,7 @@ describe('the core functions', () => {
   });
 
   it('leave spatial terms to selections', () => {
-    for (const id of ['nearest', 'within', 'neighbor', 'here', 'available', 'all', 'minimize']) {
+    for (const id of ['within', 'neighbor', 'here', 'available', 'lineOfSight']) {
       expect(coreFunctions[id]?.kind).toBe('spatial');
     }
   });

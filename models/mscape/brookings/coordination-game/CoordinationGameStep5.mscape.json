@@ -1,23 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "coordinationGameStep5",
   "extends": "coordinationGameStep2",
   "label": "Coordination Game: Step 5",
   "description": "Players play their lattice neighbors but imitate four randomly chosen friends anywhere on the lattice, so that conventions spread through a social network instead of through space.",
-  "replace": {
-    "acts.setUp.description": "Makes the players and the lattice they live on, and the network of their friends.",
-    "agents.player.acts.start.description": "A player starts with a colour drawn at random, red or blue, and on a random empty site (a player that finds none is removed at once), with four friends drawn at random from all the players, with repetition, possibly itself.",
-    "agents.player.acts.start.targets": [
-      "startToss",
-      "startSite",
-      "friend1",
-      "friend2",
-      "friend3",
-      "friend4"
-    ],
-    "agents.player.acts.update.description": "Revises the colour once enough plays have been made (more than the five a player remembers). The player copies the colour of the best-scoring of its four friends who scores more than it does, unless, with the error chance, it picks a colour at random.",
-    "agents.player.acts.betterOne.space": "friends"
-  },
   "add": {
     "spaces.friends": {
       "kind": "network",
@@ -82,5 +68,19 @@
       "within": "friends",
       "directed": true
     }
+  },
+  "replace": {
+    "acts.setUp.description": "Makes the players and the lattice they live on, and the network of their friends.",
+    "agents.player.acts.start.description": "A player starts with a colour drawn at random, red or blue, and on a random empty site (a player that finds none is removed at once), with four friends drawn at random from all the players, with repetition, possibly itself.",
+    "agents.player.acts.start.targets": [
+      "startToss",
+      "startSite",
+      "friend1",
+      "friend2",
+      "friend3",
+      "friend4"
+    ],
+    "agents.player.acts.update.description": "Revises the colour once enough plays have been made (more than the five a player remembers). The player copies the colour of the best-scoring of its four friends who scores more than it does, unless, with the error chance, it picks a colour at random.",
+    "agents.player.acts.betterOne.space": "friends"
   }
 }

@@ -2,8 +2,8 @@
 //
 // Generates JavaScript for the flows of an agent's root acts (docs/codegen.md).
 // It works from the interpreter's own analysis of the acts (../flows.ts: the
-// order flows run in, the regions of selects, their exits, the gates), and
-// emits what the interpreter's closures would do, so the two mean the same:
+// order flows run in, the set each select describes, the gates), and emits
+// what the interpreter's closures would do, so the two mean the same:
 //
 // - The frames of a flow become blocks of code. A selection bound on a path is
 //   a local variable of the block that binds it, and a value remembered on a
@@ -11,14 +11,19 @@
 //   becomes a test of the variables of the enclosing blocks, worked out here.
 // - Each act reached on a path is written out where it is reached, as the
 //   interpreter fires it once for each arrival.
-// - The tests of a selection's candidates are written out as one expression
-//   per exit, in the order and with the short cuts of the interpreter's.
+// - The tests of a select's candidates are written out as one expression, in
+//   the order of its `where` and with the interpreter's short cuts.
+// - A select that stands on its own, worked out where it is named (by an
+//   aggregate, or a value read from it), is written out there, as a function
+//   called in place.
 //
 // A root act whose flow uses what is not generated yet is left to the
 // interpreter, and the reason kept (`Behaviour.interpretedBecause`).
 import type { Agent } from '@metascape/engine';
-import type { Behaviour, Exit, Node, Unit } from '../flows';
-import { coreFunctions, isVectorType } from '../functions';
+import type { AggregateRows, Datum, SpatialTerm } from '../functions';
+import type { Behaviour, Node, Unit } from '../flows';
+import { coreFunctions, isVectorType, LAZY_FUNCTIONS } from '../functions';
+import type { FlowTerm } from '../flow-graph';
 import type { AgentInfo, AttributeInfo, ScapeInfo, SpaceInfo } from '../model-index';
 import type { RunState } from '../runtime';
 import type { ActId, Input, SelectAct, Value } from '../types';
@@ -40,6 +45,7 @@ import { PURE_IMPLEMENTATIONS, TEMPLATES } from './templates';
 
 type FlowAct = Node['act'];
 type Run = (agent: Agent, state: RunState) => void;
+type Derive = (agent: Agent, state: RunState) => Datum | undefined;
 
 /** Why an act is not generated. */
 class NotGenerated extends Error {}
@@ -55,8 +61,6 @@ interface Scope {
   readonly select: ActId;
   /** The variable holding the agent it binds. */
   readonly agent: Code;
-  /** For a select, the exit that chose the agent. */
-  readonly exit: Exit | undefined;
   readonly id: number;
   /** The variables of values remembered on this frame, by key. */
   readonly memo: Map<string, Code>;
@@ -70,6 +74,20 @@ interface Scope {
   readonly surely: Set<string>;
 }
 
+/** A call of a library function: a query's or evaluate's, or a term of a select's `where`. */
+interface CallSite {
+  /** What the call is, for errors: the act's ID, or the select's and the term's position. */
+  readonly id: string;
+  /** The parts of the names of its constants. */
+  readonly parts: readonly (string | number)[];
+  readonly function: string;
+  readonly inputs: readonly Input[];
+  readonly selected: ActId;
+  /** What the interpreter compiled for the call. */
+  readonly info: () => ReturnType<Behaviour['callInfo']>;
+  readonly call: () => ReturnType<Behaviour['compiledCall']>;
+}
+
 /**
  * Generates the root acts of a behaviour and makes them the behaviour's
  * generated runs. `file` names the generated source (model ID, then agent
@@ -81,14 +99,20 @@ export function generateBehaviour(
 ): string | undefined {
   const emitter = new Emitter();
   const self = emitter.constant(behaviour, 'k', 'behaviour');
-  const functions: { id: ActId; fn: Code; body: Code }[] = [];
+  const functions: { id: ActId; fn: Code; body: Code; derive: boolean }[] = [];
   let count = 0;
   for (const node of behaviour.nodes.values()) {
     if (node.role !== 'root') continue;
     try {
       const generator = new FlowGenerator(behaviour, emitter);
       const fn = name('r', node.id, count++);
-      functions.push({ id: node.id, fn, body: generator.root(node, fn) });
+      const derive = node.act.kind === 'derive';
+      functions.push({
+        id: node.id,
+        fn,
+        body: derive ? generator.derive(node, fn) : generator.root(node, fn),
+        derive,
+      });
     } catch (error) {
       if (!(error instanceof NotGenerated)) throw error;
       behaviour.interpretedBecause.set(node.id, error.message);
@@ -101,10 +125,10 @@ const B = ${self};
 ${functions.map((f) => f.body)}
 return new Map([
 ${functions.map((f) => code`  [${string(f.id)}, ${f.fn}],\n`)}]);`;
-  let runs: Map<ActId, Run>;
+  let runs: Map<ActId, Run | Derive>;
   const source = emitter.source(body, file);
   try {
-    runs = emitter.build<Map<ActId, Run>>(body, file, HELPERS);
+    runs = emitter.build<Map<ActId, Run | Derive>>(body, file, HELPERS);
   } catch (error) {
     // A page whose Content-Security-Policy forbids `new Function` runs the interpreter.
     for (const f of functions) {
@@ -112,7 +136,11 @@ ${functions.map((f) => code`  [${string(f.id)}, ${f.fn}],\n`)}]);`;
     }
     return undefined;
   }
-  for (const [id, run] of runs) behaviour.generated.set(id, run);
+  const derives = new Set(functions.filter((f) => f.derive).map((f) => f.id));
+  for (const [id, run] of runs) {
+    if (derives.has(id)) behaviour.generatedDerives.set(id, run as Derive);
+    else behaviour.generated.set(id, run as Run);
+  }
   return source;
 }
 
@@ -129,7 +157,7 @@ class FlowGenerator {
   // ─────────────────────────────── Roots ───────────────────────────────
 
   root(node: Node, fn: Code): Code {
-    const scope = this.#scope(undefined, 'root', node.id, code`Self`, undefined);
+    const scope = this.#scope(undefined, 'root', node.id, code`Self`);
     const body = this.#units(node.units, scope);
     return code`function ${fn}(Self, S) {
   const R = Self.random;
@@ -137,21 +165,26 @@ ${this.#declarations(scope)}${body}}
 `;
   }
 
+  /** A derive's value, worked out on a frame of its own, as the interpreter's `derive`. */
+  derive(node: Node, fn: Code): Code {
+    const act = node.act as Extract<FlowAct, { kind: 'derive' }>;
+    const scope = this.#scope(undefined, 'root', node.id, code`Self`);
+    const value = this.#input(act.value, node.id, scope);
+    return code`function ${fn}(Self, S) {
+  const R = Self.random;
+${this.#declarations(scope)}return ${value};
+}
+`;
+  }
+
   // ─────────────────────────────── Scopes ───────────────────────────────
 
-  #scope(
-    parent: Scope | undefined,
-    kind: Scope['kind'],
-    select: ActId,
-    agent: Code,
-    exit: Exit | undefined,
-  ): Scope {
+  #scope(parent: Scope | undefined, kind: Scope['kind'], select: ActId, agent: Code): Scope {
     return {
       parent,
       kind,
       select,
       agent,
-      exit,
       id: this.#scopes++,
       memo: new Map(),
       maybe: new Set(),
@@ -170,11 +203,11 @@ ${this.#declarations(scope)}${body}}
   }
 
   /** The variable of a value remembered on a frame. */
-  #memo(scope: Scope, key: 'e' | 'q', node: Node): Code {
-    const at = `${key}:${node.id}`;
+  #memo(scope: Scope, key: 'e' | 'q' | 'c', id: ActId): Code {
+    const at = `${key}:${id}`;
     let found = scope.memo.get(at);
     if (!found) {
-      found = name(key === 'e' ? 'm' : 'q', node.id, scope.id);
+      found = name(key === 'e' ? 'm' : key, id, scope.id);
       scope.memo.set(at, found);
     }
     return found;
@@ -188,9 +221,17 @@ ${this.#declarations(scope)}${body}}
     return undefined;
   }
 
-  /** The agent a selection is bound to on this path. */
+  /**
+   * The agent a selection is bound to on this path: the variable of the block
+   * that binds it, or, for a select that stands on its own, the first agent it
+   * takes where it is named.
+   */
   #agentOf(scope: Scope, select: ActId): Code {
-    return this.#find(scope, select)?.agent ?? code`H.unbound(${string(select)})`;
+    const bound = this.#find(scope, select);
+    if (bound) return bound.agent;
+    const standing = this.behaviour.standing(select);
+    if (standing) return code`H.first(${this.#choiceOf(standing, scope)}, ${string(select)})`;
+    return code`H.unbound(${string(select)})`;
   }
 
   #rootOf(scope: Scope): Scope {
@@ -226,7 +267,7 @@ ${this.#declarations(scope)}${body}}
     let arrival: Scope | undefined;
     const parts = units.map((unit) => {
       if (unit.kind === 'fire') return this.#fire(unit.target, scope);
-      arrival ??= this.#scope(scope, 'arrival', scope.select, scope.agent, scope.exit);
+      arrival ??= this.#scope(scope, 'arrival', scope.select, scope.agent);
       const predicate = this.#predicate(unit.gate, arrival);
       // What the acts after a gate set is not surely set past the gate.
       const surely = new Set(arrival.surely);
@@ -309,69 +350,120 @@ ${this.#declarations(scope)}${body}}
     )}]`;
   }
 
-  /** The value of an evaluate on a path: remembered if it has fired, else worked out now (and remembered). */
-  #evaluated(node: Node, scope: Scope): Code {
-    const key = `e:${node.id}`;
+  /**
+   * A value remembered on a path: the variable of the nearest frame that holds
+   * it, else worked out now and remembered on this frame. A candidate's frame
+   * is the candidate's alone, and what is worked out on it is pure (see
+   * #callOf), so it need not be remembered there.
+   */
+  #remembered(scope: Scope, key: 'e' | 'c', id: ActId, compute: () => Code): Code {
+    const at = `${key}:${id}`;
     // The frames up the path that may hold the value, nearest first, up to one that surely does.
     const chain: Code[] = [];
-    for (let at: Scope | undefined = scope; at; at = at.parent) {
-      // A candidate's frame is the candidate's alone, and what is worked out
-      // on it is pure (see #call), so it need not be remembered there.
-      if (at.kind === 'candidate') continue;
-      if (at.surely.has(key)) {
-        let expression = this.#memo(at, 'e', node);
-        for (let i = chain.length - 1; i >= 0; i--) {
-          expression = code`(${chain[i]!} !== U ? ${chain[i]!} : ${expression})`;
-        }
-        return expression;
+    const wrap = (inner: Code) => {
+      let expression = inner;
+      for (let i = chain.length - 1; i >= 0; i--) {
+        expression = code`(${chain[i]!} !== U ? ${chain[i]!} : ${expression})`;
       }
-      if (at.maybe.has(key)) chain.push(this.#memo(at, 'e', node));
+      return expression;
+    };
+    for (let s: Scope | undefined = scope; s; s = s.parent) {
+      if (s.kind === 'candidate') continue;
+      if (s.surely.has(at)) return wrap(this.#memo(s, key, id));
+      if (s.maybe.has(at)) chain.push(this.#memo(s, key, id));
     }
-    const value = this.#call(node, scope);
-    let expression = value;
-    if (scope.kind !== 'candidate') {
-      expression = code`(${this.#memo(scope, 'e', node)} = ${value})`;
-    }
-    for (let i = chain.length - 1; i >= 0; i--) {
-      expression = code`(${chain[i]!} !== U ? ${chain[i]!} : ${expression})`;
-    }
-    if (scope.kind !== 'candidate') scope.maybe.add(key);
+    const value = compute();
+    if (scope.kind === 'candidate') return wrap(value);
+    const expression = wrap(code`(${this.#memo(scope, key, id)} = ${value})`);
+    scope.maybe.add(at);
     return expression;
   }
 
-  /** A query's or evaluate's call on a path, as the interpreter's `#call`. */
+  /** The value of an evaluate on a path: remembered if it has fired, else worked out now (and remembered). */
+  #evaluated(node: Node, scope: Scope): Code {
+    return this.#remembered(scope, 'e', node.id, () => this.#call(node, scope));
+  }
+
+  /**
+   * The agents a select that stands on its own takes where it is named,
+   * remembered on the path, as the interpreter's `choiceOf`.
+   */
+  #choiceOf(standing: Node, scope: Scope): Code {
+    if (scope.kind === 'candidate') {
+      // The interpreter remembers the choice on each candidate's frame; a test here is not written out.
+      throw new NotGenerated(
+        `a select's candidates are tested with \`${standing.id}\`, which stands on its own`,
+      );
+    }
+    return this.#remembered(scope, 'c', standing.id, () => {
+      const chosen = this.#local('Chosen');
+      return code`(() => {\n${this.#search(standing, scope, chosen)}return ${chosen};\n})()`;
+    });
+  }
+
+  /** A query's or evaluate's call on a path. */
   #call(node: Node, scope: Scope): Code {
     const act = node.act as Extract<FlowAct, { kind: 'query' | 'evaluate' }>;
-    const entry = this.behaviour.functions.get(act.function);
-    if (!entry) throw new NotGenerated(`no implementation of function \`${act.function}\``);
-    if (entry.impl.kind === 'spatial') return this.#spatialValue(node, scope);
-    if (act.function === 'original' && entry.impl === coreFunctions.original) {
-      return this.#original(act.inputs?.[0], act.selected, scope);
+    return this.#callOf(
+      {
+        id: node.id,
+        parts: [node.id],
+        function: act.function,
+        inputs: act.inputs ?? [],
+        selected: act.selected,
+        info: () => this.behaviour.callInfo(node),
+        call: () => this.behaviour.compiledCall(node),
+      },
+      scope,
+    );
+  }
+
+  /** A call of a library function on a path, as the interpreter's `#callOf`. */
+  #callOf(site: CallSite, scope: Scope): Code {
+    const entry = this.behaviour.functions.get(site.function);
+    if (!entry) throw new NotGenerated(`no implementation of function \`${site.function}\``);
+    const { inputs, selected } = site;
+    if (entry.impl.kind === 'spatial') {
+      return this.#spatialValue(entry.impl.term, inputs, selected, scope);
     }
-    const core = Object.hasOwn(coreFunctions, act.function)
-      ? coreFunctions[act.function]
+    if (entry.impl.kind === 'aggregate') return this.#aggregate(site, entry.impl.reduce, scope);
+    if (site.function === 'original' && entry.impl === coreFunctions.original) {
+      return this.#original(inputs[0], selected, scope);
+    }
+    const core = Object.hasOwn(coreFunctions, site.function)
+      ? coreFunctions[site.function]
       : undefined;
     const isCore = core !== undefined && entry.impl === core;
-    const template = isCore ? TEMPLATES.get(act.function) : undefined;
-    const inputs = act.inputs ?? [];
+    if (isCore && LAZY_FUNCTIONS.has(site.function)) {
+      // Left to right, only as far as needed, as the interpreter's `lazyCall`.
+      const args = inputs.map((input) => this.#input(input, selected, scope));
+      const truth = (arg: Code) => code`H.bool(${arg})`;
+      if (site.function === 'choose') {
+        const [condition, then, otherwise] = args;
+        return code`(${truth(condition ?? code`U`)} ? ${then ?? code`undefined`} : ${otherwise ?? code`undefined`})`;
+      }
+      if (args.length === 0) return boolean(site.function === 'and');
+      return code`(${join(args.map(truth), site.function === 'and' ? code` && ` : code` || `)})`;
+    }
+    const template = isCore ? TEMPLATES.get(site.function) : undefined;
     // A suite's value method says it is pure; a core function is pure if the generator's lists say so.
     const pure = isCore
       ? template
         ? !template.random
-        : PURE_IMPLEMENTATIONS.has(act.function)
+        : PURE_IMPLEMENTATIONS.has(site.function)
       : entry.impl.pure === true;
     if (scope.kind === 'candidate' && !pure) {
       throw new NotGenerated(
-        `a selection tests its candidates with \`${act.function}\`, which is not pure`,
+        `a selection tests its candidates with \`${site.function}\`, which is not pure`,
       );
     }
     let info;
     try {
-      info = this.behaviour.callInfo(node);
+      info = site.info();
     } catch (error) {
       throw new NotGenerated(String(error));
     }
-    const args = inputs.map((input) => this.#input(input, act.selected, scope));
+    const args = inputs.map((input) => this.#input(input, selected, scope));
     // A template writes the call for single values: a vector goes through the implementation.
     if (
       template &&
@@ -380,15 +472,68 @@ ${this.#declarations(scope)}${body}}
     ) {
       return template.emit(args, info);
     }
-    if (isCore && act.function === 'randomState' && args.length <= 1) {
+    if (isCore && site.function === 'randomState' && args.length <= 1) {
       const options = info.optionsOf(info.inputs[0]?.type ?? 'none');
       if (options && options.length > 0) {
-        const pick = code`R.pick(${this.emitter.constant(options, 'k', node.id, 'options')})`;
+        const pick = code`R.pick(${this.emitter.constant(options, 'k', ...site.parts, 'options')})`;
         return args.length === 0 ? pick : code`(${args[0]!}, ${pick})`;
       }
     }
-    const call = this.emitter.constant(this.behaviour.compiledCall(node), 'f', node.id);
+    const call = this.emitter.constant(site.call(), 'f', ...site.parts);
     return code`${call}([${join(args, code`, `)}], { random: R, period: S.period, style: S.style })`;
+  }
+
+  /**
+   * An aggregate: the select it reduces worked out afresh where it is named,
+   * its inputs worked out on each agent taken, there, and reduced, as the
+   * interpreter's `#aggregate`.
+   */
+  #aggregate(
+    site: CallSite,
+    reduce: (rows: AggregateRows) => Datum | undefined,
+    scope: Scope,
+  ): Code {
+    const select = this.behaviour.nodes.get(site.selected);
+    if (!select?.selection) {
+      throw new NotGenerated(
+        `an aggregate reduces over \`${site.selected}\`, which is not a select`,
+      );
+    }
+    if (scope.kind === 'candidate' && select.selection.cardinality !== 'all') {
+      throw new NotGenerated(
+        `a select's candidates are tested with an aggregate over \`${select.id}\`, which takes at random`,
+      );
+    }
+    const chosen = this.#local('Chosen');
+    const search = this.#search(select, scope, chosen);
+    const member = name('x', select.id, this.#scopes);
+    const memberScope = this.#scope(scope, 'select', select.id, member);
+    const inputs = site.inputs.map((input) => this.#input(input, select.id, memberScope));
+    const core = Object.hasOwn(coreFunctions, site.function)
+      ? coreFunctions[site.function]
+      : undefined;
+    const isCore = core !== undefined && core.kind === 'aggregate' && core.reduce === reduce;
+    if (isCore && site.function === 'count' && inputs.length === 0) {
+      return code`(() => {\n${search}return ${chosen}.length;\n})()`;
+    }
+    const total = this.#local('Value');
+    if (isCore && site.function === 'sum' && inputs.length === 1) {
+      return code`(() => {
+${search}let ${total} = 0;
+for (const ${member} of ${chosen}) {
+${this.#declarations(memberScope)}${total} += N(${inputs[0]!});
+}
+return ${total};
+})()`;
+    }
+    const reducer = this.emitter.constant(reduce, 'f', ...site.parts, 'reduce');
+    return code`(() => {
+${search}const ${total} = [];
+for (const ${member} of ${chosen}) {
+${this.#declarations(memberScope)}${total}.push([${join(inputs, code`, `)}]);
+}
+return ${reducer}(${total});
+})()`;
   }
 
   /** `original`: the value an attribute had when its agent started. */
@@ -400,23 +545,18 @@ ${this.#declarations(scope)}${body}}
     return code`H.original(S, ${holder}, ${this.#attribute(attribute)})`;
   }
 
-  /** A spatial function used for its value outside a selection, as the interpreter's `#spatialValue`. */
-  #spatialValue(node: Node, scope: Scope): Code {
-    const act = node.act as Extract<FlowAct, { kind: 'query' | 'evaluate' }>;
-    const entry = this.behaviour.functions.get(act.function);
-    const term = entry?.impl.kind === 'spatial' ? entry.impl.term : 'distance';
-    const selection = this.behaviour.nodes.get(act.selected);
-    if (!selection) throw new NotGenerated(`no act \`${act.selected}\``);
+  /** A spatial function used for its value, outside a select's `where`, as the interpreter's `#spatialValue`. */
+  #spatialValue(term: SpatialTerm, inputs: readonly Input[], selected: ActId, scope: Scope): Code {
+    const selection = this.behaviour.nodes.get(selected);
+    if (!selection) throw new NotGenerated(`no act \`${selected}\``);
     const selectAct = selection.act.kind === 'select' ? selection.act : undefined;
-    const spaceId =
-      selectAct?.space ?? ('space' in selection.act ? selection.act.space : undefined);
+    const spaceId = 'space' in selection.act ? selection.act.space : undefined;
     const spaceInfo =
       spaceId !== undefined
         ? (this.behaviour.index.owners.get(spaceId) as SpaceInfo | undefined)
         : undefined;
     const bound = this.#agentOf(scope, selection.id);
     const origin = selectAct ? this.#agentOf(scope, selectAct.selected) : code`undefined`;
-    const inputs = act.inputs ?? [];
     const used =
       term === 'within' || term === 'lineOfSight'
         ? 1
@@ -426,7 +566,7 @@ ${this.#declarations(scope)}${body}}
     const args: Code[] = [];
     for (let i = 0; i < 2; i++) {
       const input = inputs[i];
-      args.push(i < used && input ? this.#input(input, act.selected, scope) : code`undefined`);
+      args.push(i < used && input ? this.#input(input, selected, scope) : code`undefined`);
     }
     const space = spaceInfo ? this.#space(spaceInfo) : code`undefined`;
     return code`H.spatialValue(${string(term)}, S, ${bound}, ${origin}, ${space}, ${args[0]!}, ${args[1]!})`;
@@ -449,14 +589,14 @@ ${this.#declarations(scope)}${body}}
 
   // ─────────────────────────────── Gates ───────────────────────────────
 
-  /** Whether a frame reaches a query or logic act outside a region, as the interpreter's `#framePredicate`. */
+  /** Whether a frame reaches a query or logic act, as the interpreter's `#framePredicate`. */
   #predicate(node: Node, scope: Scope): Code {
-    const sources = node.sources.map((source) => this.#sourcePredicate(source, scope));
+    const sources = node.sources.map((source) => this.#sourcePredicate(source, node, scope));
     const reached = sources.length === 0 ? code`false` : code`(${join(sources, code` || `)})`;
     switch (node.act.kind) {
       case 'query': {
         const key = `q:${node.id}`;
-        const q = this.#memo(scope, 'q', node);
+        const q = this.#memo(scope, 'q', node.id);
         const call = this.#call(node, scope);
         const known = scope.maybe.has(key);
         scope.maybe.add(key);
@@ -464,25 +604,20 @@ ${this.#declarations(scope)}${body}}
           ? code`(${reached} && (${q} !== U ? ${q} : (${q} = ${call})) === true)`
           : code`(${reached} && (${q} = ${call}) === true)`;
       }
-      case 'all':
+      case 'and':
         return sources.length === 0 ? code`true` : code`(${join(sources, code` && `)})`;
-      case 'any':
+      case 'or':
         return reached;
       default:
         return code`!${reached}`;
     }
   }
 
-  #sourcePredicate(source: Node, scope: Scope): Code {
-    const region = source.region;
-    if (region && source !== region.select) {
-      // A select's else is reached when the select found nothing, so is bound to nothing.
-      if (region.exits.some((exit) => exit.node === source && exit.otherwise)) {
-        return boolean(this.#find(scope, region.select.id) === undefined);
-      }
-      // Reached if the agent the select is bound to was chosen at or past this node.
-      const exit = this.#find(scope, region.select.id)?.exit;
-      return boolean(exit !== undefined && exit.upstream.has(source));
+  #sourcePredicate(source: Node, target: Node, scope: Scope): Code {
+    if (source.role === 'select') {
+      // A select's else is reached when it took nothing, so is bound to nothing.
+      const bound = this.#find(scope, source.id) !== undefined;
+      return boolean(source.otherwise.includes(target) ? !bound : bound);
     }
     if (source.role === 'control') return this.#predicate(source, scope);
     return code`true`;
@@ -490,77 +625,81 @@ ${this.#declarations(scope)}${body}}
 
   // ─────────────────────────────── Selections ───────────────────────────────
 
+  /** A select fired on a path: the agents it takes, and its flow for each, or its else. */
   #select(node: Node, scope: Scope): Code {
-    const act = node.act as SelectAct;
-    const region = node.region!;
-    const spaceInfo =
-      act.space !== undefined
-        ? (this.behaviour.index.owners.get(act.space) as SpaceInfo | undefined)
-        : undefined;
-    const type =
-      act.agent !== undefined
-        ? (this.behaviour.index.owners.get(act.agent) as AgentInfo | undefined)
-        : undefined;
-    const origin = this.#local('O');
-    const space = this.#local('Sp');
-    const exits = region.exits.map((exit, i) => this.#exit(node, exit, i, scope, origin, space));
+    const chosen = this.#local('Chosen');
+    const search = this.#search(node, scope, chosen);
+    const agent = name('x', node.id, this.#scopes);
+    const child = this.#scope(scope, 'select', node.id, agent);
+    const body = this.#units(node.units, child);
+    const each = code`for (const ${agent} of ${chosen}) {
+if (!${agent}.alive) continue;
+${this.#declarations(child)}${body}}
+`;
+    if (node.elseUnits.length === 0) return code`{\n${search}${each}}\n`;
+    // The select's else, as the interpreter's: on an arrival of its own, when nothing is taken.
+    const arrival = this.#scope(scope, 'arrival', scope.select, scope.agent);
+    const otherwise = this.#units(node.elseUnits, arrival);
     return code`{
-S.looked();
-const ${origin} = ${type?.kind === 'scape' ? code`H.searchOrigin(${this.#agentOf(scope, act.selected)}, ${this.#agentType(type)}, S)` : this.#agentOf(scope, act.selected)};
-const ${space} = ${spaceInfo ? code`H.spaceAround(${origin}, ${this.#space(spaceInfo)}, S)` : code`undefined`};
-${exits}}
+${search}if (${chosen}.length === 0) {
+${this.#declarations(arrival)}${otherwise}} else {
+${each}}
+}
 `;
   }
 
-  #exit(node: Node, exit: Exit, position: number, scope: Scope, origin: Code, space: Code): Code {
-    const e = this.emitter.constant(exit, 'e', node.id, position);
+  /**
+   * Declares `chosen`, the agents a select takes when worked out on a path, as
+   * the interpreter's `Selection.choose`.
+   */
+  #search(node: Node, scope: Scope, chosen: Code): Code {
+    const selection = node.selection!;
+    const act = node.act as SelectAct;
+    const s = this.emitter.constant(selection, 'e', node.id);
+    const origin = this.#local('O');
+    const space = this.#local('Sp');
     const from = this.#local('From');
     const onGrid = this.#local('H');
     const found = this.#local('Found');
     const candidate = this.#local('C');
     const select = node.id;
+    const spaceInfo =
+      act.space !== undefined
+        ? (this.behaviour.index.owners.get(act.space) as SpaceInfo | undefined)
+        : undefined;
+    const type = selection.type;
     const thunk = (input: Input | undefined) =>
       input ? code`() => N(${this.#input(input, select, scope)})` : code`undefined`;
-    const at = exit.at
-      ? code`() => [N(${this.#input(exit.at[0], select, scope)}), N(${this.#input(exit.at[1], select, scope)})]`
-      : code`undefined`;
-    const extents = exit.extents
-      ? code`() => [N(${this.#input(exit.extents[0], select, scope)}), N(${this.#input(exit.extents[1], select, scope)})]`
-      : code`undefined`;
-    const candidates = this.#hasSpace(node)
-      ? code`H.exitCandidates(${e}, ${space}, ${origin}, ${from}, ${this.#rootOf(scope).agent}, S, ${thunk(exit.radius)}, ${thunk(exit.sight)}, ${at}, ${extents})`
-      : exit.type
-        ? code`H.populationOf(${this.#agentType(exit.type)}, ${origin}, S)`
-        : code`[]`;
-    const testScope = this.#scope(scope, 'candidate', select, candidate, exit);
-    const tests: Code[] = exit.filters.map(({ node: member, implied }) => {
-      const test = this.#onCandidate(member, exit, testScope, origin, space, from);
+    const pair = (inputs: readonly [Input, Input] | undefined) =>
+      inputs
+        ? code`() => [N(${this.#input(inputs[0], select, scope)}), N(${this.#input(inputs[1], select, scope)})]`
+        : code`undefined`;
+    const candidates = code`H.candidatesOf(${s}, ${space}, ${origin}, ${from}, ${this.#rootOf(scope).agent}, S, ${thunk(selection.radius)}, ${thunk(selection.sight)}, ${pair(selection.at)}, ${pair(selection.extents)})`;
+    const testScope = this.#scope(scope, 'candidate', select, candidate);
+    const tests: Code[] = selection.tests.map(({ term, implied }) => {
+      const test = this.#termOnCandidate(node, term, testScope, origin, space, from);
       return implied ? code`(${onGrid} || ${test})` : test;
     });
-    const logic = this.#logicOnCandidate(exit.node, exit, testScope, origin, space, from);
-    if (logic) tests.push(logic);
     const passes = tests.length === 0 ? code`true` : join(tests, code` && `);
-    const gridTest = exit.filters.some((filter) => filter.implied)
-      ? code`const ${onGrid} = H.searchesGrid(${e}, ${space}, ${origin}, ${from});
-`
+    const gridTest = selection.tests.some((test) => test.implied)
+      ? code`const ${onGrid} = H.searchesGrid(${s}, ${space}, ${origin}, ${from});\n`
       : code``;
     const excluded = (skip: Code) =>
-      exit.locating && !exit.includeSelf
+      selection.locating && !selection.includeSelf
         ? code`if (${origin} !== undefined) {
   if (${candidate} === ${origin}) ${skip};
-${exit.here ? code`` : code`  if (${candidate} === ${from}) ${skip};\n`}}
+${selection.here ? code`` : code`  if (${candidate} === ${from}) ${skip};\n`}}
 `
         : code``;
-    const choose = this.#choose(node, exit, scope, found, origin, space);
     const scan = code`for (const ${candidate} of ${candidates}) {
 if (!${candidate}.alive) continue;
 ${excluded(code`continue`)}if (${passes}) ${found}.push(${candidate});
 }
 `;
     // The nearest of a grid's cells: searched outward by rank, as the interpreter's `choose`.
-    const search = exit.ranked
+    const gather = selection.ranked
       ? code`let ${found};
-if (H.searchesRanks(${e}, ${space}, ${from})) {
+if (H.searchesRanks(${s}, ${space}, ${from})) {
 ${found} = H.nearestCells(${space}, ${from}, (${candidate}) => {
 if (!${candidate}.alive) return false;
 ${excluded(code`return false`)}return ${passes};
@@ -571,36 +710,89 @@ ${scan}}
 `
       : code`const ${found} = [];
 ${scan}`;
-    return code`{
+    const originOf = this.#agentOf(scope, act.selected);
+    return code`let ${chosen};
+{
+S.looked();
+const ${origin} = ${type?.kind === 'scape' ? code`H.searchOrigin(${originOf}, ${this.#agentType(type)}, S)` : originOf};
+const ${space} = ${spaceInfo ? code`H.spaceAround(${origin}, ${this.#space(spaceInfo)}, S)` : code`undefined`};
 const ${from} = H.locate(${space}, ${origin});
-${gridTest}${search}${choose}}
+${gridTest}${gather}${chosen} = ${found}.length === 0 ? ${found} : ${this.#take(node, scope, found, origin, space)};
+}
 `;
   }
 
-  /** Whether a select names a space (without one, it chooses from the population). */
-  #hasSpace(node: Node): boolean {
-    return (node.act as SelectAct).space !== undefined;
+  /** What a select takes of the candidates found (some), as the interpreter's `choose`. */
+  #take(node: Node, scope: Scope, found: Code, origin: Code, space: Code): Code {
+    const selection = node.selection!;
+    const { cardinality, every } = selection;
+    if (cardinality === 'all') return found;
+    if (cardinality === 'one') return code`[R.pick(${found})]`;
+    if (cardinality === 'draw' || cardinality === 'sample') {
+      // As the interpreter's: the count is worked out on the selection's frame.
+      const count = selection.count ? this.#input(selection.count, node.id, scope) : code`1`;
+      const helper = cardinality === 'draw' ? code`H.drawFrom` : code`H.sampleFrom`;
+      return code`${helper}(${found}, Math.trunc(N(${count})), R)`;
+    }
+    const candidate = this.#local('C');
+    const testScope = this.#scope(scope, 'candidate', node.id, candidate);
+    let score: Code;
+    if (cardinality === 'nearest') {
+      score = code`(${space} && ${origin} ? (${space}.distance(${origin}, ${candidate}) ?? Infinity) : Infinity)`;
+    } else {
+      const sign = cardinality === 'minimize' ? code`1` : code`-1`;
+      const value = selection.score
+        ? this.#input(selection.score, node.id, testScope)
+        : code`undefined`;
+      score = code`(${sign} * N((${value}) ?? 0))`;
+    }
+    const best = this.#local('Best');
+    const ties = this.#local('Ties');
+    const value = this.#local('Value');
+    const pick = every ? ties : code`(${ties}.length === 0 ? ${ties} : [R.pick(${ties})])`;
+    return code`(() => {
+let ${best} = Infinity;
+let ${ties} = [];
+for (const ${candidate} of ${found}) {
+const ${value} = ${score};
+if (${value} < ${best}) {
+${best} = ${value};
+${ties} = [${candidate}];
+} else if (${value} === ${best}) ${ties}.push(${candidate});
+}
+return ${pick};
+})()`;
   }
 
-  /** What a query asks of a candidate, as the interpreter's `#queryOnCandidate`. */
-  #onCandidate(
-    member: Node,
-    exit: Exit,
+  /** What a term of a select's `where` asks of a candidate, as the interpreter's `#termOnCandidate`. */
+  #termOnCandidate(
+    select: Node,
+    term: FlowTerm,
     scope: Scope,
     origin: Code,
     space: Code,
     from: Code,
   ): Code {
-    const act = member.act as Extract<FlowAct, { kind: 'query' }>;
-    const term = this.behaviour.termOf(member);
+    const inputs = term.term.inputs ?? [];
+    if (term.spatial === undefined) {
+      const site: CallSite = {
+        id: `${select.id}#${term.index}`,
+        parts: [select.id, 'where', term.index],
+        function: term.term.function,
+        inputs,
+        selected: select.id,
+        info: () => this.behaviour.termCallInfo(select, term.index),
+        call: () => this.behaviour.termCall(select, term.index),
+      };
+      return code`(${this.#callOf(site, scope)} === true)`;
+    }
     const candidate = scope.agent;
-    if (term === undefined) return code`(${this.#call(member, scope)} === true)`;
     const input = (i: number) => {
-      const found = act.inputs?.[i];
-      return code`N(${found ? this.#input(found, act.selected, scope) : code`undefined`})`;
+      const found = inputs[i];
+      return code`N(${found ? this.#input(found, select.id, scope) : code`undefined`})`;
     };
-    const includeSelf = boolean(exit.includeSelf);
-    switch (term) {
+    const includeSelf = boolean(select.selection!.includeSelf);
+    switch (term.spatial) {
       case 'neighbor':
         return code`H.isNeighbor(${space}, ${origin}, ${from}, ${includeSelf}, ${candidate})`;
       case 'within':
@@ -613,104 +805,11 @@ ${gridTest}${search}${choose}}
         return code`H.isHere(${space}, ${origin}, ${from}, ${candidate})`;
       case 'available':
         return code`H.isAvailable(${candidate})`;
-      case 'location2D': {
-        const x = input(0);
-        return code`H.isAt(${space}, ${candidate}, ${x}, ${input(1)})`;
-      }
+      case 'location2D':
+        return code`H.isAt(${space}, ${candidate}, ${input(0)}, ${input(1)})`;
       default:
         return code`true`;
     }
-  }
-
-  /** What the queries that are not spatial, and the logic acts, of a region ask of a candidate, as `#logicOnCandidate`. */
-  #logicOnCandidate(
-    node: Node,
-    exit: Exit,
-    scope: Scope,
-    origin: Code,
-    space: Code,
-    from: Code,
-  ): Code | undefined {
-    const region = exit.region;
-    if (node === region.select) return undefined;
-    const sources = node.sources
-      .map((source) => this.#logicOnCandidate(source, exit, scope, origin, space, from))
-      .filter((source): source is Code => source !== undefined);
-    const reached =
-      sources.length === 0
-        ? undefined
-        : sources.length === 1
-          ? sources[0]!
-          : code`(${join(sources, code` || `)})`;
-    switch (node.act.kind) {
-      case 'query': {
-        if (this.behaviour.isSpatial(node)) return reached;
-        const own = this.#onCandidate(node, exit, scope, origin, space, from);
-        return reached ? code`(${own} && ${reached})` : own;
-      }
-      case 'all':
-        return sources.length === 0 ? undefined : code`(${join(sources, code` && `)})`;
-      case 'any':
-        return reached;
-      default:
-        return reached ? code`!${reached}` : undefined;
-    }
-  }
-
-  /** Chooses from the candidates found, and runs the exit's flow for each agent chosen. */
-  #choose(node: Node, exit: Exit, scope: Scope, found: Code, origin: Code, space: Code): Code {
-    if (exit.otherwise) {
-      // The select's else, as the interpreter's: on an arrival of its own, when nothing is found.
-      const arrival = this.#scope(scope, 'arrival', scope.select, scope.agent, scope.exit);
-      const body = this.#units(exit.units, arrival);
-      return code`if (${found}.length === 0) {\n${this.#declarations(arrival)}${body}}\n`;
-    }
-    const run = (agent: Code) => {
-      const child = this.#scope(scope, 'select', node.id, agent, exit);
-      const body = this.#units(exit.units, child);
-      return code`if (${agent}.alive) {\n${this.#declarations(child)}${body}}\n`;
-    };
-    const chosen = name('x', node.id, this.#scopes);
-    const pickFrom = (list: Code) =>
-      exit.every
-        ? code`for (const ${chosen} of ${list}) {\n${run(chosen)}}\n`
-        : code`if (${list}.length !== 0) {\nconst ${chosen} = R.pick(${list});\n${run(chosen)}}\n`;
-    if (exit.cardinality === 'one' || exit.cardinality === 'all') return pickFrom(found);
-    if (exit.cardinality === 'draw' || exit.cardinality === 'sample') {
-      // As the interpreter's `choose`: the count is worked out once, on the selection's frame.
-      const count = exit.count ? this.#input(exit.count, node.id, scope) : code`1`;
-      const helper = exit.cardinality === 'draw' ? code`H.drawFrom` : code`H.sampleFrom`;
-      return code`if (${found}.length !== 0) {
-for (const ${chosen} of ${helper}(${found}, Math.trunc(N(${count})), R)) {
-${run(chosen)}}
-}
-`;
-    }
-    const candidate = this.#local('C');
-    const testScope = this.#scope(scope, 'candidate', node.id, candidate, exit);
-    let score: Code;
-    if (exit.cardinality === 'nearest') {
-      score = code`(${space} && ${origin} ? (${space}.distance(${origin}, ${candidate}) ?? Infinity) : Infinity)`;
-    } else {
-      const sign = exit.cardinality === 'minimize' ? code`1` : code`-1`;
-      const value = exit.score ? this.#input(exit.score, node.id, testScope) : code`undefined`;
-      score = code`(${sign} * N((${value}) ?? 0))`;
-    }
-    const best = this.#local('Best');
-    const ties = this.#local('Ties');
-    const value = this.#local('Value');
-    return code`if (${found}.length !== 0) {
-let ${best} = Infinity;
-let ${ties} = [];
-for (const ${candidate} of ${found}) {
-const ${value} = ${score};
-if (${value} < ${best}) {
-${best} = ${value};
-${ties} = [${candidate}];
-} else if (${value} === ${best}) ${ties}.push(${candidate});
-}
-${pickFrom(ties)}}
-`;
   }
 
   #create(node: Node, scope: Scope): Code {
@@ -727,7 +826,7 @@ ${pickFrom(ties)}}
     const where = this.#local('Sp');
     const i = this.#local('I');
     const agent = name('x', node.id, this.#scopes);
-    const child = this.#scope(scope, 'create', node.id, agent, undefined);
+    const child = this.#scope(scope, 'create', node.id, agent);
     const body = this.#units(node.units, child);
     return code`{
 const ${n} = ${count};
@@ -753,20 +852,11 @@ if (H.isHolder(${agent}) && S.keepsOriginals) ${agent}.originals = [...${agent}.
     const after = () => this.#units(node.units, scope);
     switch (act.kind) {
       case 'evaluate': {
-        const value = this.#local('Value');
         const call = this.#call(node, scope);
-        const memo = this.#memo(scope, 'e', node);
+        const memo = this.#memo(scope, 'e', node.id);
         scope.maybe.add(`e:${node.id}`);
         scope.surely.add(`e:${node.id}`);
-        const capture =
-          node.targets.length === 0
-            ? code`if (S.capture && ${value} !== undefined) S.capture.value = ${value};\n`
-            : code``;
-        return code`{
-const ${value} = ${call};
-${memo} = ${value};
-${capture}${after()}}
-`;
+        return code`${memo} = ${call};\n${after()}`;
       }
       case 'set': {
         const attribute = index.attribute(act.attribute);
@@ -790,7 +880,7 @@ ${after()}}
           : code`undefined`;
         const move =
           destination || act.heading
-            ? code`H.move(${this.#agentOf(scope, act.selected)}, ${destination ? destination.agent : code`undefined`}, ${boolean(destination?.exit?.toward ?? false)}, ${boolean(destination?.exit?.away ?? false)}, S, ${heading}, ${distance});\n`
+            ? code`H.move(${this.#agentOf(scope, act.selected)}, ${destination ? destination.agent : code`undefined`}, ${boolean(act.step === 'toward')}, ${boolean(act.step === 'away')}, S, ${heading}, ${distance});\n`
             : code``;
         return code`${move}${after()}`;
       }

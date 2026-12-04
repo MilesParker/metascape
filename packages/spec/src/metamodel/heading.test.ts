@@ -4,51 +4,53 @@ import { describe, expect, it } from 'vitest';
 import { checkModel } from './check';
 import { compileModel, generationReport } from './interpreter';
 import type { InterpAgent } from './runtime';
-import type { Act, Model } from './types';
+import type { Model } from './types';
+import { upgradedModel, type V2Act } from './upgrade';
 
 // Walkers in a continuous plane that move along a heading, or toward goals by their own speed.
 
 const SIZE = 10;
 
-const model = (acts: Record<string, Act>, borderRule: 'periodic' | 'aperiodic'): Model => ({
-  schemaVersion: 2,
-  id: 'test',
-  language: 'typescript',
-  acts: {
-    build: { kind: 'build', targets: ['walkers', 'goals'] },
-    walkers: { kind: 'create', selected: 'build', agent: 'walker', agentCount: { literal: 4 } },
-    goals: { kind: 'create', selected: 'build', agent: 'goal', agentCount: { literal: 2 } },
-  },
-  spaces: {
-    plane: {
-      kind: 'continuous',
-      label: 'Plane',
-      borderRule,
-      dimensions: ['width', 'height'],
-      occupants: ['walker', 'goal'],
-      attributes: {
-        width: { type: 'real', default: SIZE },
-        height: { type: 'real', default: SIZE },
+const model = (acts: Record<string, V2Act>, borderRule: 'periodic' | 'aperiodic'): Model =>
+  upgradedModel({
+    schemaVersion: 2,
+    id: 'test',
+    language: 'typescript',
+    acts: {
+      build: { kind: 'build', targets: ['walkers', 'goals'] },
+      walkers: { kind: 'create', selected: 'build', agent: 'walker', agentCount: { literal: 4 } },
+      goals: { kind: 'create', selected: 'build', agent: 'goal', agentCount: { literal: 2 } },
+    },
+    spaces: {
+      plane: {
+        kind: 'continuous',
+        label: 'Plane',
+        borderRule,
+        dimensions: ['width', 'height'],
+        occupants: ['walker', 'goal'],
+        attributes: {
+          width: { type: 'real', default: SIZE },
+          height: { type: 'real', default: SIZE },
+        },
       },
     },
-  },
-  agents: {
-    goal: { kind: 'agent', label: 'Goal', pluralLabel: 'Goals' },
-    walker: {
-      kind: 'agent',
-      label: 'Walker',
-      pluralLabel: 'Walkers',
-      attributes: {
-        heading: { type: 'real', default: 0.5 },
-        speed: { type: 'real', default: 3 },
+    agents: {
+      goal: { kind: 'agent', label: 'Goal', pluralLabel: 'Goals' },
+      walker: {
+        kind: 'agent',
+        label: 'Walker',
+        pluralLabel: 'Walkers',
+        attributes: {
+          heading: { type: 'real', default: 0.5 },
+          speed: { type: 'real', default: 3 },
+        },
+        acts,
       },
-      acts,
     },
-  },
-});
+  });
 
 /** Each period every walker moves its speed along its heading. */
-const byHeading: Record<string, Act> = {
+const byHeading: Record<string, V2Act> = {
   walk: { kind: 'rule', targets: ['go'] },
   go: {
     kind: 'move',
@@ -59,7 +61,7 @@ const byHeading: Record<string, Act> = {
 };
 
 /** Each period every walker moves its speed toward the nearest goal. */
-const toward: Record<string, Act> = {
+const toward: Record<string, V2Act> = {
   walk: { kind: 'rule', targets: ['target'] },
   target: {
     kind: 'select',
@@ -124,15 +126,18 @@ describe('a move along a heading', () => {
   });
 
   it('must have a destination or a heading, and not both', () => {
-    const errors = (acts: Record<string, Act>) =>
+    const errors = (acts: Record<string, V2Act>) =>
       checkModel(model(acts, 'periodic'))
         .filter((d) => d.severity === 'error')
         .map((d) => d.message);
     const both = { ...byHeading, go: { ...byHeading['go']!, destination: 'walk' } } as Record<
       string,
-      Act
+      V2Act
     >;
-    const neither = { ...byHeading, go: { kind: 'move', selected: 'walk' } } as Record<string, Act>;
+    const neither = { ...byHeading, go: { kind: 'move', selected: 'walk' } } as Record<
+      string,
+      V2Act
+    >;
     const message =
       'A move has a destination to move to, or a heading to move along, and not both.';
     expect(errors(byHeading)).toEqual([]);
@@ -164,7 +169,7 @@ describe('a move toward a goal by a distance', () => {
 describe('the place of an agent in a continuous plane', () => {
   for (const execution of ['generated', 'interpreted'] as const) {
     it(`is a real number, not a whole one (${execution})`, () => {
-      const acts: Record<string, Act> = {
+      const acts: Record<string, V2Act> = {
         look: { kind: 'rule', space: 'plane', targets: ['here'] },
         here: { kind: 'evaluate', selected: 'look', function: 'locationX', targets: ['plusZero'] },
         plusZero: {

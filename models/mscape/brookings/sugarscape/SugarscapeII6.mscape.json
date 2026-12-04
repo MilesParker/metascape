@@ -1,17 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "sugarscapeII6",
   "extends": "sugarscapeII2",
   "label": "Sugarscape II-6: Migration from a corner",
   "description": "Agents with long vision start packed into a 20 by 20 corner of a landscape with flatter peaks and migrate across it in waves; the run stops after 50 periods.",
-  "replace": {
-    "attributes.sugarMoundness.default": 0.0037,
-    "attributes.minVision.default": 6,
-    "attributes.maxVision.default": 10,
-    "agents.sugarAgent.acts.findHome.description": "A starting agent is placed at random on an unoccupied cell of the 20 by 20 corner of the lattice that starts at column 0, row 30.",
-    "agents.sugarAgent.acts.findHome.targets": ["homeIsFree", "inCornerX", "inCornerY"],
-    "agents.sugarAgent.acts.homeIsFree.targets": ["inTheCorner"]
-  },
   "add": {
     "agents.sugarAgent.acts.cornerX": {
       "kind": "evaluate",
@@ -24,39 +16,39 @@
       "selected": "findHome",
       "function": "locationY",
       "inputs": []
-    },
-    "agents.sugarAgent.acts.inCornerX": {
-      "kind": "query",
-      "selected": "findHome",
-      "function": "lesser",
-      "inputs": [
-        {
-          "evaluate": "cornerX"
-        },
-        {
-          "literal": 20
-        }
-      ],
-      "targets": ["inTheCorner"]
-    },
-    "agents.sugarAgent.acts.inCornerY": {
-      "kind": "query",
-      "selected": "findHome",
-      "function": "greaterorEqual",
-      "inputs": [
-        {
-          "evaluate": "cornerY"
-        },
-        {
-          "literal": 30
-        }
-      ],
-      "targets": ["inTheCorner"]
-    },
-    "agents.sugarAgent.acts.inTheCorner": {
-      "kind": "all",
-      "selected": "findHome",
-      "targets": ["settle"]
     }
+  },
+  "replace": {
+    "attributes.sugarMoundness.default": 0.0037,
+    "attributes.minVision.default": 6,
+    "attributes.maxVision.default": 10,
+    "agents.sugarAgent.acts.findHome.description": "A starting agent is placed at random on an unoccupied cell of the 20 by 20 corner of the lattice that starts at column 0, row 30.",
+    "agents.sugarAgent.acts.findHome.where": [
+      {
+        "function": "available"
+      },
+      {
+        "function": "lesser",
+        "inputs": [
+          {
+            "evaluate": "cornerX"
+          },
+          {
+            "literal": 20
+          }
+        ]
+      },
+      {
+        "function": "greaterorEqual",
+        "inputs": [
+          {
+            "evaluate": "cornerY"
+          },
+          {
+            "literal": 30
+          }
+        ]
+      }
+    ]
   }
 }

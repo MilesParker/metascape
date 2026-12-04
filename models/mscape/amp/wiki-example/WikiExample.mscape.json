@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "wikiExample",
   "label": "Wiki Example",
   "description": "Individuals of random ages scattered over a bounded city grid each period move next to a randomly chosen individual of the same age within their vision, so same-aged individuals gradually cluster together.",
@@ -78,20 +78,30 @@
           "selected": "findPartner",
           "agent": "individual",
           "space": "city",
-          "targets": ["partnerWithinVision", "partnerAgeIdentical"]
-        },
-        "partnerWithinVision": {
-          "kind": "query",
-          "label": "Partner Within Vision",
-          "selected": "partner",
-          "function": "within",
-          "inputs": [
+          "targets": ["partnerNeighbor"],
+          "where": [
             {
-              "attribute": "individual.vision",
-              "selected": "findPartner"
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "individual.vision",
+                  "selected": "findPartner"
+                }
+              ]
+            },
+            {
+              "function": "identical",
+              "inputs": [
+                {
+                  "attribute": "individual.age",
+                  "selected": "findPartner"
+                },
+                {
+                  "attribute": "individual.age"
+                }
+              ]
             }
-          ],
-          "targets": ["partnerResult"]
+          ]
         },
         "partnerNeighbor": {
           "kind": "select",
@@ -99,21 +109,15 @@
           "selected": "partner",
           "agent": "block",
           "space": "city",
-          "targets": ["availableLocation", "neighborLocation"]
-        },
-        "availableLocation": {
-          "kind": "query",
-          "label": "Available Location",
-          "selected": "partnerNeighbor",
-          "function": "available",
-          "targets": ["locationResult"]
-        },
-        "neighborLocation": {
-          "kind": "query",
-          "label": "Neighbor Location",
-          "selected": "partnerNeighbor",
-          "function": "neighbor",
-          "targets": ["locationResult"]
+          "targets": ["moveIndividual"],
+          "where": [
+            {
+              "function": "available"
+            },
+            {
+              "function": "neighbor"
+            }
+          ]
         },
         "moveIndividual": {
           "kind": "move",
@@ -162,14 +166,12 @@
           "selected": "initialMovement",
           "agent": "block",
           "space": "city",
-          "targets": ["individualAvailableQuery"]
-        },
-        "individualAvailableQuery": {
-          "kind": "query",
-          "label": "Individual: Available() Query",
-          "selected": "individual",
-          "function": "available",
-          "targets": ["moveIndividualCopy"]
+          "targets": ["moveIndividualCopy"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "moveIndividualCopy": {
           "kind": "move",
@@ -192,34 +194,6 @@
           "parameter": {
             "evaluate": "initialStateRandomUnit"
           }
-        },
-        "partnerAgeIdentical": {
-          "kind": "query",
-          "label": "Partner Age Identical",
-          "selected": "partner",
-          "function": "identical",
-          "inputs": [
-            {
-              "attribute": "individual.age",
-              "selected": "findPartner"
-            },
-            {
-              "attribute": "individual.age"
-            }
-          ],
-          "targets": ["partnerResult"]
-        },
-        "locationResult": {
-          "kind": "all",
-          "label": "Location Result",
-          "selected": "partnerNeighbor",
-          "targets": ["moveIndividual"]
-        },
-        "partnerResult": {
-          "kind": "all",
-          "label": "Partner Result",
-          "selected": "partner",
-          "targets": ["partnerNeighbor"]
         }
       },
       "styles": {

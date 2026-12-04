@@ -2,21 +2,15 @@
 import type { RunSpec } from '../../runspec/types';
 import type { Model } from '../types';
 
-const rgb = (r: number, g: number, b: number) => [
-  { literal: r, type: 'real' as const },
-  { literal: g, type: 'real' as const },
-  { literal: b, type: 'real' as const },
-];
-
 /**
  * Schelling's segregation model. Residents of two groups are unhappy when too
  * small a share of their neighbours belong to their own group, and unhappy
- * residents move to a random free site. Each resident's neighbours flow to two
- * counts, of all of them and of those in its own group; the share is one over
- * the other.
+ * residents move to a random free site. Each resident counts its neighbours
+ * and those of them in its own group, each the count (an aggregate) of a
+ * select; the share is one over the other.
  */
 export const schelling: Model = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   id: 'schelling',
   label: 'Schelling segregation',
   description: 'Mild preferences for similar neighbours produce strong segregation.',
@@ -86,7 +80,11 @@ export const schelling: Model = {
               kind: 'evaluate',
               selected: 'look',
               function: 'colorRGB',
-              inputs: rgb(0.957, 0.945, 0.918),
+              inputs: [
+                { literal: 0.957, type: 'real' },
+                { literal: 0.945, type: 'real' },
+                { literal: 0.918, type: 'real' },
+              ],
               targets: ['fill'],
             },
             fill: { kind: 'evaluate', selected: 'look', function: 'graphicFill' },
@@ -112,7 +110,6 @@ export const schelling: Model = {
         same: { type: 'real', label: 'Neighbours in the same group' },
       },
       acts: {
-        // At the start: a random free site, and red with the chance `ratio`.
         initialize: {
           kind: 'initialize',
           label: 'Initialize',
@@ -124,13 +121,8 @@ export const schelling: Model = {
           selected: 'initialize',
           agent: 'site',
           space: 'town',
-          targets: ['freeSiteAvailable'],
-        },
-        freeSiteAvailable: {
-          kind: 'query',
-          selected: 'freeSite',
-          function: 'available',
           targets: ['settle'],
+          where: [{ function: 'available' }],
         },
         settle: { kind: 'move', selected: 'initialize', destination: 'freeSite' },
         draw: {
@@ -146,7 +138,7 @@ export const schelling: Model = {
           inputs: [{ evaluate: 'draw' }, { attribute: 'ratio' }],
           targets: ['setRed', 'drawnBlue'],
         },
-        drawnBlue: { kind: 'none', selected: 'initialize', targets: ['setBlue'] },
+        drawnBlue: { kind: 'not', selected: 'initialize', targets: ['setBlue'] },
         setRed: {
           kind: 'set',
           selected: 'initialize',
@@ -159,85 +151,50 @@ export const schelling: Model = {
           attribute: 'resident.group',
           parameter: { option: 'resident.group.blue' },
         },
-
-        // Count the neighbours, and those of the same group; the share is one over the other.
         assess: {
           kind: 'rule',
           label: 'Assess',
           space: 'town',
-          targets: ['clearNeighbors', 'clearSame', 'others', 'anyNeighbors'],
-        },
-        clearNeighbors: {
-          kind: 'set',
-          selected: 'assess',
-          attribute: 'resident.neighbors',
-          parameter: { constant: 'zero' },
-        },
-        clearSame: {
-          kind: 'set',
-          selected: 'assess',
-          attribute: 'resident.same',
-          parameter: { constant: 'zero' },
+          targets: ['setNeighbors', 'setSame', 'anyNeighbors'],
         },
         others: {
           kind: 'select',
           selected: 'assess',
           agent: 'resident',
           space: 'town',
-          targets: ['otherNeighbor', 'everyOther'],
+          where: [{ function: 'neighbor' }],
+          take: 'all',
         },
-        otherNeighbor: {
-          kind: 'query',
-          selected: 'others',
-          function: 'neighbor',
-          targets: ['neighborhood'],
-        },
-        everyOther: {
-          kind: 'query',
-          selected: 'others',
-          function: 'all',
-          targets: ['neighborhood'],
-        },
-        neighborhood: {
-          kind: 'all',
-          selected: 'others',
-          targets: ['oneMoreNeighbor', 'sameGroup'],
-        },
-        oneMoreNeighbor: {
-          kind: 'evaluate',
+        sameGroup: {
+          kind: 'select',
           selected: 'assess',
-          function: 'increment',
-          inputs: [{ attribute: 'resident.neighbors' }],
-          targets: ['setNeighbors'],
+          agent: 'resident',
+          space: 'town',
+          where: [
+            { function: 'neighbor' },
+            {
+              function: 'equal',
+              inputs: [
+                { attribute: 'resident.group' },
+                { attribute: 'resident.group', selected: 'assess' },
+              ],
+            },
+          ],
+          take: 'all',
         },
+        othersCount: { kind: 'evaluate', selected: 'others', function: 'count' },
+        sameGroupCount: { kind: 'evaluate', selected: 'sameGroup', function: 'count' },
         setNeighbors: {
           kind: 'set',
           selected: 'assess',
           attribute: 'resident.neighbors',
-          parameter: { evaluate: 'oneMoreNeighbor' },
-        },
-        sameGroup: {
-          kind: 'query',
-          selected: 'others',
-          function: 'equal',
-          inputs: [
-            { attribute: 'resident.group' },
-            { attribute: 'resident.group', selected: 'assess' },
-          ],
-          targets: ['oneMoreSame'],
-        },
-        oneMoreSame: {
-          kind: 'evaluate',
-          selected: 'assess',
-          function: 'increment',
-          inputs: [{ attribute: 'resident.same' }],
-          targets: ['setSame'],
+          parameter: { evaluate: 'othersCount' },
         },
         setSame: {
           kind: 'set',
           selected: 'assess',
           attribute: 'resident.same',
-          parameter: { evaluate: 'oneMoreSame' },
+          parameter: { evaluate: 'sameGroupCount' },
         },
         anyNeighbors: {
           kind: 'query',
@@ -259,37 +216,31 @@ export const schelling: Model = {
           attribute: 'resident.similar',
           parameter: { evaluate: 'share' },
         },
-        noNeighbors: { kind: 'none', selected: 'assess', targets: ['clearSimilar'] },
+        noNeighbors: { kind: 'not', selected: 'assess', targets: ['clearSimilar'] },
         clearSimilar: {
           kind: 'set',
           selected: 'assess',
           attribute: 'resident.similar',
           parameter: { constant: 'zero' },
         },
-
-        // Happy with no neighbours or enough similar ones; the unhappy move to a free site.
-        move: {
-          kind: 'rule',
-          label: 'Move',
-          space: 'town',
-          targets: ['alone', 'content'],
-        },
+        move: { kind: 'rule', label: 'Move', space: 'town', targets: ['alone', 'content'] },
         alone: {
           kind: 'query',
           selected: 'move',
           function: 'equal',
           inputs: [{ attribute: 'resident.neighbors' }, { literal: 0 }],
-          targets: ['happy', 'unhappy'],
+          targets: ['happy', 'unhappyEither'],
         },
         content: {
           kind: 'query',
           selected: 'move',
           function: 'greaterorEqual',
           inputs: [{ attribute: 'resident.similar' }, { attribute: 'tolerance' }],
-          targets: ['happy', 'unhappy'],
+          targets: ['happy', 'unhappyEither'],
         },
-        happy: { kind: 'any', selected: 'move', targets: ['setHappy'] },
-        unhappy: { kind: 'none', selected: 'move', targets: ['setUnhappy', 'newSite'] },
+        happy: { kind: 'or', selected: 'move', targets: ['setHappy'] },
+        unhappyEither: { kind: 'or', selected: 'move', targets: ['unhappy'] },
+        unhappy: { kind: 'not', selected: 'move', targets: ['setUnhappy', 'newSite'] },
         setHappy: {
           kind: 'set',
           selected: 'move',
@@ -307,13 +258,8 @@ export const schelling: Model = {
           selected: 'move',
           agent: 'site',
           space: 'town',
-          targets: ['newSiteAvailable'],
-        },
-        newSiteAvailable: {
-          kind: 'query',
-          selected: 'newSite',
-          function: 'available',
           targets: ['moveToNewSite'],
+          where: [{ function: 'available' }],
         },
         moveToNewSite: { kind: 'move', selected: 'move', destination: 'newSite' },
       },
@@ -330,12 +276,16 @@ export const schelling: Model = {
               inputs: [{ attribute: 'resident.group' }, { option: 'resident.group.red' }],
               targets: ['red', 'isBlue'],
             },
-            isBlue: { kind: 'none', selected: 'look', targets: ['blue'] },
+            isBlue: { kind: 'not', selected: 'look', targets: ['blue'] },
             red: {
               kind: 'evaluate',
               selected: 'look',
               function: 'colorRGB',
-              inputs: rgb(0.851, 0.282, 0.231),
+              inputs: [
+                { literal: 0.851, type: 'real' },
+                { literal: 0.282, type: 'real' },
+                { literal: 0.231, type: 'real' },
+              ],
               targets: ['redSquare'],
             },
             redSquare: {
@@ -349,7 +299,11 @@ export const schelling: Model = {
               kind: 'evaluate',
               selected: 'look',
               function: 'colorRGB',
-              inputs: rgb(0.231, 0.49, 0.847),
+              inputs: [
+                { literal: 0.231, type: 'real' },
+                { literal: 0.49, type: 'real' },
+                { literal: 0.847, type: 'real' },
+              ],
               targets: ['blueSquare'],
             },
             blueSquare: {

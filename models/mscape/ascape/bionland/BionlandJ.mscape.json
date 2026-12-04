@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "bionlandJ",
   "extends": "bionlandI",
   "label": "Bionland: Step J",

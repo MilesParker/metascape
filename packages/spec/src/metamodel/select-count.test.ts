@@ -5,6 +5,7 @@ import { checkModel } from './check';
 import { compileModel, generationReport } from './interpreter';
 import type { Holder, InterpAgent } from './runtime';
 import type { Model } from './types';
+import { upgradedModel } from './upgrade';
 
 /*
  * The cardinality terms `draw` and `sample`: a selection of a number of agents, with and without
@@ -14,7 +15,7 @@ import type { Model } from './types';
  */
 
 function model(term: 'draw' | 'sample', multipleLinks: boolean): Model {
-  return {
+  return upgradedModel({
     schemaVersion: 2,
     id: 'test',
     language: 'typescript',
@@ -115,7 +116,7 @@ function model(term: 'draw' | 'sample', multipleLinks: boolean): Model {
     spaces: {
       net: { kind: 'network', label: 'Ties', directed: true, multipleLinks },
     },
-  };
+  });
 }
 
 function persons(m: Model, execution: 'interpreted' | 'generated', seed: number) {
@@ -137,29 +138,6 @@ describe('draw and sample', () => {
   it('pass the checker', () => {
     expect(checkModel(model('draw', true))).toEqual([]);
     expect(checkModel(model('sample', false))).toEqual([]);
-  });
-
-  it('cannot be combined with all, or with each other', () => {
-    const both = model('draw', true);
-    const acts = both.agents!.chooser!.acts!;
-    acts.everyChosen = { kind: 'query', selected: 'chosen', function: 'all', targets: ['once'] };
-    (acts.chosen as { targets: string[] }).targets.push('everyChosen');
-    expect(checkModel(both).map((d) => d.message)).toEqual([
-      expect.stringContaining('cannot also choose all of them'),
-    ]);
-    const twice = model('draw', true);
-    const own = twice.agents!.chooser!.acts!;
-    own.sampled = {
-      kind: 'query',
-      selected: 'chosen',
-      function: 'sample',
-      inputs: [{ literal: 2 }],
-      targets: ['once'],
-    };
-    (own.chosen as { targets: string[] }).targets.push('sampled');
-    expect(checkModel(twice).map((d) => d.message)).toEqual([
-      expect.stringContaining('at most one of nearest, minimize, maximize, draw and sample'),
-    ]);
   });
 
   for (const execution of ['interpreted', 'generated'] as const) {

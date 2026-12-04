@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "abDiffusion",
   "label": "Diffusion: AB Diffusion Model",
   "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The AB model (Ascape edu.brook.diffusion.ABModel and ABCell): every cell plays one of two actions, A (yellow) or B (black), against its four von Neumann neighbours in a coordination game: two playing A pay each 3, two playing B pay each 2, a mismatch pays 0. A cell chooses its action by noisy best response (a logit rule), so the action that pays more locally spreads, subject to error; the model has no popularity term. Every cell starts playing B. Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The mscape metamodel has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. Departures from the legacy model: the legacy beta is a static field of the cell class, here a parameter of the model; the legacy float arithmetic is double here; the counts of cells playing A and B in the chart are added (the legacy model had none); the legacy cell size and draw-every-N-updates settings are dropped.",
@@ -129,23 +129,7 @@
               "evaluate": "decidingShare"
             }
           ],
-          "targets": ["clearA", "clearB", "neighbors", "aPayoff"]
-        },
-        "clearA": {
-          "kind": "set",
-          "selected": "decide",
-          "attribute": "cell.countA",
-          "parameter": {
-            "constant": "zero"
-          }
-        },
-        "clearB": {
-          "kind": "set",
-          "selected": "decide",
-          "attribute": "cell.countB",
-          "parameter": {
-            "constant": "zero"
-          }
+          "targets": ["setCountA", "setCountB", "aPayoff"]
         },
         "neighbors": {
           "kind": "select",
@@ -153,94 +137,72 @@
           "agent": "cell",
           "space": "world",
           "description": "Every neighbouring cell (the four of a von Neumann neighbourhood); each adds one to the count of the action it plays.",
-          "targets": ["neighbor", "everyNeighbor", "isA", "isB"]
-        },
-        "neighbor": {
-          "kind": "query",
-          "selected": "neighbors",
-          "function": "neighbor",
-          "targets": ["fromA", "fromB"]
-        },
-        "everyNeighbor": {
-          "kind": "query",
-          "selected": "neighbors",
-          "function": "all",
-          "targets": ["fromA", "fromB"]
-        },
-        "isA": {
-          "kind": "query",
-          "selected": "neighbors",
-          "function": "equal",
-          "inputs": [
+          "where": [
             {
-              "attribute": "cell.action"
+              "function": "neighbor"
             },
             {
-              "option": "cell.action.a"
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "cell.action"
+                },
+                {
+                  "option": "cell.action.a"
+                }
+              ]
             }
           ],
-          "targets": ["fromA"]
+          "take": "all"
         },
-        "fromA": {
-          "kind": "all",
-          "selected": "neighbors",
-          "targets": ["moreA"]
-        },
-        "moreA": {
+        "neighborsCount": {
           "kind": "evaluate",
-          "selected": "decide",
-          "function": "increment",
-          "inputs": [
-            {
-              "attribute": "cell.countA"
-            }
-          ],
-          "targets": ["setCountA"]
+          "selected": "neighbors",
+          "function": "count"
         },
         "setCountA": {
           "kind": "set",
           "selected": "decide",
           "attribute": "cell.countA",
           "parameter": {
-            "evaluate": "moreA"
+            "evaluate": "neighborsCount"
           }
         },
-        "isB": {
-          "kind": "query",
-          "selected": "neighbors",
-          "function": "equal",
-          "inputs": [
+        "neighborsAlso": {
+          "kind": "select",
+          "selected": "decide",
+          "agent": "cell",
+          "space": "world",
+          "description": "Every neighbouring cell (the four of a von Neumann neighbourhood); each adds one to the count of the action it plays.",
+          "where": [
             {
-              "attribute": "cell.action"
+              "function": "neighbor"
             },
             {
-              "option": "cell.action.b"
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "cell.action"
+                },
+                {
+                  "option": "cell.action.b"
+                }
+              ]
             }
           ],
-          "targets": ["fromB"]
+          "take": "all"
         },
-        "fromB": {
-          "kind": "all",
-          "selected": "neighbors",
-          "targets": ["moreB"]
-        },
-        "moreB": {
+        "neighborsAlsoCount": {
           "kind": "evaluate",
-          "selected": "decide",
-          "function": "increment",
-          "inputs": [
-            {
-              "attribute": "cell.countB"
-            }
-          ],
-          "targets": ["setCountB"]
+          "selected": "neighborsAlso",
+          "function": "count"
         },
         "setCountB": {
           "kind": "set",
           "selected": "decide",
           "attribute": "cell.countB",
           "parameter": {
-            "evaluate": "moreB"
+            "evaluate": "neighborsAlsoCount"
           }
         },
         "aPayoff": {
@@ -386,7 +348,7 @@
           }
         },
         "choosesB": {
-          "kind": "none",
+          "kind": "not",
           "selected": "decide",
           "targets": ["setB"]
         },

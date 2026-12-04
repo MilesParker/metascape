@@ -1,13 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "coordinationGameStep2",
   "extends": "coordinationGameStep1",
   "label": "Coordination Game: Step 2",
   "description": "Step 1 with errors: with a given chance a player picks a colour at random instead of imitating. The chart adds the average payoff.",
-  "replace": {
-    "agents.player.acts.update.description": "Revises the colour once enough plays have been made (more than the five a player remembers). The player copies the colour of the best-scoring neighbour who scores more than it does, unless, with the error chance, it picks a colour at random.",
-    "agents.player.acts.enoughPlays.targets": ["draw"]
-  },
   "add": {
     "attributes.error": {
       "type": "integer",
@@ -46,7 +42,7 @@
       "targets": ["mistaken", "betterOne"]
     },
     "agents.player.acts.mistaken": {
-      "kind": "none",
+      "kind": "not",
       "selected": "update",
       "targets": ["mistake"]
     },
@@ -55,5 +51,9 @@
       "selected": "update",
       "result": "pickAtRandom"
     }
+  },
+  "replace": {
+    "agents.player.acts.update.description": "Revises the colour once enough plays have been made (more than the five a player remembers). The player copies the colour of the best-scoring neighbour who scores more than it does, unless, with the error chance, it picks a colour at random.",
+    "agents.player.acts.enoughPlays.targets": ["draw"]
   }
 }

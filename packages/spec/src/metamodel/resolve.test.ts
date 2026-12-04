@@ -6,6 +6,7 @@ import { compileModel } from './interpreter';
 import { ModelFormatError } from './schema';
 import { isOverlay, resolveModel } from './resolve';
 import type { InterpScape } from './runtime';
+import { upgradedModel } from './upgrade';
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
@@ -15,7 +16,7 @@ const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
  */
 
 /** A model with two counters: a base for overlays. */
-const base = {
+const base = upgradedModel({
   schemaVersion: 2,
   id: 'base',
   label: 'Base',
@@ -54,7 +55,7 @@ const base = {
       },
     },
   },
-};
+});
 
 /** The problems an attempt to resolve reports, as `file: path: message`. */
 function problemsOf(source: unknown, bases: unknown[] = []): string[] {
@@ -442,21 +443,14 @@ describe('agent types that extend others', () => {
           agentCount: { literal: 4 },
         },
         build: { kind: 'build', targets: ['makeHikers', 'makeStrollers', 'makeWalkers'] },
-        tally: { kind: 'rule', targets: ['everyWalker'] },
-        everyWalker: { kind: 'select', selected: 'tally', agent: 'walker', targets: ['each'] },
-        each: { kind: 'query', selected: 'everyWalker', function: 'all', targets: ['plusOne'] },
-        plusOne: {
-          kind: 'evaluate',
-          selected: 'everyWalker',
-          function: 'add',
-          inputs: [{ attribute: 'total', selected: 'tally' }, { literal: 1 }],
-          targets: ['setTotal'],
-        },
+        tally: { kind: 'rule', targets: ['setTotal'] },
+        everyWalker: { kind: 'select', selected: 'tally', agent: 'walker', take: 'all' },
+        walkers: { kind: 'evaluate', selected: 'everyWalker', function: 'count' },
         setTotal: {
           kind: 'set',
           selected: 'tally',
           attribute: 'total',
-          parameter: { evaluate: 'plusOne' },
+          parameter: { evaluate: 'walkers' },
         },
       },
     };

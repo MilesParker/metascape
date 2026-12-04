@@ -6,7 +6,6 @@
 // a selection whose agent lacks the attribute. Where a translated model reads
 // so, the translation names the selection to read from, as the generators
 // would have read it.
-import { actsOf } from '../metamodel/model-index';
 import type { Act, ActId, Model, Scape, Value } from '../metamodel/types';
 
 /** A read whose selection the translation wrote out. */
@@ -25,7 +24,17 @@ interface OwnerEntry {
   readonly attributes: ReadonlySet<string>;
 }
 
-type FlowAct = Exclude<Act, { kind: 'group' }>;
+/** An act as the translation reads it: of schema version 2, before the upgrade (../metamodel/upgrade.ts). */
+type FlowAct = Act;
+
+/** The acts of version 2, those of groups by their paths (`moves.step`). */
+function entriesOf(acts: Record<ActId, Act>, prefix = ''): [ActId, FlowAct][] {
+  return Object.entries(acts).flatMap(([id, act]): [ActId, FlowAct][] => {
+    const members = (act as { members?: Record<ActId, Act> }).members;
+    const path = prefix === '' ? id : `${prefix}.${id}`;
+    return (act.kind as string) === 'group' && members ? entriesOf(members, path) : [[path, act]];
+  });
+}
 
 const ROOTS = new Set([
   'rule',
@@ -85,7 +94,7 @@ export function writeOutSelections(model: Model): WrittenSelection[] {
 
   const written: WrittenSelection[] = [];
   for (const actable of actables) {
-    const acts = new Map<string, FlowAct>(actsOf(actable.acts));
+    const acts = new Map<string, FlowAct>(entriesOf(actable.acts));
     const sources = new Map<string, string[]>();
     for (const [id, act] of acts) {
       for (const target of act.targets ?? [])

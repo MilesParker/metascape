@@ -1,13 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "classesTwo",
   "extends": "classes",
   "label": "Emergence of Classes: Model Two",
   "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Agents carry a light or dark tag and keep separate expectations about their own group and the other.",
-  "replace": {
-    "agents.bargainer.acts.anyOther.targets": ["sameTags"],
-    "agents.bargainer.acts.recall.targets": ["recallEvery", "fits", "ofThisKind"]
-  },
   "add": {
     "attributes.lightIntraHighLow": {
       "type": "boolean",
@@ -54,7 +50,6 @@
       "description": "Whether the opponent it is a memory of had the same tag as its owner.",
       "default": false
     },
-    "agents.bargainer.acts.noteStamp.targets": ["noteIntra"],
     "agents.bargainer.acts.tagUp": {
       "kind": "initialize",
       "label": "Tag up",
@@ -96,30 +91,19 @@
       "kind": "select",
       "selected": "meet",
       "agent": "bargainer.memory",
-      "targets": ["everyFirstOne"]
-    },
-    "agents.bargainer.acts.everyFirstOne": {
-      "kind": "query",
-      "selected": "firstOnes",
-      "function": "all",
-      "targets": ["anyoneElse"]
+      "targets": ["anyoneElse"],
+      "take": "all"
     },
     "agents.bargainer.acts.anyoneElse": {
       "kind": "select",
       "selected": "meet",
       "agent": "bargainer",
-      "targets": ["notMe"]
-    },
-    "agents.bargainer.acts.notMe": {
-      "kind": "query",
-      "selected": "anyoneElse",
-      "function": "minimize",
-      "inputs": [
-        {
+      "targets": ["sameTag"],
+      "take": {
+        "minimize": {
           "constant": "zero"
         }
-      ],
-      "targets": ["sameTag"]
+      }
     },
     "agents.bargainer.acts.sameTag": {
       "kind": "query",
@@ -193,32 +177,21 @@
       "kind": "select",
       "selected": "rig",
       "agent": "bargainer.memory",
-      "targets": ["lightInterEvery", "lightInterOnly"]
-    },
-    "agents.bargainer.acts.lightInterEvery": {
-      "kind": "query",
-      "selected": "lightInterMemories",
-      "function": "all",
-      "targets": ["lightInterAll"]
-    },
-    "agents.bargainer.acts.lightInterOnly": {
-      "kind": "query",
-      "selected": "lightInterMemories",
-      "function": "identical",
-      "inputs": [
+      "targets": ["expectLow"],
+      "where": [
         {
-          "attribute": "bargainer.memory.intra"
-        },
-        {
-          "literal": false
+          "function": "identical",
+          "inputs": [
+            {
+              "attribute": "bargainer.memory.intra"
+            },
+            {
+              "literal": false
+            }
+          ]
         }
       ],
-      "targets": ["lightInterAll"]
-    },
-    "agents.bargainer.acts.lightInterAll": {
-      "kind": "all",
-      "selected": "lightInterMemories",
-      "targets": ["expectLow"]
+      "take": "all"
     },
     "agents.bargainer.acts.expectLow": {
       "kind": "set",
@@ -243,32 +216,21 @@
       "kind": "select",
       "selected": "rig",
       "agent": "bargainer.memory",
-      "targets": ["darkInterEvery", "darkInterOnly"]
-    },
-    "agents.bargainer.acts.darkInterEvery": {
-      "kind": "query",
-      "selected": "darkInterMemories",
-      "function": "all",
-      "targets": ["darkInterAll"]
-    },
-    "agents.bargainer.acts.darkInterOnly": {
-      "kind": "query",
-      "selected": "darkInterMemories",
-      "function": "identical",
-      "inputs": [
+      "targets": ["expectHigh"],
+      "where": [
         {
-          "attribute": "bargainer.memory.intra"
-        },
-        {
-          "literal": false
+          "function": "identical",
+          "inputs": [
+            {
+              "attribute": "bargainer.memory.intra"
+            },
+            {
+              "literal": false
+            }
+          ]
         }
       ],
-      "targets": ["darkInterAll"]
-    },
-    "agents.bargainer.acts.darkInterAll": {
-      "kind": "all",
-      "selected": "darkInterMemories",
-      "targets": ["expectHigh"]
+      "take": "all"
     },
     "agents.bargainer.acts.expectHigh": {
       "kind": "set",
@@ -293,32 +255,21 @@
       "kind": "select",
       "selected": "rig",
       "agent": "bargainer.memory",
-      "targets": ["lightIntraEvery", "lightIntraOnly"]
-    },
-    "agents.bargainer.acts.lightIntraEvery": {
-      "kind": "query",
-      "selected": "lightIntraMemories",
-      "function": "all",
-      "targets": ["lightIntraAll"]
-    },
-    "agents.bargainer.acts.lightIntraOnly": {
-      "kind": "query",
-      "selected": "lightIntraMemories",
-      "function": "identical",
-      "inputs": [
+      "targets": ["intraToss"],
+      "where": [
         {
-          "attribute": "bargainer.memory.intra"
-        },
-        {
-          "literal": true
+          "function": "identical",
+          "inputs": [
+            {
+              "attribute": "bargainer.memory.intra"
+            },
+            {
+              "literal": true
+            }
+          ]
         }
       ],
-      "targets": ["lightIntraAll"]
-    },
-    "agents.bargainer.acts.lightIntraAll": {
-      "kind": "all",
-      "selected": "lightIntraMemories",
-      "targets": ["intraToss"]
+      "take": "all"
     },
     "agents.bargainer.acts.intraToss": {
       "kind": "evaluate",
@@ -346,7 +297,7 @@
       }
     },
     "agents.bargainer.acts.intraHighToo": {
-      "kind": "none",
+      "kind": "not",
       "selected": "lightIntraMemories",
       "targets": ["intraHighShare"]
     },
@@ -391,22 +342,6 @@
       },
       "targets": ["chooseOwn"]
     },
-    "agents.bargainer.acts.ofThisKind": {
-      "kind": "query",
-      "selected": "recall",
-      "function": "identical",
-      "inputs": [
-        {
-          "attribute": "bargainer.memory.intra"
-        },
-        {
-          "attribute": "bargainer.facingSame",
-          "selected": "chooseDemand"
-        }
-      ],
-      "targets": ["recalled"],
-      "description": "Only what it remembers of opponents of the kind it faces counts: of its own tag, or of the other."
-    },
     "agents.bargainer.acts.noteIntra": {
       "kind": "set",
       "selected": "note",
@@ -415,6 +350,56 @@
         "attribute": "bargainer.facingSame",
         "selected": "remember"
       }
+    }
+  },
+  "replace": {
+    "agents.bargainer.acts.opponent": {
+      "kind": "select",
+      "label": "Opponent",
+      "description": "The other bargainer to play.",
+      "selected": "play",
+      "agent": "bargainer",
+      "targets": ["sameTags"],
+      "take": {
+        "minimize": {
+          "constant": "zero"
+        }
+      }
+    },
+    "agents.bargainer.acts.recall.where": [
+      {
+        "function": "lesserorEqual",
+        "inputs": [
+          {
+            "attribute": "bargainer.memory.share"
+          },
+          {
+            "evaluate": "room"
+          }
+        ]
+      },
+      {
+        "function": "identical",
+        "inputs": [
+          {
+            "attribute": "bargainer.memory.intra"
+          },
+          {
+            "attribute": "bargainer.facingSame",
+            "selected": "chooseDemand"
+          }
+        ]
+      }
+    ],
+    "agents.bargainer.acts.noteStamp": {
+      "kind": "set",
+      "selected": "note",
+      "attribute": "bargainer.memory.stamp",
+      "parameter": {
+        "attribute": "bargainer.clock",
+        "selected": "remember"
+      },
+      "targets": ["noteIntra"]
     }
   }
 }

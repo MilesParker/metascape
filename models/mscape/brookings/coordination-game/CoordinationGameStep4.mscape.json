@@ -1,30 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "coordinationGameStep4",
   "extends": "coordinationGameStep1",
   "label": "Coordination Game: Step 4",
   "description": "Players no longer change colour. A player whose last five plays score exactly the reproduction score has an offspring of the same colour on a free neighboring cell; a player with low score after enough plays dies. The population evolves by selection.",
-  "remove": [
-    "agents.player.acts.pickAtRandom",
-    "agents.player.acts.toss",
-    "agents.player.acts.tossBlue",
-    "agents.player.acts.becomeBlue",
-    "agents.player.acts.tossRed",
-    "agents.player.acts.becomeRed",
-    "agents.player.acts.update",
-    "agents.player.acts.older",
-    "agents.player.acts.counts",
-    "agents.player.acts.enoughPlays",
-    "agents.player.acts.betterOne",
-    "agents.player.acts.inScope",
-    "agents.player.acts.bestScore",
-    "agents.player.acts.beatsMe",
-    "agents.player.acts.bestAndBetter",
-    "agents.player.acts.copyColor"
-  ],
-  "replace": {
-    "agents.player.execution.rules": ["randomWalk", "playRandomNeighbor", "metabolism"]
-  },
   "add": {
     "attributes.turnsToDie": {
       "type": "integer",
@@ -49,6 +28,14 @@
       "default": 3,
       "min": -100,
       "max": 100
+    },
+    "agents.player.attributes.latestOnly": {
+      "type": "integer",
+      "size": 5,
+      "immutable": true,
+      "default": [0, 0, 0, 0, 1],
+      "label": "Latest only",
+      "description": "A mask of the last five scores that a player keeps when it forgets all but its last play: 1 for the latest, 0 for the rest. Every player has the same."
     },
     "agents.player.acts.metabolism": {
       "kind": "rule",
@@ -84,24 +71,15 @@
       "selected": "metabolism",
       "agent": "site",
       "space": "lattice",
-      "targets": ["nextToParent", "birthFree"]
-    },
-    "agents.player.acts.nextToParent": {
-      "kind": "query",
-      "selected": "freeSite",
-      "function": "neighbor",
-      "targets": ["birthPlace"]
-    },
-    "agents.player.acts.birthFree": {
-      "kind": "query",
-      "selected": "freeSite",
-      "function": "available",
-      "targets": ["birthPlace"]
-    },
-    "agents.player.acts.birthPlace": {
-      "kind": "all",
-      "selected": "freeSite",
-      "targets": ["baby"]
+      "targets": ["baby"],
+      "where": [
+        {
+          "function": "neighbor"
+        },
+        {
+          "function": "available"
+        }
+      ]
     },
     "agents.player.acts.baby": {
       "kind": "create",
@@ -192,7 +170,7 @@
       }
     },
     "agents.player.acts.doesNotReproduce": {
-      "kind": "none",
+      "kind": "not",
       "selected": "metabolism",
       "targets": ["fails"]
     },
@@ -229,17 +207,26 @@
       "selected": "metabolism"
     },
     "agents.player.acts.fails": {
-      "kind": "all",
+      "kind": "and",
       "selected": "metabolism",
       "targets": ["dies"]
-    },
-    "agents.player.attributes.latestOnly": {
-      "type": "integer",
-      "size": 5,
-      "immutable": true,
-      "default": [0, 0, 0, 0, 1],
-      "label": "Latest only",
-      "description": "A mask of the last five scores that a player keeps when it forgets all but its last play: 1 for the latest, 0 for the rest. Every player has the same."
     }
-  }
+  },
+  "replace": {
+    "agents.player.execution.rules": ["randomWalk", "playRandomNeighbor", "metabolism"]
+  },
+  "remove": [
+    "agents.player.acts.pickAtRandom",
+    "agents.player.acts.toss",
+    "agents.player.acts.tossBlue",
+    "agents.player.acts.becomeBlue",
+    "agents.player.acts.tossRed",
+    "agents.player.acts.becomeRed",
+    "agents.player.acts.update",
+    "agents.player.acts.older",
+    "agents.player.acts.counts",
+    "agents.player.acts.enoughPlays",
+    "agents.player.acts.betterOne",
+    "agents.player.acts.copyColor"
+  ]
 }

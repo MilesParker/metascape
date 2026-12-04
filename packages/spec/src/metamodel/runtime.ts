@@ -63,6 +63,17 @@ function scalarValue(attribute: AttributeInfo, value: Datum): Datum {
   return attribute.decl.type === 'integer' && typeof value === 'number' ? Math.trunc(value) : value;
 }
 
+/**
+ * Thrown where a value is read from a select that stands on its own and takes no
+ * agent. A derive that meets it has no value, as a version 2 derive whose flow
+ * did not reach its value.
+ */
+export class NoAgentTaken extends Error {
+  constructor(select: string) {
+    super(`\`${select}\` takes no agent here, so there is nothing to read from it`);
+  }
+}
+
 export function isHolder(value: unknown): value is Holder {
   return (
     value instanceof InterpAgent ||

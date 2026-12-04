@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "bigAbcdefDiffusionBW",
   "extends": "abcdefDiffusion",
   "label": "Diffusion: Big ABCDEF Diffusion Model (black and white)",

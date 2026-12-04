@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "bionlandQ",
   "label": "Bionland: Step Q",
   "description": "Red, orange and blue bions chase and flee each other across a continuous 600 x 600 space: each moves toward its nearest prey and away from its nearest predator within its vision, at its own speed. (Ascape org.ascape.examples.bionland.Model_Q. Step Q: moves the species chase of Step D, movement only, into a periodic continuous space. Authors and citation are not stated in the sources.)",
@@ -204,57 +204,37 @@
           "selected": "chase",
           "agent": "orange",
           "space": "territory",
-          "targets": ["chaseNearest", "chaseWithin", "chaseDirection", "chaseApart"]
+          "targets": ["chaseStep"],
+          "where": [
+            {
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "red.vision",
+                  "selected": "chase"
+                }
+              ]
+            },
+            {
+              "function": "greater",
+              "inputs": [
+                {
+                  "evaluate": "chaseGap"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ]
+            }
+          ],
+          "take": "nearest"
         },
         "chaseGap": {
           "kind": "evaluate",
           "description": "How far the other bion is.",
           "selected": "chasePick",
           "function": "distance"
-        },
-        "chaseNearest": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "nearest",
-          "targets": ["chaseSees"]
-        },
-        "chaseWithin": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "within",
-          "inputs": [
-            {
-              "attribute": "red.vision",
-              "selected": "chase"
-            }
-          ],
-          "targets": ["chaseSees"]
-        },
-        "chaseDirection": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "toward",
-          "targets": ["chaseSees"]
-        },
-        "chaseApart": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "greater",
-          "inputs": [
-            {
-              "evaluate": "chaseGap"
-            },
-            {
-              "literal": 0,
-              "type": "real"
-            }
-          ],
-          "targets": ["chaseSees"]
-        },
-        "chaseSees": {
-          "kind": "all",
-          "selected": "chasePick",
-          "targets": ["chaseStep"]
         },
         "chaseStep": {
           "kind": "move",
@@ -263,7 +243,8 @@
           "distance": {
             "attribute": "red.velocity",
             "selected": "chase"
-          }
+          },
+          "step": "toward"
         },
         "flee": {
           "kind": "rule",
@@ -277,57 +258,37 @@
           "selected": "flee",
           "agent": "blue",
           "space": "territory",
-          "targets": ["fleeNearest", "fleeWithin", "fleeDirection", "fleeApart"]
+          "targets": ["fleeStep"],
+          "where": [
+            {
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "red.vision",
+                  "selected": "flee"
+                }
+              ]
+            },
+            {
+              "function": "greater",
+              "inputs": [
+                {
+                  "evaluate": "fleeGap"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ]
+            }
+          ],
+          "take": "nearest"
         },
         "fleeGap": {
           "kind": "evaluate",
           "description": "How far the other bion is.",
           "selected": "fleePick",
           "function": "distance"
-        },
-        "fleeNearest": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "nearest",
-          "targets": ["fleeSees"]
-        },
-        "fleeWithin": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "within",
-          "inputs": [
-            {
-              "attribute": "red.vision",
-              "selected": "flee"
-            }
-          ],
-          "targets": ["fleeSees"]
-        },
-        "fleeDirection": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "away",
-          "targets": ["fleeSees"]
-        },
-        "fleeApart": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "greater",
-          "inputs": [
-            {
-              "evaluate": "fleeGap"
-            },
-            {
-              "literal": 0,
-              "type": "real"
-            }
-          ],
-          "targets": ["fleeSees"]
-        },
-        "fleeSees": {
-          "kind": "all",
-          "selected": "fleePick",
-          "targets": ["fleeStep"]
         },
         "fleeStep": {
           "kind": "move",
@@ -336,32 +297,24 @@
           "distance": {
             "attribute": "red.velocity",
             "selected": "flee"
-          }
+          },
+          "step": "away"
         },
         "deriveDistance": {
           "kind": "derive",
           "description": "How far the nearest bion of the species this one chases is.",
           "attribute": "red.preyDistance",
           "space": "territory",
-          "targets": ["closest"]
+          "value": {
+            "evaluate": "closestDistance"
+          }
         },
         "closest": {
           "kind": "select",
           "selected": "deriveDistance",
           "agent": "orange",
           "space": "territory",
-          "targets": ["closestNearest"]
-        },
-        "closestNearest": {
-          "kind": "query",
-          "selected": "closest",
-          "function": "nearest",
-          "targets": ["closestOne"]
-        },
-        "closestOne": {
-          "kind": "all",
-          "selected": "closest",
-          "targets": ["closestDistance"]
+          "take": "nearest"
         },
         "closestDistance": {
           "kind": "evaluate",
@@ -489,57 +442,37 @@
           "selected": "chase",
           "agent": "blue",
           "space": "territory",
-          "targets": ["chaseNearest", "chaseWithin", "chaseDirection", "chaseApart"]
+          "targets": ["chaseStep"],
+          "where": [
+            {
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "orange.vision",
+                  "selected": "chase"
+                }
+              ]
+            },
+            {
+              "function": "greater",
+              "inputs": [
+                {
+                  "evaluate": "chaseGap"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ]
+            }
+          ],
+          "take": "nearest"
         },
         "chaseGap": {
           "kind": "evaluate",
           "description": "How far the other bion is.",
           "selected": "chasePick",
           "function": "distance"
-        },
-        "chaseNearest": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "nearest",
-          "targets": ["chaseSees"]
-        },
-        "chaseWithin": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "within",
-          "inputs": [
-            {
-              "attribute": "orange.vision",
-              "selected": "chase"
-            }
-          ],
-          "targets": ["chaseSees"]
-        },
-        "chaseDirection": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "toward",
-          "targets": ["chaseSees"]
-        },
-        "chaseApart": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "greater",
-          "inputs": [
-            {
-              "evaluate": "chaseGap"
-            },
-            {
-              "literal": 0,
-              "type": "real"
-            }
-          ],
-          "targets": ["chaseSees"]
-        },
-        "chaseSees": {
-          "kind": "all",
-          "selected": "chasePick",
-          "targets": ["chaseStep"]
         },
         "chaseStep": {
           "kind": "move",
@@ -548,7 +481,8 @@
           "distance": {
             "attribute": "orange.velocity",
             "selected": "chase"
-          }
+          },
+          "step": "toward"
         },
         "flee": {
           "kind": "rule",
@@ -562,57 +496,37 @@
           "selected": "flee",
           "agent": "red",
           "space": "territory",
-          "targets": ["fleeNearest", "fleeWithin", "fleeDirection", "fleeApart"]
+          "targets": ["fleeStep"],
+          "where": [
+            {
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "orange.vision",
+                  "selected": "flee"
+                }
+              ]
+            },
+            {
+              "function": "greater",
+              "inputs": [
+                {
+                  "evaluate": "fleeGap"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ]
+            }
+          ],
+          "take": "nearest"
         },
         "fleeGap": {
           "kind": "evaluate",
           "description": "How far the other bion is.",
           "selected": "fleePick",
           "function": "distance"
-        },
-        "fleeNearest": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "nearest",
-          "targets": ["fleeSees"]
-        },
-        "fleeWithin": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "within",
-          "inputs": [
-            {
-              "attribute": "orange.vision",
-              "selected": "flee"
-            }
-          ],
-          "targets": ["fleeSees"]
-        },
-        "fleeDirection": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "away",
-          "targets": ["fleeSees"]
-        },
-        "fleeApart": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "greater",
-          "inputs": [
-            {
-              "evaluate": "fleeGap"
-            },
-            {
-              "literal": 0,
-              "type": "real"
-            }
-          ],
-          "targets": ["fleeSees"]
-        },
-        "fleeSees": {
-          "kind": "all",
-          "selected": "fleePick",
-          "targets": ["fleeStep"]
         },
         "fleeStep": {
           "kind": "move",
@@ -621,32 +535,24 @@
           "distance": {
             "attribute": "orange.velocity",
             "selected": "flee"
-          }
+          },
+          "step": "away"
         },
         "deriveDistance": {
           "kind": "derive",
           "description": "How far the nearest bion of the species this one chases is.",
           "attribute": "orange.preyDistance",
           "space": "territory",
-          "targets": ["closest"]
+          "value": {
+            "evaluate": "closestDistance"
+          }
         },
         "closest": {
           "kind": "select",
           "selected": "deriveDistance",
           "agent": "blue",
           "space": "territory",
-          "targets": ["closestNearest"]
-        },
-        "closestNearest": {
-          "kind": "query",
-          "selected": "closest",
-          "function": "nearest",
-          "targets": ["closestOne"]
-        },
-        "closestOne": {
-          "kind": "all",
-          "selected": "closest",
-          "targets": ["closestDistance"]
+          "take": "nearest"
         },
         "closestDistance": {
           "kind": "evaluate",
@@ -774,57 +680,37 @@
           "selected": "chase",
           "agent": "red",
           "space": "territory",
-          "targets": ["chaseNearest", "chaseWithin", "chaseDirection", "chaseApart"]
+          "targets": ["chaseStep"],
+          "where": [
+            {
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "blue.vision",
+                  "selected": "chase"
+                }
+              ]
+            },
+            {
+              "function": "greater",
+              "inputs": [
+                {
+                  "evaluate": "chaseGap"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ]
+            }
+          ],
+          "take": "nearest"
         },
         "chaseGap": {
           "kind": "evaluate",
           "description": "How far the other bion is.",
           "selected": "chasePick",
           "function": "distance"
-        },
-        "chaseNearest": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "nearest",
-          "targets": ["chaseSees"]
-        },
-        "chaseWithin": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "within",
-          "inputs": [
-            {
-              "attribute": "blue.vision",
-              "selected": "chase"
-            }
-          ],
-          "targets": ["chaseSees"]
-        },
-        "chaseDirection": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "toward",
-          "targets": ["chaseSees"]
-        },
-        "chaseApart": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "greater",
-          "inputs": [
-            {
-              "evaluate": "chaseGap"
-            },
-            {
-              "literal": 0,
-              "type": "real"
-            }
-          ],
-          "targets": ["chaseSees"]
-        },
-        "chaseSees": {
-          "kind": "all",
-          "selected": "chasePick",
-          "targets": ["chaseStep"]
         },
         "chaseStep": {
           "kind": "move",
@@ -833,7 +719,8 @@
           "distance": {
             "attribute": "blue.velocity",
             "selected": "chase"
-          }
+          },
+          "step": "toward"
         },
         "flee": {
           "kind": "rule",
@@ -847,57 +734,37 @@
           "selected": "flee",
           "agent": "orange",
           "space": "territory",
-          "targets": ["fleeNearest", "fleeWithin", "fleeDirection", "fleeApart"]
+          "targets": ["fleeStep"],
+          "where": [
+            {
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "blue.vision",
+                  "selected": "flee"
+                }
+              ]
+            },
+            {
+              "function": "greater",
+              "inputs": [
+                {
+                  "evaluate": "fleeGap"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ]
+            }
+          ],
+          "take": "nearest"
         },
         "fleeGap": {
           "kind": "evaluate",
           "description": "How far the other bion is.",
           "selected": "fleePick",
           "function": "distance"
-        },
-        "fleeNearest": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "nearest",
-          "targets": ["fleeSees"]
-        },
-        "fleeWithin": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "within",
-          "inputs": [
-            {
-              "attribute": "blue.vision",
-              "selected": "flee"
-            }
-          ],
-          "targets": ["fleeSees"]
-        },
-        "fleeDirection": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "away",
-          "targets": ["fleeSees"]
-        },
-        "fleeApart": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "greater",
-          "inputs": [
-            {
-              "evaluate": "fleeGap"
-            },
-            {
-              "literal": 0,
-              "type": "real"
-            }
-          ],
-          "targets": ["fleeSees"]
-        },
-        "fleeSees": {
-          "kind": "all",
-          "selected": "fleePick",
-          "targets": ["fleeStep"]
         },
         "fleeStep": {
           "kind": "move",
@@ -906,32 +773,24 @@
           "distance": {
             "attribute": "blue.velocity",
             "selected": "flee"
-          }
+          },
+          "step": "away"
         },
         "deriveDistance": {
           "kind": "derive",
           "description": "How far the nearest bion of the species this one chases is.",
           "attribute": "blue.preyDistance",
           "space": "territory",
-          "targets": ["closest"]
+          "value": {
+            "evaluate": "closestDistance"
+          }
         },
         "closest": {
           "kind": "select",
           "selected": "deriveDistance",
           "agent": "red",
           "space": "territory",
-          "targets": ["closestNearest"]
-        },
-        "closestNearest": {
-          "kind": "query",
-          "selected": "closest",
-          "function": "nearest",
-          "targets": ["closestOne"]
-        },
-        "closestOne": {
-          "kind": "all",
-          "selected": "closest",
-          "targets": ["closestDistance"]
+          "take": "nearest"
         },
         "closestDistance": {
           "kind": "evaluate",

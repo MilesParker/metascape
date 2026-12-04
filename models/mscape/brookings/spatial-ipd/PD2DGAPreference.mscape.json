@@ -1,14 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "pd2dgaPreference",
   "extends": "pd2dga",
   "label": "Spatial IPD (GA): PD2DGA_PREFERENCE",
   "description": "Plays the closest or furthest neighbor according to an evolved preference gene. The legacy class selects a rule \"Play Preference\" that no code defines, so it throws when created; the rule is supplied from the existing playPreference method.",
-  "remove": [
-    "agents.player.acts.playRandomNeighbor",
-    "agents.player.acts.playRandomNeighborBias",
-    "agents.player.acts.playRandomNeighborPlays"
-  ],
   "add": {
     "agents.player.acts.playPreference": {
       "kind": "rule",
@@ -112,5 +107,10 @@
       "crossover",
       "mutation"
     ]
-  }
+  },
+  "remove": [
+    "agents.player.acts.playRandomNeighbor",
+    "agents.player.acts.playRandomNeighborBias",
+    "agents.player.acts.playRandomNeighborPlays"
+  ]
 }

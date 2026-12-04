@@ -7,6 +7,7 @@ import { collectMethods, defineMethod, type MethodImplementations } from './meth
 import type { Holder, InterpAgent } from './runtime';
 import type { Model } from './types';
 import { defineValueMethod } from './value-method';
+import { upgradedModel } from './upgrade';
 
 /*
  * Value methods (R21): functions a suite provides, called where a library function is called.
@@ -23,7 +24,7 @@ const score = defineValueMethod(
   },
   ({ mine, theirs }) => mine * theirs - Math.abs(mine - theirs),
 );
-const total = defineValueMethod({ inputs: { items: 'vector' }, output: 'integer' }, ({ items }) =>
+const tally = defineValueMethod({ inputs: { items: 'vector' }, output: 'integer' }, ({ items }) =>
   items.reduce<number>((sum, item) => sum + Number(item), 0),
 );
 const double = defineValueMethod({ inputs: { items: 'vector' }, output: 'real[]' }, ({ items }) =>
@@ -36,13 +37,13 @@ const bigger = defineValueMethod(
 
 const methods: MethodImplementations = new Map([
   ['score', score],
-  ['total', total],
+  ['tally', tally],
   ['double', double],
   ['bigger', bigger],
 ]);
 
 function model(): Model {
-  return {
+  return upgradedModel({
     schemaVersion: 2,
     id: 'test',
     language: 'typescript',
@@ -121,7 +122,7 @@ function model(): Model {
           sumCounts: {
             kind: 'evaluate',
             selected: 'look',
-            function: 'total',
+            function: 'tally',
             inputs: [{ attribute: 'bug.counts' }],
             targets: ['setSum'],
           },
@@ -147,7 +148,7 @@ function model(): Model {
         },
       },
     },
-  };
+  });
 }
 
 type Bug = InterpAgent & Holder;
@@ -246,7 +247,7 @@ describe('value methods (R21)', () => {
     const n = model();
     // `bigger` returns a boolean, so it may be a query; `score` may not.
     (n.agents!.bug!.acts!.compare as { function: string }).function = 'score';
-    expect(messages(n)).toEqual([expect.stringContaining('is not a logical function')]);
+    expect(messages(n)).toEqual([expect.stringContaining('is not a condition')]);
   });
 
   it('are an error where a library function has the same name', () => {
@@ -290,9 +291,9 @@ describe('value methods (R21)', () => {
     const eat = defineMethod(() => {});
     const found = await collectMethods({
       'a.ts': () => Promise.resolve({ eat, score }),
-      'b.ts': () => Promise.resolve({ total }),
+      'b.ts': () => Promise.resolve({ tally }),
     });
-    expect([...found.keys()]).toEqual(['eat', 'score', 'total']);
+    expect([...found.keys()]).toEqual(['eat', 'score', 'tally']);
   });
 
   it('are warned of when no model of the suite calls them', () => {

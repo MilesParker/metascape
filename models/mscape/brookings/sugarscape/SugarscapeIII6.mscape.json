@@ -1,92 +1,32 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "sugarscapeIII6",
   "extends": "sugarscapeIII2",
   "label": "Sugarscape III-6: Cultural transmission",
   "description": "Agents carry an 11-bit cultural tag; each period they flip one random bit of each neighbour to match their own, and children inherit the bits their parents share. Agents are blue or red by the majority of their bits. GAS_III_6 extends GAS_II_2 and adds cultural agents, cultural reproduction and the play of neighbours; this is an overlay of III-2, which already has sexual reproduction: it adds the tag and the play, makes what a child inherits depend on its first parent's culture, and lets agents die of starvation only, not of old age.",
-  "remove": [
-    "agents.sexualAgent.acts.tooOld",
-    "agents.sexualAgent.acts.starveOrOld",
-    "agents.sexualAgent.acts.visionCoin",
-    "agents.sexualAgent.acts.metabolismCoin"
-  ],
+  "add": {
+    "agents.sexualAgent.attributes.tag": {
+      "type": "integer",
+      "size": 11,
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "label": "Cultural tag",
+      "description": "The cultural tag: 11 bits, each 0 or 1 (legacy CulturalSexualAgent.tag, whose length GAS_III_6 sets to 11). Drawn at random at setup, changed one bit at a time by the neighbours that play the agent, and inherited bit by bit from the parents."
+    },
+    "agents.sexualAgent.attributes.blue": {
+      "type": "boolean",
+      "label": "Blue culture",
+      "description": "Whether the agent's culture is blue: more than half of its tag bits are 1 (legacy getMajority, true when more than length / 2 bits, the integer division, are set: 6 of 11). Otherwise its culture is red. Worked out by the derive act cultureOf.",
+      "derived": true,
+      "default": false
+    }
+  },
   "replace": {
     "attributes.sugarMoundness.default": 0.005,
     "agents.sexualAgent.description": "A sexual agent that carries a cultural tag of bits, which its neighbours change and its children inherit (legacy CulturalSexualAgent, which extends SexualAgent; Epstein and Axtell, 1996, chapter III). It moves, harvests and metabolises as a sugar agent does, then reproduces, then plays its neighbours, then dies if it has no sugar left. GAS_III_6 installs the starvation rule twice, before reproduction and after the play; here it runs once, after the play.",
     "agents.sexualAgent.execution": {
       "rules": ["movement", "harvest", "metabolism", "reproduction", "play", "death"]
-    },
-    "agents.sexualAgent.acts.initialize": {
-      "kind": "initialize",
-      "description": "Setup of each agent, as a sexual agent, then as a cultural one: each bit of its tag is drawn at random (legacy CulturalSexualAgent.initialize, a draw for each bit).",
-      "space": "lattice",
-      "targets": [
-        "findHome",
-        "drawDeathAge",
-        "drawVision",
-        "drawMetabolism",
-        "drawSugar",
-        "drawSex",
-        "drawBegin",
-        "drawTag"
-      ]
-    },
-    "agents.sexualAgent.acts.death": {
-      "kind": "rule",
-      "description": "Death Starvation (legacy DEATH_STARVATION_RULE): the agent dies when it has no sugar left. GAS_III_6 has no death of old age, though agents still draw a death age.",
-      "targets": ["noSugar"]
-    },
-    "agents.sexualAgent.acts.noSugar": {
-      "kind": "query",
-      "description": "True when the agent's sugar is zero or less.",
-      "selected": "death",
-      "function": "lesserorEqual",
-      "inputs": [
-        {
-          "attribute": "sexualAgent.sugar"
-        },
-        {
-          "constant": "zero"
-        }
-      ],
-      "targets": ["dies"]
-    },
-    "agents.sexualAgent.acts.reproduction": {
-      "kind": "rule",
-      "description": "Cultural reproduction (legacy CulturalReproduction, 'Cultural Reproduction', in GAS_III_6): as the promiscuous reproduction of III-2, but what the child inherits depends on the first parent's culture, and it inherits the parents' tags. If that parent's culture is blue, the child takes its vision from one parent and draws its sugar metabolism afresh; if red, it takes its metabolism from one parent and draws its vision. Each bit of its tag is the parents' bit where they agree, and random where they differ. The legacy rule visits the neighbours in a random order; here they are taken in the order of the lattice's neighbourhood.",
-      "space": "lattice",
-      "targets": ["mates"]
-    },
-    "agents.sexualAgent.acts.birth": {
-      "kind": "create",
-      "description": "The child, a new cultural agent, made when either parent has a free cell around it, as the legacy rule asks first. Created agents do not run the Initialize act, so what the legacy child draws as a new agent (death age, sex, the ages it is fertile between, its endowment, and the trait it does not inherit) is drawn here, and what it inherits is set from its parents. It is 0 periods old and first acts in the next period.",
-      "selected": "reproduction",
-      "agent": "sexualAgent",
-      "agentCount": {
-        "literal": 1
-      },
-      "targets": [
-        "mateShare",
-        "selfShare",
-        "childAge",
-        "childDeathAge",
-        "childSex",
-        "childBegin",
-        "childEndowment",
-        "parentBlue",
-        "tagsDiffer",
-        "placeHere"
-      ]
-    },
-    "agents.sexualAgent.acts.visionOfMateInstead": {
-      "kind": "none",
-      "selected": "birth",
-      "targets": ["blueAndVisionOfMate"]
-    },
-    "agents.sexualAgent.acts.metabolismOfMateInstead": {
-      "kind": "none",
-      "selected": "birth",
-      "targets": ["redAndMetabolismOfMate"]
     },
     "agents.sexualAgent.styles.agentStyle": {
       "kind": "2d",
@@ -119,7 +59,7 @@
           "targets": ["circle"]
         },
         "isRed": {
-          "kind": "none",
+          "kind": "not",
           "selected": "look",
           "targets": ["redColour"]
         },
@@ -141,355 +81,1013 @@
           "function": "graphicFill"
         }
       }
-    }
-  },
-  "add": {
-    "agents.sexualAgent.attributes.tag": {
-      "type": "integer",
-      "size": 11,
-      "min": 0,
-      "max": 1,
-      "default": 0,
-      "label": "Cultural tag",
-      "description": "The cultural tag: 11 bits, each 0 or 1 (legacy CulturalSexualAgent.tag, whose length GAS_III_6 sets to 11). Drawn at random at setup, changed one bit at a time by the neighbours that play the agent, and inherited bit by bit from the parents."
     },
-    "agents.sexualAgent.attributes.blue": {
-      "type": "boolean",
-      "label": "Blue culture",
-      "description": "Whether the agent's culture is blue: more than half of its tag bits are 1 (legacy getMajority, true when more than length / 2 bits, the integer division, are set: 6 of 11). Otherwise its culture is red. Worked out by the derive act cultureOf.",
-      "derived": true,
-      "default": false
-    },
-    "agents.sexualAgent.acts.drawTag": {
-      "kind": "evaluate",
-      "description": "Each bit 0 or 1 with equal chance.",
-      "selected": "initialize",
-      "function": "randomBits",
-      "inputs": [
-        {
-          "attribute": "sexualAgent.tag"
-        }
-      ],
-      "targets": ["setTag"]
-    },
-    "agents.sexualAgent.acts.setTag": {
-      "kind": "set",
-      "selected": "initialize",
-      "attribute": "sexualAgent.tag",
-      "parameter": {
-        "evaluate": "drawTag"
-      }
-    },
-    "agents.sexualAgent.acts.cultureOf": {
-      "kind": "derive",
-      "label": "Blue culture",
-      "description": "Whether more than half of the tag bits are 1.",
-      "attribute": "sexualAgent.blue",
-      "targets": ["setBits"]
-    },
-    "agents.sexualAgent.acts.setBits": {
-      "kind": "evaluate",
-      "description": "How many bits are 1.",
-      "selected": "cultureOf",
-      "function": "sum",
-      "inputs": [
-        {
-          "attribute": "sexualAgent.tag"
-        }
-      ],
-      "targets": ["halfTag"]
-    },
-    "agents.sexualAgent.acts.halfTag": {
-      "kind": "evaluate",
-      "description": "Half the length of the tag, by integer division (5 of 11).",
-      "selected": "cultureOf",
-      "function": "div",
-      "inputs": [
-        {
-          "evaluate": "tagLength"
+    "agents.sexualAgent.acts": {
+      "initialize": {
+        "kind": "initialize",
+        "description": "Setup of each agent, as a sexual agent, then as a cultural one: each bit of its tag is drawn at random (legacy CulturalSexualAgent.initialize, a draw for each bit).",
+        "space": "lattice",
+        "targets": [
+          "findHome",
+          "drawDeathAge",
+          "drawVision",
+          "drawMetabolism",
+          "drawSugar",
+          "drawSex",
+          "drawBegin",
+          "drawTag"
+        ]
+      },
+      "setSugar": {
+        "kind": "set",
+        "selected": "initialize",
+        "attribute": "sexualAgent.sugar",
+        "parameter": {
+          "evaluate": "drawSugar"
         },
-        {
-          "literal": 2
+        "targets": ["keepEndowment"]
+      },
+      "keepEndowment": {
+        "kind": "set",
+        "description": "The initial sugar is the endowment the agent must keep to be fertile.",
+        "selected": "initialize",
+        "attribute": "sexualAgent.initialSugarEndowment",
+        "parameter": {
+          "attribute": "sexualAgent.sugar"
         }
-      ],
-      "targets": ["majority"]
-    },
-    "agents.sexualAgent.acts.tagLength": {
-      "kind": "evaluate",
-      "selected": "cultureOf",
-      "function": "length",
-      "inputs": [
-        {
-          "attribute": "sexualAgent.tag"
-        }
-      ]
-    },
-    "agents.sexualAgent.acts.majority": {
-      "kind": "evaluate",
-      "selected": "cultureOf",
-      "function": "greater",
-      "inputs": [
-        {
-          "evaluate": "setBits"
+      },
+      "drawSex": {
+        "kind": "evaluate",
+        "description": "Female or male, with equal chance.",
+        "selected": "initialize",
+        "function": "randomIs",
+        "targets": ["setSex"]
+      },
+      "setSex": {
+        "kind": "set",
+        "selected": "initialize",
+        "attribute": "sexualAgent.female",
+        "parameter": {
+          "evaluate": "drawSex"
         },
-        {
-          "evaluate": "halfTag"
+        "targets": ["isFemale"]
+      },
+      "isFemale": {
+        "kind": "query",
+        "selected": "initialize",
+        "function": "equal",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.female"
+          },
+          {
+            "constant": "true"
+          }
+        ],
+        "targets": ["drawFemaleEnd", "isMale"]
+      },
+      "drawFemaleEnd": {
+        "kind": "evaluate",
+        "description": "A female is fertile up to an age from 40 to 50.",
+        "selected": "initialize",
+        "function": "randomInRange",
+        "inputs": [
+          {
+            "literal": 40
+          },
+          {
+            "literal": 50
+          }
+        ],
+        "targets": ["setFemaleEnd"]
+      },
+      "setFemaleEnd": {
+        "kind": "set",
+        "selected": "initialize",
+        "attribute": "sexualAgent.endReproductionAge",
+        "parameter": {
+          "evaluate": "drawFemaleEnd"
         }
-      ]
-    },
-    "agents.sexualAgent.acts.parentBlue": {
-      "kind": "query",
-      "description": "The first parent's culture is blue: the child inherits vision.",
-      "selected": "birth",
-      "function": "equal",
-      "inputs": [
-        {
-          "attribute": "sexualAgent.blue",
+      },
+      "isMale": {
+        "kind": "not",
+        "selected": "initialize",
+        "targets": ["drawMaleEnd"]
+      },
+      "drawMaleEnd": {
+        "kind": "evaluate",
+        "description": "A male is fertile up to an age from 50 to 60.",
+        "selected": "initialize",
+        "function": "randomInRange",
+        "inputs": [
+          {
+            "literal": 50
+          },
+          {
+            "literal": 60
+          }
+        ],
+        "targets": ["setMaleEnd"]
+      },
+      "setMaleEnd": {
+        "kind": "set",
+        "selected": "initialize",
+        "attribute": "sexualAgent.endReproductionAge",
+        "parameter": {
+          "evaluate": "drawMaleEnd"
+        }
+      },
+      "drawBegin": {
+        "kind": "evaluate",
+        "description": "Fertile from an age from 12 to 15.",
+        "selected": "initialize",
+        "function": "randomInRange",
+        "inputs": [
+          {
+            "literal": 12
+          },
+          {
+            "literal": 15
+          }
+        ],
+        "targets": ["setBegin"]
+      },
+      "setBegin": {
+        "kind": "set",
+        "selected": "initialize",
+        "attribute": "sexualAgent.beginReproductionAge",
+        "parameter": {
+          "evaluate": "drawBegin"
+        }
+      },
+      "reproduction": {
+        "kind": "rule",
+        "description": "Cultural reproduction (legacy CulturalReproduction, 'Cultural Reproduction', in GAS_III_6): as the promiscuous reproduction of III-2, but what the child inherits depends on the first parent's culture, and it inherits the parents' tags. If that parent's culture is blue, the child takes its vision from one parent and draws its sugar metabolism afresh; if red, it takes its metabolism from one parent and draws its vision. Each bit of its tag is the parents' bit where they agree, and random where they differ. The legacy rule visits the neighbours in a random order; here they are taken in the order of the lattice's neighbourhood.",
+        "space": "lattice",
+        "targets": ["mates"]
+      },
+      "mates": {
+        "kind": "select",
+        "description": "The mates: every neighbouring agent of the other sex that is fertile.",
+        "selected": "reproduction",
+        "agent": "sexualAgent",
+        "space": "lattice",
+        "targets": ["stillRich", "stillOldEnough", "stillYoungEnough"],
+        "where": [
+          {
+            "function": "neighbor"
+          },
+          {
+            "function": "different",
+            "inputs": [
+              {
+                "attribute": "sexualAgent.female",
+                "selected": "mates"
+              },
+              {
+                "attribute": "sexualAgent.female",
+                "selected": "reproduction"
+              }
+            ]
+          },
+          {
+            "function": "greaterorEqual",
+            "inputs": [
+              {
+                "attribute": "sexualAgent.sugar",
+                "selected": "mates"
+              },
+              {
+                "attribute": "sexualAgent.initialSugarEndowment",
+                "selected": "mates"
+              }
+            ]
+          },
+          {
+            "function": "greaterorEqual",
+            "inputs": [
+              {
+                "attribute": "sexualAgent.age",
+                "selected": "mates"
+              },
+              {
+                "attribute": "sexualAgent.beginReproductionAge",
+                "selected": "mates"
+              }
+            ]
+          },
+          {
+            "function": "lesserorEqual",
+            "inputs": [
+              {
+                "attribute": "sexualAgent.age",
+                "selected": "mates"
+              },
+              {
+                "attribute": "sexualAgent.endReproductionAge",
+                "selected": "mates"
+              }
+            ]
+          }
+        ],
+        "take": "all"
+      },
+      "stillRich": {
+        "kind": "query",
+        "description": "The agent still holds its endowment: each child costs it sugar, so this is asked again for each mate.",
+        "selected": "reproduction",
+        "function": "greaterorEqual",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.sugar",
+            "selected": "reproduction"
+          },
+          {
+            "attribute": "sexualAgent.initialSugarEndowment",
+            "selected": "reproduction"
+          }
+        ],
+        "targets": ["stillFertile"]
+      },
+      "stillOldEnough": {
+        "kind": "query",
+        "selected": "reproduction",
+        "function": "greaterorEqual",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.age",
+            "selected": "reproduction"
+          },
+          {
+            "attribute": "sexualAgent.beginReproductionAge",
+            "selected": "reproduction"
+          }
+        ],
+        "targets": ["stillFertile"]
+      },
+      "stillYoungEnough": {
+        "kind": "query",
+        "selected": "reproduction",
+        "function": "lesserorEqual",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.age",
+            "selected": "reproduction"
+          },
+          {
+            "attribute": "sexualAgent.endReproductionAge",
+            "selected": "reproduction"
+          }
+        ],
+        "targets": ["stillFertile"]
+      },
+      "stillFertile": {
+        "kind": "and",
+        "description": "The agent is fertile itself; the legacy rule stops at the first mate for which it is not.",
+        "selected": "reproduction",
+        "targets": ["roomHere"]
+      },
+      "roomHere": {
+        "kind": "select",
+        "description": "Whether the agent has a free cell around it for the child (Ascape's isNeighborAvailable).",
+        "selected": "reproduction",
+        "agent": "sugarCell",
+        "space": "lattice",
+        "targets": ["birth"],
+        "where": [
+          {
+            "function": "neighbor"
+          },
+          {
+            "function": "available"
+          }
+        ],
+        "else": ["roomThere"]
+      },
+      "roomThere": {
+        "kind": "select",
+        "description": "Whether the mate has a free cell around it.",
+        "selected": "mates",
+        "agent": "sugarCell",
+        "space": "lattice",
+        "targets": ["birth"],
+        "where": [
+          {
+            "function": "neighbor"
+          },
+          {
+            "function": "available"
+          }
+        ]
+      },
+      "birth": {
+        "kind": "create",
+        "description": "The child, a new cultural agent, made when either parent has a free cell around it, as the legacy rule asks first. Created agents do not run the Initialize act, so what the legacy child draws as a new agent (death age, sex, the ages it is fertile between, its endowment, and the trait it does not inherit) is drawn here, and what it inherits is set from its parents. It is 0 periods old and first acts in the next period.",
+        "selected": "reproduction",
+        "agent": "sexualAgent",
+        "agentCount": {
+          "literal": 1
+        },
+        "targets": [
+          "mateShare",
+          "selfShare",
+          "childAge",
+          "childDeathAge",
+          "childSex",
+          "childBegin",
+          "childEndowment",
+          "parentBlue",
+          "tagsDiffer",
+          "placeHere"
+        ]
+      },
+      "mateShare": {
+        "kind": "evaluate",
+        "description": "The mate's share: 5 sugar, or what it has (legacy getContributionToChild).",
+        "selected": "birth",
+        "function": "min",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.sugar",
+            "selected": "mates"
+          },
+          {
+            "literal": 5,
+            "type": "real"
+          }
+        ],
+        "targets": ["mateLeft", "childSugar"]
+      },
+      "childSugar": {
+        "kind": "set",
+        "description": "The child's sugar is the mate's share. Kept legacy behaviour: each parent's share is set as the child's sugar in turn, so the second, the mate's, overwrites the first, and the agent's own share is lost.",
+        "selected": "birth",
+        "attribute": "sexualAgent.sugar",
+        "parameter": {
+          "evaluate": "mateShare"
+        }
+      },
+      "mateLeft": {
+        "kind": "evaluate",
+        "selected": "birth",
+        "function": "sub",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.sugar",
+            "selected": "mates"
+          },
+          {
+            "evaluate": "mateShare"
+          }
+        ],
+        "targets": ["matePays"]
+      },
+      "matePays": {
+        "kind": "set",
+        "description": "The mate gives its share.",
+        "selected": "mates",
+        "attribute": "sexualAgent.sugar",
+        "parameter": {
+          "evaluate": "mateLeft"
+        }
+      },
+      "selfShare": {
+        "kind": "evaluate",
+        "description": "The agent's own share: 5 sugar, or what it has.",
+        "selected": "birth",
+        "function": "min",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.sugar",
+            "selected": "reproduction"
+          },
+          {
+            "literal": 5,
+            "type": "real"
+          }
+        ],
+        "targets": ["selfLeft"]
+      },
+      "selfLeft": {
+        "kind": "evaluate",
+        "selected": "birth",
+        "function": "sub",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.sugar",
+            "selected": "reproduction"
+          },
+          {
+            "evaluate": "selfShare"
+          }
+        ],
+        "targets": ["selfPays"]
+      },
+      "selfPays": {
+        "kind": "set",
+        "description": "The agent gives its share too, though the child does not keep it.",
+        "selected": "reproduction",
+        "attribute": "sexualAgent.sugar",
+        "parameter": {
+          "evaluate": "selfLeft"
+        }
+      },
+      "childAge": {
+        "kind": "set",
+        "selected": "birth",
+        "attribute": "sexualAgent.age",
+        "parameter": {
+          "literal": 0
+        }
+      },
+      "childDeathAge": {
+        "kind": "evaluate",
+        "description": "The death age, drawn as at setup.",
+        "selected": "birth",
+        "function": "randomInRange",
+        "inputs": [
+          {
+            "attribute": "minDeathAge"
+          },
+          {
+            "attribute": "maxDeathAge"
+          }
+        ],
+        "targets": ["setChildDeathAge"]
+      },
+      "setChildDeathAge": {
+        "kind": "set",
+        "selected": "birth",
+        "attribute": "sexualAgent.deathAge",
+        "parameter": {
+          "evaluate": "childDeathAge"
+        }
+      },
+      "childSex": {
+        "kind": "evaluate",
+        "selected": "birth",
+        "function": "randomIs",
+        "targets": ["setChildSex"]
+      },
+      "setChildSex": {
+        "kind": "set",
+        "selected": "birth",
+        "attribute": "sexualAgent.female",
+        "parameter": {
+          "evaluate": "childSex"
+        },
+        "targets": ["childIsFemale"]
+      },
+      "childIsFemale": {
+        "kind": "query",
+        "selected": "birth",
+        "function": "equal",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.female",
+            "selected": "birth"
+          },
+          {
+            "constant": "true"
+          }
+        ],
+        "targets": ["childFemaleEnd", "childIsMale"]
+      },
+      "childFemaleEnd": {
+        "kind": "evaluate",
+        "selected": "birth",
+        "function": "randomInRange",
+        "inputs": [
+          {
+            "literal": 40
+          },
+          {
+            "literal": 50
+          }
+        ],
+        "targets": ["setChildFemaleEnd"]
+      },
+      "setChildFemaleEnd": {
+        "kind": "set",
+        "selected": "birth",
+        "attribute": "sexualAgent.endReproductionAge",
+        "parameter": {
+          "evaluate": "childFemaleEnd"
+        }
+      },
+      "childIsMale": {
+        "kind": "not",
+        "selected": "birth",
+        "targets": ["childMaleEnd"]
+      },
+      "childMaleEnd": {
+        "kind": "evaluate",
+        "selected": "birth",
+        "function": "randomInRange",
+        "inputs": [
+          {
+            "literal": 50
+          },
+          {
+            "literal": 60
+          }
+        ],
+        "targets": ["setChildMaleEnd"]
+      },
+      "setChildMaleEnd": {
+        "kind": "set",
+        "selected": "birth",
+        "attribute": "sexualAgent.endReproductionAge",
+        "parameter": {
+          "evaluate": "childMaleEnd"
+        }
+      },
+      "childBegin": {
+        "kind": "evaluate",
+        "selected": "birth",
+        "function": "randomInRange",
+        "inputs": [
+          {
+            "literal": 12
+          },
+          {
+            "literal": 15
+          }
+        ],
+        "targets": ["setChildBegin"]
+      },
+      "setChildBegin": {
+        "kind": "set",
+        "selected": "birth",
+        "attribute": "sexualAgent.beginReproductionAge",
+        "parameter": {
+          "evaluate": "childBegin"
+        }
+      },
+      "childEndowment": {
+        "kind": "evaluate",
+        "description": "The endowment the child must keep to be fertile: a draw of initial sugar, as the legacy child draws one.",
+        "selected": "birth",
+        "function": "randomInRange",
+        "inputs": [
+          {
+            "attribute": "minInitialSugar"
+          },
+          {
+            "attribute": "maxInitialSugar"
+          }
+        ],
+        "targets": ["setChildEndowment"]
+      },
+      "setChildEndowment": {
+        "kind": "set",
+        "selected": "birth",
+        "attribute": "sexualAgent.initialSugarEndowment",
+        "parameter": {
+          "evaluate": "childEndowment"
+        }
+      },
+      "visionOfSelf": {
+        "kind": "set",
+        "selected": "birth",
+        "attribute": "sexualAgent.vision",
+        "parameter": {
+          "attribute": "sexualAgent.vision",
           "selected": "reproduction"
-        },
-        {
-          "constant": "true"
         }
-      ],
-      "targets": ["visionCoin", "freshMetabolism", "parentRed", "blueAndVisionOfMate"]
-    },
-    "agents.sexualAgent.acts.parentRed": {
-      "kind": "none",
-      "description": "The first parent's culture is red: the child inherits sugar metabolism.",
-      "selected": "birth",
-      "targets": ["metabolismCoin", "freshVision", "redAndMetabolismOfMate"]
-    },
-    "agents.sexualAgent.acts.visionCoin": {
-      "kind": "query",
-      "description": "The child's vision is one parent's, either with equal chance.",
-      "selected": "birth",
-      "function": "randomIs",
-      "targets": ["visionOfSelf", "visionOfMateInstead"]
-    },
-    "agents.sexualAgent.acts.blueAndVisionOfMate": {
-      "kind": "all",
-      "description": "The mate's vision, when the first parent is blue and the coin did not choose it.",
-      "selected": "birth",
-      "targets": ["visionOfMate"]
-    },
-    "agents.sexualAgent.acts.freshMetabolism": {
-      "kind": "evaluate",
-      "description": "The sugar metabolism is drawn as at setup, as the legacy child keeps the one it drew as a new agent.",
-      "selected": "birth",
-      "function": "randomInRange",
-      "inputs": [
-        {
-          "attribute": "minSugarMetabolism"
-        },
-        {
-          "attribute": "maxSugarMetabolism"
-        }
-      ],
-      "targets": ["setFreshMetabolism"]
-    },
-    "agents.sexualAgent.acts.setFreshMetabolism": {
-      "kind": "set",
-      "selected": "birth",
-      "attribute": "sexualAgent.sugarMetabolism",
-      "parameter": {
-        "evaluate": "freshMetabolism"
-      }
-    },
-    "agents.sexualAgent.acts.metabolismCoin": {
-      "kind": "query",
-      "description": "The child's sugar metabolism is one parent's, either with equal chance.",
-      "selected": "birth",
-      "function": "randomIs",
-      "targets": ["metabolismOfSelf", "metabolismOfMateInstead"]
-    },
-    "agents.sexualAgent.acts.redAndMetabolismOfMate": {
-      "kind": "all",
-      "description": "The mate's metabolism, when the first parent is red and the coin did not choose it.",
-      "selected": "birth",
-      "targets": ["metabolismOfMate"]
-    },
-    "agents.sexualAgent.acts.freshVision": {
-      "kind": "evaluate",
-      "description": "The vision is drawn as at setup.",
-      "selected": "birth",
-      "function": "randomInRange",
-      "inputs": [
-        {
-          "attribute": "minVision"
-        },
-        {
-          "attribute": "maxVision"
-        }
-      ],
-      "targets": ["setFreshVision"]
-    },
-    "agents.sexualAgent.acts.setFreshVision": {
-      "kind": "set",
-      "selected": "birth",
-      "attribute": "sexualAgent.vision",
-      "parameter": {
-        "evaluate": "freshVision"
-      }
-    },
-    "agents.sexualAgent.acts.tagsDiffer": {
-      "kind": "evaluate",
-      "description": "For each bit, the agent's less the mate's: 0 where they agree.",
-      "selected": "birth",
-      "function": "sub",
-      "inputs": [
-        {
-          "attribute": "sexualAgent.tag",
-          "selected": "reproduction"
-        },
-        {
-          "attribute": "sexualAgent.tag",
+      },
+      "visionOfMateInstead": {
+        "kind": "not",
+        "selected": "birth",
+        "targets": ["blueAndVisionOfMate"]
+      },
+      "visionOfMate": {
+        "kind": "set",
+        "selected": "birth",
+        "attribute": "sexualAgent.vision",
+        "parameter": {
+          "attribute": "sexualAgent.vision",
           "selected": "mates"
         }
-      ],
-      "targets": ["tagCoins"]
-    },
-    "agents.sexualAgent.acts.tagCoins": {
-      "kind": "evaluate",
-      "description": "A coin for each bit.",
-      "selected": "birth",
-      "function": "randomBits",
-      "inputs": [
-        {
-          "attribute": "sexualAgent.tag",
+      },
+      "metabolismOfSelf": {
+        "kind": "set",
+        "selected": "birth",
+        "attribute": "sexualAgent.sugarMetabolism",
+        "parameter": {
+          "attribute": "sexualAgent.sugarMetabolism",
           "selected": "reproduction"
         }
-      ],
-      "targets": ["fromSelf"]
-    },
-    "agents.sexualAgent.acts.fromSelf": {
-      "kind": "evaluate",
-      "selected": "birth",
-      "function": "mul",
-      "inputs": [
-        {
-          "evaluate": "tagsDiffer"
-        },
-        {
-          "evaluate": "tagCoins"
-        }
-      ],
-      "targets": ["childTag"]
-    },
-    "agents.sexualAgent.acts.childTag": {
-      "kind": "evaluate",
-      "description": "Each bit is the mate's, or the agent's where the coin says so: the parents' bit where they agree, and either at random where they differ, which is a random bit (the legacy rule draws one).",
-      "selected": "birth",
-      "function": "add",
-      "inputs": [
-        {
-          "attribute": "sexualAgent.tag",
+      },
+      "metabolismOfMateInstead": {
+        "kind": "not",
+        "selected": "birth",
+        "targets": ["redAndMetabolismOfMate"]
+      },
+      "metabolismOfMate": {
+        "kind": "set",
+        "selected": "birth",
+        "attribute": "sexualAgent.sugarMetabolism",
+        "parameter": {
+          "attribute": "sexualAgent.sugarMetabolism",
           "selected": "mates"
-        },
-        {
-          "evaluate": "fromSelf"
         }
-      ],
-      "targets": ["setChildTag"]
-    },
-    "agents.sexualAgent.acts.setChildTag": {
-      "kind": "set",
-      "selected": "birth",
-      "attribute": "sexualAgent.tag",
-      "parameter": {
-        "evaluate": "childTag"
-      }
-    },
-    "agents.sexualAgent.acts.play": {
-      "kind": "rule",
-      "description": "Play Neighbors (legacy PLAY_NEIGHBORS_RULE and CulturalSexualAgent.play): for each neighbouring agent, in the order of the lattice's neighbourhood, the agent picks a bit of the tag at random and sets the neighbour's bit there to its own.",
-      "space": "lattice",
-      "targets": ["playmates"]
-    },
-    "agents.sexualAgent.acts.playmates": {
-      "kind": "select",
-      "description": "Every neighbouring agent.",
-      "selected": "play",
-      "agent": "sexualAgent",
-      "space": "lattice",
-      "targets": ["playNear"]
-    },
-    "agents.sexualAgent.acts.playNear": {
-      "kind": "query",
-      "selected": "playmates",
-      "function": "neighbor",
-      "targets": ["playEach"]
-    },
-    "agents.sexualAgent.acts.playEach": {
-      "kind": "query",
-      "selected": "playmates",
-      "function": "all",
-      "targets": ["ownTagLength"]
-    },
-    "agents.sexualAgent.acts.ownTagLength": {
-      "kind": "evaluate",
-      "selected": "playmates",
-      "function": "length",
-      "inputs": [
-        {
-          "attribute": "sexualAgent.tag",
-          "selected": "play"
+      },
+      "placeHere": {
+        "kind": "select",
+        "description": "The child's cell: a free cell around the agent, one at random (Ascape's findRandomAvailableNeighbor), as the legacy rule prefers the agent's own cells.",
+        "selected": "reproduction",
+        "agent": "sugarCell",
+        "space": "lattice",
+        "targets": ["arriveHere"],
+        "where": [
+          {
+            "function": "neighbor"
+          },
+          {
+            "function": "available"
+          }
+        ],
+        "else": ["placeThere"]
+      },
+      "arriveHere": {
+        "kind": "move",
+        "description": "The child takes the free cell by the agent.",
+        "selected": "birth",
+        "destination": "placeHere"
+      },
+      "placeThere": {
+        "kind": "select",
+        "description": "A free cell around the mate, one at random.",
+        "selected": "mates",
+        "agent": "sugarCell",
+        "space": "lattice",
+        "targets": ["arriveThere"],
+        "where": [
+          {
+            "function": "neighbor"
+          },
+          {
+            "function": "available"
+          }
+        ]
+      },
+      "arriveThere": {
+        "kind": "move",
+        "description": "The child takes the free cell by the mate.",
+        "selected": "birth",
+        "destination": "placeThere"
+      },
+      "death": {
+        "kind": "rule",
+        "description": "Death Starvation (legacy DEATH_STARVATION_RULE): the agent dies when it has no sugar left. GAS_III_6 has no death of old age, though agents still draw a death age.",
+        "targets": ["noSugar"]
+      },
+      "noSugar": {
+        "kind": "query",
+        "description": "True when the agent's sugar is zero or less.",
+        "selected": "death",
+        "function": "lesserorEqual",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.sugar"
+          },
+          {
+            "constant": "zero"
+          }
+        ],
+        "targets": ["dies"]
+      },
+      "dies": {
+        "kind": "die",
+        "description": "The agent dies and its cell is free.",
+        "selected": "death"
+      },
+      "drawTag": {
+        "kind": "evaluate",
+        "description": "Each bit 0 or 1 with equal chance.",
+        "selected": "initialize",
+        "function": "randomBits",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.tag"
+          }
+        ],
+        "targets": ["setTag"]
+      },
+      "setTag": {
+        "kind": "set",
+        "selected": "initialize",
+        "attribute": "sexualAgent.tag",
+        "parameter": {
+          "evaluate": "drawTag"
         }
-      ],
-      "targets": ["position"]
-    },
-    "agents.sexualAgent.acts.position": {
-      "kind": "evaluate",
-      "description": "A place in the tag, at random, for each neighbour.",
-      "selected": "playmates",
-      "function": "randomToLimit",
-      "inputs": [
-        {
-          "evaluate": "ownTagLength"
+      },
+      "cultureOf": {
+        "kind": "derive",
+        "label": "Blue culture",
+        "description": "Whether more than half of the tag bits are 1.",
+        "attribute": "sexualAgent.blue",
+        "value": {
+          "evaluate": "majority"
         }
-      ],
-      "targets": ["ownBit"]
-    },
-    "agents.sexualAgent.acts.ownBit": {
-      "kind": "evaluate",
-      "description": "The agent's own bit there.",
-      "selected": "playmates",
-      "function": "item",
-      "inputs": [
-        {
-          "attribute": "sexualAgent.tag",
-          "selected": "play"
-        },
-        {
-          "evaluate": "position"
+      },
+      "setBits": {
+        "kind": "evaluate",
+        "description": "How many bits are 1.",
+        "selected": "cultureOf",
+        "function": "total",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.tag"
+          }
+        ]
+      },
+      "halfTag": {
+        "kind": "evaluate",
+        "description": "Half the length of the tag, by integer division (5 of 11).",
+        "selected": "cultureOf",
+        "function": "div",
+        "inputs": [
+          {
+            "evaluate": "tagLength"
+          },
+          {
+            "literal": 2
+          }
+        ]
+      },
+      "tagLength": {
+        "kind": "evaluate",
+        "selected": "cultureOf",
+        "function": "length",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.tag"
+          }
+        ]
+      },
+      "majority": {
+        "kind": "evaluate",
+        "selected": "cultureOf",
+        "function": "greater",
+        "inputs": [
+          {
+            "evaluate": "setBits"
+          },
+          {
+            "evaluate": "halfTag"
+          }
+        ]
+      },
+      "parentBlue": {
+        "kind": "query",
+        "description": "The first parent's culture is blue: the child inherits vision.",
+        "selected": "birth",
+        "function": "equal",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.blue",
+            "selected": "reproduction"
+          },
+          {
+            "constant": "true"
+          }
+        ],
+        "targets": ["visionCoin", "freshMetabolism", "parentRed", "blueAndVisionOfMate"]
+      },
+      "parentRed": {
+        "kind": "not",
+        "description": "The first parent's culture is red: the child inherits sugar metabolism.",
+        "selected": "birth",
+        "targets": ["metabolismCoin", "freshVision", "redAndMetabolismOfMate"]
+      },
+      "visionCoin": {
+        "kind": "query",
+        "description": "The child's vision is one parent's, either with equal chance.",
+        "selected": "birth",
+        "function": "randomIs",
+        "targets": ["visionOfSelf", "visionOfMateInstead"]
+      },
+      "blueAndVisionOfMate": {
+        "kind": "and",
+        "description": "The mate's vision, when the first parent is blue and the coin did not choose it.",
+        "selected": "birth",
+        "targets": ["visionOfMate"]
+      },
+      "freshMetabolism": {
+        "kind": "evaluate",
+        "description": "The sugar metabolism is drawn as at setup, as the legacy child keeps the one it drew as a new agent.",
+        "selected": "birth",
+        "function": "randomInRange",
+        "inputs": [
+          {
+            "attribute": "minSugarMetabolism"
+          },
+          {
+            "attribute": "maxSugarMetabolism"
+          }
+        ],
+        "targets": ["setFreshMetabolism"]
+      },
+      "setFreshMetabolism": {
+        "kind": "set",
+        "selected": "birth",
+        "attribute": "sexualAgent.sugarMetabolism",
+        "parameter": {
+          "evaluate": "freshMetabolism"
         }
-      ],
-      "targets": ["taught"]
-    },
-    "agents.sexualAgent.acts.taught": {
-      "kind": "evaluate",
-      "description": "The neighbour's tag with that bit set to the agent's.",
-      "selected": "playmates",
-      "function": "setItem",
-      "inputs": [
-        {
-          "attribute": "sexualAgent.tag",
-          "selected": "playmates"
-        },
-        {
-          "evaluate": "position"
-        },
-        {
-          "evaluate": "ownBit"
+      },
+      "metabolismCoin": {
+        "kind": "query",
+        "description": "The child's sugar metabolism is one parent's, either with equal chance.",
+        "selected": "birth",
+        "function": "randomIs",
+        "targets": ["metabolismOfSelf", "metabolismOfMateInstead"]
+      },
+      "redAndMetabolismOfMate": {
+        "kind": "and",
+        "description": "The mate's metabolism, when the first parent is red and the coin did not choose it.",
+        "selected": "birth",
+        "targets": ["metabolismOfMate"]
+      },
+      "freshVision": {
+        "kind": "evaluate",
+        "description": "The vision is drawn as at setup.",
+        "selected": "birth",
+        "function": "randomInRange",
+        "inputs": [
+          {
+            "attribute": "minVision"
+          },
+          {
+            "attribute": "maxVision"
+          }
+        ],
+        "targets": ["setFreshVision"]
+      },
+      "setFreshVision": {
+        "kind": "set",
+        "selected": "birth",
+        "attribute": "sexualAgent.vision",
+        "parameter": {
+          "evaluate": "freshVision"
         }
-      ],
-      "targets": ["learns"]
-    },
-    "agents.sexualAgent.acts.learns": {
-      "kind": "set",
-      "selected": "playmates",
-      "attribute": "sexualAgent.tag",
-      "parameter": {
-        "evaluate": "taught"
+      },
+      "tagsDiffer": {
+        "kind": "evaluate",
+        "description": "For each bit, the agent's less the mate's: 0 where they agree.",
+        "selected": "birth",
+        "function": "sub",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.tag",
+            "selected": "reproduction"
+          },
+          {
+            "attribute": "sexualAgent.tag",
+            "selected": "mates"
+          }
+        ],
+        "targets": ["tagCoins"]
+      },
+      "tagCoins": {
+        "kind": "evaluate",
+        "description": "A coin for each bit.",
+        "selected": "birth",
+        "function": "randomBits",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.tag",
+            "selected": "reproduction"
+          }
+        ],
+        "targets": ["fromSelf"]
+      },
+      "fromSelf": {
+        "kind": "evaluate",
+        "selected": "birth",
+        "function": "mul",
+        "inputs": [
+          {
+            "evaluate": "tagsDiffer"
+          },
+          {
+            "evaluate": "tagCoins"
+          }
+        ],
+        "targets": ["childTag"]
+      },
+      "childTag": {
+        "kind": "evaluate",
+        "description": "Each bit is the mate's, or the agent's where the coin says so: the parents' bit where they agree, and either at random where they differ, which is a random bit (the legacy rule draws one).",
+        "selected": "birth",
+        "function": "add",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.tag",
+            "selected": "mates"
+          },
+          {
+            "evaluate": "fromSelf"
+          }
+        ],
+        "targets": ["setChildTag"]
+      },
+      "setChildTag": {
+        "kind": "set",
+        "selected": "birth",
+        "attribute": "sexualAgent.tag",
+        "parameter": {
+          "evaluate": "childTag"
+        }
+      },
+      "play": {
+        "kind": "rule",
+        "description": "Play Neighbors (legacy PLAY_NEIGHBORS_RULE and CulturalSexualAgent.play): for each neighbouring agent, in the order of the lattice's neighbourhood, the agent picks a bit of the tag at random and sets the neighbour's bit there to its own.",
+        "space": "lattice",
+        "targets": ["playmates"]
+      },
+      "playmates": {
+        "kind": "select",
+        "description": "Every neighbouring agent.",
+        "selected": "play",
+        "agent": "sexualAgent",
+        "space": "lattice",
+        "targets": ["ownTagLength"],
+        "where": [
+          {
+            "function": "neighbor"
+          }
+        ],
+        "take": "all"
+      },
+      "ownTagLength": {
+        "kind": "evaluate",
+        "selected": "playmates",
+        "function": "length",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.tag",
+            "selected": "play"
+          }
+        ],
+        "targets": ["position"]
+      },
+      "position": {
+        "kind": "evaluate",
+        "description": "A place in the tag, at random, for each neighbour.",
+        "selected": "playmates",
+        "function": "randomToLimit",
+        "inputs": [
+          {
+            "evaluate": "ownTagLength"
+          }
+        ],
+        "targets": ["ownBit"]
+      },
+      "ownBit": {
+        "kind": "evaluate",
+        "description": "The agent's own bit there.",
+        "selected": "playmates",
+        "function": "item",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.tag",
+            "selected": "play"
+          },
+          {
+            "evaluate": "position"
+          }
+        ],
+        "targets": ["taught"]
+      },
+      "taught": {
+        "kind": "evaluate",
+        "description": "The neighbour's tag with that bit set to the agent's.",
+        "selected": "playmates",
+        "function": "setItem",
+        "inputs": [
+          {
+            "attribute": "sexualAgent.tag",
+            "selected": "playmates"
+          },
+          {
+            "evaluate": "position"
+          },
+          {
+            "evaluate": "ownBit"
+          }
+        ],
+        "targets": ["learns"]
+      },
+      "learns": {
+        "kind": "set",
+        "selected": "playmates",
+        "attribute": "sexualAgent.tag",
+        "parameter": {
+          "evaluate": "taught"
+        }
       }
     }
   }

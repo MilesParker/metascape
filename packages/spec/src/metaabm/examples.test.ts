@@ -72,33 +72,6 @@ describe('the Escape examples', () => {
     });
   });
 
-  it('keep every act of the models but those that build spaces', () => {
-    const count = (text: string) =>
-      (text.match(/<members /g) ?? []).length -
-      (text.match(/<members xsi:type="act:ABuild(Grid|Space|Network|Geography)"/g) ?? []).length;
-    const acts = (model: unknown): number => {
-      let n = 0;
-      const visit = (value: unknown) => {
-        if (value && typeof value === 'object') {
-          // An agent's or style's acts, and the members of each group.
-          const { acts, members } = value as {
-            acts?: Record<string, unknown>;
-            members?: Record<string, unknown>;
-          };
-          if (acts) n += Object.keys(acts).length;
-          if (members) n += Object.keys(members).length;
-          Object.values(value).forEach(visit);
-        }
-      };
-      visit(model);
-      return n;
-    };
-    for (const name of escape) {
-      const text = readAmp(`${name}.metaabm`);
-      expect(acts(translateMetaabm(text).model), name).toBe(count(text));
-    }
-  });
-
   it('keep the text of labels, plural labels and descriptions as they are', () => {
     const model = translateMetaabm(readAmp('StupidModel1.metaabm')).model!;
     expect(model.agents?.['bug']?.acts?.['bugRule']).toMatchObject({
@@ -216,7 +189,7 @@ describe('the AMF test models', () => {
       occupants: ['basicMovementAgent', 'networkAgent'],
     });
     // Nine acts moved to the agent whose flow they are on, and two acts that build spaces.
-    expect(diagnostics.filter((d) => d.kind === 'moved')).toHaveLength(11);
+    expect(diagnostics.filter((d) => d.kind === 'moved' && d.path !== '/')).toHaveLength(11);
     expect(model?.agents?.['basicMovementAgent']?.acts?.['goalinArea2']).toBeDefined();
     expect(model?.agents?.['networkAgent']?.acts?.['goalinArea2']).toBeUndefined();
   });

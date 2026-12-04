@@ -98,9 +98,8 @@ function scopesOf(layout: ActLayout): {
   for (const act of placed) {
     const node = act.node;
     if (node.role !== 'select' && node.role !== 'create') continue;
-    const members = node.region
-      ? placed.filter((other) => node.region!.members.has(other.node))
-      : [act];
+    // A select holds its conditions, so its scope is the select itself.
+    const members = [act];
     const box = (list: readonly PlacedAct[]) => {
       const x = Math.min(...list.map((m) => m.x)) - REGION_PAD.x;
       const y = Math.min(...list.map((m) => m.y)) - REGION_PAD.top;
@@ -142,22 +141,21 @@ function scopesOf(layout: ActLayout): {
       label: node.act.label ?? node.id,
       boxes: intruded ? members.map((member) => box([member])) : [hull],
     });
-    for (const exit of node.region?.exits ?? []) {
-      for (const target of exit.node.targets) {
-        if (node.region!.members.has(target)) continue;
-        const line = layout.lines.find((l) => l.from === exit.node && l.to === target);
-        if (!line) continue;
-        const [x, y] = line.points[0]!;
-        // Lines that leave together are marked once.
-        if (marks.some((m) => m.x === x && m.y === y + REGION_PAD.bottom)) continue;
-        marks.push({
-          x,
-          y: y + REGION_PAD.bottom,
-          text: CHOICE_WORDS[exit.cardinality],
-          colour,
-          title: CHOICE_TITLES[exit.cardinality],
-        });
-      }
+    const cardinality = node.selection?.cardinality;
+    if (!cardinality) continue;
+    for (const target of node.targets) {
+      const line = layout.lines.find((l) => l.from === node && l.to === target);
+      if (!line) continue;
+      const [x, y] = line.points[0]!;
+      // Lines that leave together are marked once.
+      if (marks.some((m) => m.x === x && m.y === y + REGION_PAD.bottom)) continue;
+      marks.push({
+        x,
+        y: y + REGION_PAD.bottom,
+        text: CHOICE_WORDS[cardinality],
+        colour,
+        title: CHOICE_TITLES[cardinality],
+      });
     }
   }
   return { scopes, marks };
@@ -550,29 +548,29 @@ function Block({
         </button>
         {/* Every block names the agent it acts on. */}
         {selectionEditable ? (
-            <button
-              type="button"
-              className={cn(selectionClass, 'hover:bg-line/50')}
-              title={selectionTitle}
-              {...pointerOn(hover, selectionKey)}
-              onClick={(event) => {
-                event.stopPropagation();
-                onSelect(key);
-                actions.onArm(`${node.id}/selected`);
-                onSelectionEdit(event.currentTarget);
-              }}
-            >
-              {selectionLabel}
-            </button>
-          ) : (
-            <span
-              className={selectionClass}
-              title={selectionTitle}
-              {...pointerOn(hover, selectionKey)}
-            >
-              {selectionLabel}
-            </span>
-          )}
+          <button
+            type="button"
+            className={cn(selectionClass, 'hover:bg-line/50')}
+            title={selectionTitle}
+            {...pointerOn(hover, selectionKey)}
+            onClick={(event) => {
+              event.stopPropagation();
+              onSelect(key);
+              actions.onArm(`${node.id}/selected`);
+              onSelectionEdit(event.currentTarget);
+            }}
+          >
+            {selectionLabel}
+          </button>
+        ) : (
+          <span
+            className={selectionClass}
+            title={selectionTitle}
+            {...pointerOn(hover, selectionKey)}
+          >
+            {selectionLabel}
+          </span>
+        )}
       </div>
       {reading.note && (
         <div

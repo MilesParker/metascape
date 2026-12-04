@@ -3,11 +3,13 @@
 // The checker for the mscape model, which is derived from the
 // MetaABM metamodel (see ./types.ts for its provenance).
 import { coreLibrary } from './core-library';
+import { cardinalityOf } from './flow-graph';
 import {
-  declaredResultType,
   elementType,
+  isCondition,
   isLiftable,
   isVectorType,
+  resultType as functionResultType,
   vectorOf,
   type VectorType,
 } from './functions';
@@ -36,6 +38,7 @@ import {
   type PrototypeType,
   type RootAct,
   type Scape,
+  type SelectAct,
   type SelectLikeAct,
   type Space,
   type SpaceRef,
@@ -223,15 +226,7 @@ function indexLibrary(library: Library): LibraryIndex {
   return { functions, constants, diagnostics };
 }
 
-/** The query functions that set a selection's cardinality. */
-const CARDINALITY_FUNCTIONS = new Set(['all', 'nearest', 'minimize', 'maximize', 'draw', 'sample']);
-/** Spatial query functions that do not need the selection to name a space. */
-const SPACELESS_SPATIAL_FUNCTIONS = new Set(['all', 'minimize', 'maximize', 'draw', 'sample']);
-
-const isLogicalFunction = (fn: LibraryFunction) =>
-  fn.kind === 'logicalOperator' || fn.kind === 'genericLogical';
-
-/** Whether a function is in the library of spatial functions, which are query terms. */
+/** Whether a function is in the library of spatial functions. */
 const isSpatial = (info: FunctionInfo) => info.libraries.includes('spatial');
 
 // ────────────────────────────── Types ──────────────────────────────
@@ -343,13 +338,15 @@ interface Actable {
 interface ActInfo {
   /** The act's path within its agent or style: `bugRule`, `moves.step`. */
   id: ActRef;
-  act: Exclude<Act, { kind: 'group' }>;
+  act: Act;
   path: Path;
 }
 
 const ROOT_KINDS: ReadonlySet<string> = new Set(ROOT_ACT_KINDS);
 const SELECT_KINDS: ReadonlySet<string> = new Set([...ROOT_ACT_KINDS, 'select', 'create', 'load']);
-const LOGIC_KINDS: ReadonlySet<string> = new Set(['all', 'any', 'none']);
+const LOGIC_KINDS: ReadonlySet<string> = new Set(['and', 'or', 'not']);
+/** The takes that choose by a ranking, of which `ties` says how many are taken. */
+const RANKED_TAKES: ReadonlySet<string> = new Set(['nearest', 'minimize', 'maximize']);
 
 const isRoot = (act: Act): act is RootAct => ROOT_KINDS.has(act.kind);
 const isSelectLike = (act: Act): act is SelectLikeAct => SELECT_KINDS.has(act.kind);
@@ -510,13 +507,7 @@ class Checker {
     const rules = agent.execution?.rules;
     if (!rules) return;
     const kinds = new Map<string, string>();
-    const visit = (members: Record<ActId, Act>, prefix: string) => {
-      for (const [actId, act] of Object.entries(members)) {
-        if (act.kind === 'group') visit(act.members, `${prefix}${actId}.`);
-        else kinds.set(`${prefix}${actId}`, act.kind);
-      }
-    };
-    if (agent.acts) visit(agent.acts, '');
+    for (const [actId, act] of Object.entries(agent.acts ?? {})) kinds.set(actId, act.kind);
     const seen = new Set<string>();
     rules.forEach((actId, index) => {
       const at = [...path, 'execution', 'rules', index];
@@ -869,7 +860,6 @@ class Checker {
 class ActChecker {
   /** The acts, by their paths within the agent or style. */
   private readonly acts = new Map<ActRef, ActInfo>();
-  private readonly groups = new Set<ActRef>();
   private readonly sources = new Map<ActRef, ActRef[]>();
   private readonly upstreamCache = new Map<ActRef, ReadonlySet<ActRef>>();
   private readonly resultTypes = new Map<ActRef, ValueType>();
@@ -880,7 +870,8 @@ class ActChecker {
    * The evaluates named in the inputs of acts that run, whether or not a flow
    * reaches them: each is worked out where it is named (AMF's generator wrote
    * an evaluate's expression into the act that named it, unless the evaluate
-   * was on the act's path).
+   * was on the act's path), and the selects that stand on their own named by
+   * them, which are worked out where they are named.
    */
   private readonly named = new Set<ActRef>();
 
@@ -890,28 +881,20 @@ class ActChecker {
   ) {}
 
   run(): void {
-    this.collect(this.actable.acts, '', this.actable.path);
+    this.collect(this.actable.acts, this.actable.path);
     for (const info of this.acts.values()) this.checkReferences(info);
     this.checkAcyclic();
     this.checkReachable();
     for (const info of this.acts.values()) this.checkFlow(info);
     for (const info of this.acts.values()) this.checkReads(info);
     for (const info of this.acts.values()) this.checkOccupancy(info);
-    this.checkSelections();
   }
 
-  private collect(members: Record<ActId, Act>, prefix: string, path: Path): void {
-    for (const [key, act] of Object.entries(members)) {
-      const at = [...path, key];
-      const id = childRef(prefix, key);
-      if (act.kind === 'group') {
-        this.groups.add(id);
-        this.collect(act.members, id, [...at, 'members']);
-        continue;
-      }
-      this.acts.set(id, { id, act, path: at });
+  private collect(members: Record<ActId, Act>, path: Path): void {
+    for (const [id, act] of Object.entries(members)) {
+      this.acts.set(id, { id, act, path: [...path, id] });
       this.sources.set(id, this.sources.get(id) ?? []);
-      for (const target of act.targets ?? []) {
+      for (const target of followers(act)) {
         this.sources.set(target, [...(this.sources.get(target) ?? []), id]);
       }
     }
@@ -946,8 +929,7 @@ class ActChecker {
 
   private checkReferences({ id, act, path }: ActInfo): void {
     const checker = this.checker;
-    act.targets?.forEach((target, index) => {
-      const at = [...path, 'targets', index];
+    const checkFollower = (target: ActId, at: Path) => {
       if (this.acts.has(target)) {
         const targetAct = this.acts.get(target)!.act;
         if (isRoot(targetAct)) {
@@ -956,13 +938,15 @@ class ActChecker {
             `\`${target}\` is a ${targetAct.kind} act, which starts its own flow; nothing flows into a root act.`,
           );
         }
-      } else if (this.groups.has(target)) {
-        checker.error(at, `\`${target}\` is a group; a flow goes to acts, not groups.`);
       } else {
         this.resolveAct(target, at);
       }
       if (target === id) checker.error(at, 'An act cannot target itself. Flows are acyclic.');
-    });
+    };
+    act.targets?.forEach((target, index) => checkFollower(target, [...path, 'targets', index]));
+    if (act.kind === 'select') {
+      act.else?.forEach((target, index) => checkFollower(target, [...path, 'else', index]));
+    }
     if ('selected' in act && act.selected !== undefined) {
       this.resolveSelection(act.selected, [...path, 'selected']);
     }
@@ -978,10 +962,18 @@ class ActChecker {
         if (act.space !== undefined) checker.resolveSpace(act.space, [...path, 'space']);
         break;
       case 'watch':
-      case 'derive':
         if (act.space !== undefined) checker.resolveSpace(act.space, [...path, 'space']);
         checker.resolveAttribute(act.attribute, [...path, 'attribute']);
         break;
+      case 'derive': {
+        if (act.space !== undefined) checker.resolveSpace(act.space, [...path, 'space']);
+        const resolved = checker.resolveAttribute(act.attribute, [...path, 'attribute']);
+        const expected = resolved
+          ? checker.attributeType(act.attribute, resolved.attribute)
+          : 'generic';
+        this.checkInputValue(act.value, [...path, 'value'], expected, `\`${act.attribute}\``);
+        break;
+      }
       case 'diffuse':
         if (act.space !== undefined) checker.resolveSpace(act.space, [...path, 'space']);
         for (const field of ['diffused', 'diffusionRate', 'evaporationRate'] as const) {
@@ -999,6 +991,7 @@ class ActChecker {
       case 'select':
         if (act.agent !== undefined) checker.resolveAgent(act.agent, [...path, 'agent']);
         if (act.space !== undefined) checker.resolveSpace(act.space, [...path, 'space']);
+        this.checkSet(id, act, path);
         break;
       case 'create':
       case 'load':
@@ -1026,6 +1019,12 @@ class ActChecker {
       case 'move':
         if (act.destination !== undefined) {
           this.resolveSelection(act.destination, [...path, 'destination']);
+        }
+        if (act.step !== undefined && act.destination === undefined) {
+          checker.error(
+            [...path, 'step'],
+            'A step toward or away is a step toward or away from a destination; this move has none.',
+          );
         }
         if ((act.destination === undefined) === (act.heading === undefined)) {
           checker.error(
@@ -1091,9 +1090,9 @@ class ActChecker {
       }
       case 'leave':
       case 'die':
-      case 'all':
-      case 'any':
-      case 'none':
+      case 'and':
+      case 'or':
+      case 'not':
         break;
     }
   }
@@ -1145,23 +1144,52 @@ class ActChecker {
 
   private checkSink(act: Extract<Act, { kind: 'query' | 'evaluate' }>, path: Path): void {
     const checker = this.checker;
-    const info = checker.resolveFunction(act.function, [...path, 'function']);
+    const info = this.checkCall(act.function, act.inputs ?? [], path, `this ${act.kind}`);
     if (!info) return;
     const { fn } = info;
-    if (act.kind === 'query' && !isLogicalFunction(fn)) {
+    if (act.kind === 'query' && !isCondition(fn)) {
       checker.error(
         [...path, 'function'],
-        `\`${act.function}\` is not a logical function, so it cannot be a query; use an evaluate for its value.`,
+        `\`${act.function}\` is not a condition (its value is not a boolean), so it cannot be a query; use an evaluate for its value.`,
       );
     }
-    if (act.kind === 'evaluate' && isSpatial(info) && isLogicalFunction(fn)) {
+    if (act.kind === 'evaluate' && isSpatial(info) && isCondition(fn)) {
       checker.error(
         [...path, 'function'],
-        `\`${act.function}\` is a spatial query term; use it in a query, not an evaluate.`,
+        `\`${act.function}\` is a spatial term; use it in a select's \`where\` or in a query, not an evaluate.`,
       );
     }
+    if (fn.aggregate) {
+      const reduced = this.acts.get(act.selected)?.act;
+      if (reduced && reduced.kind !== 'select') {
+        checker.error(
+          [...path, 'selected'],
+          `\`${act.function}\` reduces the agents a select takes, and \`${act.selected}\` is a ${reduced.kind} act.`,
+        );
+      }
+    }
+  }
+
+  /**
+   * A call of a library function with inputs: a query's or evaluate's, or a
+   * term of a select's `where`. `what` names the caller in messages.
+   */
+  private checkCall(
+    functionId: string,
+    inputs: readonly Input[],
+    path: Path,
+    what: string,
+  ): FunctionInfo | undefined {
+    const checker = this.checker;
+    const info = checker.resolveFunction(functionId, [...path, 'function']);
+    if (!info) {
+      inputs.forEach((input, index) =>
+        this.checkInputReferences(input, [...path, 'inputs', index]),
+      );
+      return undefined;
+    }
+    const { fn } = info;
     const prototypes = Object.entries(fn.inputs ?? {});
-    const inputs = act.inputs ?? [];
     const required = prototypes.filter(([, p]) => !p.optional).length;
     if (inputs.length < required || inputs.length > prototypes.length) {
       const count =
@@ -1170,7 +1198,7 @@ class ActChecker {
         prototypes.length > 0 ? ` (${prototypes.map(([inputId]) => inputId).join(', ')})` : '';
       checker.error(
         [...path, 'inputs'],
-        `\`${act.function}\` takes ${count} input${prototypes.length === 1 ? '' : 's'}${names}; this ${act.kind} has ${inputs.length}.`,
+        `\`${functionId}\` takes ${count} input${prototypes.length === 1 ? '' : 's'}${names}; ${what} has ${inputs.length}.`,
       );
     }
     inputs.forEach((input, index) => {
@@ -1180,8 +1208,90 @@ class ActChecker {
         this.checkInputReferences(input, at);
         return;
       }
-      this.checkInput(input, entry, at, act.function);
+      this.checkInput(input, entry, at, functionId);
     });
+    return info;
+  }
+
+  /** A value that may be a multi-value: a derive's. */
+  private checkInputValue(input: Input, path: Path, expected: ValueType, subject: string): void {
+    if (!('multiValue' in input)) {
+      this.checkValue(input, path, expected, subject);
+      return;
+    }
+    input.multiValue.forEach((ref, index) => {
+      const at = [...path, 'multiValue', index];
+      const resolved = this.checker.resolveAttribute(ref, at);
+      if (!resolved) return;
+      const type = this.checker.attributeType(ref, resolved.attribute);
+      if (!fits(vectorOf(type as PrototypeType), expected)) {
+        this.checker.error(
+          at,
+          `${subject} takes ${describeType(expected)}; a multi-value is a vector of ${describeType(type)}.`,
+        );
+      }
+    });
+  }
+
+  /**
+   * The set a select describes: the terms of its `where`, each a condition,
+   * spatial ones in the space it names; its `take` and `ties`; and, for a
+   * select no flow reaches, that it leads nowhere, as it is worked out where
+   * it is named.
+   */
+  private checkSet(id: ActId, act: SelectAct, path: Path): void {
+    const checker = this.checker;
+    act.where?.forEach((term, index) => {
+      const at = [...path, 'where', index];
+      const info = this.checkCall(term.function, term.inputs ?? [], at, 'this term');
+      if (!info) return;
+      if (!isCondition(info.fn)) {
+        checker.error(
+          [...at, 'function'],
+          `\`${term.function}\` is not a condition (its value is not a boolean), so it cannot be a term of a \`where\`.`,
+        );
+      } else if (info.fn.aggregate) {
+        checker.error(
+          [...at, 'function'],
+          `\`${term.function}\` is an aggregate, which reduces a select named by an evaluate; a term tests one candidate.`,
+        );
+      } else if (isSpatial(info) && act.space === undefined) {
+        checker.error(
+          [...at, 'function'],
+          `\`${term.function}\` looks in a space, but this select names none. Give the select a \`space\`.`,
+        );
+      }
+    });
+    const { cardinality, value } = cardinalityOf(act.take);
+    if (value !== undefined) {
+      const counts = cardinality === 'draw' || cardinality === 'sample';
+      this.checkValue(
+        value,
+        [...path, 'take', cardinality],
+        'numeric',
+        counts ? `How many \`${cardinality}\` takes` : `The value \`${cardinality}\` ranks by`,
+      );
+    }
+    if (cardinality === 'nearest' && act.space === undefined) {
+      checker.error(
+        [...path, 'take'],
+        'The nearest is the nearest in a space, but this select names none. Give the select a `space`.',
+      );
+    }
+    if (act.ties !== undefined && !RANKED_TAKES.has(cardinality)) {
+      checker.error(
+        [...path, 'ties'],
+        `\`ties\` says how many of the agents ranked equal first are taken, and this select takes ${cardinality === 'one' ? 'one' : `\`${cardinality}\``}, which ranks none.`,
+      );
+    }
+    if ((this.sources.get(id) ?? []).length === 0) {
+      if ((act.targets ?? []).length > 0 || (act.else ?? []).length > 0) {
+        checker.error(
+          path,
+          'No flow reaches this select, so it is worked out where it is named, by an aggregate or a value read from it, and has no flow of its own: it has no targets and no `else`.',
+        );
+      }
+    }
   }
 
   private checkInputReferences(input: Input, path: Path): void {
@@ -1323,9 +1433,9 @@ class ActChecker {
   }
 
   /**
-   * The type of an evaluate's result, as MetaABM's generators work it out: a
-   * logical function gives a boolean; a function with a concrete output type
-   * gives that; otherwise the inputs decide.
+   * The type of an evaluate's result, as the interpreter works it out
+   * (`resultType` of ./functions.ts): a function's output says it, or its
+   * inputs do.
    */
   private resultType(info: ActInfo): ValueType {
     const cached = this.resultTypes.get(info.id);
@@ -1333,13 +1443,8 @@ class ActChecker {
     if (this.computing.has(info.id) || info.act.kind !== 'evaluate') return 'generic';
     this.computing.add(info.id);
     const fn = this.checker.functions.get(info.act.function)?.fn;
-    let type: ValueType;
-    const declared = fn && declaredResultType(fn);
-    if (!fn) {
-      type = 'generic';
-    } else if (declared) {
-      type = declared;
-    } else {
+    let type: ValueType = 'generic';
+    if (fn) {
       const types = (info.act.inputs ?? []).map((input): ValueType => {
         if (!('multiValue' in input)) return this.valueType(input, info.path, false) ?? 'generic';
         return combine(
@@ -1349,25 +1454,7 @@ class ActChecker {
           }),
         );
       });
-      const first = types.find(isVectorType);
-      const output = fn.kind === 'genericFunction' ? fn.output : undefined;
-      if (output?.type === 'vector') {
-        type = first ?? vectorOf(combine(types));
-      } else if (output?.type === 'element') {
-        type = first ? elementType(first) : 'generic';
-      } else if (output?.type === 'same') {
-        type = types[0] ?? 'generic';
-      } else {
-        let single: ValueType;
-        if (isLogicalFunction(fn)) single = 'boolean';
-        else if (fn.kind === 'genericFunction' && !output) single = 'none';
-        else if (output && output.type !== 'numeric' && output.type !== 'generic') {
-          single = output.type;
-        } else {
-          single = combine(types.map(elementType));
-        }
-        type = first && single !== 'none' && isLiftable(fn) ? vectorOf(single) : single;
-      }
+      type = functionResultType(fn, types);
     }
     this.computing.delete(info.id);
     this.resultTypes.set(info.id, type);
@@ -1383,13 +1470,15 @@ class ActChecker {
       state.set(id, 'visiting');
       stack.push(id);
       const info = this.acts.get(id)!;
-      info.act.targets?.forEach((target, index) => {
+      followers(info.act).forEach((target, index) => {
         if (!this.acts.has(target) || target === id) return;
         const seen = state.get(target);
         if (seen === 'visiting') {
           const cycle = [...stack.slice(stack.indexOf(target)), target];
+          const field = index < (info.act.targets?.length ?? 0) ? 'targets' : 'else';
+          const at = field === 'targets' ? index : index - (info.act.targets?.length ?? 0);
           this.checker.error(
-            [...info.path, 'targets', index],
+            [...info.path, field, at],
             `This flow loops back: ${cycle.map((c) => `\`${c}\``).join(' → ')}. Flows are acyclic; repetition comes from rules, selections of all agents, and cause.`,
           );
         } else if (seen === undefined) {
@@ -1411,25 +1500,36 @@ class ActChecker {
       const id = pending.pop()!;
       if (reached.has(id)) continue;
       reached.add(id);
-      for (const target of this.acts.get(id)?.act.targets ?? []) {
+      for (const target of followers(this.acts.get(id)?.act)) {
         if (this.acts.has(target)) pending.push(target);
       }
     }
+    // What the acts that run name: evaluates, and selects that stand on their own.
     const naming = [...reached];
+    const name = (id: ActId | undefined) => {
+      if (id === undefined || this.named.has(id) || reached.has(id)) return;
+      const act = this.acts.get(id)?.act;
+      const standing = act?.kind === 'select' && (this.sources.get(id) ?? []).length === 0;
+      if (act?.kind !== 'evaluate' && !standing) return;
+      this.named.add(id);
+      naming.push(id);
+    };
     while (naming.length > 0) {
       const act = this.acts.get(naming.pop()!)?.act;
-      for (const value of act ? valuesOf(act) : []) {
-        if (!('evaluate' in value) || this.named.has(value.evaluate)) continue;
-        if (this.acts.get(value.evaluate)?.act.kind !== 'evaluate') continue;
-        this.named.add(value.evaluate);
-        naming.push(value.evaluate);
+      if (!act) continue;
+      if ('selected' in act) name(act.selected);
+      for (const value of valuesOf(act)) {
+        if ('evaluate' in value) name(value.evaluate);
+        if ('attribute' in value) name(value.selected);
       }
     }
     for (const info of this.acts.values()) {
       if (reached.has(info.id) || this.named.has(info.id)) continue;
       this.checker.error(
         info.path,
-        'No root act is upstream of this act, so it never runs. Make it a target of an act in a flow that starts at a rule, initialize or other root act, or name it in an input of one that does.',
+        info.act.kind === 'select' && (this.sources.get(info.id) ?? []).length === 0
+          ? 'No flow reaches this select and nothing names it, so it is never worked out. Name it in an aggregate, or read a value from it, in a flow that runs.'
+          : 'No root act is upstream of this act, so it never runs. Make it a target of an act in a flow that starts at a rule, initialize or other root act, or name it in an input of one that does.',
       );
     }
   }
@@ -1450,10 +1550,34 @@ class ActChecker {
     return found;
   }
 
-  /** Reports a selection or evaluate named at `path` that is not upstream of the act `id`. */
-  private requireUpstream(id: ActId, ref: ActId, path: Path, what: string): void {
-    if (!this.acts.has(ref) || ref === id || this.upstream(id).has(ref)) return;
-    this.checker.error(path, `\`${ref}\` is not upstream of this act. ${what}`);
+  /**
+   * Whether a selection is bound at the act `id`: it is the act, or upstream
+   * of it, or a select that stands on its own, worked out there from a
+   * selection bound there.
+   */
+  private boundAt(id: ActId, selection: ActId | undefined, seen = new Set<ActId>()): boolean {
+    if (selection === undefined || selection === id || this.upstream(id).has(selection)) {
+      return true;
+    }
+    if (seen.has(selection)) return false;
+    seen.add(selection);
+    const act = this.acts.get(selection)?.act;
+    if (!act) return true;
+    const standing = act.kind === 'select' && (this.sources.get(selection) ?? []).length === 0;
+    return standing && this.boundAt(id, act.selected, seen);
+  }
+
+  /** Reports a selection named at `path` that is not bound at the act `id`. */
+  private requireSelection(id: ActId, ref: ActId, path: Path): void {
+    if (!this.acts.has(ref) || this.boundAt(id, ref)) return;
+    const standing =
+      this.acts.get(ref)?.act.kind === 'select' && (this.sources.get(ref) ?? []).length === 0;
+    this.checker.error(
+      path,
+      standing
+        ? `\`${ref}\` stands on its own, so it is worked out here, but what it selects from is not bound at this act.`
+        : `\`${ref}\` is not upstream of this act. A selection is bound only on the flows that pass through it.`,
+    );
   }
 
   /**
@@ -1462,7 +1586,9 @@ class ActChecker {
    * relationship, not a variable: on the act's path it is the value worked out
    * there, and elsewhere it is worked out where it is named, on what its
    * selection is bound to there. So its selection, and those of the evaluates
-   * and attributes it reads, must be the act's own or upstream of it.
+   * and attributes it reads, must be bound at the act. An aggregate's
+   * selection is the select it reduces, worked out where it is named, so what
+   * that select selects from must be.
    */
   private requireBound(id: ActId, ref: ActId, path: Path, seen = new Set<ActId>()): void {
     if (seen.has(ref)) return;
@@ -1470,19 +1596,20 @@ class ActChecker {
     const info = this.acts.get(ref);
     if (!info || ref === id || this.upstream(id).has(ref)) return;
     if (info.act.kind !== 'evaluate') return;
-    const bound = (selection: ActId | undefined) =>
-      selection === undefined || selection === id || this.upstream(id).has(selection);
     const evaluate = info.act;
-    if (!bound(evaluate.selected)) {
+    const reduced = this.reducedBy(evaluate);
+    const selection = reduced ? reduced.selected : evaluate.selected;
+    if (!this.boundAt(id, selection)) {
       this.checker.error(
         path,
-        `\`${ref}\` works on \`${evaluate.selected}\`, which is not bound at this act. An evaluate named in an input is worked out where it is named, on what its selection is bound to there: its selection must be this act's or one upstream of it.`,
+        `\`${ref}\` works on \`${selection}\`, which is not bound at this act. An evaluate named in an input is worked out where it is named, on what its selection is bound to there: its selection must be this act's or one upstream of it.`,
       );
       return;
     }
+    if (reduced) return;
     for (const value of valuesOf(evaluate)) {
       if ('evaluate' in value) this.requireBound(id, value.evaluate, path, seen);
-      else if ('attribute' in value && !bound(value.selected)) {
+      else if ('attribute' in value && !this.boundAt(id, value.selected)) {
         this.checker.error(
           path,
           `\`${ref}\` reads \`${value.attribute}\` of \`${value.selected}\`, which is not bound at this act.`,
@@ -1491,13 +1618,24 @@ class ActChecker {
     }
   }
 
+  /** The select an aggregate reduces, if the evaluate is one. */
+  private reducedBy(act: Act): SelectAct | undefined {
+    if (act.kind !== 'evaluate' || !this.checker.functions.get(act.function)?.fn.aggregate) {
+      return undefined;
+    }
+    const reduced = this.acts.get(act.selected)?.act;
+    return reduced?.kind === 'select' ? reduced : undefined;
+  }
+
   /** Selections and values must come from upstream: they are bound only on the flows that pass through them. */
   private checkFlow({ id, act, path }: ActInfo): void {
-    // An act no flow reaches is already reported; what is upstream of it says nothing more.
+    // An act no flow reaches is already reported, or stands on its own and is worked out where it
+    // is named; what is upstream of it says nothing more.
     if (!this.reached.has(id)) return;
-    const SELECTION = 'A selection is bound only on the flows that pass through it.';
-    if ('selected' in act && act.selected !== undefined) {
-      this.requireUpstream(id, act.selected, [...path, 'selected'], SELECTION);
+    const reduced = this.reducedBy(act);
+    if (reduced) this.requireSelection(id, reduced.selected, [...path, 'selected']);
+    else if ('selected' in act && act.selected !== undefined) {
+      this.requireSelection(id, act.selected, [...path, 'selected']);
     }
     for (const [value, at] of valuesWithPaths(act, path)) {
       if ('evaluate' in value) this.requireBound(id, value.evaluate, [...at, 'evaluate']);
@@ -1506,7 +1644,7 @@ class ActChecker {
         value.selected !== undefined &&
         value.selected !== ('selected' in act ? act.selected : undefined)
       ) {
-        this.requireUpstream(id, value.selected, [...at, 'selected'], SELECTION);
+        this.requireSelection(id, value.selected, [...at, 'selected']);
       }
     }
     if (
@@ -1516,20 +1654,37 @@ class ActChecker {
       act.kind === 'disconnect'
     ) {
       if (act.destination !== undefined) {
-        this.requireUpstream(id, act.destination, [...path, 'destination'], SELECTION);
+        this.requireUpstream(id, act.destination, [...path, 'destination']);
       }
     }
     if (LOGIC_KINDS.has(act.kind)) {
       (this.sources.get(id) ?? []).forEach((source) => {
         const sourceAct = this.acts.get(source)?.act;
-        if (sourceAct && sourceAct.kind !== 'query' && !LOGIC_KINDS.has(sourceAct.kind)) {
+        const combines =
+          sourceAct === undefined ||
+          sourceAct.kind === 'query' ||
+          sourceAct.kind === 'select' ||
+          LOGIC_KINDS.has(sourceAct.kind);
+        if (!combines) {
           this.checker.error(
             path,
-            `\`${source}\` (a ${sourceAct.kind} act) flows into this ${act.kind} act. Logic acts combine queries and other logic acts.`,
+            `\`${source}\` (a ${sourceAct.kind} act) flows into this ${act.kind} act. Logic acts combine queries, other logic acts, and selects (whether they took an agent).`,
           );
         }
       });
+      if (act.kind === 'not' && (this.sources.get(id) ?? []).length !== 1) {
+        this.checker.error(path, 'A `not` act turns over one query or logic act.');
+      }
     }
+  }
+
+  /** Reports a destination named at `path` that is not upstream of the act `id`: an agent the flow took. */
+  private requireUpstream(id: ActId, ref: ActId, path: Path): void {
+    if (!this.acts.has(ref) || ref === id || this.upstream(id).has(ref)) return;
+    this.checker.error(
+      path,
+      `\`${ref}\` is not upstream of this act. A selection is bound only on the flows that pass through it.`,
+    );
   }
 
   /**
@@ -1586,8 +1741,14 @@ class ActChecker {
    * the attribute, as the generators read it, else from the act's own.
    * Attributes of scapes and spaces are read from the one around the agent.
    */
-  private checkReads({ act, path }: ActInfo): void {
-    const own = 'selected' in act ? act.selected : undefined;
+  private checkReads({ id, act, path }: ActInfo): void {
+    // A select's own terms, and a derive's value, are read from its own selection.
+    const own =
+      act.kind === 'select' || act.kind === 'derive'
+        ? id
+        : 'selected' in act
+          ? act.selected
+          : undefined;
     const reads: [Value, Path, boolean][] = [];
     if (act.kind === 'set') reads.push([act.parameter, [...path, 'parameter'], true]);
     if ((act.kind === 'create' || act.kind === 'load') && act.agentCount)
@@ -1600,6 +1761,20 @@ class ActChecker {
       act.inputs?.forEach((input, index) => {
         if (!('multiValue' in input)) reads.push([input, [...path, 'inputs', index], false]);
       });
+    }
+    if (act.kind === 'select') {
+      act.where?.forEach((term, index) => {
+        term.inputs?.forEach((input, i) => {
+          if (!('multiValue' in input)) {
+            reads.push([input, [...path, 'where', index, 'inputs', i], false]);
+          }
+        });
+      });
+      const { cardinality, value } = cardinalityOf(act.take);
+      if (value) reads.push([value, [...path, 'take', cardinality], false]);
+    }
+    if (act.kind === 'derive' && !('multiValue' in act.value)) {
+      reads.push([act.value, [...path, 'value'], false]);
     }
     for (const [value, at, isParameter] of reads) {
       if (!('attribute' in value)) continue;
@@ -1615,78 +1790,6 @@ class ActChecker {
         value.selected === undefined ? [...at, 'attribute'] : [...at, 'selected'],
         `\`${value.attribute}\` is read from \`${from}\`, a selection of ${agent === '' ? 'the root scape' : `\`${agent}\``}, which has no such attribute. Name the selection of a \`${found.owner.ref}\` to read it from.`,
       );
-    }
-  }
-
-  // ─────────────────────────── Selections ───────────────────────────
-
-  private checkSelections(): void {
-    const queriesBySelection = new Map<ActId, ActInfo[]>();
-    for (const info of this.acts.values()) {
-      if (info.act.kind !== 'query') continue;
-      const list = queriesBySelection.get(info.act.selected) ?? [];
-      list.push(info);
-      queriesBySelection.set(info.act.selected, list);
-    }
-    for (const [selectionId, queries] of queriesBySelection) {
-      const selection = this.acts.get(selectionId);
-      if (!selection || !isSelectLike(selection.act)) continue;
-      const cardinality = queries.filter(
-        (q) => q.act.kind === 'query' && CARDINALITY_FUNCTIONS.has(q.act.function),
-      );
-      const ordering = cardinality.filter(
-        (q) => q.act.kind === 'query' && q.act.function !== 'all',
-      );
-      if (ordering.length > 1) {
-        const [, second] = ordering;
-        this.checker.error(
-          second!.path,
-          `Selection \`${selectionId}\` already has the cardinality term ${list(ordering.slice(0, 1).map((q) => (q.act as { function: string }).function))}; a selection picks by at most one of nearest, minimize, maximize, draw and sample.`,
-        );
-      }
-      const counted = ordering.find(
-        (q) => q.act.kind === 'query' && (q.act.function === 'draw' || q.act.function === 'sample'),
-      );
-      const every = cardinality.find((q) => q.act.kind === 'query' && q.act.function === 'all');
-      if (counted && every) {
-        this.checker.error(
-          every.path,
-          `Selection \`${selectionId}\` chooses a number of agents by \`${(counted.act as { function: string }).function}\`, so it cannot also choose all of them.`,
-        );
-      }
-      const space = 'space' in selection.act ? selection.act.space : undefined;
-      for (const query of queries) {
-        if (query.act.kind !== 'query') continue;
-        const info = this.checker.functions.get(query.act.function);
-        if (
-          info &&
-          isSpatial(info) &&
-          isLogicalFunction(info.fn) &&
-          !SPACELESS_SPATIAL_FUNCTIONS.has(query.act.function) &&
-          space === undefined
-        ) {
-          this.checker.error(
-            [...query.path, 'function'],
-            `\`${query.act.function}\` looks in a space, but selection \`${selectionId}\` names none. Give the selection a \`space\`.`,
-          );
-        }
-      }
-      // R18: after a logic act, a query filters the agent a select has already chosen. Only a
-      // select chooses: a query of a root act's or a create's selection after a logic act (the
-      // acting agent asked again after its mates were chosen, say) is a gate on the flow.
-      const picksOne = !cardinality.some((q) => q.act.kind === 'query' && q.act.function === 'all');
-      if (!picksOne || selection.act.kind !== 'select') continue;
-      for (const query of queries) {
-        const logic = (this.sources.get(query.id) ?? []).find((source) => {
-          const sourceAct = this.acts.get(source)?.act;
-          return sourceAct !== undefined && LOGIC_KINDS.has(sourceAct.kind);
-        });
-        if (logic === undefined) continue;
-        this.checker.warn(
-          query.path,
-          `This query follows the logic act \`${logic}\`, so it filters the one agent selection \`${selectionId}\` has already chosen, rather than narrowing what it chooses from. If it should narrow the choice, make it a source of \`${logic}\` instead.`,
-        );
-      }
     }
   }
 }
@@ -1759,9 +1862,32 @@ function editDistance(a: string, b: string): number {
   return row[b.length]!;
 }
 
-/** The values an act reads, with their paths: a set's parameter, a count, the inputs of a query or evaluate. */
+/** The acts a flow goes on to from an act: its targets, and a select's `else`. */
+function followers(act: Act | undefined): ActId[] {
+  if (!act) return [];
+  const targets = act.targets ?? [];
+  return act.kind === 'select' && act.else ? [...targets, ...act.else] : targets;
+}
+
+/**
+ * The values an act reads, with their paths: a set's parameter, a count, the
+ * inputs of a query or evaluate, the inputs of a select's terms and the value
+ * of its take, a derive's value.
+ */
 function valuesWithPaths(act: Act, path: Path): [Value, Path][] {
   const values: [Value, Path][] = [];
+  if (act.kind === 'derive' && !('multiValue' in act.value)) {
+    values.push([act.value, [...path, 'value']]);
+  }
+  if (act.kind === 'select') {
+    act.where?.forEach((term, index) => {
+      term.inputs?.forEach((input, i) => {
+        if (!('multiValue' in input)) values.push([input, [...path, 'where', index, 'inputs', i]]);
+      });
+    });
+    const { cardinality, value } = cardinalityOf(act.take);
+    if (value) values.push([value, [...path, 'take', cardinality]]);
+  }
   if (act.kind === 'set') values.push([act.parameter, [...path, 'parameter']]);
   if ((act.kind === 'create' || act.kind === 'load') && act.agentCount) {
     values.push([act.agentCount, [...path, 'agentCount']]);

@@ -1,66 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "civilViolenceII",
   "extends": "civilViolenceI",
   "label": "Civil Violence: Model II",
   "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers.",
-  "remove": [
-    "attributes.citizensMove",
-    "attributes.legitimacyErosion",
-    "attributes.erosionInterval",
-    "attributes.legitimacyCutPeriod",
-    "attributes.legitimacyCut",
-    "attributes.copDensityStep",
-    "acts.drift",
-    "acts.erodes",
-    "acts.phase",
-    "acts.erosionDue",
-    "acts.lowered",
-    "acts.floored",
-    "acts.setEroded",
-    "acts.now",
-    "acts.cutEnabled",
-    "acts.cutDue",
-    "acts.setCut",
-    "agents.citizen.acts.walkAllowed",
-    "agents.citizen.styles.citizenStyle.acts.look.description",
-    "agents.citizen.styles.citizenStyle.acts.red",
-    "agents.citizen.styles.citizenStyle.acts.redOval",
-    "agents.citizen.styles.citizenStyle.acts.blue",
-    "agents.citizen.styles.citizenStyle.acts.blueOval",
-    "agents.cop.attributes.rank",
-    "agents.cop.acts.drawRank",
-    "agents.cop.acts.setRank",
-    "agents.cop.acts.withdraw",
-    "agents.cop.acts.scaledRank",
-    "agents.cop.acts.now",
-    "agents.cop.acts.cut",
-    "agents.cop.acts.remaining",
-    "agents.cop.acts.surplus",
-    "agents.cop.acts.retire"
-  ],
-  "replace": {
-    "attributes.initialCopDensity.default": 0,
-    "attributes.initialCopDensity.description": "Cops as a fraction of lattice sites. Model II has none unless a run puts them in.",
-    "acts.build.targets": ["sites", "makeChronicle"],
-    "agents.citizen.description": "A citizen takes its whole turn (walking, being released, deciding, splitting, ageing, dying, attacking) before the next citizen takes theirs, as the legacy scape runs, so that a citizen that decides late finds fewer of the other group about, the others having been killed.",
-    "agents.citizen.acts.place.description": "A citizen starts on a random site with a random hardship and risk aversion, a group at random (the greens and blues in equal chance) and an age at random up to the death age.",
-    "agents.citizen.acts.place.targets": [
-      "startSite",
-      "drawHardship",
-      "drawRisk",
-      "drawSide",
-      "drawAge"
-    ],
-    "agents.citizen.acts.walkFree.targets": ["stepSite"],
-    "agents.citizen.acts.goActive.description": "Rebelling, so active, but only if a citizen of the other group is in view to rebel against (checked next).",
-    "agents.citizen.styles.citizenStyle.description": "A citizen is a red dot when active, and otherwise blue or green by its group.",
-    "agents.citizen.styles.citizenStyle.acts.look.targets": ["rebelling", "isblue", "isgreen"],
-    "agents.citizen.styles.citizenStyle.acts.rebelling.targets": ["redColor", "quiet"],
-    "agents.citizen.styles.citizenStyle.acts.quiet.targets": ["quietblue", "quietgreen"],
-    "agents.cop.acts.place.targets": ["startSite"],
-    "agents.cop.execution.rules": ["patrol", "walk"]
-  },
   "add": {
     "attributes.fissionProbability": {
       "type": "real",
@@ -150,35 +93,6 @@
       "description": "One minus the green distrust. Recorded.",
       "default": 0
     },
-    "acts.startHistory": {
-      "kind": "initialize",
-      "description": "The recorded legitimacies start at their initial values.",
-      "targets": ["startBlue", "startGreen"]
-    },
-    "acts.startBlue": {
-      "kind": "set",
-      "selected": "startHistory",
-      "attribute": "blueLegitimacy",
-      "parameter": {
-        "attribute": "initialBlueLegitimacy"
-      }
-    },
-    "acts.startGreen": {
-      "kind": "set",
-      "selected": "startHistory",
-      "attribute": "greenLegitimacy",
-      "parameter": {
-        "attribute": "initialGreenLegitimacy"
-      }
-    },
-    "acts.makeChronicle": {
-      "kind": "create",
-      "selected": "build",
-      "agent": "history",
-      "agentCount": {
-        "literal": 1
-      }
-    },
     "agents.citizen.attributes.group": {
       "type": "state",
       "options": {
@@ -206,557 +120,6 @@
       "description": "Scratch for deciding and attacking: the citizens of the other group in view, counted as they are met.",
       "default": 0
     },
-    "agents.citizen.acts.goActive.targets": ["afterClearOthers", "afterOthersInView", "lonely"],
-    "agents.citizen.acts.drawSide": {
-      "kind": "evaluate",
-      "selected": "place",
-      "function": "randomIs",
-      "targets": ["sideIsBlue"]
-    },
-    "agents.citizen.acts.sideIsBlue": {
-      "kind": "query",
-      "selected": "place",
-      "function": "identity",
-      "inputs": [
-        {
-          "evaluate": "drawSide"
-        }
-      ],
-      "targets": ["setBlue"]
-    },
-    "agents.citizen.acts.setBlue": {
-      "kind": "set",
-      "selected": "place",
-      "attribute": "citizen.group",
-      "parameter": {
-        "option": "citizen.group.blue"
-      }
-    },
-    "agents.citizen.acts.drawAge": {
-      "kind": "evaluate",
-      "selected": "place",
-      "function": "randomInRange",
-      "inputs": [
-        {
-          "literal": 0
-        },
-        {
-          "attribute": "deathAge"
-        }
-      ],
-      "targets": ["setAge"]
-    },
-    "agents.citizen.acts.setAge": {
-      "kind": "set",
-      "selected": "place",
-      "attribute": "citizen.age",
-      "parameter": {
-        "evaluate": "drawAge"
-      }
-    },
-    "agents.citizen.acts.afterClearOthers": {
-      "kind": "set",
-      "selected": "decide",
-      "attribute": "citizen.otherSeen",
-      "parameter": {
-        "literal": 0
-      }
-    },
-    "agents.citizen.acts.afterOthersInView": {
-      "kind": "select",
-      "selected": "decide",
-      "agent": "citizen",
-      "space": "lattice",
-      "targets": ["afterOtherRange", "afterOtherEvery", "afterOtherGroup"]
-    },
-    "agents.citizen.acts.afterOtherRange": {
-      "kind": "query",
-      "selected": "afterOthersInView",
-      "function": "within",
-      "inputs": [
-        {
-          "attribute": "citizenVision",
-          "selected": "decide"
-        }
-      ],
-      "targets": ["afterOtherAll"]
-    },
-    "agents.citizen.acts.afterOtherEvery": {
-      "kind": "query",
-      "selected": "afterOthersInView",
-      "function": "all",
-      "targets": ["afterOtherAll"]
-    },
-    "agents.citizen.acts.afterOtherGroup": {
-      "kind": "query",
-      "selected": "afterOthersInView",
-      "function": "different",
-      "inputs": [
-        {
-          "attribute": "citizen.group"
-        },
-        {
-          "attribute": "citizen.group",
-          "selected": "decide"
-        }
-      ],
-      "targets": ["afterOtherAll"]
-    },
-    "agents.citizen.acts.afterOtherAll": {
-      "kind": "all",
-      "selected": "afterOthersInView",
-      "targets": ["afterOneMoreOther"]
-    },
-    "agents.citizen.acts.afterOneMoreOther": {
-      "kind": "evaluate",
-      "selected": "decide",
-      "function": "increment",
-      "inputs": [
-        {
-          "attribute": "citizen.otherSeen"
-        }
-      ],
-      "targets": ["afterKeepOther"]
-    },
-    "agents.citizen.acts.afterKeepOther": {
-      "kind": "set",
-      "selected": "decide",
-      "attribute": "citizen.otherSeen",
-      "parameter": {
-        "evaluate": "afterOneMoreOther"
-      }
-    },
-    "agents.citizen.acts.lonely": {
-      "kind": "query",
-      "selected": "decide",
-      "function": "lesserorEqual",
-      "inputs": [
-        {
-          "attribute": "citizen.otherSeen"
-        },
-        {
-          "literal": 0
-        }
-      ],
-      "targets": ["calmDown"],
-      "description": "Active only if a member of the other group is in view."
-    },
-    "agents.citizen.acts.calmDown": {
-      "kind": "set",
-      "selected": "decide",
-      "attribute": "citizen.state",
-      "parameter": {
-        "option": "citizen.state.quiescent"
-      }
-    },
-    "agents.citizen.acts.fissioning": {
-      "kind": "rule",
-      "space": "lattice",
-      "description": "With the fission probability, a citizen with a free neighbouring site clones itself onto a random one: the clone has its hardship, risk aversion, state, jail term, home and group, and age 0.",
-      "targets": ["splitDraw"]
-    },
-    "agents.citizen.acts.splitDraw": {
-      "kind": "evaluate",
-      "selected": "fissioning",
-      "function": "randomUnit",
-      "targets": ["splits"]
-    },
-    "agents.citizen.acts.splits": {
-      "kind": "query",
-      "selected": "fissioning",
-      "function": "lesser",
-      "inputs": [
-        {
-          "evaluate": "splitDraw"
-        },
-        {
-          "attribute": "fissionProbability"
-        }
-      ],
-      "targets": ["cloneSite"]
-    },
-    "agents.citizen.acts.cloneSite": {
-      "kind": "select",
-      "selected": "fissioning",
-      "agent": "site",
-      "space": "lattice",
-      "targets": ["cloneNear", "cloneFree"]
-    },
-    "agents.citizen.acts.cloneNear": {
-      "kind": "query",
-      "selected": "cloneSite",
-      "function": "neighbor",
-      "targets": ["cloneWhere"]
-    },
-    "agents.citizen.acts.cloneFree": {
-      "kind": "query",
-      "selected": "cloneSite",
-      "function": "available",
-      "targets": ["cloneWhere"]
-    },
-    "agents.citizen.acts.cloneWhere": {
-      "kind": "all",
-      "selected": "cloneSite",
-      "targets": ["clone"]
-    },
-    "agents.citizen.acts.clone": {
-      "kind": "create",
-      "selected": "cloneSite",
-      "agent": "citizen",
-      "agentCount": {
-        "literal": 1
-      },
-      "targets": [
-        "cloneArrives",
-        "cloneState",
-        "cloneHardship",
-        "cloneRisk",
-        "cloneTerm",
-        "cloneHomeX",
-        "cloneHomeY",
-        "cloneGroup"
-      ]
-    },
-    "agents.citizen.acts.cloneArrives": {
-      "kind": "move",
-      "selected": "clone",
-      "destination": "cloneSite"
-    },
-    "agents.citizen.acts.cloneState": {
-      "kind": "set",
-      "selected": "clone",
-      "attribute": "citizen.state",
-      "parameter": {
-        "attribute": "citizen.state",
-        "selected": "fissioning"
-      }
-    },
-    "agents.citizen.acts.cloneHardship": {
-      "kind": "set",
-      "selected": "clone",
-      "attribute": "citizen.hardship",
-      "parameter": {
-        "attribute": "citizen.hardship",
-        "selected": "fissioning"
-      }
-    },
-    "agents.citizen.acts.cloneRisk": {
-      "kind": "set",
-      "selected": "clone",
-      "attribute": "citizen.riskAversion",
-      "parameter": {
-        "attribute": "citizen.riskAversion",
-        "selected": "fissioning"
-      }
-    },
-    "agents.citizen.acts.cloneTerm": {
-      "kind": "set",
-      "selected": "clone",
-      "attribute": "citizen.jailTermsLeft",
-      "parameter": {
-        "attribute": "citizen.jailTermsLeft",
-        "selected": "fissioning"
-      }
-    },
-    "agents.citizen.acts.cloneHomeX": {
-      "kind": "set",
-      "selected": "clone",
-      "attribute": "citizen.homeX",
-      "parameter": {
-        "attribute": "citizen.homeX",
-        "selected": "fissioning"
-      }
-    },
-    "agents.citizen.acts.cloneHomeY": {
-      "kind": "set",
-      "selected": "clone",
-      "attribute": "citizen.homeY",
-      "parameter": {
-        "attribute": "citizen.homeY",
-        "selected": "fissioning"
-      }
-    },
-    "agents.citizen.acts.cloneGroup": {
-      "kind": "set",
-      "selected": "clone",
-      "attribute": "citizen.group",
-      "parameter": {
-        "attribute": "citizen.group",
-        "selected": "fissioning"
-      }
-    },
-    "agents.citizen.acts.metabolism": {
-      "kind": "rule",
-      "space": "lattice",
-      "description": "One period older.",
-      "targets": ["olderYet"]
-    },
-    "agents.citizen.acts.olderYet": {
-      "kind": "evaluate",
-      "selected": "metabolism",
-      "function": "increment",
-      "inputs": [
-        {
-          "attribute": "citizen.age"
-        }
-      ],
-      "targets": ["aged"]
-    },
-    "agents.citizen.acts.aged": {
-      "kind": "set",
-      "selected": "metabolism",
-      "attribute": "citizen.age",
-      "parameter": {
-        "evaluate": "olderYet"
-      }
-    },
-    "agents.citizen.acts.death": {
-      "kind": "rule",
-      "space": "lattice",
-      "description": "A citizen older than the death age dies.",
-      "targets": ["tooOld"]
-    },
-    "agents.citizen.acts.tooOld": {
-      "kind": "query",
-      "selected": "death",
-      "function": "greater",
-      "inputs": [
-        {
-          "attribute": "citizen.age"
-        },
-        {
-          "attribute": "deathAge"
-        }
-      ],
-      "targets": ["dies"]
-    },
-    "agents.citizen.acts.dies": {
-      "kind": "die",
-      "selected": "death"
-    },
-    "agents.citizen.acts.attackOther": {
-      "kind": "rule",
-      "space": "lattice",
-      "description": "An active citizen kills the nearest citizen of the other group in view and takes its place, and the kill is counted for its group (blue or green).",
-      "targets": ["attacking"]
-    },
-    "agents.citizen.acts.attacking": {
-      "kind": "query",
-      "selected": "attackOther",
-      "function": "equal",
-      "inputs": [
-        {
-          "attribute": "citizen.state"
-        },
-        {
-          "option": "citizen.state.active"
-        }
-      ],
-      "targets": ["victim"]
-    },
-    "agents.citizen.acts.victim": {
-      "kind": "select",
-      "selected": "attackOther",
-      "agent": "citizen",
-      "space": "lattice",
-      "targets": ["victimRange", "victimNearest", "victimOther"]
-    },
-    "agents.citizen.acts.victimRange": {
-      "kind": "query",
-      "selected": "victim",
-      "function": "within",
-      "inputs": [
-        {
-          "attribute": "citizenVision",
-          "selected": "attackOther"
-        }
-      ],
-      "targets": ["victimChosen"]
-    },
-    "agents.citizen.acts.victimNearest": {
-      "kind": "query",
-      "selected": "victim",
-      "function": "nearest",
-      "targets": ["victimChosen"]
-    },
-    "agents.citizen.acts.victimOther": {
-      "kind": "query",
-      "selected": "victim",
-      "function": "different",
-      "inputs": [
-        {
-          "attribute": "citizen.group"
-        },
-        {
-          "attribute": "citizen.group",
-          "selected": "attackOther"
-        }
-      ],
-      "targets": ["victimChosen"]
-    },
-    "agents.citizen.acts.victimChosen": {
-      "kind": "all",
-      "selected": "victim",
-      "targets": ["victimSite"]
-    },
-    "agents.citizen.acts.victimSite": {
-      "kind": "select",
-      "selected": "victim",
-      "agent": "site",
-      "space": "lattice",
-      "targets": ["victimHere"]
-    },
-    "agents.citizen.acts.victimHere": {
-      "kind": "query",
-      "selected": "victimSite",
-      "function": "here",
-      "targets": ["countKill", "victimDies", "takePlace"]
-    },
-    "agents.citizen.acts.victimDies": {
-      "kind": "die",
-      "selected": "victim"
-    },
-    "agents.citizen.acts.takePlace": {
-      "kind": "move",
-      "selected": "attackOther",
-      "destination": "victimSite"
-    },
-    "agents.citizen.acts.countKill": {
-      "kind": "query",
-      "selected": "attackOther",
-      "function": "equal",
-      "inputs": [
-        {
-          "attribute": "citizen.group"
-        },
-        {
-          "option": "citizen.group.blue"
-        }
-      ],
-      "targets": ["oneMoreKillByBlue", "greenSide"]
-    },
-    "agents.citizen.acts.oneMoreKillByBlue": {
-      "kind": "evaluate",
-      "selected": "attackOther",
-      "function": "increment",
-      "inputs": [
-        {
-          "attribute": "killsByBlue"
-        }
-      ],
-      "targets": ["blueKills"]
-    },
-    "agents.citizen.acts.blueKills": {
-      "kind": "set",
-      "selected": "attackOther",
-      "attribute": "killsByBlue",
-      "parameter": {
-        "evaluate": "oneMoreKillByBlue"
-      }
-    },
-    "agents.citizen.acts.greenSide": {
-      "kind": "none",
-      "selected": "attackOther",
-      "targets": ["oneMoreKillByGreen"]
-    },
-    "agents.citizen.acts.oneMoreKillByGreen": {
-      "kind": "evaluate",
-      "selected": "attackOther",
-      "function": "increment",
-      "inputs": [
-        {
-          "attribute": "killsByGreen"
-        }
-      ],
-      "targets": ["greenKills"]
-    },
-    "agents.citizen.acts.greenKills": {
-      "kind": "set",
-      "selected": "attackOther",
-      "attribute": "killsByGreen",
-      "parameter": {
-        "evaluate": "oneMoreKillByGreen"
-      }
-    },
-    "agents.citizen.styles.citizenStyle.acts.redColor": {
-      "kind": "evaluate",
-      "function": "colorRed",
-      "selected": "look",
-      "targets": ["redShape"]
-    },
-    "agents.citizen.styles.citizenStyle.acts.redShape": {
-      "kind": "evaluate",
-      "function": "shapeOval",
-      "selected": "look",
-      "targets": ["redFill"]
-    },
-    "agents.citizen.styles.citizenStyle.acts.isblue": {
-      "kind": "query",
-      "selected": "look",
-      "function": "equal",
-      "inputs": [
-        {
-          "attribute": "citizen.group"
-        },
-        {
-          "option": "citizen.group.blue"
-        }
-      ],
-      "targets": ["quietblue"]
-    },
-    "agents.citizen.styles.citizenStyle.acts.quietblue": {
-      "kind": "all",
-      "selected": "look",
-      "targets": ["blueColor"]
-    },
-    "agents.citizen.styles.citizenStyle.acts.blueColor": {
-      "kind": "evaluate",
-      "selected": "look",
-      "function": "colorBlue",
-      "targets": ["blueShape"]
-    },
-    "agents.citizen.styles.citizenStyle.acts.blueShape": {
-      "kind": "evaluate",
-      "selected": "look",
-      "function": "shapeOval",
-      "targets": ["blueFill"]
-    },
-    "agents.citizen.styles.citizenStyle.acts.isgreen": {
-      "kind": "query",
-      "selected": "look",
-      "function": "equal",
-      "inputs": [
-        {
-          "attribute": "citizen.group"
-        },
-        {
-          "option": "citizen.group.green"
-        }
-      ],
-      "targets": ["quietgreen"]
-    },
-    "agents.citizen.styles.citizenStyle.acts.quietgreen": {
-      "kind": "all",
-      "selected": "look",
-      "targets": ["greenColor"]
-    },
-    "agents.citizen.styles.citizenStyle.acts.greenColor": {
-      "kind": "evaluate",
-      "selected": "look",
-      "function": "colorGreen",
-      "targets": ["greenShape"]
-    },
-    "agents.citizen.styles.citizenStyle.acts.greenShape": {
-      "kind": "evaluate",
-      "selected": "look",
-      "function": "shapeOval",
-      "targets": ["greenFill"]
-    },
-    "agents.citizen.styles.citizenStyle.acts.greenFill": {
-      "kind": "evaluate",
-      "selected": "look",
-      "function": "graphicFill"
-    },
     "agents.citizen.execution": {
       "order": "agent",
       "rules": ["walk", "release", "decide", "fissioning", "metabolism", "death", "attackOther"]
@@ -771,9 +134,8 @@
           "kind": "rule",
           "description": "Each group distrusts the other for the kills it makes: the distrust of the greens is the greens' kills of the last period per blue, with the history of it carried over at the evaporation rate, at most 1, and the legitimacy is one minus it; the blues' likewise. The citizens are counted first, and the kills start again from none. It is the one agent of the chronicle, whose turn comes last in a period, after the citizens', as the legacy model works these out as the period ends. The legacy model tests, by a quirk, the other group's count than the one it divides by; here the divisor is what is tested, so that nobody is divided by none.",
           "targets": [
-            "noBlues",
-            "noGreens",
-            "everyCitizen",
+            "countBlue",
+            "countGreen",
             "greenLater",
             "blueLater",
             "resetGreenKills",
@@ -785,108 +147,68 @@
           "selected": "history",
           "function": "timeNow"
         },
-        "noBlues": {
-          "kind": "set",
-          "selected": "history",
-          "attribute": "blueCount",
-          "parameter": {
-            "literal": 0
-          }
-        },
-        "noGreens": {
-          "kind": "set",
-          "selected": "history",
-          "attribute": "greenCount",
-          "parameter": {
-            "literal": 0
-          }
-        },
         "everyCitizen": {
           "kind": "select",
           "selected": "history",
           "agent": "citizen",
-          "targets": ["everyone", "isBlue", "isGreen"]
-        },
-        "everyone": {
-          "kind": "query",
-          "selected": "everyCitizen",
-          "function": "all",
-          "targets": ["blueOnes", "greenOnes"]
-        },
-        "isBlue": {
-          "kind": "query",
-          "selected": "everyCitizen",
-          "function": "equal",
-          "inputs": [
+          "where": [
             {
-              "attribute": "citizen.group"
-            },
-            {
-              "option": "citizen.group.blue"
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "citizen.group"
+                },
+                {
+                  "option": "citizen.group.blue"
+                }
+              ]
             }
           ],
-          "targets": ["blueOnes"]
+          "take": "all"
         },
-        "isGreen": {
-          "kind": "query",
-          "selected": "everyCitizen",
-          "function": "equal",
-          "inputs": [
-            {
-              "attribute": "citizen.group"
-            },
-            {
-              "option": "citizen.group.green"
-            }
-          ],
-          "targets": ["greenOnes"]
-        },
-        "blueOnes": {
-          "kind": "all",
-          "selected": "everyCitizen",
-          "targets": ["oneMoreBlue"]
-        },
-        "greenOnes": {
-          "kind": "all",
-          "selected": "everyCitizen",
-          "targets": ["oneMoreGreen"]
-        },
-        "oneMoreBlue": {
+        "everyCitizenCount": {
           "kind": "evaluate",
-          "selected": "history",
-          "function": "increment",
-          "inputs": [
-            {
-              "attribute": "blueCount"
-            }
-          ],
-          "targets": ["countBlue"]
+          "selected": "everyCitizen",
+          "function": "count"
         },
         "countBlue": {
           "kind": "set",
           "selected": "history",
           "attribute": "blueCount",
           "parameter": {
-            "evaluate": "oneMoreBlue"
+            "evaluate": "everyCitizenCount"
           }
         },
-        "oneMoreGreen": {
-          "kind": "evaluate",
+        "everyCitizenAlso": {
+          "kind": "select",
           "selected": "history",
-          "function": "increment",
-          "inputs": [
+          "agent": "citizen",
+          "where": [
             {
-              "attribute": "greenCount"
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "citizen.group"
+                },
+                {
+                  "option": "citizen.group.green"
+                }
+              ]
             }
           ],
-          "targets": ["countGreen"]
+          "take": "all"
+        },
+        "everyCitizenAlsoCount": {
+          "kind": "evaluate",
+          "selected": "everyCitizenAlso",
+          "function": "count"
         },
         "countGreen": {
           "kind": "set",
           "selected": "history",
           "attribute": "greenCount",
           "parameter": {
-            "evaluate": "oneMoreGreen"
+            "evaluate": "everyCitizenAlsoCount"
           }
         },
         "greenDistrustFlow": {
@@ -1258,6 +580,590 @@
           }
         }
       }
+    },
+    "acts.startHistory": {
+      "kind": "initialize",
+      "description": "The recorded legitimacies start at their initial values.",
+      "targets": ["startBlue", "startGreen"]
+    },
+    "acts.startBlue": {
+      "kind": "set",
+      "selected": "startHistory",
+      "attribute": "blueLegitimacy",
+      "parameter": {
+        "attribute": "initialBlueLegitimacy"
+      }
+    },
+    "acts.startGreen": {
+      "kind": "set",
+      "selected": "startHistory",
+      "attribute": "greenLegitimacy",
+      "parameter": {
+        "attribute": "initialGreenLegitimacy"
+      }
+    },
+    "acts.makeChronicle": {
+      "kind": "create",
+      "selected": "build",
+      "agent": "history",
+      "agentCount": {
+        "literal": 1
+      }
+    },
+    "agents.citizen.acts.goActive.targets": ["afterKeepOther", "lonely"],
+    "agents.citizen.acts.drawSide": {
+      "kind": "evaluate",
+      "selected": "place",
+      "function": "randomIs",
+      "targets": ["sideIsBlue"]
+    },
+    "agents.citizen.acts.sideIsBlue": {
+      "kind": "query",
+      "selected": "place",
+      "function": "identity",
+      "inputs": [
+        {
+          "evaluate": "drawSide"
+        }
+      ],
+      "targets": ["setBlue"]
+    },
+    "agents.citizen.acts.setBlue": {
+      "kind": "set",
+      "selected": "place",
+      "attribute": "citizen.group",
+      "parameter": {
+        "option": "citizen.group.blue"
+      }
+    },
+    "agents.citizen.acts.drawAge": {
+      "kind": "evaluate",
+      "selected": "place",
+      "function": "randomInRange",
+      "inputs": [
+        {
+          "literal": 0
+        },
+        {
+          "attribute": "deathAge"
+        }
+      ],
+      "targets": ["setAge"]
+    },
+    "agents.citizen.acts.setAge": {
+      "kind": "set",
+      "selected": "place",
+      "attribute": "citizen.age",
+      "parameter": {
+        "evaluate": "drawAge"
+      }
+    },
+    "agents.citizen.acts.afterOthersInView": {
+      "kind": "select",
+      "selected": "decide",
+      "agent": "citizen",
+      "space": "lattice",
+      "where": [
+        {
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "citizenVision",
+              "selected": "decide"
+            }
+          ]
+        },
+        {
+          "function": "different",
+          "inputs": [
+            {
+              "attribute": "citizen.group"
+            },
+            {
+              "attribute": "citizen.group",
+              "selected": "decide"
+            }
+          ]
+        }
+      ],
+      "take": "all"
+    },
+    "agents.citizen.acts.afterOthersInViewCount": {
+      "kind": "evaluate",
+      "selected": "afterOthersInView",
+      "function": "count"
+    },
+    "agents.citizen.acts.afterKeepOther": {
+      "kind": "set",
+      "selected": "decide",
+      "attribute": "citizen.otherSeen",
+      "parameter": {
+        "evaluate": "afterOthersInViewCount"
+      }
+    },
+    "agents.citizen.acts.lonely": {
+      "kind": "query",
+      "selected": "decide",
+      "function": "lesserorEqual",
+      "inputs": [
+        {
+          "attribute": "citizen.otherSeen"
+        },
+        {
+          "literal": 0
+        }
+      ],
+      "targets": ["calmDown"],
+      "description": "Active only if a member of the other group is in view."
+    },
+    "agents.citizen.acts.calmDown": {
+      "kind": "set",
+      "selected": "decide",
+      "attribute": "citizen.state",
+      "parameter": {
+        "option": "citizen.state.quiescent"
+      }
+    },
+    "agents.citizen.acts.fissioning": {
+      "kind": "rule",
+      "space": "lattice",
+      "description": "With the fission probability, a citizen with a free neighbouring site clones itself onto a random one: the clone has its hardship, risk aversion, state, jail term, home and group, and age 0.",
+      "targets": ["splitDraw"]
+    },
+    "agents.citizen.acts.splitDraw": {
+      "kind": "evaluate",
+      "selected": "fissioning",
+      "function": "randomUnit",
+      "targets": ["splits"]
+    },
+    "agents.citizen.acts.splits": {
+      "kind": "query",
+      "selected": "fissioning",
+      "function": "lesser",
+      "inputs": [
+        {
+          "evaluate": "splitDraw"
+        },
+        {
+          "attribute": "fissionProbability"
+        }
+      ],
+      "targets": ["cloneSite"]
+    },
+    "agents.citizen.acts.cloneSite": {
+      "kind": "select",
+      "selected": "fissioning",
+      "agent": "site",
+      "space": "lattice",
+      "targets": ["clone"],
+      "where": [
+        {
+          "function": "neighbor"
+        },
+        {
+          "function": "available"
+        }
+      ]
+    },
+    "agents.citizen.acts.clone": {
+      "kind": "create",
+      "selected": "cloneSite",
+      "agent": "citizen",
+      "agentCount": {
+        "literal": 1
+      },
+      "targets": [
+        "cloneArrives",
+        "cloneState",
+        "cloneHardship",
+        "cloneRisk",
+        "cloneTerm",
+        "cloneHomeX",
+        "cloneHomeY",
+        "cloneGroup"
+      ]
+    },
+    "agents.citizen.acts.cloneArrives": {
+      "kind": "move",
+      "selected": "clone",
+      "destination": "cloneSite"
+    },
+    "agents.citizen.acts.cloneState": {
+      "kind": "set",
+      "selected": "clone",
+      "attribute": "citizen.state",
+      "parameter": {
+        "attribute": "citizen.state",
+        "selected": "fissioning"
+      }
+    },
+    "agents.citizen.acts.cloneHardship": {
+      "kind": "set",
+      "selected": "clone",
+      "attribute": "citizen.hardship",
+      "parameter": {
+        "attribute": "citizen.hardship",
+        "selected": "fissioning"
+      }
+    },
+    "agents.citizen.acts.cloneRisk": {
+      "kind": "set",
+      "selected": "clone",
+      "attribute": "citizen.riskAversion",
+      "parameter": {
+        "attribute": "citizen.riskAversion",
+        "selected": "fissioning"
+      }
+    },
+    "agents.citizen.acts.cloneTerm": {
+      "kind": "set",
+      "selected": "clone",
+      "attribute": "citizen.jailTermsLeft",
+      "parameter": {
+        "attribute": "citizen.jailTermsLeft",
+        "selected": "fissioning"
+      }
+    },
+    "agents.citizen.acts.cloneHomeX": {
+      "kind": "set",
+      "selected": "clone",
+      "attribute": "citizen.homeX",
+      "parameter": {
+        "attribute": "citizen.homeX",
+        "selected": "fissioning"
+      }
+    },
+    "agents.citizen.acts.cloneHomeY": {
+      "kind": "set",
+      "selected": "clone",
+      "attribute": "citizen.homeY",
+      "parameter": {
+        "attribute": "citizen.homeY",
+        "selected": "fissioning"
+      }
+    },
+    "agents.citizen.acts.cloneGroup": {
+      "kind": "set",
+      "selected": "clone",
+      "attribute": "citizen.group",
+      "parameter": {
+        "attribute": "citizen.group",
+        "selected": "fissioning"
+      }
+    },
+    "agents.citizen.acts.metabolism": {
+      "kind": "rule",
+      "space": "lattice",
+      "description": "One period older.",
+      "targets": ["olderYet"]
+    },
+    "agents.citizen.acts.olderYet": {
+      "kind": "evaluate",
+      "selected": "metabolism",
+      "function": "increment",
+      "inputs": [
+        {
+          "attribute": "citizen.age"
+        }
+      ],
+      "targets": ["aged"]
+    },
+    "agents.citizen.acts.aged": {
+      "kind": "set",
+      "selected": "metabolism",
+      "attribute": "citizen.age",
+      "parameter": {
+        "evaluate": "olderYet"
+      }
+    },
+    "agents.citizen.acts.death": {
+      "kind": "rule",
+      "space": "lattice",
+      "description": "A citizen older than the death age dies.",
+      "targets": ["tooOld"]
+    },
+    "agents.citizen.acts.tooOld": {
+      "kind": "query",
+      "selected": "death",
+      "function": "greater",
+      "inputs": [
+        {
+          "attribute": "citizen.age"
+        },
+        {
+          "attribute": "deathAge"
+        }
+      ],
+      "targets": ["dies"]
+    },
+    "agents.citizen.acts.dies": {
+      "kind": "die",
+      "selected": "death"
+    },
+    "agents.citizen.acts.attackOther": {
+      "kind": "rule",
+      "space": "lattice",
+      "description": "An active citizen kills the nearest citizen of the other group in view and takes its place, and the kill is counted for its group (blue or green).",
+      "targets": ["attacking"]
+    },
+    "agents.citizen.acts.attacking": {
+      "kind": "query",
+      "selected": "attackOther",
+      "function": "equal",
+      "inputs": [
+        {
+          "attribute": "citizen.state"
+        },
+        {
+          "option": "citizen.state.active"
+        }
+      ],
+      "targets": ["victim"]
+    },
+    "agents.citizen.acts.victim": {
+      "kind": "select",
+      "selected": "attackOther",
+      "agent": "citizen",
+      "space": "lattice",
+      "targets": ["victimSite"],
+      "where": [
+        {
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "citizenVision",
+              "selected": "attackOther"
+            }
+          ]
+        },
+        {
+          "function": "different",
+          "inputs": [
+            {
+              "attribute": "citizen.group"
+            },
+            {
+              "attribute": "citizen.group",
+              "selected": "attackOther"
+            }
+          ]
+        }
+      ],
+      "take": "nearest"
+    },
+    "agents.citizen.acts.victimSite": {
+      "kind": "select",
+      "selected": "victim",
+      "agent": "site",
+      "space": "lattice",
+      "targets": ["countKill", "victimDies", "takePlace"],
+      "where": [
+        {
+          "function": "here"
+        }
+      ]
+    },
+    "agents.citizen.acts.victimDies": {
+      "kind": "die",
+      "selected": "victim"
+    },
+    "agents.citizen.acts.takePlace": {
+      "kind": "move",
+      "selected": "attackOther",
+      "destination": "victimSite"
+    },
+    "agents.citizen.acts.countKill": {
+      "kind": "query",
+      "selected": "attackOther",
+      "function": "equal",
+      "inputs": [
+        {
+          "attribute": "citizen.group"
+        },
+        {
+          "option": "citizen.group.blue"
+        }
+      ],
+      "targets": ["oneMoreKillByBlue", "greenSide"]
+    },
+    "agents.citizen.acts.oneMoreKillByBlue": {
+      "kind": "evaluate",
+      "selected": "attackOther",
+      "function": "increment",
+      "inputs": [
+        {
+          "attribute": "killsByBlue"
+        }
+      ],
+      "targets": ["blueKills"]
+    },
+    "agents.citizen.acts.blueKills": {
+      "kind": "set",
+      "selected": "attackOther",
+      "attribute": "killsByBlue",
+      "parameter": {
+        "evaluate": "oneMoreKillByBlue"
+      }
+    },
+    "agents.citizen.acts.greenSide": {
+      "kind": "not",
+      "selected": "attackOther",
+      "targets": ["oneMoreKillByGreen"]
+    },
+    "agents.citizen.acts.oneMoreKillByGreen": {
+      "kind": "evaluate",
+      "selected": "attackOther",
+      "function": "increment",
+      "inputs": [
+        {
+          "attribute": "killsByGreen"
+        }
+      ],
+      "targets": ["greenKills"]
+    },
+    "agents.citizen.acts.greenKills": {
+      "kind": "set",
+      "selected": "attackOther",
+      "attribute": "killsByGreen",
+      "parameter": {
+        "evaluate": "oneMoreKillByGreen"
+      }
+    },
+    "agents.citizen.styles.citizenStyle.acts.redColor": {
+      "kind": "evaluate",
+      "function": "colorRed",
+      "selected": "look",
+      "targets": ["redShape"]
+    },
+    "agents.citizen.styles.citizenStyle.acts.redShape": {
+      "kind": "evaluate",
+      "function": "shapeOval",
+      "selected": "look",
+      "targets": ["redFill"]
+    },
+    "agents.citizen.styles.citizenStyle.acts.isblue": {
+      "kind": "query",
+      "selected": "look",
+      "function": "equal",
+      "inputs": [
+        {
+          "attribute": "citizen.group"
+        },
+        {
+          "option": "citizen.group.blue"
+        }
+      ],
+      "targets": ["quietblue"]
+    },
+    "agents.citizen.styles.citizenStyle.acts.quietblue": {
+      "kind": "and",
+      "selected": "look",
+      "targets": ["blueColor"]
+    },
+    "agents.citizen.styles.citizenStyle.acts.blueColor": {
+      "kind": "evaluate",
+      "selected": "look",
+      "function": "colorBlue",
+      "targets": ["blueShape"]
+    },
+    "agents.citizen.styles.citizenStyle.acts.blueShape": {
+      "kind": "evaluate",
+      "selected": "look",
+      "function": "shapeOval",
+      "targets": ["blueFill"]
+    },
+    "agents.citizen.styles.citizenStyle.acts.isgreen": {
+      "kind": "query",
+      "selected": "look",
+      "function": "equal",
+      "inputs": [
+        {
+          "attribute": "citizen.group"
+        },
+        {
+          "option": "citizen.group.green"
+        }
+      ],
+      "targets": ["quietgreen"]
+    },
+    "agents.citizen.styles.citizenStyle.acts.quietgreen": {
+      "kind": "and",
+      "selected": "look",
+      "targets": ["greenColor"]
+    },
+    "agents.citizen.styles.citizenStyle.acts.greenColor": {
+      "kind": "evaluate",
+      "selected": "look",
+      "function": "colorGreen",
+      "targets": ["greenShape"]
+    },
+    "agents.citizen.styles.citizenStyle.acts.greenShape": {
+      "kind": "evaluate",
+      "selected": "look",
+      "function": "shapeOval",
+      "targets": ["greenFill"]
+    },
+    "agents.citizen.styles.citizenStyle.acts.greenFill": {
+      "kind": "evaluate",
+      "selected": "look",
+      "function": "graphicFill"
     }
-  }
+  },
+  "replace": {
+    "attributes.initialCopDensity.default": 0,
+    "attributes.initialCopDensity.description": "Cops as a fraction of lattice sites. Model II has none unless a run puts them in.",
+    "agents.citizen.description": "A citizen takes its whole turn (walking, being released, deciding, splitting, ageing, dying, attacking) before the next citizen takes theirs, as the legacy scape runs, so that a citizen that decides late finds fewer of the other group about, the others having been killed.",
+    "agents.citizen.styles.citizenStyle.description": "A citizen is a red dot when active, and otherwise blue or green by its group.",
+    "agents.cop.execution.rules": ["patrol", "walk"],
+    "acts.build.targets": ["sites", "makeChronicle"],
+    "agents.citizen.acts.place.description": "A citizen starts on a random site with a random hardship and risk aversion, a group at random (the greens and blues in equal chance) and an age at random up to the death age.",
+    "agents.citizen.acts.place.targets": [
+      "startSite",
+      "drawHardship",
+      "drawRisk",
+      "drawSide",
+      "drawAge"
+    ],
+    "agents.citizen.acts.walkFree.targets": ["stepSite"],
+    "agents.citizen.acts.goActive.description": "Rebelling, so active, but only if a citizen of the other group is in view to rebel against (checked next).",
+    "agents.citizen.styles.citizenStyle.acts.look.targets": ["rebelling", "isblue", "isgreen"],
+    "agents.citizen.styles.citizenStyle.acts.rebelling.targets": ["redColor", "quiet"],
+    "agents.citizen.styles.citizenStyle.acts.quiet.targets": ["quietblue", "quietgreen"],
+    "agents.cop.acts.place.targets": ["startSite"]
+  },
+  "remove": [
+    "attributes.citizensMove",
+    "attributes.legitimacyErosion",
+    "attributes.erosionInterval",
+    "attributes.legitimacyCutPeriod",
+    "attributes.legitimacyCut",
+    "attributes.copDensityStep",
+    "agents.cop.attributes.rank",
+    "acts.drift",
+    "acts.erodes",
+    "acts.phase",
+    "acts.erosionDue",
+    "acts.lowered",
+    "acts.floored",
+    "acts.setEroded",
+    "acts.now",
+    "acts.cutEnabled",
+    "acts.cutDue",
+    "acts.setCut",
+    "agents.citizen.acts.walkAllowed",
+    "agents.citizen.styles.citizenStyle.acts.look.description",
+    "agents.citizen.styles.citizenStyle.acts.red",
+    "agents.citizen.styles.citizenStyle.acts.redOval",
+    "agents.citizen.styles.citizenStyle.acts.blue",
+    "agents.citizen.styles.citizenStyle.acts.blueOval",
+    "agents.cop.acts.drawRank",
+    "agents.cop.acts.setRank",
+    "agents.cop.acts.withdraw",
+    "agents.cop.acts.scaledRank",
+    "agents.cop.acts.now",
+    "agents.cop.acts.cut",
+    "agents.cop.acts.remaining",
+    "agents.cop.acts.surplus",
+    "agents.cop.acts.retire"
+  ]
 }

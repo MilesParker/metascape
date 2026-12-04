@@ -4,7 +4,7 @@ import { assertValidModel, checkModel } from './check';
 import { stupidModel1 } from './examples/stupid-model-1';
 import { defineMethod, type MethodImplementation } from './method';
 import { ModelFormatError } from './schema';
-import type { Act, Agent, Diagnostic, Model, Scape } from './types';
+import type { Act, Agent, Diagnostic, Model, Scape, SelectAct, Term } from './types';
 
 /** A deep copy of a model (models are plain JSON data). */
 function clone(model: Model): Model {
@@ -36,6 +36,13 @@ function addBugActs(model: Model, acts: Record<string, Act>): void {
 }
 
 const BUG = 'agents.bug.acts';
+
+/** The terms of the bug's `nearbySpace`: `available`, then `within` its vision. */
+function term(model: Model, index: number): Term {
+  return (bugAct(model, 'nearbySpace') as SelectAct).where![index]!;
+}
+const AVAILABLE = `${BUG}.nearbySpace.where[0]`;
+const WITHIN = `${BUG}.nearbySpace.where[1]`;
 
 function expectFound(
   diagnostics: Diagnostic[],
@@ -69,11 +76,11 @@ describe('structure', () => {
 
   it('requires IDs and references to be written as IDs', () => {
     const model = variant((m) => {
-      Object.assign(bugAct(m, 'habitatWItin'), { inputs: [{ attribute: 'bug..vision' }] });
+      Object.assign(term(m, 1), { inputs: [{ attribute: 'bug..vision' }] });
       m.attributes!['bug count'] = { type: 'integer' };
     });
     const paths = checkModel(model).map((d) => d.path);
-    expect(paths).toContain(`${BUG}.habitatWItin.inputs[0].attribute`);
+    expect(paths).toContain(`${WITHIN}.inputs[0].attribute`);
     expect(paths).toContain('attributes.bug count');
   });
 });
@@ -108,28 +115,26 @@ describe('references', () => {
   it('requires `selected` to name a selection', () => {
     const diagnostics = checkModel(
       variant((m) =>
-        Object.assign(bugAct(m, 'movetoBuginGrid2D'), { selected: 'habitatAvailable' }),
+        Object.assign(bugAct(m, 'movetoBuginGrid2D'), { selected: 'movetoHabitatinGrid2D' }),
       ),
     );
     expectFound(
       diagnostics,
       `${BUG}.movetoBuginGrid2D.selected`,
-      '`habitatAvailable` is a query act; a select, create or root act is expected here.',
+      '`movetoHabitatinGrid2D` is a move act; a select, create or root act is expected here.',
     );
   });
 
   it('resolves attributes by their path from the root scape', () => {
     const diagnostics = checkModel(
       variant((m) => {
-        Object.assign(bugAct(m, 'habitatWItin'), {
-          inputs: [{ attribute: 'bugVisions', selected: 'bugRule' }],
-        });
+        Object.assign(term(m, 1), { inputs: [{ attribute: 'bugVisions', selected: 'bugRule' }] });
         Object.assign(m.acts!.createBugs!, { agentCount: { attribute: 'model.bugCount' } });
       }),
     );
     expectFound(
       diagnostics,
-      `${BUG}.habitatWItin.inputs[0].attribute`,
+      `${WITHIN}.inputs[0].attribute`,
       'The root scape has no attribute `bugVisions` (did you mean `bugVision`?)',
     );
     expectFound(
@@ -141,11 +146,11 @@ describe('references', () => {
 
   it('resolves functions by ID in the library', () => {
     const diagnostics = checkModel(
-      variant((m) => Object.assign(bugAct(m, 'habitatAvailable'), { function: 'availabel' })),
+      variant((m) => Object.assign(term(m, 0), { function: 'availabel' })),
     );
     expectFound(
       diagnostics,
-      `${BUG}.habitatAvailable.function`,
+      `${AVAILABLE}.function`,
       '`availabel` is not a function of the library (did you mean `available`?)',
     );
   });
@@ -240,33 +245,6 @@ describe('references', () => {
 });
 
 describe('IDs (R1)', () => {
-  it('refers to acts in groups by their path within the agent', () => {
-    const model = variant((m) => {
-      addBugActs(m, {
-        moves: {
-          kind: 'group',
-          members: {
-            bugRule: { kind: 'rule', targets: ['moves.step'] },
-            step: { kind: 'move', selected: 'moves.bugRule', destination: 'moves.bugRule' },
-          },
-        },
-      });
-    });
-    expect(checkModel(model)).toEqual([]);
-    const bare = clone(model);
-    Object.assign(bugAct(bare, 'moves'), {
-      members: {
-        bugRule: { kind: 'rule', targets: ['step'] },
-        step: { kind: 'move', selected: 'moves.bugRule', destination: 'moves.bugRule' },
-      },
-    });
-    expectFound(
-      checkModel(bare),
-      `${BUG}.moves.members.bugRule.targets[0]`,
-      '`step` is not an act of agent `bug`',
-    );
-  });
-
   it('allows the same act ID in different agents and styles', () => {
     // `bugRule` is both an act of the bug and of its style, as in the original.
     expect(bugAct(stupidModel1, 'bugRule')).toBeDefined();
@@ -413,7 +391,7 @@ describe('reads (D7)', () => {
         m.agents!.habitat!.attributes = { food: { type: 'real' } };
         addBugActs(m, acts);
         Object.assign(bugAct(m, 'nearbySpace'), {
-          targets: ['habitatAvailable', 'habitatWItin', ...Object.keys(acts)],
+          targets: ['movetoBuginGrid2D', ...Object.keys(acts)],
         });
       }),
     );
@@ -465,7 +443,7 @@ describe('flows', () => {
     expectFound(
       diagnostics,
       `${BUG}.movetoBuginGrid2D.targets[0]`,
-      'This flow loops back: `nearbySpace` → `habitatAvailable` → `nearbySpace_HabitatAvailableAndHabitatWItin_` → `movetoBuginGrid2D` → `nearbySpace`.',
+      'This flow loops back: `nearbySpace` → `movetoBuginGrid2D` → `nearbySpace`.',
     );
   });
 
@@ -487,39 +465,21 @@ describe('flows', () => {
     const unreachable = diagnostics
       .filter((d) => d.message.startsWith('No root act is upstream'))
       .map((d) => d.path);
-    expect(unreachable).toEqual([
-      `${BUG}.nearbySpace`,
-      `${BUG}.habitatAvailable`,
-      `${BUG}.habitatWItin`,
-      `${BUG}.nearbySpace_HabitatAvailableAndHabitatWItin_`,
-      `${BUG}.movetoBuginGrid2D`,
-    ]);
+    expect(unreachable).toEqual([`${BUG}.movetoBuginGrid2D`]);
   });
 
   it('requires selections to be upstream', () => {
     const diagnostics = checkModel(
       variant((m) => {
-        Object.assign(bugAct(m, 'habitatAvailable'), { selected: 'randomHabitat' });
-        Object.assign(bugAct(m, 'habitatWItin'), {
-          inputs: [{ attribute: 'bugVision', selected: 'initialize' }],
-        });
+        Object.assign(term(m, 1), { inputs: [{ attribute: 'bugVision', selected: 'initialize' }] });
         Object.assign(bugAct(m, 'movetoBuginGrid2D'), { destination: 'randomHabitat' });
       }),
     );
-    expectFound(
-      diagnostics,
-      `${BUG}.habitatAvailable.selected`,
-      '`randomHabitat` is not upstream of this act. A selection is bound only on the flows that pass through it.',
-    );
-    expectFound(
-      diagnostics,
-      `${BUG}.habitatWItin.inputs[0].selected`,
-      '`initialize` is not upstream',
-    );
+    expectFound(diagnostics, `${WITHIN}.inputs[0].selected`, '`initialize` is not upstream');
     expectFound(
       diagnostics,
       `${BUG}.movetoBuginGrid2D.destination`,
-      '`randomHabitat` is not upstream',
+      '`randomHabitat` is not upstream of this act. A selection is bound only on the flows that pass through it.',
     );
   });
 
@@ -548,58 +508,60 @@ describe('flows', () => {
     expect(diagnostics.filter((d) => d.path.startsWith(`${BUG}.setAge`))).toEqual([]);
   });
 
-  it('requires logic acts to combine queries and logic acts', () => {
+  it('requires an evaluate named on a path to be bound there', () => {
     const diagnostics = checkModel(
-      variant((m) =>
-        Object.assign(bugAct(m, 'nearbySpace'), {
-          targets: [
-            'habitatAvailable',
-            'habitatWItin',
-            'nearbySpace_HabitatAvailableAndHabitatWItin_',
-          ],
-        }),
-      ),
+      variant((m) => {
+        addBugActs(m, {
+          placeX: { kind: 'evaluate', selected: 'nearbySpace', function: 'locationX' },
+          early: {
+            kind: 'query',
+            selected: 'bugRule',
+            function: 'lesser',
+            inputs: [{ evaluate: 'placeX' }, { literal: 3 }],
+          },
+        });
+        Object.assign(bugAct(m, 'bugRule'), { targets: ['nearbySpace', 'early'] });
+      }),
     );
-    expectFound(
-      diagnostics,
-      `${BUG}.nearbySpace_HabitatAvailableAndHabitatWItin_`,
-      '`nearbySpace` (a select act) flows into this all act. Logic acts combine queries and other logic acts.',
+    expectFound(diagnostics, `${BUG}.early.inputs[0].evaluate`, '`placeX` works on `nearbySpace`');
+  });
+
+  it('requires logic acts to combine queries, selects and logic acts', () => {
+    const diagnostics = checkModel(
+      variant((m) => {
+        addBugActs(m, {
+          either: { kind: 'or', selected: 'bugRule', targets: ['movetoBuginGrid2D'] },
+        });
+        Object.assign(bugAct(m, 'nearbySpace'), { targets: ['either'] });
+        Object.assign(bugAct(m, 'initialize'), { targets: ['randomHabitat', 'either'] });
+      }),
     );
+    expectFound(diagnostics, `${BUG}.either`, 'Logic acts combine');
   });
 });
 
 describe('sinks', () => {
   it('matches inputs to prototypes in number', () => {
-    const diagnostics = checkModel(
-      variant((m) => Object.assign(bugAct(m, 'habitatWItin'), { inputs: [] })),
-    );
-    expectFound(
-      diagnostics,
-      `${BUG}.habitatWItin.inputs`,
-      '`within` takes 1 input (distance); this query has 0.',
-    );
+    const diagnostics = checkModel(variant((m) => Object.assign(term(m, 1), { inputs: [] })));
+    expectFound(diagnostics, `${WITHIN}.inputs`, '`within` takes 1 input (distance)');
   });
 
   it('matches inputs to prototypes in type', () => {
     const diagnostics = checkModel(
-      variant((m) => Object.assign(bugAct(m, 'habitatWItin'), { inputs: [{ literal: true }] })),
+      variant((m) => Object.assign(term(m, 1), { inputs: [{ literal: true }] })),
     );
     expectFound(
       diagnostics,
-      `${BUG}.habitatWItin.inputs[0]`,
+      `${WITHIN}.inputs[0]`,
       'Input `distance` of `within` takes a number; true is a boolean.',
     );
   });
 
   it('types literals, declared or inferred', () => {
     const diagnostics = checkModel(
-      variant((m) =>
-        Object.assign(bugAct(m, 'habitatWItin'), {
-          inputs: [{ literal: 2.5, type: 'integer' }],
-        }),
-      ),
+      variant((m) => Object.assign(term(m, 1), { inputs: [{ literal: 2.5, type: 'integer' }] })),
     );
-    expectFound(diagnostics, `${BUG}.habitatWItin.inputs[0].literal`, '2.5 is not an integer.');
+    expectFound(diagnostics, `${WITHIN}.inputs[0].literal`, '2.5 is not an integer.');
   });
 
   it('works out the result type of an evaluate as the generators do', () => {
@@ -646,22 +608,18 @@ describe('sinks', () => {
     );
   });
 
-  it('requires queries to use logical functions, and spatial terms to be queries', () => {
+  it('requires terms to be conditions, and spatial terms to be terms', () => {
     const diagnostics = checkModel(
       variant((m) => {
-        Object.assign(bugAct(m, 'habitatAvailable'), { function: 'randomUnit' });
+        Object.assign(term(m, 0), { function: 'randomUnit' });
         addBugActs(m, {
           near: { kind: 'evaluate', selected: 'bugRule', function: 'neighbor' },
         });
         Object.assign(bugAct(m, 'bugRule'), { targets: ['nearbySpace', 'near'] });
       }),
     );
-    expectFound(
-      diagnostics,
-      `${BUG}.habitatAvailable.function`,
-      '`randomUnit` is not a logical function',
-    );
-    expectFound(diagnostics, `${BUG}.near.function`, '`neighbor` is a spatial query term');
+    expectFound(diagnostics, `${AVAILABLE}.function`, '`randomUnit` is not a condition');
+    expectFound(diagnostics, `${BUG}.near.function`, '`neighbor`');
   });
 
   it('checks states and their options', () => {
@@ -779,7 +737,7 @@ describe('sinks', () => {
 });
 
 describe('selections', () => {
-  it('warns about a query after a logic act on a selection that picks one agent (R18)', () => {
+  it('takes a query after a select as a test of the agent it took', () => {
     const model = variant((m) => {
       addBugActs(m, {
         stillAvailable: {
@@ -789,85 +747,28 @@ describe('selections', () => {
           targets: ['movetoBuginGrid2D'],
         },
       });
-      Object.assign(bugAct(m, 'nearbySpace_HabitatAvailableAndHabitatWItin_'), {
-        targets: ['stillAvailable'],
-      });
-    });
-    const diagnostics = checkModel(model);
-    expect(diagnostics).toEqual([
-      {
-        path: `${BUG}.stillAvailable`,
-        severity: 'warning',
-        message: expect.stringContaining(
-          'filters the one agent selection `nearbySpace` has already chosen',
-        ),
-      },
-    ]);
-    expect(() => assertValidModel(model)).not.toThrow();
-  });
-
-  it('does not warn when the selection takes all agents', () => {
-    const model = variant((m) => {
-      addBugActs(m, {
-        everyHabitat: {
-          kind: 'query',
-          selected: 'nearbySpace',
-          function: 'all',
-          targets: ['nearbySpace_HabitatAvailableAndHabitatWItin_'],
-        },
-        stillAvailable: {
-          kind: 'query',
-          selected: 'nearbySpace',
-          function: 'available',
-          targets: ['movetoBuginGrid2D'],
-        },
-      });
-      Object.assign(bugAct(m, 'nearbySpace'), {
-        targets: ['habitatAvailable', 'habitatWItin', 'everyHabitat'],
-      });
-      Object.assign(bugAct(m, 'nearbySpace_HabitatAvailableAndHabitatWItin_'), {
-        targets: ['stillAvailable'],
-      });
+      Object.assign(bugAct(m, 'nearbySpace'), { targets: ['stillAvailable'] });
     });
     expect(checkModel(model)).toEqual([]);
   });
 
-  it('allows at most one of nearest, minimize and maximize', () => {
+  it('allows ties only with a ranked take', () => {
     const diagnostics = checkModel(
-      variant((m) => {
-        addBugActs(m, {
-          closest: {
-            kind: 'query',
-            selected: 'nearbySpace',
-            function: 'nearest',
-            targets: ['nearbySpace_HabitatAvailableAndHabitatWItin_'],
-          },
-          biggest: {
-            kind: 'query',
-            selected: 'nearbySpace',
-            function: 'maximize',
-            inputs: [{ attribute: 'bugVision' }],
-            targets: ['nearbySpace_HabitatAvailableAndHabitatWItin_'],
-          },
-        });
-        Object.assign(bugAct(m, 'nearbySpace'), {
-          targets: ['habitatAvailable', 'habitatWItin', 'closest', 'biggest'],
-        });
-      }),
+      variant((m) => Object.assign(bugAct(m, 'nearbySpace'), { ties: 'all' })),
     );
-    expectFound(diagnostics, `${BUG}.biggest`, 'already has the cardinality term `nearest`');
+    expectFound(diagnostics, `${BUG}.nearbySpace.ties`, 'ties');
+    const ranked = variant((m) =>
+      Object.assign(bugAct(m, 'nearbySpace'), { take: 'nearest', ties: 'all' }),
+    );
+    expect(checkModel(ranked)).toEqual([]);
   });
 
-  it('requires spatial query terms to have a space to look in', () => {
+  it('requires spatial terms to have a space to look in', () => {
     const diagnostics = checkModel(
       variant((m) => Object.assign(bugAct(m, 'nearbySpace'), { space: undefined })),
     );
-    expectFound(
-      diagnostics,
-      `${BUG}.habitatAvailable.function`,
-      '`available` looks in a space, but selection `nearbySpace` names none.',
-    );
-    expectFound(diagnostics, `${BUG}.habitatWItin.function`, '`within` looks in a space');
+    expectFound(diagnostics, `${AVAILABLE}.function`, '`available` looks in a space');
+    expectFound(diagnostics, `${WITHIN}.function`, '`within` looks in a space');
   });
 });
 

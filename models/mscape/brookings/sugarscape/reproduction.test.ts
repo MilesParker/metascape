@@ -54,12 +54,12 @@ function deciles(wealth: readonly number[]): number[] {
 }
 
 describe('Sugarscape III-2, III-3, III-6 and II-4, written in mscape models', () => {
-  it("pass the checker, but for II-1's movement warning", () => {
+  it('pass the checker', () => {
     for (const model of [II4, III2, III3, III6]) {
       expect(
         checkModel(flat(model)).map((d) => [d.severity, d.path]),
         model.name,
-      ).toEqual([['warning', 'agents.sexualAgent.acts.bestIsFree']]);
+      ).toEqual([]);
     }
   });
 

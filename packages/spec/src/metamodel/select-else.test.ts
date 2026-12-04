@@ -5,6 +5,7 @@ import { checkModel } from './check';
 import { compileModel, generationReport } from './interpreter';
 import type { Holder, InterpAgent } from './runtime';
 import type { Model } from './types';
+import { upgradedModel } from './upgrade';
 
 /*
  * A select's else: a `none` that the select's spatial terms alone feed negates no query, so it is
@@ -14,7 +15,7 @@ import type { Model } from './types';
  */
 
 function model(bugs: number): Model {
-  return {
+  return upgradedModel({
     schemaVersion: 2,
     id: 'test',
     language: 'typescript',
@@ -111,7 +112,7 @@ function model(bugs: number): Model {
         },
       },
     },
-  };
+  });
 }
 
 function counts(m: Model, execution: 'interpreted' | 'generated'): [number, number][] {

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "abcdefDiffusion",
   "label": "Diffusion: ABCDEF Diffusion Model",
   "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABCDEF model (Ascape edu.brook.diffusion.ABCDEFModel and ABCDEFCell): the ABC model with six actions. Cells on a 10 by 10 lattice. BigABCDEFModel is the same model on a 20 by 20 lattice, and BigABCDEFModelBW draws that in black and white (the Black and white parameter, the legacy \"Black & White\" draw feature); the catalogue offers both as entries with those settings. Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The mscape metamodel has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. The legacy statistics name the six actions \".6\", \".5\", \".4\", \".9\", \".8\" and \".7\" (A to F). Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The matrix of the legacy model, 9 or 18 statics matrixHA to matrixLF, is three vectors here, matrixH, matrixM and matrixL, one item for each action (Studio shows them as a table). The payoffs, weights and neighbour counts of the six actions are vectors with an item for each action, A first, as the legacy arrays are (the action of a cell is a state, and Option Index and Option At turn it into an item's place and back); the colours of the actions are vectors too. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the mscape metamodel cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
@@ -516,24 +516,13 @@
           "agent": "cell",
           "space": "world",
           "description": "Every neighbouring cell (the eight of a Moore neighbourhood); each adds one to the count of the action it plays.",
-          "targets": ["neighbor", "everyNeighbor"]
-        },
-        "neighbor": {
-          "kind": "query",
-          "selected": "neighbors",
-          "function": "neighbor",
-          "targets": ["eachNeighbor"]
-        },
-        "everyNeighbor": {
-          "kind": "query",
-          "selected": "neighbors",
-          "function": "all",
-          "targets": ["eachNeighbor"]
-        },
-        "eachNeighbor": {
-          "kind": "all",
-          "selected": "neighbors",
-          "targets": ["theirs"]
+          "targets": ["theirs"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ],
+          "take": "all"
         },
         "theirs": {
           "kind": "evaluate",

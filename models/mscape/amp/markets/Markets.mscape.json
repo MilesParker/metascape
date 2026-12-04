@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "markets",
   "label": "Markets",
   "pluralLabel": "Marketss",
@@ -200,7 +200,23 @@
           "selected": "ask",
           "agent": "instrument",
           "space": "instrumentHolders",
-          "targets": ["neighborQuery", "statusIdenticalHeldQuery"]
+          "targets": ["instrumentFirm"],
+          "where": [
+            {
+              "function": "neighbor"
+            },
+            {
+              "function": "identical",
+              "inputs": [
+                {
+                  "attribute": "instrument.status"
+                },
+                {
+                  "option": "instrument.status.held"
+                }
+              ]
+            }
+          ]
         },
         "buy": {
           "kind": "rule",
@@ -214,35 +230,35 @@
           "selected": "firm",
           "agent": "instrument",
           "space": "firmInstruments",
-          "targets": [
-            "statusIdenticalOfferredQuery",
-            "totalPriceLesserorEqualFundsQuery",
-            "neighborQueryCopyCopyCopy"
-          ]
-        },
-        "statusIdenticalOfferredQuery": {
-          "kind": "query",
-          "label": "Status Identical Offerred Query",
-          "selected": "boughtInstrument",
-          "function": "identical",
-          "inputs": [
+          "targets": ["setStatusToHeld"],
+          "where": [
             {
-              "attribute": "instrument.status"
+              "function": "neighbor"
             },
             {
-              "option": "instrument.status.ask"
+              "function": "identical",
+              "inputs": [
+                {
+                  "attribute": "instrument.status"
+                },
+                {
+                  "option": "instrument.status.ask"
+                }
+              ]
+            },
+            {
+              "function": "lesserorEqual",
+              "inputs": [
+                {
+                  "attribute": "instrument.totalPrice"
+                },
+                {
+                  "attribute": "trader.funds",
+                  "selected": "execute"
+                }
+              ]
             }
-          ],
-          "targets": [
-            "_Minimize_FirmPriceEarningsRatio_QueryAndStrategyIdenticalValueQueryAndTotalPriceLesserorEqualFundsQueryAndStatusIdenticalOfferredQuery_"
           ]
-        },
-        "neighborQuery": {
-          "kind": "query",
-          "label": "Neighbor() Query",
-          "selected": "selling",
-          "function": "neighbor",
-          "targets": ["_NeighborQueryAndStatusIdenticalHeldQueryAndQuery_"]
         },
         "setStatusToOfferred": {
           "kind": "set",
@@ -269,14 +285,12 @@
           "selected": "selling",
           "agent": "firm",
           "space": "firmInstruments",
-          "targets": ["neighborFirm"]
-        },
-        "neighborFirm": {
-          "kind": "query",
-          "label": "Neighbor Firm",
-          "selected": "instrumentFirm",
-          "function": "neighbor",
-          "targets": ["sharePriceAdjustment"]
+          "targets": ["sharePriceAdjustment"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ]
         },
         "sharePriceAdjustment": {
           "kind": "evaluate",
@@ -354,14 +368,12 @@
           "selected": "boughtInstrument",
           "agent": "trader",
           "space": "instrumentHolders",
-          "targets": ["neighborQueryCopy"]
-        },
-        "neighborQueryCopy": {
-          "kind": "query",
-          "label": "Neighbor() Query Copy",
-          "selected": "seller",
-          "function": "neighbor",
-          "targets": ["fundsAddTotalPrice"]
+          "targets": ["fundsAddTotalPrice"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ]
         },
         "fundsAddTotalPrice": {
           "kind": "evaluate",
@@ -449,27 +461,6 @@
           "directed": false,
           "targets": ["incrementCount"]
         },
-        "statusIdenticalHeldQuery": {
-          "kind": "query",
-          "label": "Status Identical Held Query",
-          "selected": "selling",
-          "function": "identical",
-          "inputs": [
-            {
-              "attribute": "instrument.status"
-            },
-            {
-              "option": "instrument.status.held"
-            }
-          ],
-          "targets": ["_NeighborQueryAndStatusIdenticalHeldQueryAndQuery_"]
-        },
-        "_NeighborQueryAndStatusIdenticalHeldQueryAndQuery_": {
-          "kind": "all",
-          "label": "(Neighbor() Query & Status Identical Held Query &  Query)",
-          "selected": "selling",
-          "targets": ["instrumentFirm"]
-        },
         "decrementSellerCount": {
           "kind": "evaluate",
           "label": "Decrement Seller Count",
@@ -516,30 +507,6 @@
           },
           "targets": ["decrementSellerCount"]
         },
-        "totalPriceLesserorEqualFundsQuery": {
-          "kind": "query",
-          "label": "Total Price Lesser or Equal Funds Query",
-          "selected": "boughtInstrument",
-          "function": "lesserorEqual",
-          "inputs": [
-            {
-              "attribute": "instrument.totalPrice"
-            },
-            {
-              "attribute": "trader.funds",
-              "selected": "execute"
-            }
-          ],
-          "targets": [
-            "_Minimize_FirmPriceEarningsRatio_QueryAndStrategyIdenticalValueQueryAndTotalPriceLesserorEqualFundsQueryAndStatusIdenticalOfferredQuery_"
-          ]
-        },
-        "_Minimize_FirmPriceEarningsRatio_QueryAndStrategyIdenticalValueQueryAndTotalPriceLesserorEqualFundsQueryAndStatusIdenticalOfferredQuery_": {
-          "kind": "all",
-          "label": "(Minimize(Firm Price Earnings Ratio) Query & Strategy Identical Value Query & Total Price Lesser or Equal Funds Query & Status Identical Offerred Query)",
-          "selected": "boughtInstrument",
-          "targets": ["setStatusToHeld"]
-        },
         "connectTrader": {
           "kind": "connect",
           "label": "Connect Trader",
@@ -560,14 +527,12 @@
           "selected": "execute",
           "agent": "firm",
           "space": "targetBuyFirms",
-          "targets": ["neighborQueryCopyCopy"]
-        },
-        "neighborQueryCopyCopy": {
-          "kind": "query",
-          "label": "Neighbor() Query Copy Copy",
-          "selected": "firm",
-          "function": "neighbor",
-          "targets": ["boughtInstrument"]
+          "targets": ["boughtInstrument"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ]
         },
         "offerPriceAddZero": {
           "kind": "evaluate",
@@ -583,15 +548,6 @@
             }
           ],
           "targets": ["setLastPriceToOfferPriceAddZero"]
-        },
-        "neighborQueryCopyCopyCopy": {
-          "kind": "query",
-          "label": "Neighbor() Query Copy Copy Copy",
-          "selected": "boughtInstrument",
-          "function": "neighbor",
-          "targets": [
-            "_Minimize_FirmPriceEarningsRatio_QueryAndStrategyIdenticalValueQueryAndTotalPriceLesserorEqualFundsQueryAndStatusIdenticalOfferredQuery_"
-          ]
         },
         "disconnectCopy": {
           "kind": "disconnect",
@@ -935,7 +891,9 @@
           "kind": "derive",
           "label": "Derive Price Earnings Ratio",
           "attribute": "firm.priceEarningsRatio",
-          "targets": ["lastPriceDivideLastEarnings"]
+          "value": {
+            "evaluate": "lastPriceDivideLastEarnings"
+          }
         },
         "lastPriceDivideLastEarnings": {
           "kind": "evaluate",
@@ -962,35 +920,21 @@
           "label": "Firm",
           "selected": "clearOffers",
           "agent": "instrument",
-          "targets": ["allQuery", "statusIdenticalAskQuery"]
-        },
-        "allQuery": {
-          "kind": "query",
-          "label": "All() Query",
-          "selected": "firm",
-          "function": "all",
-          "targets": ["_FirmAndStatusIdenticalAskQuery_"]
-        },
-        "statusIdenticalAskQuery": {
-          "kind": "query",
-          "label": "Status Identical Ask Query",
-          "selected": "firm",
-          "function": "identical",
-          "inputs": [
+          "targets": ["setStatusToHeldCopy"],
+          "where": [
             {
-              "attribute": "instrument.status"
-            },
-            {
-              "option": "instrument.status.ask"
+              "function": "identical",
+              "inputs": [
+                {
+                  "attribute": "instrument.status"
+                },
+                {
+                  "option": "instrument.status.ask"
+                }
+              ]
             }
           ],
-          "targets": ["_FirmAndStatusIdenticalAskQuery_"]
-        },
-        "_FirmAndStatusIdenticalAskQuery_": {
-          "kind": "all",
-          "label": "(Firm & Status Identical Ask Query)",
-          "selected": "firm",
-          "targets": ["setStatusToHeldCopy"]
+          "take": "all"
         },
         "setStatusToHeldCopy": {
           "kind": "set",
@@ -1095,7 +1039,9 @@
           "kind": "derive",
           "label": "Derive Total Price",
           "attribute": "instrument.totalPrice",
-          "targets": ["offerPriceMultiplyShares"]
+          "value": {
+            "evaluate": "offerPriceMultiplyShares"
+          }
         },
         "offerPriceMultiplyShares": {
           "kind": "evaluate",
@@ -1115,7 +1061,9 @@
           "kind": "derive",
           "label": "Derive Firm Price Earnings Ratio",
           "attribute": "instrument.firmPriceEarningsRatio",
-          "targets": ["offerredFirm"]
+          "value": {
+            "evaluate": "_Unspecified_"
+          }
         },
         "offerredFirm": {
           "kind": "select",
@@ -1123,14 +1071,11 @@
           "selected": "deriveFirmPriceEarningsRatio",
           "agent": "firm",
           "space": "firmInstruments",
-          "targets": ["neighborQuery"]
-        },
-        "neighborQuery": {
-          "kind": "query",
-          "label": "Neighbor() Query",
-          "selected": "offerredFirm",
-          "function": "neighbor",
-          "targets": ["_Unspecified_"]
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ]
         },
         "_Unspecified_": {
           "kind": "evaluate",

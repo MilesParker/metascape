@@ -309,10 +309,7 @@ export class ActReader {
   #call(fnId: string, inputs: readonly Input[], selected: string, root: string): Token[] {
     const fn = this.outline.functions.get(fnId);
     const label = fn?.label ?? fnId;
-    const symbol =
-      fn && (fn.kind === 'operator' || fn.kind === 'logicalOperator') && fn.symbol !== undefined
-        ? symbolText(fn.symbol)
-        : undefined;
+    const symbol = fn?.symbol !== undefined ? symbolText(fn.symbol) : undefined;
     const args = inputs.map((input, i) =>
       this.#value(input, selected, root, false, slot('inputs', 'value', i)),
     );
@@ -439,9 +436,9 @@ export class ActReader {
           ...this.#call(act.function, act.inputs ?? [], selected, root),
         );
         break;
-      case 'all':
-      case 'any':
-      case 'none':
+      case 'and':
+      case 'or':
+      case 'not':
         break;
       case 'set':
         push(

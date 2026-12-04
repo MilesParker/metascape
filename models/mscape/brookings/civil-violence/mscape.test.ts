@@ -38,7 +38,7 @@ describe('Civil Violence Model I, written in mscape models', () => {
       Object.keys((flat.agents![agent] as { acts: Record<string, unknown> }).acts);
     for (const agent of ['citizen', 'cop']) {
       expect(acts(agent)).toEqual(
-        expect.arrayContaining(['place', 'startSite', 'startFree', 'startGo', 'walk', 'stepSite']),
+        expect.arrayContaining(['place', 'startSite', 'startGo', 'walk', 'stepSite']),
       );
       expect(flat.agents![agent]).not.toHaveProperty('extends');
     }

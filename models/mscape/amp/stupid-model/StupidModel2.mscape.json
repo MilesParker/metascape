@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "stupidModel2",
   "label": "StupidModel 2",
   "description": "Bugs move as in StupidModel 1 and also grow by one each period; their colour fades from white to red with size.",
@@ -84,14 +84,12 @@
           "selected": "initialize",
           "agent": "habitat",
           "space": "grid2D",
-          "targets": ["randomHabitatAvailableQuery"]
-        },
-        "randomHabitatAvailableQuery": {
-          "kind": "query",
-          "label": "RandomHabitat: Available() Query",
-          "selected": "randomHabitat",
-          "function": "available",
-          "targets": ["movetoRandomHabitat"]
+          "targets": ["movetoRandomHabitat"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "movetoRandomHabitat": {
           "kind": "move",
@@ -112,33 +110,21 @@
           "selected": "randomMovement",
           "agent": "habitat",
           "space": "grid2D",
-          "targets": ["habitatAvailable", "habitatWithin"]
-        },
-        "habitatAvailable": {
-          "kind": "query",
-          "label": "Habitat Available",
-          "selected": "nearbySpace",
-          "function": "available",
-          "targets": ["nearbySpace_HabitatAvailableAndHabitatWithin_"]
-        },
-        "habitatWithin": {
-          "kind": "query",
-          "label": "Habitat Within",
-          "selected": "nearbySpace",
-          "function": "within",
-          "inputs": [
+          "targets": ["movetoHabitatinGrid2DCopy"],
+          "where": [
             {
-              "attribute": "bugVision",
-              "selected": "randomMovement"
+              "function": "available"
+            },
+            {
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "bugVision",
+                  "selected": "randomMovement"
+                }
+              ]
             }
-          ],
-          "targets": ["nearbySpace_HabitatAvailableAndHabitatWithin_"]
-        },
-        "nearbySpace_HabitatAvailableAndHabitatWithin_": {
-          "kind": "all",
-          "label": "Nearby Space (Habitat Available & Habitat Within)",
-          "selected": "nearbySpace",
-          "targets": ["movetoHabitatinGrid2DCopy"]
+          ]
         },
         "movetoHabitatinGrid2DCopy": {
           "kind": "move",

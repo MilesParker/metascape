@@ -3,13 +3,14 @@ import type { Model } from '../types';
 
 /**
  * Conway's Game of Life on a torus. Each cell first counts its live
- * neighbours: they flow to a set that adds one to the count for each. Once
+ * neighbours: a select of them stands on its own, and a set takes its count,
+ * an aggregate. Once
  * every cell has counted (rules run one after another across all cells), each
  * cell's count and state flow to whether it lives: born with three, surviving
  * with two or three. So the outcome does not depend on the order cells act in.
  */
 export const life: Model = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   id: 'life',
   label: 'Life',
   description: "Conway's Game of Life on a torus.",
@@ -24,9 +25,7 @@ export const life: Model = {
       max: 1,
     },
   },
-  acts: {
-    build: { kind: 'build', label: 'Build' },
-  },
+  acts: { build: { kind: 'build', label: 'Build' } },
   agents: {
     cell: {
       kind: 'agent',
@@ -37,7 +36,6 @@ export const life: Model = {
         live: { type: 'integer', label: 'Live neighbours' },
       },
       acts: {
-        // At the start a cell is alive with the chance `density`.
         seed: { kind: 'initialize', label: 'Seed', space: 'world', targets: ['draw'] },
         draw: {
           kind: 'evaluate',
@@ -58,62 +56,25 @@ export const life: Model = {
           attribute: 'cell.on',
           parameter: { constant: 'true' },
         },
-
-        // Count the live neighbours: every live neighbour adds one.
-        count: {
-          kind: 'rule',
-          label: 'Count',
-          space: 'world',
-          targets: ['clearCount', 'neighbors'],
-        },
-        clearCount: {
-          kind: 'set',
-          selected: 'count',
-          attribute: 'cell.live',
-          parameter: { constant: 'zero' },
-        },
+        count: { kind: 'rule', label: 'Count', space: 'world', targets: ['setCount'] },
         neighbors: {
           kind: 'select',
           selected: 'count',
           agent: 'cell',
           space: 'world',
-          targets: ['neighbor', 'everyNeighbor', 'neighborAlive'],
+          where: [
+            { function: 'neighbor' },
+            { function: 'identity', inputs: [{ attribute: 'cell.on' }] },
+          ],
+          take: 'all',
         },
-        neighbor: {
-          kind: 'query',
-          selected: 'neighbors',
-          function: 'neighbor',
-          targets: ['liveNeighbors'],
-        },
-        everyNeighbor: {
-          kind: 'query',
-          selected: 'neighbors',
-          function: 'all',
-          targets: ['liveNeighbors'],
-        },
-        neighborAlive: {
-          kind: 'query',
-          selected: 'neighbors',
-          function: 'identity',
-          inputs: [{ attribute: 'cell.on' }],
-          targets: ['liveNeighbors'],
-        },
-        liveNeighbors: { kind: 'all', selected: 'neighbors', targets: ['oneMore'] },
-        oneMore: {
-          kind: 'evaluate',
-          selected: 'count',
-          function: 'increment',
-          inputs: [{ attribute: 'cell.live' }],
-          targets: ['setCount'],
-        },
+        neighborsCount: { kind: 'evaluate', selected: 'neighbors', function: 'count' },
         setCount: {
           kind: 'set',
           selected: 'count',
           attribute: 'cell.live',
-          parameter: { evaluate: 'oneMore' },
+          parameter: { evaluate: 'neighborsCount' },
         },
-
-        // Then live with three live neighbours, or with two if alive already.
         update: {
           kind: 'rule',
           label: 'Update',
@@ -125,7 +86,7 @@ export const life: Model = {
           selected: 'update',
           function: 'equal',
           inputs: [{ attribute: 'cell.live' }, { literal: 3 }],
-          targets: ['lives', 'dies'],
+          targets: ['lives', 'diesEither'],
         },
         alive: {
           kind: 'query',
@@ -141,9 +102,10 @@ export const life: Model = {
           inputs: [{ attribute: 'cell.live' }, { literal: 2 }],
           targets: ['survives'],
         },
-        survives: { kind: 'all', selected: 'update', targets: ['lives', 'dies'] },
-        lives: { kind: 'any', selected: 'update', targets: ['setOn'] },
-        dies: { kind: 'none', selected: 'update', targets: ['setOff'] },
+        survives: { kind: 'and', selected: 'update', targets: ['lives', 'diesEither'] },
+        lives: { kind: 'or', selected: 'update', targets: ['setOn'] },
+        diesEither: { kind: 'or', selected: 'update', targets: ['dies'] },
+        dies: { kind: 'not', selected: 'update', targets: ['setOff'] },
         setOn: {
           kind: 'set',
           selected: 'update',
@@ -171,7 +133,7 @@ export const life: Model = {
               inputs: [{ attribute: 'cell.on' }],
               targets: ['green', 'isDead'],
             },
-            isDead: { kind: 'none', selected: 'look', targets: ['dark'] },
+            isDead: { kind: 'not', selected: 'look', targets: ['dark'] },
             green: {
               kind: 'evaluate',
               selected: 'look',

@@ -176,7 +176,8 @@ describe('generated code from hostile models', () => {
       .replaceAll('"live"', '"__proto__"')
       .replaceAll('cell.live', 'cell.__proto__')
       .replaceAll('"count"', '"constructor"')
-      .replaceAll('"selected":"count"', '"selected":"constructor"');
+      .replaceAll('"selected":"count"', '"selected":"constructor"')
+      .replaceAll('"function":"constructor"', '"function":"count"');
     const model = JSON.parse(json) as Model;
     const generated = compile(model, 'generated');
     expect(generationReport(generated)!.interpreted).toEqual([]);

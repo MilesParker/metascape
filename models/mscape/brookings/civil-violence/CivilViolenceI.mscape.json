@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "civilViolenceI",
   "label": "Civil Violence: Model I",
   "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view.",
@@ -392,13 +392,12 @@
           "selected": "place",
           "agent": "site",
           "space": "lattice",
-          "targets": ["startFree"]
-        },
-        "startFree": {
-          "kind": "query",
-          "selected": "startSite",
-          "function": "available",
-          "targets": ["startGo"]
+          "targets": ["startGo"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "startGo": {
           "kind": "move",
@@ -419,13 +418,12 @@
           "selected": "walk",
           "agent": "site",
           "space": "lattice",
-          "targets": ["stepAdjacent"]
-        },
-        "stepAdjacent": {
-          "kind": "query",
-          "selected": "stepSite",
-          "function": "neighbor",
-          "targets": ["stepGo"]
+          "targets": ["stepGo"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ]
         },
         "stepGo": {
           "kind": "move",
@@ -513,6 +511,13 @@
           "space": "lattice",
           "targets": ["startSite", "drawHardship", "drawRisk"]
         },
+        "walk": {
+          "kind": "rule",
+          "label": "Random Walk",
+          "description": "Unless the citizen is jailed or citizens are set not to move, tries one random neighbouring site and moves there if it is free; otherwise it stays (Ascape's random walk). Replaces the person's `walk`: the same walk (`stepSite`, inherited), behind two conditions.",
+          "space": "lattice",
+          "targets": ["walkFree"]
+        },
         "drawHardship": {
           "kind": "evaluate",
           "selected": "place",
@@ -546,7 +551,9 @@
           "label": "Grievance",
           "description": "Computes grievance when it is read: hardship times (1 - legitimacy) times (1 - active threshold), so it follows legitimacy and the threshold as they change.",
           "attribute": "citizen.grievance",
-          "targets": ["illegitimacy"]
+          "value": {
+            "evaluate": "grievanceValue"
+          }
         },
         "illegitimacy": {
           "kind": "evaluate",
@@ -560,8 +567,7 @@
             {
               "attribute": "legitimacy"
             }
-          ],
-          "targets": ["hardshipShare"]
+          ]
         },
         "hardshipShare": {
           "kind": "evaluate",
@@ -574,8 +580,7 @@
             {
               "evaluate": "illegitimacy"
             }
-          ],
-          "targets": ["aboveThreshold"]
+          ]
         },
         "aboveThreshold": {
           "kind": "evaluate",
@@ -589,8 +594,7 @@
             {
               "attribute": "activeThreshold"
             }
-          ],
-          "targets": ["grievanceValue"]
+          ]
         },
         "grievanceValue": {
           "kind": "evaluate",
@@ -604,13 +608,6 @@
               "evaluate": "aboveThreshold"
             }
           ]
-        },
-        "walk": {
-          "kind": "rule",
-          "label": "Random Walk",
-          "description": "Unless the citizen is jailed or citizens are set not to move, tries one random neighbouring site and moves there if it is free; otherwise it stays (Ascape's random walk). Replaces the person's `walk`: the same walk (`stepSite`, inherited), behind two conditions.",
-          "space": "lattice",
-          "targets": ["walkFree"]
         },
         "walkFree": {
           "kind": "query",
@@ -711,23 +708,22 @@
           "selected": "release",
           "agent": "site",
           "space": "lattice",
-          "targets": ["atHome"]
-        },
-        "atHome": {
-          "kind": "query",
-          "selected": "homeSite",
-          "function": "location2D",
-          "inputs": [
+          "targets": ["nearHome"],
+          "where": [
             {
-              "attribute": "citizen.homeX",
-              "selected": "release"
-            },
-            {
-              "attribute": "citizen.homeY",
-              "selected": "release"
+              "function": "location2D",
+              "inputs": [
+                {
+                  "attribute": "citizen.homeX",
+                  "selected": "release"
+                },
+                {
+                  "attribute": "citizen.homeY",
+                  "selected": "release"
+                }
+              ]
             }
-          ],
-          "targets": ["nearHome"]
+          ]
         },
         "nearHome": {
           "kind": "select",
@@ -735,30 +731,14 @@
           "selected": "homeSite",
           "agent": "site",
           "space": "lattice",
-          "targets": ["nearFree", "nearest", "orHome"]
-        },
-        "nearFree": {
-          "kind": "query",
-          "selected": "nearHome",
-          "function": "available",
-          "targets": ["nearGroup"]
-        },
-        "nearest": {
-          "kind": "query",
-          "selected": "nearHome",
-          "function": "nearest",
-          "targets": ["nearGroup"]
-        },
-        "orHome": {
-          "kind": "query",
-          "selected": "nearHome",
-          "function": "includeSelf",
-          "targets": ["nearGroup"]
-        },
-        "nearGroup": {
-          "kind": "all",
-          "selected": "nearHome",
-          "targets": ["backGo"]
+          "targets": ["backGo"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ],
+          "take": "nearest",
+          "includeSelf": true
         },
         "backGo": {
           "kind": "move",
@@ -786,25 +766,7 @@
               "option": "citizen.state.jailed"
             }
           ],
-          "targets": ["clearCops", "clearActive", "copsInView", "activeInView", "activePlusOne"]
-        },
-        "clearCops": {
-          "kind": "set",
-          "description": "Starts the count of cops in view at zero.",
-          "selected": "decide",
-          "attribute": "citizen.copsSeen",
-          "parameter": {
-            "constant": "zero"
-          }
-        },
-        "clearActive": {
-          "kind": "set",
-          "description": "Starts the count of active citizens in view at zero.",
-          "selected": "decide",
-          "attribute": "citizen.activeSeen",
-          "parameter": {
-            "constant": "zero"
-          }
+          "targets": ["setCops", "setActiveSeen", "activePlusOne"]
         },
         "copsInView": {
           "kind": "select",
@@ -812,49 +774,30 @@
           "selected": "decide",
           "agent": "cop",
           "space": "lattice",
-          "targets": ["copRange", "copEvery"]
-        },
-        "copRange": {
-          "kind": "query",
-          "selected": "copsInView",
-          "function": "within",
-          "inputs": [
+          "where": [
             {
-              "attribute": "citizenVision",
-              "selected": "decide"
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "citizenVision",
+                  "selected": "decide"
+                }
+              ]
             }
           ],
-          "targets": ["copGroup"]
+          "take": "all"
         },
-        "copEvery": {
-          "kind": "query",
-          "selected": "copsInView",
-          "function": "all",
-          "targets": ["copGroup"]
-        },
-        "copGroup": {
-          "kind": "all",
-          "selected": "copsInView",
-          "targets": ["oneMoreCop"]
-        },
-        "oneMoreCop": {
+        "copsInViewCount": {
           "kind": "evaluate",
-          "description": "Counts one cop for each cop in view: this act runs once per cop selected.",
-          "selected": "decide",
-          "function": "increment",
-          "inputs": [
-            {
-              "attribute": "citizen.copsSeen"
-            }
-          ],
-          "targets": ["setCops"]
+          "selected": "copsInView",
+          "function": "count"
         },
         "setCops": {
           "kind": "set",
           "selected": "decide",
           "attribute": "citizen.copsSeen",
           "parameter": {
-            "evaluate": "oneMoreCop"
+            "evaluate": "copsInViewCount"
           }
         },
         "activeInView": {
@@ -863,63 +806,41 @@
           "selected": "decide",
           "agent": "citizen",
           "space": "lattice",
-          "targets": ["activeRange", "activeEvery", "isActive"]
-        },
-        "activeRange": {
-          "kind": "query",
-          "selected": "activeInView",
-          "function": "within",
-          "inputs": [
+          "where": [
             {
-              "attribute": "citizenVision",
-              "selected": "decide"
-            }
-          ],
-          "targets": ["activeGroup"]
-        },
-        "activeEvery": {
-          "kind": "query",
-          "selected": "activeInView",
-          "function": "all",
-          "targets": ["activeGroup"]
-        },
-        "isActive": {
-          "kind": "query",
-          "selected": "activeInView",
-          "function": "equal",
-          "inputs": [
-            {
-              "attribute": "citizen.state"
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "citizenVision",
+                  "selected": "decide"
+                }
+              ]
             },
             {
-              "option": "citizen.state.active"
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "citizen.state"
+                },
+                {
+                  "option": "citizen.state.active"
+                }
+              ]
             }
           ],
-          "targets": ["activeGroup"]
+          "take": "all"
         },
-        "activeGroup": {
-          "kind": "all",
-          "selected": "activeInView",
-          "targets": ["oneMoreActive"]
-        },
-        "oneMoreActive": {
+        "activeInViewCount": {
           "kind": "evaluate",
-          "description": "Counts one active citizen for each in view: this act runs once per citizen selected.",
-          "selected": "decide",
-          "function": "increment",
-          "inputs": [
-            {
-              "attribute": "citizen.activeSeen"
-            }
-          ],
-          "targets": ["setActiveSeen"]
+          "selected": "activeInView",
+          "function": "count"
         },
         "setActiveSeen": {
           "kind": "set",
           "selected": "decide",
           "attribute": "citizen.activeSeen",
           "parameter": {
-            "evaluate": "oneMoreActive"
+            "evaluate": "activeInViewCount"
           }
         },
         "activePlusOne": {
@@ -1035,7 +956,7 @@
           "targets": ["goActive", "stays"]
         },
         "stays": {
-          "kind": "none",
+          "kind": "not",
           "description": "Otherwise.",
           "selected": "decide",
           "targets": ["goQuiet"]
@@ -1085,7 +1006,7 @@
               "targets": ["red", "quiet"]
             },
             "quiet": {
-              "kind": "none",
+              "kind": "not",
               "selected": "look",
               "targets": ["blue"]
             },
@@ -1349,46 +1270,30 @@
           "selected": "patrol",
           "agent": "citizen",
           "space": "lattice",
-          "targets": ["inReach", "closest", "rebelling"]
-        },
-        "inReach": {
-          "kind": "query",
-          "description": "Within cop vision. This is inclusive; the coded port and Ascape's search for the nearest are strict (below vision), so the two differ only for a target exactly at the vision, vision 7 for example.",
-          "selected": "target",
-          "function": "within",
-          "inputs": [
+          "targets": ["arrestSite"],
+          "where": [
             {
-              "attribute": "copVision",
-              "selected": "patrol"
-            }
-          ],
-          "targets": ["candidate"]
-        },
-        "closest": {
-          "kind": "query",
-          "selected": "target",
-          "function": "nearest",
-          "targets": ["candidate"]
-        },
-        "rebelling": {
-          "kind": "query",
-          "description": "Only active citizens are candidates.",
-          "selected": "target",
-          "function": "equal",
-          "inputs": [
-            {
-              "attribute": "citizen.state"
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "copVision",
+                  "selected": "patrol"
+                }
+              ]
             },
             {
-              "option": "citizen.state.active"
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "citizen.state"
+                },
+                {
+                  "option": "citizen.state.active"
+                }
+              ]
             }
           ],
-          "targets": ["candidate"]
-        },
-        "candidate": {
-          "kind": "all",
-          "selected": "target",
-          "targets": ["arrestSite"]
+          "take": "nearest"
         },
         "arrestSite": {
           "kind": "select",
@@ -1396,13 +1301,12 @@
           "selected": "target",
           "agent": "site",
           "space": "lattice",
-          "targets": ["arrestHere"]
-        },
-        "arrestHere": {
-          "kind": "query",
-          "selected": "arrestSite",
-          "function": "here",
-          "targets": ["jail", "drawTerm", "homeX", "homeY", "removed", "takePlace"]
+          "targets": ["jail", "drawTerm", "homeX", "homeY", "removed", "takePlace"],
+          "where": [
+            {
+              "function": "here"
+            }
+          ]
         },
         "jail": {
           "kind": "set",

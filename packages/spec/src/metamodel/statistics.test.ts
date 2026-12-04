@@ -5,9 +5,10 @@ import type { MView } from '../mview/types';
 import { checkMView } from '../mview/check';
 import { compileModel, gini } from './interpreter';
 import type { Model } from './types';
+import { upgradedModel } from './upgrade';
 
 /** Five people, each with a wealth drawn from 0 to 10. */
-const people: Model = {
+const people: Model = upgradedModel({
   schemaVersion: 2,
   id: 'people',
   language: 'typescript',
@@ -43,7 +44,7 @@ const people: Model = {
       },
     },
   },
-};
+});
 
 const mview: MView = {
   schemaVersion: 1,
@@ -126,7 +127,7 @@ describe('an mview with a Gini series and a histogram', () => {
 
 describe('a parameter set while the model runs', () => {
   it('reaches the model s root attributes, so that an mview can make it live', () => {
-    const counter: Model = {
+    const counter: Model = upgradedModel({
       schemaVersion: 2,
       id: 'counter',
       language: 'typescript',
@@ -150,7 +151,7 @@ describe('a parameter set while the model runs', () => {
           parameter: { evaluate: 'next' },
         },
       },
-    };
+    });
     for (const execution of ['interpreted', 'generated'] as const) {
       const root = new RootScape(
         compileModel(counter, {
@@ -182,7 +183,7 @@ describe('several views of a lattice, each with a style', () => {
       fill: { kind: 'evaluate' as const, selected: 'look', function: 'graphicFill' },
     },
   });
-  const tiles: Model = {
+  const tiles: Model = upgradedModel({
     schemaVersion: 2,
     id: 'tiles',
     language: 'typescript',
@@ -204,7 +205,7 @@ describe('several views of a lattice, each with a style', () => {
     agents: {
       tile: { kind: 'agent', styles: { redStyle: look('colorRed'), blueStyle: look('colorBlue') } },
     },
-  };
+  });
 
   it('draw a lattice once for each, with the style the view names', () => {
     const views: MView = {

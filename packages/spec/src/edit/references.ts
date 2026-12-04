@@ -62,7 +62,7 @@ export function indexReferences(model: Model): ReadonlyMap<string, readonly Refe
     const at = attribute(of);
     return at === undefined ? undefined : `${at}.options.${id}`;
   };
-  const act = (acts: string, ref: string) => `${acts}.${ref.split('.').join('.members.')}`;
+  const act = (acts: string, ref: string) => `${acts}.${ref}`;
 
   const value = (from: string, input: Value | Input | undefined, acts: string) => {
     if (!isPlain(input)) return;
@@ -76,12 +76,6 @@ export function indexReferences(model: Model): ReadonlyMap<string, readonly Refe
   };
 
   const visitAct = (path: string, flow: Act, acts: string) => {
-    if (flow.kind === 'group') {
-      for (const [id, member] of Object.entries(flow.members)) {
-        visitAct(`${path}.members.${id}`, member, acts);
-      }
-      return;
-    }
     const fields = flow as unknown as Plain;
     const each = (key: string, to: (ref: string) => string | undefined) => {
       const named = fields[key];
@@ -92,6 +86,7 @@ export function indexReferences(model: Model): ReadonlyMap<string, readonly Refe
     };
     const inActs = (ref: string) => act(acts, ref);
     each('targets', inActs);
+    each('else', inActs);
     each('selected', inActs);
     each('destination', inActs);
     each('result', inActs);
@@ -100,12 +95,29 @@ export function indexReferences(model: Model): ReadonlyMap<string, readonly Refe
     for (const key of ['attribute', 'diffused', 'diffusionRate', 'evaporationRate']) {
       each(key, attribute);
     }
-    for (const key of ['parameter', 'agentCount', 'heading', 'distance', 'pick']) {
+    for (const key of ['parameter', 'agentCount', 'heading', 'distance', 'pick', 'value']) {
       value(`${path}.${key}`, fields[key] as Value | undefined, acts);
     }
     const inputs = fields['inputs'];
     if (Array.isArray(inputs)) {
       inputs.forEach((input, i) => value(`${path}.inputs[${i}]`, input as Input, acts));
+    }
+    const where = fields['where'];
+    if (Array.isArray(where)) {
+      where.forEach((term, t) => {
+        const termInputs = isPlain(term) ? term['inputs'] : undefined;
+        if (Array.isArray(termInputs)) {
+          termInputs.forEach((input, i) =>
+            value(`${path}.where[${t}].inputs[${i}]`, input as Input, acts),
+          );
+        }
+      });
+    }
+    const take = fields['take'];
+    if (isPlain(take)) {
+      for (const [key, taken] of Object.entries(take)) {
+        value(`${path}.take.${key}`, taken as Value, acts);
+      }
     }
   };
 

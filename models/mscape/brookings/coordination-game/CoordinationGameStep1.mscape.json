@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "coordinationGameStep1",
   "label": "Coordination Game: Step 1",
   "description": "Players on a lattice take random steps and play a coordination game with a random neighbor: matching on red or on blue pays the player. After a few plays each player copies the colour of any neighbor who is scoring better.",
@@ -216,13 +216,12 @@
           "agent": "site",
           "space": "lattice",
           "selected": "start",
-          "targets": ["startFree"]
-        },
-        "startFree": {
-          "kind": "query",
-          "function": "available",
-          "selected": "startSite",
-          "targets": ["startHere"]
+          "targets": ["startHere"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "startHere": {
           "kind": "move",
@@ -240,13 +239,12 @@
           "agent": "site",
           "space": "lattice",
           "selected": "randomWalk",
-          "targets": ["adjacent"]
-        },
-        "adjacent": {
-          "kind": "query",
-          "function": "neighbor",
-          "selected": "nextSite",
-          "targets": ["step"]
+          "targets": ["step"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ]
         },
         "step": {
           "kind": "move",
@@ -285,7 +283,7 @@
           "selected": "pickAtRandom"
         },
         "tossRed": {
-          "kind": "none",
+          "kind": "not",
           "selected": "pickAtRandom",
           "targets": ["becomeRed"]
         },
@@ -342,44 +340,29 @@
           "selected": "update",
           "agent": "player",
           "space": "lattice",
-          "targets": ["inScope", "bestScore", "beatsMe"]
-        },
-        "inScope": {
-          "kind": "query",
-          "selected": "betterOne",
-          "function": "neighbor",
-          "targets": ["bestAndBetter"]
-        },
-        "bestScore": {
-          "kind": "query",
-          "selected": "betterOne",
-          "function": "maximize",
-          "inputs": [
+          "targets": ["copyColor"],
+          "where": [
             {
-              "attribute": "player.totalScore"
-            }
-          ],
-          "targets": ["bestAndBetter"]
-        },
-        "beatsMe": {
-          "kind": "query",
-          "selected": "betterOne",
-          "function": "greater",
-          "inputs": [
-            {
-              "attribute": "player.totalScore"
+              "function": "neighbor"
             },
             {
-              "attribute": "player.totalScore",
-              "selected": "update"
+              "function": "greater",
+              "inputs": [
+                {
+                  "attribute": "player.totalScore"
+                },
+                {
+                  "attribute": "player.totalScore",
+                  "selected": "update"
+                }
+              ]
             }
           ],
-          "targets": ["bestAndBetter"]
-        },
-        "bestAndBetter": {
-          "kind": "all",
-          "selected": "betterOne",
-          "targets": ["copyColor"]
+          "take": {
+            "maximize": {
+              "attribute": "player.totalScore"
+            }
+          }
         },
         "copyColor": {
           "kind": "set",
@@ -401,12 +384,6 @@
           "agent": "player",
           "space": "lattice",
           "selected": "playRandomNeighbor",
-          "targets": ["adjacentPlayer"]
-        },
-        "adjacentPlayer": {
-          "kind": "query",
-          "function": "neighbor",
-          "selected": "partner",
           "targets": [
             "noScore",
             "iAmRed",
@@ -415,6 +392,11 @@
             "partnerBlue",
             "moreCount",
             "remember"
+          ],
+          "where": [
+            {
+              "function": "neighbor"
+            }
           ]
         },
         "iAmRed": {
@@ -482,12 +464,12 @@
           }
         },
         "bothRed": {
-          "kind": "all",
+          "kind": "and",
           "selected": "partner",
           "targets": ["redPays"]
         },
         "bothBlue": {
-          "kind": "all",
+          "kind": "and",
           "selected": "partner",
           "targets": ["bluePays"]
         },
@@ -555,7 +537,7 @@
           "kind": "evaluate",
           "description": "The sum of the last five scores.",
           "selected": "playRandomNeighbor",
-          "function": "sum",
+          "function": "total",
           "inputs": [
             {
               "attribute": "player.plays"
@@ -650,7 +632,7 @@
               "selected": "look"
             },
             "isBlue": {
-              "kind": "none",
+              "kind": "not",
               "selected": "look",
               "targets": ["blueColor"]
             },

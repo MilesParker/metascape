@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "pd2dga",
   "label": "Spatial IPD (GA): PD2DGA",
   "description": "Players on a lattice play an iterated Prisoner's Dilemma against neighbors with a genetic-algorithm strategy: each carries a chromosome that maps the remembered last round to a move. Rich players clone onto neighboring sites, and chromosomes mutate and cross over with neighbors. Random partners. (Ascape name.milesparker.spatialipd.PD2DGA, on Epstein's demographic game, edu.brook.pd.PD2D, with the settings PD2DGA makes: payoffs 3, -5, 6, -2, fission wealth 20, mutation rate 0, agent order.) Departures from the legacy model: the Track all partners option (one play history for each partner, shared by all players, a legacy quirk) is not carried: each player keeps one history. A child copies its parent's memory; in the legacy model it shares the parent's. A player's history starts from the round its chromosome assumes when it is created, where the legacy history starts at its first play. The lattice colours players by their current move, where the legacy view colours them by their genome. The cooperate and defect ratios are each player's last move, 0 or 1, as the legacy ratios of one play are.",
@@ -170,7 +170,9 @@
       "kind": "derive",
       "description": "The length of a chromosome: 4^m + 2m + 1 for the memory size m.",
       "attribute": "chromosomeBits",
-      "targets": ["bitsOfResponses"]
+      "value": {
+        "evaluate": "bitsInAll"
+      }
     },
     "bitsOfResponses": {
       "kind": "evaluate",
@@ -183,8 +185,7 @@
         {
           "attribute": "memorySize"
         }
-      ],
-      "targets": ["bitsOfHistory"]
+      ]
     },
     "bitsOfHistory": {
       "kind": "evaluate",
@@ -197,8 +198,7 @@
         {
           "attribute": "memorySize"
         }
-      ],
-      "targets": ["bitsWithHistory"]
+      ]
     },
     "bitsWithHistory": {
       "kind": "evaluate",
@@ -211,8 +211,7 @@
         {
           "evaluate": "bitsOfHistory"
         }
-      ],
-      "targets": ["bitsInAll"]
+      ]
     },
     "bitsInAll": {
       "kind": "evaluate",
@@ -377,13 +376,12 @@
           "agent": "site",
           "space": "environment",
           "selected": "start",
-          "targets": ["startFree"]
-        },
-        "startFree": {
-          "kind": "query",
-          "function": "available",
-          "selected": "startSite",
-          "targets": ["startHere"]
+          "targets": ["startHere"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "startHere": {
           "kind": "move",
@@ -479,13 +477,12 @@
           "agent": "site",
           "space": "environment",
           "selected": "randomWalk",
-          "targets": ["adjacent"]
-        },
-        "adjacent": {
-          "kind": "query",
-          "function": "neighbor",
-          "selected": "nextSite",
-          "targets": ["step"]
+          "targets": ["step"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ]
         },
         "step": {
           "kind": "move",
@@ -523,13 +520,17 @@
           "selected": "play",
           "agent": "player",
           "space": "environment",
-          "targets": ["adjacentPlayer", "leastBias"]
-        },
-        "adjacentPlayer": {
-          "kind": "query",
-          "selected": "opponent",
-          "function": "neighbor",
-          "targets": ["chosen"]
+          "targets": ["myBit"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ],
+          "take": {
+            "minimize": {
+              "evaluate": "biased"
+            }
+          }
         },
         "distance": {
           "kind": "evaluate",
@@ -561,22 +562,6 @@
               "evaluate": "distance"
             }
           ]
-        },
-        "leastBias": {
-          "kind": "query",
-          "selected": "opponent",
-          "function": "minimize",
-          "inputs": [
-            {
-              "evaluate": "biased"
-            }
-          ],
-          "targets": ["chosen"]
-        },
-        "chosen": {
-          "kind": "all",
-          "selected": "opponent",
-          "targets": ["myBit"]
         },
         "myBit": {
           "kind": "evaluate",
@@ -967,7 +952,7 @@
           "targets": ["bothDefect", "suckered"]
         },
         "bothCooperate": {
-          "kind": "all",
+          "kind": "and",
           "selected": "opponent",
           "targets": ["bothCooperateMine", "bothCooperateTheirs"]
         },
@@ -1016,7 +1001,7 @@
           }
         },
         "bothDefect": {
-          "kind": "all",
+          "kind": "and",
           "selected": "opponent",
           "targets": ["bothDefectMine", "bothDefectTheirs"]
         },
@@ -1065,7 +1050,7 @@
           }
         },
         "suckered": {
-          "kind": "all",
+          "kind": "and",
           "selected": "opponent",
           "targets": ["suckeredMine", "suckeredTheirs"]
         },
@@ -1114,7 +1099,7 @@
           }
         },
         "tempted": {
-          "kind": "all",
+          "kind": "and",
           "selected": "opponent",
           "targets": ["temptedMine", "temptedTheirs"]
         },
@@ -1187,24 +1172,15 @@
           "agent": "site",
           "space": "environment",
           "selected": "fissioning",
-          "targets": ["nextToParent", "birthFree"]
-        },
-        "nextToParent": {
-          "kind": "query",
-          "function": "neighbor",
-          "selected": "birthSite",
-          "targets": ["birthPlace"]
-        },
-        "birthFree": {
-          "kind": "query",
-          "function": "available",
-          "selected": "birthSite",
-          "targets": ["birthPlace"]
-        },
-        "birthPlace": {
-          "kind": "all",
-          "selected": "birthSite",
-          "targets": ["afterBirth", "child"]
+          "targets": ["afterBirth", "child"],
+          "where": [
+            {
+              "function": "neighbor"
+            },
+            {
+              "function": "available"
+            }
+          ]
         },
         "afterBirth": {
           "kind": "evaluate",
@@ -1282,7 +1258,7 @@
           "targets": ["inherits", "mutantToss"]
         },
         "inherits": {
-          "kind": "none",
+          "kind": "not",
           "selected": "child",
           "targets": ["copiesCooperator"]
         },
@@ -1312,7 +1288,7 @@
           }
         },
         "mutantDefects": {
-          "kind": "none",
+          "kind": "not",
           "selected": "child",
           "targets": ["mutantDefector"]
         },
@@ -1340,7 +1316,7 @@
           "targets": ["copiesCooperator"]
         },
         "copiesCooperator": {
-          "kind": "all",
+          "kind": "and",
           "selected": "child",
           "targets": ["inheritCooperator"]
         },
@@ -1471,7 +1447,7 @@
           "targets": ["dead"]
         },
         "dead": {
-          "kind": "any",
+          "kind": "or",
           "selected": "death",
           "targets": ["dies"]
         },
@@ -1511,13 +1487,12 @@
           "selected": "crossover",
           "agent": "player",
           "space": "environment",
-          "targets": ["nextDoor"]
-        },
-        "nextDoor": {
-          "kind": "query",
-          "selected": "mate",
-          "function": "neighbor",
-          "targets": ["lastBit"]
+          "targets": ["lastBit"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ]
         },
         "lastBit": {
           "kind": "evaluate",
@@ -1648,7 +1623,9 @@
           "kind": "derive",
           "description": "Whether the preference gene, the last bit, is 1: it prefers the furthest partner.",
           "attribute": "player.prefersFurthest",
-          "targets": ["chromosomeLength"]
+          "value": {
+            "evaluate": "preferenceIsFurthest"
+          }
         },
         "chromosomeLength": {
           "kind": "evaluate",
@@ -1659,8 +1636,7 @@
               "attribute": "player.strategies",
               "selected": "derivePreference"
             }
-          ],
-          "targets": ["geneIndex"]
+          ]
         },
         "geneIndex": {
           "kind": "evaluate",
@@ -1673,8 +1649,7 @@
             {
               "literal": 1
             }
-          ],
-          "targets": ["preferenceBit"]
+          ]
         },
         "preferenceBit": {
           "kind": "evaluate",
@@ -1688,8 +1663,7 @@
             {
               "evaluate": "geneIndex"
             }
-          ],
-          "targets": ["preferenceIsFurthest"]
+          ]
         },
         "preferenceIsFurthest": {
           "kind": "evaluate",
@@ -1761,7 +1735,7 @@
               "selected": "look"
             },
             "defects": {
-              "kind": "none",
+              "kind": "not",
               "selected": "look",
               "targets": ["redColor"]
             },

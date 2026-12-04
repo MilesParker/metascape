@@ -2,20 +2,34 @@
 //
 // The structure of the flows of an agent's or style's acts in the mscape model
 // (derived from the MetaABM metamodel; see ./types.ts): the graph of acts, the
-// order flows run in, the region of each select and the places where a flow
-// leaves it. The interpreter (./flows.ts) and generated code compile from this
-// analysis, and editors show it, so that what is shown is what runs.
+// order flows run in, and the set each select describes. The interpreter
+// (./flows.ts) and generated code compile from this analysis, and editors show
+// it, so that what is shown is what runs.
+//
+// A select says in its own fields which agents it takes (`where`, `take`,
+// `ties`, `includeSelf`), so the graph's shape carries no meaning of its own
+// beyond the order of the flows: everything after a select comes after the
+// choice, and its `else` after a choice of nothing.
 import { coreLibrary } from './core-library';
 import { coreFunctions, type FunctionImplementation, type SpatialTerm } from './functions';
 import { actsOf } from './model-index';
-import { ROOT_ACT_KINDS, type Act, type ActId, type Library } from './types';
+import {
+  ROOT_ACT_KINDS,
+  type Act,
+  type ActId,
+  type Library,
+  type SelectAct,
+  type Take,
+  type Term,
+  type Value,
+} from './types';
 
-/** An act in a flow: any act but a group. */
-export type FlowAct = Exclude<Act, { kind: 'group' }>;
+/** An act in a flow. */
+export type FlowAct = Act;
 
 export type Role = 'root' | 'select' | 'create' | 'control' | 'statement';
 
-/** How many agents a flow takes from a select's set where it leaves the region. */
+/** How many agents of a select's set flow on: its `take`, by kind. */
 export type Cardinality = 'one' | 'all' | 'nearest' | 'minimize' | 'maximize' | 'draw' | 'sample';
 
 export interface FlowNode {
@@ -24,58 +38,59 @@ export interface FlowNode {
   /** Position in the order the acts are written. */
   readonly order: number;
   readonly role: Role;
+  /** The acts the flow goes on to; for a select, once for each agent it takes. */
   readonly targets: FlowNode[];
+  /** For a select, the acts of its `else`: where the flow goes when it takes nothing. */
+  readonly otherwise: FlowNode[];
+  /** The acts whose flow comes here, by `targets` or by `else`. */
   readonly sources: FlowNode[];
   /** Position in the order flows run: upstream first, then the order written. */
   topo: number;
-  /** For a select, its region; for a query or logic act in a region, that region. */
-  region: FlowRegion | undefined;
+  /** For a select, the set it describes. */
+  readonly selection: FlowSelection | undefined;
 }
 
-/**
- * A select and the queries and logic acts attached to it, which together
- * describe a set of agents.
- */
-export interface FlowRegion {
+/** A term of a select's `where`, with the spatial term its function is, if it is one. */
+export interface FlowTerm {
+  readonly term: Term;
+  /** Its position in the `where`. */
+  readonly index: number;
+  readonly spatial: SpatialTerm | undefined;
+}
+
+/** The set a select describes, and how many of it flow on. */
+export interface FlowSelection {
   readonly select: FlowNode;
-  readonly members: Set<FlowNode>;
-  /** Where flows leave the region, upstream first. */
-  readonly exits: FlowExit[];
-}
-
-/** A place where a flow leaves a select's region, choosing from the set the region describes. */
-export interface FlowExit {
-  readonly node: FlowNode;
-  readonly region: FlowRegion;
-  /** The members of the region upstream of the exit, the exit included. */
-  readonly upstream: Set<FlowNode>;
-  /** The first query upstream of the exit for each spatial term. */
-  readonly terms: ReadonlyMap<SpatialTerm, FlowNode>;
+  /** The terms of its `where`, in order. */
+  readonly terms: readonly FlowTerm[];
+  /** The first term for each spatial term. */
+  readonly spatial: ReadonlyMap<SpatialTerm, FlowTerm>;
   readonly cardinality: Cardinality;
-  /** Whether every agent of the set is chosen (`all`), rather than one. */
+  /** The value `minimize` or `maximize` takes the extreme of, or the count of `draw` or `sample`. */
+  readonly takeValue: Value | undefined;
+  /** Whether every agent the choice gives flows on (`take: all`, or all of the ties), rather than one. */
   readonly every: boolean;
+  readonly includeSelf: boolean;
   /**
-   * Whether the exit is the select's else: a `none` that negates no query, fed by the select
-   * and its spatial terms alone. The flow goes on past it, with the select unbound, when the
-   * terms upstream of it find nothing (MetaABM's `ANone` after a select, which the Ascape
-   * generator writes as the `else` of `if (found != null)`).
+   * Whether no flow reaches the select: it stands on its own, and is worked out
+   * where it is named (by an aggregate, or by a value read from it).
    */
-  readonly otherwise: boolean;
+  readonly standing: boolean;
 }
 
 /** The acts of an agent or style, as a graph. */
 export interface FlowGraph {
-  /** Every act, by its path. */
+  /** Every act, by its ID. */
   readonly nodes: ReadonlyMap<ActId, FlowNode>;
   /** Every act, in the order flows run: upstream first, then the order written. */
   readonly ordered: readonly FlowNode[];
 }
 
-/** The spatial term a query names, if its function is one. */
-export type TermOf = (act: FlowAct) => SpatialTerm | undefined;
+/** The spatial term a function is, if it is one. */
+export type TermOf = (functionId: string) => SpatialTerm | undefined;
 
 const ROOT_KINDS: ReadonlySet<string> = new Set(ROOT_ACT_KINDS);
-export const LOGIC_KINDS: ReadonlySet<string> = new Set(['all', 'any', 'none']);
+export const LOGIC_KINDS: ReadonlySet<string> = new Set(['and', 'or', 'not']);
 
 export function roleOf(act: FlowAct): Role {
   if (ROOT_KINDS.has(act.kind)) return 'root';
@@ -85,9 +100,23 @@ export function roleOf(act: FlowAct): Role {
   return 'statement';
 }
 
+/** The kind of a select's `take`, and the value it names. */
+export function cardinalityOf(take: Take | undefined): {
+  cardinality: Cardinality;
+  value: Value | undefined;
+} {
+  if (take === undefined || typeof take === 'string') {
+    return { cardinality: take ?? 'one', value: undefined };
+  }
+  if ('minimize' in take) return { cardinality: 'minimize', value: take.minimize };
+  if ('maximize' in take) return { cardinality: 'maximize', value: take.maximize };
+  if ('draw' in take) return { cardinality: 'draw', value: take.draw };
+  return { cardinality: 'sample', value: take.sample };
+}
+
 /**
- * Analyses the acts of an agent or style: links them, orders them, and finds
- * the region of each select and its exits. `termOf` says which queries are
+ * Analyses the acts of an agent or style: links them, orders them, and works
+ * out the set each select describes. `termOf` says which functions are
  * spatial terms, as the function implementations have it.
  */
 export function analyseFlows(acts: Record<ActId, Act> | undefined, termOf: TermOf): FlowGraph {
@@ -99,37 +128,61 @@ export function analyseFlows(acts: Record<ActId, Act> | undefined, termOf: TermO
       order,
       role: roleOf(act),
       targets: [],
+      otherwise: [],
       sources: [],
       topo: 0,
-      region: undefined,
+      selection: undefined,
     });
   });
   for (const node of nodes.values()) {
-    for (const target of node.act.targets ?? []) {
-      // A target that is not there (the checker reports it; an abstract type's flow may lead to
-      // an act only the types that extend it have) is left out.
-      const to = nodes.get(target);
-      if (!to) continue;
-      node.targets.push(to);
-      to.sources.push(node);
-    }
+    const link = (ids: readonly ActId[] | undefined, into: FlowNode[]) => {
+      for (const target of ids ?? []) {
+        // A target that is not there (the checker reports it; an abstract type's flow may lead to
+        // an act only the types that extend it have) is left out.
+        const to = nodes.get(target);
+        if (!to) continue;
+        into.push(to);
+        to.sources.push(node);
+      }
+    };
+    link(node.act.targets, node.targets);
+    if (node.act.kind === 'select') link(node.act.else, node.otherwise);
   }
   const ordered = topologicalOrder(nodes);
-  regions(ordered, termOf);
   for (const node of ordered) {
-    const region = node.role === 'select' ? node.region! : undefined;
-    if (!region) continue;
-    for (const member of [...region.members].sort((a, b) => a.topo - b.topo)) {
-      if (member.targets.some((target) => !region.members.has(target))) {
-        region.exits.push(exitOf(member, region, termOf));
-      }
-    }
+    if (node.act.kind !== 'select') continue;
+    (node as { selection: FlowSelection }).selection = selectionOf(node, node.act, termOf);
   }
   return { nodes, ordered };
 }
 
+function selectionOf(select: FlowNode, act: SelectAct, termOf: TermOf): FlowSelection {
+  const terms = (act.where ?? []).map((term, index) => ({
+    term,
+    index,
+    spatial: termOf(term.function),
+  }));
+  const spatial = new Map<SpatialTerm, FlowTerm>();
+  for (const term of terms) {
+    if (term.spatial !== undefined && !spatial.has(term.spatial)) spatial.set(term.spatial, term);
+  }
+  const { cardinality, value } = cardinalityOf(act.take);
+  const ranked =
+    cardinality === 'nearest' || cardinality === 'minimize' || cardinality === 'maximize';
+  return {
+    select,
+    terms,
+    spatial,
+    cardinality,
+    takeValue: value,
+    every: cardinality === 'all' || (ranked && act.ties === 'all'),
+    includeSelf: act.includeSelf === true,
+    standing: select.sources.length === 0,
+  };
+}
+
 /**
- * Which queries are spatial terms, as the interpreter has it: by the
+ * Which functions are spatial terms, as the interpreter has it: by the
  * functions of `library` (default: the core library) that have an
  * implementation, from the core functions and then `functions`.
  */
@@ -147,7 +200,7 @@ export function termsOf(
     for (const sub of Object.values(lib.subs ?? {})) visit(sub);
   };
   visit(library);
-  return (act) => (act.kind === 'query' ? terms.get(act.function) : undefined);
+  return (functionId) => terms.get(functionId);
 }
 
 /** Upstream first; among acts free to go, the one written first. */
@@ -161,83 +214,11 @@ function topologicalOrder(nodes: ReadonlyMap<ActId, FlowNode>): FlowNode[] {
     const node = ready.shift()!;
     node.topo = ordered.length;
     ordered.push(node);
-    for (const target of node.targets) {
+    for (const target of [...node.targets, ...node.otherwise]) {
       const left = remaining.get(target)! - 1;
       remaining.set(target, left);
       if (left === 0) ready.push(target);
     }
   }
   return ordered;
-}
-
-/**
- * A select's region: the select, the queries reached from it through
- * queries alone (a query that is not spatial only straight from the
- * select), and the logic acts fed only by those. Past a logic act, queries
- * filter what was chosen (R18); so does a query that is not spatial and
- * follows another query, as the generators had it (the Demographic
- * Prisoner's Dilemma tests the strategy of the neighbour chosen).
- */
-function regions(ordered: readonly FlowNode[], termOf: TermOf): void {
-  for (const select of ordered) {
-    if (select.role !== 'select') continue;
-    const members = new Set<FlowNode>([select]);
-    const region: FlowRegion = { select, members, exits: [] };
-    select.region = region;
-    for (const node of ordered) {
-      if (node.topo <= select.topo || node.role !== 'control') continue;
-      const act = node.act as Extract<FlowAct, { selected: ActId }>;
-      if (act.selected !== select.id) continue;
-      const fed = node.sources.every(
-        (source) => source === select || (members.has(source) && source.act.kind === 'query'),
-      );
-      if (!fed) continue;
-      if (act.kind === 'query') {
-        const direct = node.sources.every((source) => source === select);
-        if (!direct && termOf(act) === undefined) continue;
-      }
-      members.add(node);
-      node.region = region;
-    }
-  }
-}
-
-/** The members of a region upstream of a node, the node included. */
-function upstreamOf(node: FlowNode, region: FlowRegion): Set<FlowNode> {
-  const found = new Set<FlowNode>();
-  const visit = (at: FlowNode) => {
-    if (found.has(at) || !region.members.has(at)) return;
-    found.add(at);
-    for (const source of at.sources) visit(source);
-  };
-  visit(node);
-  return found;
-}
-
-function exitOf(node: FlowNode, region: FlowRegion, termOf: TermOf): FlowExit {
-  const upstream = upstreamOf(node, region);
-  const terms = new Map<SpatialTerm, FlowNode>();
-  for (const member of upstream) {
-    const term = termOf(member.act);
-    if (term !== undefined && !terms.has(term)) terms.set(term, member);
-  }
-  const cardinality: Cardinality = terms.has('nearest')
-    ? 'nearest'
-    : terms.has('minimize')
-      ? 'minimize'
-      : terms.has('maximize')
-        ? 'maximize'
-        : terms.has('draw')
-          ? 'draw'
-          : terms.has('sample')
-            ? 'sample'
-            : terms.has('all')
-              ? 'all'
-              : 'one';
-  const otherwise =
-    node.act.kind === 'none' &&
-    [...upstream].every(
-      (member) => member === node || member === region.select || termOf(member.act) !== undefined,
-    );
-  return { node, region, upstream, terms, cardinality, every: terms.has('all'), otherwise };
 }

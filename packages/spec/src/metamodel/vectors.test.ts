@@ -5,33 +5,35 @@ import { checkModel } from './check';
 import { UnsupportedModelError } from './model-index';
 import { compileModel, generationReport } from './interpreter';
 import { InterpAgent } from './runtime';
-import type { Act, Attribute, Input, Model, Value } from './types';
+import type { Attribute, Input, Model, Value } from './types';
+import { upgradedModel, type V2Act } from './upgrade';
 
 // A model of one agent type, `a`, with vector attributes, whose rule runs the acts given.
 
 const model = (
   attributes: Record<string, Attribute>,
-  acts: Record<string, Act>,
+  acts: Record<string, V2Act>,
   count = 1,
-): Model => ({
-  schemaVersion: 2,
-  id: 'test',
-  language: 'typescript',
-  attributes: { count: { type: 'integer', default: count } },
-  acts: {
-    build: { kind: 'build', targets: ['make'] },
-    make: { kind: 'create', selected: 'build', agent: 'a', agentCount: { attribute: 'count' } },
-  },
-  agents: {
-    a: {
-      kind: 'agent',
-      label: 'A',
-      pluralLabel: 'As',
-      attributes,
-      acts: { step: { kind: 'rule', targets: ['first'] }, ...acts },
+): Model =>
+  upgradedModel({
+    schemaVersion: 2,
+    id: 'test',
+    language: 'typescript',
+    attributes: { count: { type: 'integer', default: count } },
+    acts: {
+      build: { kind: 'build', targets: ['make'] },
+      make: { kind: 'create', selected: 'build', agent: 'a', agentCount: { attribute: 'count' } },
     },
-  },
-});
+    agents: {
+      a: {
+        kind: 'agent',
+        label: 'A',
+        pluralLabel: 'As',
+        attributes,
+        acts: { step: { kind: 'rule', targets: ['first'] }, ...acts },
+      },
+    },
+  });
 
 const read = (root: RootScape, id: string, which = 0) => {
   const agent = root.scapes.find((s) => s.name === 'As')!.members[which] as InterpAgent;
@@ -48,7 +50,7 @@ const setting = (
   attribute: string,
   call: { function: string; inputs: Input[] },
   targets: string[] = [],
-): Record<string, Act> => ({
+): Record<string, V2Act> => ({
   [evaluate]: {
     kind: 'evaluate',
     selected: 'step',
@@ -107,7 +109,7 @@ describe('vector attributes', () => {
   });
 
   it('do not gather data, and a vector of numbers of the model is a vector parameter', () => {
-    const noop: Record<string, Act> = {
+    const noop: Record<string, V2Act> = {
       first: { kind: 'evaluate', selected: 'step', function: 'timeNow' },
     };
     expect(
@@ -123,7 +125,7 @@ describe('vector attributes', () => {
         .map((d) => d.message),
     ).toEqual(['The vector has 2 items, and 1 labels are given.']);
 
-    const copying: Record<string, Act> = {
+    const copying: Record<string, V2Act> = {
       first: {
         kind: 'set',
         selected: 'step',
@@ -163,7 +165,7 @@ describe('vector attributes', () => {
   });
 
   it('may be sized by an integer attribute of the model, a parameter or one derived from them', () => {
-    const noop: Record<string, Act> = {
+    const noop: Record<string, V2Act> = {
       first: {
         kind: 'set',
         selected: 'step',
@@ -183,7 +185,7 @@ describe('vector attributes', () => {
       };
       sizedModel.acts = {
         ...sizedModel.acts,
-        derive: { kind: 'derive', attribute: 'twice', targets: ['double'] },
+        derive: { kind: 'derive', attribute: 'twice', value: { evaluate: 'double' } },
         double: {
           kind: 'evaluate',
           selected: 'derive',
@@ -246,7 +248,7 @@ describe('vector attributes', () => {
       r: { type: 'real', size: 2 },
       n: { type: 'integer' },
     };
-    const check = (acts: Record<string, Act>) =>
+    const check = (acts: Record<string, V2Act>) =>
       checkModel(model(attributes, acts))
         .filter((d) => d.severity === 'error')
         .map((d) => d.message);
@@ -264,7 +266,7 @@ describe('vector attributes', () => {
     describe(`with ${execution} execution`, () => {
       const run = (
         attributes: Record<string, Attribute>,
-        acts: Record<string, Act>,
+        acts: Record<string, V2Act>,
         periods = 1,
         seed = 1,
       ) => {
@@ -629,7 +631,7 @@ describe('vector attributes', () => {
       memory: { type: 'integer', size: 3 },
       drawn: { type: 'integer' },
     };
-    const acts: Record<string, Act> = {
+    const acts: Record<string, V2Act> = {
       first: {
         kind: 'evaluate',
         selected: 'step',

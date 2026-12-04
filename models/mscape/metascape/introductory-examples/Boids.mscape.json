@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "boids",
   "label": "Boids",
   "description": "Craig Reynolds' boids (1987): each bird steers by three local rules, separation from crowding neighbors, alignment with the mean velocity of neighbors in sight, and cohesion toward their center, yet the group flocks without any leader or global plan. The model runs in a wrapped square space with synchronous updating and tracks polarization (the length of the mean unit velocity, near 0 for disorder and 1 for perfect alignment) and the mean distance to the nearest neighbor.",
@@ -331,113 +331,285 @@
           "label": "Steer",
           "description": "Steers away from crowding, toward the mean heading and toward the centre of the neighbours in sight; the new velocity is kept apart until every boid has worked out its own.",
           "space": "world",
-          "targets": ["zero_sepX", "keepNextVx", "keepNextVy"]
-        },
-        "zero_sepX": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.sepX",
-          "parameter": {
-            "literal": 0,
-            "type": "real"
-          },
-          "targets": ["zero_sepY"]
-        },
-        "zero_sepY": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.sepY",
-          "parameter": {
-            "literal": 0,
-            "type": "real"
-          },
-          "targets": ["zero_sumVx"]
-        },
-        "zero_sumVx": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.sumVx",
-          "parameter": {
-            "literal": 0,
-            "type": "real"
-          },
-          "targets": ["zero_sumVy"]
-        },
-        "zero_sumVy": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.sumVy",
-          "parameter": {
-            "literal": 0,
-            "type": "real"
-          },
-          "targets": ["zero_cohX"]
-        },
-        "zero_cohX": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.cohX",
-          "parameter": {
-            "literal": 0,
-            "type": "real"
-          },
-          "targets": ["zero_cohY"]
-        },
-        "zero_cohY": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.cohY",
-          "parameter": {
-            "literal": 0,
-            "type": "real"
-          },
-          "targets": ["zero_seen"]
-        },
-        "zero_seen": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.seen",
-          "parameter": {
-            "literal": 0
-          },
-          "targets": ["neighbour"]
-        },
-        "neighbour": {
-          "kind": "select",
-          "selected": "steer",
-          "agent": "boid",
-          "space": "world",
-          "targets": ["neighbourWithin", "neighbourEvery"]
-        },
-        "neighbourWithin": {
-          "kind": "query",
-          "selected": "neighbour",
-          "function": "within",
-          "inputs": [
-            {
-              "attribute": "vision"
-            }
-          ],
-          "targets": ["neighbourSees"]
-        },
-        "neighbourEvery": {
-          "kind": "query",
-          "selected": "neighbour",
-          "function": "all",
-          "targets": ["neighbourSees"]
-        },
-        "neighbourSees": {
-          "kind": "all",
-          "selected": "neighbour",
           "targets": [
             "keepSumVx",
             "keepSumVy",
             "keepCohX",
             "keepCohY",
             "keepSeen",
-            "crowding",
-            "crowdingPositive"
+            "keepSepX",
+            "keepSepY",
+            "keepNextVx",
+            "keepNextVy"
           ]
+        },
+        "neighbour": {
+          "kind": "select",
+          "selected": "steer",
+          "agent": "boid",
+          "space": "world",
+          "where": [
+            {
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "vision"
+                }
+              ]
+            }
+          ],
+          "take": "all"
+        },
+        "crowdingBoth": {
+          "kind": "select",
+          "selected": "steer",
+          "agent": "boid",
+          "space": "world",
+          "where": [
+            {
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "vision"
+                }
+              ]
+            },
+            {
+              "function": "lesser",
+              "inputs": [
+                {
+                  "evaluate": "gap"
+                },
+                {
+                  "attribute": "minSeparation"
+                }
+              ]
+            },
+            {
+              "function": "greater",
+              "inputs": [
+                {
+                  "evaluate": "gap"
+                },
+                {
+                  "literal": 0,
+                  "type": "real"
+                }
+              ]
+            }
+          ],
+          "take": "all"
+        },
+        "crowdingBothDx": {
+          "kind": "evaluate",
+          "description": "The way to the neighbour along the first axis, the shorter way round the plane.",
+          "selected": "crowdingBoth",
+          "function": "IEEEremainder",
+          "inputs": [
+            {
+              "evaluate": "crowdingBothRawDx"
+            },
+            {
+              "attribute": "world.size"
+            }
+          ]
+        },
+        "crowdingBothDy": {
+          "kind": "evaluate",
+          "description": "The way to the neighbour along the second axis, the shorter way round the plane.",
+          "selected": "crowdingBoth",
+          "function": "IEEEremainder",
+          "inputs": [
+            {
+              "evaluate": "crowdingBothRawDy"
+            },
+            {
+              "attribute": "world.size"
+            }
+          ]
+        },
+        "crowdingBothRawDx": {
+          "kind": "evaluate",
+          "selected": "crowdingBoth",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "crowdingBothNx"
+            },
+            {
+              "evaluate": "mx"
+            }
+          ]
+        },
+        "crowdingBothRawDy": {
+          "kind": "evaluate",
+          "selected": "crowdingBoth",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "crowdingBothNy"
+            },
+            {
+              "evaluate": "my"
+            }
+          ]
+        },
+        "crowdingBothNx": {
+          "kind": "evaluate",
+          "selected": "crowdingBoth",
+          "function": "locationX"
+        },
+        "crowdingBothNy": {
+          "kind": "evaluate",
+          "selected": "crowdingBoth",
+          "function": "locationY"
+        },
+        "neighbourSumVx": {
+          "kind": "evaluate",
+          "selected": "neighbour",
+          "function": "sum",
+          "inputs": [
+            {
+              "attribute": "boid.vx"
+            }
+          ]
+        },
+        "neighbourSumVy": {
+          "kind": "evaluate",
+          "selected": "neighbour",
+          "function": "sum",
+          "inputs": [
+            {
+              "attribute": "boid.vy"
+            }
+          ]
+        },
+        "neighbourCohX": {
+          "kind": "evaluate",
+          "selected": "neighbour",
+          "function": "sum",
+          "inputs": [
+            {
+              "evaluate": "dx"
+            }
+          ]
+        },
+        "neighbourCohY": {
+          "kind": "evaluate",
+          "selected": "neighbour",
+          "function": "sum",
+          "inputs": [
+            {
+              "evaluate": "dy"
+            }
+          ]
+        },
+        "neighbourCount": {
+          "kind": "evaluate",
+          "selected": "neighbour",
+          "function": "count"
+        },
+        "crowdingBothSepX": {
+          "kind": "evaluate",
+          "selected": "crowdingBoth",
+          "function": "sum",
+          "inputs": [
+            {
+              "evaluate": "pushX"
+            }
+          ]
+        },
+        "lessSepX2": {
+          "kind": "evaluate",
+          "selected": "steer",
+          "function": "sub",
+          "inputs": [
+            {
+              "constant": "zero"
+            },
+            {
+              "evaluate": "crowdingBothSepX"
+            }
+          ]
+        },
+        "crowdingBothSepY": {
+          "kind": "evaluate",
+          "selected": "crowdingBoth",
+          "function": "sum",
+          "inputs": [
+            {
+              "evaluate": "pushY"
+            }
+          ]
+        },
+        "lessSepY2": {
+          "kind": "evaluate",
+          "selected": "steer",
+          "function": "sub",
+          "inputs": [
+            {
+              "constant": "zero"
+            },
+            {
+              "evaluate": "crowdingBothSepY"
+            }
+          ]
+        },
+        "keepSumVx": {
+          "kind": "set",
+          "selected": "steer",
+          "attribute": "boid.sumVx",
+          "parameter": {
+            "evaluate": "neighbourSumVx"
+          }
+        },
+        "keepSumVy": {
+          "kind": "set",
+          "selected": "steer",
+          "attribute": "boid.sumVy",
+          "parameter": {
+            "evaluate": "neighbourSumVy"
+          }
+        },
+        "keepCohX": {
+          "kind": "set",
+          "selected": "steer",
+          "attribute": "boid.cohX",
+          "parameter": {
+            "evaluate": "neighbourCohX"
+          }
+        },
+        "keepCohY": {
+          "kind": "set",
+          "selected": "steer",
+          "attribute": "boid.cohY",
+          "parameter": {
+            "evaluate": "neighbourCohY"
+          }
+        },
+        "keepSeen": {
+          "kind": "set",
+          "selected": "steer",
+          "attribute": "boid.seen",
+          "parameter": {
+            "evaluate": "neighbourCount"
+          }
+        },
+        "keepSepX": {
+          "kind": "set",
+          "selected": "steer",
+          "attribute": "boid.sepX",
+          "parameter": {
+            "evaluate": "lessSepX2"
+          }
+        },
+        "keepSepY": {
+          "kind": "set",
+          "selected": "steer",
+          "attribute": "boid.sepY",
+          "parameter": {
+            "evaluate": "lessSepY2"
+          }
         },
         "nx": {
           "kind": "evaluate",
@@ -516,163 +688,20 @@
         "gap": {
           "kind": "evaluate",
           "description": "How far the neighbour is.",
-          "selected": "neighbour",
+          "selected": "crowdingBoth",
           "function": "hypotuneuse",
           "inputs": [
             {
-              "evaluate": "dx"
+              "evaluate": "crowdingBothDx"
             },
             {
-              "evaluate": "dy"
+              "evaluate": "crowdingBothDy"
             }
           ]
-        },
-        "moreVx": {
-          "kind": "evaluate",
-          "selected": "neighbour",
-          "function": "add",
-          "inputs": [
-            {
-              "attribute": "boid.sumVx",
-              "selected": "steer"
-            },
-            {
-              "attribute": "boid.vx",
-              "selected": "neighbour"
-            }
-          ]
-        },
-        "moreVy": {
-          "kind": "evaluate",
-          "selected": "neighbour",
-          "function": "add",
-          "inputs": [
-            {
-              "attribute": "boid.sumVy",
-              "selected": "steer"
-            },
-            {
-              "attribute": "boid.vy",
-              "selected": "neighbour"
-            }
-          ]
-        },
-        "moreCohX": {
-          "kind": "evaluate",
-          "selected": "neighbour",
-          "function": "add",
-          "inputs": [
-            {
-              "attribute": "boid.cohX",
-              "selected": "steer"
-            },
-            {
-              "evaluate": "dx"
-            }
-          ]
-        },
-        "moreCohY": {
-          "kind": "evaluate",
-          "selected": "neighbour",
-          "function": "add",
-          "inputs": [
-            {
-              "attribute": "boid.cohY",
-              "selected": "steer"
-            },
-            {
-              "evaluate": "dy"
-            }
-          ]
-        },
-        "moreSeen": {
-          "kind": "evaluate",
-          "selected": "neighbour",
-          "function": "increment",
-          "inputs": [
-            {
-              "attribute": "boid.seen",
-              "selected": "steer"
-            }
-          ]
-        },
-        "keepSumVx": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.sumVx",
-          "parameter": {
-            "evaluate": "moreVx"
-          }
-        },
-        "keepSumVy": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.sumVy",
-          "parameter": {
-            "evaluate": "moreVy"
-          }
-        },
-        "keepCohX": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.cohX",
-          "parameter": {
-            "evaluate": "moreCohX"
-          }
-        },
-        "keepCohY": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.cohY",
-          "parameter": {
-            "evaluate": "moreCohY"
-          }
-        },
-        "keepSeen": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.seen",
-          "parameter": {
-            "evaluate": "moreSeen"
-          }
-        },
-        "crowding": {
-          "kind": "query",
-          "selected": "neighbour",
-          "function": "lesser",
-          "inputs": [
-            {
-              "evaluate": "gap"
-            },
-            {
-              "attribute": "minSeparation"
-            }
-          ],
-          "targets": ["crowdingBoth"]
-        },
-        "crowdingPositive": {
-          "kind": "query",
-          "selected": "neighbour",
-          "function": "greater",
-          "inputs": [
-            {
-              "evaluate": "gap"
-            },
-            {
-              "literal": 0,
-              "type": "real"
-            }
-          ],
-          "targets": ["crowdingBoth"]
-        },
-        "crowdingBoth": {
-          "kind": "all",
-          "selected": "neighbour",
-          "targets": ["keepSepX", "keepSepY"]
         },
         "closeness": {
           "kind": "evaluate",
-          "selected": "neighbour",
+          "selected": "crowdingBoth",
           "function": "div",
           "inputs": [
             {
@@ -685,7 +714,7 @@
         },
         "nearness": {
           "kind": "evaluate",
-          "selected": "neighbour",
+          "selected": "crowdingBoth",
           "function": "sub",
           "inputs": [
             {
@@ -700,7 +729,7 @@
         "push": {
           "kind": "evaluate",
           "description": "How hard the neighbour pushes: more the closer it is.",
-          "selected": "neighbour",
+          "selected": "crowdingBoth",
           "function": "div",
           "inputs": [
             {
@@ -713,11 +742,11 @@
         },
         "pushX": {
           "kind": "evaluate",
-          "selected": "neighbour",
+          "selected": "crowdingBoth",
           "function": "mul",
           "inputs": [
             {
-              "evaluate": "dx"
+              "evaluate": "crowdingBothDx"
             },
             {
               "evaluate": "push"
@@ -726,60 +755,16 @@
         },
         "pushY": {
           "kind": "evaluate",
-          "selected": "neighbour",
+          "selected": "crowdingBoth",
           "function": "mul",
           "inputs": [
             {
-              "evaluate": "dy"
+              "evaluate": "crowdingBothDy"
             },
             {
               "evaluate": "push"
             }
           ]
-        },
-        "lessSepX": {
-          "kind": "evaluate",
-          "selected": "neighbour",
-          "function": "sub",
-          "inputs": [
-            {
-              "attribute": "boid.sepX",
-              "selected": "steer"
-            },
-            {
-              "evaluate": "pushX"
-            }
-          ]
-        },
-        "lessSepY": {
-          "kind": "evaluate",
-          "selected": "neighbour",
-          "function": "sub",
-          "inputs": [
-            {
-              "attribute": "boid.sepY",
-              "selected": "steer"
-            },
-            {
-              "evaluate": "pushY"
-            }
-          ]
-        },
-        "keepSepX": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.sepX",
-          "parameter": {
-            "evaluate": "lessSepX"
-          }
-        },
-        "keepSepY": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.sepY",
-          "parameter": {
-            "evaluate": "lessSepY"
-          }
         },
         "many": {
           "kind": "evaluate",
@@ -1395,38 +1380,33 @@
           "kind": "derive",
           "description": "The first coordinate of the direction the boid goes in, as a vector of length 1.",
           "attribute": "boid.unitX",
-          "targets": ["unitXValue"]
+          "value": {
+            "evaluate": "unitXValue"
+          }
         },
         "deriveUnitY": {
           "kind": "derive",
           "description": "The second coordinate of the direction the boid goes in, as a vector of length 1.",
           "attribute": "boid.unitY",
-          "targets": ["unitYValue"]
+          "value": {
+            "evaluate": "unitYValue"
+          }
         },
         "deriveNearest": {
           "kind": "derive",
           "description": "How far the nearest other boid is.",
           "attribute": "boid.nearestDistance",
           "space": "world",
-          "targets": ["closest"]
+          "value": {
+            "evaluate": "closestDistance"
+          }
         },
         "closest": {
           "kind": "select",
           "selected": "deriveNearest",
           "agent": "boid",
           "space": "world",
-          "targets": ["closestNearest"]
-        },
-        "closestNearest": {
-          "kind": "query",
-          "selected": "closest",
-          "function": "nearest",
-          "targets": ["closestOne"]
-        },
-        "closestOne": {
-          "kind": "all",
-          "selected": "closest",
-          "targets": ["closestDistance"]
+          "take": "nearest"
         },
         "closestDistance": {
           "kind": "evaluate",

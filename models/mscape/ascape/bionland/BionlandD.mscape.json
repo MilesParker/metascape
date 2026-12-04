@@ -1,17 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "bionlandD",
   "extends": "bionlandC",
   "label": "Bionland: Step D",
   "description": "Bions can now see up to a vision distance and move away from the nearest bion of the species that preys on them (red from blue, orange from red, blue from orange), as well as walking at random. (Ascape org.ascape.examples.bionland.Model_D. Step D: adds vision (minimum and maximum) and the \"move away from the nearest\" rules, selected as a cycle. Authors and citation are not stated in the sources.)",
-  "replace": {
-    "agents.red.acts.start.targets": ["drawVision", "startSite"],
-    "agents.red.execution.rules": ["randomWalk", "moveAwayBlue"],
-    "agents.orange.acts.start.targets": ["drawVision", "startSite"],
-    "agents.orange.execution.rules": ["randomWalk", "moveAwayRed"],
-    "agents.blue.acts.start.targets": ["drawVision", "startSite"],
-    "agents.blue.execution.rules": ["randomWalk", "moveAwayOrange"]
-  },
   "add": {
     "attributes.minimumVision": {
       "type": "integer",
@@ -30,6 +22,22 @@
       "max": 30
     },
     "agents.red.attributes": {
+      "vision": {
+        "type": "integer",
+        "label": "Vision",
+        "description": "How far the bion can see, drawn at random from the vision range when it is made.",
+        "default": 8
+      }
+    },
+    "agents.orange.attributes": {
+      "vision": {
+        "type": "integer",
+        "label": "Vision",
+        "description": "How far the bion can see, drawn at random from the vision range when it is made.",
+        "default": 8
+      }
+    },
+    "agents.blue.attributes": {
       "vision": {
         "type": "integer",
         "label": "Vision",
@@ -72,49 +80,25 @@
       "selected": "moveAwayBlue",
       "agent": "blue",
       "space": "territory",
-      "targets": ["nearestBlueDirection", "nearestBluePick", "nearestBlueWithin"]
-    },
-    "agents.red.acts.nearestBlueDirection": {
-      "kind": "query",
-      "selected": "nearestBlue",
-      "function": "away",
-      "targets": ["nearestBlueSees"]
-    },
-    "agents.red.acts.nearestBluePick": {
-      "kind": "query",
-      "selected": "nearestBlue",
-      "function": "nearest",
-      "targets": ["nearestBlueSees"]
-    },
-    "agents.red.acts.nearestBlueWithin": {
-      "kind": "query",
-      "selected": "nearestBlue",
-      "function": "within",
-      "inputs": [
+      "targets": ["nearestBlueStep"],
+      "where": [
         {
-          "attribute": "red.vision",
-          "selected": "moveAwayBlue"
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "red.vision",
+              "selected": "moveAwayBlue"
+            }
+          ]
         }
       ],
-      "targets": ["nearestBlueSees"]
-    },
-    "agents.red.acts.nearestBlueSees": {
-      "kind": "all",
-      "selected": "nearestBlue",
-      "targets": ["nearestBlueStep"]
+      "take": "nearest"
     },
     "agents.red.acts.nearestBlueStep": {
       "kind": "move",
       "selected": "moveAwayBlue",
-      "destination": "nearestBlue"
-    },
-    "agents.orange.attributes": {
-      "vision": {
-        "type": "integer",
-        "label": "Vision",
-        "description": "How far the bion can see, drawn at random from the vision range when it is made.",
-        "default": 8
-      }
+      "destination": "nearestBlue",
+      "step": "away"
     },
     "agents.orange.acts.drawVision": {
       "kind": "evaluate",
@@ -151,49 +135,25 @@
       "selected": "moveAwayRed",
       "agent": "red",
       "space": "territory",
-      "targets": ["nearestRedDirection", "nearestRedPick", "nearestRedWithin"]
-    },
-    "agents.orange.acts.nearestRedDirection": {
-      "kind": "query",
-      "selected": "nearestRed",
-      "function": "away",
-      "targets": ["nearestRedSees"]
-    },
-    "agents.orange.acts.nearestRedPick": {
-      "kind": "query",
-      "selected": "nearestRed",
-      "function": "nearest",
-      "targets": ["nearestRedSees"]
-    },
-    "agents.orange.acts.nearestRedWithin": {
-      "kind": "query",
-      "selected": "nearestRed",
-      "function": "within",
-      "inputs": [
+      "targets": ["nearestRedStep"],
+      "where": [
         {
-          "attribute": "orange.vision",
-          "selected": "moveAwayRed"
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "orange.vision",
+              "selected": "moveAwayRed"
+            }
+          ]
         }
       ],
-      "targets": ["nearestRedSees"]
-    },
-    "agents.orange.acts.nearestRedSees": {
-      "kind": "all",
-      "selected": "nearestRed",
-      "targets": ["nearestRedStep"]
+      "take": "nearest"
     },
     "agents.orange.acts.nearestRedStep": {
       "kind": "move",
       "selected": "moveAwayRed",
-      "destination": "nearestRed"
-    },
-    "agents.blue.attributes": {
-      "vision": {
-        "type": "integer",
-        "label": "Vision",
-        "description": "How far the bion can see, drawn at random from the vision range when it is made.",
-        "default": 8
-      }
+      "destination": "nearestRed",
+      "step": "away"
     },
     "agents.blue.acts.drawVision": {
       "kind": "evaluate",
@@ -230,41 +190,33 @@
       "selected": "moveAwayOrange",
       "agent": "orange",
       "space": "territory",
-      "targets": ["nearestOrangeDirection", "nearestOrangePick", "nearestOrangeWithin"]
-    },
-    "agents.blue.acts.nearestOrangeDirection": {
-      "kind": "query",
-      "selected": "nearestOrange",
-      "function": "away",
-      "targets": ["nearestOrangeSees"]
-    },
-    "agents.blue.acts.nearestOrangePick": {
-      "kind": "query",
-      "selected": "nearestOrange",
-      "function": "nearest",
-      "targets": ["nearestOrangeSees"]
-    },
-    "agents.blue.acts.nearestOrangeWithin": {
-      "kind": "query",
-      "selected": "nearestOrange",
-      "function": "within",
-      "inputs": [
+      "targets": ["nearestOrangeStep"],
+      "where": [
         {
-          "attribute": "blue.vision",
-          "selected": "moveAwayOrange"
+          "function": "within",
+          "inputs": [
+            {
+              "attribute": "blue.vision",
+              "selected": "moveAwayOrange"
+            }
+          ]
         }
       ],
-      "targets": ["nearestOrangeSees"]
-    },
-    "agents.blue.acts.nearestOrangeSees": {
-      "kind": "all",
-      "selected": "nearestOrange",
-      "targets": ["nearestOrangeStep"]
+      "take": "nearest"
     },
     "agents.blue.acts.nearestOrangeStep": {
       "kind": "move",
       "selected": "moveAwayOrange",
-      "destination": "nearestOrange"
+      "destination": "nearestOrange",
+      "step": "away"
     }
+  },
+  "replace": {
+    "agents.red.execution.rules": ["randomWalk", "moveAwayBlue"],
+    "agents.orange.execution.rules": ["randomWalk", "moveAwayRed"],
+    "agents.blue.execution.rules": ["randomWalk", "moveAwayOrange"],
+    "agents.red.acts.start.targets": ["drawVision", "startSite"],
+    "agents.orange.acts.start.targets": ["drawVision", "startSite"],
+    "agents.blue.acts.start.targets": ["drawVision", "startSite"]
   }
 }

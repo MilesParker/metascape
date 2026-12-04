@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "norms",
   "label": "Norms",
   "description": "A ring of agents, each holding a binary norm (such as driving on the left or the right) and a sampling radius. Agents adopt the majority norm within their radius and adjust the radius incrementally, so that the radius evolves with the stability of the norm.",
@@ -150,7 +150,7 @@
           "targets": ["free"]
         },
         "free": {
-          "kind": "none",
+          "kind": "not",
           "selected": "start",
           "targets": ["startToss"]
         },
@@ -216,111 +216,80 @@
           "kind": "perform",
           "space": "ring",
           "description": "The share of the agents within the sample radius (the agent itself included) that hold norm 1, as the sample average. Distance is along the ring, and a radius that reaches halfway round takes in every agent.",
-          "targets": ["resetSeen", "resetOnes", "inRange", "share"]
-        },
-        "resetSeen": {
-          "kind": "set",
-          "attribute": "normCell.sampleCount",
-          "parameter": {
-            "constant": "zero"
-          },
-          "selected": "sample"
-        },
-        "resetOnes": {
-          "kind": "set",
-          "attribute": "normCell.sampleOnes",
-          "parameter": {
-            "constant": "zero"
-          },
-          "selected": "sample"
+          "targets": ["countSeen", "countOne", "share"]
         },
         "inRange": {
           "kind": "select",
           "agent": "normCell",
           "space": "ring",
           "selected": "sample",
-          "targets": ["withinRadius", "andMe", "everyone"]
-        },
-        "withinRadius": {
-          "kind": "query",
-          "function": "within",
-          "inputs": [
+          "where": [
             {
-              "attribute": "normCell.sampleRadius",
-              "selected": "sample"
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "normCell.sampleRadius",
+                  "selected": "sample"
+                }
+              ]
             }
           ],
-          "selected": "inRange",
-          "targets": ["sampled"]
+          "take": "all",
+          "includeSelf": true
         },
-        "andMe": {
-          "kind": "query",
-          "function": "includeSelf",
-          "selected": "inRange",
-          "targets": ["sampled"]
-        },
-        "everyone": {
-          "kind": "query",
-          "function": "all",
-          "selected": "inRange",
-          "targets": ["sampled"]
-        },
-        "sampled": {
-          "kind": "all",
-          "selected": "inRange",
-          "targets": ["oneMoreSeen", "holdsOne"]
-        },
-        "oneMoreSeen": {
-          "kind": "evaluate",
-          "function": "increment",
-          "inputs": [
-            {
-              "attribute": "normCell.sampleCount",
-              "selected": "sample"
-            }
-          ],
+        "holdsOne": {
+          "kind": "select",
+          "agent": "normCell",
+          "space": "ring",
           "selected": "sample",
-          "targets": ["countSeen"]
+          "where": [
+            {
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "normCell.sampleRadius",
+                  "selected": "sample"
+                }
+              ]
+            },
+            {
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "normCell.strategy"
+                },
+                {
+                  "option": "normCell.strategy.norm1"
+                }
+              ]
+            }
+          ],
+          "take": "all",
+          "includeSelf": true
+        },
+        "inRangeCount": {
+          "kind": "evaluate",
+          "selected": "inRange",
+          "function": "count"
+        },
+        "holdsOneCount": {
+          "kind": "evaluate",
+          "selected": "holdsOne",
+          "function": "count"
         },
         "countSeen": {
           "kind": "set",
           "attribute": "normCell.sampleCount",
           "parameter": {
-            "evaluate": "oneMoreSeen"
+            "evaluate": "inRangeCount"
           },
           "selected": "sample"
-        },
-        "holdsOne": {
-          "kind": "query",
-          "function": "equal",
-          "inputs": [
-            {
-              "attribute": "normCell.strategy"
-            },
-            {
-              "option": "normCell.strategy.norm1"
-            }
-          ],
-          "selected": "inRange",
-          "targets": ["oneMoreOne"]
-        },
-        "oneMoreOne": {
-          "kind": "evaluate",
-          "function": "increment",
-          "inputs": [
-            {
-              "attribute": "normCell.sampleOnes",
-              "selected": "sample"
-            }
-          ],
-          "selected": "sample",
-          "targets": ["countOne"]
         },
         "countOne": {
           "kind": "set",
           "attribute": "normCell.sampleOnes",
           "parameter": {
-            "evaluate": "oneMoreOne"
+            "evaluate": "holdsOneCount"
           },
           "selected": "sample"
         },
@@ -472,12 +441,12 @@
           "targets": ["changes"]
         },
         "changes": {
-          "kind": "any",
+          "kind": "or",
           "selected": "update",
           "targets": ["steady", "widthLessOne"]
         },
         "steady": {
-          "kind": "none",
+          "kind": "not",
           "selected": "update",
           "targets": ["shrunk"]
         },
@@ -634,7 +603,7 @@
           }
         },
         "majority": {
-          "kind": "none",
+          "kind": "not",
           "selected": "update",
           "targets": ["takeOne"]
         },
@@ -647,7 +616,7 @@
           }
         },
         "noisy": {
-          "kind": "none",
+          "kind": "not",
           "selected": "update",
           "targets": ["noiseToss"]
         },
@@ -677,7 +646,7 @@
           }
         },
         "noiseZero": {
-          "kind": "none",
+          "kind": "not",
           "selected": "update",
           "targets": ["noiseTakesZero"]
         },
@@ -746,7 +715,7 @@
               "selected": "look"
             },
             "holdsOne": {
-              "kind": "none",
+              "kind": "not",
               "selected": "look",
               "targets": ["yellowColor"]
             },

@@ -8,6 +8,7 @@
 // generators and the runtime disagree, the choice made is recorded under
 // "Ambiguities" in docs/metamodel-review.md.
 import { colors, type Color, type Random } from '@metascape/engine';
+import { coreLibrary } from './core-library';
 import type { LibraryFunction, PrototypeType } from './types';
 
 /** A value that flows between acts: a boolean, a number, or a symbol or state option (a string). */
@@ -102,31 +103,26 @@ export type Argument = Datum | readonly Datum[];
 export type Call = (args: readonly Argument[], context: CallContext) => Datum | undefined;
 
 /**
- * Query terms that say where to look and how many to choose. They are not
- * called like other functions: a selection works them out together (see the
- * interpreter). `distance` is the one spatial function with a value.
+ * The spatial functions. They are not called like other functions: a select
+ * works out the terms of its `where` together, and they say where to look (see
+ * the interpreter). Used after a select, a condition tests the agent it took.
+ * `distance`, `locationX`, `locationY` and `links` have values.
  */
 export type SpatialTerm =
-  | 'nearest'
-  | 'toward'
   | 'within'
   | 'lineOfSight'
   | 'neighbor'
-  | 'includeSelf'
   | 'here'
   | 'available'
   | 'distance'
   | 'locationX'
   | 'locationY'
   | 'links'
-  | 'away'
-  | 'minimize'
-  | 'maximize'
   | 'location2D'
-  | 'all'
-  | 'draw'
-  | 'sample'
   | 'withinExtents';
+
+/** The rows an aggregate reduces: for each agent the selection takes, its inputs worked out on it. */
+export type AggregateRows = readonly (readonly Argument[])[];
 
 /** The implementation of a library function. */
 export type FunctionImplementation =
@@ -140,7 +136,12 @@ export type FunctionImplementation =
        */
       readonly pure?: boolean;
     }
-  | { readonly kind: 'spatial'; readonly term: SpatialTerm };
+  | { readonly kind: 'spatial'; readonly term: SpatialTerm }
+  | {
+      readonly kind: 'aggregate';
+      /** One value from the rows: no value (undefined) where there is none, such as the mean of nothing. */
+      reduce(rows: AggregateRows): Datum | undefined;
+    };
 
 // ───────────────────────────── Types ─────────────────────────────
 
@@ -178,12 +179,9 @@ export const declaredResultType = (fn: LibraryFunction): ValueType | undefined =
   declaredResults.get(fn);
 
 export function isLiftable(fn: LibraryFunction): boolean {
-  if (declaredResults.has(fn)) return false;
-  if (fn.kind === 'genericFunction' && (!fn.output || fn.output.type === 'vector')) return false;
-  if (
-    fn.kind === 'genericFunction' &&
-    (fn.output?.type === 'element' || fn.output?.type === 'same')
-  )
+  if (declaredResults.has(fn) || fn.aggregate) return false;
+  const output = fn.output?.type;
+  if (output === undefined || output === 'vector' || output === 'element' || output === 'same')
     return false;
   return Object.values(fn.inputs ?? {}).every(
     (input) => input.type !== 'vector' && input.multiple !== true,
@@ -199,8 +197,10 @@ export function isLiftable(fn: LibraryFunction): boolean {
 export function resultType(fn: LibraryFunction, inputs: readonly ValueType[]): ValueType {
   const declared = declaredResults.get(fn);
   if (declared) return declared;
+  // `choose` gives one of the inputs after its condition.
+  if (fn === CHOOSE) return combineTypes(inputs.slice(1));
   const first = inputs.find(isVectorType);
-  const output = fn.kind === 'genericFunction' ? fn.output : undefined;
+  const output = fn.output;
   if (output?.type === 'vector') return first ?? vectorOf(combineTypes(inputs));
   if (output?.type === 'element') return first ? elementType(first) : 'generic';
   if (output?.type === 'same') return inputs[0] ?? 'generic';
@@ -209,14 +209,23 @@ export function resultType(fn: LibraryFunction, inputs: readonly ValueType[]): V
 }
 
 function resultTypeOfItems(fn: LibraryFunction, inputs: readonly ValueType[]): ValueType {
-  if (fn.kind === 'logicalOperator' || fn.kind === 'genericLogical') return 'boolean';
-  if (fn.kind === 'genericFunction') {
-    const output = fn.output?.type;
-    if (output === undefined) return 'none';
-    if (output !== 'numeric' && output !== 'generic') return output;
-  }
+  const output = fn.output?.type;
+  if (output === undefined) return 'none';
+  if (output !== 'numeric' && output !== 'generic') return output;
   return combineTypes(inputs);
 }
+
+/** Whether a function is a condition: its output is a boolean. */
+export const isCondition = (fn: LibraryFunction): boolean => fn.output?.type === 'boolean';
+
+/**
+ * The core functions whose inputs are worked out only as far as needed, left
+ * to right: `and` and `or` stop at the first input that settles them, and
+ * `choose` works out its condition and then only the input it gives.
+ */
+export const LAZY_FUNCTIONS: ReadonlySet<string> = new Set(['and', 'or', 'choose']);
+
+const CHOOSE = coreLibrary.subs!['operators']!.subs!['logicalOperators']!.functions!['choose']!;
 
 /**
  * The type of a combination of values: symbol if any is a symbol; boolean if
@@ -325,6 +334,11 @@ const arithmetic = (
 });
 
 const spatial = (term: SpatialTerm): FunctionImplementation => ({ kind: 'spatial', term });
+
+const aggregate = (reduce: (rows: AggregateRows) => Datum | undefined): FunctionImplementation => ({
+  kind: 'aggregate',
+  reduce,
+});
 
 /** A drawing function: it records into the style being worked out, and has no value. */
 const graphic = (draw: (style: StyleAccumulator, args: readonly Argument[]) => void) =>
@@ -466,6 +480,11 @@ const uniform = ([min = 0, max = 0]: readonly number[], random: Random) =>
 export const coreFunctions: Readonly<Record<string, FunctionImplementation>> = {
   // Logical operators.
   not: pure((args) => !bool(args[0])),
+  // Worked out lazily by the interpreter and generated code (LAZY_FUNCTIONS); these give the same
+  // for inputs already worked out.
+  and: pure((args) => args.every((arg) => bool(arg))),
+  or: pure((args) => args.some((arg) => bool(arg))),
+  choose: pure((args) => (bool(args[0]) ? (args[1] as Datum) : (args[2] as Datum))),
   equal: pure((args) => args[0] === args[1]),
   identical: pure((args) => args[0] === args[1]),
   different: pure((args) => args[0] !== args[1]),
@@ -510,26 +529,33 @@ export const coreFunctions: Readonly<Record<string, FunctionImplementation>> = {
   // The interpreter gives `original` the value its input had when the agent started.
   original: pure((args) => num(args[0])),
 
-  // Spatial query terms, worked out by selections.
-  nearest: spatial('nearest'),
-  toward: spatial('toward'),
+  // Aggregates, worked out over the agents a selection takes.
+  count: aggregate((rows) => rows.length),
+  sum: aggregate((rows) => rows.reduce<number>((total, row) => total + num(row[0]), 0)),
+  mean: aggregate((rows) =>
+    rows.length === 0
+      ? undefined
+      : rows.reduce<number>((total, row) => total + num(row[0]), 0) / rows.length,
+  ),
+  minimum: aggregate((rows) =>
+    rows.length === 0 ? undefined : Math.min(...rows.map((row) => num(row[0]))),
+  ),
+  maximum: aggregate((rows) =>
+    rows.length === 0 ? undefined : Math.max(...rows.map((row) => num(row[0]))),
+  ),
+  any: aggregate((rows) => rows.some((row) => row.length === 0 || bool(row[0]))),
+
+  // Spatial functions: terms of a select's `where`, worked out by the select.
   within: spatial('within'),
   lineOfSight: spatial('lineOfSight'),
   neighbor: spatial('neighbor'),
-  includeSelf: spatial('includeSelf'),
   here: spatial('here'),
   available: spatial('available'),
   distance: spatial('distance'),
   locationX: spatial('locationX'),
   locationY: spatial('locationY'),
   links: spatial('links'),
-  away: spatial('away'),
-  minimize: spatial('minimize'),
-  maximize: spatial('maximize'),
   location2D: spatial('location2D'),
-  all: spatial('all'),
-  draw: spatial('draw'),
-  sample: spatial('sample'),
   withinExtents: spatial('withinExtents'),
 
   // Random functions, as Ascape's `RandomFunctions`.
@@ -676,7 +702,7 @@ export const coreFunctions: Readonly<Record<string, FunctionImplementation>> = {
     return list.map((item, at) => (at === index ? (args[2] as Scalar) : item));
   }),
   shift: pure((args) => [...items(args[0]).slice(1), args[1] as Scalar]),
-  sum: pure((args) => items(args[0]).reduce<number>((total, item) => total + num(item), 0)),
+  total: pure((args) => items(args[0]).reduce<number>((total, item) => total + num(item), 0)),
   randomMember: {
     kind: 'value',
     compile:

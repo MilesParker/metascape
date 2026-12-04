@@ -76,6 +76,8 @@ the same as II-2 (tested). In a run-spec world, II-3 is a second name for II-2.
    diagnostic the models give. A second select (`here`, `available` from the chosen cell) avoids
    the warning, but `here` finds nothing when the origin is itself a cell unless `includeSelf` is
    added (`choose` in `flows.ts` skips a candidate that is the origin); not changed.
+   Since schema version 3 a query after a select is a test of the agent it took, and the
+   checker no longer warns.
 5. **Parameter groups and `live`.** The coded parameters carry Studio groups ("Landscape", "Agents at
    setup"); the mscape metamodel's attributes have none. The mscape metamodel parameters show ungrouped.
 6. **Range checks.** The coded world throws when a minimum exceeds its maximum; `randomInRange` in

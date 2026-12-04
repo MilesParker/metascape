@@ -1,21 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "sugarscapeSpiceII2",
   "extends": "sugarscapeSpiceII1",
   "label": "Sugarscape Spice II-2: Sugar and spice, unit growback",
   "description": "As Spice II-1, but only sugar grows back, one unit per period: as in the legacy code, spice never grows back, so the spice an agent harvests is gone for good. An overlay of Spice II-1, as Spice_II_2 extends Spice_II_1: its createScape clears the cell rules and adds SUGAR_GROW_BACK_1_RULE alone.",
-  "remove": [
-    "agents.sugarCell.acts.toCapacityAtOnce",
-    "agents.spiceCell.acts.spiceToCapacityAtOnce"
-  ],
-  "replace": {
-    "agents.spiceCell.acts.growBack": {
-      "kind": "rule",
-      "description": "Sugar grows back one unit a period, up to capacity (legacy SUGAR_GROW_BACK_1_RULE, 'Sugar-Grow Back 1'). Spice does not grow back: Spice_II_2 clears the cell rules of Spice_II_1, which grew both back, and adds this one only. Kept legacy behaviour.",
-      "space": "lattice",
-      "targets": ["oneMore"]
-    }
-  },
   "add": {
     "agents.spiceCell.acts.oneMore": {
       "kind": "evaluate",
@@ -53,5 +41,17 @@
         "evaluate": "notMore"
       }
     }
-  }
+  },
+  "replace": {
+    "agents.spiceCell.acts.growBack": {
+      "kind": "rule",
+      "description": "Sugar grows back one unit a period, up to capacity (legacy SUGAR_GROW_BACK_1_RULE, 'Sugar-Grow Back 1'). Spice does not grow back: Spice_II_2 clears the cell rules of Spice_II_1, which grew both back, and adds this one only. Kept legacy behaviour.",
+      "space": "lattice",
+      "targets": ["oneMore"]
+    }
+  },
+  "remove": [
+    "agents.sugarCell.acts.toCapacityAtOnce",
+    "agents.spiceCell.acts.spiceToCapacityAtOnce"
+  ]
 }

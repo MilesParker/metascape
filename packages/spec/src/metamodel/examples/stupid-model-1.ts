@@ -14,7 +14,7 @@ import type { Model } from '../types';
 
 /** Bugs that move at random to an empty neighbouring cell within their vision. */
 export const stupidModel1: Model = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   id: 'stupidModel1',
   label: 'StupidModel1',
   pluralLabel: 'StupidModel1s',
@@ -76,14 +76,8 @@ export const stupidModel1: Model = {
           selected: 'initialize',
           agent: 'habitat',
           space: 'grid2D',
-          targets: ['randomHabitatAvailableQuery'],
-        },
-        randomHabitatAvailableQuery: {
-          kind: 'query',
-          label: 'Random Habitat: Available() Query',
-          selected: 'randomHabitat',
-          function: 'available',
           targets: ['movetoHabitatinGrid2D'],
+          where: [{ function: 'available' }],
         },
         movetoHabitatinGrid2D: {
           kind: 'move',
@@ -106,28 +100,11 @@ export const stupidModel1: Model = {
           selected: 'bugRule',
           agent: 'habitat',
           space: 'grid2D',
-          targets: ['habitatAvailable', 'habitatWItin'],
-        },
-        habitatAvailable: {
-          kind: 'query',
-          label: 'Habitat Available',
-          selected: 'nearbySpace',
-          function: 'available',
-          targets: ['nearbySpace_HabitatAvailableAndHabitatWItin_'],
-        },
-        habitatWItin: {
-          kind: 'query',
-          label: 'Habitat WItin',
-          selected: 'nearbySpace',
-          function: 'within',
-          inputs: [{ attribute: 'bugVision', selected: 'bugRule' }],
-          targets: ['nearbySpace_HabitatAvailableAndHabitatWItin_'],
-        },
-        nearbySpace_HabitatAvailableAndHabitatWItin_: {
-          kind: 'all',
-          label: 'Nearby Space (Habitat Available & Habitat WItin)',
-          selected: 'nearbySpace',
           targets: ['movetoBuginGrid2D'],
+          where: [
+            { function: 'available' },
+            { function: 'within', inputs: [{ attribute: 'bugVision', selected: 'bugRule' }] },
+          ],
         },
         movetoBuginGrid2D: {
           kind: 'move',

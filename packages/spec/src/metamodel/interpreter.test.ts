@@ -16,12 +16,13 @@ import { compileModel, styleOf } from './interpreter';
 import { defineMethod, type MethodFunction } from './method';
 import { MethodCodeError, UnsupportedModelError } from './model-index';
 import { InterpAgent, InterpCell, InterpScape, MAX_TRIGGER_DEPTH, type Holder } from './runtime';
-import type { Act, Attribute, Model } from './types';
+import type { Attribute, Model } from './types';
+import { upgradedModel, type V2Act } from './upgrade';
 
 // ───────────────────────────── Helpers ─────────────────────────────
 
 /** An agent's acts. */
-const group = (members: Record<string, Act>): Record<string, Act> => members;
+const group = (members: Record<string, V2Act>): Record<string, V2Act> => members;
 
 function scapeNamed(root: RootScape, name: string): Scape<Agent> {
   const found = root.scapes.find((scape) => scape.name === name);
@@ -53,15 +54,15 @@ interface GridOptions {
   neighborhood?: 'moore' | 'vonNeumann' | 'euclidean';
   periodic?: boolean;
   cellAttributes?: Record<string, Attribute>;
-  cellActs?: Record<string, Act>;
+  cellActs?: Record<string, V2Act>;
   bugAttributes?: Record<string, Attribute>;
   rootAttributes?: Record<string, Attribute>;
-  rootActs?: Record<string, Act>;
+  rootActs?: Record<string, V2Act>;
 }
 
 /** A root scape with a grid of `cell`s and some `bug`s standing on it, not yet placed. */
-function gridModel(bugActs: Record<string, Act>, options: GridOptions = {}): Model {
-  return {
+function gridModel(bugActs: Record<string, V2Act>, options: GridOptions = {}): Model {
+  return upgradedModel({
     schemaVersion: 2,
     id: 'test',
     language: 'typescript',
@@ -109,7 +110,7 @@ function gridModel(bugActs: Record<string, Act>, options: GridOptions = {}): Mod
         },
       },
     },
-  };
+  });
 }
 
 const gridOf = (root: RootScape) =>
@@ -192,43 +193,44 @@ describe('StupidModel 1', () => {
 // ───────────────────────────── Acts ─────────────────────────────
 
 const counterModel = (
-  agentActs: Record<string, Act>,
-  rootActs: Record<string, Act> = {},
-): Model => ({
-  schemaVersion: 2,
-  id: 'test',
-  language: 'typescript',
-  attributes: { count: { type: 'integer', default: 3 }, total: { type: 'integer' } },
-  acts: group({
-    build: { kind: 'build', targets: ['make'] },
-    make: {
-      kind: 'create',
-      selected: 'build',
-      agent: 'a',
-      agentCount: { attribute: 'count' },
-    },
-    ...rootActs,
-  }),
-  agents: {
-    a: {
-      kind: 'agent',
-      label: 'A',
-      pluralLabel: 'As',
-      attributes: {
-        n: { type: 'integer' },
-        inited: { type: 'boolean' },
-        born: { type: 'integer', default: -1 },
-        flag: { type: 'boolean' },
-        other: { type: 'boolean' },
-        hits: { type: 'integer' },
-        share: { type: 'real' },
+  agentActs: Record<string, V2Act>,
+  rootActs: Record<string, V2Act> = {},
+): Model =>
+  upgradedModel({
+    schemaVersion: 2,
+    id: 'test',
+    language: 'typescript',
+    attributes: { count: { type: 'integer', default: 3 }, total: { type: 'integer' } },
+    acts: group({
+      build: { kind: 'build', targets: ['make'] },
+      make: {
+        kind: 'create',
+        selected: 'build',
+        agent: 'a',
+        agentCount: { attribute: 'count' },
       },
-      acts: group(agentActs),
+      ...rootActs,
+    }),
+    agents: {
+      a: {
+        kind: 'agent',
+        label: 'A',
+        pluralLabel: 'As',
+        attributes: {
+          n: { type: 'integer' },
+          inited: { type: 'boolean' },
+          born: { type: 'integer', default: -1 },
+          flag: { type: 'boolean' },
+          other: { type: 'boolean' },
+          hits: { type: 'integer' },
+          share: { type: 'real' },
+        },
+        acts: group(agentActs),
+      },
     },
-  },
-});
+  });
 
-const incrementN: Record<string, Act> = {
+const incrementN: Record<string, V2Act> = {
   step: { kind: 'rule', label: 'Step', targets: ['inc'] },
   inc: {
     kind: 'evaluate',
@@ -464,7 +466,7 @@ describe('acts', () => {
     expect(value(membersOf(root, 'As')[0]!, 'n')).toBe(3);
   });
 
-  const methodModel = (code: Act) =>
+  const methodModel = (code: V2Act) =>
     counterModel({
       step: { kind: 'rule', targets: ['code'] },
       code,
@@ -614,10 +616,10 @@ describe('execution settings', () => {
 
 describe('selections', () => {
   const look = (
-    queries: Record<string, Act>,
+    queries: Record<string, V2Act>,
     terms: string[],
-    after: Record<string, Act>,
-  ): Record<string, Act> => ({
+    after: Record<string, V2Act>,
+  ): Record<string, V2Act> => ({
     look: { kind: 'rule', targets: ['target'] },
     target: {
       kind: 'select',
@@ -629,7 +631,7 @@ describe('selections', () => {
     ...queries,
     ...after,
   });
-  const moveThere: Record<string, Act> = {
+  const moveThere: Record<string, V2Act> = {
     go: { kind: 'move', selected: 'look', destination: 'target' },
   };
 
@@ -665,7 +667,7 @@ describe('selections', () => {
   });
 
   it('yields every member with `all`, leaving out the origin unless `includeSelf`', () => {
-    const counting = (extra: Record<string, Act>, terms: string[], neighborhood?: 'vonNeumann') =>
+    const counting = (extra: Record<string, V2Act>, terms: string[], neighborhood?: 'vonNeumann') =>
       gridModel(
         look(
           {
@@ -702,10 +704,10 @@ describe('selections', () => {
         ),
         { bugAttributes: { seen: { type: 'integer' } }, ...(neighborhood ? { neighborhood } : {}) },
       );
-    const allTerm = (targets: string[]): Record<string, Act> => ({
+    const allTerm = (targets: string[]): Record<string, V2Act> => ({
       each: { kind: 'query', selected: 'target', function: 'all', targets },
     });
-    const self: Record<string, Act> = {
+    const self: Record<string, V2Act> = {
       self: { kind: 'query', selected: 'target', function: 'includeSelf', targets: ['every'] },
     };
     const run = (model: Model) => {
@@ -1214,7 +1216,7 @@ describe('diffusion', () => {
 // ───────────────────────────── Nested scapes and several spaces ─────────────────────────────
 
 describe('nested scapes', () => {
-  const regional: Model = {
+  const regional: Model = upgradedModel({
     schemaVersion: 2,
     id: 'test',
     language: 'typescript',
@@ -1333,7 +1335,7 @@ describe('nested scapes', () => {
         },
       },
     },
-  };
+  });
 
   it('gives each scape instance its own spaces and populations, placed in the outer scape', () => {
     const root = new RootScape(compileModel(regional), { seed: 1 });
@@ -1434,7 +1436,7 @@ describe('nested scapes', () => {
   });
 
   it('moves agents toward the nearest of another type in a continuous space', () => {
-    const model: Model = {
+    const model: Model = upgradedModel({
       schemaVersion: 2,
       id: 'test',
       language: 'typescript',
@@ -1478,7 +1480,7 @@ describe('nested scapes', () => {
           }),
         },
       },
-    };
+    });
     const root = new RootScape(compileModel(model), { seed: 5 });
     const plane = scapeNamed(root, 'Walkers').space as unknown as {
       distance(a: Agent, b: Agent): number;

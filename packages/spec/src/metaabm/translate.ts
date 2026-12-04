@@ -26,6 +26,7 @@ import type {
   Value,
 } from '../metamodel/types';
 import { MODEL_SCHEMA_VERSION } from '../metamodel/types';
+import { upgradeModel, type V2Act } from '../metamodel/upgrade';
 import { writeOutSelections } from './selections';
 import { pathOf, resolveReference, splitReferences, type Resolved } from './xmi';
 import { parseXml, XmlError, type XNode } from './xml';
@@ -306,8 +307,13 @@ class Translator {
     const model = this.model(this.root);
     if (model) this.placeOccupants(model);
     this.checkLinks();
-    if (model) this.writeOutSelections(model);
-    return { model, diagnostics: this.diagnostics };
+    if (!model) return { model, diagnostics: this.diagnostics };
+    this.writeOutSelections(model);
+    // The acts are read as MetaABM has them, a select's set in the queries after it (schema
+    // version 2), and upgraded to say it in the select's own fields.
+    const upgraded = upgradeModel(model as unknown as Record<string, unknown>);
+    for (const note of upgraded.notes) this.report(this.root, 'note', 'moved', note);
+    return { model: upgraded.model as unknown as Model, diagnostics: this.diagnostics };
   }
 
   /**
@@ -1146,11 +1152,12 @@ class Translator {
     }
     const members = this.members(reader, node);
     reader.finish();
-    return members;
+    // Acts of schema version 2, which `run` upgrades with the whole model.
+    return members as unknown as Record<string, Act>;
   }
 
-  private members(reader: Reader, group: XNode): Record<string, Act> {
-    const members: Record<string, Act> = {};
+  private members(reader: Reader, group: XNode): Record<string, V2Act> {
+    const members: Record<string, V2Act> = {};
     const owner = this.ownerOf(group);
     const add = (member: XNode) => this.put(members, member, this.act(member));
     for (const member of reader.children('members')) {
@@ -1160,7 +1167,7 @@ class Translator {
     return members;
   }
 
-  private act(node: XNode): Act | undefined {
+  private act(node: XNode): V2Act | undefined {
     const reader = new Reader(node, this);
     const type = this.type(node);
     const named = this.named(reader);
@@ -1204,28 +1211,33 @@ class Translator {
     node: XNode,
     named: Named,
     targets: ActId[] | undefined,
-  ): Act | undefined {
+  ): V2Act | undefined {
     switch (type) {
       case 'AGroup': {
         const members = this.members(reader, node);
-        return clean<Act>({ kind: 'group', ...named, members });
+        return clean<V2Act>({ kind: 'group', ...named, members });
       }
       case 'ARule':
-        return clean<Act>({ kind: 'rule', ...named, ...this.rootFields(reader, node), targets });
+        return clean<V2Act>({ kind: 'rule', ...named, ...this.rootFields(reader, node), targets });
       case 'ABuild':
-        return clean<Act>({ kind: 'build', ...named, ...this.rootFields(reader, node), targets });
+        return clean<V2Act>({ kind: 'build', ...named, ...this.rootFields(reader, node), targets });
       case 'AInitialize':
-        return clean<Act>({
+        return clean<V2Act>({
           kind: 'initialize',
           ...named,
           ...this.rootFields(reader, node),
           targets,
         });
       case 'APerform':
-        return clean<Act>({ kind: 'perform', ...named, ...this.rootFields(reader, node), targets });
+        return clean<V2Act>({
+          kind: 'perform',
+          ...named,
+          ...this.rootFields(reader, node),
+          targets,
+        });
       case 'ASchedule': {
         const rootProperties = this.rootFields(reader, node);
-        return clean<Act>({
+        return clean<V2Act>({
           kind: 'schedule',
           ...named,
           ...rootProperties,
@@ -1241,7 +1253,7 @@ class Translator {
         const rootProperties = this.rootFields(reader, node);
         const attribute = this.attributeRef(node, 'attribute', reader.attr('attribute'));
         if (attribute === undefined) return this.missing(node, 'attribute');
-        return clean<Act>({
+        return clean<V2Act>({
           kind: type === 'AWatch' ? 'watch' : 'derive',
           ...named,
           ...rootProperties,
@@ -1253,7 +1265,7 @@ class Translator {
         const rootProperties = this.rootFields(reader, node);
         const diffused = this.attributeRef(node, 'diffused', reader.attr('diffused'));
         if (diffused === undefined) return this.missing(node, 'diffused');
-        return clean<Act>({
+        return clean<V2Act>({
           kind: 'diffuse',
           ...named,
           ...rootProperties,
@@ -1273,7 +1285,7 @@ class Translator {
         const space = reader.attr('space');
         const cardinality = reader.attr('for');
         if (cardinality !== undefined) this.checkCardinality(node, cardinality);
-        return clean<Act>({
+        return clean<V2Act>({
           kind: 'select',
           ...named,
           selected,
@@ -1314,9 +1326,9 @@ class Translator {
         if (type.startsWith('ALoad')) {
           const sourceURL = reader.attr('sourceURL');
           if (sourceURL === undefined) return this.missing(node, 'sourceURL');
-          return clean<Act>({ kind: 'load', ...common, sourceURL, shape, targets });
+          return clean<V2Act>({ kind: 'load', ...common, sourceURL, shape, targets });
         }
-        return clean<Act>({ kind: 'create', ...common, shape, targets });
+        return clean<V2Act>({ kind: 'create', ...common, shape, targets });
       }
       case 'AQuery':
       case 'AEvaluate': {
@@ -1324,7 +1336,7 @@ class Translator {
         const fn = this.functionId(reader, node);
         if (fn === undefined || selected === undefined) return undefined;
         const inputs = reader.children('inputs').map((input) => this.input(input, node, selected));
-        return clean<Act>({
+        return clean<V2Act>({
           kind: type === 'AQuery' ? 'query' : 'evaluate',
           ...named,
           selected,
@@ -1338,7 +1350,7 @@ class Translator {
       case 'ANone': {
         const selected = this.selected(reader, node);
         const kind = type === 'AAll' ? 'all' : type === 'AAny' ? 'any' : 'none';
-        return clean<Act>({ kind, ...named, selected, targets });
+        return clean<V2Act>({ kind, ...named, selected, targets });
       }
       case 'ASet': {
         const selected = this.selected(reader, node);
@@ -1348,13 +1360,13 @@ class Translator {
           parameterText === undefined ? undefined : this.value(node, 'parameter', parameterText);
         if (attribute === undefined) return this.missing(node, 'attribute');
         if (parameter === undefined) return this.missing(node, 'parameter');
-        return clean<Act>({ kind: 'set', ...named, selected, attribute, parameter, targets });
+        return clean<V2Act>({ kind: 'set', ...named, selected, attribute, parameter, targets });
       }
       case 'AMove': {
         const selected = this.selected(reader, node);
         const destination = this.actId(node, 'destination', reader.attr('destination'));
         if (destination === undefined) return this.missing(node, 'destination');
-        return clean<Act>({ kind: 'move', ...named, selected, destination, targets });
+        return clean<V2Act>({ kind: 'move', ...named, selected, destination, targets });
       }
       case 'ALeave':
       case 'ADie':
@@ -1373,9 +1385,14 @@ class Translator {
         if (type === 'ADisconnect') {
           const within = this.spaceIdOf(reader, node);
           if (within === undefined) return this.missing(node, 'within');
-          return clean<Act>({ kind: 'disconnect', ...named, selected, within, targets });
+          return clean<V2Act>({ kind: 'disconnect', ...named, selected, within, targets });
         }
-        return clean<Act>({ kind: type === 'ADie' ? 'die' : 'leave', ...named, selected, targets });
+        return clean<V2Act>({
+          kind: type === 'ADie' ? 'die' : 'leave',
+          ...named,
+          selected,
+          targets,
+        });
       }
       case 'AConnect':
       case 'AReplace': {
@@ -1385,7 +1402,7 @@ class Translator {
         const directed = reader.flag('directed');
         if (destination === undefined) return this.missing(node, 'destination');
         if (within === undefined) return this.missing(node, 'within');
-        return clean<Act>({
+        return clean<V2Act>({
           kind: type === 'AConnect' ? 'connect' : 'replace',
           ...named,
           selected,
@@ -1399,7 +1416,7 @@ class Translator {
         const selected = this.selected(reader, node);
         const result = this.actId(node, 'result', reader.attr('result'));
         if (result === undefined) return this.missing(node, 'result');
-        return clean<Act>({ kind: 'cause', ...named, selected, result, targets });
+        return clean<V2Act>({ kind: 'cause', ...named, selected, result, targets });
       }
       case 'AMethod':
         return this.method(reader, node, named, targets);
@@ -1554,7 +1571,7 @@ class Translator {
    * it has been ported to a method implementation of its name: then the
    * method holds no body.
    */
-  private method(reader: Reader, node: XNode, named: Named, targets: ActId[] | undefined): Act {
+  private method(reader: Reader, node: XNode, named: Named, targets: ActId[] | undefined): V2Act {
     const selectedText = reader.attr('selected');
     const selected =
       selectedText === undefined ? undefined : this.actId(node, 'selected', selectedText);
@@ -1594,7 +1611,7 @@ class Translator {
         'body',
       );
     }
-    return clean<Act>({ kind: 'method', ...named, selected, body, targets });
+    return clean<V2Act>({ kind: 'method', ...named, selected, body, targets });
   }
 
   // ─────────────────────── Functions and values ───────────────────────

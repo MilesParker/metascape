@@ -1,35 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "coordinationGameStep3",
   "extends": "coordinationGameStep2",
   "label": "Coordination Game: Step 3",
   "description": "Players remember the colours of their last five partners and switch to the colour with the higher expected payoff against them (a best reply), choosing at random on ties or with the given error.",
-  "remove": [
-    "agents.player.acts.betterOne",
-    "agents.player.acts.inScope",
-    "agents.player.acts.bestScore",
-    "agents.player.acts.beatsMe",
-    "agents.player.acts.bestAndBetter",
-    "agents.player.acts.copyColor"
-  ],
-  "replace": {
-    "agents.player.acts.update.description": "Revises the colour once enough plays have been made (more than the five a player remembers). The player switches to the colour with the higher expected payoff against the colours of its last five partners (a best reply), choosing at random on a tie or, with the error chance, at random.",
-    "agents.player.acts.sensible.targets": ["mistaken", "blueTotal"],
-    "agents.player.acts.playRandomNeighbor.description": "Plays one randomly chosen neighbouring player, if there is one. The player scores the red score if both are red, the blue score if both are blue, and nothing otherwise, and remembers its last five scores; its total is their sum. Only the player who is playing scores. It also remembers the colours of its last five partners, as how many were red and how many blue.",
-    "agents.player.acts.adjacentPlayer.targets": [
-      "noScore",
-      "iAmRed",
-      "iAmBlue",
-      "partnerRed",
-      "partnerBlue",
-      "moreCount",
-      "remember",
-      "shiftReds",
-      "shiftBlues",
-      "redSum",
-      "blueSum"
-    ]
-  },
   "add": {
     "agents.player.attributes.reds": {
       "type": "integer",
@@ -97,7 +71,7 @@
           "evaluate": "blueTotal"
         }
       ],
-      "targets": ["replyRed", "level"]
+      "targets": ["replyRed", "levelEither"]
     },
     "agents.player.acts.blueBetter": {
       "kind": "query",
@@ -111,7 +85,7 @@
           "evaluate": "redTotal"
         }
       ],
-      "targets": ["replyBlue", "level"]
+      "targets": ["replyBlue", "levelEither"]
     },
     "agents.player.acts.replyRed": {
       "kind": "set",
@@ -129,8 +103,13 @@
         "option": "player.color.blue"
       }
     },
+    "agents.player.acts.levelEither": {
+      "kind": "or",
+      "selected": "update",
+      "targets": ["level"]
+    },
     "agents.player.acts.level": {
-      "kind": "none",
+      "kind": "not",
       "selected": "update",
       "targets": ["levelPick"]
     },
@@ -270,7 +249,7 @@
     "agents.player.acts.redSum": {
       "kind": "evaluate",
       "selected": "playRandomNeighbor",
-      "function": "sum",
+      "function": "total",
       "inputs": [
         {
           "attribute": "player.reds"
@@ -289,7 +268,7 @@
     "agents.player.acts.blueSum": {
       "kind": "evaluate",
       "selected": "playRandomNeighbor",
-      "function": "sum",
+      "function": "total",
       "inputs": [
         {
           "attribute": "player.blues"
@@ -305,5 +284,35 @@
         "evaluate": "blueSum"
       }
     }
-  }
+  },
+  "replace": {
+    "agents.player.acts.update.description": "Revises the colour once enough plays have been made (more than the five a player remembers). The player switches to the colour with the higher expected payoff against the colours of its last five partners (a best reply), choosing at random on a tie or, with the error chance, at random.",
+    "agents.player.acts.playRandomNeighbor.description": "Plays one randomly chosen neighbouring player, if there is one. The player scores the red score if both are red, the blue score if both are blue, and nothing otherwise, and remembers its last five scores; its total is their sum. Only the player who is playing scores. It also remembers the colours of its last five partners, as how many were red and how many blue.",
+    "agents.player.acts.partner": {
+      "kind": "select",
+      "agent": "player",
+      "space": "lattice",
+      "selected": "playRandomNeighbor",
+      "targets": [
+        "noScore",
+        "iAmRed",
+        "iAmBlue",
+        "partnerRed",
+        "partnerBlue",
+        "moreCount",
+        "remember",
+        "shiftReds",
+        "shiftBlues",
+        "redSum",
+        "blueSum"
+      ],
+      "where": [
+        {
+          "function": "neighbor"
+        }
+      ]
+    },
+    "agents.player.acts.sensible.targets": ["mistaken", "blueTotal"]
+  },
+  "remove": ["agents.player.acts.betterOne", "agents.player.acts.copyColor"]
 }

@@ -1,18 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "sugarscapeII7",
   "extends": "sugarscapeII2",
   "label": "Sugarscape II-7: Seasons",
   "description": "Sugar grows back one unit per period in the summer half of the landscape and slowly in the winter half, the seasons alternating; agents with long vision migrate between them.",
-  "remove": [
-    "agents.sugarCell.acts.oneMore",
-    "agents.sugarCell.acts.notMore",
-    "agents.sugarCell.acts.grown"
-  ],
-  "replace": {
-    "agents.sugarCell.acts.growBack.description": "Sugar grows back one unit per period in the summer half of the landscape and slowly (the winter rate) in the winter half, the seasons alternating: with a season of fifty periods, periods 1 to 50 are winter in the top half (rows above the middle of the lattice) and summer in the rest, and the next fifty the other way about. Both the winter rate and the length of a season are read each period, so they can be changed while it runs.",
-    "agents.sugarCell.acts.growBack.targets": ["now", "seasonRow", "lateInCycle", "nearTop"]
-  },
   "add": {
     "attributes.winterSugarGrowbackRate": {
       "type": "real",
@@ -97,32 +88,32 @@
       "targets": ["summerTop", "farBottom"]
     },
     "agents.sugarCell.acts.summerTop": {
-      "kind": "all",
+      "kind": "and",
       "selected": "growBack",
       "targets": ["fullGrowth"]
     },
     "agents.sugarCell.acts.earlyInCycle": {
-      "kind": "none",
+      "kind": "not",
       "selected": "growBack",
       "targets": ["winterBottom"]
     },
     "agents.sugarCell.acts.farBottom": {
-      "kind": "none",
+      "kind": "not",
       "selected": "growBack",
       "targets": ["winterBottom"]
     },
     "agents.sugarCell.acts.winterBottom": {
-      "kind": "all",
+      "kind": "and",
       "selected": "growBack",
       "targets": ["fullGrowth"]
     },
     "agents.sugarCell.acts.fullGrowth": {
-      "kind": "any",
+      "kind": "or",
       "selected": "growBack",
       "targets": ["slowGrowth", "unitGrowth"]
     },
     "agents.sugarCell.acts.slowGrowth": {
-      "kind": "none",
+      "kind": "not",
       "selected": "growBack",
       "targets": ["winterGrowth"]
     },
@@ -197,5 +188,14 @@
         "evaluate": "winterCapped"
       }
     }
-  }
+  },
+  "replace": {
+    "agents.sugarCell.acts.growBack.description": "Sugar grows back one unit per period in the summer half of the landscape and slowly (the winter rate) in the winter half, the seasons alternating: with a season of fifty periods, periods 1 to 50 are winter in the top half (rows above the middle of the lattice) and summer in the rest, and the next fifty the other way about. Both the winter rate and the length of a season are read each period, so they can be changed while it runs.",
+    "agents.sugarCell.acts.growBack.targets": ["now", "seasonRow", "lateInCycle", "nearTop"]
+  },
+  "remove": [
+    "agents.sugarCell.acts.oneMore",
+    "agents.sugarCell.acts.notMore",
+    "agents.sugarCell.acts.grown"
+  ]
 }

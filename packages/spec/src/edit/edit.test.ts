@@ -17,6 +17,7 @@ import {
   type OpenModel,
 } from './edit';
 import { referencesTo } from './references';
+import { upgradedModel } from '../metamodel/upgrade';
 
 const mscape = fileURLToPath(new URL('../../../../models/mscape/', import.meta.url));
 const text = (path: string) => readFileSync(`${mscape}${path}`, 'utf8');
@@ -227,9 +228,9 @@ describe('Sugarscape II-2, an overlay of II-1', () => {
       { kind: 'set', path: 'agents.sugarCell.acts.growBack.label', value: 'Grow back' },
     ]);
     expect(diff(sugarscape.text, edited.text)).toEqual([
-      '+"label": "Grow back",',
       '-"description": "That sugar, but not more than the capacity.",',
       '+"description": "At most the capacity.",',
+      '+"label": "Grow back",',
     ]);
     expect(await prettier(edited.text)).toBe(edited.text);
   });
@@ -514,7 +515,7 @@ describe("Civil Violence I's person type", () => {
     ]);
     for (const type of ['cop', 'citizen']) {
       expect(actOf(edited, type, 'stepGo')).toBeUndefined();
-      expect(actOf(edited, type, 'stepAdjacent')).not.toHaveProperty('targets');
+      expect(actOf(edited, type, 'stepSite')).not.toHaveProperty('targets');
     }
   });
 });
@@ -525,10 +526,10 @@ describe("Epidemic's Transmission rule", () => {
 
   it('changes only the lines of what changed', () => {
     const edited = edit(epidemic, [
-      { kind: 'set', path: `${acts}.vulnerableNeighbor.label`, value: 'Vulnerable' },
+      { kind: 'set', path: `${acts}.susceptible.label`, value: 'Vulnerable' },
     ]);
     expect(diff(epidemic.text, edited.text)).toEqual([
-      '-"label": "Vulnerable Neighbor",',
+      '-"label": "Susceptible",',
       '+"label": "Vulnerable",',
     ]);
   });
@@ -539,7 +540,7 @@ describe("Epidemic's Transmission rule", () => {
         kind: 'addAct',
         acts,
         after: 'potentialExposure',
-        before: 'vulnerableNeighbor',
+        before: 'susceptible',
         act: {
           kind: 'query',
           label: 'Not Dead Here',
@@ -553,19 +554,19 @@ describe("Epidemic's Transmission rule", () => {
     });
     expect(actOf(edited, 'individual', 'notDeadHere')).toMatchObject({
       selected: 'potentialExposure',
-      targets: ['vulnerableNeighbor'],
+      targets: ['susceptible'],
     });
   });
 
   it('joins two acts, and takes the line away again to the same text', () => {
     const joined = edit(epidemic, [
-      { kind: 'connect', acts, from: 'vulnerableNeighbor', to: 'transmissionDraw' },
+      { kind: 'connect', acts, from: 'potentialExposure', to: 'transmissionDraw' },
     ]);
-    expect(actOf(joined, 'individual', 'vulnerableNeighbor')).toMatchObject({
+    expect(actOf(joined, 'individual', 'potentialExposure')).toMatchObject({
       targets: ['susceptible', 'transmissionDraw'],
     });
     const apart = edit({ text: joined.text }, [
-      { kind: 'disconnect', acts, from: 'vulnerableNeighbor', to: 'transmissionDraw' },
+      { kind: 'disconnect', acts, from: 'potentialExposure', to: 'transmissionDraw' },
     ]);
     expect(apart.text).toBe(epidemic.text);
   });
@@ -587,7 +588,7 @@ describe("Epidemic's Transmission rule", () => {
       ['transmissionDraw', 'transmitted', 'setStatusToExposedCopy'].map((id) => `${acts}.${id}`),
     );
     expect(actOf(edited, 'individual', 'susceptible')).toBeUndefined();
-    expect(actOf(edited, 'individual', 'vulnerableNeighbor')).not.toHaveProperty('targets');
+    expect(actOf(edited, 'individual', 'potentialExposure')).not.toHaveProperty('targets');
   });
 
   it('puts the root acts in a new order, each with the acts after it', () => {
@@ -620,28 +621,30 @@ describe("Epidemic's Transmission rule", () => {
 
 describe('an inherited act that names its type', () => {
   const files: ModelFiles = {
-    text: JSON.stringify({
-      schemaVersion: 2,
-      id: 'types',
-      language: 'typescript',
-      agents: {
-        person: {
-          kind: 'agent',
-          abstract: true,
-          attributes: { mood: { type: 'real' }, calm: { type: 'real' } },
-          acts: {
-            feel: { kind: 'rule', targets: ['settle'] },
-            settle: {
-              kind: 'set',
-              selected: 'feel',
-              attribute: 'person.mood',
-              parameter: { literal: 1 },
+    text: JSON.stringify(
+      upgradedModel({
+        schemaVersion: 2,
+        id: 'types',
+        language: 'typescript',
+        agents: {
+          person: {
+            kind: 'agent',
+            abstract: true,
+            attributes: { mood: { type: 'real' }, calm: { type: 'real' } },
+            acts: {
+              feel: { kind: 'rule', targets: ['settle'] },
+              settle: {
+                kind: 'set',
+                selected: 'feel',
+                attribute: 'person.mood',
+                parameter: { literal: 1 },
+              },
             },
           },
+          citizen: { kind: 'agent', extends: 'person' },
         },
-        citizen: { kind: 'agent', extends: 'person' },
-      },
-    }),
+      }),
+    ),
   };
 
   it("is overridden in the type's terms", () => {

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "heatbugs",
   "label": "Heatbugs (AMP)",
   "description": "Heat bugs radiate heat into the cell they stand on and move to a neighbouring cell that brings them toward their own ideal temperature, while heat diffuses and evaporates over a bounded grid.",
@@ -111,14 +111,12 @@
           "selected": "initialize",
           "agent": "heatCell",
           "space": "heatGrid",
-          "targets": ["availableQuery"]
-        },
-        "availableQuery": {
-          "kind": "query",
-          "label": "Available() Query",
-          "selected": "heatBug",
-          "function": "available",
-          "targets": ["moveHeatBug"]
+          "targets": ["moveHeatBug"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "moveHeatBug": {
           "kind": "move",
@@ -138,44 +136,21 @@
           "selected": "currentLocation",
           "agent": "heatCell",
           "space": "heatGrid",
-          "targets": [
-            "availableQueryCopy",
-            "neighborQuery",
-            "maximize_Heat_Query",
-            "includeSelfQuery"
-          ]
-        },
-        "availableQueryCopy": {
-          "kind": "query",
-          "label": "Available() Query Copy",
-          "selected": "idealHeat",
-          "function": "available",
-          "targets": ["_And_AvailableQueryCopy"]
-        },
-        "neighborQuery": {
-          "kind": "query",
-          "label": "Neighbor() Query",
-          "selected": "idealHeat",
-          "function": "neighbor",
-          "targets": ["_And_AvailableQueryCopy"]
-        },
-        "maximize_Heat_Query": {
-          "kind": "query",
-          "label": "Maximize(Heat) Query",
-          "selected": "idealHeat",
-          "function": "maximize",
-          "inputs": [
+          "targets": ["moveHeatBugCopy"],
+          "where": [
             {
-              "attribute": "heatCell.heat"
+              "function": "available"
+            },
+            {
+              "function": "neighbor"
             }
           ],
-          "targets": ["_And_AvailableQueryCopy"]
-        },
-        "_And_AvailableQueryCopy": {
-          "kind": "all",
-          "label": "(&) Available() Query Copy",
-          "selected": "idealHeat",
-          "targets": ["moveHeatBugCopy"]
+          "take": {
+            "maximize": {
+              "attribute": "heatCell.heat"
+            }
+          },
+          "includeSelf": true
         },
         "moveHeatBugCopy": {
           "kind": "move",
@@ -266,17 +241,15 @@
           "selected": "seekHeatRule",
           "agent": "heatCell",
           "space": "heatGrid",
-          "targets": ["hereQuery"]
-        },
-        "hereQuery": {
-          "kind": "query",
-          "label": "Here() Query",
-          "selected": "currentLocation",
-          "function": "here",
-          "targets": ["heatLesserIdealTemperatureQuery", "heatAddOutputHeat"]
+          "targets": ["heatLesserIdealTemperatureQuery", "heatAddOutputHeat"],
+          "where": [
+            {
+              "function": "here"
+            }
+          ]
         },
         "not__Or_HeatLesserIdealTemperatureQuery_": {
-          "kind": "none",
+          "kind": "not",
           "label": "!((|) Heat Lesser Ideal Temperature Query)",
           "selected": "currentLocation",
           "targets": ["idealCool"]
@@ -287,50 +260,21 @@
           "selected": "currentLocation",
           "agent": "heatCell",
           "space": "heatGrid",
-          "targets": [
-            "minimizeHeat",
-            "minimizeNeighbor",
-            "minimizeAvailable",
-            "includeSelfQueryCopy"
-          ]
-        },
-        "minimizeHeat": {
-          "kind": "query",
-          "label": "Minimize Heat",
-          "selected": "idealCool",
-          "function": "minimize",
-          "inputs": [
+          "targets": ["moveHeatCell"],
+          "where": [
             {
-              "attribute": "heatCell.heat"
+              "function": "neighbor"
+            },
+            {
+              "function": "available"
             }
           ],
-          "targets": [
-            "_MinimizeHeatAndMinimizeAvailableAndMinimizeNeighborAndIncludeSelfQueryCopy_"
-          ]
-        },
-        "minimizeNeighbor": {
-          "kind": "query",
-          "label": "Minimize Neighbor",
-          "selected": "idealCool",
-          "function": "neighbor",
-          "targets": [
-            "_MinimizeHeatAndMinimizeAvailableAndMinimizeNeighborAndIncludeSelfQueryCopy_"
-          ]
-        },
-        "minimizeAvailable": {
-          "kind": "query",
-          "label": "Minimize Available",
-          "selected": "idealCool",
-          "function": "available",
-          "targets": [
-            "_MinimizeHeatAndMinimizeAvailableAndMinimizeNeighborAndIncludeSelfQueryCopy_"
-          ]
-        },
-        "_MinimizeHeatAndMinimizeAvailableAndMinimizeNeighborAndIncludeSelfQueryCopy_": {
-          "kind": "all",
-          "label": "(Minimize Heat & Minimize Available & Minimize Neighbor & Include Self() Query Copy)",
-          "selected": "idealCool",
-          "targets": ["moveHeatCell"]
+          "take": {
+            "minimize": {
+              "attribute": "heatCell.heat"
+            }
+          },
+          "includeSelf": true
         },
         "moveHeatCell": {
           "kind": "move",
@@ -363,27 +307,13 @@
             "evaluate": "heatAddOutputHeat"
           }
         },
-        "includeSelfQuery": {
-          "kind": "query",
-          "label": "Include Self() Query",
-          "selected": "idealHeat",
-          "function": "includeSelf",
-          "targets": ["_And_AvailableQueryCopy"]
-        },
-        "includeSelfQueryCopy": {
-          "kind": "query",
-          "label": "Include Self() Query Copy",
-          "selected": "idealCool",
-          "function": "includeSelf",
-          "targets": [
-            "_MinimizeHeatAndMinimizeAvailableAndMinimizeNeighborAndIncludeSelfQueryCopy_"
-          ]
-        },
         "deriveUnhappiness": {
           "kind": "derive",
           "label": "Derive Unhappiness",
           "attribute": "heatBug.unhappiness",
-          "targets": ["currentHeatCell"]
+          "value": {
+            "evaluate": "absoluteValue_HeatSubtractIdealTemperatureQuery_"
+          }
         },
         "currentHeatCell": {
           "kind": "select",
@@ -391,14 +321,11 @@
           "selected": "deriveUnhappiness",
           "agent": "heatCell",
           "space": "heatGrid",
-          "targets": ["currentHere"]
-        },
-        "currentHere": {
-          "kind": "query",
-          "label": "Current Here",
-          "selected": "currentHeatCell",
-          "function": "here",
-          "targets": ["heatSubtractIdealTemperatureQuery"]
+          "where": [
+            {
+              "function": "here"
+            }
+          ]
         },
         "heatSubtractIdealTemperatureQuery": {
           "kind": "evaluate",
@@ -413,8 +340,7 @@
             {
               "attribute": "heatBug.idealTemperature"
             }
-          ],
-          "targets": ["absoluteValue_HeatSubtractIdealTemperatureQuery_"]
+          ]
         },
         "absoluteValue_HeatSubtractIdealTemperatureQuery_": {
           "kind": "evaluate",

@@ -1,5 +1,12 @@
 # Mscape models, taken from the MetaABM metamodel
 
+Schema version 3 (2026-12-04) changed the acts as `docs/dataflow-review.md` decided: a select holds
+its set (`where`, `take`, `ties`, `else`, `includeSelf`); a select or evaluate that no flow reaches
+stands on its own and is worked out where it is named; aggregates (`count`, `sum`, `mean`,
+`minimum`, `maximum`, `any`) reduce over a select; a derive states its `value`; the logic acts are
+`and`, `or` and `not`, and `and`, `or`, `not` and `choose` are also functions; groups are gone; the
+kinds of library function are one. The tables and semantics below say so where they changed.
+
 Status: 2026-11-17. Work items 2 to 4 (the mscape metamodel, its checker, the core library with its
 function implementations, and the interpreter) are implemented in `packages/spec/src/metamodel`,
 and are `@metascape/spec` (`compileModel`); the earlier schema is gone. Work item 5, the translation from
@@ -105,9 +112,9 @@ occupancy belongs to the space, and an agent may occupy any number of spaces.
 | `FFunction.inputPrototypes`                          | `inputs`                      |                                                                                                                                                                                                                                    |
 | `FArgumentPrototype` (type, `optional`)              | input or output prototype     |                                                                                                                                                                                                                                    |
 | `FArgumentArrayPrototype`, `FMultiArgumentPrototype` | array and variadic prototypes | An array prototype is `vector` (R3 reversed); `element` and `same` are outputs only.                                                                                                                                               |
-| `FOperator` (`symbol`), `FLogicalOperator`           | operator                      | `arity` is derived.                                                                                                                                                                                                                |
+| `FOperator` (`symbol`), `FLogicalOperator`           | function with a `symbol`      | `arity` is derived. Since version 3 there is one kind of function: an operator is one with a symbol.                                                                                                                               |
 | `FGenericFunction` (`outputPrototypes`)              | function with outputs         | Some functions have more than one output (`location2D` gives X and Y) (**R11**).                                                                                                                                                   |
-| `FGenericLogical`                                    | logical function              | Boolean result; what queries use.                                                                                                                                                                                                  |
+| `FGenericLogical`                                    | condition                     | A function whose output is a boolean; what queries and `where` terms use.                                                                                                                                                          |
 | `FImplementedLibrary`, `SContext.library`            | — for now                     | User libraries implemented in Java. None of the examples has one (**R9**).                                                                                                                                                         |
 
 A sink's `function` is a reference into the library, written by ID (`"available"`, `"within"`). In
@@ -127,19 +134,19 @@ The act graph moves over as it is: each agent has a record of acts keyed by ID. 
 | MetaABM                                                                          | New mscape metamodel                                              | Notes                                                                                                                                                                     |
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `AAct` (`targets`, `selected`, `group`)                                          | act: `targets`, `selected`                                        | `group` is the containing group.                                                                                                                                          |
-| `AGroup` (`members`)                                                             | group                                                             | The container of an agent's acts; groups can nest (**R5**).                                                                                                               |
-| `ASelect` (`agent`, `space`, `for`)                                              | select                                                            | `for` (`ONE`/`ALL`) is obsolete: cardinality is set by query terms instead (**R13**).                                                                                     |
+| `AGroup` (`members`)                                                             | — since version 3                                                 | Groups are dropped: an agent's acts are one record (**R5**).                                                                                                              |
+| `ASelect` (`agent`, `space`, `for`)                                              | select: `where`, `take`, `ties`, `else`, `includeSelf`            | Since version 3 the select holds the queries that described its set (`where`) and its cardinality (`take`) (**R13**).                                                     |
 | `ARule`                                                                          | rule                                                              | Once per agent per period, or for `pick` of them. The guide calls the order of rules "technically undefined" (**R14**).                                                   |
 | `ASchedule` (`start`, `interval`, `priority`, `pick`)                            | schedule                                                          | Not used in the examples. `pick` is how many agents it runs for, as a rule's.                                                                                             |
 | `ABuild`                                                                         | build                                                             | Once per context, before any initialize.                                                                                                                                  |
 | `AInitialize`                                                                    | initialize                                                        | Once per agent at the start (**R15**).                                                                                                                                    |
 | `AWatch` (`attribute`)                                                           | watch                                                             | Fires whenever the attribute is set, even to the value it already has. 6 uses, in the Epidemic family (**R16**).                                                          |
-| `ADerive` (`attribute`)                                                          | derive                                                            | Computes a derived attribute; its value is the last evaluate on the path. 4 uses (**R16**).                                                                               |
+| `ADerive` (`attribute`)                                                          | derive: `value`                                                   | Computes a derived attribute; since version 3 it states its value (with `choose` where its flow had gates). 4 uses (**R16**).                                             |
 | `ADiffuse` (`diffused`, `diffusionRate`, `evaporationRate`)                      | diffuse                                                           | Neighbourhood and update scheme come from the space (**R17**).                                                                                                            |
 | `APerform`                                                                       | perform                                                           | Runs only when a cause names it.                                                                                                                                          |
 | `ACause` (`result`)                                                              | cause                                                             | Runs a root act on the current selection. Recursion is allowed. 1 use.                                                                                                    |
-| `AQuery`                                                                         | query: `function`, `inputs`                                       | A sink and a control.                                                                                                                                                     |
-| `AAll`, `AAny`, `ANone`                                                          | all, any, none                                                    | Intersection, union and difference (**R18**).                                                                                                                             |
+| `AQuery`                                                                         | query, or a term of a select's `where`                            | A query after a select tests the agent it took; one that described the set is a `where` term.                                                                             |
+| `AAll`, `AAny`, `ANone`                                                          | and, or, not                                                      | Renamed in version 3; `not` has one source (**R18**).                                                                                                                     |
 | `AEvaluate`                                                                      | evaluate: `function`, `inputs`                                    | A sink whose value flows to its targets.                                                                                                                                  |
 | `ASet` (`attribute`, `parameter`)                                                | set                                                               | `parameter` is a value: an attribute, a literal, or an evaluate.                                                                                                          |
 | `AMove`, `ALeave`, `ADie` (`destination`)                                        | move, leave, die                                                  | Only move has a `destination` (**R19**).                                                                                                                                  |
@@ -171,22 +178,24 @@ compute them however it likes, as long as the result is the same.
   item that reaches it.
 - **A root act is a source.** A rule emits every agent of its type, once per period. Initialize,
   build, schedule, watch, derive and perform emit when their trigger happens.
-- **A select plus its queries describes a set declaratively.** The select names the agent type and
-  the space; the queries attached to it are constraints on that set. `within`, `neighbor`, `here`,
+- **A select describes a set declaratively.** The select names the agent type and the space; the
+  terms of its `where` (before version 3, the queries attached to it) are constraints on that set. `within`, `neighbor`, `here`,
   `available` and `includeSelf` say where to look, and other logical functions (`identical`,
   `lesser`, ...) say what qualifies. Whether this is computed as one search of the space or as a
   filter is an implementation choice; the generators compiled it into a single `find…` call on the
   space (for example `findRandomAvailableNeighbor`).
-- **A selection's cardinality is also a query term.** With no cardinality term, a select yields one
-  agent chosen at random from the set. `nearest` yields the nearest, `minimize` and `maximize` the
+- **A selection's cardinality is its `take`** (before version 3, a query term). With `one`, the
+  default, a select yields one agent chosen at random from the set. `nearest` yields the nearest, `minimize` and `maximize` the
   one with the extreme value of an input, and `all` yields every member of the set, each flowing on
   separately to the targets (in the generators: `findIsList`, a loop over `find…` results).
-- **Logic acts are set operations on flows.** `all` (intersection) passes what reaches it along
-  every incoming path, `any` (union) what reaches it along at least one, without duplicates, and
-  `none` (difference) what reaches none of them. A query or logic act that follows a logic act
-  constrains the flow coming out of it, which is downstream of the select's cardinality term: it
-  filters the agent already chosen rather than changing what was chosen from. This is the guide's
-  "selection boundary" (**R18**).
+- **Logic acts are set operations on flows.** `and` (version 2's `all`, intersection) passes what
+  reaches it along every incoming path, `or` (`any`, union) what reaches it along at least one,
+  without duplicates, and `not` (`none`) what does not reach it along its one source. A query or
+  logic act after a select is downstream of its `take`: it tests the agent already chosen rather
+  than changing what was chosen from. This is the guide's "selection boundary" (**R18**).
+- **A select or evaluate that no flow reaches stands on its own**, and is worked out where it is
+  named: an aggregate reduces over the agents the select takes, searched from where the aggregate
+  is named, and a value read from the select reads the first agent it takes.
 - **A plain act with several incoming edges fires once per arriving item**, so an act reached by
   two branches can fire twice for the same agent; joining them through `any` makes it fire once.
 - **Evaluates are pure.** They compute a value from their inputs and change nothing. Only commands

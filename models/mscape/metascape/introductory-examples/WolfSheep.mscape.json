@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "wolfSheep",
   "label": "Wolf Sheep Predation",
   "description": "Wolf Sheep Predation (Wilensky, 1997, NetLogo Models Library), after the Lotka-Volterra predator-prey equations. Sheep wander a periodic grid eating grass, which regrows slowly; wolves wander and eat sheep. Animals pay energy to move, die when it runs out, and reproduce at random, splitting their energy with the offspring. The agent-based version shows what the equations cannot: oscillating populations that are driven by space, chance and local extinctions.",
@@ -309,7 +309,7 @@
               "selected": "look"
             },
             "isBare": {
-              "kind": "none",
+              "kind": "not",
               "selected": "look",
               "targets": ["brownColor"]
             },
@@ -433,13 +433,12 @@
           "agent": "patch",
           "space": "meadow",
           "selected": "wander",
-          "targets": ["adjacent"]
-        },
-        "adjacent": {
-          "kind": "query",
-          "function": "neighbor",
-          "selected": "nextPatch",
-          "targets": ["step"]
+          "targets": ["step"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ]
         },
         "step": {
           "kind": "move",
@@ -478,13 +477,12 @@
           "agent": "patch",
           "space": "meadow",
           "selected": "graze",
-          "targets": ["hereQuery"]
-        },
-        "hereQuery": {
-          "kind": "query",
-          "function": "here",
-          "selected": "underfoot",
-          "targets": ["hasGrass"]
+          "targets": ["hasGrass"],
+          "where": [
+            {
+              "function": "here"
+            }
+          ]
         },
         "hasGrass": {
           "kind": "query",
@@ -631,13 +629,12 @@
           "agent": "patch",
           "space": "meadow",
           "selected": "reproduce",
-          "targets": ["atParent"]
-        },
-        "atParent": {
-          "kind": "query",
-          "function": "here",
-          "selected": "parentPatch",
-          "targets": ["offspring"]
+          "targets": ["offspring"],
+          "where": [
+            {
+              "function": "here"
+            }
+          ]
         },
         "offspring": {
           "kind": "create",
@@ -797,13 +794,12 @@
           "agent": "patch",
           "space": "meadow",
           "selected": "wander",
-          "targets": ["adjacent"]
-        },
-        "adjacent": {
-          "kind": "query",
-          "function": "neighbor",
-          "selected": "nextPatch",
-          "targets": ["step"]
+          "targets": ["step"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ]
         },
         "step": {
           "kind": "move",
@@ -842,13 +838,12 @@
           "agent": "sheep",
           "space": "meadow",
           "selected": "hunt",
-          "targets": ["sameSite"]
-        },
-        "sameSite": {
-          "kind": "query",
-          "function": "here",
-          "selected": "prey",
-          "targets": ["eaten", "fed"]
+          "targets": ["eaten", "fed"],
+          "where": [
+            {
+              "function": "here"
+            }
+          ]
         },
         "eaten": {
           "kind": "die",
@@ -971,13 +966,12 @@
           "agent": "patch",
           "space": "meadow",
           "selected": "reproduce",
-          "targets": ["atParent"]
-        },
-        "atParent": {
-          "kind": "query",
-          "function": "here",
-          "selected": "parentPatch",
-          "targets": ["offspring"]
+          "targets": ["offspring"],
+          "where": [
+            {
+              "function": "here"
+            }
+          ]
         },
         "offspring": {
           "kind": "create",

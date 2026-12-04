@@ -58,8 +58,6 @@ export function literalOf(text: string): { literal: LiteralValue } | undefined {
   return quoted ? { literal: quoted[1]! } : undefined;
 }
 
-const LOGICAL = new Set(['logicalOperator', 'genericLogical']);
-
 /** A function's inputs, by count: those it needs and all it takes. */
 export function inputCount(fn: LibraryFunction | undefined): { least: number; most: number } {
   const inputs = Object.values(fn?.inputs ?? {});
@@ -161,13 +159,11 @@ export function choicesFor(
     }
     case 'function': {
       const logical = node.act.kind === 'query';
-      const all = [...outline.functions].filter(([, fn]) => !logical || LOGICAL.has(fn.kind));
-      const operators = all.filter(
-        ([, fn]) => fn.kind === 'operator' || fn.kind === 'logicalOperator',
+      const all = [...outline.functions].filter(
+        ([, fn]) => !logical || fn.output?.type === 'boolean',
       );
-      const others = all.filter(
-        ([, fn]) => fn.kind !== 'operator' && fn.kind !== 'logicalOperator',
-      );
+      const operators = all.filter(([, fn]) => fn.symbol !== undefined);
+      const others = all.filter(([, fn]) => fn.symbol === undefined);
       for (const [id, fn] of operators)
         offer('Operators', fn.label ?? id, id, 'symbol' in fn ? fn.symbol : undefined);
       for (const [id, fn] of others) {

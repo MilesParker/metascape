@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "region",
   "label": "Epidemic (AMP): Regional",
   "description": "Several cities, each a bounded grid of individuals running the Epidemic disease model, stand on a periodic regional map. Individuals occasionally migrate to a neighbouring city; one city is chosen at random as the origin of the infection.",
@@ -196,13 +196,6 @@
           "space": "regionalMap",
           "targets": ["cityLocation"]
         },
-        "cityLocationAvailableQuery": {
-          "kind": "query",
-          "label": "City Location: Available() Query",
-          "selected": "cityLocation",
-          "function": "available",
-          "targets": ["moveCity"]
-        },
         "moveCity": {
           "kind": "move",
           "label": "Move City",
@@ -215,7 +208,12 @@
           "selected": "setupLocation",
           "agent": "regionalLocation",
           "space": "regionalMap",
-          "targets": ["cityLocationAvailableQuery"]
+          "targets": ["moveCity"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         }
       },
       "styles": {
@@ -260,7 +258,7 @@
               "targets": ["cityRuleShapeOval"]
             },
             "not_CityRule_CityRuleOrIdentityOutbreakCityQuery__": {
-              "kind": "none",
+              "kind": "not",
               "label": "!(City Rule (City Rule | Identity Outbreak City Query))",
               "selected": "cityRule",
               "targets": ["cityRuleColorBlue"]
@@ -386,14 +384,12 @@
               "selected": "initializeLocation",
               "agent": "city.place",
               "space": "city.map",
-              "targets": ["individualAvailableQuery"]
-            },
-            "individualAvailableQuery": {
-              "kind": "query",
-              "label": "Individual: Available() Query",
-              "selected": "individual",
-              "function": "available",
-              "targets": ["moveIndividual"]
+              "targets": ["moveIndividual"],
+              "where": [
+                {
+                  "function": "available"
+                }
+              ]
             },
             "moveIndividual": {
               "kind": "move",
@@ -414,27 +410,15 @@
               "selected": "movement",
               "agent": "city.place",
               "space": "city.map",
-              "targets": ["available", "neighbor"]
-            },
-            "available": {
-              "kind": "query",
-              "label": "Available",
-              "selected": "neighboringLocation",
-              "function": "available",
-              "targets": ["availableNeighboring"]
-            },
-            "neighbor": {
-              "kind": "query",
-              "label": "Neighbor",
-              "selected": "neighboringLocation",
-              "function": "neighbor",
-              "targets": ["availableNeighboring"]
-            },
-            "availableNeighboring": {
-              "kind": "all",
-              "label": "Available Neighboring",
-              "selected": "neighboringLocation",
-              "targets": ["moveIndividualCopy"]
+              "targets": ["moveIndividualCopy"],
+              "where": [
+                {
+                  "function": "available"
+                },
+                {
+                  "function": "neighbor"
+                }
+              ]
             },
             "moveIndividualCopy": {
               "kind": "move",
@@ -517,14 +501,12 @@
               "selected": "transmission",
               "agent": "city.individual",
               "space": "city.map",
-              "targets": ["vulnerableNeighbor"]
-            },
-            "vulnerableNeighbor": {
-              "kind": "query",
-              "label": "Vulnerable Neighbor",
-              "selected": "vulnerable",
-              "function": "neighbor",
-              "targets": ["susceptible"]
+              "targets": ["susceptible"],
+              "where": [
+                {
+                  "function": "neighbor"
+                }
+              ]
             },
             "susceptible": {
               "kind": "query",
@@ -641,7 +623,7 @@
               }
             },
             "survived": {
-              "kind": "none",
+              "kind": "not",
               "label": "Survived",
               "selected": "progression",
               "targets": ["setStatusToRecovered"]
@@ -857,13 +839,13 @@
               }
             },
             "exposureEndsNoAsymptomatic": {
-              "kind": "all",
+              "kind": "and",
               "label": "Exposure Ends No Asymptomatic",
               "selected": "progression",
               "targets": ["setStatusToAsymptomInfectious"]
             },
             "exposureEndsAsymtomatic": {
-              "kind": "all",
+              "kind": "and",
               "label": "Exposure Ends Asymtomatic",
               "selected": "progression",
               "targets": ["setStatusToAsymptomInfectiousCopy"]
@@ -893,7 +875,7 @@
               "targets": ["progression_AsmytomaticEndsAndAsymptomaticPeriodExists_"]
             },
             "progression_AsmytomaticEndsAndAsymptomaticPeriodExists_": {
-              "kind": "all",
+              "kind": "and",
               "label": "Progression (Asmytomatic Ends & Asymptomatic Period Exists)",
               "selected": "progression",
               "targets": ["setStatusToSymptomInfectious"]
@@ -926,7 +908,7 @@
               ]
             },
             "transmission_StatusIdenticalSymptomInfectiousQueryOrTransmitStatusIdenticalInfectiousQuery_": {
-              "kind": "any",
+              "kind": "or",
               "label": "Transmission (Status Identical Symptom Infectious Query | Transmit: Status Identical Infectious Query)",
               "selected": "transmission",
               "targets": ["vulnerable"]
@@ -991,7 +973,7 @@
               "targets": ["movementMovementDrawLesserMovementProbabilityQuery"]
             },
             "movement_StatusDifferentDeadQueryAndStatusDifferentSymptomInfectiousQuery_": {
-              "kind": "all",
+              "kind": "and",
               "label": "Movement (Status Different Dead Query & Status Different Symptom Infectious Query)",
               "selected": "movement",
               "targets": ["neighboringLocation"]
@@ -1055,14 +1037,12 @@
               "selected": "neighboringCity",
               "agent": "city.place",
               "space": "city.map",
-              "targets": ["individualCopyCopy_Unspecified_Query"]
-            },
-            "individualCopyCopy_Unspecified_Query": {
-              "kind": "query",
-              "label": "Individual Copy Copy: [Unspecified]() Query",
-              "selected": "newLocation",
-              "function": "available",
-              "targets": ["moveCity"]
+              "targets": ["moveCity"],
+              "where": [
+                {
+                  "function": "available"
+                }
+              ]
             },
             "neighboringCity": {
               "kind": "select",
@@ -1070,14 +1050,12 @@
               "selected": "migrate",
               "agent": "city",
               "space": "regionalMap",
-              "targets": ["individualCopy_Unspecified_Query"]
-            },
-            "individualCopy_Unspecified_Query": {
-              "kind": "query",
-              "label": "Individual Copy: [Unspecified]() Query",
-              "selected": "neighboringCity",
-              "function": "neighbor",
-              "targets": ["newLocation"]
+              "targets": ["newLocation"],
+              "where": [
+                {
+                  "function": "neighbor"
+                }
+              ]
             },
             "initializeStateCommunityInfectionStatusIdenticalOriginCityQuery": {
               "kind": "query",

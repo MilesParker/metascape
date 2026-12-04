@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "bionlandS",
   "label": "Bionland: Step S",
   "description": "The species chase of Step R on a small-world graph: a ring of two-way links with a few random extra links. (Ascape org.ascape.examples.bionland.Model_S. Step S: replaces the random graph of Step R by a small-world graph (ring plus random edge ratio). Authors and citation are not stated in the sources.)",
@@ -163,67 +163,40 @@
           "kind": "initialize",
           "space": "graph",
           "description": "Each node counts how many have a lower number than its own: its place in the ring.",
-          "targets": ["unranked", "earlier"]
-        },
-        "unranked": {
-          "kind": "set",
-          "selected": "rankNodes",
-          "attribute": "node.rank",
-          "parameter": {
-            "literal": 0
-          }
+          "targets": ["countEarlier"]
         },
         "earlier": {
           "kind": "select",
           "selected": "rankNodes",
           "agent": "node",
           "space": "graph",
-          "targets": ["everyone", "lowerNumber"]
-        },
-        "everyone": {
-          "kind": "query",
-          "selected": "earlier",
-          "function": "all",
-          "targets": ["earlierWhere"]
-        },
-        "lowerNumber": {
-          "kind": "query",
-          "selected": "earlier",
-          "function": "lesser",
-          "inputs": [
+          "where": [
             {
-              "attribute": "node.key"
-            },
-            {
-              "attribute": "node.key",
-              "selected": "rankNodes"
+              "function": "lesser",
+              "inputs": [
+                {
+                  "attribute": "node.key"
+                },
+                {
+                  "attribute": "node.key",
+                  "selected": "rankNodes"
+                }
+              ]
             }
           ],
-          "targets": ["earlierWhere"]
+          "take": "all"
         },
-        "earlierWhere": {
-          "kind": "all",
-          "selected": "earlier",
-          "targets": ["oneMoreEarlier"]
-        },
-        "oneMoreEarlier": {
+        "earlierCount": {
           "kind": "evaluate",
-          "selected": "rankNodes",
-          "function": "increment",
-          "inputs": [
-            {
-              "attribute": "node.rank",
-              "selected": "rankNodes"
-            }
-          ],
-          "targets": ["countEarlier"]
+          "selected": "earlier",
+          "function": "count"
         },
         "countEarlier": {
           "kind": "set",
           "selected": "rankNodes",
           "attribute": "node.rank",
           "parameter": {
-            "evaluate": "oneMoreEarlier"
+            "evaluate": "earlierCount"
           }
         },
         "ring": {
@@ -261,32 +234,21 @@
           "selected": "ring",
           "agent": "node",
           "space": "graph",
-          "targets": ["ringAll", "ringIsNext"]
-        },
-        "ringAll": {
-          "kind": "query",
-          "selected": "ringPick",
-          "function": "all",
-          "targets": ["ringWhere"]
-        },
-        "ringIsNext": {
-          "kind": "query",
-          "selected": "ringPick",
-          "function": "equal",
-          "inputs": [
+          "targets": ["ringLink"],
+          "where": [
             {
-              "attribute": "node.rank"
-            },
-            {
-              "evaluate": "nextRank"
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "node.rank"
+                },
+                {
+                  "evaluate": "nextRank"
+                }
+              ]
             }
           ],
-          "targets": ["ringWhere"]
-        },
-        "ringWhere": {
-          "kind": "all",
-          "selected": "ringPick",
-          "targets": ["ringLink"]
+          "take": "all"
         },
         "ringLink": {
           "kind": "connect",
@@ -326,28 +288,26 @@
           "selected": "extra",
           "agent": "node",
           "space": "graph",
-          "targets": ["extraFar"]
+          "targets": ["extraLink"],
+          "where": [
+            {
+              "function": "greater",
+              "inputs": [
+                {
+                  "evaluate": "extraGap"
+                },
+                {
+                  "literal": 1
+                }
+              ]
+            }
+          ]
         },
         "extraGap": {
           "kind": "evaluate",
           "selected": "extraPick",
           "function": "distance",
           "description": "How many links away the other node is."
-        },
-        "extraFar": {
-          "kind": "query",
-          "selected": "extraPick",
-          "function": "greater",
-          "inputs": [
-            {
-              "evaluate": "extraGap"
-            },
-            {
-              "literal": 1
-            }
-          ],
-          "targets": ["extraLink"],
-          "description": "Not itself (no links away) and not one it already links to (one link away)."
         },
         "extraLink": {
           "kind": "connect",
@@ -388,24 +348,13 @@
           "selected": "change",
           "agent": "node",
           "space": "graph",
-          "targets": ["linkedAll", "linkedNext"]
-        },
-        "linkedAll": {
-          "kind": "query",
-          "selected": "linked",
-          "function": "all",
-          "targets": ["linkedWhere"]
-        },
-        "linkedNext": {
-          "kind": "query",
-          "selected": "linked",
-          "function": "neighbor",
-          "targets": ["linkedWhere"]
-        },
-        "linkedWhere": {
-          "kind": "all",
-          "selected": "linked",
-          "targets": ["dropLink"]
+          "targets": ["dropLink"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ],
+          "take": "all"
         },
         "dropLink": {
           "kind": "disconnect",
@@ -419,18 +368,8 @@
           "selected": "change",
           "agent": "node",
           "space": "graph",
-          "targets": ["relinkAll"]
-        },
-        "relinkAll": {
-          "kind": "query",
-          "selected": "relinkPick",
-          "function": "all",
-          "targets": ["relinkWhere"]
-        },
-        "relinkWhere": {
-          "kind": "all",
-          "selected": "relinkPick",
-          "targets": ["relinkDraw"]
+          "targets": ["relinkDraw"],
+          "take": "all"
         },
         "relinkDraw": {
           "kind": "evaluate",
@@ -501,31 +440,21 @@
           "attribute": "node.links",
           "space": "graph",
           "description": "How many nodes this one links to.",
-          "targets": ["ownNode"]
+          "value": {
+            "evaluate": "countLinks"
+          }
         },
         "ownNode": {
           "kind": "select",
           "selected": "deriveLinks",
           "agent": "node",
           "space": "graph",
-          "targets": ["ownHere", "ownSelf"]
-        },
-        "ownHere": {
-          "kind": "query",
-          "selected": "ownNode",
-          "function": "here",
-          "targets": ["ownWhere"]
-        },
-        "ownSelf": {
-          "kind": "query",
-          "selected": "ownNode",
-          "function": "includeSelf",
-          "targets": ["ownWhere"]
-        },
-        "ownWhere": {
-          "kind": "all",
-          "selected": "ownNode",
-          "targets": ["countLinks"]
+          "where": [
+            {
+              "function": "here"
+            }
+          ],
+          "includeSelf": true
         },
         "countLinks": {
           "kind": "evaluate",
@@ -593,13 +522,12 @@
           "selected": "start",
           "agent": "node",
           "space": "graph",
-          "targets": ["startFree"]
-        },
-        "startFree": {
-          "kind": "query",
-          "selected": "startNode",
-          "function": "available",
-          "targets": ["startHere"]
+          "targets": ["startHere"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "startHere": {
           "kind": "move",
@@ -618,41 +546,25 @@
           "selected": "chase",
           "agent": "orange",
           "space": "graph",
-          "targets": ["chaseDirection", "chaseNearest", "chaseWithin"]
-        },
-        "chaseDirection": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "toward",
-          "targets": ["chaseSees"]
-        },
-        "chaseNearest": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "nearest",
-          "targets": ["chaseSees"]
-        },
-        "chaseWithin": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "within",
-          "inputs": [
+          "targets": ["chaseStep"],
+          "where": [
             {
-              "attribute": "red.vision",
-              "selected": "chase"
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "red.vision",
+                  "selected": "chase"
+                }
+              ]
             }
           ],
-          "targets": ["chaseSees"]
-        },
-        "chaseSees": {
-          "kind": "all",
-          "selected": "chasePick",
-          "targets": ["chaseStep"]
+          "take": "nearest"
         },
         "chaseStep": {
           "kind": "move",
           "selected": "chase",
-          "destination": "chasePick"
+          "destination": "chasePick",
+          "step": "toward"
         },
         "flee": {
           "kind": "rule",
@@ -666,66 +578,41 @@
           "selected": "flee",
           "agent": "blue",
           "space": "graph",
-          "targets": ["fleeDirection", "fleeNearest", "fleeWithin"]
-        },
-        "fleeDirection": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "away",
-          "targets": ["fleeSees"]
-        },
-        "fleeNearest": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "nearest",
-          "targets": ["fleeSees"]
-        },
-        "fleeWithin": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "within",
-          "inputs": [
+          "targets": ["fleeStep"],
+          "where": [
             {
-              "attribute": "red.vision",
-              "selected": "flee"
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "red.vision",
+                  "selected": "flee"
+                }
+              ]
             }
           ],
-          "targets": ["fleeSees"]
-        },
-        "fleeSees": {
-          "kind": "all",
-          "selected": "fleePick",
-          "targets": ["fleeStep"]
+          "take": "nearest"
         },
         "fleeStep": {
           "kind": "move",
           "selected": "flee",
-          "destination": "fleePick"
+          "destination": "fleePick",
+          "step": "away"
         },
         "deriveDistance": {
           "kind": "derive",
           "attribute": "red.preyDistance",
           "space": "graph",
           "description": "How many links away the nearest orange bion is.",
-          "targets": ["closest"]
+          "value": {
+            "evaluate": "closestDistance"
+          }
         },
         "closest": {
           "kind": "select",
           "selected": "deriveDistance",
           "agent": "orange",
           "space": "graph",
-          "targets": ["closestNearest"]
-        },
-        "closestNearest": {
-          "kind": "query",
-          "selected": "closest",
-          "function": "nearest",
-          "targets": ["closestOne"]
-        },
-        "closestOne": {
-          "kind": "all",
-          "selected": "closest",
-          "targets": ["closestDistance"]
+          "take": "nearest"
         },
         "closestDistance": {
           "kind": "evaluate",
@@ -817,13 +704,12 @@
           "selected": "start",
           "agent": "node",
           "space": "graph",
-          "targets": ["startFree"]
-        },
-        "startFree": {
-          "kind": "query",
-          "selected": "startNode",
-          "function": "available",
-          "targets": ["startHere"]
+          "targets": ["startHere"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "startHere": {
           "kind": "move",
@@ -842,41 +728,25 @@
           "selected": "chase",
           "agent": "blue",
           "space": "graph",
-          "targets": ["chaseDirection", "chaseNearest", "chaseWithin"]
-        },
-        "chaseDirection": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "toward",
-          "targets": ["chaseSees"]
-        },
-        "chaseNearest": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "nearest",
-          "targets": ["chaseSees"]
-        },
-        "chaseWithin": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "within",
-          "inputs": [
+          "targets": ["chaseStep"],
+          "where": [
             {
-              "attribute": "orange.vision",
-              "selected": "chase"
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "orange.vision",
+                  "selected": "chase"
+                }
+              ]
             }
           ],
-          "targets": ["chaseSees"]
-        },
-        "chaseSees": {
-          "kind": "all",
-          "selected": "chasePick",
-          "targets": ["chaseStep"]
+          "take": "nearest"
         },
         "chaseStep": {
           "kind": "move",
           "selected": "chase",
-          "destination": "chasePick"
+          "destination": "chasePick",
+          "step": "toward"
         },
         "flee": {
           "kind": "rule",
@@ -890,66 +760,41 @@
           "selected": "flee",
           "agent": "red",
           "space": "graph",
-          "targets": ["fleeDirection", "fleeNearest", "fleeWithin"]
-        },
-        "fleeDirection": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "away",
-          "targets": ["fleeSees"]
-        },
-        "fleeNearest": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "nearest",
-          "targets": ["fleeSees"]
-        },
-        "fleeWithin": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "within",
-          "inputs": [
+          "targets": ["fleeStep"],
+          "where": [
             {
-              "attribute": "orange.vision",
-              "selected": "flee"
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "orange.vision",
+                  "selected": "flee"
+                }
+              ]
             }
           ],
-          "targets": ["fleeSees"]
-        },
-        "fleeSees": {
-          "kind": "all",
-          "selected": "fleePick",
-          "targets": ["fleeStep"]
+          "take": "nearest"
         },
         "fleeStep": {
           "kind": "move",
           "selected": "flee",
-          "destination": "fleePick"
+          "destination": "fleePick",
+          "step": "away"
         },
         "deriveDistance": {
           "kind": "derive",
           "attribute": "orange.preyDistance",
           "space": "graph",
           "description": "How many links away the nearest blue bion is.",
-          "targets": ["closest"]
+          "value": {
+            "evaluate": "closestDistance"
+          }
         },
         "closest": {
           "kind": "select",
           "selected": "deriveDistance",
           "agent": "blue",
           "space": "graph",
-          "targets": ["closestNearest"]
-        },
-        "closestNearest": {
-          "kind": "query",
-          "selected": "closest",
-          "function": "nearest",
-          "targets": ["closestOne"]
-        },
-        "closestOne": {
-          "kind": "all",
-          "selected": "closest",
-          "targets": ["closestDistance"]
+          "take": "nearest"
         },
         "closestDistance": {
           "kind": "evaluate",
@@ -1041,13 +886,12 @@
           "selected": "start",
           "agent": "node",
           "space": "graph",
-          "targets": ["startFree"]
-        },
-        "startFree": {
-          "kind": "query",
-          "selected": "startNode",
-          "function": "available",
-          "targets": ["startHere"]
+          "targets": ["startHere"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "startHere": {
           "kind": "move",
@@ -1066,41 +910,25 @@
           "selected": "chase",
           "agent": "red",
           "space": "graph",
-          "targets": ["chaseDirection", "chaseNearest", "chaseWithin"]
-        },
-        "chaseDirection": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "toward",
-          "targets": ["chaseSees"]
-        },
-        "chaseNearest": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "nearest",
-          "targets": ["chaseSees"]
-        },
-        "chaseWithin": {
-          "kind": "query",
-          "selected": "chasePick",
-          "function": "within",
-          "inputs": [
+          "targets": ["chaseStep"],
+          "where": [
             {
-              "attribute": "blue.vision",
-              "selected": "chase"
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "blue.vision",
+                  "selected": "chase"
+                }
+              ]
             }
           ],
-          "targets": ["chaseSees"]
-        },
-        "chaseSees": {
-          "kind": "all",
-          "selected": "chasePick",
-          "targets": ["chaseStep"]
+          "take": "nearest"
         },
         "chaseStep": {
           "kind": "move",
           "selected": "chase",
-          "destination": "chasePick"
+          "destination": "chasePick",
+          "step": "toward"
         },
         "flee": {
           "kind": "rule",
@@ -1114,66 +942,41 @@
           "selected": "flee",
           "agent": "orange",
           "space": "graph",
-          "targets": ["fleeDirection", "fleeNearest", "fleeWithin"]
-        },
-        "fleeDirection": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "away",
-          "targets": ["fleeSees"]
-        },
-        "fleeNearest": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "nearest",
-          "targets": ["fleeSees"]
-        },
-        "fleeWithin": {
-          "kind": "query",
-          "selected": "fleePick",
-          "function": "within",
-          "inputs": [
+          "targets": ["fleeStep"],
+          "where": [
             {
-              "attribute": "blue.vision",
-              "selected": "flee"
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "blue.vision",
+                  "selected": "flee"
+                }
+              ]
             }
           ],
-          "targets": ["fleeSees"]
-        },
-        "fleeSees": {
-          "kind": "all",
-          "selected": "fleePick",
-          "targets": ["fleeStep"]
+          "take": "nearest"
         },
         "fleeStep": {
           "kind": "move",
           "selected": "flee",
-          "destination": "fleePick"
+          "destination": "fleePick",
+          "step": "away"
         },
         "deriveDistance": {
           "kind": "derive",
           "attribute": "blue.preyDistance",
           "space": "graph",
           "description": "How many links away the nearest red bion is.",
-          "targets": ["closest"]
+          "value": {
+            "evaluate": "closestDistance"
+          }
         },
         "closest": {
           "kind": "select",
           "selected": "deriveDistance",
           "agent": "red",
           "space": "graph",
-          "targets": ["closestNearest"]
-        },
-        "closestNearest": {
-          "kind": "query",
-          "selected": "closest",
-          "function": "nearest",
-          "targets": ["closestOne"]
-        },
-        "closestOne": {
-          "kind": "all",
-          "selected": "closest",
-          "targets": ["closestDistance"]
+          "take": "nearest"
         },
         "closestDistance": {
           "kind": "evaluate",

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "sugarscapeII1",
   "label": "Sugarscape II-1: Immediate growback",
   "description": "Agents with random vision and metabolism move to the best sugar they can see on a two-peaked landscape, eat it and die when they run out; sugar grows back to capacity at once.",
@@ -150,13 +150,12 @@
           "selected": "initialize",
           "agent": "sugarCell",
           "space": "lattice",
-          "targets": ["homeIsFree"]
-        },
-        "homeIsFree": {
-          "kind": "query",
-          "selected": "findHome",
-          "function": "available",
-          "targets": ["settle"]
+          "targets": ["settle"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "settle": {
           "kind": "move",
@@ -292,48 +291,28 @@
           "selected": "movement",
           "agent": "sugarCell",
           "space": "lattice",
-          "targets": ["withinVision", "mostSugar", "orHere"]
-        },
-        "withinVision": {
-          "kind": "query",
-          "description": "Cells along the four lattice directions within the agent's vision. The usual within term would be a diamond on this grid, and Sugarscape agents see only along the lattice lines, so the term lineOfSight was added to the mscape metamodel for this model.",
-          "selected": "inSight",
-          "function": "lineOfSight",
-          "inputs": [
+          "targets": ["bestIsFree"],
+          "where": [
             {
-              "attribute": "sugarAgent.vision",
-              "selected": "movement"
+              "function": "lineOfSight",
+              "inputs": [
+                {
+                  "attribute": "sugarAgent.vision",
+                  "selected": "movement"
+                }
+              ]
             }
           ],
-          "targets": ["best"]
-        },
-        "mostSugar": {
-          "kind": "query",
-          "description": "Chooses the cell with the most sugar. The coded port's tolerance of 1e-10 for ties is not reproduced; sugar is whole numbers, so ties are exact.",
-          "selected": "inSight",
-          "function": "maximize",
-          "inputs": [
-            {
+          "take": {
+            "maximize": {
               "attribute": "sugarCell.sugar"
             }
-          ],
-          "targets": ["best"]
-        },
-        "orHere": {
-          "kind": "query",
-          "description": "The agent's own cell is one of the candidates, so the agent can stay where it is.",
-          "selected": "inSight",
-          "function": "includeSelf",
-          "targets": ["best"]
-        },
-        "best": {
-          "kind": "all",
-          "selected": "inSight",
-          "targets": ["bestIsFree"]
+          },
+          "includeSelf": true
         },
         "bestIsFree": {
           "kind": "query",
-          "description": "Only a free cell is moved to. The query comes after the choice, so a best cell that is taken means the agent stays; a region in the select would instead rule out taken cells before choosing, which is not what Ascape does. The checker warns that the query follows the logic act; this is the model's one diagnostic.",
+          "description": "Only a free cell is moved to. The query comes after the choice, so a best cell that is taken means the agent stays; a region in the select would instead rule out taken cells before choosing, which is not what Ascape does.",
           "selected": "inSight",
           "function": "available",
           "targets": ["goThere"]
@@ -356,13 +335,12 @@
           "selected": "harvest",
           "agent": "sugarCell",
           "space": "lattice",
-          "targets": ["here"]
-        },
-        "here": {
-          "kind": "query",
-          "selected": "underfoot",
-          "function": "here",
-          "targets": ["gather"]
+          "targets": ["gather"],
+          "where": [
+            {
+              "function": "here"
+            }
+          ]
         },
         "gather": {
           "kind": "evaluate",
@@ -812,7 +790,7 @@
               "evaluate": "bothPeaks"
             },
             {
-              "literal": 1.0,
+              "literal": 1,
               "type": "real"
             }
           ],

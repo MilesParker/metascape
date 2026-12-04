@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "sugarscape",
   "label": "Sugarscape",
   "description": "Joshua Epstein and Robert Axtell's Sugarscape, the basic model of chapter II of 'Growing Artificial Societies' (Brookings Institution Press and MIT Press, 1996). Agents with differing vision, metabolism and initial wealth forage for sugar on a landscape with two peaks. Death thins the population to the landscape's carrying capacity, the survivors are the best-adapted, and wealth ends up very unequally distributed even though the rules are identical for everyone.",
@@ -953,13 +953,12 @@
           "agent": "sugarCell",
           "space": "land",
           "selected": "settleIn",
-          "targets": ["homeIsFree"]
-        },
-        "homeIsFree": {
-          "kind": "query",
-          "function": "available",
-          "selected": "findHome",
-          "targets": ["settleDown"]
+          "targets": ["settleDown"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "settleDown": {
           "kind": "move",
@@ -978,54 +977,38 @@
           "space": "land",
           "selected": "movement",
           "description": "The most sugar at an unoccupied site in sight (the agent's own site is occupied, by itself, and not among them).",
-          "targets": ["withinVision", "isFree", "mostSugar"]
-        },
-        "withinVision": {
-          "kind": "query",
-          "function": "lineOfSight",
-          "inputs": [
+          "targets": ["whereItStands"],
+          "where": [
             {
-              "attribute": "walker.vision",
-              "selected": "movement"
+              "function": "lineOfSight",
+              "inputs": [
+                {
+                  "attribute": "walker.vision",
+                  "selected": "movement"
+                }
+              ]
+            },
+            {
+              "function": "available"
             }
           ],
-          "selected": "mostInSight",
-          "targets": ["best"]
-        },
-        "isFree": {
-          "kind": "query",
-          "function": "available",
-          "selected": "mostInSight",
-          "targets": ["best"]
-        },
-        "mostSugar": {
-          "kind": "query",
-          "function": "maximize",
-          "inputs": [
-            {
+          "take": {
+            "maximize": {
               "attribute": "sugarCell.sugar"
             }
-          ],
-          "selected": "mostInSight",
-          "targets": ["best"]
-        },
-        "best": {
-          "kind": "all",
-          "selected": "mostInSight",
-          "targets": ["whereItStands"]
+          }
         },
         "whereItStands": {
           "kind": "select",
           "agent": "sugarCell",
           "space": "land",
           "selected": "movement",
-          "targets": ["standingHere"]
-        },
-        "standingHere": {
-          "kind": "query",
-          "function": "here",
-          "selected": "whereItStands",
-          "targets": ["worthMoving"]
+          "targets": ["worthMoving"],
+          "where": [
+            {
+              "function": "here"
+            }
+          ]
         },
         "worthMoving": {
           "kind": "query",
@@ -1049,51 +1032,34 @@
           "agent": "sugarCell",
           "space": "land",
           "selected": "movement",
-          "targets": ["inVision", "unoccupied", "nearestOne", "asMuchSugar"]
-        },
-        "inVision": {
-          "kind": "query",
-          "function": "lineOfSight",
-          "inputs": [
+          "targets": ["goThere"],
+          "where": [
             {
-              "attribute": "walker.vision",
-              "selected": "movement"
-            }
-          ],
-          "selected": "nearestOfThose",
-          "targets": ["closest"]
-        },
-        "unoccupied": {
-          "kind": "query",
-          "function": "available",
-          "selected": "nearestOfThose",
-          "targets": ["closest"]
-        },
-        "nearestOne": {
-          "kind": "query",
-          "function": "nearest",
-          "selected": "nearestOfThose",
-          "targets": ["closest"]
-        },
-        "asMuchSugar": {
-          "kind": "query",
-          "function": "equal",
-          "inputs": [
-            {
-              "attribute": "sugarCell.sugar"
+              "function": "lineOfSight",
+              "inputs": [
+                {
+                  "attribute": "walker.vision",
+                  "selected": "movement"
+                }
+              ]
             },
             {
-              "attribute": "sugarCell.sugar",
-              "selected": "mostInSight"
+              "function": "available"
+            },
+            {
+              "function": "equal",
+              "inputs": [
+                {
+                  "attribute": "sugarCell.sugar"
+                },
+                {
+                  "attribute": "sugarCell.sugar",
+                  "selected": "mostInSight"
+                }
+              ]
             }
           ],
-          "selected": "nearestOfThose",
-          "targets": ["closest"]
-        },
-        "closest": {
-          "kind": "all",
-          "selected": "nearestOfThose",
-          "targets": ["goThere"]
+          "take": "nearest"
         },
         "goThere": {
           "kind": "move",
@@ -1111,13 +1077,12 @@
           "agent": "sugarCell",
           "space": "land",
           "selected": "harvest",
-          "targets": ["here"]
-        },
-        "here": {
-          "kind": "query",
-          "function": "here",
-          "selected": "underfoot",
-          "targets": ["gather"]
+          "targets": ["gather"],
+          "where": [
+            {
+              "function": "here"
+            }
+          ]
         },
         "gather": {
           "kind": "evaluate",

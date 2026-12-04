@@ -1,18 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "sugarscapeII2",
   "extends": "sugarscapeII1",
   "label": "Sugarscape II-2: Unit growback",
   "description": "As II-1, but sugar grows back one unit per period, so agents gather on the peaks and the population falls to the carrying capacity of the landscape.",
-  "remove": ["agents.sugarCell.acts.toCapacityAtOnce"],
-  "replace": {
-    "agents.sugarCell.acts.growBack": {
-      "kind": "rule",
-      "description": "Sugar grows back one unit a period, up to capacity (legacy SUGAR_GROW_BACK_1_RULE, 'Sugar-Grow Back 1'). II-1 grows it back to capacity at once; this is the one rule that differs between the two.",
-      "space": "lattice",
-      "targets": ["oneMore"]
-    }
-  },
   "add": {
     "agents.sugarCell.acts.oneMore": {
       "kind": "evaluate",
@@ -50,5 +41,14 @@
         "evaluate": "notMore"
       }
     }
-  }
+  },
+  "replace": {
+    "agents.sugarCell.acts.growBack": {
+      "kind": "rule",
+      "description": "Sugar grows back one unit a period, up to capacity (legacy SUGAR_GROW_BACK_1_RULE, 'Sugar-Grow Back 1'). II-1 grows it back to capacity at once; this is the one rule that differs between the two.",
+      "space": "lattice",
+      "targets": ["oneMore"]
+    }
+  },
+  "remove": ["agents.sugarCell.acts.toCapacityAtOnce"]
 }

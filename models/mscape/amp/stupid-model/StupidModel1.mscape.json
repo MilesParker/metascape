@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "stupidModel1",
   "label": "StupidModel 1",
   "description": "Bugs move to a random free cell within their vision on a periodic Moore grid, nothing else.",
@@ -71,14 +71,12 @@
           "selected": "initialize",
           "agent": "habitat",
           "space": "grid2D",
-          "targets": ["randomHabitatAvailableQuery"]
-        },
-        "randomHabitatAvailableQuery": {
-          "kind": "query",
-          "label": "Random Habitat: Available() Query",
-          "selected": "randomHabitat",
-          "function": "available",
-          "targets": ["movetoHabitatinGrid2D"]
+          "targets": ["movetoHabitatinGrid2D"],
+          "where": [
+            {
+              "function": "available"
+            }
+          ]
         },
         "movetoHabitatinGrid2D": {
           "kind": "move",
@@ -100,33 +98,21 @@
           "selected": "bugRule",
           "agent": "habitat",
           "space": "grid2D",
-          "targets": ["habitatAvailable", "habitatWItin"]
-        },
-        "habitatAvailable": {
-          "kind": "query",
-          "label": "Habitat Available",
-          "selected": "nearbySpace",
-          "function": "available",
-          "targets": ["nearbySpace_HabitatAvailableAndHabitatWItin_"]
-        },
-        "habitatWItin": {
-          "kind": "query",
-          "label": "Habitat WItin",
-          "selected": "nearbySpace",
-          "function": "within",
-          "inputs": [
+          "targets": ["movetoBuginGrid2D"],
+          "where": [
             {
-              "attribute": "bugVision",
-              "selected": "bugRule"
+              "function": "available"
+            },
+            {
+              "function": "within",
+              "inputs": [
+                {
+                  "attribute": "bugVision",
+                  "selected": "bugRule"
+                }
+              ]
             }
-          ],
-          "targets": ["nearbySpace_HabitatAvailableAndHabitatWItin_"]
-        },
-        "nearbySpace_HabitatAvailableAndHabitatWItin_": {
-          "kind": "all",
-          "label": "Nearby Space (Habitat Available & Habitat WItin)",
-          "selected": "nearbySpace",
-          "targets": ["movetoBuginGrid2D"]
+          ]
         },
         "movetoBuginGrid2D": {
           "kind": "move",

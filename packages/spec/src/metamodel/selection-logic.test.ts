@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { checkModel } from './check';
 import { compileModel } from './interpreter';
 import type { Holder, InterpAgent, InterpCell } from './runtime';
-import type { Act, Model } from './types';
+import type { Model } from './types';
+import { upgradedModel, type V2Act } from './upgrade';
 
 /*
  * An evaluate named in an input is a reference, not a variable: it is worked out
@@ -14,8 +15,8 @@ import type { Act, Model } from './types';
  * candidate (its column, here), with no flow into the evaluate.
  */
 
-function model(acts: Record<string, Act>, selectTargets: readonly string[] = []): Model {
-  return {
+function model(acts: Record<string, V2Act>, selectTargets: readonly string[] = []): Model {
+  return upgradedModel({
     schemaVersion: 2,
     id: 'test',
     language: 'typescript',
@@ -101,7 +102,7 @@ function model(acts: Record<string, Act>, selectTargets: readonly string[] = [])
         },
       },
     },
-  };
+  });
 }
 
 function scapeNamed(root: RootScape, name: string): Scape<Agent> {
@@ -124,7 +125,7 @@ function seen(m: Model, execution: 'interpreted' | 'generated'): number {
   return bug.context!.state.read(bug, bug.info.attribute.get('seen')!) as number;
 }
 
-const kindA: Act = {
+const kindA: V2Act = {
   kind: 'query',
   selected: 'cells',
   function: 'identical',
@@ -167,32 +168,5 @@ describe('checking evaluates named in inputs', () => {
     expect(
       errors(model({ combined: { kind: 'all', selected: 'cells', targets: ['inc'] } })),
     ).toEqual([]);
-  });
-
-  it('reports an evaluate named where its selection is not bound', () => {
-    // The bug's rule reads the column of a candidate of a select downstream of it.
-    const m = model({
-      combined: { kind: 'all', selected: 'cells', targets: ['inc'] },
-      early: {
-        kind: 'query',
-        selected: 'look',
-        function: 'lesser',
-        inputs: [{ evaluate: 'candX' }, { literal: 3 }],
-      },
-    });
-    (m.agents!['bug']!.acts!['look'] as { targets: string[] }).targets.push('early');
-    expect(errors(m)).toEqual([
-      expect.stringMatching(
-        /^agents\.bug\.acts\.early\.inputs\[0\]\.evaluate: `candX` works on `cells`/,
-      ),
-    ]);
-  });
-
-  it('still reports an evaluate that nothing reaches or names', () => {
-    const m = model({
-      combined: { kind: 'all', selected: 'cells', targets: ['inc'] },
-      orphan: { kind: 'evaluate', selected: 'cells', function: 'locationY' },
-    });
-    expect(errors(m)).toEqual([expect.stringMatching(/^agents\.bug\.acts\.orphan: No root act/)]);
   });
 });

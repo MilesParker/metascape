@@ -28,6 +28,8 @@ import {
   type Space,
   type StateOption,
   type Style,
+  type Take,
+  type Term,
   type Value,
   type ValueLayer,
 } from './types';
@@ -171,20 +173,22 @@ const selectedFlow = { ...flow, selected: path };
 const root = { ...flow, space: path.optional() };
 const sink = { ...selectedFlow, function: id, inputs: z.array(input).optional() };
 
+const term: z.ZodType<Term> = z.strictObject({ function: id, inputs: z.array(input).optional() });
+
+const take: z.ZodType<Take> = z.union([
+  z.enum(['one', 'all', 'nearest']),
+  z.strictObject({ minimize: value }),
+  z.strictObject({ maximize: value }),
+  z.strictObject({ draw: value }),
+  z.strictObject({ sample: value }),
+]);
+
 const pickCount: z.ZodType<PickCount> = z.union([
   z.number(),
   z.strictObject({ attribute: attributeRef }),
 ]);
 
 const act: z.ZodType<Act> = z.discriminatedUnion('kind', [
-  z.strictObject({
-    ...named,
-    kind: z.literal('group'),
-    members: z.record(
-      id,
-      z.lazy(() => act),
-    ),
-  }),
   z.strictObject({ ...root, kind: z.literal('rule'), pick: pickCount.optional() }),
   z.strictObject({
     ...root,
@@ -197,7 +201,13 @@ const act: z.ZodType<Act> = z.discriminatedUnion('kind', [
   z.strictObject({ ...root, kind: z.literal('build') }),
   z.strictObject({ ...root, kind: z.literal('initialize') }),
   z.strictObject({ ...root, kind: z.literal('watch'), attribute: attributeRef }),
-  z.strictObject({ ...root, kind: z.literal('derive'), attribute: attributeRef }),
+  z.strictObject({
+    ...named,
+    space: path.optional(),
+    kind: z.literal('derive'),
+    attribute: attributeRef,
+    value: input,
+  }),
   z.strictObject({
     ...root,
     kind: z.literal('diffuse'),
@@ -211,6 +221,11 @@ const act: z.ZodType<Act> = z.discriminatedUnion('kind', [
     kind: z.literal('select'),
     agent: path.optional(),
     space: path.optional(),
+    where: z.array(term).optional(),
+    take: take.optional(),
+    ties: z.enum(['one', 'all']).optional(),
+    includeSelf: z.boolean().optional(),
+    else: z.array(path).optional(),
   }),
   z.strictObject({
     ...selectedFlow,
@@ -231,7 +246,7 @@ const act: z.ZodType<Act> = z.discriminatedUnion('kind', [
   }),
   z.strictObject({ ...sink, kind: z.literal('query') }),
   z.strictObject({ ...sink, kind: z.literal('evaluate') }),
-  z.strictObject({ ...selectedFlow, kind: z.enum(['all', 'any', 'none']) }),
+  z.strictObject({ ...selectedFlow, kind: z.enum(['and', 'or', 'not']) }),
   z.strictObject({
     ...selectedFlow,
     kind: z.literal('set'),
@@ -242,6 +257,7 @@ const act: z.ZodType<Act> = z.discriminatedUnion('kind', [
     ...selectedFlow,
     kind: z.literal('move'),
     destination: path.optional(),
+    step: z.enum(['toward', 'away']).optional(),
     heading: value.optional(),
     distance: value.optional(),
   }),
@@ -357,22 +373,13 @@ const constant: z.ZodType<Constant> = z.strictObject({
   value: literalValue,
 });
 
-const functionBase = { ...named, inputs: z.record(id, prototype).optional() };
-
-const libraryFunction: z.ZodType<LibraryFunction> = z.discriminatedUnion('kind', [
-  z.strictObject({ ...functionBase, kind: z.literal('operator'), symbol: z.string().optional() }),
-  z.strictObject({
-    ...functionBase,
-    kind: z.literal('logicalOperator'),
-    symbol: z.string().optional(),
-  }),
-  z.strictObject({
-    ...functionBase,
-    kind: z.literal('genericFunction'),
-    output: prototype.optional(),
-  }),
-  z.strictObject({ ...functionBase, kind: z.literal('genericLogical') }),
-]);
+const libraryFunction: z.ZodType<LibraryFunction> = z.strictObject({
+  ...named,
+  inputs: z.record(id, prototype).optional(),
+  output: prototype.optional(),
+  symbol: z.string().optional(),
+  aggregate: z.boolean().optional(),
+});
 
 /** Validates the structure of a function library. */
 export const librarySchema: z.ZodType<Library> = z.strictObject({

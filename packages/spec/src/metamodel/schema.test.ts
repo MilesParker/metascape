@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { stupidModel1 } from './examples/stupid-model-1';
 import { ModelFormatError, modelJsonSchema, parseModel } from './schema';
-import type { Act, Model } from './types';
+import type { Act, Model, SelectAct } from './types';
 
 /** One act of every kind, with every optional field, to show the schema accepts all the types allow. */
 const everyAct: Record<string, Act> = {
@@ -18,7 +18,7 @@ const everyAct: Record<string, Act> = {
   build: { kind: 'build' },
   initialize: { kind: 'initialize' },
   watch: { kind: 'watch', attribute: 'cell.heat' },
-  derive: { kind: 'derive', attribute: 'cell.heat' },
+  derive: { kind: 'derive', attribute: 'cell.heat', value: { literal: 1, type: 'real' } },
   diffuse: {
     kind: 'diffuse',
     diffused: 'cell.heat',
@@ -26,7 +26,17 @@ const everyAct: Record<string, Act> = {
     evaporationRate: 'rate',
   },
   perform: { kind: 'perform' },
-  select: { kind: 'select', selected: 'rule', agent: 'cell', space: 'grid' },
+  select: {
+    kind: 'select',
+    selected: 'rule',
+    agent: 'cell',
+    space: 'grid',
+    where: [{ function: 'within', inputs: [{ attribute: 'rate', selected: 'rule' }] }],
+    take: { maximize: { attribute: 'cell.heat' } },
+    ties: 'all',
+    includeSelf: true,
+    else: ['die'],
+  },
   create: {
     kind: 'create',
     selected: 'build',
@@ -55,16 +65,16 @@ const everyAct: Record<string, Act> = {
     function: 'crossDistribution',
     inputs: [{ multiValue: ['cell.state'] }, { multiValue: [] }],
   },
-  all: { kind: 'all', selected: 'select' },
-  any: { kind: 'any', selected: 'select' },
-  none: { kind: 'none', selected: 'select' },
+  and: { kind: 'and', selected: 'select' },
+  or: { kind: 'or', selected: 'select' },
+  not: { kind: 'not', selected: 'select' },
   set: {
     kind: 'set',
     selected: 'rule',
     attribute: 'cell.state',
     parameter: { option: 'cell.state.on' },
   },
-  move: { kind: 'move', selected: 'rule', destination: 'select' },
+  move: { kind: 'move', selected: 'rule', destination: 'select', step: 'toward' },
   leave: { kind: 'leave', selected: 'rule' },
   die: { kind: 'die', selected: 'rule' },
   connect: {
@@ -84,11 +94,10 @@ const everyAct: Record<string, Act> = {
   },
   cause: { kind: 'cause', selected: 'rule', result: 'perform' },
   method: { kind: 'method', selected: 'rule', body: 'return;' },
-  group: { kind: 'group', label: 'Group', members: { inner: { kind: 'group', members: {} } } },
 };
 
 const everything: Model = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   id: 'm',
   language: 'typescript',
   label: 'M',
@@ -197,7 +206,7 @@ describe('parseModel', () => {
 
   it('reads a literal type only from the attribute types', () => {
     const model = JSON.parse(JSON.stringify(stupidModel1)) as Model;
-    Object.assign(model.agents!.bug!.acts!.habitatWItin!, {
+    Object.assign((model.agents!.bug!.acts!.nearbySpace as SelectAct).where![1]!, {
       inputs: [{ literal: 1, type: 'numeric' }],
     });
     expect(() => parseModel(model)).toThrow(ModelFormatError);

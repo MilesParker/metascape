@@ -30,10 +30,10 @@ export {
   termsOf,
   type Cardinality,
   type FlowAct,
-  type FlowExit,
   type FlowGraph,
   type FlowNode,
-  type FlowRegion,
+  type FlowSelection,
+  type FlowTerm,
   type Role,
   type TermOf,
 } from './flow-graph';
@@ -90,5 +90,6 @@ export {
   type ResolveOptions,
   type ResolveWithOriginsOptions,
 } from './resolve';
+export { flattenGroups, upgradeActs, upgradeModel, type V2Act } from './upgrade';
 export { traceRun } from './trace';
 export * from './types';

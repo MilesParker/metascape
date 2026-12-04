@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { checkModel } from './check';
 import { compileModel } from './interpreter';
 import type { InterpAgent, InterpCell } from './runtime';
-import type { Act, Model } from './types';
+import type { Model } from './types';
+import { upgradedModel, type V2Act } from './upgrade';
 
 /*
  * The two additions the Sugarscape pilot needed (docs/mscape-pilot/sugarscape.md):
@@ -14,10 +15,10 @@ import type { Act, Model } from './types';
 function gridModel(
   neighborhood: 'moore' | 'vonNeumann',
   periodic: boolean,
-  bugActs: Record<string, Act>,
-  cellActs: Record<string, Act> = {},
+  bugActs: Record<string, V2Act>,
+  cellActs: Record<string, V2Act> = {},
 ): Model {
-  return {
+  return upgradedModel({
     schemaVersion: 2,
     id: 'test',
     language: 'typescript',
@@ -56,7 +57,7 @@ function gridModel(
         },
       },
     },
-  };
+  });
 }
 
 /** A bug that counts the cells it sees, each flowing on to an increment of `seen`. */

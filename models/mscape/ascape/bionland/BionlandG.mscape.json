@@ -1,66 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "bionlandG",
   "extends": "bionlandF",
   "label": "Bionland: Step G",
   "description": "Bions now carry stored energy: they pay for living, gain what they eat, split in two when they hold more than 2 and die when they run out. (Ascape org.ascape.examples.bionland.Model_G. Step G: adds stored energy, the fissioning and death rules and the initial stored energy parameter. Vision is fixed at 8 regardless of the range. Authors and citation are not stated in the sources.)",
-  "remove": [
-    "agents.red.acts.drawVision",
-    "agents.red.acts.keepVision",
-    "agents.orange.acts.drawVision",
-    "agents.orange.acts.keepVision",
-    "agents.blue.acts.drawVision",
-    "agents.blue.acts.keepVision"
-  ],
-  "replace": {
-    "attributes.minimumVision.description": "How far a bion can see. Unused here, as in the original: vision is fixed at 8.",
-    "attributes.maximumVision.description": "How far a bion can see. Unused here, as in the original: vision is fixed at 8.",
-    "agents.red.attributes.vision.description": "How far the bion can see. It is 8 for every bion, as in the legacy steps from G on, whatever the vision parameters say.",
-    "agents.red.acts.start.targets": ["startEnergy", "startSite"],
-    "agents.red.acts.consumeOrange.description": "Eats up to the bion energy consumption of the orange energy on its tile, which the tile loses and the bion keeps.",
-    "agents.red.acts.consumeBlue.description": "Eats up to the bion energy consumption of the blue energy on its tile, which the tile loses and the bion keeps.",
-    "agents.red.acts.leaveEnergy.description": "Pays the leakage for living and leaves that energy of its own species on its tile, to a full tile of 1.",
-    "agents.red.acts.hereLeave.targets": ["paid"],
-    "agents.red.execution.rules": [
-      "randomWalk",
-      "moveAwayBlue",
-      "consumeOrange",
-      "consumeBlue",
-      "leaveEnergy",
-      "fission",
-      "death"
-    ],
-    "agents.orange.attributes.vision.description": "How far the bion can see. It is 8 for every bion, as in the legacy steps from G on, whatever the vision parameters say.",
-    "agents.orange.acts.start.targets": ["startEnergy", "startSite"],
-    "agents.orange.acts.consumeRed.description": "Eats up to the bion energy consumption of the red energy on its tile, which the tile loses and the bion keeps.",
-    "agents.orange.acts.consumeBlue.description": "Eats up to the bion energy consumption of the blue energy on its tile, which the tile loses and the bion keeps.",
-    "agents.orange.acts.leaveEnergy.description": "Pays the leakage for living and leaves that energy of its own species on its tile, to a full tile of 1.",
-    "agents.orange.acts.hereLeave.targets": ["paid"],
-    "agents.orange.execution.rules": [
-      "randomWalk",
-      "moveAwayRed",
-      "consumeRed",
-      "consumeBlue",
-      "leaveEnergy",
-      "fission",
-      "death"
-    ],
-    "agents.blue.attributes.vision.description": "How far the bion can see. It is 8 for every bion, as in the legacy steps from G on, whatever the vision parameters say.",
-    "agents.blue.acts.start.targets": ["startEnergy", "startSite"],
-    "agents.blue.acts.consumeRed.description": "Eats up to the bion energy consumption of the red energy on its tile, which the tile loses and the bion keeps.",
-    "agents.blue.acts.consumeOrange.description": "Eats up to the bion energy consumption of the orange energy on its tile, which the tile loses and the bion keeps.",
-    "agents.blue.acts.leaveEnergy.description": "Pays the leakage for living and leaves that energy of its own species on its tile, to a full tile of 1.",
-    "agents.blue.acts.hereLeave.targets": ["paid"],
-    "agents.blue.execution.rules": [
-      "randomWalk",
-      "moveAwayOrange",
-      "consumeRed",
-      "consumeOrange",
-      "leaveEnergy",
-      "fission",
-      "death"
-    ]
-  },
   "add": {
     "attributes.initialStoredEnergy": {
       "type": "real",
@@ -76,6 +19,18 @@
       "description": "The energy the bion holds: it gains what it eats, pays for living, splits when it has enough and dies when it has none.",
       "default": 0
     },
+    "agents.orange.attributes.storedEnergy": {
+      "type": "real",
+      "label": "Stored energy",
+      "description": "The energy the bion holds: it gains what it eats, pays for living, splits when it has enough and dies when it has none.",
+      "default": 0
+    },
+    "agents.blue.attributes.storedEnergy": {
+      "type": "real",
+      "label": "Stored energy",
+      "description": "The energy the bion holds: it gains what it eats, pays for living, splits when it has enough and dies when it has none.",
+      "default": 0
+    },
     "agents.red.acts.startEnergy": {
       "kind": "set",
       "description": "Starts with the initial stored energy.",
@@ -85,7 +40,6 @@
         "attribute": "initialStoredEnergy"
       }
     },
-    "agents.red.acts.keepLeftOrange.targets": ["fedOrange"],
     "agents.red.acts.fedOrange": {
       "kind": "evaluate",
       "selected": "consumeOrange",
@@ -108,7 +62,6 @@
         "evaluate": "fedOrange"
       }
     },
-    "agents.red.acts.keepLeftBlue.targets": ["fedBlue"],
     "agents.red.acts.fedBlue": {
       "kind": "evaluate",
       "selected": "consumeBlue",
@@ -181,24 +134,15 @@
       "selected": "fission",
       "agent": "tile",
       "space": "territory",
-      "targets": ["nextTo", "free"]
-    },
-    "agents.red.acts.nextTo": {
-      "kind": "query",
-      "selected": "room",
-      "function": "neighbor",
-      "targets": ["roomFound"]
-    },
-    "agents.red.acts.free": {
-      "kind": "query",
-      "selected": "room",
-      "function": "available",
-      "targets": ["roomFound"]
-    },
-    "agents.red.acts.roomFound": {
-      "kind": "all",
-      "selected": "room",
-      "targets": ["half", "child"]
+      "targets": ["half", "child"],
+      "where": [
+        {
+          "function": "neighbor"
+        },
+        {
+          "function": "available"
+        }
+      ]
     },
     "agents.red.acts.half": {
       "kind": "evaluate",
@@ -271,12 +215,6 @@
       "kind": "die",
       "selected": "death"
     },
-    "agents.orange.attributes.storedEnergy": {
-      "type": "real",
-      "label": "Stored energy",
-      "description": "The energy the bion holds: it gains what it eats, pays for living, splits when it has enough and dies when it has none.",
-      "default": 0
-    },
     "agents.orange.acts.startEnergy": {
       "kind": "set",
       "description": "Starts with the initial stored energy.",
@@ -286,7 +224,6 @@
         "attribute": "initialStoredEnergy"
       }
     },
-    "agents.orange.acts.keepLeftRed.targets": ["fedRed"],
     "agents.orange.acts.fedRed": {
       "kind": "evaluate",
       "selected": "consumeRed",
@@ -309,7 +246,6 @@
         "evaluate": "fedRed"
       }
     },
-    "agents.orange.acts.keepLeftBlue.targets": ["fedBlue"],
     "agents.orange.acts.fedBlue": {
       "kind": "evaluate",
       "selected": "consumeBlue",
@@ -382,24 +318,15 @@
       "selected": "fission",
       "agent": "tile",
       "space": "territory",
-      "targets": ["nextTo", "free"]
-    },
-    "agents.orange.acts.nextTo": {
-      "kind": "query",
-      "selected": "room",
-      "function": "neighbor",
-      "targets": ["roomFound"]
-    },
-    "agents.orange.acts.free": {
-      "kind": "query",
-      "selected": "room",
-      "function": "available",
-      "targets": ["roomFound"]
-    },
-    "agents.orange.acts.roomFound": {
-      "kind": "all",
-      "selected": "room",
-      "targets": ["half", "child"]
+      "targets": ["half", "child"],
+      "where": [
+        {
+          "function": "neighbor"
+        },
+        {
+          "function": "available"
+        }
+      ]
     },
     "agents.orange.acts.half": {
       "kind": "evaluate",
@@ -472,12 +399,6 @@
       "kind": "die",
       "selected": "death"
     },
-    "agents.blue.attributes.storedEnergy": {
-      "type": "real",
-      "label": "Stored energy",
-      "description": "The energy the bion holds: it gains what it eats, pays for living, splits when it has enough and dies when it has none.",
-      "default": 0
-    },
     "agents.blue.acts.startEnergy": {
       "kind": "set",
       "description": "Starts with the initial stored energy.",
@@ -487,7 +408,6 @@
         "attribute": "initialStoredEnergy"
       }
     },
-    "agents.blue.acts.keepLeftRed.targets": ["fedRed"],
     "agents.blue.acts.fedRed": {
       "kind": "evaluate",
       "selected": "consumeRed",
@@ -510,7 +430,6 @@
         "evaluate": "fedRed"
       }
     },
-    "agents.blue.acts.keepLeftOrange.targets": ["fedOrange"],
     "agents.blue.acts.fedOrange": {
       "kind": "evaluate",
       "selected": "consumeOrange",
@@ -583,24 +502,15 @@
       "selected": "fission",
       "agent": "tile",
       "space": "territory",
-      "targets": ["nextTo", "free"]
-    },
-    "agents.blue.acts.nextTo": {
-      "kind": "query",
-      "selected": "room",
-      "function": "neighbor",
-      "targets": ["roomFound"]
-    },
-    "agents.blue.acts.free": {
-      "kind": "query",
-      "selected": "room",
-      "function": "available",
-      "targets": ["roomFound"]
-    },
-    "agents.blue.acts.roomFound": {
-      "kind": "all",
-      "selected": "room",
-      "targets": ["half", "child"]
+      "targets": ["half", "child"],
+      "where": [
+        {
+          "function": "neighbor"
+        },
+        {
+          "function": "available"
+        }
+      ]
     },
     "agents.blue.acts.half": {
       "kind": "evaluate",
@@ -673,5 +583,149 @@
       "kind": "die",
       "selected": "death"
     }
-  }
+  },
+  "replace": {
+    "attributes.minimumVision.description": "How far a bion can see. Unused here, as in the original: vision is fixed at 8.",
+    "attributes.maximumVision.description": "How far a bion can see. Unused here, as in the original: vision is fixed at 8.",
+    "agents.red.attributes.vision.description": "How far the bion can see. It is 8 for every bion, as in the legacy steps from G on, whatever the vision parameters say.",
+    "agents.red.execution.rules": [
+      "randomWalk",
+      "moveAwayBlue",
+      "consumeOrange",
+      "consumeBlue",
+      "leaveEnergy",
+      "fission",
+      "death"
+    ],
+    "agents.orange.attributes.vision.description": "How far the bion can see. It is 8 for every bion, as in the legacy steps from G on, whatever the vision parameters say.",
+    "agents.orange.execution.rules": [
+      "randomWalk",
+      "moveAwayRed",
+      "consumeRed",
+      "consumeBlue",
+      "leaveEnergy",
+      "fission",
+      "death"
+    ],
+    "agents.blue.attributes.vision.description": "How far the bion can see. It is 8 for every bion, as in the legacy steps from G on, whatever the vision parameters say.",
+    "agents.blue.execution.rules": [
+      "randomWalk",
+      "moveAwayOrange",
+      "consumeRed",
+      "consumeOrange",
+      "leaveEnergy",
+      "fission",
+      "death"
+    ],
+    "agents.red.acts.start.targets": ["startEnergy", "startSite"],
+    "agents.red.acts.consumeOrange.description": "Eats up to the bion energy consumption of the orange energy on its tile, which the tile loses and the bion keeps.",
+    "agents.red.acts.keepLeftOrange": {
+      "kind": "set",
+      "selected": "underfootOrange",
+      "attribute": "tile.orangeEnergy",
+      "parameter": {
+        "evaluate": "leftOrange"
+      },
+      "targets": ["fedOrange"]
+    },
+    "agents.red.acts.consumeBlue.description": "Eats up to the bion energy consumption of the blue energy on its tile, which the tile loses and the bion keeps.",
+    "agents.red.acts.keepLeftBlue": {
+      "kind": "set",
+      "selected": "underfootBlue",
+      "attribute": "tile.blueEnergy",
+      "parameter": {
+        "evaluate": "leftBlue"
+      },
+      "targets": ["fedBlue"]
+    },
+    "agents.red.acts.leaveEnergy.description": "Pays the leakage for living and leaves that energy of its own species on its tile, to a full tile of 1.",
+    "agents.red.acts.underfootLeave": {
+      "kind": "select",
+      "selected": "leaveEnergy",
+      "agent": "tile",
+      "space": "territory",
+      "targets": ["paid"],
+      "where": [
+        {
+          "function": "here"
+        }
+      ]
+    },
+    "agents.orange.acts.start.targets": ["startEnergy", "startSite"],
+    "agents.orange.acts.consumeRed.description": "Eats up to the bion energy consumption of the red energy on its tile, which the tile loses and the bion keeps.",
+    "agents.orange.acts.keepLeftRed": {
+      "kind": "set",
+      "selected": "underfootRed",
+      "attribute": "tile.redEnergy",
+      "parameter": {
+        "evaluate": "leftRed"
+      },
+      "targets": ["fedRed"]
+    },
+    "agents.orange.acts.consumeBlue.description": "Eats up to the bion energy consumption of the blue energy on its tile, which the tile loses and the bion keeps.",
+    "agents.orange.acts.keepLeftBlue": {
+      "kind": "set",
+      "selected": "underfootBlue",
+      "attribute": "tile.blueEnergy",
+      "parameter": {
+        "evaluate": "leftBlue"
+      },
+      "targets": ["fedBlue"]
+    },
+    "agents.orange.acts.leaveEnergy.description": "Pays the leakage for living and leaves that energy of its own species on its tile, to a full tile of 1.",
+    "agents.orange.acts.underfootLeave": {
+      "kind": "select",
+      "selected": "leaveEnergy",
+      "agent": "tile",
+      "space": "territory",
+      "targets": ["paid"],
+      "where": [
+        {
+          "function": "here"
+        }
+      ]
+    },
+    "agents.blue.acts.start.targets": ["startEnergy", "startSite"],
+    "agents.blue.acts.consumeRed.description": "Eats up to the bion energy consumption of the red energy on its tile, which the tile loses and the bion keeps.",
+    "agents.blue.acts.keepLeftRed": {
+      "kind": "set",
+      "selected": "underfootRed",
+      "attribute": "tile.redEnergy",
+      "parameter": {
+        "evaluate": "leftRed"
+      },
+      "targets": ["fedRed"]
+    },
+    "agents.blue.acts.consumeOrange.description": "Eats up to the bion energy consumption of the orange energy on its tile, which the tile loses and the bion keeps.",
+    "agents.blue.acts.keepLeftOrange": {
+      "kind": "set",
+      "selected": "underfootOrange",
+      "attribute": "tile.orangeEnergy",
+      "parameter": {
+        "evaluate": "leftOrange"
+      },
+      "targets": ["fedOrange"]
+    },
+    "agents.blue.acts.leaveEnergy.description": "Pays the leakage for living and leaves that energy of its own species on its tile, to a full tile of 1.",
+    "agents.blue.acts.underfootLeave": {
+      "kind": "select",
+      "selected": "leaveEnergy",
+      "agent": "tile",
+      "space": "territory",
+      "targets": ["paid"],
+      "where": [
+        {
+          "function": "here"
+        }
+      ]
+    }
+  },
+  "remove": [
+    "agents.red.acts.drawVision",
+    "agents.red.acts.keepVision",
+    "agents.orange.acts.drawVision",
+    "agents.orange.acts.keepVision",
+    "agents.blue.acts.drawVision",
+    "agents.blue.acts.keepVision"
+  ]
 }

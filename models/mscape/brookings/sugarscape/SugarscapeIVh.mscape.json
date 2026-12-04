@@ -1,38 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "sugarscapeIVh",
   "extends": "sugarscapeIVf",
   "label": "Sugarscape IV-h: Reproduction with best offer matched",
   "description": "IV-e plus best-offer trading, like IV-c, with old age and reproduction. GAS_IV_h extends GAS_IV_e with the rule TradeT3; this is an overlay of IV-f whose trade rule is IV-c's, for negotiating agents: their opening offers are the value method firstOffer, and the trade with the best partner negotiatorsOneTrade. With exactly one neighbour the legacy TradeT3 throws a ClassCastException; this model, like the coded port, trades with that neighbour.",
-  "remove": [
-    "agents.sexualSpiceAgent.acts.partners",
-    "agents.sexualSpiceAgent.acts.partnerNear",
-    "agents.sexualSpiceAgent.acts.partnerEach",
-    "agents.sexualSpiceAgent.acts.partner",
-    "agents.sexualSpiceAgent.acts.bargain",
-    "agents.sexualSpiceAgent.acts.ownSugar",
-    "agents.sexualSpiceAgent.acts.setOwnSugar",
-    "agents.sexualSpiceAgent.acts.ownSpice",
-    "agents.sexualSpiceAgent.acts.setOwnSpice",
-    "agents.sexualSpiceAgent.acts.theirSugar",
-    "agents.sexualSpiceAgent.acts.setTheirSugar",
-    "agents.sexualSpiceAgent.acts.theirSpice",
-    "agents.sexualSpiceAgent.acts.setTheirSpice",
-    "agents.sexualSpiceAgent.acts.made",
-    "agents.sexualSpiceAgent.acts.tradesSoFar",
-    "agents.sexualSpiceAgent.acts.countTrades",
-    "agents.sexualSpiceAgent.acts.logged",
-    "agents.sexualSpiceAgent.acts.pricesSoFar",
-    "agents.sexualSpiceAgent.acts.sumPrices"
-  ],
-  "replace": {
-    "agents.sexualSpiceAgent.acts.trade": {
-      "kind": "rule",
-      "description": "TradeT3, the legacy rule of IV-h: the agent asks every neighbour for an offer and trades with the one whose price is farthest from its own MRS, then offers that price to the others. Deviation kept from the coded port: with exactly one neighbour the legacy rule casts the list of neighbours to an agent and throws a ClassCastException; here, as in the port, the agent trades with that neighbour. The bargains are the value methods negotiatorsOneTrade and tradeAtPrice; these acts choose the partners, read what the bargains need and set what they return. The agents are negotiating agents, so the offers are each agent's own MRS over or times its first-offer factor, all about as far from its MRS in log; which is farthest is a matter of rounding, and here of a random choice among exact ties.",
-      "space": "lattice",
-      "targets": ["noTradesYet", "noPricesYet", "bestPartner"]
-    }
-  },
   "add": {
     "agents.sexualSpiceAgent.acts.bestPartner": {
       "kind": "select",
@@ -40,26 +11,17 @@
       "selected": "trade",
       "agent": "sexualSpiceAgent",
       "space": "lattice",
-      "targets": ["bestNear", "widestGap"]
-    },
-    "agents.sexualSpiceAgent.acts.bestNear": {
-      "kind": "query",
-      "description": "On a neighbouring cell.",
-      "selected": "bestPartner",
-      "function": "neighbor",
-      "targets": ["bestFound"]
-    },
-    "agents.sexualSpiceAgent.acts.widestGap": {
-      "kind": "query",
-      "description": "The offer farthest from the agent's MRS.",
-      "selected": "bestPartner",
-      "function": "maximize",
-      "inputs": [
+      "targets": ["bestPrice"],
+      "where": [
         {
-          "evaluate": "offerGap"
+          "function": "neighbor"
         }
       ],
-      "targets": ["bestFound"]
+      "take": {
+        "maximize": {
+          "evaluate": "offerGap"
+        }
+      }
     },
     "agents.sexualSpiceAgent.acts.offered": {
       "kind": "evaluate",
@@ -126,11 +88,6 @@
           "evaluate": "logGap"
         }
       ]
-    },
-    "agents.sexualSpiceAgent.acts.bestFound": {
-      "kind": "all",
-      "selected": "bestPartner",
-      "targets": ["bestPrice"]
     },
     "agents.sexualSpiceAgent.acts.bestPrice": {
       "kind": "evaluate",
@@ -372,36 +329,24 @@
       "selected": "trade",
       "agent": "sexualSpiceAgent",
       "space": "lattice",
-      "targets": ["otherNear", "otherEach", "notTheBest"]
-    },
-    "agents.sexualSpiceAgent.acts.otherNear": {
-      "kind": "query",
-      "description": "On a neighbouring cell.",
-      "selected": "others",
-      "function": "neighbor",
-      "targets": ["other"]
-    },
-    "agents.sexualSpiceAgent.acts.otherEach": {
-      "kind": "query",
-      "description": "Every one of them.",
-      "selected": "others",
-      "function": "all",
-      "targets": ["other"]
-    },
-    "agents.sexualSpiceAgent.acts.notTheBest": {
-      "kind": "query",
-      "description": "Not the best partner: it stands on another site.",
-      "selected": "others",
-      "function": "different",
-      "inputs": [
+      "targets": ["otherTrade"],
+      "where": [
         {
-          "evaluate": "otherSite"
+          "function": "neighbor"
         },
         {
-          "evaluate": "bestSite"
+          "function": "different",
+          "inputs": [
+            {
+              "evaluate": "otherSite"
+            },
+            {
+              "evaluate": "bestSite"
+            }
+          ]
         }
       ],
-      "targets": ["other"]
+      "take": "all"
     },
     "agents.sexualSpiceAgent.acts.otherRow": {
       "kind": "evaluate",
@@ -476,11 +421,6 @@
           "evaluate": "bestColumn"
         }
       ]
-    },
-    "agents.sexualSpiceAgent.acts.other": {
-      "kind": "all",
-      "selected": "others",
-      "targets": ["otherTrade"]
     },
     "agents.sexualSpiceAgent.acts.otherTrade": {
       "kind": "evaluate",
@@ -703,5 +643,31 @@
         "evaluate": "otherPricesSoFar"
       }
     }
-  }
+  },
+  "replace": {
+    "agents.sexualSpiceAgent.acts.trade": {
+      "kind": "rule",
+      "description": "TradeT3, the legacy rule of IV-h: the agent asks every neighbour for an offer and trades with the one whose price is farthest from its own MRS, then offers that price to the others. Deviation kept from the coded port: with exactly one neighbour the legacy rule casts the list of neighbours to an agent and throws a ClassCastException; here, as in the port, the agent trades with that neighbour. The bargains are the value methods negotiatorsOneTrade and tradeAtPrice; these acts choose the partners, read what the bargains need and set what they return. The agents are negotiating agents, so the offers are each agent's own MRS over or times its first-offer factor, all about as far from its MRS in log; which is farthest is a matter of rounding, and here of a random choice among exact ties.",
+      "space": "lattice",
+      "targets": ["noTradesYet", "noPricesYet", "bestPartner"]
+    }
+  },
+  "remove": [
+    "agents.sexualSpiceAgent.acts.partners",
+    "agents.sexualSpiceAgent.acts.bargain",
+    "agents.sexualSpiceAgent.acts.ownSugar",
+    "agents.sexualSpiceAgent.acts.setOwnSugar",
+    "agents.sexualSpiceAgent.acts.ownSpice",
+    "agents.sexualSpiceAgent.acts.setOwnSpice",
+    "agents.sexualSpiceAgent.acts.theirSugar",
+    "agents.sexualSpiceAgent.acts.setTheirSugar",
+    "agents.sexualSpiceAgent.acts.theirSpice",
+    "agents.sexualSpiceAgent.acts.setTheirSpice",
+    "agents.sexualSpiceAgent.acts.made",
+    "agents.sexualSpiceAgent.acts.tradesSoFar",
+    "agents.sexualSpiceAgent.acts.countTrades",
+    "agents.sexualSpiceAgent.acts.logged",
+    "agents.sexualSpiceAgent.acts.pricesSoFar",
+    "agents.sexualSpiceAgent.acts.sumPrices"
+  ]
 }

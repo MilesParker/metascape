@@ -1,25 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "sugarscapeIVd",
   "extends": "sugarscapeIVa",
   "label": "Sugarscape IV-d: Negotiation",
   "description": "Agents negotiate with offers and counter-offers based on their own MRSs, a negotiating factor and a personal limit on the number of offers. GAS_IV_d extends GAS_IV_1, but its createScape does not call its superclass: its agents are negotiating agents, death is checked before metabolism, and no growback rule is installed, so the landscape is eaten out (kept legacy behaviour, the coded port's README, item 11). This is an overlay of IV-a: its negotiating agent extends the spice agent, which it makes abstract, as NegotiatingAgent extends SpiceAgent, and inherits IV-a's trade rule with the negotiation (the value method negotiation) as its bargain; the cells keep no growback.",
-  "remove": [
-    "agents.sugarCell.acts.growBack",
-    "agents.spiceCell.acts.growBack",
-    "agents.spiceCell.acts.oneMore",
-    "agents.spiceCell.acts.notMore",
-    "agents.spiceCell.acts.grown",
-    "agents.spiceCell.acts.oneMoreSpice",
-    "agents.spiceCell.acts.notMoreSpice",
-    "agents.spiceCell.acts.spiceGrown"
-  ],
-  "replace": {
-    "acts.createAgents.agent": "negotiatingAgent",
-    "acts.createAgents.description": "Creates the initial population of negotiating agents. Each places itself on a free cell and draws its traits in its Initialize act.",
-    "spaces.lattice.occupants": ["negotiatingAgent"],
-    "agents.spiceAgent.description": "The basic spice agent of Epstein and Axtell (1996), Growing Artificial Societies, chapter IV (legacy SpiceAgent, which extends SugarAgent): vision, a sugar and a spice metabolism, sugar and spice stocks, an age and a death age. Here it is only inherited from: the negotiating agent extends it, and a selection of spice agents would not find negotiating agents. Each period the agents act in a fresh random order, each running all its rules before the next (Ascape's agent order)."
-  },
   "add": {
     "agents.spiceAgent.abstract": true,
     "agents.negotiatingAgent": {
@@ -33,7 +17,7 @@
           "type": "real",
           "label": "First-offer factor",
           "description": "What the agent's opening offer divides or multiplies its MRS by: 2 for every agent (NegotiatingAgent.firstOfferFactor; the legacy initialize sets it to 2, a random draw from 1.5 to 3.5 commented out).",
-          "default": 2.0
+          "default": 2
         },
         "negotiatingFactor": {
           "type": "real",
@@ -64,29 +48,6 @@
             "drawMaxOffers"
           ]
         },
-        "drawMaxOffers": {
-          "kind": "evaluate",
-          "description": "Draws how many offers the agent will make, from 2 to 10.",
-          "selected": "initialize",
-          "function": "randomInRange",
-          "inputs": [
-            {
-              "literal": 2
-            },
-            {
-              "literal": 10
-            }
-          ],
-          "targets": ["setMaxOffers"]
-        },
-        "setMaxOffers": {
-          "kind": "set",
-          "selected": "initialize",
-          "attribute": "negotiatingAgent.maxNumOffers",
-          "parameter": {
-            "evaluate": "drawMaxOffers"
-          }
-        },
         "trade": {
           "kind": "rule",
           "description": "TradeT4, the legacy rule of IV-d and IV-i: the agent negotiates with each neighbour in turn. It opens with its first offer, its MRS divided or multiplied by its first-offer factor, and the two make counter-offers by turns until one is accepted or rejected (NegotiatingAgent.counterOffer and offerResponse). The negotiation is the value method negotiation; these acts choose the partners, read what it needs and set what it returns.",
@@ -99,7 +60,13 @@
           "selected": "trade",
           "agent": "negotiatingAgent",
           "space": "lattice",
-          "targets": ["partnerNear", "partnerEach"]
+          "targets": ["bargain"],
+          "where": [
+            {
+              "function": "neighbor"
+            }
+          ],
+          "take": "all"
         },
         "bargain": {
           "kind": "evaluate",
@@ -165,11 +132,50 @@
             }
           ],
           "targets": ["ownSugar", "ownSpice", "theirSugar", "theirSpice", "made", "logged"]
+        },
+        "drawMaxOffers": {
+          "kind": "evaluate",
+          "description": "Draws how many offers the agent will make, from 2 to 10.",
+          "selected": "initialize",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "literal": 2
+            },
+            {
+              "literal": 10
+            }
+          ],
+          "targets": ["setMaxOffers"]
+        },
+        "setMaxOffers": {
+          "kind": "set",
+          "selected": "initialize",
+          "attribute": "negotiatingAgent.maxNumOffers",
+          "parameter": {
+            "evaluate": "drawMaxOffers"
+          }
         }
       },
       "execution": {
         "rules": ["movement", "harvest", "starvation", "metabolism", "trade"]
       }
     }
-  }
+  },
+  "replace": {
+    "spaces.lattice.occupants": ["negotiatingAgent"],
+    "agents.spiceAgent.description": "The basic spice agent of Epstein and Axtell (1996), Growing Artificial Societies, chapter IV (legacy SpiceAgent, which extends SugarAgent): vision, a sugar and a spice metabolism, sugar and spice stocks, an age and a death age. Here it is only inherited from: the negotiating agent extends it, and a selection of spice agents would not find negotiating agents. Each period the agents act in a fresh random order, each running all its rules before the next (Ascape's agent order).",
+    "acts.createAgents.description": "Creates the initial population of negotiating agents. Each places itself on a free cell and draws its traits in its Initialize act.",
+    "acts.createAgents.agent": "negotiatingAgent"
+  },
+  "remove": [
+    "agents.sugarCell.acts.growBack",
+    "agents.spiceCell.acts.growBack",
+    "agents.spiceCell.acts.oneMore",
+    "agents.spiceCell.acts.notMore",
+    "agents.spiceCell.acts.grown",
+    "agents.spiceCell.acts.oneMoreSpice",
+    "agents.spiceCell.acts.notMoreSpice",
+    "agents.spiceCell.acts.spiceGrown"
+  ]
 }
