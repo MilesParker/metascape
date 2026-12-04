@@ -85,8 +85,7 @@ describe('Design windows', () => {
               selection={tabs[0]?.key}
               related={none}
               problems={noMap}
-              onSelect={nothing}
-              onRemove={nothing}
+              onShow={nothing}
             />,
           );
           for (const tab of tabs) expect(strip, tab.key).toContain(`data-key="${tab.key}"`);

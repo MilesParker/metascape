@@ -2,15 +2,16 @@
 //
 // The tabs of Acts: the root acts of the agent shown, in the model's order,
 // which is its rule order, then after a divider its styles'. A tab shows its
-// root act's graph; dragging a rule's tab puts the rules in a new order. A
-// tab taken from a level below is marked with that level.
-import { useEffect, useRef, useState, type DragEvent, type ReactElement } from 'react';
+// root act's graph and selects nothing; dragging a rule's tab puts the rules
+// in a new order. A tab taken from a level below is marked with that level.
+// Tabs that do not fit go on to another row: every rule is always in sight.
+import { useState, type DragEvent, type ReactElement } from 'react';
 import { cn } from '../lib/cn';
 import { attempt, refuse, spotOf, useEditor } from './edit-ui';
 import { markText } from './editor';
 import { LevelTag } from './LevelTag';
 import { parseActKey, type ElementKey, type ModelOutline } from './outline';
-import { AddButton, LevelControl } from './panel-ui';
+import { AddButton } from './panel-ui';
 import { actsPath, agentPath, pathOfKey, placeOf } from './paths';
 import type { ActTab } from './scapes';
 import { newElement, RECORD_KINDS } from './new-element';
@@ -30,10 +31,11 @@ interface ActTabsProps {
   /** The tab whose graph is shown. */
   readonly shown: ElementKey | undefined;
   readonly selection: ElementKey | undefined;
+  /** The tabs whose rules use the element selected. */
   readonly related: ReadonlySet<ElementKey>;
   readonly problems: ReadonlyMap<ElementKey, 'error' | 'warning'>;
-  readonly onSelect: (key: ElementKey) => void;
-  readonly onRemove: (key: ElementKey, element: Element) => void;
+  /** Shows a root act's graph. */
+  readonly onShow: (key: ElementKey) => void;
 }
 
 function Tab({
@@ -50,9 +52,10 @@ function Tab({
   readonly onDrop: (element: Element) => void;
 }): ReactElement {
   const editor = useEditor();
-  const { outline, shown, selection, onSelect } = props;
+  const { outline, shown, selection, onShow } = props;
   const current = tab.key === shown;
   const selected = tab.key === selection;
+  const related = props.related.has(tab.key);
   const path = pathOfKey(outline, tab.key);
   const mark = editor?.markOf(path);
   const severity = props.problems.get(tab.key);
@@ -86,7 +89,7 @@ function Tab({
         onDrop(event.currentTarget);
       }}
       className={cn(
-        'relative flex max-w-60 shrink-0 items-stretch gap-1.5 pr-1.5 pl-2.5 text-ui',
+        'relative flex h-9 max-w-60 shrink-0 items-stretch gap-1.5 px-2.5 text-ui',
         current ? 'text-fg' : 'text-muted hover:text-fg',
         dragging?.key === tab.key && 'opacity-50',
       )}
@@ -100,12 +103,6 @@ function Tab({
           aria-hidden="true"
         />
       )}
-      {props.related.has(tab.key) && (
-        <span
-          className="absolute top-0 right-2 left-2 h-0.5 rounded-full bg-fg"
-          aria-hidden="true"
-        />
-      )}
       <button
         type="button"
         role="tab"
@@ -113,14 +110,20 @@ function Tab({
         className={cn(
           "relative flex min-w-0 items-center gap-1.5 text-left after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:content-['']",
           current && 'after:bg-fg',
-          (current || props.related.has(tab.key)) && 'font-medium',
+          current && 'font-medium',
+          related && 'text-accent',
         )}
-        onClick={() => onSelect(tab.key)}
+        onClick={() => onShow(tab.key)}
         title={[tab.label, mark && markText(mark), ...messages.map((p) => p.message)]
           .filter(Boolean)
           .join('\n')}
       >
-        <span className={cn('truncate', mark?.from && !mark.changed && !current && 'text-faint')}>
+        <span
+          className={cn(
+            'truncate',
+            mark?.from && !mark.changed && !current && !related && 'text-faint',
+          )}
+        >
           {tab.label}
         </span>
         {mark && <LevelTag mark={mark} active={selected} compact />}
@@ -134,35 +137,16 @@ function Tab({
           />
         )}
       </button>
-      <span className="grid w-5 shrink-0 place-items-center">
-        {selected && (
-          <LevelControl
-            outline={outline}
-            itemKey={tab.key}
-            label={tab.label}
-            onRemove={props.onRemove}
-          />
-        )}
-      </span>
     </div>
   );
 }
 
 export function ActTabs(props: ActTabsProps): ReactElement {
-  const { outline, agent, tabs, onSelect } = props;
+  const { outline, agent, tabs, onShow } = props;
   const editor = useEditor();
   const [dragging, setDragging] = useState<Dragging>();
-  const strip = useRef<HTMLDivElement>(null);
   const rules = tabs.filter((tab) => !tab.style);
   const styles = tabs.filter((tab) => tab.style);
-
-  // The tab shown comes into view.
-  useEffect(() => {
-    if (props.shown === undefined) return;
-    strip.current
-      ?.querySelector(`[data-key="${CSS.escape(props.shown)}"]`)
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [props.shown]);
 
   const drop = (element: Element) => {
     // A tab let go over itself, as a click that moved a little does, stays where it is.
@@ -202,7 +186,7 @@ export function ActTabs(props: ActTabsProps): ReactElement {
     const outcome = attempt(editor, spotOf(element), { kind: 'add', parent, element: body });
     if (outcome.ok && outcome.added) {
       const added = placeOf(outcome.added).key;
-      onSelect(
+      onShow(
         kind === 'style' ? `act:${agent}:${added.slice(added.lastIndexOf(':') + 1)}/rule` : added,
       );
     }
@@ -210,13 +194,8 @@ export function ActTabs(props: ActTabsProps): ReactElement {
   };
 
   return (
-    <div className="flex h-9 shrink-0 items-stretch bg-bg pl-1 shadow-[inset_0_-1px_0_var(--color-line)]">
-      <div
-        ref={strip}
-        role="tablist"
-        aria-label="Acts"
-        className="flex min-w-0 items-stretch overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
-      >
+    <div className="flex shrink-0 items-end bg-bg pl-1 shadow-[inset_0_-1px_0_var(--color-line)]">
+      <div role="tablist" aria-label="Acts" className="flex min-w-0 flex-wrap items-stretch">
         {rules.map((tab) => (
           <Tab
             key={tab.key}
@@ -242,13 +221,15 @@ export function ActTabs(props: ActTabsProps): ReactElement {
         ))}
       </div>
       {editor && agent !== undefined && (
-        <AddButton
-          key={agent}
-          className="ml-1 self-center"
-          label="Add a rule"
-          kinds={[...(RECORD_KINDS['acts'] ?? []), 'style']}
-          onAdd={add}
-        />
+        <div className="flex h-9 shrink-0 items-center">
+          <AddButton
+            key={agent}
+            className="ml-1"
+            label="Add a rule"
+            kinds={[...(RECORD_KINDS['acts'] ?? []), 'style']}
+            onAdd={add}
+          />
+        </div>
       )}
     </div>
   );

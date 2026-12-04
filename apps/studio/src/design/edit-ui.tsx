@@ -129,7 +129,11 @@ export function useRename(outline: ModelOutline): (path: string, to: string, at:
       return placeOf(`${renamed}${at.slice(path.length)}`).key;
     };
     const act = search.act === undefined ? undefined : move(`act:${search.act}`)?.slice(4);
-    void navigate({ search: { ...search, act, sel: move(search.sel) }, replace: true });
+    void navigate({
+      search: { ...search, act, sel: move(search.sel) },
+      replace: true,
+      resetScroll: false,
+    });
   };
 }
 

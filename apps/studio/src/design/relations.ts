@@ -63,53 +63,19 @@ export class ModelReadings {
   }
 
   /**
-   * The items of the hierarchy related to the selection: for a root act, what
-   * its graph refers to; for another act, what its fields refer to; for any
-   * other element, the root acts whose graphs refer to it.
+   * The items of the hierarchy related to the selection: for an act (a rule's
+   * own block too), what its fields refer to; for any other element, the root
+   * acts whose graphs refer to it.
    */
   relatedInHierarchy(selection: ElementKey | undefined): Set<ElementKey> {
     const related = new Set<ElementKey>();
     if (!selection) return related;
-    const rootRefs = this.refsOfRoot.get(selection);
-    if (rootRefs) {
-      for (const ref of rootRefs) if (ref !== selection) related.add(ref);
-      return related;
-    }
     if (selection.startsWith('act:')) {
-      for (const ref of this.reading(selection)?.refs ?? []) related.add(ref);
+      for (const ref of this.reading(selection)?.refs ?? [])
+        if (ref !== selection) related.add(ref);
       return related;
     }
     for (const [rootKey, refs] of this.refsOfRoot) if (refs.has(selection)) related.add(rootKey);
     return related;
   }
-}
-
-/**
- * The acts of a graph related to the selection: for an act, the acts it
- * names (its selection, the evaluates and selections its fields name) and
- * those that name it; for another element, the acts that refer to it. The
- * selected act itself is included.
- */
-export function relatedInGraph(
-  owner: ActOwner,
-  readings: ReadonlyMap<FlowNode, Reading>,
-  selection: ElementKey | undefined,
-): Set<FlowNode> {
-  const related = new Set<FlowNode>();
-  if (!selection) return related;
-  for (const [node, reading] of readings) {
-    const key = actKey(owner.key, node.id);
-    if (key === selection || reading.refs.includes(selection)) related.add(node);
-  }
-  const at = parseActKey(selection);
-  if (at?.owner === owner.key) {
-    const node = owner.graph.nodes.get(at.path);
-    const reading = node && readings.get(node);
-    for (const ref of reading?.refs ?? []) {
-      const named = parseActKey(ref);
-      const target = named?.owner === owner.key ? owner.graph.nodes.get(named.path) : undefined;
-      if (target && readings.has(target)) related.add(target);
-    }
-  }
-  return related;
 }

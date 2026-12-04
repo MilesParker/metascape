@@ -52,7 +52,7 @@ export function DesignPage(): ReactElement {
   const goTo = (where: Where): void => {
     const sel = placeOf(where.path).key;
     if (where.kind === 'type' || where.file === editor?.open.id) {
-      void navigate({ search: { sel } });
+      void navigate({ search: { sel }, resetScroll: false });
       return;
     }
     const modelId = modelOfFile.get(where.file);
@@ -112,6 +112,8 @@ function removeActSteps(
   }
   return steps;
 }
+
+const NO_KEYS: ReadonlySet<ElementKey> = new Set();
 
 const ID_INPUT =
   'h-6 w-full min-w-0 rounded border border-line bg-surface px-1.5 font-mono text-small text-fg focus:border-accent focus:outline-none';
@@ -212,19 +214,30 @@ function Design({
     };
   }, [entry]);
 
-  /** Selects an element; a root act's graph is shown. */
+  // Navigations within Design keep every panel's scroll: the router would otherwise carry the
+  // last graph's scroll over to the next, which starts at its own root.
+  /** Shows a root act's graph, with nothing selected. */
+  const show = (key: ElementKey): void => {
+    setLine(undefined);
+    void navigate({ search: { act: key.slice(4) }, resetScroll: false });
+  };
+  /** Selects an element; a root act selected (its block) has its graph shown. */
   const select = (key: ElementKey | undefined): void => {
     setLine(undefined);
     if (key && readings.refsOfRoot.has(key)) {
-      void navigate({ search: { act: key.slice(4), sel: key } });
+      void navigate({
+        search: { act: key.slice(4), sel: key },
+        replace: search.act === key.slice(4),
+        resetScroll: false,
+      });
     } else {
-      void navigate({ search: { ...search, sel: key }, replace: true });
+      void navigate({ search: { ...search, sel: key }, replace: true, resetScroll: false });
     }
   };
   /** Shows a scape: it is selected, and Acts has its agent's rules. */
   const pick = (key: ElementKey): void => {
     setLine(undefined);
-    void navigate({ search: { sel: key } });
+    void navigate({ search: { sel: key }, resetScroll: false });
   };
 
   /** Removes an element, an act (with what follows from that) or the line selected. */
@@ -250,7 +263,7 @@ function Design({
       if (!outcome.ok || overridden) return;
       // A rule removed leaves its agent's scape in view.
       if (node.role === 'root') pick(scapes.rowOf(key) ?? scapes.root.key);
-      else select(shownKey);
+      else if (shownKey !== undefined) show(shownKey);
       return;
     }
     const path = pathOfKey(outline, key);
@@ -363,6 +376,8 @@ function Design({
   ]);
 
   const related = useMemo(() => readings.relatedInHierarchy(selection), [readings, selection]);
+  // The rules that use the element selected; an act's own rule is not marked.
+  const tabsRelated = selection?.startsWith('act:') ? NO_KEYS : related;
   const relatedRows = useMemo(() => {
     const rows = new Set<ElementKey>();
     for (const key of related) {
@@ -420,10 +435,16 @@ function Design({
         rootId={shownTab.act}
         selection={selection}
         onSelect={select}
+        onRemove={onRemove}
         line={line}
         onLine={(next) => {
           setLine(next);
-          if (next) void navigate({ search: { ...search, sel: undefined }, replace: true });
+          if (next)
+            void navigate({
+              search: { ...search, sel: undefined },
+              replace: true,
+              resetScroll: false,
+            });
         }}
       />
     ) : (
@@ -481,10 +502,9 @@ function Design({
               tabs={tabs}
               shown={shownKey}
               selection={selection}
-              related={related}
+              related={tabsRelated}
               problems={problems}
-              onSelect={select}
-              onRemove={onRemove}
+              onShow={show}
             />
             <div className="min-h-0 flex-1">{graph}</div>
           </div>

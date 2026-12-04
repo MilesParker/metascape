@@ -188,9 +188,10 @@ from.
   the scope's colour: `one`, `all`, `nearest`, `minimize`, `maximize`.
 - **Whose attribute a field reads.** The field takes the colour of the selection it reads
   from (neutral for the acting agent). Where that is not the act's own selection, the field
-  starts with the selection's label in small type. The tooltip names both.
+  starts with the selection's label in small type. The tooltip names both. (Fields take no colour
+  since 2026-12-03; the label still leads. See D18.)
 - **Every act's selection** is in the block's header, right: the acting agent's name, or the
-  scope's label in its colour. A create is a scope of its own.
+  scope's label (in plain text since 2026-12-03, D18). A create is a scope of its own.
 - **Labels as notes** show under the header only when the label has words the fields do not
   say ("Vulnerable Neighbor" over `Neighbor`; not "Susceptible" over `Status == Susceptible`).
   Selects, evaluates and root acts always show their labels, as the scope's, the value's and
@@ -802,7 +803,8 @@ and source beneath it on the page. Hover outlines the plate and underlines the n
 - The acting agent is named once, on the root block. A block acting on a selection scope has an edge in
   the scope's colour, and names the scope where the flow comes to it from another selection; inside the
   region, the region's label names it. A block on the acting agent has no edge. Its selection control
-  still appears on hover and on the selected block, for editing.
+  still appears on hover and on the selected block, for editing. (Superseded: every block names its
+  agent, and no block has an edge; D17, D18 below.)
 - A field is as wide as its name, up to the width of a block one lane wide, so "Movement Drift
   Probability" is no longer cut. A block's fields fill its own width, so a block spanning two lanes
   reads `Movement Draw < Movement Probability` on one line. A closing bracket or comma stays on the line
@@ -813,9 +815,169 @@ and source beneath it on the page. Hover outlines the plate and underlines the n
   adds a heavy left edge. Options, literals, constants and functions are plain text, without italics or
   monospace. No reference has a dashed outline.
 - A field read from a scope, or naming one, takes the same fill in the scope's colour; where that is not
-  the block's own selection, the scope's name leads the field, set off by a rule.
+  the block's own selection, the scope's name leads the field, set off by a rule. (Superseded in part:
+  the name still leads, but fields take no scope colour; D18 below.)
 - Selecting (2026-12-02): the selected block has a 2 px ring in the accent, offset 1 px, with no shadow,
   and its flows are drawn in the accent at normal weight; fields naming the selected element are ringed in
   the accent too, except the selected act's own name. Related blocks have an ink outline; the rest stay
   readable at 65% (was 40%). The region of the scope the selected act works on is drawn heavier.
 - Regions are an opaque pale tint of their colour, so they read clearly on the stage in both themes.
+
+# Act graph: second pass
+
+Status: **built**, 2026-12-02 (commits 0cb0edb, selection; fe9c005, layout); D6 and the scope colours
+changed on the owner's first review, 2026-12-03 (see "Owner review" below). The owner, on the act graph after the look pass: "still seems very complex
+and fiddly. There are some strange and counter-intuitive decisions about when to show selections." He
+asked for a full review and a spec, built without waiting for him, with each judgement noted for review
+together, and said not to treat earlier notes on the graph's UX as settled. Every decision below is
+numbered and is the coordinator's, not the owner's; where one reverses an earlier note, it says so.
+
+Reviewed in Studio, light theme, 1500 px: Epidemic (Movement, Transmission), Demographic Prisoner's
+Dilemma (Random Walk, Play Neighbor), ABCDEF Diffusion (Decide).
+
+## What the review found
+
+1. **Opening a rule selects it, out of sight.** A tab selects its root act, but the graph draws no ring on
+   the root block, while Structure, Details and the tabs mark everything the rule refers to. The
+   selection shows everywhere but where the reader is looking.
+2. **A click on a field does three things.** It opens the field's picker, moves the selection from the
+   act to the element the field names, and marks that element's uses in the graph, the tabs, Structure
+   and Details. The block being edited loses its ring while its picker is open.
+3. **Five marks at once.** The selected block (accent ring), related blocks (ink outline), the rest
+   dimmed, fields ringed in the accent, and one region drawn heavier. With Status selected, Status,
+   Susceptible and Exposed are all ringed.
+4. **Selection labels follow a rule the reader cannot see.** The acting agent is never named; a scope is
+   named on the first block after its region and not again; inside the region, not at all. Elsewhere
+   the label appears on hover, as a hidden control: a click on the empty right of a header opens the
+   selection menu instead of selecting the block.
+5. **Fan-outs make wide, empty blocks.** An act spans the lanes it fans out to: Play Neighbor's rule
+   block is three lanes wide for one line, and its queries two lanes each. A block's width says nothing
+   about what it holds.
+6. **Evaluates always break after `=`.** `sites =` / `Width * Height` takes two lines that fit on one.
+   A long name pushes `=` onto a line of its own (Play Neighbor: four lines for `a = b + c`).
+7. **Related tabs look current.** A tab whose rule uses the selection gets a bar like the current tab's
+   underline: with Status selected, five tabs look open.
+8. **A tab's × removes the rule.** On a tab, × reads as close.
+9. **The rule's title is edited with one click**, every other label with a double click.
+10. **The thumbnail covers blocks** whenever the graph is a little larger than the view.
+11. **A selected select names the acting agent** ("Individual") beside its own fields, `Individual in City`.
+
+## Decisions
+
+### Selection
+
+- **D1. Showing a rule is not selecting it.** A tab shows its rule and nothing is selected. The root
+  block is selected like any other block, by a click, and ringed like any other. (Reverses: a tab
+  selected its root act, and the root block was never ringed.)
+- **D2. One mark for the selection.** The selected block or line has the accent ring; its own lines are
+  in the accent. No ink outlines, no dimming, no heavier region. (Reverses the look pass.)
+- **D3. A click on a field edits it, and selects its block.** The picker opens and the block keeps or
+  takes the ring. The element the field names is not selected. (Keeps the owner's one click to edit,
+  2026-11-27; reverses: a field's click selected the element it names.)
+- **D4. Uses are asked from the definition.** Selecting an attribute, agent or space in Structure or
+  Details rings each field naming it in the graph and marks the tabs whose rules use it. A selected
+  act rings the fields that name it (where an evaluate's value is used, a selection named).
+- **D5. Hover shows occurrences, in the graph only.** Pointing at a field darkens the fill of every
+  field naming the same element, itself included; an evaluate's own name is one of them. Hover
+  changes nothing else, in the graph or outside it. (As built on 2026-12-02 a ring in ink, and an
+  outline on the evaluate's block; changed on the owner's review, D20.)
+
+### What a block shows
+
+- **D6. Every block names the agent it acts on, always.** In its header, right, in plain text: the
+  acting agent's name ("Individual") or the select's label ("Potential Exposure"), inside the region
+  and out. Nothing appears on hover. (The owner's first rule, "every act shows its selection". As
+  built on 2026-12-02 a block on the acting agent named nothing; the owner reversed that, D17.)
+- **D7. Controls are on the selected block.** Its selection label is the control that changes it, and
+  its one control sits at its top right (D8). A block's port shows only while the pointer is over the
+  block (the owner's decision, D19).
+- **D8. The selected block has one control**, as a selected row in Details does: × removes it; for an
+  act taken from below, Override or Remove override. Delete and Backspace still remove.
+- **D9. No × on tabs.** A rule is removed from its block. (Reverses: the selected rule's tab had ×.)
+- **D10. Labels are edited with a double click**: a block's header or note, and the rule's title.
+  (Reverses: one click on the rule's title.)
+
+### Layout
+
+- **D11. Every block is one lane wide.** A fan-out leaves its block at one port, bottom centre, and
+  divides in the gap below; lines into a join meet in the gap above it and enter at its top centre.
+  Rows and lanes are found as before; a block sits in the first lane of what was its span, and the
+  rest of that span stays free. (Reverses: an act spans the lanes it fans out to, a join the lanes
+  that feed it. The block's place within its span changed on the owner's review, D23.)
+- **D12. Lanes a little wider**, so that a comparison of two names fits on a line more often.
+- **D13. An evaluate reads `name = expression`**, on one line when it fits. `=` and a set's `←` stay on
+  the line of what they follow, so a long name is cut to leave room for them. (Reverses: a line break
+  after `=` always.)
+- **D14. The choice is marked once per exit**, on the line where it leaves the region.
+- **D15. The thumbnail shows only when the graph is a quarter larger than the view**, in either
+  direction.
+
+### Tabs
+
+- **D16. A tab whose rule uses the selection** has its label in the accent colour, not a bar.
+
+## Not changed
+
+One form for references; scope colours, regions and their labels; `OR` and `AND`; ≠ ≤ ≥; a port's
+click adds an act and its drag connects; a selected line's `+` and `×`; one scale; automatic layout.
+
+## What was built
+
+- **Selection** (`ActGraph.tsx`, `DesignPage.tsx`, `ActTabs.tsx`, `relations.ts`). A tab's address has
+  `act` and no `sel`. A rule's own block selected relates to what its fields name, as any act does,
+  not to everything its graph names. A picker closed lets go of its field's mark. Selecting a select rings the scope name on
+  every block that acts on it. An option field is ringed with its attribute, since it names it.
+- **Layout** (`layout.ts`, `metrics.ts`, `reading.ts`; built by a second session). Blocks 296 px wide,
+  lanes 320 (were 248 and 272). The lines from one act share a track in the gap below it, the lines
+  into a join a track in the gap above it, and tracks keep clear of scope regions and choice marks.
+  The layout test follows the lines as drawn from each act and checks they lead only to its targets.
+- **Checked** in Studio at 1500 px, light and dark: Epidemic's Transmission and Progression, Demographic
+  Prisoner's Dilemma's Play Neighbor, ABCDEF Diffusion's Decide. Design tests, typecheck and lint pass.
+
+## Owner review
+
+2026-12-03. On D6 as built: "I don't like visual rules that silently obscure or hide things. It's
+really confusing." And on scope colour: the select's region was coloured, the blocks acting on its
+selection were coloured too (their selection name and the fields reading it), and each of those blocks
+had a bar on its left in the colour as well.
+
+- **D17. Every block names its agent** (the owner's decision). A block shows what it acts on in words;
+  no mark stands for it by being absent. A select names the agent that makes it ("Player"), since that
+  is its selection; what it selects is its first field ("Player in Game Space").
+- **D18. Colour marks the region and nothing else.** The select and its queries are a region in its
+  colour, with its label and the choice pill. Blocks have no coloured bar; a block's selection name is
+  plain text like any other; fields are not filled in the colour. A field reading another agent than
+  its block's says so in words, its prefix ("Other Player | Cooperate"), as before. (Reverses the look
+  pass's edge in the scope's colour and the scope fill on fields.)
+
+Then, on the open questions: ports "Hover only"; on the hover marks, "You ring the button when you're
+over it, that makes no sense it looks like it turned into a button"; and "Obviously fix the tab strip".
+
+- **D19. A port shows on hover only** (the owner's decision), the selected block's too, in the same
+  neutral form as every other.
+- **D20. A ring is the selection's mark alone.** What points at the element under the pointer is a
+  darker fill (`line` in light, `line-strong` in dark) on every field naming it, the one under the
+  pointer included, as an editor marks a symbol's occurrences. No block is outlined on hover.
+- **D21. The tab strip wraps.** Tabs that do not fit go on to another row, so every rule is in sight;
+  the add button follows the last row. (Reverses a strip that scrolled sideways with no scrollbar.)
+
+Then: of a field's click selecting the element it names, "why the heck would you want to do that…
+don't do that"; and to centring a block over what it fans out to, yes.
+
+- **D22. A field's click edits the field** (the owner's decision): it selects the field's block and
+  opens its values, as built (D3). An element's uses are seen by selecting it in Details or Structure.
+- **D23. A fan-out is centred over what it fans out to**, the first and last of its targets (or of the
+  lanes kept for lines to joins), as in a drawn tree; a chain runs straight down over what it goes on
+  to, so a block can sit half a lane over. A join stays over what follows it. A line that passes rows
+  between its ends runs straight down into its target, or straight on from its source, where no block
+  or scope is in that column over those rows, and turns once; otherwise it keeps to the lane kept free
+  for it, as before. A graph opens scrolled to its root, which may now be well to the right.
+  (Reverses D11's "first lane of its span".) Navigations within Design keep every panel's scroll, so
+  the router no longer carries one rule's scroll over to the next.
+
+## Open for the owner
+
+- A selected select rings its name on every block of its scope: informative, but five or six rings
+  at once in a long scope.
+- A join sits over what follows it, not centred under what feeds it (Transmission's OR sits under
+  the first of its two queries).

@@ -24,8 +24,8 @@ const VALUE_MIN = 14;
 /** The widest the label of the selection a field reads from may be. */
 const OF_MAX = 96;
 const GAP = 4;
-/** Inside a block of width `w`: its borders, its padding and the edge that marks its selection. */
-export const innerWidth = (w: number): number => w - 2 - 2 * PAD_X - 4;
+/** Inside a block of width `w`: its borders and its padding. */
+export const innerWidth = (w: number): number => w - 2 - 2 * PAD_X;
 /** Inside a block one lane wide. */
 export const INNER_W = innerWidth(BLOCK_W);
 
@@ -111,8 +111,9 @@ export interface Placed {
   readonly width: number;
 }
 
-/** A closing bracket or a comma stays with what it follows. */
-const sticks = (token: Token): boolean => token.kind === 'symbol' && ',)]'.includes(token.text);
+/** A closing bracket, a comma, `=` and `←` stay with what they follow. */
+const sticks = (token: Token): boolean =>
+  token.kind === 'symbol' && [',', ')', ']', '=', '←'].includes(token.text);
 
 const spanOf = (placed: readonly Placed[]): number =>
   placed.reduce((sum, p, i) => sum + (i > 0 ? GAP : 0) + p.width, 0);

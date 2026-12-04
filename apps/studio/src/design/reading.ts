@@ -436,7 +436,6 @@ export class ActReader {
             slot: slot('label', 'label'),
           } as Token,
           { kind: 'symbol', text: '=' },
-          { kind: 'break', text: '' },
           ...this.#call(act.function, act.inputs ?? [], selected, root),
         );
         break;
