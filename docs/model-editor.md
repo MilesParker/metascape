@@ -107,13 +107,14 @@ Dilemma's cooperate/defect pairs), where at least one line must cross.
 - **Lines on set paths.** Within a lane a line runs straight down. A line that changes lanes runs
   across in the gap between rows, in a track of its own, so lines sharing a gap stay apart.
   Crossing lines are told apart by their tracks, not by colour.
-- **A selection scope is a region** over the rows and lanes it covers, in its colour. The choice is
-  marked where the flow leaves it.
+- **A selection has a colour**, and the borders of the blocks in it are in that colour (D38). How
+  many it takes is a field in the select (D37).
 - **Our own layout code**, in Studio, with no layout library. The layout follows rules more than
   it searches: the one real choice is the order of lanes, which decides where crossings fall.
-  It must be deterministic (the same model always lays out the same way) and stable (a small
-  change to a rule moves little else), with the model's own order of acts breaking ties. elkjs
-  can be added later if this falls short.
+  It must be deterministic (the same model always lays out the same way when a rule is opened) and
+  stable (a small change to a rule moves little else), with the model's own order of acts breaking
+  ties. elkjs can be added later if this falls short. While a rule is open, edits keep its shape
+  (D32).
 - **No hand placement.** No dragging, and no positions stored anywhere.
 
 ## Drawing
@@ -981,3 +982,59 @@ don't do that"; and to centring a block over what it fans out to, yes.
   at once in a long scope.
 - A join sits over what follows it, not centred under what feeds it (Transmission's OR sits under
   the first of its two queries).
+
+## Owner review: details
+
+2026-12-07. The owner listed oddities the review had missed. Each is decided by him unless marked.
+
+- **D24. A click edits a label shown** (reverses D10). The rule's title, a block's note and a
+  region's label open the act's label on one click, with a hover fill as a field has; a click on the
+  header of the selected block does too. A new select's region label is how it is named.
+- **D25. A block's selection name is in its region's colour** where it acts on a select or create
+  (reverses D18 for the name only). The acting agent stays plain.
+- **D26. A join lines up under the act whose fan-out it closes**, and what follows it runs straight
+  down under it, unless a block or line is in the way (amends D23's "a join stays over what follows
+  it").
+- **D27. The selected act's flow is in the accent**: the lines from the root to it, and on from it to
+  what nothing else leads to. (Was: only the lines into and out of the selected act, which looked
+  like a rule about joins.)
+- **D28. No bar on an evaluate's name.** Its tooltip says what it is. (The coordinator's reading of
+  "I don't understand what the bar is for".)
+- **D29. Pickers offer what fits.** A value fits the type the field takes: the input's prototype or,
+  where that takes anything, the first input's type (`Status == …` offers Status's options), a set's
+  value the attribute's. An operator or function must take the first input as it is; one taking no
+  input is not offered.
+- **D30. Popups.** The current value is filled and scrolled into sight; no other item is filled until
+  the pointer or keys move. A box to find in shows only past 30 items, or to type a value where one
+  fits. Group names are small capitals under a rule.
+- **D31. Removal shows what it takes.** With the pointer on a block's ×, every block the removal would
+  take out of the graph is red, worked out by making the removal on a copy of the model.
+- **D32. Edits keep the graph's shape** (2026-12-08). Removing Epidemic's Exposure Ends moved the
+  Ands it shared to their other inputs, and every lane after them shifted: the whole graph looked
+  redrawn. Animation alone would not fix that. While a rule is open, each layout starts from where the
+  last left its acts: an act still in the graph keeps its row and lane, moving down only when an act
+  above it now reaches its row, and aside only when another block is in its place. A removal leaves a
+  gap. A new act goes where the layout would put it beside its first input, or the nearest free place.
+  A line past rows keeps its lane where that is still clear. An act taken out and put back (undo)
+  returns to its place. Opening a rule lays it out afresh, and nothing is stored: a reload redraws it.
+  This narrows "the same model always lays out the same way" to when a rule is opened.
+- **D33. Block controls on hover** (2026-12-08). A block's × (or override control) and its port show
+  together, on the block under the pointer and on the selected one; the port is a circle with `+`,
+  matching the ×. Reverses D8's "the selected block has one control".
+- **D34. The rule's own agent is a region too**, in the first colour of the palette, labelled with the
+  agent ("Individual"); selects and creates take the other colours. Every block's selection label is
+  in its region's colour, set as the region labels are (small, semibold, tracked).
+- **D35. A selection named in a field is in its region's colour**: a Move's destination, and the
+  selection an attribute is read from.
+- **D36. Every field is a fill.** Before, references to model elements were filled and values, options
+  and functions were plain text, a rule nobody could see. Now the fill means a field; its kind is in the
+  tooltip. Operators (`==`, `<`, `=`, `←`) and words (`in`, `to`) stay plain.
+- **D37. A select's take is its first field** ("one Individual in City"), chosen from one, all and
+  nearest; a take that needs a value (minimize, maximize, draw, sample) is shown and kept but not yet
+  set here. It replaces the mark on the line leaving the region, which could not be changed and sat on
+  the port.
+- **D38. Borders, not regions.** The box drawn around the rule block and each select added nothing a
+  block could not say itself. Each block's border is now in the colour of the selection it is in: the
+  one it makes (the rule, a select, a create) or the one it acts on. A select or create names itself
+  on the line under its kind, in its colour; a click edits it. The room the layout kept for region
+  boxes and their labels is gone. Supersedes D34's region for the rule's agent.

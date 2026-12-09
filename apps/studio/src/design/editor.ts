@@ -137,8 +137,35 @@ export class ModelEditor {
    * changes nothing, unless it is optional.
    */
   apply(...steps: readonly Step[]): Outcome {
+    const outcome = this.#run(steps);
+    if (!outcome.ok) return outcome;
+    if (outcome.file) this.draft.set(this.ownPath, outcome.file);
+    return { ok: true, added: outcome.added };
+  }
+
+  /** The model as edits would leave it, without making them; undefined if they are refused. */
+  preview(...steps: readonly Step[]): OpenModel['model'] | undefined {
+    const outcome = this.#run(steps);
+    if (!outcome.ok) return undefined;
+    if (!outcome.text) return this.open.model;
+    try {
+      return openModel({ text: outcome.text, bases: this.open.files.bases }).model;
+    } catch {
+      return undefined;
+    }
+  }
+
+  #run(steps: readonly Step[]):
+    | { ok: false; reason: string }
+    | {
+        ok: true;
+        added: string | undefined;
+        file: Readonly<Record<string, unknown>> | undefined;
+        text: string | undefined;
+      } {
     let open = this.open;
     let file: Readonly<Record<string, unknown>> | undefined;
+    let text: string | undefined;
     let added: string | undefined;
     for (const [i, step] of steps.entries()) {
       const optional = 'optional' in step;
@@ -149,6 +176,7 @@ export class ModelEditor {
         return result;
       }
       file = result.file;
+      text = result.text;
       added = result.added ?? added;
       if (i < steps.length - 1) {
         try {
@@ -158,8 +186,7 @@ export class ModelEditor {
         }
       }
     }
-    if (file) this.draft.set(this.ownPath, file);
-    return { ok: true, added };
+    return { ok: true, added, file, text };
   }
 
   /**

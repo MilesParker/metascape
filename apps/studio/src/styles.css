@@ -299,10 +299,10 @@
 }
 
 /*
- * Selection scopes in Design's act graph. Colour there means selection scope
- * and nothing else: a scope's region, its label and the fields that read from
- * it share a hue. Each scope's label also names it, so colour is never the
- * only way to tell scopes apart.
+ * Selections in Design's act graph. Colour there means selection and nothing
+ * else: the borders of the blocks in a selection, its name and the fields
+ * that name it share a hue. Each block also names its selection in words, so
+ * colour is never the only way to tell selections apart.
  */
 .scope-0 {
   --scope-hue: 200;

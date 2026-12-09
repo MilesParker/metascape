@@ -5,7 +5,6 @@
 // selected is edited; and Acts, its agent's root acts as tabs over the graph
 // of the one chosen. Every edit goes through the editing core into the
 // model's draft (../drafts).
-import type { FlowNode } from '@metascape/spec';
 import { useLoaderData, useNavigate, useSearch } from '@tanstack/react-router';
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { Group, Panel, Separator } from 'react-resizable-panels';
@@ -30,9 +29,9 @@ import {
 } from './edit-ui';
 import { ModelEditor, type Step, type Where } from './editor';
 import { GoToContext } from './LevelTag';
-import { agentKey, ModelOutline, parseActKey, type ActOwner, type ElementKey } from './outline';
+import { agentKey, ModelOutline, parseActKey, type ElementKey } from './outline';
 import { actPath, actsPath, agentPath, pathOfKey, placeOf } from './paths';
-import { ModelReadings, reachedFrom } from './relations';
+import { ModelReadings, removeActSteps } from './relations';
 import { agentOfAct, firstTab, Scapes } from './scapes';
 import { Structure } from './Structure';
 
@@ -74,43 +73,6 @@ export function DesignPage(): ReactElement {
       <RefusalNote />
     </EditorContext.Provider>
   );
-}
-
-/**
- * The edits that remove an act. A root act takes with it the acts no other
- * root act's flow reaches; another act's sources are joined to the targets
- * that only it led to, so that a chain stays a chain.
- */
-function removeActSteps(
-  editor: ModelEditor | undefined,
-  outline: ModelOutline,
-  owner: ActOwner,
-  node: FlowNode,
-): Step[] {
-  const acts = actsPath(owner.key);
-  const path = actPath(owner.key, node.id);
-  // An override is not removed: its removal brings back what is below.
-  if (editor?.overridden(path)) return [{ kind: 'removeOverride', path }];
-  if (node.role === 'root') {
-    const others = new Set(
-      outline
-        .rootActs(owner)
-        .filter((id) => id !== node.id)
-        .flatMap((id) => reachedFrom(owner, id)),
-    );
-    // What the level takes from below stays.
-    return reachedFrom(owner, node.id)
-      .filter((n) => !others.has(n))
-      .filter((n) => n === node || !editor?.locked(actPath(owner.key, n.id)))
-      .map((n) => ({ kind: 'removeAct', acts, act: n.id }));
-  }
-  const steps: Step[] = [{ kind: 'removeAct', acts, act: node.id }];
-  for (const target of node.targets) {
-    if (target.sources.length !== 1) continue;
-    for (const source of node.sources)
-      steps.push({ optional: { kind: 'connect', acts, from: source.id, to: target.id } });
-  }
-  return steps;
 }
 
 const NO_KEYS: ReadonlySet<ElementKey> = new Set();

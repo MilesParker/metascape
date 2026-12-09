@@ -7,11 +7,27 @@ import type { Edit, FlowNode, Input } from '@metascape/spec';
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { Command } from 'cmdk';
 import { Check } from 'lucide-react';
-import { createContext, useContext, useEffect, useState, type ReactElement } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type RefObject,
+} from 'react';
+import { cn } from '../lib/cn';
 import { create } from 'zustand';
 import { renameInRun } from '../shell/ModelMenu';
 import { Popover, PopoverAnchor, PopoverContent } from '../ui/primitives';
-import { agentOfSelection, choicesFor, inputsFor, literalOf, selectionsUpstream } from './choices';
+import {
+  agentOfSelection,
+  choicesFor,
+  fitsField,
+  inputsFor,
+  literalOf,
+  selectionsUpstream,
+} from './choices';
 import type { ModelEditor, Outcome, Step } from './editor';
 import type { ActOwner, ModelOutline } from './outline';
 import { actPath, actsPath, agentPath, pathOfKey, placeOf } from './paths';
@@ -169,10 +185,45 @@ export function RefusalNote(): ReactElement | null {
 
 // ───────────────────────────── Popovers ─────────────────────────────
 
+/** An item; the one under the pointer or the keys, once they have moved, is filled. */
 const ITEM =
-  'flex cursor-default items-center gap-2 rounded-md px-2 py-1 text-ui text-fg data-[selected=true]:bg-accent-soft';
-const HEADING =
-  '[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-0.5 [&_[cmdk-group-heading]]:text-small [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted';
+  'flex cursor-default items-center gap-2 rounded-md px-2 py-1 text-ui text-fg data-[selected=true]:data-[moved=true]:bg-accent-soft';
+/** The item that is the field's value now: filled from the start. */
+const CURRENT_ITEM = 'bg-accent-soft/60';
+/** A group: a rule above it, and its name small, in capitals, apart from the items. */
+const GROUP =
+  'border-t border-line pt-1 mt-1 first:mt-0 first:border-t-0 first:pt-0 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-1.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-faint [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:select-none';
+/** A list long enough to need a box to find in. */
+const FIND_FROM = 30;
+
+/**
+ * Whether the pointer or the keys have moved in a list: until they have, the
+ * first item is not filled as if chosen.
+ */
+function useMoved(): {
+  moved: boolean;
+  props: { onKeyDown: () => void; onPointerMove: () => void };
+} {
+  const [moved, setMoved] = useState(false);
+  return {
+    moved,
+    props: { onKeyDown: () => setMoved(true), onPointerMove: () => setMoved(true) },
+  };
+}
+
+/** Puts the current item of a list in sight, in its middle, as the list opens. */
+function useCurrentInSight(list: RefObject<HTMLDivElement | null>): void {
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const element = list.current;
+      const item = element?.querySelector<HTMLElement>('[data-current=true]');
+      if (!element || !item) return;
+      const top = item.getBoundingClientRect().top - element.getBoundingClientRect().top;
+      element.scrollTop += top - element.clientHeight / 2 + item.offsetHeight / 2;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [list]);
+}
 
 /** A popover at a place on screen. */
 function At({
@@ -232,6 +283,8 @@ function editsFor(
       );
     return edits;
   }
+  // One is what a select takes when it says nothing.
+  if (slot.role === 'take' && value === 'one') return [{ kind: 'remove', path: `${path}.take` }];
   if (slot.index !== undefined) {
     const list = [...((act[slot.field] as unknown[] | undefined) ?? [])];
     list[slot.index] = value;
@@ -255,32 +308,64 @@ export function FieldPicker({
   const editor = useEditor();
   const { owner, node, slot, spot } = edit;
   const [search, setSearch] = useState('');
+  const moved = useMoved();
+  const root = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  useCurrentInSight(list);
+  // With no box to type in, the list itself takes the keys.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      if (!root.current?.querySelector('[cmdk-input]')) root.current?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   if (slot.role === 'label') return <ActText edit={edit} outline={outline} onClose={onClose} />;
   const choices = choicesFor(outline, owner, node, slot, evaluates);
   const groups = [...new Set(choices.map((choice) => choice.group))];
-  const literal = slot.role === 'value' ? literalOf(search) : undefined;
+  const typed = slot.role === 'value' ? literalOf(search) : undefined;
+  const literal = typed && fitsField(outline, owner, node, slot, typed) ? typed : undefined;
+  const itemValue = (choice: (typeof choices)[number], i: number) =>
+    `${choice.group} ${choice.label} ${choice.hint ?? ''} ${i}`;
+  const currentIndex = choices.findIndex((choice) => choice.current);
+  // A box to type a value in where one fits; otherwise to find in, only for a long list.
+  const typable =
+    slot.role === 'value' &&
+    [0, 0.5, true, ''].some((value) => fitsField(outline, owner, node, slot, { literal: value }));
+  const input = typable || choices.length > FIND_FROM;
   const choose = (value: unknown) => {
     onClose();
     attempt(editor, spot, ...editsFor(outline, owner, node, slot, value));
   };
   return (
     <At spot={spot} onClose={onClose}>
-      <Command label="Values" loop>
-        <Command.Input
-          autoFocus
-          value={search}
-          onValueChange={setSearch}
-          placeholder={slot.role === 'value' ? 'Find, or type a value' : 'Find'}
-          className="h-9 w-full border-b border-line bg-transparent px-3 text-ui outline-none placeholder:text-faint"
-        />
-        <Command.List className="max-h-[320px] overflow-auto p-1 scrollbar-thin">
+      <Command
+        label="Values"
+        loop
+        ref={root}
+        className="outline-none"
+        {...(currentIndex >= 0 && {
+          defaultValue: itemValue(choices[currentIndex]!, currentIndex),
+        })}
+        {...moved.props}
+      >
+        {input && (
+          <Command.Input
+            autoFocus
+            value={search}
+            onValueChange={setSearch}
+            placeholder={typable ? 'Type a value' : 'Find'}
+            className="h-9 w-full border-b border-line bg-transparent px-3 text-ui outline-none placeholder:text-faint"
+          />
+        )}
+        <Command.List ref={list} className="max-h-[320px] overflow-auto p-1 scrollbar-thin">
           {literal && (
-            <Command.Group heading="Value" className={HEADING} forceMount>
+            <Command.Group heading="Value" className={GROUP} forceMount>
               <Command.Item
                 forceMount
                 value={`literal ${search}`}
                 onSelect={() => choose(literal)}
                 className={ITEM}
+                data-moved
               >
                 <span className="font-mono">
                   {typeof literal.literal === 'string'
@@ -294,15 +379,16 @@ export function FieldPicker({
             None
           </Command.Empty>
           {groups.map((group) => (
-            <Command.Group key={group} heading={group} className={HEADING}>
-              {choices
-                .filter((choice) => choice.group === group)
-                .map((choice, i) => (
+            <Command.Group key={group} heading={group} className={GROUP}>
+              {choices.map((choice, i) =>
+                choice.group !== group ? null : (
                   <Command.Item
                     key={i}
-                    value={`${group} ${choice.label} ${choice.hint ?? ''} ${i}`}
+                    value={itemValue(choice, i)}
                     onSelect={() => choose(choice.value)}
-                    className={ITEM}
+                    className={cn(ITEM, choice.current && CURRENT_ITEM)}
+                    data-moved={moved.moved || search !== ''}
+                    data-current={choice.current}
                   >
                     <span className="min-w-0 flex-1 truncate">{choice.label}</span>
                     {choice.hint && (
@@ -312,7 +398,8 @@ export function FieldPicker({
                     )}
                     {choice.current && <Check className="size-3.5 shrink-0 text-muted" />}
                   </Command.Item>
-                ))}
+                ),
+              )}
             </Command.Group>
           ))}
         </Command.List>
@@ -544,6 +631,12 @@ export function AddActMenu({
   readonly onClose: () => void;
 }): ReactElement {
   const editor = useEditor();
+  const moved = useMoved();
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => root.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const add = (kind: (typeof ADDABLE)[number]) => {
     onClose();
     const act = newAct(kind, outline, owner, after);
@@ -562,12 +655,7 @@ export function AddActMenu({
   };
   return (
     <At spot={spot} onClose={onClose} className="w-[180px] p-0">
-      <Command label="Add an act" loop>
-        <Command.Input
-          autoFocus
-          placeholder="Add"
-          className="h-8 w-full border-b border-line bg-transparent px-3 text-ui outline-none placeholder:text-faint"
-        />
+      <Command label="Add an act" loop ref={root} className="outline-none" {...moved.props}>
         <Command.List className="max-h-[300px] overflow-auto p-1 scrollbar-thin">
           {ADDABLE.map((kind) => (
             <Command.Item
@@ -575,6 +663,7 @@ export function AddActMenu({
               value={`${kindWord(kind)} ${kind}`}
               onSelect={() => add(kind)}
               className={ITEM}
+              data-moved={moved.moved}
             >
               <span className="text-small">{kindWord(kind)}</span>
             </Command.Item>

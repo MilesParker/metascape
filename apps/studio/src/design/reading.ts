@@ -3,7 +3,7 @@
 // How an act reads in the graph: its fields in reading order, as code would
 // put them (`Status ← Exposed`, `Transmission Draw < Contact Transmission
 // Probability`), each naming the element it refers to.
-import type { FlowNode, Input, Value } from '@metascape/spec';
+import type { Cardinality, FlowNode, Input, Value } from '@metascape/spec';
 import {
   actKey,
   agentKey,
@@ -30,7 +30,7 @@ export type FieldType =
 
 /** What a field holds, which decides the values offered for it. */
 export type SlotRole =
-  'attribute' | 'value' | 'function' | 'agent' | 'space' | 'selection' | 'label';
+  'attribute' | 'value' | 'function' | 'agent' | 'space' | 'selection' | 'take' | 'label';
 
 /** Where a field is in its act: the act's field (and the item of a list), and what fits there. */
 export interface Slot {
@@ -40,6 +40,17 @@ export interface Slot {
 }
 
 const slot = (field: string, role: SlotRole, index?: number): Slot => ({ field, role, index });
+
+/** What a select's `take` says, as its field's tooltip. */
+export const TAKE_TITLES: Readonly<Record<Cardinality, string>> = {
+  one: 'Take · one agent of the set, at random',
+  all: 'Take · every agent of the set',
+  nearest: 'Take · the nearest agent of the set',
+  minimize: 'Take · the agent of the set with the least value',
+  maximize: 'Take · the agent of the set with the greatest value',
+  draw: 'Take · a number of draws from the set, with replacement',
+  sample: 'Take · a number of different agents of the set',
+};
 
 export type Token =
   | {
@@ -402,8 +413,25 @@ export class ActReader {
           if (act.pick !== undefined) word(`pick ${act.pick}`);
         }
         break;
-      case 'select':
+      case 'select': {
         noteChecked = false;
+        // A select is named in its block, in its colour.
+        note = act.label ?? node.id;
+        // How many of the set flow on, first: "one Individual in City".
+        const cardinality = node.selection?.cardinality ?? 'one';
+        push(
+          ...at(slot('take', 'take'), [
+            {
+              kind: 'field',
+              type: 'option',
+              text: cardinality,
+              element: undefined,
+              selection: undefined,
+              of: undefined,
+              title: TAKE_TITLES[cardinality],
+            },
+          ]),
+        );
         if (act.agent) push(...agent('agent', act.agent));
         else word('location');
         if (act.space) {
@@ -411,8 +439,12 @@ export class ActReader {
           push(...space('space', act.space));
         }
         break;
+      }
       case 'create':
       case 'load':
+        // What it makes is a selection: named in its block, in its colour.
+        noteChecked = false;
+        note = act.label ?? node.id;
         if (act.agentCount) push(...value('agentCount', act.agentCount));
         push(...agent('agent', act.agent));
         if (act.space) {

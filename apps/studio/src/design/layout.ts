@@ -5,26 +5,23 @@
 // keeps free the lanes it fans out to, a join the lanes that feed it, and a
 // line to a join runs straight down a lane kept free for it. An act that fans
 // out is centred over the first and last of what it fans out to, as in a
-// tree; a chain runs straight down. Deterministic, with the model's own order
-// of acts (and of each act's targets) breaking ties.
+// tree; a chain runs straight down, and a join under the act whose fan-out it
+// closes. Deterministic, with the model's own order
+// of acts (and of each act's targets) breaking ties. While a graph is being
+// edited, what is still in it stays where it was drawn.
 import type { FlowGraph, FlowNode } from '@metascape/spec';
 
 export const LANE_W = 320;
 export const BLOCK_W = 296;
 export const MARGIN = 28;
-/** The least gap between rows, which holds the choice marks of selection scopes. */
+/** The least gap between rows. */
 const GAP_MIN = 36;
 const TRACK_H = 8;
 const TRACK_PAD = 12;
 /** The least distance between two tracks' lines on one level. */
 const TRACK_SEP = 12;
-/** From a block's bottom to the first track below its choice mark. */
-const MARK_H = 28;
-/** A scope's box as the graph draws it: room for its label above its first block, and below its last. */
-const SCOPE_TOP = 22;
-const SCOPE_BOTTOM = 10;
-/** A scope's box beyond its blocks at the sides, which a line passing it keeps clear of. */
-const SCOPE_SIDE = 10;
+/** How far a line passing a block keeps clear of its sides. */
+const SIDE = 10;
 
 export interface PlacedAct {
   readonly node: FlowNode;
@@ -32,6 +29,8 @@ export interface PlacedAct {
   /** The first and last lanes the act keeps free; its block is within them. */
   readonly lo: number;
   readonly hi: number;
+  /** Its block's lane: a half lane when centred. */
+  readonly at: number;
   readonly x: number;
   readonly y: number;
   readonly w: number;
@@ -52,6 +51,14 @@ export interface ActLayout {
   readonly height: number;
   readonly rows: number;
   readonly lanes: number;
+  /** The lane kept for each line past rows between, by `from>to` act ids. */
+  readonly exits: ReadonlyMap<string, number>;
+}
+
+/** Where a graph was drawn: each act's row and lane, and each long line's lane, by act ids. */
+export interface LayoutMemory {
+  readonly acts: ReadonlyMap<string, { readonly row: number; readonly at: number }>;
+  readonly exits: ReadonlyMap<string, number>;
 }
 
 type Item =
@@ -74,25 +81,32 @@ const shift = (items: readonly Item[], by: number): Item[] =>
 
 function cells(item: Item): string[] {
   const found: string[] = [];
+  // A block or line half a lane over takes both lanes it is between.
   if (item.kind === 'act') {
-    for (let lane = item.lo; lane <= item.hi; lane++) found.push(`${item.row},${lane}`);
+    for (let lane = Math.floor(item.lo); lane <= Math.ceil(item.hi); lane++)
+      found.push(`${item.row},${lane}`);
   } else {
-    for (let row = item.r0; row <= item.r1; row++) found.push(`${row},${item.lane}`);
+    for (let row = item.r0; row <= item.r1; row++)
+      for (let lane = Math.floor(item.lane); lane <= Math.ceil(item.lane); lane++)
+        found.push(`${row},${lane}`);
   }
   return found;
 }
 
 /**
  * Lays out the graph of the root act `rootId`; `heightOf` gives an act's block
- * height at a width.
+ * height at a width. Given where the graph was drawn before, `memory`, what is
+ * still in it stays where it was.
  */
 export function layoutActs(
   graph: FlowGraph,
   rootId: string,
   heightOf: (node: FlowNode, width: number) => number,
+  memory?: LayoutMemory,
 ): ActLayout {
   const root = graph.nodes.get(rootId);
-  if (!root) return { acts: new Map(), lines: [], width: 0, height: 0, rows: 0, lanes: 0 };
+  if (!root)
+    return { acts: new Map(), lines: [], width: 0, height: 0, rows: 0, lanes: 0, exits: new Map() };
 
   // The acts the root's flows reach, in the order flows run.
   const reached = new Set<FlowNode>();
@@ -184,6 +198,7 @@ export function layoutActs(
       hi = Math.max(...fanned.map((f) => f.hi));
     }
     items.push({ kind: 'act', node, row: row.get(node)!, lo, hi, at });
+    const at0 = at;
     let width = Math.max(1, cursor);
 
     // Joins closed below this act, upstream first: each keeps free the lanes that feed it.
@@ -206,7 +221,15 @@ export function layoutActs(
             ? { ...item, lo: Math.min(item.lo, hullLo), hi: Math.max(item.hi, hullHi) }
             : item,
         );
+      // A join lines up under the act whose fan-out it closes, where nothing is in the way.
+      const joinAt = block.items.find(
+        (item): item is Extract<Item, { kind: 'act' }> => item.kind === 'act' && item.node === join,
+      )!.at;
       let chosen: Item[] | undefined;
+      for (const widen of [true, false]) {
+        const candidate = at(at0 - joinAt, widen);
+        if (!chosen && fits(candidate)) chosen = candidate;
+      }
       for (const widen of [true, false]) {
         for (let x = hullLo; x <= width + block.width && !chosen; x++) {
           const candidate = at(x, widen);
@@ -217,21 +240,94 @@ export function layoutActs(
       chosen ??= at(width, false);
       items.push(...chosen);
       for (const item of chosen) {
-        width = Math.max(width, (item.kind === 'act' ? item.hi : item.lane) + 1);
+        width = Math.max(width, Math.ceil(item.kind === 'act' ? item.hi : item.lane) + 1);
       }
     }
     return { items, width };
   };
 
-  const { items, width: lanes } = place(root);
+  const placed = place(root);
+  let lanes = placed.width;
+  const spans = new Map<FlowNode, { lo: number; hi: number; at: number }>();
+  for (const item of placed.items) if (item.kind === 'act') spans.set(item.node, item);
+  const exitLane = new Map<string, number>();
+  for (const item of placed.items)
+    if (item.kind === 'exit') exitLane.set(`${item.from.id}>${item.to.id}`, item.lane);
+
+  // Where the graph was drawn before, the acts still in it stay where they
+  // were: an act moves down only when an act now above it is at or below it,
+  // and aside only when another block is in its place. A new act goes where
+  // this layout would put it beside its first source, or the nearest free place.
+  if (memory && ordered.some((node) => memory.acts.has(node.id))) {
+    const fresh = new Map([...spans].map(([node, span]) => [node, span.at]));
+    for (const node of ordered) {
+      const sources = sourcesOf(node);
+      const least = sources.length === 0 ? 0 : Math.max(...sources.map((s) => row.get(s)! + 1));
+      row.set(node, Math.max(least, memory.acts.get(node.id)?.row ?? 0));
+    }
+    // Blocks in a row a lane apart do not touch; a line keeps half a lane from a block's lane.
+    const blocks = new Map<number, number[]>();
+    const inRow = (r: number) => blocks.get(r) ?? [];
+    const moved = (node: FlowNode) => memory.acts.get(node.id)?.row !== row.get(node);
+    const rowCount = Math.max(...ordered.map((node) => row.get(node)!)) + 1;
+    for (let r = 0; r < rowCount; r++) {
+      const here = ordered.filter((node) => row.get(node) === r);
+      const kept = here
+        .filter((node) => memory.acts.has(node.id))
+        .sort(
+          (a, b) =>
+            Number(moved(a)) - Number(moved(b)) ||
+            memory.acts.get(a.id)!.at - memory.acts.get(b.id)!.at,
+        );
+      for (const node of [...kept, ...here.filter((node) => !memory.acts.has(node.id))]) {
+        const source = sourcesOf(node)[0];
+        const want = Math.max(
+          0,
+          memory.acts.get(node.id)?.at ??
+            (source
+              ? spans.get(source)!.at + fresh.get(node)! - fresh.get(source)!
+              : fresh.get(node)!),
+        );
+        const free = (at: number) =>
+          at >= 0 && inRow(r).every((other) => Math.abs(other - at) >= 1);
+        let at = want;
+        for (let k = 1; !free(at); k++) at = free(want + k / 2) ? want + k / 2 : want - k / 2;
+        blocks.set(r, [...inRow(r), at]);
+        spans.set(node, { lo: Math.floor(at), hi: Math.ceil(at), at });
+      }
+    }
+    // A line past rows between keeps the lane it had where that is still clear, or takes the nearest clear one.
+    exitLane.clear();
+    const runsAt = new Map<number, { r0: number; r1: number }[]>();
+    const long = ordered.flatMap((from) =>
+      targetsOf(from)
+        .filter((to) => row.get(to)! > row.get(from)! + 1)
+        .map((to) => ({ from, to, key: `${from.id}>${to.id}` })),
+    );
+    long.sort((a, b) => Number(!memory.exits.has(a.key)) - Number(!memory.exits.has(b.key)));
+    const maxLane = () =>
+      Math.max(...[...spans.values()].map((span) => Math.ceil(span.at)), ...exitLane.values());
+    for (const { from, to, key } of long) {
+      const r0 = row.get(from)! + 1;
+      const r1 = row.get(to)! - 1;
+      const clear = (lane: number) => {
+        if (lane < 0) return false;
+        for (let r = r0; r <= r1; r++)
+          if (inRow(r).some((at) => Math.abs(at - lane) <= 0.5)) return false;
+        return (runsAt.get(lane) ?? []).every((run) => run.r1 < r0 || run.r0 > r1);
+      };
+      const near = Math.round(spans.get(to)!.at);
+      const candidates = [memory.exits.get(key) ?? near, near];
+      for (let k = 1; k <= maxLane() + 2; k++) candidates.push(near + k, near - k);
+      const lane = candidates.find(clear) ?? maxLane() + 1;
+      runsAt.set(lane, [...(runsAt.get(lane) ?? []), { r0, r1 }]);
+      exitLane.set(key, lane);
+    }
+    lanes = maxLane() + 1;
+  }
 
   // Rows and gaps in pixels. Every block is one lane wide, where its act was
   // placed; lines leave it at its bottom centre and enter at its top centre.
-  const spans = new Map<FlowNode, { lo: number; hi: number; at: number }>();
-  for (const item of items) if (item.kind === 'act') spans.set(item.node, item);
-  const exitLane = new Map<string, number>();
-  for (const item of items)
-    if (item.kind === 'exit') exitLane.set(`${item.from.id}>${item.to.id}`, item.lane);
   const center = (lane: number) => MARGIN + lane * LANE_W + BLOCK_W / 2;
   const heights = new Map<FlowNode, number>();
   for (const node of ordered) heights.set(node, heightOf(node, BLOCK_W));
@@ -260,19 +356,6 @@ export function layoutActs(
     readonly turns: Turn[];
   }
   const left = (node: FlowNode) => MARGIN + spans.get(node)!.at * LANE_W;
-  const scopes = ordered.flatMap((node) => {
-    if (node.role !== 'select') return [];
-    const members = [node];
-    if (members.length === 0 || members[0] !== node) return [];
-    return [
-      {
-        r0: Math.min(...members.map((m) => row.get(m)!)),
-        r1: Math.max(...members.map((m) => row.get(m)!)),
-        x0: Math.min(...members.map(left)) - SCOPE_SIDE,
-        x1: Math.max(...members.map(left)) + BLOCK_W + SCOPE_SIDE,
-      },
-    ];
-  });
   // The lines down through rows between, each at its x over rows r0 to r1: kept apart.
   const runs = [...exitLane.entries()].map(([key, lane]) => {
     const [fromId, toId] = key.split('>');
@@ -280,16 +363,12 @@ export function layoutActs(
     const to = ordered.find((node) => node.id === toId)!;
     return { key, x: center(lane), r0: row.get(from)!, r1: row.get(to)! };
   });
-  /** Whether a line at `x` from row r0 down to row r1 passes no block or scope in the rows between. */
+  /** Whether a line at `x` from row r0 down to row r1 passes no block in the rows between. */
   const clear = (key: string, x: number, r0: number, r1: number): boolean =>
     ordered.every((node) => {
       const r = row.get(node)!;
-      return (
-        r <= r0 || r >= r1 || x <= left(node) - SCOPE_SIDE || x >= left(node) + BLOCK_W + SCOPE_SIDE
-      );
-    }) &&
-    scopes.every((scope) => scope.r1 <= r0 || scope.r0 >= r1 || x <= scope.x0 || x >= scope.x1) &&
-    runs.every((run) => run.key === key || run.x !== x || run.r1 <= r0 || run.r0 >= r1);
+      return r <= r0 || r >= r1 || x <= left(node) - SIDE || x >= left(node) + BLOCK_W + SIDE;
+    }) && runs.every((run) => run.key === key || run.x !== x || run.r1 <= r0 || run.r0 >= r1);
   const routes: Route[] = [];
   for (const from of ordered) {
     for (const to of targetsOf(from)) {
@@ -396,16 +475,11 @@ export function layoutActs(
     const r = row.get(node)!;
     rowHeight[r] = Math.max(rowHeight[r]!, heights.get(node)!);
   }
-  // Tracks keep clear of scope boxes and of the choice marks on lines leaving a region.
-  const scoped = (node: FlowNode) => node.role === 'select' || node.role === 'create';
-  const marked = (node: FlowNode) => node.role === 'select' && targetsOf(node).length > 0;
   const trackTop = new Array<number>(rows).fill(TRACK_PAD);
   const trackBottom = new Array<number>(rows).fill(TRACK_PAD);
   for (const node of ordered) {
     const r = row.get(node)!;
-    const below = marked(node) ? MARK_H : scoped(node) ? SCOPE_BOTTOM + TRACK_PAD : TRACK_PAD;
-    trackTop[r] = Math.max(trackTop[r]!, heights.get(node)! - rowHeight[r]! + below);
-    if (r > 0 && scoped(node)) trackBottom[r - 1] = SCOPE_TOP + TRACK_PAD;
+    trackTop[r] = Math.max(trackTop[r]!, heights.get(node)! - rowHeight[r]! + TRACK_PAD);
   }
   // A gap without tracks keeps the same room above and below.
   const gapHeight = trackCount.map((count, r) =>
@@ -431,6 +505,7 @@ export function layoutActs(
       row: r,
       lo: span.lo,
       hi: span.hi,
+      at: span.at,
       x: MARGIN + span.at * LANE_W,
       y: rowTop[r]!,
       w: BLOCK_W,
@@ -457,5 +532,35 @@ export function layoutActs(
     height,
     rows,
     lanes,
+    exits: exitLane,
   };
+}
+
+/**
+ * A rule's graph as drawn since it was opened: each layout starts from where
+ * the last left its acts, so an edit keeps the graph's shape, and an act taken
+ * out and put back returns to its place. Another rule starts afresh.
+ */
+export class Drawing {
+  #key: string | undefined;
+  #acts = new Map<string, { readonly row: number; readonly at: number }>();
+  #exits = new Map<string, number>();
+
+  lay(
+    graph: FlowGraph,
+    key: string,
+    rootId: string,
+    heightOf: (node: FlowNode, width: number) => number,
+  ): ActLayout {
+    if (key !== this.#key) {
+      this.#key = key;
+      this.#acts = new Map();
+      this.#exits = new Map();
+    }
+    const laid = layoutActs(graph, rootId, heightOf, { acts: this.#acts, exits: this.#exits });
+    for (const placed of laid.acts.values())
+      this.#acts.set(placed.node.id, { row: placed.row, at: placed.at });
+    for (const [line, lane] of laid.exits) this.#exits.set(line, lane);
+    return laid;
+  }
 }

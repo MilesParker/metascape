@@ -3,7 +3,9 @@
 // What each item of a model is related to, for highlighting: the elements an
 // act refers to, and the acts that refer to an element.
 import type { FlowNode } from '@metascape/spec';
+import type { ModelEditor, Step } from './editor';
 import { actKey, parseActKey, type ActOwner, type ElementKey, type ModelOutline } from './outline';
+import { actPath, actsPath } from './paths';
 import { ActReader, type Reading } from './reading';
 
 /** The acts a root act's flows reach, the root first. */
@@ -78,4 +80,85 @@ export class ModelReadings {
     for (const [rootKey, refs] of this.refsOfRoot) if (refs.has(selection)) related.add(rootKey);
     return related;
   }
+}
+
+/**
+ * The edits that remove an act. A root act takes with it the acts no other
+ * root act's flow reaches; another act's sources are joined to the targets
+ * that only it led to, so that a chain stays a chain.
+ */
+export function removeActSteps(
+  editor: ModelEditor | undefined,
+  outline: ModelOutline,
+  owner: ActOwner,
+  node: FlowNode,
+): Step[] {
+  const acts = actsPath(owner.key);
+  const path = actPath(owner.key, node.id);
+  // An override is not removed: its removal brings back what is below.
+  if (editor?.overridden(path)) return [{ kind: 'removeOverride', path }];
+  if (node.role === 'root') {
+    const others = new Set(
+      outline
+        .rootActs(owner)
+        .filter((id) => id !== node.id)
+        .flatMap((id) => reachedFrom(owner, id)),
+    );
+    // What the level takes from below stays.
+    return reachedFrom(owner, node.id)
+      .filter((n) => !others.has(n))
+      .filter((n) => n === node || !editor?.locked(actPath(owner.key, n.id)))
+      .map((n) => ({ kind: 'removeAct', acts, act: n.id }));
+  }
+  const steps: Step[] = [{ kind: 'removeAct', acts, act: node.id }];
+  for (const target of node.targets) {
+    if (target.sources.length !== 1) continue;
+    for (const source of node.sources)
+      steps.push({ optional: { kind: 'connect', acts, from: source.id, to: target.id } });
+  }
+  return steps;
+}
+
+/**
+ * The acts of a root act's graph that removing `node` takes out of it, `node`
+ * among them: those no longer reached from the root once the removal is made,
+ * or no longer in the model. Worked out on the model as the removal would leave
+ * it, without making it.
+ */
+export function removedWith(
+  editor: ModelEditor,
+  outline: ModelOutline,
+  owner: ActOwner,
+  rootId: string,
+  node: FlowNode,
+): Set<string> {
+  const shown = reachedFrom(owner, rootId);
+  const model = editor.preview(...removeActSteps(editor, outline, owner, node));
+  if (model === undefined) return new Set([node.id]);
+  const actAt = (ref: string): Record<string, unknown> | undefined => {
+    let at: unknown = model;
+    for (const key of actPath(owner.key, ref).split('.'))
+      at = typeof at === 'object' && at !== null ? (at as Record<string, unknown>)[key] : undefined;
+    return typeof at === 'object' && at !== null ? (at as Record<string, unknown>) : undefined;
+  };
+  const reached = new Set<string>();
+  const visit = (ref: string) => {
+    if (reached.has(ref)) return;
+    const act = actAt(ref);
+    if (!act) return;
+    reached.add(ref);
+    const targets = act['targets'];
+    if (Array.isArray(targets)) for (const target of targets) visit(String(target));
+  };
+  visit(rootId);
+  const gone = shown.filter((n) => !reached.has(n.id) && (n.id !== rootId || !actAt(n.id)));
+  // A rule removed takes what only it reaches; what another rule reaches stays in the model.
+  if (node.id === rootId)
+    return new Set(
+      gone
+        .filter((n) => !actAt(n.id))
+        .map((n) => n.id)
+        .concat(rootId),
+    );
+  return new Set(gone.map((n) => n.id));
 }

@@ -5,7 +5,7 @@
 // measured by the browser, so that a block's lines and height are known before
 // it is drawn and the same rule always lays out the same way.
 import { BLOCK_W } from './layout';
-import type { FieldType, Reading, Token } from './reading';
+import type { Reading, Token } from './reading';
 
 export const PAD_X = 8;
 export const PAD_Y = 6;
@@ -13,14 +13,10 @@ export const HEADER_H = 20;
 export const NOTE_H = 16;
 export const LINE_H = 26;
 export const FIELD_H = 22;
-/** A reference's padding, left and right together. */
+/** A field's padding, left and right together. */
 const REFERENCE_PAD = 12;
-/** The least width of a reference, so that a short name is still a target. */
+/** The least width of a field, so that a short one (`0`) is still a target. */
 const REFERENCE_MIN = 30;
-/** A value's padding, left and right together: room for its hover. */
-const VALUE_PAD = 4;
-/** The least width of a value, so that `0` is still a target. */
-const VALUE_MIN = 14;
 /** The widest the label of the selection a field reads from may be. */
 const OF_MAX = 96;
 const GAP = 4;
@@ -28,13 +24,6 @@ const GAP = 4;
 export const innerWidth = (w: number): number => w - 2 - 2 * PAD_X;
 /** Inside a block one lane wide. */
 export const INNER_W = innerWidth(BLOCK_W);
-
-/**
- * Whether a field names a model element. Every reference takes one form, a
- * faint fill; values (options, literals, constants) and functions are text.
- */
-export const isReference = (type: FieldType): boolean =>
-  type !== 'option' && type !== 'literal' && type !== 'constant' && type !== 'function';
 
 /**
  * Advance widths of IBM Plex Sans, semi-condensed, regular, in thousandths of
@@ -89,8 +78,8 @@ export function ofWidth(token: Extract<Token, { kind: 'field' }>): number {
 export function tokenWidth(token: Token): number {
   switch (token.kind) {
     case 'field': {
-      const text = sansWidth(token.text);
-      if (!isReference(token.type)) return Math.min(INNER_W, Math.max(VALUE_MIN, text + VALUE_PAD));
+      // A selection is named in semibold, a little wider than the regular measured.
+      const text = sansWidth(token.text) * (token.type === 'selection' ? 1.07 : 1);
       const of = token.of === undefined ? 0 : ofWidth(token) + 5;
       const edge = token.type === 'evaluate' ? 3 : 0;
       return Math.min(INNER_W, Math.max(REFERENCE_MIN, text + of + REFERENCE_PAD + edge));
