@@ -7,6 +7,7 @@
 // they name.
 import {
   applyEdit,
+  isMotionAttribute,
   lockOf,
   MODEL_OVERLAY,
   openModel,
@@ -219,9 +220,18 @@ export class ModelEditor {
     return !this.locked(path) && !this.overridden(path);
   }
 
-  /** Whether a path is locked: taken from a level below. */
+  /** Whether a path is locked: taken from a level below, or built in. */
   locked(path: string): boolean {
-    return lockOf(this.open, path) !== undefined;
+    return this.builtIn(path) || lockOf(this.open, path) !== undefined;
+  }
+
+  /**
+   * Whether a path is of an attribute an agent in a continuous space has built in (its heading
+   * and velocity), or within one: no file holds it, so it is not changed or removed here.
+   */
+  builtIn(path: string): boolean {
+    const match = /^(.*\.attributes\.([^.]+))(\..*)?$/.exec(path);
+    return match !== null && isMotionAttribute(match[2]!) && !this.open.origins.has(match[1]!);
   }
 
   /** Whether a path is locked from a base, not a parent type, so that it can be overridden alone. */

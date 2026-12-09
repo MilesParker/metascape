@@ -10,6 +10,7 @@ import {
   type Agent,
   type Attribute,
   type AttributeType,
+  type ScalarType,
   type BorderRuleSetting,
   type Cardinality,
   type Choice,
@@ -71,7 +72,7 @@ const named = {
 };
 const namedSchema: z.ZodType<Named> = z.strictObject(named);
 
-const attributeType: z.ZodType<AttributeType> = z.enum(['boolean', 'integer', 'real', 'symbol']);
+const scalarType: z.ZodType<ScalarType> = z.enum(['boolean', 'integer', 'real', 'symbol']);
 const literalValue = z.union([z.boolean(), z.number(), z.string()]);
 const shapeType: z.ZodType<ShapeType> = z.enum(['point', 'line', 'polygon']);
 
@@ -93,7 +94,13 @@ const stateOption: z.ZodType<StateOption> = namedSchema;
 const attribute: z.ZodType<Attribute> = z.discriminatedUnion('type', [
   z.strictObject({
     ...attributeBase,
-    type: z.enum(['boolean', 'integer', 'real', 'symbol']),
+    type: z.enum([
+      'boolean',
+      'integer',
+      'real',
+      'symbol',
+      'vector2D',
+    ]) satisfies z.ZodType<AttributeType>,
     default: z.union([literalValue, z.array(literalValue)]).optional(),
     size: z.union([z.number().int().min(1), attributeRef]).optional(),
     itemLabels: z.array(z.string()).optional(),
@@ -159,7 +166,7 @@ const value: z.ZodType<Value> = z.union([
   z.strictObject({ option: optionRef }),
   z.strictObject({ evaluate: path }),
   z.strictObject({ constant: id }),
-  z.strictObject({ literal: literalValue, type: attributeType.optional() }),
+  z.strictObject({ literal: literalValue, type: scalarType.optional() }),
 ]);
 
 const input: z.ZodType<Input> = z.union([
@@ -362,6 +369,7 @@ const prototypeType: z.ZodType<PrototypeType> = z.enum([
   'integer',
   'real',
   'symbol',
+  'vector2D',
   'numeric',
   'generic',
   'vector',
@@ -389,6 +397,9 @@ const libraryFunction: z.ZodType<LibraryFunction> = z.strictObject({
   symbol: z.string().optional(),
   aggregate: z.boolean().optional(),
   get ofVector() {
+    return libraryFunction.optional();
+  },
+  get ofVector2D() {
     return libraryFunction.optional();
   },
 });

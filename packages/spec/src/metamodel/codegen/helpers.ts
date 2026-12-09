@@ -19,8 +19,10 @@ import {
   leave,
   link,
   linksOf,
+  displacementOf,
   locate,
   move,
+  moveOn,
   nearestCells,
   drawFrom,
   sampleFrom,
@@ -29,7 +31,7 @@ import {
   searchOrigin,
   spaceAround,
 } from '../flows';
-import type { Argument, Datum, SpatialTerm } from '../functions';
+import { Vector2D, type Argument, type Datum, type SpatialTerm } from '../functions';
 import type { AgentInfo, AttributeInfo, OwnerInfo, SpaceInfo } from '../model-index';
 import { instancesOf, isHolder, NoAgentTaken, type Holder, type RunState } from '../runtime';
 
@@ -102,6 +104,8 @@ function spatialValue(
   switch (term) {
     case 'distance':
       return origin && space ? (space.distance(origin, bound) ?? 0) : 0;
+    case 'displacement':
+      return origin && space ? displacementOf(space, origin, bound) : Vector2D.ZERO;
     case 'neighbor':
       return isNeighbor(space, origin, from, false, bound);
     case 'here':
@@ -170,6 +174,7 @@ export const HELPERS = Object.freeze({
   populationOf,
   spatialValue,
   move,
+  moveOn,
   leave,
   die,
   link,

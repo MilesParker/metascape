@@ -51,6 +51,7 @@ import {
   type InputInfo,
   type SpatialTerm,
   type ValueType,
+  Vector2D,
 } from './functions';
 import {
   analyseFlows,
@@ -102,6 +103,8 @@ export interface FunctionEntry {
   readonly impl: FunctionImplementation;
   /** What an aggregate is given a vector: the library function's `ofVector`, with its implementation. */
   readonly ofVector?: FunctionEntry | undefined;
+  /** What the function is given a 2D vector: the library function's `ofVector2D`, with its implementation. */
+  readonly ofVector2D?: FunctionEntry | undefined;
 }
 
 /** A selection bound to an agent, with what its path has computed. */
@@ -888,9 +891,12 @@ export class Behaviour {
   entryOf(functionId: string, inputs: readonly Input[]): FunctionEntry | undefined {
     const entry = this.functions.get(functionId);
     const first = inputs[0];
-    if (entry?.ofVector === undefined || first === undefined) return entry;
-    const vector = 'multiValue' in first || isVectorType(this.#valueType(first));
-    return vector ? entry.ofVector : entry;
+    if (entry === undefined || first === undefined) return entry;
+    if (entry.ofVector === undefined && entry.ofVector2D === undefined) return entry;
+    if ('multiValue' in first) return entry.ofVector ?? entry;
+    const type = this.#valueType(first);
+    if (entry.ofVector2D !== undefined && type === 'vector2D') return entry.ofVector2D;
+    return entry.ofVector !== undefined && isVectorType(type) ? entry.ofVector : entry;
   }
 
   /**
@@ -1253,6 +1259,14 @@ export class Behaviour {
           const { space } = envOf(frame);
           const at = locate(space, this.agentOf(frame, selection.id));
           return at instanceof LocatedAgent ? (term === 'locationX' ? at.x : at.y) : 0;
+        };
+      case 'displacement':
+        return (frame) => {
+          const env = envOf(frame);
+          const bound = this.agentOf(frame, selection.id);
+          return env.origin && env.space
+            ? displacementOf(env.space, env.origin, bound)
+            : Vector2D.ZERO;
         };
       case 'location2D':
         return (frame) =>
@@ -1633,6 +1647,12 @@ export class Behaviour {
         const distance = act.distance ? this.#value(act.distance, act.selected) : undefined;
         const toward = act.step === 'toward';
         const away = act.step === 'away';
+        if (!act.destination && !heading) {
+          return (frame) => {
+            moveOn(this.agentOf(frame, act.selected), frame.state);
+            this.#emit(node, frame);
+          };
+        }
         return (frame) => {
           const destination = act.destination ? frame.find(act.destination) : undefined;
           if (destination || heading) {
@@ -1841,6 +1861,29 @@ export function link(
 }
 
 /**
+ * Moves an agent in a continuous space along its own heading by its own velocity, its built-in
+ * `heading` and `velocity` attributes, as Ascape's `MomentumAgent.movement`.
+ */
+export function moveOn(mover: Agent, state: RunState): void {
+  if (!mover.alive || !(mover instanceof InterpAgent) || !mover.info.continuous) return;
+  const heading = mover.info.attribute.get('heading');
+  const velocity = mover.info.attribute.get('velocity');
+  if (!heading || !velocity) return;
+  const along = num(state.read(mover, heading));
+  move(mover, undefined, false, false, state, along, num(state.read(mover, velocity)));
+}
+
+/**
+ * The 2D vector from one agent to another in a space: the shorter way round on a periodic
+ * continuous space; the vector of length 0 where the space has no positions.
+ */
+export function displacementOf(space: SpaceInstance, from: Agent, to: Agent): Vector2D {
+  return space instanceof ContinuousInstance
+    ? (space.displacement(from, to) ?? Vector2D.ZERO)
+    : Vector2D.ZERO;
+}
+
+/**
  * Moves an agent to the agent or cell bound by a destination selection,
  * toward or away from it if the exit that chose it says so; or, in a
  * continuous space, `distance` along a `heading` (a step toward or away is
@@ -1922,7 +1965,11 @@ export function indexFunctions(
         fn.ofVector !== undefined && impl.kind === 'aggregate' && impl.ofVector !== undefined
           ? { fn: fn.ofVector, impl: impl.ofVector }
           : undefined;
-      found.set(id, { fn, impl, ofVector: vector });
+      const vector2D =
+        fn.ofVector2D !== undefined && impl.kind !== 'spatial' && impl.ofVector2D !== undefined
+          ? { fn: fn.ofVector2D, impl: impl.ofVector2D }
+          : undefined;
+      found.set(id, { fn, impl, ofVector: vector, ofVector2D: vector2D });
     }
     for (const sub of Object.values(lib.subs ?? {})) visit(sub as typeof library);
   };

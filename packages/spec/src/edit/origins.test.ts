@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { resolveModel, resolveModelWithOrigins } from '../metamodel/resolve';
+import { resolveModel, resolveModelWithOrigins, type Origins } from '../metamodel/resolve';
 
 const root = fileURLToPath(new URL('../../../../models/mscape/', import.meta.url));
 
@@ -32,6 +32,17 @@ function pathsOf(value: unknown, path = '', found = new Set<string>()): Set<stri
   return found;
 }
 
+/**
+ * Whether a path is of the attributes an agent in a continuous space has built in, which no
+ * file holds (unless one declares them), and so has no origin.
+ */
+const builtIn = (path: string, origins: Origins) =>
+  !origins.has(path) && /(^|\.)attributes(\.(heading|velocity)(\..*)?)?$/.test(path);
+
+/** The paths of a flat model that a file holds. */
+const written = (model: unknown, origins: Origins) =>
+  [...pathsOf(model)].filter((path) => !builtIn(path, origins)).sort();
+
 describe.each(files)('the origins of $name', ({ source, folder }) => {
   // An overlay's bases are in its suite's folder. (Plain files need none, and some of the AMP
   // suites have more than one file of the same ID.)
@@ -48,7 +59,7 @@ describe.each(files)('the origins of $name', ({ source, folder }) => {
   });
 
   it('are there for every path of the flat model, and no other', () => {
-    expect([...origins.keys()].sort()).toEqual([...pathsOf(model)].sort());
+    expect([...origins.keys()].sort()).toEqual(written(model, origins));
   });
 
   it('with the abstract types kept, are of the same model and those types', () => {
@@ -66,7 +77,7 @@ describe.each(files)('the origins of $name', ({ source, folder }) => {
     const flat = structuredClone(kept.model) as unknown as Record<string, unknown>;
     strip(flat, '');
     expect(flat).toEqual(model);
-    expect([...kept.origins.keys()].sort()).toEqual([...pathsOf(kept.model)].sort());
+    expect([...kept.origins.keys()].sort()).toEqual(written(kept.model, kept.origins));
     for (const at of abstract) expect(kept.origins.get(at)?.file).toBeDefined();
   });
 

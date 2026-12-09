@@ -23,6 +23,7 @@
 // Overlays are resolved first, on the files as written, and agent types after
 // that, on the merged result, so an overlay can replace an act of an agent type
 // that others inherit from and its children follow.
+import { withBuiltIns } from './built-ins';
 import { ModelFormatError, parseModel } from './schema';
 import type { Diagnostic, Model } from './types';
 import { MODEL_SCHEMA_VERSION } from './types';
@@ -249,7 +250,9 @@ export function isOverlay(source: unknown): boolean {
  * diagnostics name the overlay's file by its model ID (`file`) and the path.
  */
 export function resolveModel(source: unknown, options: ResolveOptions = {}): Model {
-  return parseModel(resolveTypes(clone(resolveOverlays(source, options, MODEL_OVERLAY))));
+  return withBuiltIns(
+    parseModel(resolveTypes(clone(resolveOverlays(source, options, MODEL_OVERLAY)))),
+  );
 }
 
 /**
@@ -274,7 +277,7 @@ export function resolveModelWithOrigins(
   for (const at of abstract) delete (pathIn(flat, at) as Plain)['abstract'];
   const model = parseModel(flat);
   for (const at of abstract) (pathIn(model, at) as Plain)['abstract'] = true;
-  return { model, origins };
+  return { model: withBuiltIns(model), origins };
 }
 
 function pathIn(root: unknown, path: string): unknown {

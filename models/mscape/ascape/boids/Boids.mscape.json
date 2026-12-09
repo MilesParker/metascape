@@ -176,18 +176,6 @@
           },
           "defaultOption": "red"
         },
-        "heading": {
-          "type": "real",
-          "label": "Heading",
-          "description": "The direction the boid is going, in radians.",
-          "default": 0
-        },
-        "velocity": {
-          "type": "real",
-          "label": "Velocity",
-          "description": "How far the boid moves each period.",
-          "default": 1
-        },
         "prioritySet": {
           "type": "boolean",
           "label": "Steered",
@@ -199,18 +187,6 @@
           "derived": true,
           "label": "Distance to nearest team-mate",
           "description": "How far the nearest team-mate is."
-        },
-        "headingCos": {
-          "type": "real",
-          "derived": true,
-          "label": "Heading cosine",
-          "description": "The cosine of the heading."
-        },
-        "headingSin": {
-          "type": "real",
-          "derived": true,
-          "label": "Heading sine",
-          "description": "The sine of the heading."
         }
       },
       "acts": {
@@ -220,6 +196,18 @@
           "description": "A boid starts on a random heading, at the initial velocity.",
           "targets": ["aim", "pace"]
         },
+        "aimRange": {
+          "kind": "evaluate",
+          "description": "A whole turn, in radians.",
+          "selected": "start",
+          "function": "toRadians",
+          "inputs": [
+            {
+              "literal": 360,
+              "type": "real"
+            }
+          ]
+        },
         "aim": {
           "kind": "evaluate",
           "description": "A heading drawn at random from a whole turn.",
@@ -227,8 +215,7 @@
           "function": "randomToLimit",
           "inputs": [
             {
-              "literal": 6.283185307179586,
-              "type": "real"
+              "evaluate": "aimRange"
             }
           ],
           "targets": ["keepAim"]
@@ -366,6 +353,18 @@
             }
           ]
         },
+        "avoidObstaclesHalfTurn": {
+          "kind": "evaluate",
+          "description": "Half a turn, in radians.",
+          "selected": "nearObstacle",
+          "function": "toRadians",
+          "inputs": [
+            {
+              "literal": 180,
+              "type": "real"
+            }
+          ]
+        },
         "avoidObstaclesAway": {
           "kind": "evaluate",
           "description": "The heading turned half a turn: straight away.",
@@ -376,8 +375,7 @@
               "evaluate": "avoidObstaclesAngle"
             },
             {
-              "literal": 3.141592653589793,
-              "type": "real"
+              "evaluate": "avoidObstaclesHalfTurn"
             }
           ]
         },
@@ -549,6 +547,18 @@
             }
           ]
         },
+        "avoidCollisionsHalfTurn": {
+          "kind": "evaluate",
+          "description": "Half a turn, in radians.",
+          "selected": "collider",
+          "function": "toRadians",
+          "inputs": [
+            {
+              "literal": 180,
+              "type": "real"
+            }
+          ]
+        },
         "avoidCollisionsAway": {
           "kind": "evaluate",
           "description": "The heading turned half a turn: straight away.",
@@ -559,8 +569,7 @@
               "evaluate": "avoidCollisionsAngle"
             },
             {
-              "literal": 3.141592653589793,
-              "type": "real"
+              "evaluate": "avoidCollisionsHalfTurn"
             }
           ]
         },
@@ -1089,14 +1098,7 @@
         "fly": {
           "kind": "move",
           "selected": "movement",
-          "heading": {
-            "attribute": "boid.heading",
-            "selected": "movement"
-          },
-          "distance": {
-            "attribute": "boid.velocity",
-            "selected": "movement"
-          }
+          "description": "Moves the boid along its heading, by its velocity, round the edge of the plane, as Ascape's MomentumAgent moves."
         },
         "deriveMateDistance": {
           "kind": "derive",
@@ -1134,54 +1136,22 @@
           "kind": "evaluate",
           "selected": "closestMate",
           "function": "distance"
-        },
-        "deriveCos": {
-          "kind": "derive",
-          "description": "The cosine of the heading.",
-          "attribute": "boid.headingCos",
-          "value": {
-            "evaluate": "cosOfHeading"
-          }
-        },
-        "cosOfHeading": {
-          "kind": "evaluate",
-          "selected": "deriveCos",
-          "function": "cos",
-          "inputs": [
-            {
-              "attribute": "boid.heading",
-              "selected": "deriveCos"
-            }
-          ]
-        },
-        "deriveSin": {
-          "kind": "derive",
-          "description": "The sine of the heading.",
-          "attribute": "boid.headingSin",
-          "value": {
-            "evaluate": "sinOfHeading"
-          }
-        },
-        "sinOfHeading": {
-          "kind": "evaluate",
-          "selected": "deriveSin",
-          "function": "sin",
-          "inputs": [
-            {
-              "attribute": "boid.heading",
-              "selected": "deriveSin"
-            }
-          ]
         }
       },
       "styles": {
         "teamStyle": {
           "kind": "2d",
-          "description": "A blue boid is a blue dot and a red boid a red one.",
+          "description": "A boid is an arrow pointing along its heading: blue for a blue boid and red for a red one.",
           "acts": {
             "look": {
               "kind": "rule",
               "space": "world",
+              "targets": ["arrow"]
+            },
+            "arrow": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "shapeArrow",
               "targets": ["isBlueBoid"]
             },
             "isBlueBoid": {

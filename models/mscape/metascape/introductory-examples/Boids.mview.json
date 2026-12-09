@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "boids",
   "label": "Boids",
-  "description": "The flock from above, with each boid coloured by its heading, a chart of how well they agree on a heading, and one of how far each is from its nearest neighbor.",
+  "description": "The flock from above, with each boid an arrow coloured by its heading, a chart of how well they agree on a heading, and one of how far each is from its nearest neighbor.",
   "summary": "Birds follow three local steering rules, and a flock forms with no leader.",
   "views": {
     "flock": {
@@ -12,23 +12,23 @@
       "background": "#ffffff",
       "legend": [
         {
-          "color": "#73d60f",
-          "label": "Heading up",
-          "mark": "agent"
-        },
-        {
-          "color": "#e63939",
+          "color": "#ff0000",
           "label": "Heading right",
           "mark": "agent"
         },
         {
-          "color": "#730fd6",
+          "color": "#80ff00",
           "label": "Heading down",
           "mark": "agent"
         },
         {
-          "color": "#00acac",
+          "color": "#00ffff",
           "label": "Heading left",
+          "mark": "agent"
+        },
+        {
+          "color": "#8000ff",
+          "label": "Heading up",
           "mark": "agent"
         }
       ]
@@ -40,38 +40,23 @@
       "series": [
         {
           "formula": {
-            "root": {
-              "sum": [
-                {
-                  "product": [
+            "function": "magnitude",
+            "inputs": [
+              {
+                "mean": {
+                  "function": "along",
+                  "inputs": [
                     {
-                      "measure": "average",
-                      "agent": "boid",
-                      "attribute": "unitX"
+                      "attribute": "heading"
                     },
                     {
-                      "measure": "average",
-                      "agent": "boid",
-                      "attribute": "unitX"
+                      "literal": 1
                     }
                   ]
                 },
-                {
-                  "product": [
-                    {
-                      "measure": "average",
-                      "agent": "boid",
-                      "attribute": "unitY"
-                    },
-                    {
-                      "measure": "average",
-                      "agent": "boid",
-                      "attribute": "unitY"
-                    }
-                  ]
-                }
-              ]
-            }
+                "agent": "boid"
+              }
+            ]
           },
           "label": "Polarization",
           "color": "#3b7dd8"
@@ -116,7 +101,7 @@
       "title": "Nimble birds",
       "description": "Let them turn faster and watch the polarization chart.",
       "parameters": {
-        "maxTurn": 1.2
+        "maxTurn": 70
       }
     }
   },

@@ -12,7 +12,9 @@ export {
 export { coreLibrary } from './core-library';
 export {
   coreFunctions,
+  hueColor,
   StyleAccumulator,
+  Vector2D,
   type Argument,
   type Call,
   type CallContext,
@@ -97,4 +99,11 @@ export {
 } from './resolve';
 export { flattenGroups, upgradeActs, upgradeModel, type V2Act } from './upgrade';
 export { traceRun } from './trace';
+export {
+  continuousOccupants,
+  isMotionAttribute,
+  MOTION_ATTRIBUTES,
+  withBuiltIns,
+  type MotionAttributeId,
+} from './built-ins';
 export * from './types';

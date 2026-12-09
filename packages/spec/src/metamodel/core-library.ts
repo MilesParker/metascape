@@ -185,38 +185,80 @@ export const coreLibrary: Library = {
           functions: {
             neg: {
               label: 'Negative Value',
+              description:
+                'The number with its sign changed, or the 2D vector pointing the other way.',
               symbol: '-',
               inputs: {
                 arg0: { type: 'numeric', label: 'Argument 0' },
               },
               output: { type: 'numeric' },
+              ofVector2D: {
+                label: 'Negative Value',
+                description: 'The 2D vector as long, pointing the other way.',
+                inputs: {
+                  arg0: { type: 'vector2D', label: 'Vector' },
+                },
+                output: { type: 'vector2D', label: 'Result' },
+              },
             },
             add: {
               label: 'Add',
+              description: 'The sum of two numbers, or of two 2D vectors.',
               symbol: '+',
               inputs: {
                 arg0: { type: 'numeric', label: 'Argument 0' },
                 arg1: { type: 'numeric', label: 'Argument 1' },
               },
               output: { type: 'numeric' },
+              ofVector2D: {
+                label: 'Add',
+                description: 'The sum of two 2D vectors.',
+                inputs: {
+                  arg0: { type: 'vector2D', label: 'Argument 0' },
+                  arg1: { type: 'vector2D', label: 'Argument 1' },
+                },
+                output: { type: 'vector2D', label: 'Result' },
+              },
             },
             sub: {
               label: 'Subtract',
+              description:
+                'The first number less the second, or the first 2D vector less the second.',
               symbol: '-',
               inputs: {
                 arg0: { type: 'numeric', label: 'Argument 0' },
                 arg1: { type: 'numeric', label: 'Argument 1' },
               },
               output: { type: 'numeric' },
+              ofVector2D: {
+                label: 'Subtract',
+                description: 'The first 2D vector less the second.',
+                inputs: {
+                  arg0: { type: 'vector2D', label: 'Argument 0' },
+                  arg1: { type: 'vector2D', label: 'Argument 1' },
+                },
+                output: { type: 'vector2D', label: 'Result' },
+              },
             },
             mul: {
               label: 'Multiply',
+              description: 'The product of two numbers, or a 2D vector scaled by a number.',
               symbol: '*',
               inputs: {
                 arg0: { type: 'numeric', label: 'Argument 0' },
                 arg1: { type: 'numeric', label: 'Argument 1' },
               },
               output: { type: 'numeric' },
+              ofVector2D: {
+                label: 'Multiply',
+                description:
+                  'The 2D vector scaled by the number: as long times the number, the same way (the other way if the number is negative).',
+                inputs: {
+                  arg0: { type: 'vector2D', label: 'Vector' },
+                  arg1: { type: 'numeric', label: 'By' },
+                },
+                output: { type: 'vector2D', label: 'Result' },
+              },
             },
             div: {
               label: 'Divide',
@@ -307,7 +349,7 @@ export const coreLibrary: Library = {
         sum: {
           label: 'Sum',
           description:
-            'The total of the input over the agents the selection takes: 0 if it takes none. Given a vector, the total of its items.',
+            'The total of the input over the agents the selection takes: 0 if it takes none. Given a vector, the total of its items. Given a 2D vector, the sum of the 2D vectors.',
           aggregate: true,
           inputs: { value: { type: 'numeric', label: 'Value' } },
           output: { type: 'numeric', label: 'Sum' },
@@ -317,14 +359,30 @@ export const coreLibrary: Library = {
             inputs: { list: { type: 'vector', label: 'List', description: 'The vector.' } },
             output: { type: 'numeric', label: 'Sum', description: 'The total of the items.' },
           },
+          ofVector2D: {
+            label: 'Sum',
+            description:
+              'The sum of the 2D vector over the agents the selection takes: the vector of length 0 if it takes none.',
+            aggregate: true,
+            inputs: { value: { type: 'vector2D', label: 'Value' } },
+            output: { type: 'vector2D', label: 'Sum' },
+          },
         },
         mean: {
           label: 'Mean',
           description:
-            'The mean of the input over the agents the selection takes: 0 if it takes none.',
+            'The mean of the input over the agents the selection takes: 0 if it takes none. Given a 2D vector, the mean of the 2D vectors.',
           aggregate: true,
           inputs: { value: { type: 'numeric', label: 'Value' } },
           output: { type: 'real', label: 'Mean' },
+          ofVector2D: {
+            label: 'Mean',
+            description:
+              'The mean of the 2D vector over the agents the selection takes: the vector of length 0 if it takes none.',
+            aggregate: true,
+            inputs: { value: { type: 'vector2D', label: 'Value' } },
+            output: { type: 'vector2D', label: 'Mean' },
+          },
         },
         minimum: {
           label: 'Minimum',
@@ -408,6 +466,12 @@ export const coreLibrary: Library = {
           description:
             'The distance between the source agent and an agent represented by this selection. If more than one agent is represented by the other functions in the selection, this function will the distance to an arbitrary (randomly selected) agent as defined by those other functions.',
           output: { type: 'real', label: 'Distance Between Agents' },
+        },
+        displacement: {
+          label: 'Displacement',
+          description:
+            'The 2D vector from the source agent to the agent this selection takes, in a continuous space: the shorter way round on a periodic space. Its length is their distance. Not in the original library.',
+          output: { type: 'vector2D', label: 'Displacement' },
         },
         locationX: {
           label: 'Location X',
@@ -542,6 +606,11 @@ export const coreLibrary: Library = {
           label: 'Shape Rectangle',
           description: 'Draws a rectangular shape.',
         },
+        shapeArrow: {
+          label: 'Shape Arrow',
+          description:
+            'Draws the agent as an arrow pointing along its heading, in a continuous space. Not in the original library.',
+        },
         shapeInset: {
           label: 'Shape Inset',
           description:
@@ -585,6 +654,14 @@ export const coreLibrary: Library = {
               label: 'Blue Component',
               description: 'A value from 0.0 to 1.0.',
             },
+          },
+        },
+        colorHue: {
+          label: 'Color Hue',
+          description:
+            'A fully saturated color whose hue goes once round the color wheel for each whole turn of the angle: red at 0, green a third of a turn on and blue two thirds. Colors an agent by its heading. Not in the original library.',
+          inputs: {
+            angle: { type: 'real', label: 'Angle', description: 'An angle, in radians.' },
           },
         },
         colorRed: {
@@ -859,6 +936,67 @@ export const coreLibrary: Library = {
             x: { type: 'real', label: 'X' },
           },
           output: { type: 'real', label: 'Result' },
+        },
+      },
+    },
+    vectors2D: {
+      label: '2D Vectors',
+      description:
+        'Functions of 2D vectors: values with an x and a y, such as a velocity, a displacement or a force in a continuous space. Add, Subtract and Multiply, and the aggregates Sum and Mean, take them too. A 2D vector is not a vector of the list functions, which is a list of items. Not in the original library.',
+      functions: {
+        vector2D: {
+          label: 'Vector 2D',
+          description: 'The 2D vector with the x and y given.',
+          inputs: {
+            x: { type: 'real', label: 'X' },
+            y: { type: 'real', label: 'Y' },
+          },
+          output: { type: 'vector2D', label: 'Vector' },
+        },
+        vectorX: {
+          label: 'Vector X',
+          description: 'The x of a 2D vector: how far along the first axis it goes.',
+          inputs: { vector: { type: 'vector2D', label: 'Vector' } },
+          output: { type: 'real', label: 'X' },
+        },
+        vectorY: {
+          label: 'Vector Y',
+          description: 'The y of a 2D vector: how far along the second axis it goes.',
+          inputs: { vector: { type: 'vector2D', label: 'Vector' } },
+          output: { type: 'real', label: 'Y' },
+        },
+        magnitude: {
+          label: 'Magnitude',
+          description: 'The length of a 2D vector.',
+          inputs: { vector: { type: 'vector2D', label: 'Vector' } },
+          output: { type: 'real', label: 'Length' },
+        },
+        angle: {
+          label: 'Angle',
+          description:
+            'The heading a 2D vector points along, in radians from −π to π, as Atan2 gives it: 0 is along the first axis. 0 for the vector of length 0.',
+          inputs: { vector: { type: 'vector2D', label: 'Vector' } },
+          output: { type: 'real', label: 'Heading' },
+        },
+        along: {
+          label: 'Along',
+          description: 'The 2D vector of the length given, pointing along the heading given.',
+          inputs: {
+            heading: { type: 'real', label: 'Heading', description: 'In radians.' },
+            length: { type: 'real', label: 'Length' },
+          },
+          output: { type: 'vector2D', label: 'Vector' },
+        },
+        turnToward: {
+          label: 'Turn Toward',
+          description:
+            'The heading turned toward the target heading the shorter way round, by at most the limit: the target, if it is no further than the limit. In radians, from −π to π.',
+          inputs: {
+            heading: { type: 'real', label: 'Heading', description: 'In radians.' },
+            target: { type: 'real', label: 'Target', description: 'In radians.' },
+            limit: { type: 'real', label: 'Limit', description: 'The largest turn, in radians.' },
+          },
+          output: { type: 'real', label: 'Heading' },
         },
       },
     },

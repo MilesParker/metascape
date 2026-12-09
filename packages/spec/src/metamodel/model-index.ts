@@ -5,7 +5,7 @@
 // attributes, and which agents each space holds. Built once per model and
 // shared by every run.
 import type { Behaviour } from './flows';
-import { vectorOf, type Datum, type ValueType } from './functions';
+import { vectorOf, Vector2D, type Datum, type ValueType } from './functions';
 import type { Act, ActId, Agent, Attribute, ExecutionSettings, Model, Scape, Space } from './types';
 
 export interface AttributeInfo {
@@ -131,6 +131,10 @@ const child = (path: string, id: string) => (path === '' ? id : `${path}.${id}`)
 function initialValue(attribute: Attribute): Datum {
   if (attribute.type === 'state') {
     return attribute.defaultOption ?? Object.keys(attribute.options)[0] ?? '';
+  }
+  if (attribute.type === 'vector2D') {
+    const [x = 0, y = 0] = Array.isArray(attribute.default) ? attribute.default : [];
+    return new Vector2D(Number(x), Number(y));
   }
   const fallback = attribute.type === 'boolean' ? false : attribute.type === 'symbol' ? '' : 0;
   // A vector sized by an attribute is made, and filled with this, as a run is built.

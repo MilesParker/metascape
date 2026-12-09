@@ -2,12 +2,153 @@
 //
 // The checker of an mview against a model that uses it: that everything it
 // names is in the model, and that its values fit.
+import { withBuiltIns } from '../metamodel/built-ins';
 import { actsOf } from '../metamodel/model-index';
 import type { Attribute, Diagnostic, Model, Scape } from '../metamodel/types';
 import { checkMeasurement, structure, type Report } from '../runspec/check';
 import { agentAt, parameterAttribute } from '../runspec/measure';
 import { parseMView } from './schema';
-import { formulaMeasurements, isFormulaSeries, type MView } from './types';
+import {
+  attributeFormulaType,
+  attributesOf,
+  FORMULA_FUNCTIONS,
+  formulaMeaning,
+  prototypeFormulaType,
+  type FormulaType,
+} from './formula';
+import {
+  formulaMeasurements,
+  isFormulaSeries,
+  type EachValue,
+  type Formula,
+  type MView,
+} from './types';
+
+/** A call of a function by a formula: its inputs fit, and what it gives. */
+function callType(
+  id: string,
+  inputs: readonly (FormulaType | undefined)[],
+  path: string,
+  report: Report,
+): FormulaType | undefined {
+  const named = FORMULA_FUNCTIONS.get(id);
+  if (!named) {
+    report(
+      `${path}.function`,
+      'error',
+      `A formula calls a function of the numeric operators, math or 2D vectors of the core library; \`${id}\` is not one`,
+    );
+    return undefined;
+  }
+  const fn = formulaMeaning(named, inputs);
+  const prototypes = Object.entries(fn.inputs ?? {});
+  const required = prototypes.filter(([, p]) => !p.optional).length;
+  if (inputs.length < required || inputs.length > prototypes.length) {
+    report(
+      `${path}.inputs`,
+      'error',
+      `\`${id}\` takes ${prototypes.length} inputs; ${inputs.length} are given`,
+    );
+  }
+  inputs.forEach((type, index) => {
+    const prototype = prototypes[index]?.[1];
+    if (!prototype || type === undefined) return;
+    const expected = prototypeFormulaType(prototype.type);
+    if (type !== expected) {
+      report(
+        `${path}.inputs[${index}]`,
+        'error',
+        `Input \`${prototypes[index]![0]}\` of \`${id}\` takes ${expected === 'vector2D' ? 'a 2D vector' : 'a number'}; this is ${type === 'vector2D' ? 'a 2D vector' : 'a number'}`,
+      );
+    }
+  });
+  return fn.output && prototypeFormulaType(fn.output.type);
+}
+
+/** What a value worked out on each agent is, reporting what is wrong with it. */
+function eachType(
+  value: EachValue,
+  attributes: Record<string, Attribute>,
+  agent: string,
+  path: string,
+  report: Report,
+): FormulaType | undefined {
+  if ('literal' in value) return 'number';
+  if ('attribute' in value) {
+    const attribute = attributes[value.attribute];
+    if (!attribute) {
+      report(`${path}.attribute`, 'error', `\`${agent}\` has no attribute \`${value.attribute}\``);
+      return undefined;
+    }
+    const type = attributeFormulaType(attribute);
+    if (!type) {
+      report(`${path}.attribute`, 'error', `\`${value.attribute}\` is not a number or a 2D vector`);
+    }
+    return type;
+  }
+  const inputs = value.inputs.map((input, i) =>
+    eachType(input, attributes, agent, `${path}.inputs[${i}]`, report),
+  );
+  return callType(value.function, inputs, path, report);
+}
+
+/** What a formula is, a number or a 2D vector, reporting what is wrong with its own parts. */
+function formulaType(
+  model: Model,
+  formula: Formula,
+  path: string,
+  report: Report,
+): FormulaType | undefined {
+  const numbers = (parts: readonly Formula[], at: (i: number) => string): 'number' => {
+    parts.forEach((part, i) => {
+      if (formulaType(model, part, at(i), report) === 'vector2D') {
+        report(at(i), 'error', 'This takes a number, and this part is a 2D vector');
+      }
+    });
+    return 'number';
+  };
+  if ('measure' in formula || 'literal' in formula) return 'number';
+  if ('ratio' in formula) return numbers(formula.ratio, (i) => `${path}.ratio[${i}]`);
+  if ('product' in formula) return numbers(formula.product, (i) => `${path}.product[${i}]`);
+  if ('sum' in formula) return numbers(formula.sum, (i) => `${path}.sum[${i}]`);
+  if ('root' in formula) return numbers([formula.root], () => `${path}.root`);
+  if ('scale' in formula) return numbers([formula.scale], () => `${path}.scale`);
+  if ('function' in formula) {
+    const inputs = formula.inputs.map((input, i) =>
+      formulaType(model, input, `${path}.inputs[${i}]`, report),
+    );
+    return callType(formula.function, inputs, path, report);
+  }
+  const attributes = attributesOf(model, formula.agent);
+  if (!attributes) {
+    report(`${path}.agent`, 'error', `The model has no agent \`${formula.agent}\``);
+    return undefined;
+  }
+  if (formula.agent.includes('.')) {
+    report(`${path}.agent`, 'error', 'A mean is of the agents of the root scape only');
+  }
+  if (formula.where) {
+    const subject = attributes[formula.where.attribute];
+    if (!subject) {
+      report(
+        `${path}.where.attribute`,
+        'error',
+        `\`${formula.agent}\` has no attribute \`${formula.where.attribute}\``,
+      );
+    } else if (subject.type === 'state' && typeof formula.where.value === 'string') {
+      if (!subject.options[formula.where.value]) {
+        report(
+          `${path}.where.value`,
+          'error',
+          `\`${formula.where.attribute}\` has no option \`${formula.where.value}\``,
+        );
+      }
+    } else if (subject.type !== 'boolean' || typeof formula.where.value !== 'boolean') {
+      report(`${path}.where`, 'error', 'The agents are chosen by a state or a boolean attribute');
+    }
+  }
+  return eachType(formula.mean, attributes, formula.agent, `${path}.mean`, report);
+}
 
 /** Whether a value can be given to an attribute. */
 function fits(attribute: Attribute, value: boolean | number | string | number[]): boolean {
@@ -17,6 +158,9 @@ function fits(attribute: Attribute, value: boolean | number | string | number[])
       value.length === attribute.size &&
       value.every((item) => fits({ ...attribute, size: undefined }, item))
     );
+  }
+  if (attribute.type === 'vector2D') {
+    return Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
   }
   if (Array.isArray(value)) return false;
   switch (attribute.type) {
@@ -54,7 +198,8 @@ function rulesOf(model: Model, agent: string): Set<string> | undefined {
 }
 
 /** Checks an mview against a model that uses it. */
-export function checkMView(mview: MView, model: Model): Diagnostic[] {
+export function checkMView(mview: MView, given: Model): Diagnostic[] {
+  const model = withBuiltIns(given);
   const structural = structure(() => parseMView(mview));
   if (structural) return structural.map((d) => ({ ...d, file: mview.id }));
   const diagnostics: Diagnostic[] = [];
@@ -72,6 +217,14 @@ export function checkMView(mview: MView, model: Model): Diagnostic[] {
         formulaMeasurements(m.formula).forEach((leaf, j) =>
           checkMeasurement(model, leaf, `${at}.series[${i}].formula[${j}]`, report),
         );
+        const type = formulaType(model, m.formula, `${at}.series[${i}].formula`, report);
+        if (type === 'vector2D') {
+          report(
+            `${at}.series[${i}].formula`,
+            'error',
+            'A chart shows a number, and this formula is a 2D vector: chart its magnitude, angle, x or y',
+          );
+        }
       });
       continue;
     }

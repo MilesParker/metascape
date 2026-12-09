@@ -149,13 +149,16 @@ export function typeOfValue(
     if (act?.kind !== 'evaluate') return 'generic';
     const named = outline.functions.get(act.function);
     const firstInput = act.inputs?.[0];
+    const firstType =
+      firstInput === undefined
+        ? undefined
+        : typeOfValue(outline, owner, firstInput, new Set([...seen, v['evaluate'] as string]));
     const fn =
-      named?.ofVector !== undefined &&
-      firstInput !== undefined &&
-      typeOfValue(outline, owner, firstInput, new Set([...seen, v['evaluate'] as string])) ===
-        'vector'
+      named?.ofVector !== undefined && firstType === 'vector'
         ? named.ofVector
-        : named;
+        : named?.ofVector2D !== undefined && firstType === 'vector2D'
+          ? named.ofVector2D
+          : named;
     const output = fn?.output?.type ?? 'generic';
     if (output !== 'numeric' && output !== 'generic' && output !== 'same') return output;
     const types = (act.inputs ?? []).map((input) =>
@@ -165,6 +168,8 @@ export function typeOfValue(
     // As the checker combines an operator's inputs.
     const first = types[0];
     if (first?.startsWith('state:') && types.every((t) => t === first)) return first;
+    if (types.includes('vector2D'))
+      return types.every((t) => t === 'vector2D') ? 'vector2D' : 'generic';
     if (output === 'generic') return 'generic';
     if (types.includes('real')) return 'real';
     if (types.length > 0 && types.every((t) => t === 'integer')) return 'integer';
@@ -195,16 +200,28 @@ function expectedTypes(
   if (slot.field === 'agentCount' || slot.field === 'heading' || slot.field === 'distance')
     return ['numeric'];
   if (slot.field !== 'inputs' || slot.index === undefined) return undefined;
-  const fn = outline.functions.get(act['function'] as string);
+  const named = outline.functions.get(act['function'] as string);
+  const first = (act['inputs'] as unknown[] | undefined)?.[0];
+  // A function given a 2D vector first is its meaning for one (`add` of two 2D vectors).
+  const fn =
+    named?.ofVector2D !== undefined &&
+    first !== undefined &&
+    typeOfValue(outline, owner, first) === 'vector2D'
+      ? named.ofVector2D
+      : named;
   const prototypes = Object.values(fn?.inputs ?? {});
   const own = prototypes[slot.index]?.type;
   if (own !== undefined && own !== 'generic' && own !== 'same') {
-    const vector =
-      slot.index === 0 ? Object.values(fn?.ofVector?.inputs ?? {})[0]?.type : undefined;
-    return vector === undefined ? [own] : [own, vector];
+    const others =
+      slot.index === 0
+        ? [named?.ofVector, named?.ofVector2D].flatMap((meaning) => {
+            const type = Object.values(meaning?.inputs ?? {})[0]?.type;
+            return type === undefined || type === own ? [] : [type];
+          })
+        : [];
+    return [own, ...others];
   }
   if (slot.index === 0) return undefined;
-  const first = (act['inputs'] as unknown[] | undefined)?.[0];
   const type = first === undefined ? 'generic' : typeOfValue(outline, owner, first);
   return type === 'generic' ? undefined : [type];
 }
@@ -241,8 +258,10 @@ function takesFirst(
   const prototype = Object.values(fn.inputs ?? {})[0];
   if (prototype === undefined) return false;
   const type = typeOfValue(outline, owner, first);
-  const vector = Object.values(fn.ofVector?.inputs ?? {})[0];
-  return fits(type, prototype.type) || (vector !== undefined && fits(type, vector.type));
+  return [fn, fn.ofVector, fn.ofVector2D].some((meaning) => {
+    const input = Object.values(meaning?.inputs ?? {})[0];
+    return input !== undefined && fits(type, input.type);
+  });
 }
 
 /** The values offered for a field of an act. */
@@ -337,13 +356,12 @@ export function choicesFor(
           id === now ||
           ((!logical || fn.output?.type === 'boolean') && takesFirst(outline, owner, fn, first)),
       );
-      const operators = all.filter(([, fn]) => fn.symbol !== undefined);
-      const others = all.filter(([, fn]) => fn.symbol === undefined);
-      for (const [id, fn] of operators)
-        offer('Operators', fn.label ?? id, id, 'symbol' in fn ? fn.symbol : undefined);
-      for (const [id, fn] of others) {
+      // Under their library groups (Logical Operators, Math, 2D Vectors…), in the library's order.
+      for (const [id, fn] of all) {
+        const group = outline.functionGroups.get(id) ?? 'Functions';
         const types = Object.values(fn.inputs ?? {}).map((input) => input.type);
-        offer('Functions', fn.label ?? id, id, types.length > 0 ? types.join(', ') : undefined);
+        const hint = fn.symbol ?? (types.length > 0 ? types.join(', ') : undefined);
+        offer(group, fn.label ?? id, id, hint);
       }
       break;
     }

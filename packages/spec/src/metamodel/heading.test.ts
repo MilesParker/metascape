@@ -43,6 +43,7 @@ const model = (acts: Record<string, V2Act>, borderRule: 'periodic' | 'aperiodic'
         attributes: {
           heading: { type: 'real', default: 0.5 },
           speed: { type: 'real', default: 3 },
+          velocity: { type: 'real', default: 3 },
         },
         acts,
       },
@@ -58,6 +59,12 @@ const byHeading: Record<string, V2Act> = {
     heading: { attribute: 'walker.heading' },
     distance: { attribute: 'walker.speed' },
   },
+};
+
+/** Each period every walker moves along its own heading by its own velocity. */
+const onward: Record<string, V2Act> = {
+  walk: { kind: 'rule', targets: ['go'] },
+  go: { kind: 'move', selected: 'walk' },
 };
 
 /** Each period every walker moves its speed toward the nearest goal. */
@@ -142,7 +149,39 @@ describe('a move along a heading', () => {
       'A move has a destination to move to, or a heading to move along, and not both.';
     expect(errors(byHeading)).toEqual([]);
     expect(errors(both)).toEqual([message]);
-    expect(errors(neither)).toEqual([message]);
+    expect(errors(neither)).toEqual([]);
+  });
+
+  it('with neither, goes as far as the velocity, not a distance', () => {
+    const far = { ...onward, go: { ...onward['go']!, distance: { literal: 2 } } } as Record<
+      string,
+      V2Act
+    >;
+    expect(
+      checkModel(model(far, 'periodic'))
+        .filter((d) => d.severity === 'error')
+        .map((d) => d.path),
+    ).toEqual(['agents.walker.acts.go.distance']);
+  });
+});
+
+describe("a move along the agent's own heading", () => {
+  for (const execution of ['generated', 'interpreted'] as const) {
+    it(`goes its velocity along its heading (${execution})`, () => {
+      const root = new RootScape(compileModel(model(onward, 'periodic'), { execution }), {
+        seed: 3,
+      });
+      const before = places(root, 'Walkers');
+      root.iterate();
+      places(root, 'Walkers').forEach(([x, y], i) => {
+        expect(apart(x, before[i]![0] + 3 * Math.cos(0.5))).toBeCloseTo(0, 9);
+        expect(apart(y, before[i]![1] + 3 * Math.sin(0.5))).toBeCloseTo(0, 9);
+      });
+    });
+  }
+
+  it('is generated', () => {
+    expect(generationReport(compileModel(model(onward, 'periodic')))?.interpreted).toEqual([]);
   });
 });
 

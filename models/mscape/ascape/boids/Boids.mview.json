@@ -47,108 +47,54 @@
       "series": [
         {
           "formula": {
-            "root": {
-              "sum": [
-                {
-                  "product": [
+            "function": "magnitude",
+            "inputs": [
+              {
+                "mean": {
+                  "function": "along",
+                  "inputs": [
                     {
-                      "measure": "average",
-                      "agent": "boid",
-                      "attribute": "headingCos",
-                      "where": {
-                        "attribute": "team",
-                        "value": "red"
-                      }
+                      "attribute": "heading"
                     },
                     {
-                      "measure": "average",
-                      "agent": "boid",
-                      "attribute": "headingCos",
-                      "where": {
-                        "attribute": "team",
-                        "value": "red"
-                      }
+                      "literal": 1
                     }
                   ]
                 },
-                {
-                  "product": [
-                    {
-                      "measure": "average",
-                      "agent": "boid",
-                      "attribute": "headingSin",
-                      "where": {
-                        "attribute": "team",
-                        "value": "red"
-                      }
-                    },
-                    {
-                      "measure": "average",
-                      "agent": "boid",
-                      "attribute": "headingSin",
-                      "where": {
-                        "attribute": "team",
-                        "value": "red"
-                      }
-                    }
-                  ]
+                "agent": "boid",
+                "where": {
+                  "attribute": "team",
+                  "value": "red"
                 }
-              ]
-            }
+              }
+            ]
           },
           "label": "Red",
           "color": "#d9483b"
         },
         {
           "formula": {
-            "root": {
-              "sum": [
-                {
-                  "product": [
+            "function": "magnitude",
+            "inputs": [
+              {
+                "mean": {
+                  "function": "along",
+                  "inputs": [
                     {
-                      "measure": "average",
-                      "agent": "boid",
-                      "attribute": "headingCos",
-                      "where": {
-                        "attribute": "team",
-                        "value": "blue"
-                      }
+                      "attribute": "heading"
                     },
                     {
-                      "measure": "average",
-                      "agent": "boid",
-                      "attribute": "headingCos",
-                      "where": {
-                        "attribute": "team",
-                        "value": "blue"
-                      }
+                      "literal": 1
                     }
                   ]
                 },
-                {
-                  "product": [
-                    {
-                      "measure": "average",
-                      "agent": "boid",
-                      "attribute": "headingSin",
-                      "where": {
-                        "attribute": "team",
-                        "value": "blue"
-                      }
-                    },
-                    {
-                      "measure": "average",
-                      "agent": "boid",
-                      "attribute": "headingSin",
-                      "where": {
-                        "attribute": "team",
-                        "value": "blue"
-                      }
-                    }
-                  ]
+                "agent": "boid",
+                "where": {
+                  "attribute": "team",
+                  "value": "blue"
                 }
-              ]
-            }
+              }
+            ]
           },
           "label": "Blue",
           "color": "#3b7dd8"

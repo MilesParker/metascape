@@ -126,12 +126,6 @@
           "description": "How far the bion can see, drawn at random from the vision range when it is made.",
           "default": 80
         },
-        "velocity": {
-          "type": "integer",
-          "label": "Velocity",
-          "description": "How far the bion moves in a period, drawn at random from the velocity range when it is made.",
-          "default": 10
-        },
         "preyDistance": {
           "type": "real",
           "derived": true,
@@ -367,12 +361,6 @@
           "description": "How far the bion can see, drawn at random from the vision range when it is made.",
           "default": 80
         },
-        "velocity": {
-          "type": "integer",
-          "label": "Velocity",
-          "description": "How far the bion moves in a period, drawn at random from the velocity range when it is made.",
-          "default": 10
-        },
         "preyDistance": {
           "type": "real",
           "derived": true,
@@ -607,12 +595,6 @@
           "label": "Vision",
           "description": "How far the bion can see, drawn at random from the vision range when it is made.",
           "default": 80
-        },
-        "velocity": {
-          "type": "integer",
-          "label": "Velocity",
-          "description": "How far the bion moves in a period, drawn at random from the velocity range when it is made.",
-          "default": 10
         },
         "preyDistance": {
           "type": "real",

@@ -2,6 +2,7 @@
 //
 // The checker for the mscape model, which is derived from the
 // MetaABM metamodel (see ./types.ts for its provenance).
+import { withBuiltIns } from './built-ins';
 import { coreLibrary } from './core-library';
 import { cardinalityOf, choiceOf, selectValues, valuesOf, valuesWithPaths } from './flow-graph';
 import {
@@ -44,6 +45,7 @@ import {
   type Space,
   type SpaceRef,
   type Value,
+  type ValueAttribute,
 } from './types';
 
 /**
@@ -70,7 +72,7 @@ export function checkModel(
     if (error instanceof ModelFormatError) return [...error.diagnostics];
     throw error;
   }
-  return new Checker(model, indexLibrary(library), methods).run();
+  return new Checker(withBuiltIns(model), indexLibrary(library), methods).run();
 }
 
 /** Throws a {@link ModelFormatError} listing every error {@link checkModel} finds. */
@@ -270,6 +272,8 @@ function fits(value: ValueType, expected: ValueType): boolean {
 function combine(types: readonly ValueType[]): ValueType {
   const first = types[0];
   if (first?.startsWith('state:') && types.every((t) => t === first)) return first;
+  if (types.includes('vector2D'))
+    return types.every((t) => t === 'vector2D') ? 'vector2D' : 'generic';
   if (types.includes('symbol')) return 'symbol';
   if (types.includes('boolean')) return types.every((t) => t === 'boolean') ? 'boolean' : 'generic';
   if (types.includes('real')) return 'real';
@@ -295,6 +299,8 @@ function describeType(type: ValueType): string {
       return 'a number';
     case 'real':
       return 'a real number';
+    case 'vector2D':
+      return 'a 2D vector';
     default:
       return `a ${type}`;
   }
@@ -569,6 +575,10 @@ class Checker {
         }
         continue;
       }
+      if (attribute.type === 'vector2D') {
+        this.checkVector2DAttribute(attribute, at);
+        continue;
+      }
       const numeric = attribute.type === 'integer' || attribute.type === 'real';
       if (typeof attribute.size === 'string') {
         const found = this.resolveAttribute(attribute.size, [...at, 'size']);
@@ -664,6 +674,34 @@ class Checker {
           this.error([...at, 'default'], `The default (${value}) is more than \`max\` (${max}).`);
         }
       }
+    }
+  }
+
+  /** A 2D vector attribute: no size, no bounds, and a default that is a pair of numbers. */
+  private checkVector2DAttribute(attribute: ValueAttribute, at: Path): void {
+    for (const field of ['size', 'itemLabels', 'min', 'max'] as const) {
+      if (attribute[field] !== undefined) {
+        this.error(
+          [...at, field],
+          `A 2D vector has an x and a y, and no \`${field}\`: a \`size\` and item labels are for a vector of the list functions, and bounds for a number.`,
+        );
+      }
+    }
+    if (attribute.gatherData) {
+      this.error(
+        [...at, 'gatherData'],
+        'A 2D vector does not gather data: gather data on the numbers worked out from it.',
+      );
+    }
+    const given = attribute.default;
+    if (
+      given !== undefined &&
+      !(Array.isArray(given) && given.length === 2 && given.every((v) => typeof v === 'number'))
+    ) {
+      this.error(
+        [...at, 'default'],
+        `The default of a 2D vector is a pair of numbers, its x and y, such as [0, 0]; found ${JSON.stringify(given)}.`,
+      );
     }
   }
 
@@ -1028,11 +1066,31 @@ class ActChecker {
             'A step toward or away is a step toward or away from a destination; this move has none.',
           );
         }
-        if ((act.destination === undefined) === (act.heading === undefined)) {
+        if (act.destination !== undefined && act.heading !== undefined) {
           checker.error(
             path,
             'A move has a destination to move to, or a heading to move along, and not both.',
           );
+        }
+        if (act.destination === undefined && act.heading === undefined) {
+          // Along the agent's own heading, by its own velocity: built in for an agent in a continuous space.
+          const mover = this.selectionAgent(act.selected);
+          if (
+            mover !== undefined &&
+            (!checker.findAttribute(`${mover}.heading`) ||
+              !checker.findAttribute(`${mover}.velocity`))
+          ) {
+            checker.error(
+              path,
+              `A move with neither a destination nor a heading moves the agent along its own heading by its own velocity, which an agent in a continuous space has; \`${mover}\` is in none. Give the move a destination or a heading.`,
+            );
+          }
+          if (act.distance !== undefined) {
+            checker.error(
+              [...path, 'distance'],
+              "A move along the agent's own heading goes as far as its velocity: set its velocity rather than giving a distance.",
+            );
+          }
         }
         if (act.heading !== undefined) {
           this.checkValue(act.heading, [...path, 'heading'], 'numeric', 'The heading');
@@ -1221,12 +1279,15 @@ class ActChecker {
    * vector is what its `ofVector` says (`sum` of a vector adds its items).
    */
   private meaningOf(info: FunctionInfo, inputs: readonly Input[], path: Path): FunctionInfo {
-    const vector = info.fn.ofVector;
+    const { ofVector: vector, ofVector2D: vector2D } = info.fn;
     const first = inputs[0];
-    if (vector === undefined || first === undefined) return info;
-    if ('multiValue' in first) return { ...info, fn: vector };
+    if ((vector === undefined && vector2D === undefined) || first === undefined) return info;
+    if ('multiValue' in first) return vector ? { ...info, fn: vector } : info;
     const type = this.valueType(first, [...path, 'inputs', 0], false);
-    return type !== undefined && isVectorType(type) ? { ...info, fn: vector } : info;
+    if (vector2D !== undefined && type === 'vector2D') return { ...info, fn: vector2D };
+    return vector !== undefined && type !== undefined && isVectorType(type)
+      ? { ...info, fn: vector }
+      : info;
   }
 
   /** The function an act calls, for the type of its input; see `meaningOf`. */

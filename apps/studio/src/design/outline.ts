@@ -98,6 +98,8 @@ export class ModelOutline {
   readonly spaces = new Map<string, { label: string; decl: Space }>();
   readonly attributes = new Map<string, AttributeInfo>();
   readonly functions = new Map<string, LibraryFunction>();
+  /** The label of the library group each function is in (`Math`, `2D Vectors`), by function ID. */
+  readonly functionGroups = new Map<string, string>();
   readonly constants = new Map<string, Constant>();
   /** The label of every element, by key. */
   readonly labels = new Map<ElementKey, string>();
@@ -150,12 +152,16 @@ export class ModelOutline {
     return attribute?.type === 'state' ? labelOf(attribute.options[id] ?? {}, id) : id;
   }
 
-  #indexLibrary(library: Library): void {
+  #indexLibrary(library: Library, group = 'Functions'): void {
     for (const [id, constant] of Object.entries(library.constants ?? {})) {
       this.constants.set(id, constant);
     }
-    for (const [id, fn] of Object.entries(library.functions ?? {})) this.functions.set(id, fn);
-    for (const sub of Object.values(library.subs ?? {})) this.#indexLibrary(sub);
+    for (const [id, fn] of Object.entries(library.functions ?? {})) {
+      this.functions.set(id, fn);
+      this.functionGroups.set(id, group);
+    }
+    for (const [id, sub] of Object.entries(library.subs ?? {}))
+      this.#indexLibrary(sub, sub.label ?? id);
   }
 
   #note(key: ElementKey, label: string, parent: ElementKey | undefined): void {

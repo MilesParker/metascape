@@ -35,6 +35,12 @@ import {
 } from '@metascape/engine';
 import { checkMView } from '../mview/check';
 import {
+  callFormulaFunction,
+  formulaMean,
+  type FormulaAgents,
+  type FormulaValue,
+} from '../mview/formula';
+import {
   formulaMeasurements,
   isFormulaSeries,
   type ChartView,
@@ -63,10 +69,17 @@ import {
 import type { Measurement, RunSpec } from '../runspec/types';
 import { assertValidModel } from './check';
 import { UnsafeNameError } from './codegen/emit';
+import { withBuiltIns } from './built-ins';
 import { generateBehaviour } from './codegen/generate';
 import { coreLibrary } from './core-library';
 import { Behaviour, holderFor, indexFunctions, type FunctionEntry } from './flows';
-import { coreFunctions, type Datum, type FunctionImplementation, type Mark } from './functions';
+import {
+  coreFunctions,
+  Vector2D,
+  type Datum,
+  type FunctionImplementation,
+  type Mark,
+} from './functions';
 import {
   actsOf,
   indexModel,
@@ -213,7 +226,8 @@ const num = (value: Datum): number =>
  * become the rules and initial rules of those scapes, so that their order and
  * execution can be changed while the model runs (R14).
  */
-export function compileModel(model: Model, options: CompileOptions = {}): EngineModel {
+export function compileModel(given: Model, options: CompileOptions = {}): EngineModel {
+  const model = withBuiltIns(given);
   const library = options.library ?? coreLibrary;
   assertValidModel(model, library, options.methods ?? new Map());
   const { mview, runSpec } = options;
@@ -370,29 +384,48 @@ interface Collecting {
 /** The name of the series a formula of a chart is recorded as. */
 const formulaId = (viewId: string, index: number) => `formula.${viewId}.${index}`;
 
-/** The value of a formula in a run, as of the latest period; 0 where a measurement is not collected or a ratio's divisor is 0. */
-function formulaValue(root: RootScape, model: Model, formula: Formula): number {
-  if ('measure' in formula) return measureValue(root, model, formula) ?? 0;
+/**
+ * The value of a formula in a run, as of the latest period: a number, or a 2D vector for a part
+ * of one; 0 where a measurement is not collected or a ratio's divisor is 0.
+ */
+function formulaValue(root: RootScape, agents: FormulaAgents, formula: Formula): FormulaValue {
+  const number = (part: Formula) => Number(formulaValue(root, agents, part));
+  if ('measure' in formula) return measureValue(root, agents.model, formula) ?? 0;
   if ('ratio' in formula) {
-    const [top, bottom] = formula.ratio.map((part) => formulaValue(root, model, part)) as [
-      number,
-      number,
-    ];
+    const [top, bottom] = formula.ratio.map(number) as [number, number];
     return bottom === 0 ? 0 : top / bottom;
   }
   if ('product' in formula) {
-    const [a, b] = formula.product.map((part) => formulaValue(root, model, part)) as [
-      number,
-      number,
-    ];
+    const [a, b] = formula.product.map(number) as [number, number];
     return a * b;
   }
   if ('sum' in formula) {
-    const [a, b] = formula.sum.map((part) => formulaValue(root, model, part)) as [number, number];
+    const [a, b] = formula.sum.map(number) as [number, number];
     return a + b;
   }
-  if ('root' in formula) return Math.sqrt(Math.max(0, formulaValue(root, model, formula.root)));
-  return formulaValue(root, model, formula.scale) * formula.by;
+  if ('root' in formula) return Math.sqrt(Math.max(0, number(formula.root)));
+  if ('literal' in formula) return formula.literal;
+  if ('mean' in formula) return formulaMean(formula, agents);
+  if ('function' in formula) {
+    return callFormulaFunction(
+      formula.function,
+      formula.inputs.map((input) => formulaValue(root, agents, input)),
+    );
+  }
+  return number(formula.scale) * formula.by;
+}
+
+/** The agents of the root scape of a run, for the means of formulas. */
+function formulaAgents(model: Model, top: InterpScape, state: RunState): FormulaAgents {
+  return {
+    model,
+    of: (agent) => top.populations.get(agent)?.members ?? [],
+    read: (agent, id) => {
+      if (!(agent instanceof InterpAgent)) return undefined;
+      const attribute = agent.info.attribute.get(id);
+      return attribute && state.read(agent, attribute);
+    },
+  };
 }
 
 /** The name of the distribution a histogram view shows. */
@@ -686,6 +719,14 @@ function actsUse(index: ModelIndex, functionId: string): boolean {
 }
 
 /** The model's parameters: the root scape's attributes and those of its spaces. */
+/** The value of a parameter as its attribute holds it: a 2D vector is set as a pair, its x and y. */
+function parameterDatum(attribute: AttributeInfo, value: unknown): Datum {
+  if (attribute.decl.type === 'vector2D' && Array.isArray(value)) {
+    return new Vector2D(Number(value[0] ?? 0), Number(value[1] ?? 0));
+  }
+  return value as Datum;
+}
+
 function engineParameters(index: ModelIndex): ParameterSchema {
   const result: Record<string, Parameter> = {};
   const add = (key: string, attribute: AttributeInfo, label: string, group?: string) => {
@@ -736,8 +777,22 @@ function engineParameters(index: ModelIndex): ParameterSchema {
       case 'symbol':
         result[key] = { type: 'text', default: String(attribute.initial), ...extra };
         break;
+      case 'vector2D': {
+        // A 2D vector is set as a pair of reals, its x and y.
+        const initial = attribute.initial as Vector2D;
+        result[key] = {
+          type: 'vector',
+          items: 'real',
+          size: 2,
+          default: [initial.x, initial.y],
+          labels: ['x', 'y'],
+          ...extra,
+        };
+        break;
+      }
     }
   };
+
   for (const attribute of index.root.attributes) {
     add(attribute.id, attribute, attribute.decl.label ?? attribute.id);
   }
@@ -780,10 +835,7 @@ export function styleOf(agent: Agent): readonly Mark[] | undefined {
 class World {
   readonly state: RunState;
   readonly #watchers = new Map<AttributeInfo, ((holder: Holder) => void)[]>();
-  readonly #colors = new WeakMap<
-    Agent,
-    Map<number, { version: number; color: Color | undefined }>
-  >();
+  readonly #marks = new WeakMap<Agent, Map<number, { version: number; mark: Mark | undefined }>>();
   #diffusions = 0;
 
   constructor(
@@ -831,14 +883,14 @@ class World {
     const top = new InterpScape(index.root, undefined, state, state.uniqueName(model.id), true);
     index.root.attributes.forEach((attribute) => {
       if (!attribute.decl.derived)
-        top.values[attribute.index] = root.parameters[attribute.id] as Datum;
+        top.values[attribute.index] = parameterDatum(attribute, root.parameters[attribute.id]);
     });
     state.scape = top;
     // A parameter set while the model runs reaches the model's attributes, so that it can be live.
     root.addParameterListener((name, value) => {
       const attribute = index.root.attributes.find((a) => a.id === name && !a.decl.derived);
       if (!attribute) return;
-      top.values[attribute.index] = value as Datum;
+      top.values[attribute.index] = parameterDatum(attribute, value);
       state.version++;
     });
     root.add(top);
@@ -846,8 +898,9 @@ class World {
     this.#instantiate(top, root);
     this.#runBuilds(top);
     this.#record(top);
+    const agents = formulaAgents(index.model, top, state);
     for (const { id, formula } of this.collecting.formulas) {
-      root.addStatCollector(stat.value(id, () => formulaValue(root, index.model, formula)));
+      root.addStatCollector(stat.value(id, () => Number(formulaValue(root, agents, formula))));
     }
     if (state.keepsOriginals) {
       root.addScapeListener({ scapeInitialized: () => this.#keepOriginals(top) });
@@ -862,7 +915,7 @@ class World {
       const values = space.attributes.map((attribute) => {
         if (scape !== state.scape) return attribute.initial;
         const value = this.root.parameters[attribute.ref];
-        return value === undefined ? attribute.initial : (value as Datum);
+        return value === undefined ? attribute.initial : parameterDatum(attribute, value);
       });
       const decl = space.decl;
       const name = this.#name(scape, space.label);
@@ -1263,19 +1316,37 @@ class World {
   #color(agent: Agent, styleId?: string): Color | undefined {
     if (!isHolder(agent) || agent.info.kind === 'space') return undefined;
     const info = agent.info;
+    if (info.styles.length === 0) return PALETTE[info.position % PALETTE.length];
+    return this.#mark(agent, styleId)?.color;
+  }
+
+  /**
+   * The mark an agent is drawn with by its style of an ID (default its first): the first filled
+   * one, else the first; worked out once for each version of the run.
+   */
+  #mark(agent: Agent, styleId?: string): Mark | undefined {
+    if (!isHolder(agent) || agent.info.kind === 'space') return undefined;
+    const info = agent.info;
     const named = styleId === undefined ? -1 : Object.keys(info.decl.styles ?? {}).indexOf(styleId);
     const at = Math.max(named, 0);
     const style = info.styles[at];
-    if (!style) return PALETTE[info.position % PALETTE.length];
-    const known = this.#colors.get(agent)?.get(at);
-    if (known && known.version === this.state.version) return known.color;
+    if (!style) return undefined;
+    const known = this.#marks.get(agent)?.get(at);
+    if (known && known.version === this.state.version) return known.mark;
     const marks = style.style(agent, this.state).marks;
     const mark = marks.find((m) => m.fill) ?? marks[0];
-    const color = mark?.color;
-    let byStyle = this.#colors.get(agent);
-    if (!byStyle) this.#colors.set(agent, (byStyle = new Map()));
-    byStyle.set(at, { version: this.state.version, color });
-    return color;
+    let byStyle = this.#marks.get(agent);
+    if (!byStyle) this.#marks.set(agent, (byStyle = new Map()));
+    byStyle.set(at, { version: this.state.version, mark });
+    return mark;
+  }
+
+  /** The heading of an agent its style draws as an arrow; undefined for any other shape. */
+  #arrowHeading(agent: Agent): number | undefined {
+    if (this.#mark(agent)?.shape !== 'arrow' || !(agent instanceof InterpAgent)) return undefined;
+    const heading = agent.info.attribute.get('heading');
+    const value = heading && this.state.read(agent, heading);
+    return typeof value === 'number' ? value : undefined;
   }
 
   #views(scape: InterpScape): void {
@@ -1360,6 +1431,7 @@ class World {
               ...shown,
               scape: population as never,
               color: (agent: Agent) => this.#color(agent) ?? colors.gray,
+              heading: (agent: Agent) => this.#arrowHeading(agent),
             }),
           );
         }

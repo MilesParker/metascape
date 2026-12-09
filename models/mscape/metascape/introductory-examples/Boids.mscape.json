@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "id": "boids",
   "label": "Boids",
-  "description": "Craig Reynolds' boids (1987): each bird steers by three local rules, separation from crowding neighbors, alignment with the mean velocity of neighbors in sight, and cohesion toward their center, yet the group flocks without any leader or global plan. The model runs in a wrapped square space with synchronous updating and tracks polarization (the length of the mean unit velocity, near 0 for disorder and 1 for perfect alignment) and the mean distance to the nearest neighbor.",
+  "description": "Craig Reynolds' boids (1987): each bird steers by three local rules, separation from crowding neighbors, alignment with the velocities of neighbors in sight, and cohesion toward their center, yet the group flocks without any leader or global plan. The model runs in a periodic square space, every boid working out its next heading and velocity before any boid moves, and tracks polarization (the length of the mean heading, as vectors of length 1: near 0 for disorder and 1 for perfect alignment) and the mean distance to the nearest neighbor.",
   "language": "typescript",
   "attributes": {
     "count": {
@@ -56,25 +56,41 @@
     "maxSpeed": {
       "type": "real",
       "label": "Maximum speed",
-      "description": "Upper limit on speed, in space units per period. Boids never go slower than 40% of it.",
+      "description": "Upper limit on speed, in space units per period.",
       "default": 1,
       "min": 0.1,
+      "max": 10
+    },
+    "minSpeed": {
+      "type": "real",
+      "label": "Minimum speed",
+      "description": "Lower limit on speed, in space units per period: a boid never goes slower.",
+      "default": 0.4,
+      "min": 0,
+      "max": 10
+    },
+    "startSpeed": {
+      "type": "real",
+      "label": "Starting speed",
+      "description": "The least speed a boid starts at: each starts at a speed drawn between this and the maximum speed.",
+      "default": 0.5,
+      "min": 0,
       "max": 10
     },
     "maxTurn": {
       "type": "real",
       "label": "Maximum turn",
-      "description": "Largest change of heading in one period, in radians.",
-      "default": 0.35,
-      "min": 0.01,
-      "max": 3.141592653589793
+      "description": "Largest change of heading in one period, in degrees.",
+      "default": 20,
+      "min": 1,
+      "max": 180
     }
   },
   "spaces": {
     "world": {
       "kind": "continuous",
       "label": "Flock",
-      "description": "A square plane whose edges are joined up.",
+      "description": "A square plane whose edges are joined up: what leaves one edge comes in at the opposite one.",
       "borderRule": "periodic",
       "dimensions": ["size", "size"],
       "occupants": ["boid"],
@@ -82,7 +98,7 @@
         "size": {
           "type": "real",
           "label": "Space size",
-          "description": "Side length of the square, wrapped space.",
+          "description": "Side length of the square, periodic space.",
           "default": 100,
           "min": 20,
           "max": 500
@@ -112,41 +128,15 @@
       "pluralLabel": "Boids",
       "description": "A bird-like object that steers by separation, alignment and cohesion.",
       "attributes": {
-        "vx": {
+        "nextHeading": {
           "type": "real",
-          "label": "Velocity, first axis",
-          "description": "How far the boid moves along the first axis each period.",
-          "default": 0
+          "label": "Next heading",
+          "description": "The heading the boid has worked out for the next period, kept until every boid has worked out its own."
         },
-        "vy": {
+        "nextVelocity": {
           "type": "real",
-          "label": "Velocity, second axis",
-          "description": "How far the boid moves along the second axis each period.",
-          "default": 0
-        },
-        "nextVx": {
-          "type": "real",
-          "label": "Next velocity, first axis",
-          "description": "The velocity the boid has worked out for the next period, kept until every boid has worked out its own.",
-          "default": 0
-        },
-        "nextVy": {
-          "type": "real",
-          "label": "Next velocity, second axis",
-          "description": "The velocity the boid has worked out for the next period, kept until every boid has worked out its own.",
-          "default": 0
-        },
-        "unitX": {
-          "type": "real",
-          "derived": true,
-          "label": "Direction, first axis",
-          "description": "The first coordinate of the direction the boid goes in, as a vector of length 1."
-        },
-        "unitY": {
-          "type": "real",
-          "derived": true,
-          "label": "Direction, second axis",
-          "description": "The second coordinate of the direction the boid goes in, as a vector of length 1."
+          "label": "Next velocity",
+          "description": "The velocity the boid has worked out for the next period, kept until every boid has worked out its own."
         },
         "nearestDistance": {
           "type": "real",
@@ -159,140 +149,73 @@
         "start": {
           "kind": "initialize",
           "space": "world",
-          "description": "A boid starts on a random heading, at a speed between half the maximum and the maximum.",
-          "targets": ["keepVx"]
+          "description": "A boid starts on a heading drawn from a whole turn, at a speed drawn between the starting speed and the maximum speed.",
+          "targets": ["faceStart"]
         },
-        "halfUnit": {
+        "wholeTurn": {
           "kind": "evaluate",
+          "description": "A whole turn, in radians.",
           "selected": "start",
-          "function": "mul",
+          "function": "toRadians",
           "inputs": [
             {
-              "literal": 0.5,
+              "literal": 360,
               "type": "real"
-            },
-            {
-              "evaluate": "quick"
             }
           ]
         },
-        "share": {
-          "kind": "evaluate",
-          "selected": "start",
-          "function": "add",
-          "inputs": [
-            {
-              "literal": 0.5,
-              "type": "real"
-            },
-            {
-              "evaluate": "halfUnit"
-            }
-          ]
-        },
-        "startSpeed": {
-          "kind": "evaluate",
-          "selected": "start",
-          "function": "mul",
-          "inputs": [
-            {
-              "attribute": "maxSpeed"
-            },
-            {
-              "evaluate": "share"
-            }
-          ]
-        },
-        "startCos": {
-          "kind": "evaluate",
-          "selected": "start",
-          "function": "cos",
-          "inputs": [
-            {
-              "evaluate": "aim"
-            }
-          ]
-        },
-        "startSin": {
-          "kind": "evaluate",
-          "selected": "start",
-          "function": "sin",
-          "inputs": [
-            {
-              "evaluate": "aim"
-            }
-          ]
-        },
-        "startVx": {
-          "kind": "evaluate",
-          "selected": "start",
-          "function": "mul",
-          "inputs": [
-            {
-              "evaluate": "startCos"
-            },
-            {
-              "evaluate": "startSpeed"
-            }
-          ]
-        },
-        "startVy": {
-          "kind": "evaluate",
-          "selected": "start",
-          "function": "mul",
-          "inputs": [
-            {
-              "evaluate": "startSin"
-            },
-            {
-              "evaluate": "startSpeed"
-            }
-          ]
-        },
-        "keepVx": {
-          "kind": "set",
-          "selected": "start",
-          "attribute": "boid.vx",
-          "parameter": {
-            "evaluate": "startVx"
-          },
-          "targets": ["keepVy"]
-        },
-        "keepVy": {
-          "kind": "set",
-          "selected": "start",
-          "attribute": "boid.vy",
-          "parameter": {
-            "evaluate": "startVy"
-          }
-        },
-        "aim": {
+        "startHeading": {
           "kind": "evaluate",
           "description": "A heading drawn at random from a whole turn.",
           "selected": "start",
           "function": "randomToLimit",
           "inputs": [
             {
-              "literal": 6.283185307179586,
-              "type": "real"
+              "evaluate": "wholeTurn"
             }
           ]
         },
-        "quick": {
+        "startingSpeed": {
           "kind": "evaluate",
-          "description": "A number drawn at random from 0 to 1.",
+          "description": "A speed drawn at random between the starting speed and the maximum speed.",
           "selected": "start",
-          "function": "randomUnit"
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "startSpeed"
+            },
+            {
+              "attribute": "maxSpeed"
+            }
+          ]
+        },
+        "faceStart": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "boid.heading",
+          "parameter": {
+            "evaluate": "startHeading"
+          },
+          "targets": ["goStart"]
+        },
+        "goStart": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "boid.velocity",
+          "parameter": {
+            "evaluate": "startingSpeed"
+          }
         },
         "steer": {
           "kind": "rule",
           "label": "Steer",
-          "description": "Steers away from crowding, toward the mean heading and toward the centre of the neighbours in sight; the new velocity is kept apart until every boid has worked out its own.",
+          "description": "Steers away from crowding neighbors, toward the velocities of the neighbors in sight and toward their center, turning by at most the maximum turn and keeping between the minimum and maximum speeds. The next heading and velocity are kept apart until every boid has worked out its own.",
           "space": "world",
-          "targets": ["keepNextVx", "keepNextVy"]
+          "targets": ["keepNextHeading"]
         },
-        "neighbour": {
+        "neighbours": {
           "kind": "select",
+          "description": "The other boids in sight.",
           "selected": "steer",
           "agent": "boid",
           "space": "world",
@@ -308,8 +231,9 @@
           ],
           "cardinality": "all"
         },
-        "crowdingBoth": {
+        "crowding": {
           "kind": "select",
+          "description": "The other boids closer than the minimum separation.",
           "selected": "steer",
           "agent": "boid",
           "space": "world",
@@ -317,964 +241,371 @@
             {
               "function": "within",
               "inputs": [
-                {
-                  "attribute": "vision"
-                }
-              ]
-            },
-            {
-              "function": "lesser",
-              "inputs": [
-                {
-                  "evaluate": "gap"
-                },
                 {
                   "attribute": "minSeparation"
                 }
               ]
-            },
-            {
-              "function": "greater",
-              "inputs": [
-                {
-                  "evaluate": "gap"
-                },
-                {
-                  "literal": 0,
-                  "type": "real"
-                }
-              ]
             }
           ],
           "cardinality": "all"
         },
-        "crowdingBothDx": {
+        "ownVelocity": {
           "kind": "evaluate",
-          "description": "The way to the neighbour along the first axis, the shorter way round the plane.",
-          "selected": "crowdingBoth",
-          "function": "IEEEremainder",
-          "inputs": [
-            {
-              "evaluate": "crowdingBothRawDx"
-            },
-            {
-              "attribute": "world.size"
-            }
-          ]
-        },
-        "crowdingBothDy": {
-          "kind": "evaluate",
-          "description": "The way to the neighbour along the second axis, the shorter way round the plane.",
-          "selected": "crowdingBoth",
-          "function": "IEEEremainder",
-          "inputs": [
-            {
-              "evaluate": "crowdingBothRawDy"
-            },
-            {
-              "attribute": "world.size"
-            }
-          ]
-        },
-        "crowdingBothRawDx": {
-          "kind": "evaluate",
-          "selected": "crowdingBoth",
-          "function": "sub",
-          "inputs": [
-            {
-              "evaluate": "crowdingBothNx"
-            },
-            {
-              "evaluate": "mx"
-            }
-          ]
-        },
-        "crowdingBothRawDy": {
-          "kind": "evaluate",
-          "selected": "crowdingBoth",
-          "function": "sub",
-          "inputs": [
-            {
-              "evaluate": "crowdingBothNy"
-            },
-            {
-              "evaluate": "my"
-            }
-          ]
-        },
-        "crowdingBothNx": {
-          "kind": "evaluate",
-          "selected": "crowdingBoth",
-          "function": "locationX"
-        },
-        "crowdingBothNy": {
-          "kind": "evaluate",
-          "selected": "crowdingBoth",
-          "function": "locationY"
-        },
-        "neighbourSumVx": {
-          "kind": "evaluate",
-          "selected": "neighbour",
-          "function": "sum",
-          "inputs": [
-            {
-              "attribute": "boid.vx"
-            }
-          ]
-        },
-        "neighbourSumVy": {
-          "kind": "evaluate",
-          "selected": "neighbour",
-          "function": "sum",
-          "inputs": [
-            {
-              "attribute": "boid.vy"
-            }
-          ]
-        },
-        "neighbourCohX": {
-          "kind": "evaluate",
-          "selected": "neighbour",
-          "function": "sum",
-          "inputs": [
-            {
-              "evaluate": "dx"
-            }
-          ]
-        },
-        "neighbourCohY": {
-          "kind": "evaluate",
-          "selected": "neighbour",
-          "function": "sum",
-          "inputs": [
-            {
-              "evaluate": "dy"
-            }
-          ]
-        },
-        "neighbourCount": {
-          "kind": "evaluate",
-          "selected": "neighbour",
-          "function": "count"
-        },
-        "crowdingBothSepX": {
-          "kind": "evaluate",
-          "selected": "crowdingBoth",
-          "function": "sum",
-          "inputs": [
-            {
-              "evaluate": "pushX"
-            }
-          ]
-        },
-        "lessSepX2": {
-          "kind": "evaluate",
+          "description": "The boid's velocity, as a vector.",
           "selected": "steer",
-          "function": "sub",
+          "function": "along",
           "inputs": [
             {
-              "constant": "zero"
+              "attribute": "boid.heading",
+              "selected": "steer"
             },
             {
-              "evaluate": "crowdingBothSepX"
+              "attribute": "boid.velocity",
+              "selected": "steer"
             }
           ]
         },
-        "crowdingBothSepY": {
+        "toCrowding": {
           "kind": "evaluate",
-          "selected": "crowdingBoth",
-          "function": "sum",
+          "description": "The way to a crowding neighbor, the shorter way round the plane.",
+          "selected": "crowding",
+          "function": "displacement"
+        },
+        "away": {
+          "kind": "evaluate",
+          "description": "The way straight away from a crowding neighbor.",
+          "selected": "crowding",
+          "function": "neg",
           "inputs": [
             {
-              "evaluate": "pushY"
+              "evaluate": "toCrowding"
             }
           ]
         },
-        "lessSepY2": {
+        "awayHeading": {
           "kind": "evaluate",
-          "selected": "steer",
-          "function": "sub",
+          "selected": "crowding",
+          "function": "angle",
           "inputs": [
             {
-              "constant": "zero"
-            },
-            {
-              "evaluate": "crowdingBothSepY"
-            }
-          ]
-        },
-        "nx": {
-          "kind": "evaluate",
-          "selected": "neighbour",
-          "function": "locationX"
-        },
-        "ny": {
-          "kind": "evaluate",
-          "selected": "neighbour",
-          "function": "locationY"
-        },
-        "mx": {
-          "kind": "evaluate",
-          "selected": "steer",
-          "function": "locationX"
-        },
-        "my": {
-          "kind": "evaluate",
-          "selected": "steer",
-          "function": "locationY"
-        },
-        "rawDx": {
-          "kind": "evaluate",
-          "selected": "neighbour",
-          "function": "sub",
-          "inputs": [
-            {
-              "evaluate": "nx"
-            },
-            {
-              "evaluate": "mx"
-            }
-          ]
-        },
-        "rawDy": {
-          "kind": "evaluate",
-          "selected": "neighbour",
-          "function": "sub",
-          "inputs": [
-            {
-              "evaluate": "ny"
-            },
-            {
-              "evaluate": "my"
-            }
-          ]
-        },
-        "dx": {
-          "kind": "evaluate",
-          "description": "The way to the neighbour along the first axis, the shorter way round the plane.",
-          "selected": "neighbour",
-          "function": "IEEEremainder",
-          "inputs": [
-            {
-              "evaluate": "rawDx"
-            },
-            {
-              "attribute": "world.size"
-            }
-          ]
-        },
-        "dy": {
-          "kind": "evaluate",
-          "description": "The way to the neighbour along the second axis, the shorter way round the plane.",
-          "selected": "neighbour",
-          "function": "IEEEremainder",
-          "inputs": [
-            {
-              "evaluate": "rawDy"
-            },
-            {
-              "attribute": "world.size"
+              "evaluate": "away"
             }
           ]
         },
         "gap": {
           "kind": "evaluate",
-          "description": "How far the neighbour is.",
-          "selected": "crowdingBoth",
-          "function": "hypotuneuse",
+          "description": "How far the crowding neighbor is.",
+          "selected": "crowding",
+          "function": "magnitude",
           "inputs": [
             {
-              "evaluate": "crowdingBothDx"
-            },
-            {
-              "evaluate": "crowdingBothDy"
+              "evaluate": "toCrowding"
             }
           ]
         },
-        "closeness": {
+        "inside": {
           "kind": "evaluate",
-          "selected": "crowdingBoth",
-          "function": "div",
-          "inputs": [
-            {
-              "evaluate": "gap"
-            },
-            {
-              "attribute": "minSeparation"
-            }
-          ]
-        },
-        "nearness": {
-          "kind": "evaluate",
-          "selected": "crowdingBoth",
+          "description": "How far inside the minimum separation the crowding neighbor is: the closer, the more.",
+          "selected": "crowding",
           "function": "sub",
           "inputs": [
             {
-              "literal": 1,
-              "type": "real"
+              "attribute": "minSeparation"
             },
             {
-              "evaluate": "closeness"
+              "evaluate": "gap"
             }
           ]
         },
         "push": {
           "kind": "evaluate",
-          "description": "How hard the neighbour pushes: more the closer it is.",
-          "selected": "crowdingBoth",
-          "function": "div",
+          "description": "A push away from a crowding neighbor, as strong as it is close.",
+          "selected": "crowding",
+          "function": "along",
           "inputs": [
             {
-              "evaluate": "nearness"
+              "evaluate": "awayHeading"
             },
             {
-              "evaluate": "gap"
+              "evaluate": "inside"
             }
           ]
         },
-        "pushX": {
+        "separation": {
           "kind": "evaluate",
-          "selected": "crowdingBoth",
-          "function": "mul",
+          "label": "Separation",
+          "description": "Separation: the pushes away from the crowding neighbors, added up.",
+          "selected": "crowding",
+          "function": "sum",
           "inputs": [
-            {
-              "evaluate": "crowdingBothDx"
-            },
             {
               "evaluate": "push"
             }
           ]
         },
-        "pushY": {
+        "neighbourVelocity": {
           "kind": "evaluate",
-          "selected": "crowdingBoth",
-          "function": "mul",
+          "description": "A neighbor's velocity, as a vector.",
+          "selected": "neighbours",
+          "function": "along",
           "inputs": [
             {
-              "evaluate": "crowdingBothDy"
+              "attribute": "boid.heading",
+              "selected": "neighbours"
             },
             {
-              "evaluate": "push"
+              "attribute": "boid.velocity",
+              "selected": "neighbours"
             }
           ]
         },
-        "many": {
+        "velocityDifference": {
           "kind": "evaluate",
-          "description": "The number of neighbours, but at least 1, so that there is something to divide by.",
-          "selected": "steer",
-          "function": "max",
-          "inputs": [
-            {
-              "evaluate": "neighbourCount"
-            },
-            {
-              "literal": 1
-            }
-          ]
-        },
-        "anyone": {
-          "kind": "evaluate",
-          "description": "1 if there are neighbours in sight, else 0.",
-          "selected": "steer",
-          "function": "min",
-          "inputs": [
-            {
-              "evaluate": "neighbourCount"
-            },
-            {
-              "literal": 1
-            }
-          ]
-        },
-        "meanVx": {
-          "kind": "evaluate",
-          "selected": "steer",
-          "function": "div",
-          "inputs": [
-            {
-              "evaluate": "neighbourSumVx"
-            },
-            {
-              "evaluate": "many"
-            }
-          ]
-        },
-        "meanVy": {
-          "kind": "evaluate",
-          "selected": "steer",
-          "function": "div",
-          "inputs": [
-            {
-              "evaluate": "neighbourSumVy"
-            },
-            {
-              "evaluate": "many"
-            }
-          ]
-        },
-        "matchVx": {
-          "kind": "evaluate",
-          "selected": "steer",
+          "description": "How a neighbor's velocity differs from the boid's own.",
+          "selected": "neighbours",
           "function": "sub",
           "inputs": [
             {
-              "evaluate": "meanVx"
+              "evaluate": "neighbourVelocity"
             },
             {
-              "attribute": "boid.vx",
-              "selected": "steer"
+              "evaluate": "ownVelocity"
             }
           ]
         },
-        "matchVy": {
+        "alignment": {
           "kind": "evaluate",
-          "selected": "steer",
-          "function": "sub",
+          "label": "Alignment",
+          "description": "Alignment: the neighbors' mean velocity less the boid's own, and nothing when it sees none.",
+          "selected": "neighbours",
+          "function": "mean",
           "inputs": [
             {
-              "evaluate": "meanVy"
-            },
-            {
-              "attribute": "boid.vy",
-              "selected": "steer"
+              "evaluate": "velocityDifference"
             }
           ]
         },
-        "alignX": {
+        "toNeighbour": {
           "kind": "evaluate",
-          "selected": "steer",
-          "function": "mul",
+          "description": "The way to a neighbor, the shorter way round the plane.",
+          "selected": "neighbours",
+          "function": "displacement"
+        },
+        "cohesion": {
+          "kind": "evaluate",
+          "label": "Cohesion",
+          "description": "Cohesion: the way to the center of the neighbors, and nothing when it sees none.",
+          "selected": "neighbours",
+          "function": "mean",
           "inputs": [
             {
-              "evaluate": "matchVx"
-            },
-            {
-              "evaluate": "alignWeighted"
+              "evaluate": "toNeighbour"
             }
           ]
         },
-        "alignY": {
-          "kind": "evaluate",
-          "selected": "steer",
-          "function": "mul",
-          "inputs": [
-            {
-              "evaluate": "matchVy"
-            },
-            {
-              "evaluate": "alignWeighted"
-            }
-          ]
-        },
-        "alignWeighted": {
-          "kind": "evaluate",
-          "description": "The alignment weight, if there are neighbours.",
-          "selected": "steer",
-          "function": "mul",
-          "inputs": [
-            {
-              "attribute": "alignmentWeight"
-            },
-            {
-              "evaluate": "anyone"
-            }
-          ]
-        },
-        "towardTop": {
+        "separationPart": {
           "kind": "evaluate",
           "selected": "steer",
           "function": "mul",
           "inputs": [
             {
-              "attribute": "maxSpeed"
-            },
-            {
-              "attribute": "cohesionWeight"
-            }
-          ]
-        },
-        "towardBottom": {
-          "kind": "evaluate",
-          "selected": "steer",
-          "function": "mul",
-          "inputs": [
-            {
-              "evaluate": "many"
-            },
-            {
-              "attribute": "vision"
-            }
-          ]
-        },
-        "toward": {
-          "kind": "evaluate",
-          "description": "How strongly it steers toward the centre of its neighbours.",
-          "selected": "steer",
-          "function": "div",
-          "inputs": [
-            {
-              "evaluate": "towardTop"
-            },
-            {
-              "evaluate": "towardBottom"
-            }
-          ]
-        },
-        "cohesionX": {
-          "kind": "evaluate",
-          "selected": "steer",
-          "function": "mul",
-          "inputs": [
-            {
-              "evaluate": "toward"
-            },
-            {
-              "evaluate": "neighbourCohX"
-            }
-          ]
-        },
-        "cohesionY": {
-          "kind": "evaluate",
-          "selected": "steer",
-          "function": "mul",
-          "inputs": [
-            {
-              "evaluate": "toward"
-            },
-            {
-              "evaluate": "neighbourCohY"
-            }
-          ]
-        },
-        "apart": {
-          "kind": "evaluate",
-          "description": "How strongly it steers away from crowding.",
-          "selected": "steer",
-          "function": "mul",
-          "inputs": [
-            {
-              "attribute": "maxSpeed"
+              "evaluate": "separation"
             },
             {
               "attribute": "separationWeight"
             }
           ]
         },
-        "separationX": {
+        "alignmentPart": {
           "kind": "evaluate",
           "selected": "steer",
           "function": "mul",
           "inputs": [
             {
-              "evaluate": "apart"
+              "evaluate": "alignment"
             },
             {
-              "evaluate": "lessSepX2"
+              "attribute": "alignmentWeight"
             }
           ]
         },
-        "separationY": {
+        "cohesionPart": {
           "kind": "evaluate",
           "selected": "steer",
           "function": "mul",
           "inputs": [
             {
-              "evaluate": "apart"
+              "evaluate": "cohesion"
             },
             {
-              "evaluate": "lessSepY2"
+              "attribute": "cohesionWeight"
             }
           ]
         },
-        "wantX1": {
+        "separated": {
           "kind": "evaluate",
           "selected": "steer",
           "function": "add",
           "inputs": [
             {
-              "attribute": "boid.vx",
-              "selected": "steer"
+              "evaluate": "ownVelocity"
             },
             {
-              "evaluate": "alignX"
+              "evaluate": "separationPart"
             }
           ]
         },
-        "wantX2": {
+        "aligned": {
           "kind": "evaluate",
           "selected": "steer",
           "function": "add",
           "inputs": [
             {
-              "evaluate": "wantX1"
+              "evaluate": "separated"
             },
             {
-              "evaluate": "cohesionX"
+              "evaluate": "alignmentPart"
             }
           ]
         },
-        "wantX": {
+        "wanted": {
           "kind": "evaluate",
-          "description": "The velocity it steers for along the first axis.",
+          "label": "Wanted",
+          "description": "The velocity the boid wants: its own, plus the three rules, each times its weight.",
           "selected": "steer",
           "function": "add",
           "inputs": [
             {
-              "evaluate": "wantX2"
+              "evaluate": "aligned"
             },
             {
-              "evaluate": "separationX"
+              "evaluate": "cohesionPart"
             }
           ]
         },
-        "wantY1": {
+        "wantedHeading": {
           "kind": "evaluate",
           "selected": "steer",
-          "function": "add",
+          "function": "angle",
           "inputs": [
             {
-              "attribute": "boid.vy",
-              "selected": "steer"
-            },
-            {
-              "evaluate": "alignY"
+              "evaluate": "wanted"
             }
           ]
         },
-        "wantY2": {
+        "turnLimit": {
           "kind": "evaluate",
+          "description": "The maximum turn, in radians.",
           "selected": "steer",
-          "function": "add",
-          "inputs": [
-            {
-              "evaluate": "wantY1"
-            },
-            {
-              "evaluate": "cohesionY"
-            }
-          ]
-        },
-        "wantY": {
-          "kind": "evaluate",
-          "description": "The velocity it steers for along the second axis.",
-          "selected": "steer",
-          "function": "add",
-          "inputs": [
-            {
-              "evaluate": "wantY2"
-            },
-            {
-              "evaluate": "separationY"
-            }
-          ]
-        },
-        "oldAngle": {
-          "kind": "evaluate",
-          "description": "The way it is going.",
-          "selected": "steer",
-          "function": "atan2",
-          "inputs": [
-            {
-              "attribute": "boid.vy",
-              "selected": "steer"
-            },
-            {
-              "attribute": "boid.vx",
-              "selected": "steer"
-            }
-          ]
-        },
-        "wantAngle": {
-          "kind": "evaluate",
-          "description": "The way it steers for.",
-          "selected": "steer",
-          "function": "atan2",
-          "inputs": [
-            {
-              "evaluate": "wantY"
-            },
-            {
-              "evaluate": "wantX"
-            }
-          ]
-        },
-        "wantSpeed": {
-          "kind": "evaluate",
-          "description": "The speed it steers for.",
-          "selected": "steer",
-          "function": "hypotuneuse",
-          "inputs": [
-            {
-              "evaluate": "wantX"
-            },
-            {
-              "evaluate": "wantY"
-            }
-          ]
-        },
-        "turnBy": {
-          "kind": "evaluate",
-          "selected": "steer",
-          "function": "sub",
-          "inputs": [
-            {
-              "evaluate": "wantAngle"
-            },
-            {
-              "evaluate": "oldAngle"
-            }
-          ]
-        },
-        "turn": {
-          "kind": "evaluate",
-          "description": "The turn it wants, the shorter way round.",
-          "selected": "steer",
-          "function": "IEEEremainder",
-          "inputs": [
-            {
-              "evaluate": "turnBy"
-            },
-            {
-              "literal": 6.283185307179586,
-              "type": "real"
-            }
-          ]
-        },
-        "negTurn": {
-          "kind": "evaluate",
-          "selected": "steer",
-          "function": "neg",
+          "function": "toRadians",
           "inputs": [
             {
               "attribute": "maxTurn"
             }
           ]
         },
-        "turnTop": {
+        "newHeading": {
+          "kind": "evaluate",
+          "description": "The heading turned toward the one wanted, by at most the maximum turn.",
+          "selected": "steer",
+          "function": "turnToward",
+          "inputs": [
+            {
+              "attribute": "boid.heading",
+              "selected": "steer"
+            },
+            {
+              "evaluate": "wantedHeading"
+            },
+            {
+              "evaluate": "turnLimit"
+            }
+          ]
+        },
+        "wantedSpeed": {
+          "kind": "evaluate",
+          "selected": "steer",
+          "function": "magnitude",
+          "inputs": [
+            {
+              "evaluate": "wanted"
+            }
+          ]
+        },
+        "notTooFast": {
           "kind": "evaluate",
           "selected": "steer",
           "function": "min",
           "inputs": [
             {
-              "evaluate": "turn"
-            },
-            {
-              "attribute": "maxTurn"
-            }
-          ]
-        },
-        "turnLimited": {
-          "kind": "evaluate",
-          "description": "The turn, at most the maximum either way.",
-          "selected": "steer",
-          "function": "max",
-          "inputs": [
-            {
-              "evaluate": "turnTop"
-            },
-            {
-              "evaluate": "negTurn"
-            }
-          ]
-        },
-        "newAngle": {
-          "kind": "evaluate",
-          "selected": "steer",
-          "function": "add",
-          "inputs": [
-            {
-              "evaluate": "oldAngle"
-            },
-            {
-              "evaluate": "turnLimited"
-            }
-          ]
-        },
-        "minSpeed": {
-          "kind": "evaluate",
-          "selected": "steer",
-          "function": "mul",
-          "inputs": [
-            {
-              "literal": 0.4,
-              "type": "real"
+              "evaluate": "wantedSpeed"
             },
             {
               "attribute": "maxSpeed"
             }
           ]
         },
-        "speedTop": {
+        "newVelocity": {
           "kind": "evaluate",
-          "selected": "steer",
-          "function": "min",
-          "inputs": [
-            {
-              "evaluate": "wantSpeed"
-            },
-            {
-              "attribute": "maxSpeed"
-            }
-          ]
-        },
-        "speedLimited": {
-          "kind": "evaluate",
-          "description": "The speed, between 40% of the maximum and the maximum.",
+          "description": "The speed wanted, kept between the minimum and maximum speeds.",
           "selected": "steer",
           "function": "max",
           "inputs": [
             {
-              "evaluate": "speedTop"
+              "evaluate": "notTooFast"
             },
             {
-              "evaluate": "minSpeed"
+              "attribute": "minSpeed"
             }
           ]
         },
-        "newCos": {
-          "kind": "evaluate",
-          "selected": "steer",
-          "function": "cos",
-          "inputs": [
-            {
-              "evaluate": "newAngle"
-            }
-          ]
-        },
-        "newSin": {
-          "kind": "evaluate",
-          "selected": "steer",
-          "function": "sin",
-          "inputs": [
-            {
-              "evaluate": "newAngle"
-            }
-          ]
-        },
-        "newVx": {
-          "kind": "evaluate",
-          "selected": "steer",
-          "function": "mul",
-          "inputs": [
-            {
-              "evaluate": "newCos"
-            },
-            {
-              "evaluate": "speedLimited"
-            }
-          ]
-        },
-        "newVy": {
-          "kind": "evaluate",
-          "selected": "steer",
-          "function": "mul",
-          "inputs": [
-            {
-              "evaluate": "newSin"
-            },
-            {
-              "evaluate": "speedLimited"
-            }
-          ]
-        },
-        "keepNextVx": {
+        "keepNextHeading": {
           "kind": "set",
           "selected": "steer",
-          "attribute": "boid.nextVx",
+          "attribute": "boid.nextHeading",
           "parameter": {
-            "evaluate": "newVx"
-          }
+            "evaluate": "newHeading"
+          },
+          "targets": ["keepNextVelocity"]
         },
-        "keepNextVy": {
+        "keepNextVelocity": {
           "kind": "set",
           "selected": "steer",
-          "attribute": "boid.nextVy",
+          "attribute": "boid.nextVelocity",
           "parameter": {
-            "evaluate": "newVy"
+            "evaluate": "newVelocity"
           }
         },
         "fly": {
           "kind": "rule",
           "label": "Fly",
-          "description": "Takes the new velocity and moves by it, the plane being periodic.",
+          "description": "Takes the heading and velocity worked out, and moves along them.",
           "space": "world",
-          "targets": ["takeVx"]
+          "targets": ["takeHeading"]
         },
-        "takeVx": {
+        "takeHeading": {
           "kind": "set",
           "selected": "fly",
-          "attribute": "boid.vx",
+          "attribute": "boid.heading",
           "parameter": {
-            "attribute": "boid.nextVx",
+            "attribute": "boid.nextHeading",
             "selected": "fly"
           },
-          "targets": ["takeVy"]
+          "targets": ["takeVelocity"]
         },
-        "takeVy": {
+        "takeVelocity": {
           "kind": "set",
           "selected": "fly",
-          "attribute": "boid.vy",
+          "attribute": "boid.velocity",
           "parameter": {
-            "attribute": "boid.nextVy",
+            "attribute": "boid.nextVelocity",
             "selected": "fly"
           },
-          "targets": ["flyAlong"]
+          "targets": ["flyOn"]
         },
-        "flyHeading": {
-          "kind": "evaluate",
-          "selected": "fly",
-          "function": "atan2",
-          "inputs": [
-            {
-              "attribute": "boid.vy",
-              "selected": "fly"
-            },
-            {
-              "attribute": "boid.vx",
-              "selected": "fly"
-            }
-          ]
-        },
-        "flySpeed": {
-          "kind": "evaluate",
-          "selected": "fly",
-          "function": "hypotuneuse",
-          "inputs": [
-            {
-              "attribute": "boid.vx",
-              "selected": "fly"
-            },
-            {
-              "attribute": "boid.vy",
-              "selected": "fly"
-            }
-          ]
-        },
-        "flyAlong": {
+        "flyOn": {
           "kind": "move",
-          "selected": "fly",
-          "heading": {
-            "evaluate": "flyHeading"
-          },
-          "distance": {
-            "evaluate": "flySpeed"
-          }
-        },
-        "deriveUnitX": {
-          "kind": "derive",
-          "description": "The first coordinate of the direction the boid goes in, as a vector of length 1.",
-          "attribute": "boid.unitX",
-          "value": {
-            "evaluate": "unitXValue"
-          }
-        },
-        "deriveUnitY": {
-          "kind": "derive",
-          "description": "The second coordinate of the direction the boid goes in, as a vector of length 1.",
-          "attribute": "boid.unitY",
-          "value": {
-            "evaluate": "unitYValue"
-          }
+          "selected": "fly"
         },
         "deriveNearest": {
           "kind": "derive",
@@ -1297,246 +628,32 @@
           "kind": "evaluate",
           "selected": "closest",
           "function": "distance"
-        },
-        "unitXValue": {
-          "kind": "evaluate",
-          "selected": "deriveUnitX",
-          "function": "div",
-          "inputs": [
-            {
-              "attribute": "boid.vx",
-              "selected": "deriveUnitX"
-            },
-            {
-              "evaluate": "speedX"
-            }
-          ]
-        },
-        "speedX": {
-          "kind": "evaluate",
-          "selected": "deriveUnitX",
-          "function": "hypotuneuse",
-          "inputs": [
-            {
-              "attribute": "boid.vx",
-              "selected": "deriveUnitX"
-            },
-            {
-              "attribute": "boid.vy",
-              "selected": "deriveUnitX"
-            }
-          ]
-        },
-        "unitYValue": {
-          "kind": "evaluate",
-          "selected": "deriveUnitY",
-          "function": "div",
-          "inputs": [
-            {
-              "attribute": "boid.vy",
-              "selected": "deriveUnitY"
-            },
-            {
-              "evaluate": "speedY"
-            }
-          ]
-        },
-        "speedY": {
-          "kind": "evaluate",
-          "selected": "deriveUnitY",
-          "function": "hypotuneuse",
-          "inputs": [
-            {
-              "attribute": "boid.vx",
-              "selected": "deriveUnitY"
-            },
-            {
-              "attribute": "boid.vy",
-              "selected": "deriveUnitY"
-            }
-          ]
         }
       },
       "styles": {
         "headingColour": {
           "kind": "2d",
-          "description": "A boid is coloured by its heading, round a wheel of colours, so that a flock that goes one way is one colour.",
+          "description": "A boid is drawn as an arrow along its heading, coloured by it round the colour wheel, so that a flock that goes one way is one colour.",
           "acts": {
             "paint": {
               "kind": "rule",
               "space": "world",
+              "targets": ["arrow"]
+            },
+            "arrow": {
+              "kind": "evaluate",
+              "selected": "paint",
+              "function": "shapeArrow",
               "targets": ["colour"]
-            },
-            "angle": {
-              "kind": "evaluate",
-              "selected": "paint",
-              "function": "atan2",
-              "inputs": [
-                {
-                  "attribute": "boid.vy",
-                  "selected": "paint"
-                },
-                {
-                  "attribute": "boid.vx",
-                  "selected": "paint"
-                }
-              ]
-            },
-            "second": {
-              "kind": "evaluate",
-              "selected": "paint",
-              "function": "add",
-              "inputs": [
-                {
-                  "evaluate": "angle"
-                },
-                {
-                  "literal": 2.0943951023931953,
-                  "type": "real"
-                }
-              ]
-            },
-            "third": {
-              "kind": "evaluate",
-              "selected": "paint",
-              "function": "sub",
-              "inputs": [
-                {
-                  "evaluate": "angle"
-                },
-                {
-                  "literal": 2.0943951023931953,
-                  "type": "real"
-                }
-              ]
-            },
-            "cosA": {
-              "kind": "evaluate",
-              "selected": "paint",
-              "function": "cos",
-              "inputs": [
-                {
-                  "evaluate": "angle"
-                }
-              ]
-            },
-            "cosB": {
-              "kind": "evaluate",
-              "selected": "paint",
-              "function": "cos",
-              "inputs": [
-                {
-                  "evaluate": "second"
-                }
-              ]
-            },
-            "cosC": {
-              "kind": "evaluate",
-              "selected": "paint",
-              "function": "cos",
-              "inputs": [
-                {
-                  "evaluate": "third"
-                }
-              ]
-            },
-            "plusA": {
-              "kind": "evaluate",
-              "selected": "paint",
-              "function": "add",
-              "inputs": [
-                {
-                  "literal": 1,
-                  "type": "real"
-                },
-                {
-                  "evaluate": "cosA"
-                }
-              ]
-            },
-            "plusB": {
-              "kind": "evaluate",
-              "selected": "paint",
-              "function": "add",
-              "inputs": [
-                {
-                  "literal": 1,
-                  "type": "real"
-                },
-                {
-                  "evaluate": "cosB"
-                }
-              ]
-            },
-            "plusC": {
-              "kind": "evaluate",
-              "selected": "paint",
-              "function": "add",
-              "inputs": [
-                {
-                  "literal": 1,
-                  "type": "real"
-                },
-                {
-                  "evaluate": "cosC"
-                }
-              ]
-            },
-            "red": {
-              "kind": "evaluate",
-              "selected": "paint",
-              "function": "mul",
-              "inputs": [
-                {
-                  "literal": 0.45,
-                  "type": "real"
-                },
-                {
-                  "evaluate": "plusA"
-                }
-              ]
-            },
-            "green": {
-              "kind": "evaluate",
-              "selected": "paint",
-              "function": "mul",
-              "inputs": [
-                {
-                  "literal": 0.45,
-                  "type": "real"
-                },
-                {
-                  "evaluate": "plusB"
-                }
-              ]
-            },
-            "blue": {
-              "kind": "evaluate",
-              "selected": "paint",
-              "function": "mul",
-              "inputs": [
-                {
-                  "literal": 0.45,
-                  "type": "real"
-                },
-                {
-                  "evaluate": "plusC"
-                }
-              ]
             },
             "colour": {
               "kind": "evaluate",
               "selected": "paint",
-              "function": "colorRGB",
+              "function": "colorHue",
               "inputs": [
                 {
-                  "evaluate": "red"
-                },
-                {
-                  "evaluate": "green"
-                },
-                {
-                  "evaluate": "blue"
+                  "attribute": "boid.heading",
+                  "selected": "paint"
                 }
               ],
               "targets": ["fill"]

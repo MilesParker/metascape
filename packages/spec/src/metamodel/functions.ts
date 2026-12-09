@@ -15,7 +15,55 @@ import type { LibraryFunction, PrototypeType } from './types';
 export type Scalar = boolean | number | string;
 /** A vector: a fixed number of scalars. It is a value, never changed in place. */
 export type Vector = readonly Scalar[];
-export type Datum = Scalar | Vector;
+
+/**
+ * A two-dimensional vector of reals: a velocity, a displacement or a force in a continuous
+ * space. A value, never changed in place. Not a {@link Vector}, which is a list of items.
+ */
+export class Vector2D {
+  /** The vector of length 0. */
+  static readonly ZERO = new Vector2D(0, 0);
+
+  constructor(
+    readonly x: number,
+    readonly y: number,
+  ) {
+    Object.freeze(this);
+  }
+
+  /** The vector of a length along a heading, in radians: 0 is along the first axis. */
+  static along(heading: number, length: number): Vector2D {
+    return new Vector2D(length * Math.cos(heading), length * Math.sin(heading));
+  }
+
+  plus(other: Vector2D): Vector2D {
+    return new Vector2D(this.x + other.x, this.y + other.y);
+  }
+
+  minus(other: Vector2D): Vector2D {
+    return new Vector2D(this.x - other.x, this.y - other.y);
+  }
+
+  times(by: number): Vector2D {
+    return new Vector2D(this.x * by, this.y * by);
+  }
+
+  /** Its length. */
+  get magnitude(): number {
+    return Math.hypot(this.x, this.y);
+  }
+
+  /** The heading it points along, in radians, as `atan2(y, x)` gives it: 0 for the vector of length 0. */
+  get angle(): number {
+    return Math.atan2(this.y, this.x);
+  }
+
+  toString(): string {
+    return `(${this.x}, ${this.y})`;
+  }
+}
+
+export type Datum = Scalar | Vector | Vector2D;
 
 /**
  * The type of a value as the interpreter works it out before a model runs: a
@@ -58,8 +106,8 @@ export interface CallInfo {
   optionsOf(type: ValueType): readonly string[] | undefined;
 }
 
-/** The shapes a style can draw. */
-export type Shape = 'oval' | 'rectangle' | 'marker' | 'marker2' | 'marker3';
+/** The shapes a style can draw. An arrow points along the agent's heading. */
+export type Shape = 'oval' | 'rectangle' | 'marker' | 'marker2' | 'marker3' | 'arrow';
 
 /** One thing a style draws: a shape, filled or outlined, in a colour. */
 export interface Mark {
@@ -119,7 +167,8 @@ export type SpatialTerm =
   | 'locationY'
   | 'links'
   | 'location2D'
-  | 'withinExtents';
+  | 'withinExtents'
+  | 'displacement';
 
 /** The rows an aggregate reduces: for each agent the selection takes, its inputs worked out on it. */
 export type AggregateRows = readonly (readonly Argument[])[];
@@ -135,6 +184,8 @@ export type FunctionImplementation =
        * method's is). The core functions say so in the generator's own lists.
        */
       readonly pure?: boolean;
+      /** What the function is given a 2D vector (the library function's `ofVector2D`). */
+      readonly ofVector2D?: FunctionImplementation | undefined;
     }
   | { readonly kind: 'spatial'; readonly term: SpatialTerm }
   | {
@@ -143,6 +194,8 @@ export type FunctionImplementation =
       reduce(rows: AggregateRows): Datum;
       /** What the aggregate is given a vector (the library function's `ofVector`). */
       readonly ofVector?: FunctionImplementation | undefined;
+      /** What the aggregate is given a 2D vector (the library function's `ofVector2D`). */
+      readonly ofVector2D?: FunctionImplementation | undefined;
     };
 
 // ───────────────────────────── Types ─────────────────────────────
@@ -237,6 +290,8 @@ const CHOOSE = coreLibrary.subs!['operators']!.subs!['logicalOperators']!.functi
 export function combineTypes(types: readonly ValueType[]): ValueType {
   const first = types[0];
   if (first?.startsWith('state:') && types.every((t) => t === first)) return first;
+  if (types.includes('vector2D'))
+    return types.every((t) => t === 'vector2D') ? 'vector2D' : 'generic';
   if (types.includes('symbol')) return 'symbol';
   if (types.includes('boolean')) return types.every((t) => t === 'boolean') ? 'boolean' : 'generic';
   if (types.includes('real')) return 'real';
@@ -298,6 +353,41 @@ const bool = (value: Argument | undefined): boolean => {
   throw new TypeError(`Expected a boolean, found ${JSON.stringify(value)}`);
 };
 
+/** A 2D vector argument. */
+const vec = (value: Argument | undefined): Vector2D => {
+  if (value instanceof Vector2D) return value;
+  throw new TypeError(`Expected a 2D vector, found ${JSON.stringify(value)}`);
+};
+
+/** A whole turn, in radians. */
+const WHOLE_TURN = 2 * Math.PI;
+
+/**
+ * An angle in radians, as the same direction between −π and π: as Java's
+ * `Math.IEEEremainder(angle, 2π)`, the shorter way round from 0.
+ */
+export const direction = (angle: number): number => angle - WHOLE_TURN * rint(angle / WHOLE_TURN);
+
+/** Turns from a heading toward a target heading, the shorter way round, by at most a limit. */
+export function turnToward(heading: number, target: number, limit: number): number {
+  const turn = direction(target - heading);
+  return direction(heading + Math.max(-limit, Math.min(limit, turn)));
+}
+
+/**
+ * The colour `colorHue` draws: fully saturated and bright, its hue going once round the
+ * colour wheel per whole turn of the angle, red at 0, green a third of a turn on, blue two thirds.
+ */
+export function hueColor(angle: number): Color {
+  const turns = angle / WHOLE_TURN;
+  const hue = (turns - Math.floor(turns)) * 6;
+  const channel = (offset: number) => {
+    const k = (offset + hue) % 6;
+    return Math.round(255 * (1 - Math.max(0, Math.min(k, 4 - k, 1))));
+  };
+  return (channel(5) << 16) | (channel(3) << 8) | channel(1);
+}
+
 /** The items of a vector argument. */
 const items = (value: Argument | undefined): readonly Scalar[] => {
   if (Array.isArray(value)) return value as readonly Scalar[];
@@ -340,7 +430,26 @@ const spatial = (term: SpatialTerm): FunctionImplementation => ({ kind: 'spatial
 const aggregate = (
   reduce: (rows: AggregateRows) => Datum,
   ofVector?: FunctionImplementation,
-): FunctionImplementation => ({ kind: 'aggregate', reduce, ofVector });
+  ofVector2D?: FunctionImplementation,
+): FunctionImplementation => ({ kind: 'aggregate', reduce, ofVector, ofVector2D });
+
+/** A function of its arguments alone that may be worked out as often as a selection likes. */
+const pureValue = (fn: (args: readonly Argument[]) => Datum): FunctionImplementation => ({
+  kind: 'value',
+  pure: true,
+  compile: () => (args) => fn(args),
+});
+
+/** The total of the 2D vectors of the rows. */
+const vectorTotal = (rows: AggregateRows): Vector2D =>
+  rows.reduce<Vector2D>((total, row) => total.plus(vec(row[0])), Vector2D.ZERO);
+
+/** An arithmetic operator that also takes 2D vectors (`ofVector2D`). */
+const withVectors = (
+  numbers: FunctionImplementation,
+  vectors: (args: readonly Argument[]) => Vector2D,
+): FunctionImplementation =>
+  numbers.kind === 'value' ? { ...numbers, ofVector2D: pureValue(vectors) } : numbers;
 
 /** A drawing function: it records into the style being worked out, and has no value. */
 const graphic = (draw: (style: StyleAccumulator, args: readonly Argument[]) => void) =>
@@ -499,12 +608,24 @@ export const coreFunctions: Readonly<Record<string, FunctionImplementation>> = {
   identity: pure((args) => bool(args[0])),
 
   // Numeric operators. Integer division and remainder truncate, as in Java.
-  neg: pure((args) => -num(args[0])),
-  add: arithmetic((a, b) => a + b),
-  sub: arithmetic((a, b) => a - b),
-  mul: arithmetic(
-    (a, b) => a * b,
-    (a, b) => Math.trunc(a * b),
+  neg: withVectors(
+    pure((args) => -num(args[0])),
+    (args) => vec(args[0]).times(-1),
+  ),
+  add: withVectors(
+    arithmetic((a, b) => a + b),
+    (args) => vec(args[0]).plus(vec(args[1])),
+  ),
+  sub: withVectors(
+    arithmetic((a, b) => a - b),
+    (args) => vec(args[0]).minus(vec(args[1])),
+  ),
+  mul: withVectors(
+    arithmetic(
+      (a, b) => a * b,
+      (a, b) => Math.trunc(a * b),
+    ),
+    (args) => vec(args[0]).times(num(args[1])),
   ),
   div: arithmetic(
     (a, b) => a / b,
@@ -536,12 +657,19 @@ export const coreFunctions: Readonly<Record<string, FunctionImplementation>> = {
   sum: aggregate(
     (rows) => rows.reduce<number>((total, row) => total + num(row[0]), 0),
     pure((args) => items(args[0]).reduce<number>((total, item) => total + num(item), 0)),
+    aggregate(vectorTotal),
   ),
-  // Of no agents: a mean of 0, a minimum of +Infinity and a maximum of -Infinity.
-  mean: aggregate((rows) =>
-    rows.length === 0
-      ? 0
-      : rows.reduce<number>((total, row) => total + num(row[0]), 0) / rows.length,
+  // Of no agents: a mean of 0 (the 2D vector of length 0), a minimum of +Infinity and a maximum
+  // of -Infinity.
+  mean: aggregate(
+    (rows) =>
+      rows.length === 0
+        ? 0
+        : rows.reduce<number>((total, row) => total + num(row[0]), 0) / rows.length,
+    undefined,
+    aggregate((rows) =>
+      rows.length === 0 ? Vector2D.ZERO : vectorTotal(rows).times(1 / rows.length),
+    ),
   ),
   minimum: aggregate((rows) =>
     rows.reduce<number>((least, row) => Math.min(least, num(row[0])), Infinity),
@@ -563,6 +691,7 @@ export const coreFunctions: Readonly<Record<string, FunctionImplementation>> = {
   links: spatial('links'),
   location2D: spatial('location2D'),
   withinExtents: spatial('withinExtents'),
+  displacement: spatial('displacement'),
 
   // Random functions, as Ascape's `RandomFunctions`.
   randomInRange: {
@@ -625,11 +754,15 @@ export const coreFunctions: Readonly<Record<string, FunctionImplementation>> = {
   shapeMarker: shape('marker'),
   shapeMarker2: shape('marker2'),
   shapeMarker3: shape('marker3'),
+  shapeArrow: shape('arrow'),
   shapeInset: graphic((style, args) => {
     style.inset += num(args[0]);
   }),
   colorRGB: graphic((style, args) => {
     style.color = unitRgb(num(args[0]), num(args[1]), num(args[2]));
+  }),
+  colorHue: graphic((style, args) => {
+    style.color = hueColor(num(args[0]));
   }),
   colorRed: named(NAMED_COLORS.colorRed),
   colorYellow: named(NAMED_COLORS.colorYellow),
@@ -682,6 +815,15 @@ export const coreFunctions: Readonly<Record<string, FunctionImplementation>> = {
   hypotuneuse: math2(Math.hypot),
   expm1: math1(Math.expm1),
   log1p: math1(Math.log1p),
+
+  // 2D vectors (docs/boids-redesign.md): values, as numbers are.
+  vector2D: pureValue((args) => new Vector2D(num(args[0]), num(args[1]))),
+  vectorX: pureValue((args) => vec(args[0]).x),
+  vectorY: pureValue((args) => vec(args[0]).y),
+  magnitude: pureValue((args) => vec(args[0]).magnitude),
+  angle: pureValue((args) => vec(args[0]).angle),
+  along: pureValue((args) => Vector2D.along(num(args[0]), num(args[1]))),
+  turnToward: pureValue((args) => turnToward(num(args[0]), num(args[1]), num(args[2]))),
 
   // Vectors (docs/mscape-pilot/arrays.md). A vector is a value: these give a new one.
   vector: {

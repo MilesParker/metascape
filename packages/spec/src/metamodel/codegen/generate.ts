@@ -433,8 +433,15 @@ ${this.#declarations(scope)}return ${value};
     const named = Object.hasOwn(coreFunctions, site.function)
       ? coreFunctions[site.function]
       : undefined;
-    // `sum` of a vector is the core `sum`'s meaning for a vector.
-    const core = named?.kind === 'aggregate' && entry.impl === named.ofVector ? entry.impl : named;
+    // `sum` of a vector is the core `sum`'s meaning for a vector, `add` of 2D vectors its meaning for them.
+    const core =
+      named?.kind === 'aggregate' && entry.impl === named.ofVector
+        ? entry.impl
+        : named?.kind !== 'spatial' &&
+            named?.ofVector2D !== undefined &&
+            entry.impl === named.ofVector2D
+          ? entry.impl
+          : named;
     const isCore = core !== undefined && entry.impl === core;
     if (isCore && LAZY_FUNCTIONS.has(site.function)) {
       // Left to right, only as far as needed, as the interpreter's `lazyCall`.
@@ -447,12 +454,12 @@ ${this.#declarations(scope)}return ${value};
       if (args.length === 0) return boolean(site.function === 'and');
       return code`(${join(args.map(truth), site.function === 'and' ? code` && ` : code` || `)})`;
     }
-    const template = isCore ? TEMPLATES.get(site.function) : undefined;
+    const template = isCore && core === named ? TEMPLATES.get(site.function) : undefined;
     // A suite's value method says it is pure; a core function is pure if the generator's lists say so.
     const pure = isCore
       ? template
         ? !template.random
-        : PURE_IMPLEMENTATIONS.has(site.function)
+        : PURE_IMPLEMENTATIONS.has(site.function) || entry.impl.pure === true
       : entry.impl.pure === true;
     if (scope.kind === 'candidate' && !pure) {
       throw new NotGenerated(
@@ -879,7 +886,9 @@ ${after()}}
         const move =
           destination || act.heading
             ? code`H.move(${this.#agentOf(scope, act.selected)}, ${destination ? destination.agent : code`undefined`}, ${boolean(act.step === 'toward')}, ${boolean(act.step === 'away')}, S, ${heading}, ${distance});\n`
-            : code``;
+            : act.destination === undefined
+              ? code`H.moveOn(${this.#agentOf(scope, act.selected)}, S);\n`
+              : code``;
         return code`${move}${after()}`;
       }
       case 'leave': {

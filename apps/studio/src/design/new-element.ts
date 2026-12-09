@@ -6,7 +6,7 @@ import type { ModelOutline } from './outline';
 
 /** The kinds an element of each record can be, the first being what is offered first. */
 export const RECORD_KINDS: Readonly<Record<string, readonly string[]>> = {
-  attributes: ['real', 'integer', 'boolean', 'symbol', 'state'],
+  attributes: ['real', 'integer', 'boolean', 'symbol', 'state', 'vector2D'],
   acts: ['rule', 'schedule', 'initialize', 'build', 'watch', 'derive', 'diffuse', 'perform'],
   agents: ['agent', 'scape'],
   spaces: ['grid', 'continuous', 'network'],
@@ -17,6 +17,8 @@ export const RECORD_KINDS: Readonly<Record<string, readonly string[]>> = {
 /** A new attribute of a type, with a label. */
 export function newAttribute(type: string, label: string): Record<string, unknown> {
   if (type === 'state') return { type, label, options: { one: { label: 'One' } } };
+  // A 2D vector starts as a pair: its x and y.
+  if (type === 'vector2D') return { type, label, default: [0, 0] };
   return { type, label };
 }
 

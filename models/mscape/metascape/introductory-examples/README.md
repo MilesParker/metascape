@@ -42,12 +42,14 @@ seeds.
   decides what it becomes, then everybody changes, so the order people act in does not matter.
 - Where a coded model stops itself when nothing is left to happen, the suite names a run spec (`runSpec`
   in the suite file), which the model runs by unless another is chosen.
-- **Boids** works in two phases, so that no boid sees another's new velocity: a rule `steer` works out every boid's
-  next velocity from the others' old ones (in `nextVx` and `nextVy`), and a rule `fly` then takes it and moves the boid
-  by a heading and a distance (`docs/metamodel-review.md`, "A move by a heading"). The neighbours in sight are summed by
-  `set`s inside the selection (their velocities, the ways to them, how many, and the push of those too close), and the
-  new velocity is worked out from the sums by the acts listed after the selection. The way to a neighbour is the
-  shorter way round the plane (`IEEEremainder`), and the plane is one `size`, named twice in its dimensions. The
-  boid's turn and speed are limited as in the coded model. A boid is coloured by its heading round a wheel of colours,
-  where the coded one has a gradient and a pointer. Polarization is the root of the sum of the squares of the mean
-  direction, a formula with `root`; the nearest-neighbor distance is an attribute worked out when read.
+- **Boids** says Reynolds' three rules with 2D vectors (`docs/boids-redesign.md`). A boid has the `heading` and
+  `velocity` built in for an agent in a continuous space. It works in two phases, so that no boid sees another's
+  new heading: a rule `steer` works out every boid's next heading and velocity from the others' old ones (in
+  `nextHeading` and `nextVelocity`), and a rule `fly` then takes them and moves the boid along its own heading by
+  its own velocity. Separation adds up pushes away from the boids closer than the minimum separation, each as
+  strong as how far inside it the other is; alignment is the mean of how the neighbors' velocities differ from the
+  boid's own; cohesion is the mean way to them (`displacement`, the shorter way round the plane). The boid turns
+  toward the velocity it wants by at most the maximum turn (`turnToward`) and keeps its speed between the
+  minimum and maximum. It is drawn as an arrow coloured by its heading (`shapeArrow`, `colorHue`). Polarization is
+  the magnitude of the mean of `along(heading, 1)`; the nearest-neighbor distance is an attribute worked out when
+  read. It no longer follows the coded model's run: its rules are Reynolds', said plainly.

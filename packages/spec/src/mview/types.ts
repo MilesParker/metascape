@@ -14,7 +14,7 @@
 // another (`extends`) and change only what differs, as a model overlay does.
 // It is checked against every model that uses it.
 
-import type { AgentId, AttributeRef } from '../metamodel/types';
+import type { AgentId, AttributeId, AttributeRef, FunctionId } from '../metamodel/types';
 import type { Measurement } from '../runspec/types';
 
 /** The version of the mview metamodel described here. */
@@ -35,7 +35,12 @@ export type ViewRole = 'stage' | 'aside';
 /**
  * A value worked out from measurements, as a run goes: a measurement, the ratio of two
  * (0 when the second is 0), their product, their sum, one scaled by a number, or the square root of one
- * (0 if it is below 0), such as the length of a mean of two directions. Not in ATest.
+ * (0 if it is below 0). Not in ATest. Also, not in ATest either:
+ * - `function`: a function of the core library's numeric operators, math or 2D vectors, of formulas;
+ * - `mean`: the mean of a value worked out on each agent of a type (only those `where` chooses),
+ *   which may be a 2D vector: polarization is the magnitude of the mean of `along(heading, 1)`;
+ * - `literal`: a number.
+ * A formula a chart shows is a number.
  */
 export type Formula =
   | Measurement
@@ -43,7 +48,17 @@ export type Formula =
   | { product: [Formula, Formula] }
   | { sum: [Formula, Formula] }
   | { scale: Formula; by: number }
-  | { root: Formula };
+  | { root: Formula }
+  | { function: FunctionId; inputs: Formula[] }
+  | { mean: EachValue; agent: AgentId; where?: Measurement['where'] }
+  | { literal: number };
+
+/**
+ * A value worked out on each agent of a type, for a formula's `mean`: an attribute of the agent,
+ * a number, or a function of the core library's numeric operators, math or 2D vectors, of them.
+ */
+export type EachValue =
+  { attribute: AttributeId } | { literal: number } | { function: FunctionId; inputs: EachValue[] };
 
 /** One line of a chart worked out from measurements, such as the share of the free who are quiescent. */
 export interface FormulaSeries {
@@ -64,6 +79,8 @@ export function formulaMeasurements(formula: Formula): Measurement[] {
   if ('product' in formula) return formula.product.flatMap(formulaMeasurements);
   if ('sum' in formula) return formula.sum.flatMap(formulaMeasurements);
   if ('root' in formula) return formulaMeasurements(formula.root);
+  if ('function' in formula) return formula.inputs.flatMap(formulaMeasurements);
+  if ('mean' in formula || 'literal' in formula) return [];
   return formulaMeasurements(formula.scale);
 }
 

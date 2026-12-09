@@ -51,7 +51,9 @@ interface DetailsProps {
 const join = (path: string, key: string) => (path === '' ? key : `${path}.${key}`);
 const parentOf = (path: string): string => path.slice(0, Math.max(0, path.lastIndexOf('.')));
 
-const TYPES = ['real', 'integer', 'boolean', 'symbol', 'state'] as const;
+const TYPES = ['real', 'integer', 'boolean', 'symbol', 'state', 'vector2D'] as const;
+/** How a type is named in the type menu. */
+const TYPE_LABELS: Readonly<Record<string, string>> = { vector2D: '2D vector' };
 const NUMERIC = new Set(['real', 'integer']);
 const NEIGHBORHOODS = ['moore', 'vonNeumann', 'euclidean'] as const;
 
@@ -80,7 +82,8 @@ function retyped(decl: Attribute, type: string): Record<string, unknown> {
       extensions,
     }).filter(([, value]) => value !== undefined),
   );
-  if (type === 'state') return { ...newAttribute(type, label ?? ''), ...kept, type };
+  if (type === 'state' || type === 'vector2D')
+    return { ...newAttribute(type, label ?? ''), ...kept, type };
   const next: Record<string, unknown> = { type, ...kept };
   if (decl.type !== 'state' && NUMERIC.has(decl.type) && NUMERIC.has(type)) {
     for (const field of ['default', 'min', 'max', 'size', 'itemLabels'] as const)
@@ -624,6 +627,8 @@ function AttributeRow({
   const path = pathOfKey(outline, key)!;
   const decl = info.decl;
   const locked = editor === undefined || editor.locked(path);
+  // Heading and velocity, built in for an agent in a continuous space: shown, never changed or removed.
+  const builtIn = editor?.builtIn(path) === true;
   const mark = editor?.markOf(path);
   const selected = props.selection === key;
   const related = props.related.has(key);
@@ -663,18 +668,26 @@ function AttributeRow({
             }
           />
           {mark && <LevelTag mark={mark} active={selected} compact />}
+          {builtIn && (
+            <span
+              className="shrink-0 text-small text-faint"
+              title="Built in for an agent in a continuous space"
+            >
+              built in
+            </span>
+          )}
           <Choose
             label="Type"
             className="w-20 shrink-0"
             value={decl.type}
-            options={TYPES.map((type) => ({ value: type, label: type }))}
+            options={TYPES.map((type) => ({ value: type, label: TYPE_LABELS[type] ?? type }))}
             onChange={(type, element) =>
               run(element, { kind: 'set', path, value: retyped(decl, type) })
             }
           />
         </fieldset>
         <span className="flex w-5 shrink-0 items-center justify-center">
-          {selected ? (
+          {selected && !builtIn ? (
             <LevelControl
               outline={outline}
               itemKey={key}

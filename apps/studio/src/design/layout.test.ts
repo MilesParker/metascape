@@ -155,9 +155,6 @@ describe('the act graph layout', () => {
         layout.lines.filter((l) => at(l.points[0]!) === start).map((l) => l.to),
       );
       const stray = [...reached].filter((target) => !targets.has(target)).map((t) => t.id);
-      // Known: in Boids' steer, the line of a value two acts use joins another just below where
-      // that one branches (the routing of joins does not yet keep them apart).
-      if (graph.name === 'Boids boid/steer' && from.id === 'pushX') continue;
       expect(stray, `from ${from.id}`).toEqual([]);
     }
   });

@@ -19,7 +19,7 @@ import {
   type Random,
   type RootScape,
 } from '@metascape/engine';
-import type { Datum, Scalar, StyleAccumulator } from './functions';
+import { Vector2D, type Datum, type Scalar, type StyleAccumulator } from './functions';
 import type {
   AgentInfo,
   AttributeInfo,
@@ -347,6 +347,20 @@ export class ContinuousInstance extends SpaceInstance {
       dy = Math.min(dy, this.height - dy);
     }
     return Math.hypot(dx, dy);
+  }
+
+  /** The 2D vector from `a` to `b`, the shorter way round where periodic; undefined if either is not in this space. */
+  displacement(a: Agent, b: Agent): Vector2D | undefined {
+    if (!this.contains(a) || !this.contains(b)) return undefined;
+    const from = a as CellOccupant;
+    const to = b as CellOccupant;
+    let dx = to.x - from.x;
+    let dy = to.y - from.y;
+    if (this.periodic) {
+      dx -= this.width * Math.round(dx / this.width);
+      dy -= this.height * Math.round(dy / this.height);
+    }
+    return new Vector2D(dx, dy);
   }
 
   /** Whether `b` is at most `x` from `a` along X and `y` along Y, the shorter way round where periodic. */

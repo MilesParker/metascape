@@ -5728,7 +5728,7 @@
       "name": "Boids",
       "suiteId": "metascape-examples",
       "summary": "Birds follow three local steering rules, and a flock forms with no leader.",
-      "description": "Craig Reynolds' boids (1987): each bird steers by three local rules, separation from crowding neighbors, alignment with the mean velocity of neighbors in sight, and cohesion toward their center, yet the group flocks without any leader or global plan. The model runs in a wrapped square space with synchronous updating and tracks polarization (the length of the mean unit velocity, near 0 for disorder and 1 for perfect alignment) and the mean distance to the nearest neighbor.",
+      "description": "Craig Reynolds' boids (1987): each bird steers by three local rules, separation from crowding neighbors, alignment with the velocities of neighbors in sight, and cohesion toward their center, yet the group flocks without any leader or global plan. The model runs in a periodic square space, every boid working out its next heading and velocity before any boid moves, and tracks polarization (the length of the mean heading, as vectors of length 1: near 0 for disorder and 1 for perfect alignment) and the mean distance to the nearest neighbor.",
       "tags": [
         "flocking",
         "emergence"
@@ -5736,7 +5736,7 @@
       "spaces": [
         "plane"
       ],
-      "parameterCount": 9,
+      "parameterCount": 11,
       "ruleCount": 2,
       "thumb": {
         "file": "thumbs/boids.png",

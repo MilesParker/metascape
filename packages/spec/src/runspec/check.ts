@@ -2,6 +2,7 @@
 //
 // The checkers for run specs and run tests: that their references
 // resolve against a model, and that their values fit.
+import { withBuiltIns } from '../metamodel/built-ins';
 import { range } from '@metascape/engine';
 import { ModelFormatError } from '../metamodel/schema';
 import type { Diagnostic, Model } from '../metamodel/types';
@@ -237,7 +238,8 @@ function checkParameter(
  * that every attribute it sets is a parameter of the model and every value
  * fits, and that its stop conditions measure what the model has.
  */
-export function checkRunSpec(spec: RunSpec, model: Model, lookup?: RunSpecLookup): Diagnostic[] {
+export function checkRunSpec(spec: RunSpec, given: Model, lookup?: RunSpecLookup): Diagnostic[] {
+  const model = withBuiltIns(given);
   const structural = structure(() => parseRunSpec(spec));
   if (structural) return structural;
   const diagnostics: Diagnostic[] = [];

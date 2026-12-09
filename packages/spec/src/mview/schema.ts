@@ -15,6 +15,7 @@ import {
 import {
   MVIEW_SCHEMA_VERSION,
   type ChartSeries,
+  type EachValue,
   type Formula,
   type FormulaSeries,
   type ChartView,
@@ -38,6 +39,14 @@ const chartSeries: z.ZodType<ChartSeries> = z.strictObject({
   color: color.optional(),
 });
 
+const eachValue: z.ZodType<EachValue> = z.lazy(() =>
+  z.union([
+    z.strictObject({ attribute: id }),
+    z.strictObject({ literal: finite }),
+    z.strictObject({ function: id, inputs: z.array(eachValue) }),
+  ]),
+);
+
 const formula: z.ZodType<Formula> = z.lazy(() =>
   z.union([
     measurementSchema,
@@ -46,6 +55,9 @@ const formula: z.ZodType<Formula> = z.lazy(() =>
     z.strictObject({ sum: z.tuple([formula, formula]) }),
     z.strictObject({ scale: formula, by: finite }),
     z.strictObject({ root: formula }),
+    z.strictObject({ function: id, inputs: z.array(formula) }),
+    z.strictObject({ mean: eachValue, agent: path, where: measurementShape.where }),
+    z.strictObject({ literal: finite }),
   ]),
 );
 

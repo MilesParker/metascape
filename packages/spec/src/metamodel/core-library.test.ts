@@ -104,7 +104,7 @@ describe('the core library', () => {
     }
   });
 
-  it('keeps the sub-libraries of the original', () => {
+  it('keeps the sub-libraries of the original, with 2D vectors added', () => {
     expect(Object.keys(coreLibrary.subs ?? {})).toEqual([
       'operators',
       'aggregates',
@@ -113,6 +113,7 @@ describe('the core library', () => {
       'graphic',
       'time',
       'math',
+      'vectors2D',
       'list',
       'distribution',
     ]);

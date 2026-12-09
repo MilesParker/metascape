@@ -85,8 +85,17 @@ export interface Named {
 
 // ──────────────────────────── Attributes ────────────────────────────
 
-/** The type of an attribute's value. MetaABM's `SAttributeType`, less the prototype-only types. */
-export type AttributeType = 'boolean' | 'integer' | 'real' | 'symbol';
+/**
+ * The type of an attribute's value. MetaABM's `SAttributeType`, less the prototype-only types,
+ * and with `vector2D`: a two-dimensional vector of reals, such as a velocity, a displacement or a
+ * force in a continuous space (docs/boids-redesign.md). Not in MetaABM. A 2D vector is a value,
+ * never changed in place; it is not a vector of the list functions, which is an attribute with a
+ * `size`.
+ */
+export type AttributeType = ScalarType | 'vector2D';
+
+/** The types of a single value that a literal can be written as. */
+export type ScalarType = 'boolean' | 'integer' | 'real' | 'symbol';
 
 /** A literal value: a boolean, a number (integer or real) or a symbol. */
 export type LiteralValue = boolean | number | string;
@@ -122,7 +131,7 @@ export interface ValueAttribute extends AttributeBase {
    * The value an agent starts with. Default: false, 0 or the empty symbol.
    * MetaABM stores this as a string; the mscape metamodel stores a literal of the
    * attribute's type. For a vector (`size`), one literal fills it, or a list
-   * gives each item, as many as the size.
+   * gives each item, as many as the size. For a 2D vector, a pair: `[x, y]`.
    */
   default?: LiteralValue | LiteralValue[] | undefined;
   /**
@@ -424,6 +433,11 @@ export interface LibraryFunction extends Named {
    * the input decides which it is, and no input fits both.
    */
   ofVector?: LibraryFunction | undefined;
+  /**
+   * What the function is when its first input is a 2D vector rather than a number: `add` of two
+   * 2D vectors adds them, `mean` of a 2D vector over the agents a selection takes is their mean.
+   */
+  ofVector2D?: LibraryFunction | undefined;
 }
 
 /**
@@ -464,7 +478,7 @@ export type Value =
   | { option: OptionRef }
   | { evaluate: ActRef }
   | { constant: ConstantId }
-  | { literal: LiteralValue; type?: AttributeType | undefined };
+  | { literal: LiteralValue; type?: ScalarType | undefined };
 
 /**
  * An input of a sink: a value, or a multi-value. A multi-value lists the
