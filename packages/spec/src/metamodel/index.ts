@@ -27,8 +27,13 @@ export {
 } from './functions';
 export {
   analyseFlows,
+  cardinalityOf,
+  choiceOf,
+  namesOf,
   termsOf,
-  type Cardinality,
+  valuesOf,
+  type CardinalityKind,
+  type ChoiceKind,
   type FlowAct,
   type FlowGraph,
   type FlowNode,

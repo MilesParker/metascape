@@ -273,18 +273,6 @@
           "description": "Whether the like share is below the tolerance. As of its last assessment.",
           "gatherData": true,
           "default": false
-        },
-        "neighboursSeen": {
-          "type": "real",
-          "label": "Neighbours seen",
-          "description": "Scratch for the assessment: the occupied sites next to the resident, counted as they are met. Real so that the share is not truncated.",
-          "default": 0
-        },
-        "likeSeen": {
-          "type": "real",
-          "label": "Like neighbours seen",
-          "description": "Scratch for the assessment: how many of them hold its own group.",
-          "default": 0
         }
       },
       "acts": {
@@ -304,7 +292,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "startHere": {
           "kind": "move",
@@ -315,7 +304,7 @@
           "kind": "perform",
           "space": "town",
           "description": "Works out how happy the resident is where it stands: the share of its occupied neighbouring sites that hold its own group, or 1 when it has no neighbours at all (nothing to be unhappy about), and whether that is below its tolerance. Caused by the resident's own turn, and again after every turn, so the statistics describe the town as it is when the period ends.",
-          "targets": ["countNeighbour", "countLike", "hasNeighbours", "hasNone", "belowTolerance"]
+          "targets": ["hasNeighbours", "hasNone", "belowTolerance"]
         },
         "around": {
           "kind": "select",
@@ -327,7 +316,7 @@
               "function": "neighbor"
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "sameGroup": {
           "kind": "select",
@@ -351,7 +340,7 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "aroundCount": {
           "kind": "evaluate",
@@ -363,28 +352,27 @@
           "selected": "sameGroup",
           "function": "count"
         },
-        "countNeighbour": {
-          "kind": "set",
-          "attribute": "resident.neighboursSeen",
-          "parameter": {
-            "evaluate": "aroundCount"
-          },
-          "selected": "assess"
-        },
-        "countLike": {
-          "kind": "set",
-          "attribute": "resident.likeSeen",
-          "parameter": {
-            "evaluate": "sameGroupCount"
-          },
-          "selected": "assess"
+        "sameGroupReal": {
+          "kind": "evaluate",
+          "description": "The count of like neighbours as a real number, so that the share is not truncated.",
+          "selected": "assess",
+          "function": "mul",
+          "inputs": [
+            {
+              "evaluate": "sameGroupCount"
+            },
+            {
+              "literal": 1,
+              "type": "real"
+            }
+          ]
         },
         "hasNeighbours": {
           "kind": "query",
           "function": "greater",
           "inputs": [
             {
-              "attribute": "resident.neighboursSeen"
+              "evaluate": "aroundCount"
             },
             {
               "constant": "zero"
@@ -398,10 +386,10 @@
           "function": "div",
           "inputs": [
             {
-              "attribute": "resident.likeSeen"
+              "evaluate": "sameGroupReal"
             },
             {
-              "attribute": "resident.neighboursSeen"
+              "evaluate": "aroundCount"
             }
           ],
           "selected": "assess",
@@ -420,7 +408,7 @@
           "function": "lesserorEqual",
           "inputs": [
             {
-              "attribute": "resident.neighboursSeen"
+              "evaluate": "aroundCount"
             },
             {
               "constant": "zero"
@@ -492,7 +480,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "moveOut": {
           "kind": "move",

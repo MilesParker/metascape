@@ -47,7 +47,7 @@
           ]
         }
       ],
-      "take": "all"
+      "cardinality": "all"
     },
     "agents.person.acts.sampled": {
       "kind": "select",
@@ -84,7 +84,7 @@
           ]
         }
       ],
-      "take": "all"
+      "cardinality": "all"
     }
   },
   "remove": [

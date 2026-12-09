@@ -232,7 +232,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "moveIndividualInitial": {
           "kind": "move",
@@ -260,7 +261,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "moveIndividual": {
           "kind": "move",
@@ -339,7 +341,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "susceptible": {
           "kind": "query",
@@ -1014,7 +1017,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "moveFlea": {
           "kind": "move",
@@ -1047,7 +1051,8 @@
               ]
             }
           ],
-          "take": "nearest"
+          "cardinality": "one",
+          "by": "nearest"
         },
         "moveFleaCopy": {
           "kind": "move",
@@ -1116,7 +1121,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "moveRat": {
           "kind": "move",

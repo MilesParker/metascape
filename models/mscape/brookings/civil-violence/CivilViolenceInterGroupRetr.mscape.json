@@ -34,20 +34,12 @@
           ]
         }
       ],
-      "take": "all"
+      "cardinality": "all"
     },
     "agents.citizen.acts.beforeOthersInViewCount": {
       "kind": "evaluate",
       "selected": "beforeOthersInView",
       "function": "count"
-    },
-    "agents.citizen.acts.beforeKeepOther": {
-      "kind": "set",
-      "selected": "decide",
-      "attribute": "citizen.otherSeen",
-      "parameter": {
-        "evaluate": "beforeOthersInViewCount"
-      }
     },
     "agents.citizen.acts.activePlusOneNow": {
       "kind": "evaluate",
@@ -55,7 +47,7 @@
       "function": "increment",
       "inputs": [
         {
-          "attribute": "citizen.activeSeen"
+          "evaluate": "activeInViewCount"
         }
       ],
       "targets": ["halfOthers"]
@@ -66,7 +58,7 @@
       "function": "mul",
       "inputs": [
         {
-          "attribute": "citizen.otherSeen"
+          "evaluate": "beforeOthersInViewCount"
         },
         {
           "literal": 0.5,
@@ -81,7 +73,7 @@
       "function": "add",
       "inputs": [
         {
-          "attribute": "citizen.copsSeen"
+          "evaluate": "copsInViewCount"
         },
         {
           "evaluate": "halfOthers"
@@ -91,12 +83,7 @@
     }
   },
   "replace": {
-    "agents.citizen.acts.notInJail.targets": [
-      "setCops",
-      "setActiveSeen",
-      "beforeKeepOther",
-      "activePlusOneNow"
-    ],
+    "agents.citizen.acts.notInJail.targets": ["activePlusOneNow"],
     "agents.citizen.acts.copsPerActive.inputs": [
       {
         "evaluate": "threat"

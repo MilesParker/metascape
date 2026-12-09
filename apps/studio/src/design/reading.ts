@@ -3,7 +3,15 @@
 // How an act reads in the graph: its fields in reading order, as code would
 // put them (`Status ← Exposed`, `Transmission Draw < Contact Transmission
 // Probability`), each naming the element it refers to.
-import type { Cardinality, FlowNode, Input, Value } from '@metascape/spec';
+import {
+  cardinalityOf,
+  choiceOf,
+  type CardinalityKind,
+  type ChoiceKind,
+  type FlowNode,
+  type Input,
+  type Value,
+} from '@metascape/spec';
 import {
   actKey,
   agentKey,
@@ -30,7 +38,15 @@ export type FieldType =
 
 /** What a field holds, which decides the values offered for it. */
 export type SlotRole =
-  'attribute' | 'value' | 'function' | 'agent' | 'space' | 'selection' | 'take' | 'label';
+  | 'attribute'
+  | 'value'
+  | 'function'
+  | 'agent'
+  | 'space'
+  | 'selection'
+  | 'cardinality'
+  | 'by'
+  | 'label';
 
 /** Where a field is in its act: the act's field (and the item of a list), and what fits there. */
 export interface Slot {
@@ -41,15 +57,20 @@ export interface Slot {
 
 const slot = (field: string, role: SlotRole, index?: number): Slot => ({ field, role, index });
 
-/** What a select's `take` says, as its field's tooltip. */
-export const TAKE_TITLES: Readonly<Record<Cardinality, string>> = {
-  one: 'Take · one agent of the set, at random',
-  all: 'Take · every agent of the set',
-  nearest: 'Take · the nearest agent of the set',
-  minimize: 'Take · the agent of the set with the least value',
-  maximize: 'Take · the agent of the set with the greatest value',
-  draw: 'Take · a number of draws from the set, with replacement',
-  sample: 'Take · a number of different agents of the set',
+/** What a select's `cardinality` says, as its field's tooltip. */
+export const CARDINALITY_TITLES: Readonly<Record<CardinalityKind, string>> = {
+  one: 'Cardinality · one agent of the set',
+  all: 'Cardinality · every agent of the set',
+  draw: 'Cardinality · a number of draws from the set, with replacement',
+  sample: 'Cardinality · a number of different agents of the set',
+};
+
+/** What a select's `by` says, as its field's tooltip; `random` when it has none. */
+export const BY_TITLES: Readonly<Record<ChoiceKind | 'random', string>> = {
+  random: 'By · at random',
+  nearest: 'By · the nearest agent of the set',
+  minimize: 'By · the agent of the set with the least value',
+  maximize: 'By · the agent of the set with the greatest value',
 };
 
 export type Token =
@@ -94,14 +115,11 @@ export interface Reading {
   readonly refs: readonly ElementKey[];
 }
 
-const KIND_WORDS: Readonly<Record<string, string>> = {
-  any: 'OR',
-  all: 'AND',
-};
+/** An act's kind as Studio shows it, in sentence case. */
+export const kindWord = (kind: string): string => kind.charAt(0).toUpperCase() + kind.slice(1);
 
-/** An act's kind as Studio shows it, in sentence case: `any` and `all` read as OR and AND. */
-export const kindWord = (kind: string): string =>
-  KIND_WORDS[kind] ?? kind.charAt(0).toUpperCase() + kind.slice(1);
+/** How deep a field shows the expressions of the unnamed evaluates in an expression. */
+const NESTING = 2;
 
 const SYMBOLS: Readonly<Record<string, string>> = {
   '!=': '≠',
@@ -172,6 +190,14 @@ function noteFor(
   return extra.length > 0 ? label : undefined;
 }
 
+/** The tokens, as read only: none placed at a slot of the act. */
+const fixed = (tokens: readonly Token[]): Token[] =>
+  tokens.map((token) =>
+    (token.kind === 'field' || token.kind === 'symbol') && token.slot !== undefined
+      ? { ...token, slot: undefined }
+      : token,
+  );
+
 /** The tokens, with the fields (and operators) among them placed at a slot of the act. */
 const at = (where: Slot | undefined, tokens: readonly Token[]): Token[] =>
   where === undefined
@@ -184,6 +210,9 @@ const at = (where: Slot | undefined, tokens: readonly Token[]): Token[] =>
 
 /** Reads the acts of one owner. */
 export class ActReader {
+  /** How deep in the expressions of unnamed evaluates the text being read is. */
+  #nesting = 0;
+
   constructor(
     readonly outline: ModelOutline,
     readonly owner: ActOwner,
@@ -282,7 +311,11 @@ export class ActReader {
         return [this.#field('attribute', label, attrKey(value.attribute), `Attribute · ${label}`)];
       }
       const from = this.#readFrom(value, selected, root, isSetParameter);
-      const fromLabel = this.label(from);
+      // What a root act reads is of the agent it acts for.
+      const fromLabel =
+        this.#node(from)?.role === 'root'
+          ? (this.outline.agents.get(this.owner.agent)?.label ?? this.label(from))
+          : this.label(from);
       return [
         this.#field(
           'attribute',
@@ -300,11 +333,17 @@ export class ActReader {
       return [this.#field('option', label, attrKey(attribute), `Option · ${label}`)];
     }
     if ('evaluate' in value) {
+      // An evaluate is named by its label; one without reads as what it works out.
       const node = this.#node(value.evaluate);
-      const expression = node ? this.#expressionText(node) : '';
+      const label = node?.act.label;
+      const expression = node ? this.#expressionText(node) : value.evaluate;
       const token = this.#actRef('evaluate', value.evaluate, 'Evaluate');
       return [
-        { ...token, title: `Evaluate · ${this.label(value.evaluate)} = ${expression}` } as Token,
+        {
+          ...token,
+          text: label ?? expression,
+          title: `Evaluate · ${label === undefined ? expression : `${label} = ${expression}`}`,
+        } as Token,
       ];
     }
     if ('constant' in value) {
@@ -349,14 +388,36 @@ export class ActReader {
     ];
   }
 
+  /**
+   * What an evaluate or query works out, as text: its function applied to its
+   * inputs, and for an aggregate the select it reduces.
+   */
   #expressionText(node: FlowNode): string {
     const act = node.act;
     if (act.kind !== 'evaluate' && act.kind !== 'query') return '';
-    return this.#call(act.function, act.inputs ?? [], act.selected, '')
-      .map((token) => token.text)
-      .join(' ')
-      .replace(/ ([,)\]])/g, '$1')
-      .replace(/([([]) /g, '$1');
+    if (this.#nesting >= NESTING) return '…';
+    this.#nesting++;
+    try {
+      const text = this.#call(act.function, act.inputs ?? [], act.selected, '')
+        .map((token) => token.text)
+        .join(' ')
+        .replace(/ ([,)\]])/g, '$1')
+        .replace(/ \(/g, '(')
+        .replace(/([([]) /g, '$1');
+      return this.#reduces(act.function) ? `${text} of ${this.label(act.selected)}` : text;
+    } finally {
+      this.#nesting--;
+    }
+  }
+
+  /** Whether a function, given its inputs, reduces a select: an aggregate. */
+  #reduces(fnId: string): boolean {
+    return this.outline.functions.get(fnId)?.aggregate === true;
+  }
+
+  /** How a field names an evaluate: its label, or, without one, what it works out. */
+  evaluateText(node: FlowNode): string {
+    return node.act.label ?? this.#expressionText(node);
   }
 
   /** How an act of this owner reads, within the flow of the root act `root`. */
@@ -406,6 +467,13 @@ export class ActReader {
           word('in');
           push(...space('space', act.space));
         }
+        // A derive's value, worked out on the agent the attribute is of, on a line of its own.
+        if (act.kind === 'derive')
+          push(
+            { kind: 'break', text: '' },
+            { kind: 'symbol', text: '=' },
+            ...value('value', act.value),
+          );
         if (act.kind === 'schedule') {
           if (act.start !== undefined) word(`from ${act.start}`);
           if (act.interval !== undefined) word(`every ${act.interval}`);
@@ -417,26 +485,61 @@ export class ActReader {
         noteChecked = false;
         // A select is named in its block, in its colour.
         note = act.label ?? node.id;
-        // How many of the set flow on, first: "one Individual in City".
-        const cardinality = node.selection?.cardinality ?? 'one';
+        // How many of the set flow on, and with one which, first: "one at random Individual in City".
+        const option = (text: string, title: string): Token => ({
+          kind: 'field',
+          type: 'option',
+          text,
+          element: undefined,
+          selection: undefined,
+          of: undefined,
+          title,
+        });
+        // How many draws or samples, and the value the choice ranks by, follow their kinds.
+        const { kind: cardinality, count } = cardinalityOf(act.cardinality ?? 'one');
         push(
-          ...at(slot('take', 'take'), [
-            {
-              kind: 'field',
-              type: 'option',
-              text: cardinality,
-              element: undefined,
-              selection: undefined,
-              of: undefined,
-              title: TAKE_TITLES[cardinality],
-            },
+          ...at(slot('cardinality', 'cardinality'), [
+            option(cardinality, CARDINALITY_TITLES[cardinality]),
           ]),
         );
+        if (count !== undefined)
+          push({ kind: 'symbol', text: '(' }, ...fixed(this.#value(count, selected, root)), {
+            kind: 'symbol',
+            text: ')',
+          });
+        if (cardinality === 'one') {
+          const by = choiceOf(act.by);
+          push(
+            ...at(slot('by', 'by'), [
+              option(by.kind ?? 'at random', BY_TITLES[by.kind ?? 'random']),
+            ]),
+          );
+          // Worked out on each agent of the set.
+          if (by.value !== undefined)
+            push({ kind: 'symbol', text: '(' }, ...fixed(this.#value(by.value, node.id, root)), {
+              kind: 'symbol',
+              text: ')',
+            });
+        }
         if (act.agent) push(...agent('agent', act.agent));
         else word('location');
         if (act.space) {
           word('in');
           push(...space('space', act.space));
+        }
+        // Each term of its `where` on a line of its own, tested on each agent of the set, in order.
+        (act.where ?? []).forEach((term, i) => {
+          push({ kind: 'break', text: '' });
+          word(i === 0 ? 'where' : 'and');
+          push(...fixed(this.#call(term.function, term.inputs ?? [], node.id, root)));
+        });
+        if (act.else !== undefined && act.else.length > 0) {
+          push({ kind: 'break', text: '' });
+          word('else');
+          act.else.forEach((id, i) => {
+            if (i > 0) push({ kind: 'symbol', text: ',' });
+            push(this.#actRef('act', id, 'Else'));
+          });
         }
         break;
       }
@@ -458,15 +561,17 @@ export class ActReader {
         break;
       case 'evaluate':
         noteChecked = false;
-        push(
-          {
-            ...this.#actRef('evaluate', node.id, 'Evaluate'),
-            selection: undefined,
-            slot: slot('label', 'label'),
-          } as Token,
-          { kind: 'symbol', text: '=' },
-          ...this.#call(act.function, act.inputs ?? [], selected, root),
-        );
+        // What it works out; named by its label when it has one.
+        if (act.label !== undefined)
+          push(
+            {
+              ...this.#actRef('evaluate', node.id, 'Evaluate'),
+              selection: undefined,
+              slot: slot('label', 'label'),
+            } as Token,
+            { kind: 'symbol', text: '=' },
+          );
+        push(...this.#call(act.function, act.inputs ?? [], selected, root));
         break;
       case 'and':
       case 'or':

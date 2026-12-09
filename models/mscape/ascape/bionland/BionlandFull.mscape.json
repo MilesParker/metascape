@@ -318,7 +318,8 @@
         {
           "function": "here"
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "agents.red.acts.grown.inputs": [
       {
@@ -364,7 +365,8 @@
         {
           "function": "here"
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "agents.orange.acts.grown.inputs": [
       {
@@ -410,7 +412,8 @@
         {
           "function": "here"
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "agents.blue.acts.grown.inputs": [
       {

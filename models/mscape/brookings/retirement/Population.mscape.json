@@ -110,16 +110,6 @@
           "label": "Death age",
           "default": 100,
           "description": "The age the person dies at, drawn at each birth (the legacy deathAge)."
-        },
-        "poll": {
-          "type": "integer",
-          "label": "Poll",
-          "description": "An imitator's count of the retired in its network, as of its latest decision (the legacy local poll)."
-        },
-        "sample": {
-          "type": "integer",
-          "label": "Sample",
-          "description": "An imitator's count of the eligible, living people in its network, as of its latest decision (the legacy local sample)."
         }
       },
       "acts": {
@@ -309,7 +299,7 @@
               "function": "neighbor"
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "untie": {
           "kind": "disconnect",
@@ -368,7 +358,7 @@
               ]
             }
           ],
-          "take": {
+          "cardinality": {
             "draw": {
               "evaluate": "networkSize"
             }
@@ -637,8 +627,8 @@
               "option": "person.strategy.imitator"
             }
           ],
-          "description": "The poll and the sample are counted afresh, then the decision is taken: the branches run in the order of the acts.",
-          "targets": ["countPoll", "countSample", "anyRetired"]
+          "description": "The poll and the sample are counted where the decision reads them.",
+          "targets": ["anyRetired"]
         },
         "polled": {
           "kind": "select",
@@ -662,20 +652,12 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "polledCount": {
           "kind": "evaluate",
           "selected": "polled",
           "function": "count"
-        },
-        "countPoll": {
-          "kind": "set",
-          "selected": "iterate",
-          "attribute": "person.poll",
-          "parameter": {
-            "evaluate": "polledCount"
-          }
         },
         "sampled": {
           "kind": "select",
@@ -707,20 +689,12 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "sampledCount": {
           "kind": "evaluate",
           "selected": "sampled",
           "function": "count"
-        },
-        "countSample": {
-          "kind": "set",
-          "selected": "iterate",
-          "attribute": "person.sample",
-          "parameter": {
-            "evaluate": "sampledCount"
-          }
         },
         "anyRetired": {
           "kind": "query",
@@ -728,7 +702,7 @@
           "function": "different",
           "inputs": [
             {
-              "attribute": "person.poll"
+              "evaluate": "polledCount"
             },
             {
               "constant": "zero"
@@ -742,7 +716,7 @@
           "function": "div",
           "inputs": [
             {
-              "attribute": "person.sample"
+              "evaluate": "sampledCount"
             },
             {
               "literal": 2,
@@ -758,7 +732,7 @@
           "function": "greaterorEqual",
           "inputs": [
             {
-              "attribute": "person.poll"
+              "evaluate": "polledCount"
             },
             {
               "evaluate": "halfSample"

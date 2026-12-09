@@ -37,7 +37,8 @@
           ]
         }
       ],
-      "take": {
+      "cardinality": "one",
+      "by": {
         "maximize": {
           "attribute": "tile.orangeEnergy"
         }
@@ -74,7 +75,8 @@
           ]
         }
       ],
-      "take": {
+      "cardinality": "one",
+      "by": {
         "maximize": {
           "attribute": "tile.blueEnergy"
         }
@@ -126,7 +128,8 @@
           ]
         }
       ],
-      "take": {
+      "cardinality": "one",
+      "by": {
         "maximize": {
           "attribute": "tile.blueEnergy"
         }
@@ -163,7 +166,8 @@
           ]
         }
       ],
-      "take": {
+      "cardinality": "one",
+      "by": {
         "maximize": {
           "attribute": "tile.redEnergy"
         }
@@ -215,7 +219,8 @@
           ]
         }
       ],
-      "take": {
+      "cardinality": "one",
+      "by": {
         "maximize": {
           "attribute": "tile.redEnergy"
         }
@@ -252,7 +257,8 @@
           ]
         }
       ],
-      "take": {
+      "cardinality": "one",
+      "by": {
         "maximize": {
           "attribute": "tile.orangeEnergy"
         }
@@ -322,7 +328,8 @@
         {
           "function": "here"
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "agents.red.acts.paid.inputs": [
       {
@@ -342,7 +349,8 @@
         {
           "function": "here"
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "agents.orange.acts.paid.inputs": [
       {
@@ -362,7 +370,8 @@
         {
           "function": "here"
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "agents.blue.acts.paid.inputs": [
       {

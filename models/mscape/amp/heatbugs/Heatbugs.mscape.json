@@ -116,7 +116,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "moveHeatBug": {
           "kind": "move",
@@ -145,7 +146,8 @@
               "function": "neighbor"
             }
           ],
-          "take": {
+          "cardinality": "one",
+          "by": {
             "maximize": {
               "attribute": "heatCell.heat"
             }
@@ -246,7 +248,8 @@
             {
               "function": "here"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "not__Or_HeatLesserIdealTemperatureQuery_": {
           "kind": "not",
@@ -269,7 +272,8 @@
               "function": "available"
             }
           ],
-          "take": {
+          "cardinality": "one",
+          "by": {
             "minimize": {
               "attribute": "heatCell.heat"
             }
@@ -325,7 +329,8 @@
             {
               "function": "here"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "heatSubtractIdealTemperatureQuery": {
           "kind": "evaluate",

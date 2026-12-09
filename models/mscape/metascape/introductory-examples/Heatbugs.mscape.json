@@ -689,7 +689,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "startHere": {
           "kind": "move",
@@ -748,7 +749,8 @@
             {
               "function": "here"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "heated": {
           "kind": "evaluate",
@@ -859,7 +861,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "stepAtRandom": {
           "kind": "move",
@@ -939,7 +942,8 @@
               ]
             }
           ],
-          "take": {
+          "cardinality": "one",
+          "by": {
             "maximize": {
               "attribute": "heatCell.heat"
             }
@@ -988,7 +992,8 @@
               ]
             }
           ],
-          "take": {
+          "cardinality": "one",
+          "by": {
             "minimize": {
               "attribute": "heatCell.heat"
             }

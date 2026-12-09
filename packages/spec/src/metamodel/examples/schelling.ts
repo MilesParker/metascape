@@ -123,6 +123,7 @@ export const schelling: Model = {
           space: 'town',
           targets: ['settle'],
           where: [{ function: 'available' }],
+          cardinality: 'one',
         },
         settle: { kind: 'move', selected: 'initialize', destination: 'freeSite' },
         draw: {
@@ -163,7 +164,7 @@ export const schelling: Model = {
           agent: 'resident',
           space: 'town',
           where: [{ function: 'neighbor' }],
-          take: 'all',
+          cardinality: 'all',
         },
         sameGroup: {
           kind: 'select',
@@ -180,7 +181,7 @@ export const schelling: Model = {
               ],
             },
           ],
-          take: 'all',
+          cardinality: 'all',
         },
         othersCount: { kind: 'evaluate', selected: 'others', function: 'count' },
         sameGroupCount: { kind: 'evaluate', selected: 'sameGroup', function: 'count' },
@@ -260,6 +261,7 @@ export const schelling: Model = {
           space: 'town',
           targets: ['moveToNewSite'],
           where: [{ function: 'available' }],
+          cardinality: 'one',
         },
         moveToNewSite: { kind: 'move', selected: 'move', destination: 'newSite' },
       },

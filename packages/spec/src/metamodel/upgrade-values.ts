@@ -232,7 +232,7 @@ function accumulators(
   const graph = analyseFlows(acts as unknown as Record<string, Act>, termsOf());
   for (const select of graph.ordered) {
     const act = select.act as unknown as Plain;
-    if (act['kind'] !== 'select' || act['take'] !== 'all' || act['else']) continue;
+    if (act['kind'] !== 'select' || act['cardinality'] !== 'all' || act['else']) continue;
     if (select.sources.length === 0 || select.targets.length === 0) continue;
     const found = accumulatorsOf(acts, graph.ordered, select);
     if (typeof found === 'string') {

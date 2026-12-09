@@ -17,7 +17,8 @@
           "function": "neighbor"
         }
       ],
-      "take": {
+      "cardinality": "one",
+      "by": {
         "maximize": {
           "evaluate": "offerGap"
         }
@@ -349,7 +350,7 @@
           ]
         }
       ],
-      "take": "all"
+      "cardinality": "all"
     },
     "agents.spiceAgent.acts.otherRow": {
       "kind": "evaluate",

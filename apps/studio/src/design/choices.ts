@@ -6,7 +6,13 @@
 // are named.
 import type { FlowNode, Input, LibraryFunction, LiteralValue } from '@metascape/spec';
 import type { ActOwner, ModelOutline } from './outline';
-import { TAKE_TITLES, type Slot } from './reading';
+import { BY_TITLES, CARDINALITY_TITLES, type Slot } from './reading';
+
+/** An evaluate a value may name, as a field names it: its label, or what it works out. */
+export interface EvaluateChoice {
+  readonly node: FlowNode;
+  readonly text: string;
+}
 
 /** One value offered for a field: what it reads as, and what the act's field becomes. */
 export interface Choice {
@@ -22,6 +28,8 @@ export interface Choice {
 
 const SELECTING: ReadonlySet<string> = new Set(['root', 'select', 'create']);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/** A field's tooltip without the field's name: what is offered says it as a hint. */
+const afterDot = (title: string) => title.slice(title.indexOf(' · ') + ' · '.length);
 
 /** The selections an act works within or can name: the root and the selects and creates upstream of it. */
 export function selectionsUpstream(node: FlowNode): FlowNode[] {
@@ -139,7 +147,15 @@ export function typeOfValue(
   if (typeof v['evaluate'] === 'string' && !seen.has(v['evaluate'])) {
     const act = owner.graph.nodes.get(v['evaluate'])?.act;
     if (act?.kind !== 'evaluate') return 'generic';
-    const fn = outline.functions.get(act.function);
+    const named = outline.functions.get(act.function);
+    const firstInput = act.inputs?.[0];
+    const fn =
+      named?.ofVector !== undefined &&
+      firstInput !== undefined &&
+      typeOfValue(outline, owner, firstInput, new Set([...seen, v['evaluate'] as string])) ===
+        'vector'
+        ? named.ofVector
+        : named;
     const output = fn?.output?.type ?? 'generic';
     if (output !== 'numeric' && output !== 'generic' && output !== 'same') return output;
     const types = (act.inputs ?? []).map((input) =>
@@ -158,31 +174,44 @@ export function typeOfValue(
 }
 
 /**
- * The type a field of an act takes, from what the act already holds: an
+ * The types a field of an act takes, from what the act already holds: an
  * input's prototype, or, where that takes any value, the type of the first
  * input (`Status == …` takes an option of Status); a set's value the
- * attribute's type. Undefined where anything goes.
+ * attribute's type. The first input of an aggregate that has a meaning for a
+ * vector (`sum`) takes either. Undefined where anything goes.
  */
-function expectedType(
+function expectedTypes(
   outline: ModelOutline,
   owner: ActOwner,
   act: Record<string, unknown>,
   slot: Slot,
-): ValueType | undefined {
-  if (slot.field === 'parameter' && typeof act['attribute'] === 'string')
-    return attributeType(outline, act['attribute']);
+): readonly ValueType[] | undefined {
+  // A set's parameter and a derive's value are of its attribute's type.
+  if (
+    (slot.field === 'parameter' || (slot.field === 'value' && act['kind'] === 'derive')) &&
+    typeof act['attribute'] === 'string'
+  )
+    return [attributeType(outline, act['attribute'])];
   if (slot.field === 'agentCount' || slot.field === 'heading' || slot.field === 'distance')
-    return 'numeric';
+    return ['numeric'];
   if (slot.field !== 'inputs' || slot.index === undefined) return undefined;
   const fn = outline.functions.get(act['function'] as string);
   const prototypes = Object.values(fn?.inputs ?? {});
   const own = prototypes[slot.index]?.type;
-  if (own !== undefined && own !== 'generic' && own !== 'same') return own;
+  if (own !== undefined && own !== 'generic' && own !== 'same') {
+    const vector =
+      slot.index === 0 ? Object.values(fn?.ofVector?.inputs ?? {})[0]?.type : undefined;
+    return vector === undefined ? [own] : [own, vector];
+  }
   if (slot.index === 0) return undefined;
   const first = (act['inputs'] as unknown[] | undefined)?.[0];
   const type = first === undefined ? 'generic' : typeOfValue(outline, owner, first);
-  return type === 'generic' ? undefined : type;
+  return type === 'generic' ? undefined : [type];
 }
+
+/** Whether a type fits one of the types a field takes (any, if undefined). */
+const fitsOne = (type: ValueType, expected: readonly ValueType[] | undefined) =>
+  expected === undefined || expected.some((one) => fits(type, one));
 
 /** Whether a value fits a field of an act, by the type the field takes. */
 export function fitsField(
@@ -192,13 +221,13 @@ export function fitsField(
   slot: Slot,
   value: unknown,
 ): boolean {
-  const expected = expectedType(
+  const expected = expectedTypes(
     outline,
     owner,
     node.act as unknown as Record<string, unknown>,
     slot,
   );
-  return expected === undefined || fits(typeOfValue(outline, owner, value), expected);
+  return fitsOne(typeOfValue(outline, owner, value), expected);
 }
 
 /** Whether a function takes the act's first input as it is: one that takes no input would drop it. */
@@ -211,7 +240,9 @@ function takesFirst(
   if (first === undefined) return true;
   const prototype = Object.values(fn.inputs ?? {})[0];
   if (prototype === undefined) return false;
-  return fits(typeOfValue(outline, owner, first), prototype.type);
+  const type = typeOfValue(outline, owner, first);
+  const vector = Object.values(fn.ofVector?.inputs ?? {})[0];
+  return fits(type, prototype.type) || (vector !== undefined && fits(type, vector.type));
 }
 
 /** The values offered for a field of an act. */
@@ -220,7 +251,7 @@ export function choicesFor(
   owner: ActOwner,
   node: FlowNode,
   slot: Slot,
-  evaluates: readonly FlowNode[],
+  evaluates: readonly EvaluateChoice[],
 ): Choice[] {
   const act = node.act as unknown as Record<string, unknown>;
   const now =
@@ -229,9 +260,9 @@ export function choicesFor(
       : (act[slot.field] as unknown[] | undefined)?.[slot.index];
   const choices: Choice[] = [];
   // A value is offered only where it fits what the act already holds.
-  const expected = slot.role === 'value' ? expectedType(outline, owner, act, slot) : undefined;
+  const expected = slot.role === 'value' ? expectedTypes(outline, owner, act, slot) : undefined;
   const offer = (group: string, label: string, value: unknown, hint?: string) => {
-    if (expected !== undefined && !fits(typeOfValue(outline, owner, value), expected)) return;
+    if (!fitsOne(typeOfValue(outline, owner, value), expected)) return;
     choices.push({ group, label, value, hint, current: same(value, now) });
   };
   const ownSelection =
@@ -263,7 +294,8 @@ export function choicesFor(
     case 'value': {
       // The options of the state the field takes, else of the states the act names.
       const states = new Set<string>();
-      if (expected?.startsWith('state:')) states.add(expected.slice('state:'.length));
+      for (const type of expected ?? [])
+        if (type.startsWith('state:')) states.add(type.slice('state:'.length));
       const named = JSON.stringify(act).match(/"(?:attribute|option)":"([^"]+)"/g) ?? [];
       for (const match of named) {
         const ref = match.slice(match.indexOf(':') + 2, -1);
@@ -290,8 +322,8 @@ export function choicesFor(
       }
       for (const info of parameters()) offer('Parameters', info.label, { attribute: info.ref });
       for (const evaluate of evaluates)
-        if (evaluate !== node)
-          offer('Evaluates', evaluate.act.label ?? evaluate.id, { evaluate: evaluate.id });
+        if (evaluate.node !== node)
+          offer('Evaluates', evaluate.text, { evaluate: evaluate.node.id });
       for (const [id, constant] of outline.constants)
         offer('Constants', constant.label ?? id, { constant: id });
       break;
@@ -328,20 +360,54 @@ export function choicesFor(
         if (selection.role !== 'root' || slot.field === 'selected')
           offer('Selections', selectionLabel(selection), selection.id);
       break;
-    case 'take': {
-      // The takes that need no value; one that does is kept while it is the act's.
-      const hint = (kind: keyof typeof TAKE_TITLES) => TAKE_TITLES[kind].slice('Take · '.length);
-      for (const take of ['one', 'all', 'nearest'] as const)
+    // The values that need no other value; one that does is kept while it is the act's.
+    case 'cardinality': {
+      const hint = (kind: keyof typeof CARDINALITY_TITLES) => afterDot(CARDINALITY_TITLES[kind]);
+      for (const cardinality of ['one', 'all'] as const)
         choices.push({
-          group: 'Take',
-          label: take,
-          value: take,
-          hint: hint(take),
-          current: same(take, now ?? 'one'),
+          group: 'Cardinality',
+          label: cardinality,
+          value: cardinality,
+          hint: hint(cardinality),
+          current: same(cardinality, now),
         });
       if (typeof now === 'object' && now !== null) {
-        const kind = Object.keys(now)[0] as keyof typeof TAKE_TITLES;
-        choices.push({ group: 'Take', label: kind, value: now, hint: hint(kind), current: true });
+        const kind = Object.keys(now)[0] as 'draw' | 'sample';
+        choices.push({
+          group: 'Cardinality',
+          label: kind,
+          value: now,
+          hint: hint(kind),
+          current: true,
+        });
+      }
+      break;
+    }
+    case 'by': {
+      // No `by` takes one at random.
+      choices.push({
+        group: 'By',
+        label: 'at random',
+        value: null,
+        hint: afterDot(BY_TITLES.random),
+        current: now === undefined,
+      });
+      choices.push({
+        group: 'By',
+        label: 'nearest',
+        value: 'nearest',
+        hint: afterDot(BY_TITLES.nearest),
+        current: now === 'nearest',
+      });
+      if (typeof now === 'object' && now !== null) {
+        const kind = Object.keys(now)[0] as 'minimize' | 'maximize';
+        choices.push({
+          group: 'By',
+          label: kind,
+          value: now,
+          hint: afterDot(BY_TITLES[kind]),
+          current: true,
+        });
       }
       break;
     }

@@ -43,16 +43,6 @@
           },
           "defaultOption": "b",
           "gatherData": true
-        },
-        "countA": {
-          "type": "integer",
-          "label": "Neighbours playing A",
-          "description": "Scratch state of a decision: how many neighbours play A, counted afresh each time the cell decides."
-        },
-        "countB": {
-          "type": "integer",
-          "label": "Neighbours playing B",
-          "description": "Scratch state of a decision: how many neighbours play B, counted afresh each time the cell decides."
         }
       },
       "acts": {
@@ -129,10 +119,11 @@
               "evaluate": "decidingShare"
             }
           ],
-          "targets": ["setCountA", "setCountB", "aPayoff"]
+          "targets": ["aPayoff"]
         },
         "neighbors": {
           "kind": "select",
+          "label": "Neighbours playing A",
           "selected": "decide",
           "agent": "cell",
           "space": "world",
@@ -153,23 +144,16 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "neighborsCount": {
           "kind": "evaluate",
           "selected": "neighbors",
           "function": "count"
         },
-        "setCountA": {
-          "kind": "set",
-          "selected": "decide",
-          "attribute": "cell.countA",
-          "parameter": {
-            "evaluate": "neighborsCount"
-          }
-        },
         "neighborsAlso": {
           "kind": "select",
+          "label": "Neighbours playing B",
           "selected": "decide",
           "agent": "cell",
           "space": "world",
@@ -190,20 +174,12 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "neighborsAlsoCount": {
           "kind": "evaluate",
           "selected": "neighborsAlso",
           "function": "count"
-        },
-        "setCountB": {
-          "kind": "set",
-          "selected": "decide",
-          "attribute": "cell.countB",
-          "parameter": {
-            "evaluate": "neighborsAlsoCount"
-          }
         },
         "aPayoff": {
           "kind": "evaluate",
@@ -213,7 +189,7 @@
           "function": "mul",
           "inputs": [
             {
-              "attribute": "cell.countA"
+              "evaluate": "neighborsCount"
             },
             {
               "literal": 3
@@ -229,7 +205,7 @@
           "function": "mul",
           "inputs": [
             {
-              "attribute": "cell.countB"
+              "evaluate": "neighborsAlsoCount"
             },
             {
               "literal": 2

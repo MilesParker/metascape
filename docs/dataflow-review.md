@@ -198,7 +198,13 @@ select). Everything after a select comes after the choice, so a test of the chos
 ordinary query after it, and the boundary rule goes. The select has no field for that test
 (owner, 2026-12-03): "pick one neighbour, then is it a cooperator?" is a select with `neighbor`
 that takes one, followed by a query; "pick among the neighbours who cooperate" is a select with
-both in its `where`. The search planner reads the same terms it
+both in its `where`. Cardinality and choice are separate fields (owner, 2026-12-08):
+`cardinality` says how many, `one`, `all` or a number drawn at random (`{ draw }` with
+replacement, `{ sample }` without), and every select states it; `by` says which one, `nearest`,
+`{ minimize }` or `{ maximize }`, and is allowed only with `one`. A select of cardinality one
+whose `where` several agents meet, with no `by` or with a tie, takes one of them at random. There
+is no "keep every tie". A value may be read from a select of cardinality one; a select of more
+than one is read only by an aggregate. The search planner reads the same terms it
 reads now. Up to 379 queries and 120 joins become fields; the select node shows its terms inside
 it.
 
@@ -260,38 +266,82 @@ commands on separate branches see each other's changes, as the semantics already
 
 ## Studio changes
 
-What the decisions above ask of Studio, kept here until the editor work starts. None is built.
+What the decisions above ask of Studio. Specified 2026-12-08 for the editor work; all seven
+built 2026-12-08 (see "Studio, built" below).
 
-- **Evaluates that stand on their own** (P1). Shown, and built, in a place of their own, not only
-  what a rule's edges reach: today at least 45 evaluates in 7 models are not drawn, and removing a
-  rule leaves them in the file (roadmap). The same place holds aggregates and the selects that only
-  aggregates name.
+- **A root's tab shows every act its flow uses** (P1; owner, 2026-12-08). An act that no flow
+  reaches is drawn in the tab of the root whose flow names it, not only the acts its edges reach.
+  Across the models there are 327 such acts (evaluates, aggregates and the selects they read),
+  and each is named by exactly one root: 190 by a rule, 90 by a derive, 23 by an initialize and
+  15 by a perform. So a derive's tab shows how its value is worked out (Boids' mate distance
+  shows `closestMate`; Sugarscape II-4's share shows `sexualAgents` and `mostSugar`). No new kind
+  of root. An act that no root names is a leftover: removed from the models, and reported by the
+  checker. Removing a rule removes the acts only it names.
 - **No IDs on evaluates** (P2). An evaluate block shows its expression, and its label only when it
   has one; Studio makes up the ID of a new evaluate.
 - **A field that uses an unnamed evaluate shows its expression** (P2), so the field does not
   depend on following the line.
-- **`and`, `or`, `not`** (P8). The editor's display mapping of `all` and `any` to AND and OR goes,
-  since the kinds carry the names; `not` is shown as such.
-- **A select shows its terms** (P3): its `where`, its `take` and its `else` inside its
-  block; a test of the chosen agent is a query after it. Until then Design draws a select's scope
-  as the select alone, and its terms are not shown.
-- **A derive shows its value** (P6), which may be a `choose`; Design does not show it yet.
+- **`and`, `or`, `not`** (P8). The display mapping of `all` and `any` to AND and OR
+  (`reading.ts`) goes, since the kinds carry the names; `not` is shown as such.
+- **A select shows its terms** (P3): its `where`, its `cardinality`, its `by` and its `else`
+  inside its block (Studio already edits `cardinality` and `by` with pickers); a test of the
+  chosen agent is a query after it.
+- **A derive shows its value** (P6), which may be a `choose`.
 - **The selects the upgrade made** (`…Also`, `…Else`) and the evaluates of `and`, `or` and `not`
-  it made for `where` terms want labels; they have only their IDs.
+  it made for `where` terms get labels; they have only their IDs.
+
+### Studio, built
+
+Built 2026-12-08 in Studio's design mode, each as specified above.
+
+- **Every act a flow uses** (`design/tab.ts`, `layout.ts`, `relations.ts`). A root's tab shows
+  the acts its flows reach, by targets and by a select's `else` (an `else` was not drawn
+  before), and the acts no flow reaches that they name, transitively. A named act hangs below
+  the act that uses it, after that act's flow; its line goes up into that act, with its arrow
+  there, at the right of the act's foot when a flow leaves from its middle. Where an act names
+  one that names it back (a select's `where` names an evaluate worked out on each agent of the
+  set, whose selection is the select), the tab keeps the line from the root's side; the other
+  is named in words, as every block names its selection. A named act has no port to add an act
+  after it, and neither has a derive. Removing a rule removes the acts only its tab shows;
+  removing any other act removes the named acts that only it names, and the removal's preview
+  marks them. The spec says what an act names (`namesOf`, `valuesOf` in `flow-graph.ts`).
+- **Leftovers.** With the models resolved (overlays merged), no act is both unreached and
+  unnamed: the checker already reported such an act, and every model passes it. What was left
+  was flow on acts no flow reaches: Emergence of Firms' `ahead` → `aheadRound` → `forward` and
+  `behind` → `behindRound` → `backward`, targets between evaluates that `best`'s `where` names.
+  Those four targets are removed, and the checker now reports targets on an evaluate no flow
+  reaches.
+- **Evaluates** show what they work out, and their label first only when they have one. A new
+  evaluate's ID is made up from its kind, as for any new act.
+- **A field that uses an unnamed evaluate** shows its expression, two evaluates deep (`…`
+  beyond), and an aggregate's select (`count of around`). The picker offers evaluates the same
+  way.
+- **`and`, `or`, `not`** are shown and offered by their names.
+- **A select** shows its `cardinality` with a draw's or sample's count, its `by` with the value
+  it ranks by, each term of its `where` on a line of its own (worked out on each agent of the
+  set), and its `else`.
+- **A derive** shows its value on a line of its own, edited by the value picker.
+- **Labels** for what the upgrade made: Civil Violence II's `everyCitizen` and
+  `everyCitizenAlso` (Blue and Green citizens), AB Diffusion's `neighbors` and `neighborsAlso`
+  (Neighbours playing A and B), and the `diesEither` of the three Life models (Three, or
+  survives). No unlabelled `and`, `or` or `not` evaluates made for `where` terms remain.
+- **Not done.** In Boids' steer rule (70 named acts) one line of a value two acts use joins
+  another just below where that one branches; the routing of joins does not yet keep the two
+  apart.
 
 ## Built
 
 Schema version 3, 2026-12-04, on main. All of the agreed proposals but P2, which is an editor change.
 
 - **Metamodel** (`packages/spec/src/metamodel/types.ts`, `schema.ts`). A select holds `where`,
-  `take` (`one`, `all`, `nearest`, `{ minimize }`, `{ maximize }`, `{ draw }`, `{ sample }`),
-  `ties`, `else` and `includeSelf` (P3); a move has `step: toward | away`. A derive has a `value`
-  (P6). The logic acts are `and`, `or` and `not` (P8). Groups are gone. A library function is one
+  `cardinality` (`one`, `all`, `{ draw }`, `{ sample }`), `by` (`nearest`, `{ minimize }`,
+  `{ maximize }`), `else` and `includeSelf` (P3); a move has `step: toward | away`. A derive has
+  a `value` (P6). The logic acts are `and`, `or` and `not` (P8). Groups are gone. A library function is one
   kind: an operator is a function with a `symbol`, a condition one whose output is a boolean, an
   aggregate one marked `aggregate` (P7, in part).
 - **Library** (`core-library.ts`, `functions.ts`). The aggregates `count`, `sum`, `mean`,
-  `minimum`, `maximum` and `any` (P1); `and`, `or`, `not` and `choose` as functions (P4). The
-  vector total that was `sum` is `total`.
+  `minimum`, `maximum` and `any` (P1); `and`, `or`, `not` and `choose` as functions (P4). `sum`
+  of a vector adds its items (see "One sum" below).
 - **Checker, interpreter and generated code.** A select or evaluate that no flow reaches stands on
   its own and is worked out where it is named, and remembered there. An aggregate searches its
   select from where it is named. The `where` terms are tested in order. A select's `else` is
@@ -299,8 +349,8 @@ Schema version 3, 2026-12-04, on main. All of the agreed proposals but P2, which
 - **Upgrade** (`metamodel/upgrade.ts`, `upgrade-values.ts`; `upgradeModel`). Version 2's regions
   and exits become selects: the spatial terms and the queries on candidates become `where` terms
   (a logic combination of them an evaluate of `and`, `or` or `not`), the cardinality terms
-  `take`. A select that version 2 chose from in more than one place becomes one select for each
-  (`…Also`), and an else that searched with other tests one of its own (`…Else`). A derive whose
+  `cardinality` and `by`. A select that version 2 chose from in more than one place becomes one
+  select for each (`…Also`), and an else that searched with other tests one of its own (`…Else`). A derive whose
   flow had gates states its value with `choose`. An accumulator (a select that takes all, whose
   flow only adds one or a value to an attribute outside it) becomes a select standing on its own,
   an aggregate, and one set where the select was; a clear to zero just before it goes when nothing
@@ -332,7 +382,66 @@ Schema version 3, 2026-12-04, on main. All of the agreed proposals but P2, which
   aggregates too, is faster interpreted and about a tenth slower generated.
 
 - **Studio** compiles and shows what it showed: a select's scope is the select itself, and its
-  choice mark comes from its `take`. None of the Studio changes below is built.
+  choice marks come from its `cardinality` and `by`. The Studio changes above were built on
+  2026-12-08 ("Studio, built").
+- **Cardinality and choice** (2026-12-08, open question 1). `take` and `ties` became
+  `cardinality`, which every select states (the schema and the checker report a select without
+  it), and `by`, which the checker allows only with `one`. With `one`, several agents that meet
+  the `where`, with no `by` or tied by it, give one at random; nothing keeps every tie. A value
+  read from a select that stands on its own (an evaluate that is not an aggregate, or an
+  attribute input) needs cardinality one; for any other, only an aggregate, its terms and what is
+  worked out on each of its agents may read it, and the checker says so. `flow-graph.ts` gives a
+  select's cardinality and its choice as two kinds. The upgrade from version 2 writes
+  `cardinality: one` where version 2 said nothing, and notes a select that took every agent tied
+  best (Sugarscape II-4's original), which now takes one of them. Every model was rewritten by a
+  script, `cardinality: one` where `take` was absent. Sugarscape II-4's `richest` select (of
+  `maximize` sugar, every tie) and the value read from it became a select of all the sexual
+  agents, `sexualAgents`, and the aggregate `mostSugar`, the `maximum` of their sugar; `share` is
+  the agent's sugar over it. Studio shows the two fields where it showed `take`, and a select of
+  cardinality one shows its `by`, "at random" when it has none; each is edited by its picker.
+  Every model, interpreted and generated, seeds 1 and 2, 25 periods, runs as it did before the
+  change, II-4 included.
+- **One sum** (2026-12-08, open question 3). `total` is gone: the aggregate `sum` of the library
+  has a second meaning, `ofVector`, a function of its own in the library's types, with its own
+  implementation. Given a vector (an attribute with a size, an evaluate that gives one, or a
+  multi-value) `sum` adds the vector's items; given anything else it is the aggregate. The
+  checker, the interpreter, the generated code and Studio's pickers each decide by the type of
+  the first input, so an evaluate of `sum` of a vector is not an aggregate and does not reduce its
+  selection. The upgrade no longer renames version 2's `sum`, and so neither does the importer.
+  Coordination Game steps 1 and 3 and Sugarscape III-6 say `sum` again. Every model,
+  interpreted and generated, seeds 1 and 2, 25 periods, runs as it did before.
+- **Aggregates of no agents** (2026-12-08, open question 5). Each has a fixed answer: `mean` 0,
+  `minimum` +∞ and `maximum` −∞, as `count` and `sum` give 0 and `any` false. The library's
+  descriptions say so, and an aggregate's `reduce` (in `functions.ts`, used by the interpreter and
+  the generated code alike) gives a value, never none. A select of cardinality one that takes
+  nobody is as before.
+- **Scratch counts dropped** (2026-12-08, open question 8). An attribute set from an aggregate and
+  read only later in the same flow is gone, with its set; what read it reads the aggregate. Where
+  the attribute was real so that a share is not truncated, an evaluate multiplies the count by
+  a real 1 first. Each model does what it did:
+  - Schelling: `likeSeen` and `neighboursSeen` dropped; the share is the like count (as a real)
+    over the neighbour count. `likeShare` and `unhappy` kept: charts gather them.
+  - Norms: `sampleCount` and `sampleOnes` dropped; the share is the count holding norm 1 (as a
+    real) over the count in range. `sampleRadius` and `sampleAverage` kept: they pass the radius
+    to the `sample` act and its answer back.
+  - Civil Violence I: `copsSeen` and `activeSeen` dropped. II: `blueCount` and `greenCount` (the
+    chronicle's) and `otherSeen` dropped. II with Retaliation: its own set of `otherSeen` dropped
+    too.
+  - Boids (Ascape): `flockX`, `flockY`, `flockSize`, `cosSum`, `sinSum` and `alignSize` dropped.
+  - Boids: `sumVx`, `sumVy`, `cohX`, `cohY` and `seen` dropped, and `sepX` and `sepY`, set from
+    0 less a sum. `nextVx` and `nextVy` kept: every boid works out its velocity before any
+    takes it.
+  - AB Diffusion: `countA` and `countB` dropped.
+  - Population (and its Coupled and Small World overlays): `poll` and `sample` dropped.
+  - Epidemic (small world): `rank` dropped, and its line in the mview. `infectedContacts` kept:
+    every person counts before anyone changes.
+  - Kept elsewhere: Life's `live` (three Brookings models and the introductory one), counted
+    before any cell changes; Bionland S's `rank`, read of the other nodes when the ring is
+    joined; Classes Model One's `compatible`, an attribute of each demand read when the
+    bargainer compares them; Coordination Game's `totalScore` (read by neighbours) and step 3's
+    `totalReds` and `totalBlues` (read in the `update` rule), set from `sum` of a vector.
+  - Not touched: ABC and ABCDEF Diffusion's `count`, a vector a flow adds one to for each
+    neighbour, not an attribute set from an aggregate.
 
 ## For the owner
 
@@ -350,26 +459,48 @@ and the Studio changes above wait for the editor work.
 
 Open questions from building it (2026-12-04), each taken the conservative way for now:
 
-1. **A value read from a select that stands on its own** reads the first agent it takes, and is
+1. **Decided (owner, 2026-12-08): cardinality and choice are separate fields (P3).** A value read
+   from a select of cardinality one reads the agent it takes; from a select of more than one, only
+   an aggregate may read. Sugarscape II-4's richest agent becomes the `maximum` of sugar. Was:
+   **A value read from a select that stands on its own** reads the first agent it takes, and is
    an error when it takes none, except in a derive, which then has no value and the attribute
    keeps its initial one, as a version 2 derive whose flow did not reach its value (Boids' mate
    distance with one boid on a team). Should such a read be allowed at all, or only aggregates?
-2. **`and`, `or` and `choose` as functions are lazy**: they work out only the inputs they need,
+2. **Decided (owner, 2026-12-08): kept lazy.** `choose` works out only the branch it picks, `and`
+   stops at the first false input and `or` at the first true one, as in any language; Sugarscape's
+   spice models rely on it to not divide by no sugar. The order of random draws is not a reason
+   either way. Was: **`and`, `or` and `choose` as functions are lazy**: they work out only the inputs they need,
    so a random draw in an input that is not needed is not made. That keeps version 2's short cuts
    (and its random draws), but it is an exception to "inputs are worked out left to right".
-3. **`sum` of a vector is now `total`**, since `sum` is the aggregate. Another name?
-4. **The else is decided from the one search.** Version 2 searched again for it, so eight
+3. **Decided (owner, 2026-12-08): one `sum`.** Given a vector it adds the vector's items; given a
+   number worked out on each agent of a select, it adds it over them. The input's type decides,
+   and no input fits both. `total` goes back to `sum` (Coordination Game steps 1 and 3,
+   Sugarscape III-6). Was: **`sum` of a vector is now `total`**, since `sum` is the aggregate.
+4. **Decided (owner, 2026-12-08): one search.** The else is taken when the select's own search
+   finds nothing; a second search finds the same. Runs are not kept the same across versions:
+   what matters is what the model does. Was: **The else is decided from the one search.** Version 2 searched again for it, so eight
    Sugarscape runs differ (Built). Is one search the meaning wanted?
-5. **`mean`, `minimum` and `maximum` of no agents give no value**; `count` and `sum` give 0 and
+5. **Decided (owner, 2026-12-08): fixed answers.** Of no agents, `mean` gives 0, `minimum` +∞
+   and `maximum` −∞, as `count` and `sum` give 0 and `any` false; no aggregate is without a value.
+   Was: **`mean`, `minimum` and `maximum` of no agents give no value**; `count` and `sum` give 0 and
    `any` false. A read of no value is an error where it is used.
-6. **A `not` has one source.** A version 2 `none` of several became `not` of an `or`.
-7. **Classes clears its counts in another rule**, so its upgrade adds the count to the attribute
+6. **Settled by P8 (owner, 2026-12-08).** Was: **A `not` has one source.** A version 2 `none` of several became `not` of an `or`.
+7. **Decided and done (owner, 2026-12-08): Classes sets its count.** `countCompatible` sets
+   `demand.compatible` to the count of compatible memories; the clear before it stays, since a
+   bargainer that picks at random counts nothing and every demand must tie. Was: **Classes
+   clears its counts in another rule**, so its upgrade adds the count to the attribute
    (`compatible = compatible + count`) rather than setting it. The rules could be merged by hand.
-8. **The attributes accumulators used are kept** (Life's `live`, Schelling's `likeSeen`), set
+8. **Decided (owner, 2026-12-08): clean up everything that can be.** An attribute set from an
+   aggregate and read only in the same flow goes, and the aggregate is read where it was used
+   (Schelling: like ÷ neighbours, with no `likeSeen` or `neighboursSeen`). One that another
+   rule, a later period, a chart or a style reads stays (Life's `live`, read when every cell
+   updates together). Was: **The attributes accumulators used are kept** (Life's `live`, Schelling's `likeSeen`), set
    once from the aggregate. Where a rule reads one only in the same flow, the aggregate could be
    read in its place and the attribute dropped.
-9. **The order flows run in changes in seven models** (Demographic PD, Heatbugs, Markets, Wiki
+9. **Closed (2026-12-08): nothing to decide.** What the seven models do is unchanged. Was: **The
+   order flows run in changes in seven models** (Demographic PD, Heatbugs, Markets, Wiki
    Example, Classes Peyton and Two, Sugarscape II-6) where folding queries into a select
    moved acts in the written order; their runs are the same. The importer notes where.
-10. **Two selects split from one can both reach an act that names only the first** (TestMovement's
+10. **Closed (2026-12-08): no model has it**; the importer notes it where it translates one. Was:
+    **Two selects split from one can both reach an act that names only the first** (TestMovement's
     `andOrAgent`, in the importer's tests; no catalogue model). The importer notes it.

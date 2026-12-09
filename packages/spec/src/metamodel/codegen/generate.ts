@@ -420,7 +420,7 @@ ${this.#declarations(scope)}return ${value};
 
   /** A call of a library function on a path, as the interpreter's `#callOf`. */
   #callOf(site: CallSite, scope: Scope): Code {
-    const entry = this.behaviour.functions.get(site.function);
+    const entry = this.behaviour.entryOf(site.function, site.inputs);
     if (!entry) throw new NotGenerated(`no implementation of function \`${site.function}\``);
     const { inputs, selected } = site;
     if (entry.impl.kind === 'spatial') {
@@ -430,9 +430,11 @@ ${this.#declarations(scope)}return ${value};
     if (site.function === 'original' && entry.impl === coreFunctions.original) {
       return this.#original(inputs[0], selected, scope);
     }
-    const core = Object.hasOwn(coreFunctions, site.function)
+    const named = Object.hasOwn(coreFunctions, site.function)
       ? coreFunctions[site.function]
       : undefined;
+    // `sum` of a vector is the core `sum`'s meaning for a vector.
+    const core = named?.kind === 'aggregate' && entry.impl === named.ofVector ? entry.impl : named;
     const isCore = core !== undefined && entry.impl === core;
     if (isCore && LAZY_FUNCTIONS.has(site.function)) {
       // Left to right, only as far as needed, as the interpreter's `lazyCall`.
@@ -488,11 +490,7 @@ ${this.#declarations(scope)}return ${value};
    * its inputs worked out on each agent taken, there, and reduced, as the
    * interpreter's `#aggregate`.
    */
-  #aggregate(
-    site: CallSite,
-    reduce: (rows: AggregateRows) => Datum | undefined,
-    scope: Scope,
-  ): Code {
+  #aggregate(site: CallSite, reduce: (rows: AggregateRows) => Datum, scope: Scope): Code {
     const select = this.behaviour.nodes.get(site.selected);
     if (!select?.selection) {
       throw new NotGenerated(
@@ -725,22 +723,22 @@ ${gridTest}${gather}${chosen} = ${found}.length === 0 ? ${found} : ${this.#take(
   /** What a select takes of the candidates found (some), as the interpreter's `choose`. */
   #take(node: Node, scope: Scope, found: Code, origin: Code, space: Code): Code {
     const selection = node.selection!;
-    const { cardinality, every } = selection;
+    const { cardinality, by } = selection;
     if (cardinality === 'all') return found;
-    if (cardinality === 'one') return code`[R.pick(${found})]`;
     if (cardinality === 'draw' || cardinality === 'sample') {
       // As the interpreter's: the count is worked out on the selection's frame.
       const count = selection.count ? this.#input(selection.count, node.id, scope) : code`1`;
       const helper = cardinality === 'draw' ? code`H.drawFrom` : code`H.sampleFrom`;
       return code`${helper}(${found}, Math.trunc(N(${count})), R)`;
     }
+    if (by === undefined) return code`[R.pick(${found})]`;
     const candidate = this.#local('C');
     const testScope = this.#scope(scope, 'candidate', node.id, candidate);
     let score: Code;
-    if (cardinality === 'nearest') {
+    if (by === 'nearest') {
       score = code`(${space} && ${origin} ? (${space}.distance(${origin}, ${candidate}) ?? Infinity) : Infinity)`;
     } else {
-      const sign = cardinality === 'minimize' ? code`1` : code`-1`;
+      const sign = by === 'minimize' ? code`1` : code`-1`;
       const value = selection.score
         ? this.#input(selection.score, node.id, testScope)
         : code`undefined`;
@@ -749,7 +747,7 @@ ${gridTest}${gather}${chosen} = ${found}.length === 0 ? ${found} : ${this.#take(
     const best = this.#local('Best');
     const ties = this.#local('Ties');
     const value = this.#local('Value');
-    const pick = every ? ties : code`(${ties}.length === 0 ? ${ties} : [R.pick(${ties})])`;
+    const pick = code`(${ties}.length === 0 ? ${ties} : [R.pick(${ties})])`;
     return code`(() => {
 let ${best} = Infinity;
 let ${ties} = [];

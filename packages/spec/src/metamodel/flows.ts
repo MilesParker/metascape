@@ -38,6 +38,7 @@ import {
   compileCall,
   coreFunctions,
   elementType,
+  isVectorType,
   LAZY_FUNCTIONS,
   resultType,
   StyleAccumulator,
@@ -54,7 +55,8 @@ import {
 import {
   analyseFlows,
   LOGIC_KINDS,
-  type Cardinality,
+  type CardinalityKind,
+  type ChoiceKind,
   type FlowAct,
   type FlowNode,
   type FlowSelection,
@@ -98,6 +100,8 @@ import {
 export interface FunctionEntry {
   readonly fn: LibraryFunction;
   readonly impl: FunctionImplementation;
+  /** What an aggregate is given a vector: the library function's `ofVector`, with its implementation. */
+  readonly ofVector?: FunctionEntry | undefined;
 }
 
 /** A selection bound to an agent, with what its path has computed. */
@@ -188,7 +192,7 @@ export interface Node extends FlowNode {
   fire: (frame: Frame) => void;
 }
 
-export type { Cardinality, Role };
+export type { CardinalityKind, ChoiceKind, Role };
 
 /** Where the candidates of a selection come from: around the origin by a spatial term, else the whole population. */
 export type Generator = 'here' | 'neighbor' | 'sight' | 'within' | 'extents' | 'population';
@@ -262,7 +266,6 @@ const LOCATING_TERMS: ReadonlySet<SpatialTerm> = new Set([
   'lineOfSight',
   'here',
 ]);
-const LOCATING_TAKES: ReadonlySet<Cardinality> = new Set(['nearest', 'minimize', 'maximize']);
 
 const num = (value: Argument | undefined): number => {
   if (typeof value === 'number') return value;
@@ -870,12 +873,24 @@ export class Behaviour {
     return impl?.kind === 'spatial' ? impl.term : undefined;
   }
 
-  /** Whether an evaluate's function is an aggregate. */
+  /** Whether an evaluate's function is an aggregate, for the type of its input. */
   isAggregate(node: Node): boolean {
     return (
       node.act.kind === 'evaluate' &&
-      this.functions.get(node.act.function)?.impl.kind === 'aggregate'
+      this.entryOf(node.act.function, node.act.inputs ?? [])?.impl.kind === 'aggregate'
     );
+  }
+
+  /**
+   * The function a call names, for the type of its input: an aggregate given
+   * a vector is what its `ofVector` says (`sum` of a vector adds its items).
+   */
+  entryOf(functionId: string, inputs: readonly Input[]): FunctionEntry | undefined {
+    const entry = this.functions.get(functionId);
+    const first = inputs[0];
+    if (entry?.ofVector === undefined || first === undefined) return entry;
+    const vector = 'multiValue' in first || isVectorType(this.#valueType(first));
+    return vector ? entry.ofVector : entry;
   }
 
   /**
@@ -893,7 +908,7 @@ export class Behaviour {
     const act = node.act;
     if (act.kind !== 'evaluate' || seen.has(node)) return 'generic';
     seen.add(node);
-    const entry = this.functions.get(act.function);
+    const entry = this.entryOf(act.function, act.inputs ?? []);
     if (!entry) return 'generic';
     const types = withConstants(
       act.inputs ?? [],
@@ -1062,7 +1077,7 @@ export class Behaviour {
     inputs: readonly Input[],
     selected: ActId,
   ): (frame: Frame) => Datum | undefined {
-    const entry = this.functions.get(functionId);
+    const entry = this.entryOf(functionId, inputs);
     if (!entry) throw new Error(`No implementation of function \`${functionId}\``);
     const getters = inputs.map((input) => this.#input(input, selected));
     if (entry.impl.kind === 'spatial') {
@@ -1087,7 +1102,7 @@ export class Behaviour {
 
   /** An aggregate: its inputs worked out on each agent the select takes, there, and reduced. */
   #aggregate(
-    reduce: (rows: AggregateRows) => Datum | undefined,
+    reduce: (rows: AggregateRows) => Datum,
     selected: ActId,
     inputs: readonly Getter[],
   ): (frame: Frame) => Datum | undefined {
@@ -1145,7 +1160,7 @@ export class Behaviour {
   ): { info: CallInfo; call: Call } {
     let found = this.#compiled.get(id);
     if (!found) {
-      const entry = this.functions.get(functionId);
+      const entry = this.entryOf(functionId, inputs);
       if (!entry || entry.impl.kind !== 'value') {
         throw new Error(`Internal error: \`${functionId}\` is not a value function`);
       }
@@ -1297,10 +1312,10 @@ export class Behaviour {
     const shape = node.selection!;
     const select = node;
     const selectAct = select.act as SelectAct;
-    const { spatial, cardinality, every, includeSelf } = shape;
+    const { spatial, cardinality, by, every, includeSelf } = shape;
+    // A choice by rank looks around the agent the select searches from.
     const locating =
-      [...spatial.keys()].some((term) => LOCATING_TERMS.has(term)) ||
-      LOCATING_TAKES.has(cardinality);
+      [...spatial.keys()].some((term) => LOCATING_TERMS.has(term)) || by !== undefined;
     const here = spatial.has('here');
     const type =
       selectAct.agent !== undefined
@@ -1375,11 +1390,8 @@ export class Behaviour {
     const tests = shape.terms
       .filter((term) => term.spatial === undefined || FILTER_TERMS.has(term.spatial))
       .map((term) => ({ term, implied: term === generatorFlowTerm }));
-    const score =
-      cardinality === 'minimize' || cardinality === 'maximize' ? shape.takeValue : undefined;
-    const countValue =
-      cardinality === 'draw' || cardinality === 'sample' ? shape.takeValue : undefined;
-    const count = countValue && (beforeCandidates(countValue) as Value);
+    const score = shape.byValue;
+    const count = shape.count && (beforeCandidates(shape.count) as Value);
 
     const selection: Selection = {
       ...shape,
@@ -1395,7 +1407,7 @@ export class Behaviour {
       tests,
       score,
       count,
-      ranked: cardinality === 'nearest' && generator === 'population' && at === undefined,
+      ranked: by === 'nearest' && generator === 'population' && at === undefined,
       choose: () => [],
     };
 
@@ -1413,14 +1425,14 @@ export class Behaviour {
     ];
 
     let scoreOf: ((candidate: Agent, env: Env) => number) | undefined;
-    if (cardinality === 'nearest') {
+    if (by === 'nearest') {
       scoreOf = (candidate, env) =>
         env.space && env.origin
           ? (env.space.distance(env.origin, candidate) ?? Infinity)
           : Infinity;
-    } else if (cardinality === 'minimize' || cardinality === 'maximize') {
+    } else if (by === 'minimize' || by === 'maximize') {
       const getter = score ? this.#input(score, select.id) : undefined;
-      const sign = cardinality === 'minimize' ? 1 : -1;
+      const sign = by === 'minimize' ? 1 : -1;
       scoreOf = (candidate, env) => sign * num(getter?.get(env.frameFor(candidate)) ?? 0);
     }
 
@@ -1455,7 +1467,7 @@ export class Behaviour {
         );
         for (const candidate of candidates) if (passes(candidate)) found.push(candidate);
       }
-      if (found.length === 0) return found;
+      if (found.length === 0 || every) return found;
       if (scoreOf) {
         let best = Infinity;
         let ties: Agent[] = [];
@@ -1468,10 +1480,8 @@ export class Behaviour {
             ties.push(candidate);
           }
         }
-        if (ties.length === 0) return ties;
-        return every ? ties : [env.frame.random.pick(ties)];
+        return ties.length === 0 ? ties : [env.frame.random.pick(ties)];
       }
-      if (every) return found;
       if (cardinality === 'draw' || cardinality === 'sample') {
         const n = Math.trunc(num(countGetter?.get(env.frame) ?? 1));
         return cardinality === 'draw'
@@ -1907,7 +1917,12 @@ export function indexFunctions(
   const visit = (lib: typeof library) => {
     for (const [id, fn] of Object.entries(lib.functions ?? {})) {
       const impl = implementations[id];
-      if (impl) found.set(id, { fn, impl });
+      if (!impl) continue;
+      const vector =
+        fn.ofVector !== undefined && impl.kind === 'aggregate' && impl.ofVector !== undefined
+          ? { fn: fn.ofVector, impl: impl.ofVector }
+          : undefined;
+      found.set(id, { fn, impl, ofVector: vector });
     }
     for (const sub of Object.values(lib.subs ?? {})) visit(sub as typeof library);
   };

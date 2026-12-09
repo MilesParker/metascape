@@ -35,7 +35,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "startHere": {
           "kind": "move",
@@ -59,7 +60,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "step": {
           "kind": "move",
@@ -118,7 +120,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "startHere": {
           "kind": "move",
@@ -142,7 +145,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "step": {
           "kind": "move",
@@ -201,7 +205,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "startHere": {
           "kind": "move",
@@ -225,7 +230,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "step": {
           "kind": "move",

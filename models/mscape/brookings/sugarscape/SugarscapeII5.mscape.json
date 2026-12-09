@@ -56,7 +56,7 @@
           "function": "neighbor"
         }
       ],
-      "take": "all"
+      "cardinality": "all"
     },
     "agents.sugarAgent.acts.linkUp": {
       "kind": "connect",

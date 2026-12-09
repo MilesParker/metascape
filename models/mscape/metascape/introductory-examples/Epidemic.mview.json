@@ -130,8 +130,7 @@
       "toInfected": null,
       "toRecovered": null,
       "toSusceptible": null,
-      "key": null,
-      "rank": null
+      "key": null
     }
   },
   "live": ["transmission", "infectiousPeriod", "immunityPeriod"]

@@ -76,7 +76,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "movetoHabitatinGrid2D": {
           "kind": "move",
@@ -112,7 +113,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "movetoBuginGrid2D": {
           "kind": "move",

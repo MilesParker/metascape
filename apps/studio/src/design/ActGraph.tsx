@@ -3,7 +3,9 @@
 // One root act's graph, drawn: blocks and fields as positioned HTML, lines as
 // SVG, at one scale. The rule's own agent and each select or create are a
 // selection in a colour of their own: a block's border is in the colour of
-// the selection it is in, and it names that selection in words.
+// the selection it is in, and it names that selection in words. A flow's line
+// has its arrow at the act it goes on to; the line of a value an act uses, at
+// the act that uses it.
 import type { FlowNode } from '@metascape/spec';
 import { PenLine, Plus, Undo2, X } from 'lucide-react';
 import { LevelTag } from './LevelTag';
@@ -46,8 +48,9 @@ import {
 } from './metrics';
 import { actKey, parseActKey, type ActOwner, type ElementKey, type ModelOutline } from './outline';
 import { actPath, actsPath, placeOf } from './paths';
-import type { Reading, Slot, Token } from './reading';
+import { ActReader, type Reading, type Slot, type Token } from './reading';
 import { removedWith, type ModelReadings } from './relations';
+import { reachedByRoots } from './tab';
 
 const SCOPE_COLOURS = 6;
 
@@ -379,7 +382,8 @@ function Block({
   readonly onSelect: (key: ElementKey) => void;
   readonly onSelectionEdit: (element: Element) => void;
   readonly onTextEdit: (element: Element) => void;
-  readonly onHandle: (event: ReactPointerEvent<HTMLButtonElement>) => void;
+  /** The port under the block, where a flow leaves; an act worked out where it is named has none. */
+  readonly onHandle: ((event: ReactPointerEvent<HTMLButtonElement>) => void) | undefined;
   /** The selected block's one control: remove, override, or remove the override. */
   readonly control: BlockControl | undefined;
   /** The colour of the region of the selection the block acts on. */
@@ -610,7 +614,7 @@ function Block({
         </button>
       )}
       {/* The port where the flow leaves: a click adds an act after this one, a drag connects it to another. */}
-      {actions && (
+      {actions && onHandle && (
         <button
           type="button"
           aria-label="Add or connect"
@@ -821,6 +825,8 @@ export function ActGraph({
     [drawing, owner, rootId, rootKey, graphReadings],
   );
   const scopes = useMemo(() => scopesOf(layout), [layout]);
+  /** The acts a flow reaches: an act no flow reaches is worked out where it is named, and has no flow. */
+  const flowing = useMemo(() => reachedByRoots(owner.graph), [owner]);
   /** The act of this graph a key names, if it is one. */
   const nodeOf = (key: ElementKey | undefined): FlowNode | undefined => {
     const at = key === undefined ? undefined : parseActKey(key);
@@ -869,10 +875,12 @@ export function ActGraph({
   const [armed, setArmed] = useState<string>();
   const [editing, setEditing] = useState<Editing>();
   const [drag, setDrag] = useState<{ x0: number; y0: number; x: number; y: number }>();
-  const evaluates = useMemo(
-    () => [...graphReadings.keys()].filter((node) => node.act.kind === 'evaluate'),
-    [graphReadings],
-  );
+  const evaluates = useMemo(() => {
+    const reader = new ActReader(outline, owner);
+    return [...graphReadings.keys()]
+      .filter((node) => node.act.kind === 'evaluate')
+      .map((node) => ({ node, text: reader.evaluateText(node) }));
+  }, [graphReadings, outline, owner]);
   const shownLine = line?.owner === owner.key ? line : undefined;
   /** A picker closed: the field it was open for is no longer marked. */
   const closeEditing = () => {
@@ -1004,7 +1012,7 @@ export function ActGraph({
   const lineControls = (() => {
     if (!shownLine || !editor) return undefined;
     const found = layout.lines.find(
-      (l) => l.from.id === shownLine.from && l.to.id === shownLine.to,
+      (l) => !l.use && l.from.id === shownLine.from && l.to.id === shownLine.to,
     );
     if (!found) return undefined;
     const [x, y] = halfway(found.points);
@@ -1071,10 +1079,16 @@ export function ActGraph({
             {layout.lines.map((l) => {
               // The selected line, and the flow through the selected act, are in the accent;
               // what a removal would take, in red.
-              const chosen = shownLine?.from === l.from.id && shownLine.to === l.to.id;
+              // The line of a value is in the accent when the act that uses it or the act is selected.
+              const chosen = !l.use && shownLine?.from === l.from.id && shownLine.to === l.to.id;
               const gone = doomed !== undefined && (doomed.has(l.from.id) || doomed.has(l.to.id));
-              const strong = chosen || (flow.has(l.from) && flow.has(l.to));
+              const strong =
+                chosen ||
+                (l.use
+                  ? l.from === selectedNode || l.to === selectedNode
+                  : flow.has(l.from) && flow.has(l.to));
               const d = corners(l.points);
+              const arrow = `url(#${gone ? 'act-arrow-gone' : strong ? 'act-arrow-strong' : 'act-arrow'})`;
               return (
                 <g key={`${l.from.id}>${l.to.id}`}>
                   <path
@@ -1084,9 +1098,9 @@ export function ActGraph({
                       gone ? 'stroke-danger' : strong ? 'stroke-accent' : 'stroke-line-strong'
                     }
                     strokeWidth={chosen ? 2.5 : 1.5}
-                    markerEnd={`url(#${gone ? 'act-arrow-gone' : strong ? 'act-arrow-strong' : 'act-arrow'})`}
+                    {...(l.use ? { markerStart: arrow } : { markerEnd: arrow })}
                   />
-                  {editor && (
+                  {editor && !l.use && (
                     <path
                       d={d}
                       fill="none"
@@ -1144,7 +1158,12 @@ export function ActGraph({
               onTextEdit={(element) =>
                 setEditing({ kind: 'text', node: act.node, spot: spotOf(element) })
               }
-              onHandle={onHandle(act.node)}
+              onHandle={
+                // A derive has no flow: what its value needs is named in it.
+                flowing.has(act.node) && act.node.act.kind !== 'derive'
+                  ? onHandle(act.node)
+                  : undefined
+              }
               control={controlOf(act.node)}
               scopeColour={scopeColours.get(graphReadings.get(act.node)!.selection)}
               colourOf={colourOf}

@@ -365,7 +365,13 @@ describe('IDs (R1)', () => {
           agents: { farmer: { kind: 'agent', attributes: { wealth: { type: 'real' } } } },
         };
         addBugActs(m, {
-          farmer: { kind: 'select', selected: 'bugRule', agent: 'region.farmer', targets: ['wet'] },
+          farmer: {
+            kind: 'select',
+            selected: 'bugRule',
+            agent: 'region.farmer',
+            targets: ['wet'],
+            cardinality: 'one',
+          },
           wet: {
             kind: 'query',
             selected: 'bugRule',
@@ -466,6 +472,34 @@ describe('flows', () => {
       .filter((d) => d.message.startsWith('No root act is upstream'))
       .map((d) => d.path);
     expect(unreachable).toEqual([`${BUG}.movetoBuginGrid2D`]);
+  });
+
+  it('rejects targets on an evaluate no flow reaches', () => {
+    const diagnostics = checkModel(
+      variant((m) => {
+        addBugActs(m, {
+          reach: {
+            kind: 'evaluate',
+            selected: 'nearbySpace',
+            function: 'add',
+            inputs: [{ attribute: 'bugVision' }, { literal: 0 }],
+            targets: ['more'],
+          },
+          more: {
+            kind: 'evaluate',
+            selected: 'nearbySpace',
+            function: 'add',
+            inputs: [{ evaluate: 'reach' }, { literal: 0 }],
+          },
+        });
+        Object.assign(term(m, 1), { inputs: [{ evaluate: 'more' }] });
+      }),
+    );
+    expectFound(
+      diagnostics,
+      `${BUG}.reach.targets`,
+      'No flow reaches this evaluate, so it is worked out where it is named, and has no flow of its own: it has no targets.',
+    );
   });
 
   it('requires selections to be upstream', () => {
@@ -752,15 +786,43 @@ describe('selections', () => {
     expect(checkModel(model)).toEqual([]);
   });
 
-  it('allows ties only with a ranked take', () => {
+  it('allows `by` only with cardinality one', () => {
     const diagnostics = checkModel(
-      variant((m) => Object.assign(bugAct(m, 'nearbySpace'), { ties: 'all' })),
+      variant((m) =>
+        Object.assign(bugAct(m, 'nearbySpace'), { cardinality: 'all', by: 'nearest' }),
+      ),
     );
-    expectFound(diagnostics, `${BUG}.nearbySpace.ties`, 'ties');
-    const ranked = variant((m) =>
-      Object.assign(bugAct(m, 'nearbySpace'), { take: 'nearest', ties: 'all' }),
+    expectFound(diagnostics, `${BUG}.nearbySpace.by`, '`by` says which one agent');
+    const one = variant((m) => Object.assign(bugAct(m, 'nearbySpace'), { by: 'nearest' }));
+    expect(checkModel(one)).toEqual([]);
+  });
+
+  it('requires every select to state its cardinality', () => {
+    const diagnostics = checkModel(
+      variant((m) => Object.assign(bugAct(m, 'nearbySpace'), { cardinality: undefined })),
     );
-    expect(checkModel(ranked)).toEqual([]);
+    expectFound(diagnostics, `${BUG}.nearbySpace.cardinality`, 'how many agents it takes');
+  });
+
+  it('reads a value from a select that stands on its own only when it takes one', () => {
+    const read = (cardinality: 'one' | 'all') =>
+      checkModel(
+        variant((m) => {
+          bug(m).attributes = { size: { type: 'real' } };
+          addBugActs(m, {
+            other: { kind: 'select', selected: 'bugRule', agent: 'bug', cardinality },
+            copy: {
+              kind: 'set',
+              selected: 'bugRule',
+              attribute: 'bug.size',
+              parameter: { attribute: 'bug.size', selected: 'other' },
+            },
+          });
+          bugAct(m, 'bugRule').targets!.push('copy');
+        }),
+      );
+    expect(read('one')).toEqual([]);
+    expectFound(read('all'), `${BUG}.copy.parameter.selected`, '`other` takes all of its set');
   });
 
   it('requires spatial terms to have a space to look in', () => {

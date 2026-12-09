@@ -99,7 +99,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "setVision": {
           "kind": "set",
@@ -163,7 +164,8 @@
             {
               "function": "here"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "gather": {
           "kind": "evaluate",
@@ -277,7 +279,8 @@
               "function": "available"
             }
           ],
-          "take": {
+          "cardinality": "one",
+          "by": {
             "maximize": {
               "evaluate": "thereWelfare"
             }
@@ -368,7 +371,8 @@
             {
               "function": "here"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "hereSugar": {
           "kind": "evaluate",
@@ -491,7 +495,8 @@
               ]
             }
           ],
-          "take": "nearest"
+          "cardinality": "one",
+          "by": "nearest"
         },
         "alsoSugar": {
           "kind": "evaluate",

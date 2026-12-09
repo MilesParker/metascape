@@ -101,7 +101,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "partnerNeighbor": {
           "kind": "select",
@@ -117,7 +118,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "moveIndividual": {
           "kind": "move",
@@ -171,7 +173,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "moveIndividualCopy": {
           "kind": "move",

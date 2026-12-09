@@ -381,7 +381,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "startHere": {
           "kind": "move",
@@ -482,7 +483,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "step": {
           "kind": "move",
@@ -526,7 +528,8 @@
               "function": "neighbor"
             }
           ],
-          "take": {
+          "cardinality": "one",
+          "by": {
             "minimize": {
               "evaluate": "biased"
             }
@@ -1180,7 +1183,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "afterBirth": {
           "kind": "evaluate",
@@ -1492,7 +1496,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "lastBit": {
           "kind": "evaluate",

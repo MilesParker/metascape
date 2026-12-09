@@ -218,12 +218,6 @@
           "label": "Number",
           "description": "A number drawn at random at the start, to choose who is first infected.",
           "default": 0
-        },
-        "rank": {
-          "type": "integer",
-          "label": "Lower numbers",
-          "description": "Scratch: how many people have a number lower than this one.",
-          "default": 0
         }
       },
       "acts": {
@@ -243,7 +237,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "startHere": {
           "kind": "move",
@@ -363,7 +358,7 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "draw": {
           "kind": "evaluate",
@@ -390,7 +385,8 @@
           "agent": "person",
           "space": "contacts",
           "selected": "wire",
-          "targets": ["rewireLink"]
+          "targets": ["rewireLink"],
+          "cardinality": "one"
         },
         "rewireLink": {
           "kind": "connect",
@@ -424,7 +420,7 @@
           "kind": "initialize",
           "space": "ring",
           "description": "Infects the people with the lowest numbers, as many as the initially infected (all of them, if there are fewer people). Each counts how many have a lower number than its own, and those that count fewer than the number to infect are infected.",
-          "targets": ["countEarlier", "isFirst"]
+          "targets": ["isFirst"]
         },
         "earlier": {
           "kind": "select",
@@ -445,27 +441,19 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "earlierCount": {
           "kind": "evaluate",
           "selected": "earlier",
           "function": "count"
         },
-        "countEarlier": {
-          "kind": "set",
-          "attribute": "person.rank",
-          "parameter": {
-            "evaluate": "earlierCount"
-          },
-          "selected": "seed"
-        },
         "isFirst": {
           "kind": "query",
           "function": "lesser",
           "inputs": [
             {
-              "attribute": "person.rank"
+              "evaluate": "earlierCount"
             },
             {
               "attribute": "initialInfected"
@@ -518,7 +506,7 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "contactCount": {
           "kind": "evaluate",

@@ -249,7 +249,7 @@
     "agents.player.acts.redSum": {
       "kind": "evaluate",
       "selected": "playRandomNeighbor",
-      "function": "total",
+      "function": "sum",
       "inputs": [
         {
           "attribute": "player.reds"
@@ -268,7 +268,7 @@
     "agents.player.acts.blueSum": {
       "kind": "evaluate",
       "selected": "playRandomNeighbor",
-      "function": "total",
+      "function": "sum",
       "inputs": [
         {
           "attribute": "player.blues"
@@ -310,7 +310,8 @@
         {
           "function": "neighbor"
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "agents.player.acts.sensible.targets": ["mistaken", "blueTotal"]
   },

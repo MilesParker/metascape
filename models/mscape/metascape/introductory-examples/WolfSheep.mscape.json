@@ -415,7 +415,8 @@
           "agent": "patch",
           "space": "meadow",
           "selected": "start",
-          "targets": ["startHere"]
+          "targets": ["startHere"],
+          "cardinality": "one"
         },
         "startHere": {
           "kind": "move",
@@ -438,7 +439,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "step": {
           "kind": "move",
@@ -482,7 +484,8 @@
             {
               "function": "here"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "hasGrass": {
           "kind": "query",
@@ -634,7 +637,8 @@
             {
               "function": "here"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "offspring": {
           "kind": "create",
@@ -776,7 +780,8 @@
           "agent": "patch",
           "space": "meadow",
           "selected": "start",
-          "targets": ["startHere"]
+          "targets": ["startHere"],
+          "cardinality": "one"
         },
         "startHere": {
           "kind": "move",
@@ -799,7 +804,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "step": {
           "kind": "move",
@@ -843,7 +849,8 @@
             {
               "function": "here"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "eaten": {
           "kind": "die",
@@ -971,7 +978,8 @@
             {
               "function": "here"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "offspring": {
           "kind": "create",

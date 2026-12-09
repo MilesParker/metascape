@@ -491,7 +491,7 @@
               "function": "neighbor"
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "theirs": {
           "kind": "evaluate",

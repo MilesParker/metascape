@@ -66,7 +66,7 @@ export const life: Model = {
             { function: 'neighbor' },
             { function: 'identity', inputs: [{ attribute: 'cell.on' }] },
           ],
-          take: 'all',
+          cardinality: 'all',
         },
         neighborsCount: { kind: 'evaluate', selected: 'neighbors', function: 'count' },
         setCount: {

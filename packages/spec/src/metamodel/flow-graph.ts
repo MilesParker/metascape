@@ -6,10 +6,10 @@
 // (./flows.ts) and generated code compile from this analysis, and editors show
 // it, so that what is shown is what runs.
 //
-// A select says in its own fields which agents it takes (`where`, `take`,
-// `ties`, `includeSelf`), so the graph's shape carries no meaning of its own
-// beyond the order of the flows: everything after a select comes after the
-// choice, and its `else` after a choice of nothing.
+// A select says in its own fields which agents it takes (`where`,
+// `cardinality`, `by`, `includeSelf`), so the graph's shape carries no meaning
+// of its own beyond the order of the flows: everything after a select comes
+// after the choice, and its `else` after a choice of nothing.
 import { coreLibrary } from './core-library';
 import { coreFunctions, type FunctionImplementation, type SpatialTerm } from './functions';
 import { actsOf } from './model-index';
@@ -17,9 +17,10 @@ import {
   ROOT_ACT_KINDS,
   type Act,
   type ActId,
+  type Cardinality,
+  type Choice,
   type Library,
   type SelectAct,
-  type Take,
   type Term,
   type Value,
 } from './types';
@@ -29,8 +30,11 @@ export type FlowAct = Act;
 
 export type Role = 'root' | 'select' | 'create' | 'control' | 'statement';
 
-/** How many agents of a select's set flow on: its `take`, by kind. */
-export type Cardinality = 'one' | 'all' | 'nearest' | 'minimize' | 'maximize' | 'draw' | 'sample';
+/** How many agents of a select's set flow on: its `cardinality`, by kind. */
+export type CardinalityKind = 'one' | 'all' | 'draw' | 'sample';
+
+/** Which agent a select of cardinality one takes: its `by`, by kind. */
+export type ChoiceKind = 'nearest' | 'minimize' | 'maximize';
 
 export interface FlowNode {
   readonly id: ActId;
@@ -65,10 +69,14 @@ export interface FlowSelection {
   readonly terms: readonly FlowTerm[];
   /** The first term for each spatial term. */
   readonly spatial: ReadonlyMap<SpatialTerm, FlowTerm>;
-  readonly cardinality: Cardinality;
-  /** The value `minimize` or `maximize` takes the extreme of, or the count of `draw` or `sample`. */
-  readonly takeValue: Value | undefined;
-  /** Whether every agent the choice gives flows on (`take: all`, or all of the ties), rather than one. */
+  readonly cardinality: CardinalityKind;
+  /** How many `draw` or `sample` takes. */
+  readonly count: Value | undefined;
+  /** With cardinality one, which agent is taken; without it, one at random. */
+  readonly by: ChoiceKind | undefined;
+  /** The value `minimize` or `maximize` takes the extreme of. */
+  readonly byValue: Value | undefined;
+  /** Whether every agent of the set flows on (cardinality `all`). */
   readonly every: boolean;
   readonly includeSelf: boolean;
   /**
@@ -100,18 +108,24 @@ export function roleOf(act: FlowAct): Role {
   return 'statement';
 }
 
-/** The kind of a select's `take`, and the value it names. */
-export function cardinalityOf(take: Take | undefined): {
-  cardinality: Cardinality;
+/** The kind of a select's `cardinality`, and the count it names. */
+export function cardinalityOf(cardinality: Cardinality): {
+  kind: CardinalityKind;
+  count: Value | undefined;
+} {
+  if (typeof cardinality === 'string') return { kind: cardinality, count: undefined };
+  if ('draw' in cardinality) return { kind: 'draw', count: cardinality.draw };
+  return { kind: 'sample', count: cardinality.sample };
+}
+
+/** The kind of a select's `by`, and the value it ranks by. */
+export function choiceOf(by: Choice | undefined): {
+  kind: ChoiceKind | undefined;
   value: Value | undefined;
 } {
-  if (take === undefined || typeof take === 'string') {
-    return { cardinality: take ?? 'one', value: undefined };
-  }
-  if ('minimize' in take) return { cardinality: 'minimize', value: take.minimize };
-  if ('maximize' in take) return { cardinality: 'maximize', value: take.maximize };
-  if ('draw' in take) return { cardinality: 'draw', value: take.draw };
-  return { cardinality: 'sample', value: take.sample };
+  if (by === undefined || typeof by === 'string') return { kind: by, value: undefined };
+  if ('minimize' in by) return { kind: 'minimize', value: by.minimize };
+  return { kind: 'maximize', value: by.maximize };
 }
 
 /**
@@ -166,16 +180,18 @@ function selectionOf(select: FlowNode, act: SelectAct, termOf: TermOf): FlowSele
   for (const term of terms) {
     if (term.spatial !== undefined && !spatial.has(term.spatial)) spatial.set(term.spatial, term);
   }
-  const { cardinality, value } = cardinalityOf(act.take);
-  const ranked =
-    cardinality === 'nearest' || cardinality === 'minimize' || cardinality === 'maximize';
+  // A select read before the checker has seen it may lack its cardinality; it takes one.
+  const { kind, count } = cardinalityOf(act.cardinality ?? 'one');
+  const by = kind === 'one' ? choiceOf(act.by) : { kind: undefined, value: undefined };
   return {
     select,
     terms,
     spatial,
-    cardinality,
-    takeValue: value,
-    every: cardinality === 'all' || (ranked && act.ties === 'all'),
+    cardinality: kind,
+    count,
+    by: by.kind,
+    byValue: by.value,
+    every: kind === 'all',
     includeSelf: act.includeSelf === true,
     standing: select.sources.length === 0,
   };
@@ -221,4 +237,70 @@ function topologicalOrder(nodes: ReadonlyMap<ActId, FlowNode>): FlowNode[] {
     }
   }
   return ordered;
+}
+
+/** A place in an act, from the act: its field names and list positions. */
+export type ValuePath = readonly PropertyKey[];
+
+/** The values of a select's cardinality and `by`, with their paths. */
+export function selectValues(act: SelectAct, path: ValuePath): [Value, ValuePath][] {
+  const values: [Value, ValuePath][] = [];
+  const { kind, count } = cardinalityOf((act.cardinality as Cardinality | undefined) ?? 'one');
+  if (count) values.push([count, [...path, 'cardinality', kind]]);
+  const by = choiceOf(act.by);
+  if (by.value) values.push([by.value, [...path, 'by', by.kind!]]);
+  return values;
+}
+
+/**
+ * The values an act reads, with their paths: a set's parameter, a count, the
+ * inputs of a query or evaluate, the inputs of a select's terms and the values
+ * of its cardinality and `by`, a derive's value, a move's heading and distance.
+ */
+export function valuesWithPaths(act: Act, path: ValuePath): [Value, ValuePath][] {
+  const values: [Value, ValuePath][] = [];
+  if (act.kind === 'derive' && !('multiValue' in act.value)) {
+    values.push([act.value, [...path, 'value']]);
+  }
+  if (act.kind === 'select') {
+    act.where?.forEach((term, index) => {
+      term.inputs?.forEach((input, i) => {
+        if (!('multiValue' in input)) values.push([input, [...path, 'where', index, 'inputs', i]]);
+      });
+    });
+    values.push(...selectValues(act, path));
+  }
+  if (act.kind === 'set') values.push([act.parameter, [...path, 'parameter']]);
+  if ((act.kind === 'create' || act.kind === 'load') && act.agentCount) {
+    values.push([act.agentCount, [...path, 'agentCount']]);
+  }
+  if (act.kind === 'move') {
+    if (act.heading) values.push([act.heading, [...path, 'heading']]);
+    if (act.distance) values.push([act.distance, [...path, 'distance']]);
+  }
+  if (act.kind === 'query' || act.kind === 'evaluate') {
+    act.inputs?.forEach((input, index) => {
+      if (!('multiValue' in input)) values.push([input, [...path, 'inputs', index]]);
+    });
+  }
+  return values;
+}
+
+/** The values an act reads. */
+export function valuesOf(act: Act): Value[] {
+  return valuesWithPaths(act, []).map(([value]) => value);
+}
+
+/**
+ * The acts an act names: its selection, and the evaluates and selections its
+ * values name. What no flow reaches is worked out where it is named.
+ */
+export function namesOf(act: Act): ActId[] {
+  const names = new Set<ActId>();
+  if ('selected' in act && act.selected !== undefined) names.add(act.selected);
+  for (const value of valuesOf(act)) {
+    if ('evaluate' in value) names.add(value.evaluate);
+    else if ('attribute' in value && value.selected !== undefined) names.add(value.selected);
+  }
+  return [...names];
 }

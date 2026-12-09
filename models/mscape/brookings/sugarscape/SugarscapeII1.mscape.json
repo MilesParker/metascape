@@ -155,7 +155,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "settle": {
           "kind": "move",
@@ -303,7 +304,8 @@
               ]
             }
           ],
-          "take": {
+          "cardinality": "one",
+          "by": {
             "maximize": {
               "attribute": "sugarCell.sugar"
             }
@@ -340,7 +342,8 @@
             {
               "function": "here"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "gather": {
           "kind": "evaluate",

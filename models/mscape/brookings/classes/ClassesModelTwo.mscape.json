@@ -92,14 +92,15 @@
       "selected": "meet",
       "agent": "bargainer.memory",
       "targets": ["anyoneElse"],
-      "take": "all"
+      "cardinality": "all"
     },
     "agents.bargainer.acts.anyoneElse": {
       "kind": "select",
       "selected": "meet",
       "agent": "bargainer",
       "targets": ["sameTag"],
-      "take": {
+      "cardinality": "one",
+      "by": {
         "minimize": {
           "constant": "zero"
         }
@@ -191,7 +192,7 @@
           ]
         }
       ],
-      "take": "all"
+      "cardinality": "all"
     },
     "agents.bargainer.acts.expectLow": {
       "kind": "set",
@@ -230,7 +231,7 @@
           ]
         }
       ],
-      "take": "all"
+      "cardinality": "all"
     },
     "agents.bargainer.acts.expectHigh": {
       "kind": "set",
@@ -269,7 +270,7 @@
           ]
         }
       ],
-      "take": "all"
+      "cardinality": "all"
     },
     "agents.bargainer.acts.intraToss": {
       "kind": "evaluate",
@@ -360,7 +361,8 @@
       "selected": "play",
       "agent": "bargainer",
       "targets": ["sameTags"],
-      "take": {
+      "cardinality": "one",
+      "by": {
         "minimize": {
           "constant": "zero"
         }

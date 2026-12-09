@@ -338,7 +338,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "anyStart": {
           "kind": "evaluate",
@@ -414,7 +415,8 @@
           "selected": "play",
           "agent": "bargainer",
           "targets": ["chooseOwn"],
-          "take": {
+          "cardinality": "one",
+          "by": {
             "minimize": {
               "constant": "zero"
             }
@@ -481,7 +483,7 @@
           "selected": "chooseDemand",
           "agent": "demand",
           "targets": ["clearCompatible"],
-          "take": "all"
+          "cardinality": "all"
         },
         "clearCompatible": {
           "kind": "set",
@@ -520,7 +522,7 @@
           "selected": "chooseDemand",
           "agent": "demand",
           "targets": ["room"],
-          "take": "all"
+          "cardinality": "all"
         },
         "room": {
           "kind": "evaluate",
@@ -557,33 +559,20 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "recallCount": {
           "kind": "evaluate",
           "selected": "recall",
           "function": "count"
         },
-        "oneMoreCompatible2": {
-          "kind": "evaluate",
-          "selected": "weigh",
-          "function": "add",
-          "inputs": [
-            {
-              "attribute": "demand.compatible",
-              "selected": "weigh"
-            },
-            {
-              "evaluate": "recallCount"
-            }
-          ]
-        },
         "countCompatible": {
           "kind": "set",
+          "description": "The demand's count is the number of compatible memories.",
           "selected": "weigh",
           "attribute": "demand.compatible",
           "parameter": {
-            "evaluate": "oneMoreCompatible2"
+            "evaluate": "recallCount"
           }
         },
         "reply": {
@@ -593,7 +582,8 @@
           "selected": "chooseDemand",
           "agent": "demand",
           "targets": ["adoptShare", "isLow", "isMedium", "isHigh"],
-          "take": {
+          "cardinality": "one",
+          "by": {
             "maximize": {
               "attribute": "demand.payoff"
             }
@@ -693,7 +683,8 @@
           "selected": "remember",
           "agent": "bargainer.memory",
           "targets": ["forgetOldest"],
-          "take": {
+          "cardinality": "one",
+          "by": {
             "minimize": {
               "attribute": "bargainer.memory.stamp"
             }

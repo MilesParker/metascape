@@ -136,48 +136,6 @@
           "description": "The velocity the boid has worked out for the next period, kept until every boid has worked out its own.",
           "default": 0
         },
-        "sepX": {
-          "type": "real",
-          "label": "Push apart, first axis",
-          "description": "The sum of the pushes of the neighbours that crowd the boid, along the first axis.",
-          "default": 0
-        },
-        "sepY": {
-          "type": "real",
-          "label": "Push apart, second axis",
-          "description": "The sum of the pushes of the neighbours that crowd the boid, along the second axis.",
-          "default": 0
-        },
-        "sumVx": {
-          "type": "real",
-          "label": "Neighbours velocity, first axis",
-          "description": "The sum of the velocities of the neighbours in sight, along the first axis.",
-          "default": 0
-        },
-        "sumVy": {
-          "type": "real",
-          "label": "Neighbours velocity, second axis",
-          "description": "The sum of the velocities of the neighbours in sight, along the second axis.",
-          "default": 0
-        },
-        "cohX": {
-          "type": "real",
-          "label": "Way to neighbours, first axis",
-          "description": "The sum of the ways to the neighbours in sight, along the first axis.",
-          "default": 0
-        },
-        "cohY": {
-          "type": "real",
-          "label": "Way to neighbours, second axis",
-          "description": "The sum of the ways to the neighbours in sight, along the second axis.",
-          "default": 0
-        },
-        "seen": {
-          "type": "integer",
-          "label": "Neighbours in sight",
-          "description": "How many other boids are within the vision radius.",
-          "default": 0
-        },
         "unitX": {
           "type": "real",
           "derived": true,
@@ -331,17 +289,7 @@
           "label": "Steer",
           "description": "Steers away from crowding, toward the mean heading and toward the centre of the neighbours in sight; the new velocity is kept apart until every boid has worked out its own.",
           "space": "world",
-          "targets": [
-            "keepSumVx",
-            "keepSumVy",
-            "keepCohX",
-            "keepCohY",
-            "keepSeen",
-            "keepSepX",
-            "keepSepY",
-            "keepNextVx",
-            "keepNextVy"
-          ]
+          "targets": ["keepNextVx", "keepNextVy"]
         },
         "neighbour": {
           "kind": "select",
@@ -358,7 +306,7 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "crowdingBoth": {
           "kind": "select",
@@ -398,7 +346,7 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "crowdingBothDx": {
           "kind": "evaluate",
@@ -554,62 +502,6 @@
               "evaluate": "crowdingBothSepY"
             }
           ]
-        },
-        "keepSumVx": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.sumVx",
-          "parameter": {
-            "evaluate": "neighbourSumVx"
-          }
-        },
-        "keepSumVy": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.sumVy",
-          "parameter": {
-            "evaluate": "neighbourSumVy"
-          }
-        },
-        "keepCohX": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.cohX",
-          "parameter": {
-            "evaluate": "neighbourCohX"
-          }
-        },
-        "keepCohY": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.cohY",
-          "parameter": {
-            "evaluate": "neighbourCohY"
-          }
-        },
-        "keepSeen": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.seen",
-          "parameter": {
-            "evaluate": "neighbourCount"
-          }
-        },
-        "keepSepX": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.sepX",
-          "parameter": {
-            "evaluate": "lessSepX2"
-          }
-        },
-        "keepSepY": {
-          "kind": "set",
-          "selected": "steer",
-          "attribute": "boid.sepY",
-          "parameter": {
-            "evaluate": "lessSepY2"
-          }
         },
         "nx": {
           "kind": "evaluate",
@@ -773,8 +665,7 @@
           "function": "max",
           "inputs": [
             {
-              "attribute": "boid.seen",
-              "selected": "steer"
+              "evaluate": "neighbourCount"
             },
             {
               "literal": 1
@@ -788,8 +679,7 @@
           "function": "min",
           "inputs": [
             {
-              "attribute": "boid.seen",
-              "selected": "steer"
+              "evaluate": "neighbourCount"
             },
             {
               "literal": 1
@@ -802,8 +692,7 @@
           "function": "div",
           "inputs": [
             {
-              "attribute": "boid.sumVx",
-              "selected": "steer"
+              "evaluate": "neighbourSumVx"
             },
             {
               "evaluate": "many"
@@ -816,8 +705,7 @@
           "function": "div",
           "inputs": [
             {
-              "attribute": "boid.sumVy",
-              "selected": "steer"
+              "evaluate": "neighbourSumVy"
             },
             {
               "evaluate": "many"
@@ -941,8 +829,7 @@
               "evaluate": "toward"
             },
             {
-              "attribute": "boid.cohX",
-              "selected": "steer"
+              "evaluate": "neighbourCohX"
             }
           ]
         },
@@ -955,8 +842,7 @@
               "evaluate": "toward"
             },
             {
-              "attribute": "boid.cohY",
-              "selected": "steer"
+              "evaluate": "neighbourCohY"
             }
           ]
         },
@@ -983,8 +869,7 @@
               "evaluate": "apart"
             },
             {
-              "attribute": "boid.sepX",
-              "selected": "steer"
+              "evaluate": "lessSepX2"
             }
           ]
         },
@@ -997,8 +882,7 @@
               "evaluate": "apart"
             },
             {
-              "attribute": "boid.sepY",
-              "selected": "steer"
+              "evaluate": "lessSepY2"
             }
           ]
         },
@@ -1406,7 +1290,8 @@
           "selected": "deriveNearest",
           "agent": "boid",
           "space": "world",
-          "take": "nearest"
+          "cardinality": "one",
+          "by": "nearest"
         },
         "closestDistance": {
           "kind": "evaluate",

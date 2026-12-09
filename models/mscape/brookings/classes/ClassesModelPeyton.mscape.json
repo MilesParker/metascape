@@ -100,7 +100,7 @@
           ]
         }
       ],
-      "take": "all"
+      "cardinality": "all"
     }
   }
 }

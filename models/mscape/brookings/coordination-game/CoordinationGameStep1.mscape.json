@@ -221,7 +221,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "startHere": {
           "kind": "move",
@@ -244,7 +245,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "step": {
           "kind": "move",
@@ -358,7 +360,8 @@
               ]
             }
           ],
-          "take": {
+          "cardinality": "one",
+          "by": {
             "maximize": {
               "attribute": "player.totalScore"
             }
@@ -397,7 +400,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "iAmRed": {
           "kind": "query",
@@ -537,7 +541,7 @@
           "kind": "evaluate",
           "description": "The sum of the last five scores.",
           "selected": "playRandomNeighbor",
-          "function": "total",
+          "function": "sum",
           "inputs": [
             {
               "attribute": "player.plays"

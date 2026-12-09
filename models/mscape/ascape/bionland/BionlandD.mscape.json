@@ -92,7 +92,8 @@
           ]
         }
       ],
-      "take": "nearest"
+      "cardinality": "one",
+      "by": "nearest"
     },
     "agents.red.acts.nearestBlueStep": {
       "kind": "move",
@@ -147,7 +148,8 @@
           ]
         }
       ],
-      "take": "nearest"
+      "cardinality": "one",
+      "by": "nearest"
     },
     "agents.orange.acts.nearestRedStep": {
       "kind": "move",
@@ -202,7 +204,8 @@
           ]
         }
       ],
-      "take": "nearest"
+      "cardinality": "one",
+      "by": "nearest"
     },
     "agents.blue.acts.nearestOrangeStep": {
       "kind": "move",

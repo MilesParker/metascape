@@ -18,6 +18,7 @@ const acts: Record<string, Act> = {
       },
     ],
     targets: ['transmissionDraw'],
+    cardinality: 'one',
   },
   transmissionDraw: { kind: 'evaluate', selected: 'potentialExposure', function: 'randomUnit' },
   neighbours: {
@@ -25,7 +26,7 @@ const acts: Record<string, Act> = {
     selected: 'transmission',
     agent: 'individual',
     where: [{ function: 'neighbor' }],
-    take: 'all',
+    cardinality: 'all',
   },
   neighbourCount: { kind: 'evaluate', selected: 'neighbours', function: 'count' },
 };

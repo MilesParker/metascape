@@ -290,7 +290,7 @@
             ]
           }
         ],
-        "take": "all"
+        "cardinality": "all"
       },
       "stillRich": {
         "kind": "query",
@@ -362,6 +362,7 @@
             "function": "available"
           }
         ],
+        "cardinality": "one",
         "else": ["roomThere"]
       },
       "roomThere": {
@@ -378,7 +379,8 @@
           {
             "function": "available"
           }
-        ]
+        ],
+        "cardinality": "one"
       },
       "birth": {
         "kind": "create",
@@ -708,6 +710,7 @@
             "function": "available"
           }
         ],
+        "cardinality": "one",
         "else": ["placeThere"]
       },
       "arriveHere": {
@@ -730,7 +733,8 @@
           {
             "function": "available"
           }
-        ]
+        ],
+        "cardinality": "one"
       },
       "arriveThere": {
         "kind": "move",
@@ -796,7 +800,7 @@
         "kind": "evaluate",
         "description": "How many bits are 1.",
         "selected": "cultureOf",
-        "function": "total",
+        "function": "sum",
         "inputs": [
           {
             "attribute": "sexualAgent.tag"
@@ -1020,7 +1024,7 @@
             "function": "neighbor"
           }
         ],
-        "take": "all"
+        "cardinality": "all"
       },
       "ownTagLength": {
         "kind": "evaluate",

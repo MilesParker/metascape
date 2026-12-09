@@ -307,15 +307,21 @@ export const coreLibrary: Library = {
         sum: {
           label: 'Sum',
           description:
-            'The total of the input over the agents the selection takes: 0 if it takes none.',
+            'The total of the input over the agents the selection takes: 0 if it takes none. Given a vector, the total of its items.',
           aggregate: true,
           inputs: { value: { type: 'numeric', label: 'Value' } },
           output: { type: 'numeric', label: 'Sum' },
+          ofVector: {
+            label: 'Sum',
+            description: 'The total of the items of a vector of numbers.',
+            inputs: { list: { type: 'vector', label: 'List', description: 'The vector.' } },
+            output: { type: 'numeric', label: 'Sum', description: 'The total of the items.' },
+          },
         },
         mean: {
           label: 'Mean',
           description:
-            'The mean of the input over the agents the selection takes. No value if it takes none.',
+            'The mean of the input over the agents the selection takes: 0 if it takes none.',
           aggregate: true,
           inputs: { value: { type: 'numeric', label: 'Value' } },
           output: { type: 'real', label: 'Mean' },
@@ -323,7 +329,7 @@ export const coreLibrary: Library = {
         minimum: {
           label: 'Minimum',
           description:
-            'The least value of the input among the agents the selection takes. No value if it takes none.',
+            'The least value of the input among the agents the selection takes: +∞ if it takes none.',
           aggregate: true,
           inputs: { value: { type: 'numeric', label: 'Value' } },
           output: { type: 'numeric', label: 'Minimum' },
@@ -331,7 +337,7 @@ export const coreLibrary: Library = {
         maximum: {
           label: 'Maximum',
           description:
-            'The greatest value of the input among the agents the selection takes. No value if it takes none.',
+            'The greatest value of the input among the agents the selection takes: −∞ if it takes none.',
           aggregate: true,
           inputs: { value: { type: 'numeric', label: 'Value' } },
           output: { type: 'numeric', label: 'Maximum' },
@@ -897,13 +903,6 @@ export const coreLibrary: Library = {
             value: { type: 'generic', label: 'Value', description: 'The item to add.' },
           },
           output: { type: 'vector', label: 'Result', description: 'The new vector.' },
-        },
-        total: {
-          label: 'Total',
-          description:
-            'The total of the items of a vector of numbers. Called `sum` before schema version 3, when `sum` became the aggregate.',
-          inputs: { list: { type: 'vector', label: 'List', description: 'The vector.' } },
-          output: { type: 'numeric', label: 'Total', description: 'The total of the items.' },
         },
         randomBits: {
           label: 'Random Bits',

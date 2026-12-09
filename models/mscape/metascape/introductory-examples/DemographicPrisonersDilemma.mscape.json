@@ -270,7 +270,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "startHere": {
           "kind": "move",
@@ -307,7 +308,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "step": {
           "kind": "move",
@@ -325,7 +327,7 @@
               "function": "neighbor"
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "iCooperate": {
           "kind": "query",
@@ -692,7 +694,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "afterBirth": {
           "kind": "evaluate",

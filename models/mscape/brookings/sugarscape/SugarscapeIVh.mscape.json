@@ -17,7 +17,8 @@
           "function": "neighbor"
         }
       ],
-      "take": {
+      "cardinality": "one",
+      "by": {
         "maximize": {
           "evaluate": "offerGap"
         }
@@ -346,7 +347,7 @@
           ]
         }
       ],
-      "take": "all"
+      "cardinality": "all"
     },
     "agents.sexualSpiceAgent.acts.otherRow": {
       "kind": "evaluate",

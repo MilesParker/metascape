@@ -6,15 +6,15 @@
 // (and the logic acts fed only by them) formed its region, and each place a
 // flow left the region chose from the set the queries upstream of it
 // described, spatial terms (`nearest`, `all`, `toward`…) included. Version 3
-// says it in the select's own fields: `where`, `take`, `ties`, `includeSelf`
-// and `else`, with `toward` and `away` on the move. The analysis of regions is
+// says it in the select's own fields: `where`, `cardinality`, `by`,
+// `includeSelf` and `else`, with `toward` and `away` on the move. The analysis of regions is
 // kept here, and only here, to read version 2.
 //
 // The upgrade keeps what a model does, flow for flow, with one difference of
 // meaning: version 2 searched again for a select's else, after the flow of
 // what it took had run, and version 3 decides the else from the one search.
 // What else it changes is said in the notes it returns.
-import type { Act, ActId, Input, Model, Take, Term, Value } from './types';
+import type { Act, ActId, Cardinality, Choice, Input, Model, Term, Value } from './types';
 import { MODEL_SCHEMA_VERSION } from './types';
 import { rewriteActs } from './upgrade-values';
 
@@ -272,7 +272,9 @@ function upgradeSelections(
   const removed = new Set<ActId>();
   let next = 0;
   for (const node of nodes.values()) {
-    made.set(node.id, { id: node.id, act: { ...node.act }, order: (next += 2) });
+    // Every select of version 3 states its cardinality; version 2's took one unless told otherwise.
+    const act = node.act.kind === 'select' ? { ...node.act, cardinality: 'one' } : { ...node.act };
+    made.set(node.id, { id: node.id, act, order: (next += 2) });
   }
   const used = new Set(nodes.keys());
   const freshId = (base: string) => {
@@ -332,14 +334,18 @@ function upgradeSelections(
 
     const base = made.get(select.id)!;
     selects.forEach(({ id, exit, otherwise }, i) => {
-      const { act, keep } = selectOf(id, select.act, exit, region, made, freshId);
+      const { act, keep } = selectOf(id, select.act, exit, region, made, freshId, () =>
+        notes.push(
+          `${where}: the select \`${id}\` took every agent tied best; version 3 takes one of them at random.`,
+        ),
+      );
       for (const kept of keep) removed.delete(kept);
       const targets = exit && !exit.otherwise ? outside(exit) : [];
       if (targets.length > 0) act['targets'] = targets;
       else {
         delete act['targets'];
         // Only an else: whether anything is found, with no draw to choose one, as version 2 had it.
-        if (act['take'] === undefined) act['take'] = 'all';
+        if (act['cardinality'] === 'one' && act['by'] === undefined) act['cardinality'] = 'all';
       }
       if (otherwise.length > 0) act['else'] = otherwise;
       if (i === 0) {
@@ -417,14 +423,6 @@ function upgradeSelections(
     }
   }
 
-  // The vector `sum` of version 2 is `total`: `sum` is the aggregate.
-  for (const entry of made.values()) {
-    if (entry.act['function'] === 'sum') entry.act['function'] = 'total';
-    for (const term of (entry.act['where'] as Term[] | undefined) ?? []) {
-      if (term.function === 'sum') term.function = 'total';
-    }
-  }
-
   // Spatial terms that version 3 has as a select's fields, used anywhere else.
   const FIELDS = new Set([
     'nearest',
@@ -462,7 +460,7 @@ function upgradeSelections(
   return result;
 }
 
-/** A select of version 3 for one exit of a region: its `where`, `take`, `ties` and `includeSelf`. */
+/** A select of version 3 for one exit of a region: its `where`, `cardinality`, `by` and `includeSelf`. */
 function selectOf(
   /** The ID the select will have: the region's select's, or a new one for another exit. */
   selectId: ActId,
@@ -471,10 +469,13 @@ function selectOf(
   region: V2Region,
   made: Map<ActId, Made>,
   freshId: (base: string) => string,
+  /** Said when version 2 took every agent tied best, which version 3 cannot. */
+  everyTie: () => void,
 ): { act: Record<string, unknown>; keep: Set<ActId> } {
-  const act: Record<string, unknown> = { ...v2 };
+  const act: Record<string, unknown> = { ...v2, cardinality: 'one' };
   const keep = new Set<ActId>();
   if (!exit) return { act, keep };
+  delete act['cardinality'];
   const where: Term[] = [];
   const termFrom = (node: V2Node): Term => {
     const term: Term = { function: node.act.function! };
@@ -539,14 +540,23 @@ function selectOf(
   }
   if (where.length > 0) act['where'] = where;
   const take = takeOf(exit);
-  if (take.take !== undefined) act['take'] = take.take;
-  if (take.ties) act['ties'] = 'all';
+  act['cardinality'] = take.cardinality;
+  if (take.by !== undefined) act['by'] = take.by;
+  if (take.everyTie) everyTie();
   if (exit.terms.has('includeSelf')) act['includeSelf'] = true;
   return { act, keep };
 }
 
-/** How many of the set an exit took, as version 2 had it. */
-function takeOf(exit: V2Exit): { take: Take | undefined; ties: boolean } {
+/**
+ * How many of the set an exit took, and which, as version 2 had it. Version 2
+ * could take every agent tied best (`all` with `nearest`, `minimize` or
+ * `maximize`); version 3 takes one of them.
+ */
+function takeOf(exit: V2Exit): {
+  cardinality: Cardinality;
+  by: Choice | undefined;
+  everyTie: boolean;
+} {
   const terms = exit.terms;
   const every = terms.has('all');
   const input = (term: string): Value => {
@@ -554,12 +564,14 @@ function takeOf(exit: V2Exit): { take: Take | undefined; ties: boolean } {
     if (!found || 'multiValue' in found) return { literal: 0 };
     return found;
   };
-  if (terms.has('nearest')) return { take: 'nearest', ties: every };
-  if (terms.has('minimize')) return { take: { minimize: input('minimize') }, ties: every };
-  if (terms.has('maximize')) return { take: { maximize: input('maximize') }, ties: every };
-  if (terms.has('draw')) return { take: { draw: input('draw') }, ties: false };
-  if (terms.has('sample')) return { take: { sample: input('sample') }, ties: false };
-  return { take: every ? 'all' : undefined, ties: false };
+  const one = (by: Choice) => ({ cardinality: 'one' as const, by, everyTie: every });
+  if (terms.has('nearest')) return one('nearest');
+  if (terms.has('minimize')) return one({ minimize: input('minimize') });
+  if (terms.has('maximize')) return one({ maximize: input('maximize') });
+  const none = { by: undefined, everyTie: false };
+  if (terms.has('draw')) return { cardinality: { draw: input('draw') }, ...none };
+  if (terms.has('sample')) return { cardinality: { sample: input('sample') }, ...none };
+  return { cardinality: every ? 'all' : 'one', ...none };
 }
 
 /** The acts a flow reaches from some acts, those included. */
@@ -626,9 +638,9 @@ function upgradeDerive(node: V2Node, made: Map<ActId, Made>, where: string, note
   for (const id of flow) {
     const act = made.get(id)!.act;
     delete act['targets'];
-    if (act['kind'] === 'select' && act['take'] === 'all') {
+    if (act['kind'] === 'select' && act['cardinality'] !== 'one') {
       notes.push(
-        `${where}: the derive \`${node.id}\` reads from \`${id}\`, which takes all; version 2 gave the value for the last, version 3 for the first.`,
+        `${where}: the derive \`${node.id}\` reads from \`${id}\`, which takes more than one agent; version 2 gave the value for the last, and version 3 reads a value only from a select of cardinality one.`,
       );
     }
   }

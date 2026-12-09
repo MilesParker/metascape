@@ -216,7 +216,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "buy": {
           "kind": "rule",
@@ -258,7 +259,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "setStatusToOfferred": {
           "kind": "set",
@@ -290,7 +292,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "sharePriceAdjustment": {
           "kind": "evaluate",
@@ -373,7 +376,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "fundsAddTotalPrice": {
           "kind": "evaluate",
@@ -406,7 +410,8 @@
           "label": "Offered Firm",
           "selected": "buy",
           "agent": "firm",
-          "targets": ["connectTrader"]
+          "targets": ["connectTrader"],
+          "cardinality": "one"
         },
         "setLastPriceToOfferPriceAddZero": {
           "kind": "set",
@@ -532,7 +537,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "offerPriceAddZero": {
           "kind": "evaluate",
@@ -845,7 +851,8 @@
           "label": "Initial Trader",
           "selected": "createInstrument",
           "agent": "trader",
-          "targets": ["connectInstrument"]
+          "targets": ["connectInstrument"],
+          "cardinality": "one"
         },
         "connectInstrument": {
           "kind": "connect",
@@ -934,7 +941,7 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "setStatusToHeldCopy": {
           "kind": "set",
@@ -1075,7 +1082,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "_Unspecified_": {
           "kind": "evaluate",

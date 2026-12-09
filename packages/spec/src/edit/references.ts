@@ -113,10 +113,12 @@ export function indexReferences(model: Model): ReadonlyMap<string, readonly Refe
         }
       });
     }
-    const take = fields['take'];
-    if (isPlain(take)) {
-      for (const [key, taken] of Object.entries(take)) {
-        value(`${path}.take.${key}`, taken as Value, acts);
+    // The values of a select's cardinality (`draw`, `sample`) and `by` (`minimize`, `maximize`).
+    for (const field of ['cardinality', 'by'] as const) {
+      const stated = fields[field];
+      if (!isPlain(stated)) continue;
+      for (const [key, named] of Object.entries(stated)) {
+        value(`${path}.${field}.${key}`, named as Value, acts);
       }
     }
   };

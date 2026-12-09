@@ -2204,7 +2204,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 22,
+      "parameterCount": 20,
       "ruleCount": 10,
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelII",
@@ -2227,7 +2227,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 22,
+      "parameterCount": 20,
       "ruleCount": 10,
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.cv.CVModelInterGroup",
@@ -2250,7 +2250,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 22,
+      "parameterCount": 20,
       "ruleCount": 10,
       "authors": "Joshua M. Epstein",
       "portedFrom": "Ascape 5.6.1, edu.brook.cv.CVModelInterGroupRetr",

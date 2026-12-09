@@ -3,7 +3,7 @@
 // The checker for the mscape model, which is derived from the
 // MetaABM metamodel (see ./types.ts for its provenance).
 import { coreLibrary } from './core-library';
-import { cardinalityOf } from './flow-graph';
+import { cardinalityOf, choiceOf, selectValues, valuesOf, valuesWithPaths } from './flow-graph';
 import {
   elementType,
   isCondition,
@@ -27,6 +27,7 @@ import {
   type Agent,
   type Attribute,
   type AttributeRef,
+  type Cardinality,
   type Diagnostic,
   type Extension,
   type Input,
@@ -345,8 +346,6 @@ interface ActInfo {
 const ROOT_KINDS: ReadonlySet<string> = new Set(ROOT_ACT_KINDS);
 const SELECT_KINDS: ReadonlySet<string> = new Set([...ROOT_ACT_KINDS, 'select', 'create', 'load']);
 const LOGIC_KINDS: ReadonlySet<string> = new Set(['and', 'or', 'not']);
-/** The takes that choose by a ranking, of which `ties` says how many are taken. */
-const RANKED_TAKES: ReadonlySet<string> = new Set(['nearest', 'minimize', 'maximize']);
 
 const isRoot = (act: Act): act is RootAct => ROOT_KINDS.has(act.kind);
 const isSelectLike = (act: Act): act is SelectLikeAct => SELECT_KINDS.has(act.kind);
@@ -885,7 +884,10 @@ class ActChecker {
     for (const info of this.acts.values()) this.checkReferences(info);
     this.checkAcyclic();
     this.checkReachable();
-    for (const info of this.acts.values()) this.checkFlow(info);
+    for (const info of this.acts.values()) {
+      this.checkFlow(info);
+      this.checkStandingReads(info);
+    }
     for (const info of this.acts.values()) this.checkReads(info);
     for (const info of this.acts.values()) this.checkOccupancy(info);
   }
@@ -1181,13 +1183,14 @@ class ActChecker {
     what: string,
   ): FunctionInfo | undefined {
     const checker = this.checker;
-    const info = checker.resolveFunction(functionId, [...path, 'function']);
-    if (!info) {
+    const named = checker.resolveFunction(functionId, [...path, 'function']);
+    if (!named) {
       inputs.forEach((input, index) =>
         this.checkInputReferences(input, [...path, 'inputs', index]),
       );
       return undefined;
     }
+    const info = this.meaningOf(named, inputs, path);
     const { fn } = info;
     const prototypes = Object.entries(fn.inputs ?? {});
     const required = prototypes.filter(([, p]) => !p.optional).length;
@@ -1213,6 +1216,25 @@ class ActChecker {
     return info;
   }
 
+  /**
+   * What a call's function is for the type of its input: an aggregate given a
+   * vector is what its `ofVector` says (`sum` of a vector adds its items).
+   */
+  private meaningOf(info: FunctionInfo, inputs: readonly Input[], path: Path): FunctionInfo {
+    const vector = info.fn.ofVector;
+    const first = inputs[0];
+    if (vector === undefined || first === undefined) return info;
+    if ('multiValue' in first) return { ...info, fn: vector };
+    const type = this.valueType(first, [...path, 'inputs', 0], false);
+    return type !== undefined && isVectorType(type) ? { ...info, fn: vector } : info;
+  }
+
+  /** The function an act calls, for the type of its input; see `meaningOf`. */
+  private functionOf(act: Extract<Act, { kind: 'query' | 'evaluate' }>, path: Path) {
+    const info = this.checker.functions.get(act.function);
+    return info && this.meaningOf(info, act.inputs ?? [], path).fn;
+  }
+
   /** A value that may be a multi-value: a derive's. */
   private checkInputValue(input: Input, path: Path, expected: ValueType, subject: string): void {
     if (!('multiValue' in input)) {
@@ -1235,7 +1257,7 @@ class ActChecker {
 
   /**
    * The set a select describes: the terms of its `where`, each a condition,
-   * spatial ones in the space it names; its `take` and `ties`; and, for a
+   * spatial ones in the space it names; its `cardinality` and `by`; and, for a
    * select no flow reaches, that it leads nowhere, as it is worked out where
    * it is named.
    */
@@ -1262,26 +1284,42 @@ class ActChecker {
         );
       }
     });
-    const { cardinality, value } = cardinalityOf(act.take);
-    if (value !== undefined) {
-      const counts = cardinality === 'draw' || cardinality === 'sample';
+    // A select read without the schema (one being edited) may lack its cardinality.
+    const stated = act.cardinality as Cardinality | undefined;
+    if (stated === undefined) {
+      checker.error(
+        path,
+        'This select does not say how many agents it takes. Give it a `cardinality`: `one`, `all`, `{ draw }` or `{ sample }`.',
+      );
+    }
+    const { kind, count } = cardinalityOf(stated ?? 'one');
+    if (count !== undefined) {
       this.checkValue(
-        value,
-        [...path, 'take', cardinality],
+        count,
+        [...path, 'cardinality', kind],
         'numeric',
-        counts ? `How many \`${cardinality}\` takes` : `The value \`${cardinality}\` ranks by`,
+        `How many \`${kind}\` takes`,
       );
     }
-    if (cardinality === 'nearest' && act.space === undefined) {
+    const by = choiceOf(act.by);
+    if (by.kind !== undefined && kind !== 'one') {
       checker.error(
-        [...path, 'take'],
+        [...path, 'by'],
+        `\`by\` says which one agent this select takes, but it takes ${kind === 'all' ? 'all of them' : `a number of them (\`${kind}\`)`}. Give it cardinality \`one\`, or remove \`by\`.`,
+      );
+    }
+    if (by.value !== undefined) {
+      this.checkValue(
+        by.value,
+        [...path, 'by', by.kind!],
+        'numeric',
+        `The value \`${by.kind!}\` ranks by`,
+      );
+    }
+    if (by.kind === 'nearest' && act.space === undefined) {
+      checker.error(
+        [...path, 'by'],
         'The nearest is the nearest in a space, but this select names none. Give the select a `space`.',
-      );
-    }
-    if (act.ties !== undefined && !RANKED_TAKES.has(cardinality)) {
-      checker.error(
-        [...path, 'ties'],
-        `\`ties\` says how many of the agents ranked equal first are taken, and this select takes ${cardinality === 'one' ? 'one' : `\`${cardinality}\``}, which ranks none.`,
       );
     }
     if ((this.sources.get(id) ?? []).length === 0) {
@@ -1442,7 +1480,7 @@ class ActChecker {
     if (cached) return cached;
     if (this.computing.has(info.id) || info.act.kind !== 'evaluate') return 'generic';
     this.computing.add(info.id);
-    const fn = this.checker.functions.get(info.act.function)?.fn;
+    const fn = this.functionOf(info.act, info.path);
     let type: ValueType = 'generic';
     if (fn) {
       const types = (info.act.inputs ?? []).map((input): ValueType => {
@@ -1524,6 +1562,12 @@ class ActChecker {
       }
     }
     for (const info of this.acts.values()) {
+      if (this.named.has(info.id) && info.act.kind === 'evaluate' && info.act.targets?.length) {
+        this.checker.error(
+          [...info.path, 'targets'],
+          'No flow reaches this evaluate, so it is worked out where it is named, and has no flow of its own: it has no targets.',
+        );
+      }
       if (reached.has(info.id) || this.named.has(info.id)) continue;
       this.checker.error(
         info.path,
@@ -1620,9 +1664,7 @@ class ActChecker {
 
   /** The select an aggregate reduces, if the evaluate is one. */
   private reducedBy(act: Act): SelectAct | undefined {
-    if (act.kind !== 'evaluate' || !this.checker.functions.get(act.function)?.fn.aggregate) {
-      return undefined;
-    }
+    if (act.kind !== 'evaluate' || !this.functionOf(act, [])?.aggregate) return undefined;
     const reduced = this.acts.get(act.selected)?.act;
     return reduced?.kind === 'select' ? reduced : undefined;
   }
@@ -1674,6 +1716,62 @@ class ActChecker {
       });
       if (act.kind === 'not' && (this.sources.get(id) ?? []).length !== 1) {
         this.checker.error(path, 'A `not` act turns over one query or logic act.');
+      }
+    }
+  }
+
+  /**
+   * A select that stands on its own and takes more than one agent is read only
+   * by an aggregate. What is worked out on each of its agents (its terms, an
+   * aggregate's inputs, an evaluate whose selection it is) reads them one at a
+   * time; anything else that reads it has no one agent to read.
+   */
+  private checkStandingReads({ id, act, path }: ActInfo): void {
+    const many = (ref: ActId | undefined): string | undefined => {
+      if (ref === undefined || (this.sources.get(ref) ?? []).length > 0) return undefined;
+      const select = this.acts.get(ref)?.act;
+      if (select?.kind !== 'select') return undefined;
+      const cardinality = select.cardinality as Cardinality | undefined;
+      if (cardinality === undefined || cardinality === 'one') return undefined;
+      return typeof cardinality === 'string' ? cardinality : Object.keys(cardinality)[0];
+    };
+    const report = (ref: ActId, kind: string, at: Path, what: string) =>
+      this.checker.error(
+        at,
+        `\`${ref}\` takes ${kind === 'all' ? 'all of its set' : `a number of agents (\`${kind}\`)`}, so ${what} has no one agent to read. Reduce it with an aggregate, or give it cardinality \`one\`.`,
+      );
+    // The select whose agents this act's values are worked out on, one at a time.
+    const reduced = this.reducedBy(act);
+    const each =
+      act.kind === 'select'
+        ? id
+        : reduced
+          ? (act as { selected: ActId }).selected
+          : act.kind === 'evaluate'
+            ? act.selected
+            : undefined;
+    if (act.kind !== 'evaluate' && 'selected' in act && act.selected !== undefined) {
+      const kind = many(act.selected);
+      if (kind) report(act.selected, kind, [...path, 'selected'], `a ${act.kind} from it`);
+    }
+    for (const [value, at] of valuesWithPaths(act, path)) {
+      if ('attribute' in value) {
+        const kind = value.selected !== each ? many(value.selected) : undefined;
+        if (kind) {
+          report(value.selected!, kind, [...at, 'selected'], `\`${value.attribute}\` read from it`);
+        }
+      } else if ('evaluate' in value) {
+        const named = this.acts.get(value.evaluate)?.act;
+        if (named?.kind !== 'evaluate' || this.reducedBy(named)) continue;
+        const kind = named.selected !== each ? many(named.selected) : undefined;
+        if (kind) {
+          report(
+            named.selected,
+            kind,
+            [...at, 'evaluate'],
+            `\`${value.evaluate}\`, worked out on it,`,
+          );
+        }
       }
     }
   }
@@ -1770,8 +1868,7 @@ class ActChecker {
           }
         });
       });
-      const { cardinality, value } = cardinalityOf(act.take);
-      if (value) reads.push([value, [...path, 'take', cardinality], false]);
+      for (const [value, at] of selectValues(act, path)) reads.push([value, at, false]);
     }
     if (act.kind === 'derive' && !('multiValue' in act.value)) {
       reads.push([act.value, [...path, 'value'], false]);
@@ -1867,43 +1964,4 @@ function followers(act: Act | undefined): ActId[] {
   if (!act) return [];
   const targets = act.targets ?? [];
   return act.kind === 'select' && act.else ? [...targets, ...act.else] : targets;
-}
-
-/**
- * The values an act reads, with their paths: a set's parameter, a count, the
- * inputs of a query or evaluate, the inputs of a select's terms and the value
- * of its take, a derive's value.
- */
-function valuesWithPaths(act: Act, path: Path): [Value, Path][] {
-  const values: [Value, Path][] = [];
-  if (act.kind === 'derive' && !('multiValue' in act.value)) {
-    values.push([act.value, [...path, 'value']]);
-  }
-  if (act.kind === 'select') {
-    act.where?.forEach((term, index) => {
-      term.inputs?.forEach((input, i) => {
-        if (!('multiValue' in input)) values.push([input, [...path, 'where', index, 'inputs', i]]);
-      });
-    });
-    const { cardinality, value } = cardinalityOf(act.take);
-    if (value) values.push([value, [...path, 'take', cardinality]]);
-  }
-  if (act.kind === 'set') values.push([act.parameter, [...path, 'parameter']]);
-  if ((act.kind === 'create' || act.kind === 'load') && act.agentCount) {
-    values.push([act.agentCount, [...path, 'agentCount']]);
-  }
-  if (act.kind === 'move') {
-    if (act.heading) values.push([act.heading, [...path, 'heading']]);
-    if (act.distance) values.push([act.distance, [...path, 'distance']]);
-  }
-  if (act.kind === 'query' || act.kind === 'evaluate') {
-    act.inputs?.forEach((input, index) => {
-      if (!('multiValue' in input)) values.push([input, [...path, 'inputs', index]]);
-    });
-  }
-  return values;
-}
-
-function valuesOf(act: Act): Value[] {
-  return valuesWithPaths(act, []).map(([value]) => value);
 }

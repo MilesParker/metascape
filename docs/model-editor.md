@@ -799,8 +799,8 @@ and source beneath it on the page. Hover outlines the plate and underlines the n
 
 **Act blocks.** The same blocks, rows and lanes, laid out by the same code.
 
-- The kind is the block's heading, in sentence case at the small size: `Query`, `Set`, `Evaluate`. `any`
-  and `all` read `OR` and `AND` (display only; the model's kinds are unchanged), here and in the add menu.
+- The kind is the block's heading, in sentence case at the small size: `Query`, `Set`, `Evaluate`; `And`,
+  `Or` and `Not` by their names, here and in the add menu.
 - The acting agent is named once, on the root block. A block acting on a selection scope has an edge in
   the scope's colour, and names the scope where the flow comes to it from another selection; inside the
   region, the region's label names it. A block on the acting agent has no edge. Its selection control

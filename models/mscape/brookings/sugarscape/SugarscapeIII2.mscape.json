@@ -267,7 +267,7 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "stillRich": {
           "kind": "query",
@@ -339,6 +339,7 @@
               "function": "available"
             }
           ],
+          "cardinality": "one",
           "else": ["roomThere"]
         },
         "roomThere": {
@@ -355,7 +356,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "birth": {
           "kind": "create",
@@ -699,6 +701,7 @@
               "function": "available"
             }
           ],
+          "cardinality": "one",
           "else": ["placeThere"]
         },
         "arriveHere": {
@@ -721,7 +724,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "arriveThere": {
           "kind": "move",

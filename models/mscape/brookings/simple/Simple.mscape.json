@@ -166,7 +166,8 @@
           "description": "The one subject (the legacy `theAgent`, the agent with behaviour 0).",
           "selected": "disturb",
           "agent": "subject",
-          "targets": ["reset"]
+          "targets": ["reset"],
+          "cardinality": "one"
         },
         "reset": {
           "kind": "set",

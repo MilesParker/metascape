@@ -444,7 +444,7 @@ describe('agent types that extend others', () => {
         },
         build: { kind: 'build', targets: ['makeHikers', 'makeStrollers', 'makeWalkers'] },
         tally: { kind: 'rule', targets: ['setTotal'] },
-        everyWalker: { kind: 'select', selected: 'tally', agent: 'walker', take: 'all' },
+        everyWalker: { kind: 'select', selected: 'tally', agent: 'walker', cardinality: 'all' },
         walkers: { kind: 'evaluate', selected: 'everyWalker', function: 'count' },
         setTotal: {
           kind: 'set',

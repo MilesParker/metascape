@@ -2,24 +2,19 @@
 //
 // What each item of a model is related to, for highlighting: the elements an
 // act refers to, and the acts that refer to an element.
-import type { FlowNode } from '@metascape/spec';
+import { analyseFlows, type Act, type FlowNode } from '@metascape/spec';
 import type { ModelEditor, Step } from './editor';
 import { actKey, parseActKey, type ActOwner, type ElementKey, type ModelOutline } from './outline';
 import { actPath, actsPath } from './paths';
 import { ActReader, type Reading } from './reading';
+import { namedFrom, reachedByRoots, tabOf } from './tab';
 
-/** The acts a root act's flows reach, the root first. */
-export function reachedFrom(owner: ActOwner, rootId: string): FlowNode[] {
-  const root = owner.graph.nodes.get(rootId);
-  if (!root) return [];
-  const reached = new Set<FlowNode>();
-  const visit = (node: FlowNode) => {
-    if (reached.has(node)) return;
-    reached.add(node);
-    for (const target of node.targets) visit(target);
-  };
-  visit(root);
-  return owner.graph.ordered.filter((node) => reached.has(node));
+/**
+ * The acts a root act's tab shows, the root first: those its flows reach, and
+ * those no flow reaches that they name.
+ */
+export function shownIn(owner: ActOwner, rootId: string): FlowNode[] {
+  return [...(tabOf(owner.graph, rootId)?.acts ?? [])];
 }
 
 /** The readings of every act of a model, within each root act's flow. */
@@ -36,7 +31,7 @@ export class ModelReadings {
         const key = actKey(owner.key, rootId);
         const readings = new Map<FlowNode, Reading>();
         const refs = new Set<ElementKey>();
-        for (const node of reachedFrom(owner, rootId)) {
+        for (const node of shownIn(owner, rootId)) {
           const reading = reader.read(node, rootId);
           readings.set(node, reading);
           for (const ref of reading.refs) refs.add(ref);
@@ -84,8 +79,9 @@ export class ModelReadings {
 
 /**
  * The edits that remove an act. A root act takes with it the acts no other
- * root act's flow reaches; another act's sources are joined to the targets
- * that only it led to, so that a chain stays a chain.
+ * root act's tab shows; another act's sources are joined to the targets
+ * that only it led to, so that a chain stays a chain. Either takes with it
+ * what no flow reaches that only it, or what it takes, names.
  */
 export function removeActSteps(
   editor: ModelEditor | undefined,
@@ -97,20 +93,30 @@ export function removeActSteps(
   const path = actPath(owner.key, node.id);
   // An override is not removed: its removal brings back what is below.
   if (editor?.overridden(path)) return [{ kind: 'removeOverride', path }];
+  // What the level takes from below stays.
+  const own = (n: FlowNode) => n === node || !editor?.locked(actPath(owner.key, n.id));
   if (node.role === 'root') {
     const others = new Set(
       outline
         .rootActs(owner)
         .filter((id) => id !== node.id)
-        .flatMap((id) => reachedFrom(owner, id)),
+        .flatMap((id) => shownIn(owner, id)),
     );
-    // What the level takes from below stays.
-    return reachedFrom(owner, node.id)
+    return shownIn(owner, node.id)
       .filter((n) => !others.has(n))
-      .filter((n) => n === node || !editor?.locked(actPath(owner.key, n.id)))
+      .filter(own)
       .map((n) => ({ kind: 'removeAct', acts, act: n.id }));
   }
-  const steps: Step[] = [{ kind: 'removeAct', acts, act: node.id }];
+  // What only this act names, of what no flow reaches: named no more once it is gone.
+  const graph = owner.graph;
+  const flowing = reachedByRoots(graph);
+  const before = namedFrom(graph, flowing);
+  const after = namedFrom(graph, flowing, new Set([node]));
+  const unnamed = graph.ordered.filter((n) => n !== node && before.has(n) && !after.has(n));
+  const steps: Step[] = [
+    { kind: 'removeAct', acts, act: node.id },
+    ...unnamed.filter(own).map((n): Step => ({ kind: 'removeAct', acts, act: n.id })),
+  ];
   for (const target of node.targets) {
     if (target.sources.length !== 1) continue;
     for (const source of node.sources)
@@ -121,9 +127,9 @@ export function removeActSteps(
 
 /**
  * The acts of a root act's graph that removing `node` takes out of it, `node`
- * among them: those no longer reached from the root once the removal is made,
- * or no longer in the model. Worked out on the model as the removal would leave
- * it, without making it.
+ * among them: those its tab no longer shows once the removal is made, or no
+ * longer in the model. Worked out on the model as the removal would leave it,
+ * without making it.
  */
 export function removedWith(
   editor: ModelEditor,
@@ -132,26 +138,23 @@ export function removedWith(
   rootId: string,
   node: FlowNode,
 ): Set<string> {
-  const shown = reachedFrom(owner, rootId);
+  const shown = shownIn(owner, rootId);
   const model = editor.preview(...removeActSteps(editor, outline, owner, node));
   if (model === undefined) return new Set([node.id]);
-  const actAt = (ref: string): Record<string, unknown> | undefined => {
-    let at: unknown = model;
-    for (const key of actPath(owner.key, ref).split('.'))
-      at = typeof at === 'object' && at !== null ? (at as Record<string, unknown>)[key] : undefined;
-    return typeof at === 'object' && at !== null ? (at as Record<string, unknown>) : undefined;
-  };
-  const reached = new Set<string>();
-  const visit = (ref: string) => {
-    if (reached.has(ref)) return;
-    const act = actAt(ref);
-    if (!act) return;
-    reached.add(ref);
-    const targets = act['targets'];
-    if (Array.isArray(targets)) for (const target of targets) visit(String(target));
-  };
-  visit(rootId);
-  const gone = shown.filter((n) => !reached.has(n.id) && (n.id !== rootId || !actAt(n.id)));
+  let at: unknown = model;
+  for (const key of actsPath(owner.key).split('.'))
+    at = typeof at === 'object' && at !== null ? (at as Record<string, unknown>)[key] : undefined;
+  const acts = (typeof at === 'object' && at !== null ? at : {}) as Record<string, Act>;
+  const actAt = (ref: string): Act | undefined =>
+    Object.hasOwn(acts, ref) ? acts[ref] : undefined;
+  // Which functions are spatial terms says nothing of what the tab shows.
+  const after = new Set(
+    tabOf(
+      analyseFlows(acts, () => undefined),
+      rootId,
+    )?.acts.map((n) => n.id),
+  );
+  const gone = shown.filter((n) => !after.has(n.id) && (n.id !== rootId || !actAt(n.id)));
   // A rule removed takes what only it reaches; what another rule reaches stays in the model.
   if (node.id === rootId)
     return new Set(

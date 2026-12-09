@@ -397,7 +397,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "startGo": {
           "kind": "move",
@@ -423,7 +424,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "stepGo": {
           "kind": "move",
@@ -491,16 +493,6 @@
           "type": "integer",
           "label": "Home row",
           "description": "Row of the site where the citizen was arrested; see Home column."
-        },
-        "copsSeen": {
-          "type": "integer",
-          "label": "Cops in view",
-          "description": "Cops within citizen vision, counted afresh each time the citizen decides its state."
-        },
-        "activeSeen": {
-          "type": "integer",
-          "label": "Active citizens in view",
-          "description": "Other active citizens within citizen vision, counted afresh each time the citizen decides its state."
         }
       },
       "acts": {
@@ -723,7 +715,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "nearHome": {
           "kind": "select",
@@ -737,7 +730,8 @@
               "function": "available"
             }
           ],
-          "take": "nearest",
+          "cardinality": "one",
+          "by": "nearest",
           "includeSelf": true
         },
         "backGo": {
@@ -766,7 +760,7 @@
               "option": "citizen.state.jailed"
             }
           ],
-          "targets": ["setCops", "setActiveSeen", "activePlusOne"]
+          "targets": ["activePlusOne"]
         },
         "copsInView": {
           "kind": "select",
@@ -785,20 +779,12 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "copsInViewCount": {
           "kind": "evaluate",
           "selected": "copsInView",
           "function": "count"
-        },
-        "setCops": {
-          "kind": "set",
-          "selected": "decide",
-          "attribute": "citizen.copsSeen",
-          "parameter": {
-            "evaluate": "copsInViewCount"
-          }
         },
         "activeInView": {
           "kind": "select",
@@ -828,20 +814,12 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "activeInViewCount": {
           "kind": "evaluate",
           "selected": "activeInView",
           "function": "count"
-        },
-        "setActiveSeen": {
-          "kind": "set",
-          "selected": "decide",
-          "attribute": "citizen.activeSeen",
-          "parameter": {
-            "evaluate": "activeInViewCount"
-          }
         },
         "activePlusOne": {
           "kind": "evaluate",
@@ -850,7 +828,7 @@
           "function": "increment",
           "inputs": [
             {
-              "attribute": "citizen.activeSeen"
+              "evaluate": "activeInViewCount"
             }
           ],
           "targets": ["copsPerActive"]
@@ -861,7 +839,7 @@
           "function": "div",
           "inputs": [
             {
-              "attribute": "citizen.copsSeen"
+              "evaluate": "copsInViewCount"
             },
             {
               "evaluate": "activePlusOne"
@@ -1293,7 +1271,8 @@
               ]
             }
           ],
-          "take": "nearest"
+          "cardinality": "one",
+          "by": "nearest"
         },
         "arrestSite": {
           "kind": "select",
@@ -1306,7 +1285,8 @@
             {
               "function": "here"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "jail": {
           "kind": "set",

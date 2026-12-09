@@ -142,7 +142,8 @@
         {
           "function": "available"
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "agents.red.acts.half": {
       "kind": "evaluate",
@@ -326,7 +327,8 @@
         {
           "function": "available"
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "agents.orange.acts.half": {
       "kind": "evaluate",
@@ -510,7 +512,8 @@
         {
           "function": "available"
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "agents.blue.acts.half": {
       "kind": "evaluate",
@@ -649,7 +652,8 @@
         {
           "function": "here"
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "agents.orange.acts.start.targets": ["startEnergy", "startSite"],
     "agents.orange.acts.consumeRed.description": "Eats up to the bion energy consumption of the red energy on its tile, which the tile loses and the bion keeps.",
@@ -683,7 +687,8 @@
         {
           "function": "here"
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "agents.blue.acts.start.targets": ["startEnergy", "startSite"],
     "agents.blue.acts.consumeRed.description": "Eats up to the bion energy consumption of the red energy on its tile, which the tile loses and the bion keeps.",
@@ -717,7 +722,8 @@
         {
           "function": "here"
         }
-      ]
+      ],
+      "cardinality": "one"
     }
   },
   "remove": [

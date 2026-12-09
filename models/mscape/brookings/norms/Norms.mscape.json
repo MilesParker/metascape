@@ -100,18 +100,6 @@
           "description": "Scratch for sampling: the radius a sample is taken at.",
           "default": 0
         },
-        "sampleCount": {
-          "type": "real",
-          "label": "Sample count",
-          "description": "Scratch for sampling: agents met.",
-          "default": 0
-        },
-        "sampleOnes": {
-          "type": "real",
-          "label": "Sample ones",
-          "description": "Scratch for sampling: of those, how many hold norm 1.",
-          "default": 0
-        },
         "sampleAverage": {
           "type": "real",
           "label": "Sample average",
@@ -216,7 +204,7 @@
           "kind": "perform",
           "space": "ring",
           "description": "The share of the agents within the sample radius (the agent itself included) that hold norm 1, as the sample average. Distance is along the ring, and a radius that reaches halfway round takes in every agent.",
-          "targets": ["countSeen", "countOne", "share"]
+          "targets": ["share"]
         },
         "inRange": {
           "kind": "select",
@@ -234,7 +222,7 @@
               ]
             }
           ],
-          "take": "all",
+          "cardinality": "all",
           "includeSelf": true
         },
         "holdsOne": {
@@ -264,7 +252,7 @@
               ]
             }
           ],
-          "take": "all",
+          "cardinality": "all",
           "includeSelf": true
         },
         "inRangeCount": {
@@ -277,31 +265,30 @@
           "selected": "holdsOne",
           "function": "count"
         },
-        "countSeen": {
-          "kind": "set",
-          "attribute": "normCell.sampleCount",
-          "parameter": {
-            "evaluate": "inRangeCount"
-          },
-          "selected": "sample"
-        },
-        "countOne": {
-          "kind": "set",
-          "attribute": "normCell.sampleOnes",
-          "parameter": {
-            "evaluate": "holdsOneCount"
-          },
-          "selected": "sample"
+        "onesReal": {
+          "kind": "evaluate",
+          "description": "The count holding norm 1 as a real number, so that the share is not truncated.",
+          "selected": "sample",
+          "function": "mul",
+          "inputs": [
+            {
+              "evaluate": "holdsOneCount"
+            },
+            {
+              "literal": 1,
+              "type": "real"
+            }
+          ]
         },
         "share": {
           "kind": "evaluate",
           "function": "div",
           "inputs": [
             {
-              "attribute": "normCell.sampleOnes"
+              "evaluate": "onesReal"
             },
             {
-              "attribute": "normCell.sampleCount"
+              "evaluate": "inRangeCount"
             }
           ],
           "selected": "sample",

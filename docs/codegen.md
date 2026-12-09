@@ -20,7 +20,7 @@ plain rules call it directly.
 
 The generator does not have its own reading of the acts. It works from the interpreter's analysis
 in `flow-graph.ts` and `flows.ts` (the order flows run in, the set each select describes: its
-`where`, its `take` and the spatial terms among its terms; the gates and the acts after them) and
+`where`, its `cardinality` and `by`, and the spatial terms among its terms; the gates and the acts after them) and
 writes out what the interpreter's closures would do with it:
 
 - **Frames become blocks.** The interpreter carries a chain of frames down a flow: each binds a
@@ -39,8 +39,9 @@ writes out what the interpreter's closures would do with it:
   a select tests the agent it took.
 - **Selections** become a search (`#search`): the candidates from the interpreter's own
   `candidatesOf`, the `where` terms tested in order, as one expression with its short cuts (a
-  spatial term a grid search already met is skipped), then the `take` (`R.pick` for `one`, the
-  ties of `nearest`, `minimize` and `maximize`, a draw or a sample) into a local `c_…` array, and
+  spatial term a grid search already met is skipped), then the cardinality (all of them, a draw or
+  a sample, or one: `R.pick` of the set, or of those tied best by `nearest`, `minimize` or
+  `maximize`) into a local `c_…` array, and
   the select's flow for each agent taken. The nearest of a grid's cells is found by the
   interpreter's own search by rank (`nearestCells`, below), with the terms as a function of the
   candidate. A select's `else` is an `if` on that same array being empty, with the flow past it

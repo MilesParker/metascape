@@ -958,7 +958,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "settleDown": {
           "kind": "move",
@@ -992,7 +993,8 @@
               "function": "available"
             }
           ],
-          "take": {
+          "cardinality": "one",
+          "by": {
             "maximize": {
               "attribute": "sugarCell.sugar"
             }
@@ -1008,7 +1010,8 @@
             {
               "function": "here"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "worthMoving": {
           "kind": "query",
@@ -1059,7 +1062,8 @@
               ]
             }
           ],
-          "take": "nearest"
+          "cardinality": "one",
+          "by": "nearest"
         },
         "goThere": {
           "kind": "move",
@@ -1082,7 +1086,8 @@
             {
               "function": "here"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "gather": {
           "kind": "evaluate",

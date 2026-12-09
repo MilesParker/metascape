@@ -22,7 +22,8 @@
         {
           "function": "neighbor"
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "agents.bion.acts.step": {
       "kind": "move",

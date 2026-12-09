@@ -57,7 +57,7 @@
           "function": "neighbor"
         }
       ],
-      "take": "all"
+      "cardinality": "all"
     },
     "agents.spiceAgent.acts.bargain": {
       "kind": "evaluate",

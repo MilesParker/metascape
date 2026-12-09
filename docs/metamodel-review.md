@@ -1,7 +1,7 @@
 # Mscape models, taken from the MetaABM metamodel
 
 Schema version 3 (2026-12-04) changed the acts as `docs/dataflow-review.md` decided: a select holds
-its set (`where`, `take`, `ties`, `else`, `includeSelf`); a select or evaluate that no flow reaches
+its set (`where`, `cardinality`, `by`, `else`, `includeSelf`); a select or evaluate that no flow reaches
 stands on its own and is worked out where it is named; aggregates (`count`, `sum`, `mean`,
 `minimum`, `maximum`, `any`) reduce over a select; a derive states its `value`; the logic acts are
 `and`, `or` and `not`, and `and`, `or`, `not` and `choose` are also functions; groups are gone; the
@@ -135,7 +135,7 @@ The act graph moves over as it is: each agent has a record of acts keyed by ID. 
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `AAct` (`targets`, `selected`, `group`)                                          | act: `targets`, `selected`                                        | `group` is the containing group.                                                                                                                                          |
 | `AGroup` (`members`)                                                             | — since version 3                                                 | Groups are dropped: an agent's acts are one record (**R5**).                                                                                                              |
-| `ASelect` (`agent`, `space`, `for`)                                              | select: `where`, `take`, `ties`, `else`, `includeSelf`            | Since version 3 the select holds the queries that described its set (`where`) and its cardinality (`take`) (**R13**).                                                     |
+| `ASelect` (`agent`, `space`, `for`)                                              | select: `where`, `cardinality`, `by`, `else`, `includeSelf`       | Since version 3 the select holds the queries that described its set (`where`), its cardinality (`cardinality`) and which one it takes (`by`) (**R13**).                   |
 | `ARule`                                                                          | rule                                                              | Once per agent per period, or for `pick` of them. The guide calls the order of rules "technically undefined" (**R14**).                                                   |
 | `ASchedule` (`start`, `interval`, `priority`, `pick`)                            | schedule                                                          | Not used in the examples. `pick` is how many agents it runs for, as a rule's.                                                                                             |
 | `ABuild`                                                                         | build                                                             | Once per context, before any initialize.                                                                                                                                  |
@@ -184,18 +184,21 @@ compute them however it likes, as long as the result is the same.
   `lesser`, ...) say what qualifies. Whether this is computed as one search of the space or as a
   filter is an implementation choice; the generators compiled it into a single `find…` call on the
   space (for example `findRandomAvailableNeighbor`).
-- **A selection's cardinality is its `take`** (before version 3, a query term). With `one`, the
-  default, a select yields one agent chosen at random from the set. `nearest` yields the nearest, `minimize` and `maximize` the
-  one with the extreme value of an input, and `all` yields every member of the set, each flowing on
-  separately to the targets (in the generators: `findIsList`, a loop over `find…` results).
+- **A selection's cardinality is its `cardinality`** (before version 3, a query term), which every
+  select states. `one` yields one agent of the set, `all` every member of the set, each flowing on
+  separately to the targets (in the generators: `findIsList`, a loop over `find…` results), and
+  `{ draw }` and `{ sample }` a number drawn at random. With `one`, `by` says which: `nearest` the
+  nearest, `{ minimize }` and `{ maximize }` the one with the extreme value of an input; without
+  `by`, or among agents tied, one is chosen at random.
 - **Logic acts are set operations on flows.** `and` (version 2's `all`, intersection) passes what
   reaches it along every incoming path, `or` (`any`, union) what reaches it along at least one,
   without duplicates, and `not` (`none`) what does not reach it along its one source. A query or
-  logic act after a select is downstream of its `take`: it tests the agent already chosen rather
+  logic act after a select is downstream of its choice: it tests the agent already chosen rather
   than changing what was chosen from. This is the guide's "selection boundary" (**R18**).
 - **A select or evaluate that no flow reaches stands on its own**, and is worked out where it is
   named: an aggregate reduces over the agents the select takes, searched from where the aggregate
-  is named, and a value read from the select reads the first agent it takes.
+  is named, and a value read from a select of cardinality one reads the agent it takes. A select
+  of any other cardinality is read only by an aggregate.
 - **A plain act with several incoming edges fires once per arriving item**, so an act reached by
   two branches can fire twice for the same agent; joining them through `any` makes it fire once.
 - **Evaluates are pure.** They compute a value from their inputs and change nothing. Only commands

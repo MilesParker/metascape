@@ -139,8 +139,10 @@ export type FunctionImplementation =
   | { readonly kind: 'spatial'; readonly term: SpatialTerm }
   | {
       readonly kind: 'aggregate';
-      /** One value from the rows: no value (undefined) where there is none, such as the mean of nothing. */
-      reduce(rows: AggregateRows): Datum | undefined;
+      /** One value from the rows; of no rows, a fixed answer (the mean of nothing is 0). */
+      reduce(rows: AggregateRows): Datum;
+      /** What the aggregate is given a vector (the library function's `ofVector`). */
+      readonly ofVector?: FunctionImplementation | undefined;
     };
 
 // ───────────────────────────── Types ─────────────────────────────
@@ -335,10 +337,10 @@ const arithmetic = (
 
 const spatial = (term: SpatialTerm): FunctionImplementation => ({ kind: 'spatial', term });
 
-const aggregate = (reduce: (rows: AggregateRows) => Datum | undefined): FunctionImplementation => ({
-  kind: 'aggregate',
-  reduce,
-});
+const aggregate = (
+  reduce: (rows: AggregateRows) => Datum,
+  ofVector?: FunctionImplementation,
+): FunctionImplementation => ({ kind: 'aggregate', reduce, ofVector });
 
 /** A drawing function: it records into the style being worked out, and has no value. */
 const graphic = (draw: (style: StyleAccumulator, args: readonly Argument[]) => void) =>
@@ -531,17 +533,21 @@ export const coreFunctions: Readonly<Record<string, FunctionImplementation>> = {
 
   // Aggregates, worked out over the agents a selection takes.
   count: aggregate((rows) => rows.length),
-  sum: aggregate((rows) => rows.reduce<number>((total, row) => total + num(row[0]), 0)),
+  sum: aggregate(
+    (rows) => rows.reduce<number>((total, row) => total + num(row[0]), 0),
+    pure((args) => items(args[0]).reduce<number>((total, item) => total + num(item), 0)),
+  ),
+  // Of no agents: a mean of 0, a minimum of +Infinity and a maximum of -Infinity.
   mean: aggregate((rows) =>
     rows.length === 0
-      ? undefined
+      ? 0
       : rows.reduce<number>((total, row) => total + num(row[0]), 0) / rows.length,
   ),
   minimum: aggregate((rows) =>
-    rows.length === 0 ? undefined : Math.min(...rows.map((row) => num(row[0]))),
+    rows.reduce<number>((least, row) => Math.min(least, num(row[0])), Infinity),
   ),
   maximum: aggregate((rows) =>
-    rows.length === 0 ? undefined : Math.max(...rows.map((row) => num(row[0]))),
+    rows.reduce<number>((most, row) => Math.max(most, num(row[0])), -Infinity),
   ),
   any: aggregate((rows) => rows.some((row) => row.length === 0 || bool(row[0]))),
 
@@ -702,7 +708,6 @@ export const coreFunctions: Readonly<Record<string, FunctionImplementation>> = {
     return list.map((item, at) => (at === index ? (args[2] as Scalar) : item));
   }),
   shift: pure((args) => [...items(args[0]).slice(1), args[1] as Scalar]),
-  total: pure((args) => items(args[0]).reduce<number>((total, item) => total + num(item), 0)),
   randomMember: {
     kind: 'value',
     compile:

@@ -301,7 +301,8 @@
               "function": "available"
             }
           ],
-          "take": {
+          "cardinality": "one",
+          "by": {
             "minimize": {
               "attribute": "slot.index"
             }
@@ -332,7 +333,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "lessSize": {
           "kind": "evaluate",
@@ -433,7 +435,8 @@
               ]
             }
           ],
-          "take": {
+          "cardinality": "one",
+          "by": {
             "maximize": {
               "evaluate": "theirUtility"
             }
@@ -452,8 +455,7 @@
               "attribute": "firm.rank",
               "selected": "employer"
             }
-          ],
-          "targets": ["aheadRound"]
+          ]
         },
         "aheadRound": {
           "kind": "evaluate",
@@ -466,8 +468,7 @@
             {
               "attribute": "firmCount"
             }
-          ],
-          "targets": ["forward"]
+          ]
         },
         "forward": {
           "kind": "evaluate",
@@ -495,8 +496,7 @@
             {
               "attribute": "firm.rank"
             }
-          ],
-          "targets": ["behindRound"]
+          ]
         },
         "behindRound": {
           "kind": "evaluate",
@@ -509,8 +509,7 @@
             {
               "attribute": "firmCount"
             }
-          ],
-          "targets": ["backward"]
+          ]
         },
         "backward": {
           "kind": "evaluate",
@@ -778,7 +777,7 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "placeBefore": {
           "kind": "evaluate",
@@ -975,7 +974,8 @@
           "selected": "share",
           "agent": "firm",
           "space": "employment",
-          "take": {
+          "cardinality": "one",
+          "by": {
             "maximize": {
               "attribute": "firm.unitOutput"
             }

@@ -194,42 +194,6 @@
           "description": "Whether a rule has already steered the boid this period; the rules after it leave the heading alone.",
           "default": false
         },
-        "flockX": {
-          "type": "real",
-          "label": "Flock, first axis",
-          "description": "The sum of the ways to the team-mates in the flock, along the first axis.",
-          "default": 0
-        },
-        "flockY": {
-          "type": "real",
-          "label": "Flock, second axis",
-          "description": "The sum of the ways to the team-mates in the flock, along the second axis.",
-          "default": 0
-        },
-        "flockSize": {
-          "type": "integer",
-          "label": "Flock size",
-          "description": "How many team-mates are in the flock.",
-          "default": 0
-        },
-        "cosSum": {
-          "type": "real",
-          "label": "Heading cosines",
-          "description": "The sum of the cosines of the team-mates' headings.",
-          "default": 0
-        },
-        "sinSum": {
-          "type": "real",
-          "label": "Heading sines",
-          "description": "The sum of the sines of the team-mates' headings.",
-          "default": 0
-        },
-        "alignSize": {
-          "type": "integer",
-          "label": "Team-mates in sight",
-          "description": "How many team-mates are within the heading range.",
-          "default": 0
-        },
         "mateDistance": {
           "type": "real",
           "derived": true,
@@ -335,7 +299,8 @@
               ]
             }
           ],
-          "take": "nearest"
+          "cardinality": "one",
+          "by": "nearest"
         },
         "nearObstacleGap": {
           "kind": "evaluate",
@@ -517,7 +482,8 @@
               ]
             }
           ],
-          "take": "nearest"
+          "cardinality": "one",
+          "by": "nearest"
         },
         "colliderGap": {
           "kind": "evaluate",
@@ -656,7 +622,7 @@
         "cohesionGo": {
           "kind": "and",
           "selected": "cohesion",
-          "targets": ["keepFlockX", "keepFlockY", "keepFlockSize", "cohesionAny"]
+          "targets": ["cohesionAny"]
         },
         "flockmate": {
           "kind": "select",
@@ -698,7 +664,7 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "flockmateFlockX": {
           "kind": "evaluate",
@@ -724,30 +690,6 @@
           "kind": "evaluate",
           "selected": "flockmate",
           "function": "count"
-        },
-        "keepFlockX": {
-          "kind": "set",
-          "selected": "cohesion",
-          "attribute": "boid.flockX",
-          "parameter": {
-            "evaluate": "flockmateFlockX"
-          }
-        },
-        "keepFlockY": {
-          "kind": "set",
-          "selected": "cohesion",
-          "attribute": "boid.flockY",
-          "parameter": {
-            "evaluate": "flockmateFlockY"
-          }
-        },
-        "keepFlockSize": {
-          "kind": "set",
-          "selected": "cohesion",
-          "attribute": "boid.flockSize",
-          "parameter": {
-            "evaluate": "flockmateCount2"
-          }
         },
         "flockmateGap": {
           "kind": "evaluate",
@@ -834,8 +776,7 @@
           "function": "greater",
           "inputs": [
             {
-              "attribute": "boid.flockSize",
-              "selected": "cohesion"
+              "evaluate": "flockmateCount2"
             },
             {
               "literal": 0
@@ -850,12 +791,10 @@
           "function": "div",
           "inputs": [
             {
-              "attribute": "boid.flockX",
-              "selected": "cohesion"
+              "evaluate": "flockmateFlockX"
             },
             {
-              "attribute": "boid.flockSize",
-              "selected": "cohesion"
+              "evaluate": "flockmateCount2"
             }
           ]
         },
@@ -866,12 +805,10 @@
           "function": "div",
           "inputs": [
             {
-              "attribute": "boid.flockY",
-              "selected": "cohesion"
+              "evaluate": "flockmateFlockY"
             },
             {
-              "attribute": "boid.flockSize",
-              "selected": "cohesion"
+              "evaluate": "flockmateCount2"
             }
           ]
         },
@@ -974,7 +911,7 @@
         "alignHeadingGo": {
           "kind": "and",
           "selected": "alignHeading",
-          "targets": ["keepCosSum", "keepSinSum", "keepAlignSize", "alignAny", "alignClaim"]
+          "targets": ["alignAny", "alignClaim"]
         },
         "flock": {
           "kind": "select",
@@ -1016,7 +953,7 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "flockCosSum2": {
           "kind": "evaluate",
@@ -1042,30 +979,6 @@
           "kind": "evaluate",
           "selected": "flock",
           "function": "count"
-        },
-        "keepCosSum": {
-          "kind": "set",
-          "selected": "alignHeading",
-          "attribute": "boid.cosSum",
-          "parameter": {
-            "evaluate": "flockCosSum2"
-          }
-        },
-        "keepSinSum": {
-          "kind": "set",
-          "selected": "alignHeading",
-          "attribute": "boid.sinSum",
-          "parameter": {
-            "evaluate": "flockSinSum2"
-          }
-        },
-        "keepAlignSize": {
-          "kind": "set",
-          "selected": "alignHeading",
-          "attribute": "boid.alignSize",
-          "parameter": {
-            "evaluate": "flockCount"
-          }
         },
         "flockGap": {
           "kind": "evaluate",
@@ -1098,8 +1011,7 @@
           "function": "greater",
           "inputs": [
             {
-              "attribute": "boid.alignSize",
-              "selected": "alignHeading"
+              "evaluate": "flockCount"
             },
             {
               "literal": 0
@@ -1114,12 +1026,10 @@
           "function": "atan2",
           "inputs": [
             {
-              "attribute": "boid.sinSum",
-              "selected": "alignHeading"
+              "evaluate": "flockSinSum2"
             },
             {
-              "attribute": "boid.cosSum",
-              "selected": "alignHeading"
+              "evaluate": "flockCosSum2"
             }
           ]
         },
@@ -1217,7 +1127,8 @@
               ]
             }
           ],
-          "take": "nearest"
+          "cardinality": "one",
+          "by": "nearest"
         },
         "closestMateDistance": {
           "kind": "evaluate",

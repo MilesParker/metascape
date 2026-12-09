@@ -101,6 +101,7 @@ export const forager: Model = {
           space: 'land',
           targets: ['newcomer'],
           where: [{ function: 'here' }, { function: 'available' }],
+          cardinality: 'one',
         },
         newcomer: {
           kind: 'create',
@@ -200,6 +201,7 @@ export const forager: Model = {
           space: 'land',
           targets: ['settle'],
           where: [{ function: 'available' }],
+          cardinality: 'one',
         },
         settle: { kind: 'move', selected: 'initialize', destination: 'freePatch' },
         initialEnergy: {
@@ -231,6 +233,7 @@ export const forager: Model = {
           space: 'land',
           targets: ['best'],
           where: [{ function: 'here' }],
+          cardinality: 'one',
         },
         best: {
           kind: 'select',
@@ -249,7 +252,8 @@ export const forager: Model = {
               ],
             },
           ],
-          take: { maximize: { attribute: 'patch.food' } },
+          cardinality: 'one',
+          by: { maximize: { attribute: 'patch.food' } },
         },
         moveToBest: { kind: 'move', selected: 'live', destination: 'best' },
         site: {
@@ -259,6 +263,7 @@ export const forager: Model = {
           space: 'land',
           targets: ['fed', 'eaten'],
           where: [{ function: 'here' }],
+          cardinality: 'one',
         },
         fed: {
           kind: 'evaluate',
@@ -319,6 +324,7 @@ export const forager: Model = {
           space: 'land',
           targets: ['child'],
           where: [{ function: 'neighbor' }, { function: 'available' }],
+          cardinality: 'one',
         },
         child: {
           kind: 'create',

@@ -17,7 +17,8 @@
       "selected": "start",
       "agent": "player",
       "space": "friends",
-      "targets": ["befriend1"]
+      "targets": ["befriend1"],
+      "cardinality": "one"
     },
     "agents.player.acts.befriend1": {
       "kind": "connect",
@@ -31,7 +32,8 @@
       "selected": "start",
       "agent": "player",
       "space": "friends",
-      "targets": ["befriend2"]
+      "targets": ["befriend2"],
+      "cardinality": "one"
     },
     "agents.player.acts.befriend2": {
       "kind": "connect",
@@ -45,7 +47,8 @@
       "selected": "start",
       "agent": "player",
       "space": "friends",
-      "targets": ["befriend3"]
+      "targets": ["befriend3"],
+      "cardinality": "one"
     },
     "agents.player.acts.befriend3": {
       "kind": "connect",
@@ -59,7 +62,8 @@
       "selected": "start",
       "agent": "player",
       "space": "friends",
-      "targets": ["befriend4"]
+      "targets": ["befriend4"],
+      "cardinality": "one"
     },
     "agents.player.acts.befriend4": {
       "kind": "connect",

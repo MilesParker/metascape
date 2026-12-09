@@ -11,6 +11,8 @@ import {
   type Attribute,
   type AttributeType,
   type BorderRuleSetting,
+  type Cardinality,
+  type Choice,
   type Diagnostic,
   type ExecutionSettings,
   type Extension,
@@ -28,7 +30,6 @@ import {
   type Space,
   type StateOption,
   type Style,
-  type Take,
   type Term,
   type Value,
   type ValueLayer,
@@ -175,12 +176,20 @@ const sink = { ...selectedFlow, function: id, inputs: z.array(input).optional() 
 
 const term: z.ZodType<Term> = z.strictObject({ function: id, inputs: z.array(input).optional() });
 
-const take: z.ZodType<Take> = z.union([
-  z.enum(['one', 'all', 'nearest']),
+const cardinality: z.ZodType<Cardinality> = z.union(
+  [z.enum(['one', 'all']), z.strictObject({ draw: value }), z.strictObject({ sample: value })],
+  {
+    error: (issue) =>
+      issue.input === undefined
+        ? 'A select says how many agents it takes: `one`, `all`, `{ draw }` or `{ sample }`.'
+        : undefined,
+  },
+);
+
+const choice: z.ZodType<Choice> = z.union([
+  z.literal('nearest'),
   z.strictObject({ minimize: value }),
   z.strictObject({ maximize: value }),
-  z.strictObject({ draw: value }),
-  z.strictObject({ sample: value }),
 ]);
 
 const pickCount: z.ZodType<PickCount> = z.union([
@@ -222,8 +231,8 @@ const act: z.ZodType<Act> = z.discriminatedUnion('kind', [
     agent: path.optional(),
     space: path.optional(),
     where: z.array(term).optional(),
-    take: take.optional(),
-    ties: z.enum(['one', 'all']).optional(),
+    cardinality,
+    by: choice.optional(),
     includeSelf: z.boolean().optional(),
     else: z.array(path).optional(),
   }),
@@ -379,6 +388,9 @@ const libraryFunction: z.ZodType<LibraryFunction> = z.strictObject({
   output: prototype.optional(),
   symbol: z.string().optional(),
   aggregate: z.boolean().optional(),
+  get ofVector() {
+    return libraryFunction.optional();
+  },
 });
 
 /** Validates the structure of a function library. */

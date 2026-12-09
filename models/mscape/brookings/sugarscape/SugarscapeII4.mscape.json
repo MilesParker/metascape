@@ -21,24 +21,30 @@
         "evaluate": "share"
       }
     },
-    "agents.sexualAgent.acts.richest": {
+    "agents.sexualAgent.acts.sexualAgents": {
       "kind": "select",
-      "description": "The richest agents, of all the sexual agents on the lattice.",
+      "description": "All the sexual agents on the lattice.",
       "selected": "shareOfRichest",
       "agent": "sexualAgent",
       "space": "lattice",
-      "take": {
-        "maximize": {
+      "cardinality": "all",
+      "includeSelf": true
+    },
+    "agents.sexualAgent.acts.mostSugar": {
+      "kind": "evaluate",
+      "description": "The most sugar any sexual agent holds.",
+      "selected": "sexualAgents",
+      "function": "maximum",
+      "inputs": [
+        {
           "attribute": "sexualAgent.sugar"
         }
-      },
-      "ties": "all",
-      "includeSelf": true
+      ]
     },
     "agents.sexualAgent.acts.share": {
       "kind": "evaluate",
-      "description": "The agent's sugar over the richest agent's.",
-      "selected": "richest",
+      "description": "The agent's sugar over the most sugar any agent holds.",
+      "selected": "shareOfRichest",
       "function": "div",
       "inputs": [
         {
@@ -46,8 +52,7 @@
           "selected": "shareOfRichest"
         },
         {
-          "attribute": "sexualAgent.sugar",
-          "selected": "richest"
+          "evaluate": "mostSugar"
         }
       ]
     }

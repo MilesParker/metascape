@@ -184,7 +184,7 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "earlierCount": {
           "kind": "evaluate",
@@ -248,7 +248,7 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "ringLink": {
           "kind": "connect",
@@ -301,7 +301,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "extraGap": {
           "kind": "evaluate",
@@ -354,7 +355,7 @@
               "function": "neighbor"
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "dropLink": {
           "kind": "disconnect",
@@ -369,7 +370,7 @@
           "agent": "node",
           "space": "graph",
           "targets": ["relinkDraw"],
-          "take": "all"
+          "cardinality": "all"
         },
         "relinkDraw": {
           "kind": "evaluate",
@@ -454,6 +455,7 @@
               "function": "here"
             }
           ],
+          "cardinality": "one",
           "includeSelf": true
         },
         "countLinks": {
@@ -527,7 +529,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "startHere": {
           "kind": "move",
@@ -558,7 +561,8 @@
               ]
             }
           ],
-          "take": "nearest"
+          "cardinality": "one",
+          "by": "nearest"
         },
         "chaseStep": {
           "kind": "move",
@@ -590,7 +594,8 @@
               ]
             }
           ],
-          "take": "nearest"
+          "cardinality": "one",
+          "by": "nearest"
         },
         "fleeStep": {
           "kind": "move",
@@ -612,7 +617,8 @@
           "selected": "deriveDistance",
           "agent": "orange",
           "space": "graph",
-          "take": "nearest"
+          "cardinality": "one",
+          "by": "nearest"
         },
         "closestDistance": {
           "kind": "evaluate",
@@ -709,7 +715,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "startHere": {
           "kind": "move",
@@ -740,7 +747,8 @@
               ]
             }
           ],
-          "take": "nearest"
+          "cardinality": "one",
+          "by": "nearest"
         },
         "chaseStep": {
           "kind": "move",
@@ -772,7 +780,8 @@
               ]
             }
           ],
-          "take": "nearest"
+          "cardinality": "one",
+          "by": "nearest"
         },
         "fleeStep": {
           "kind": "move",
@@ -794,7 +803,8 @@
           "selected": "deriveDistance",
           "agent": "blue",
           "space": "graph",
-          "take": "nearest"
+          "cardinality": "one",
+          "by": "nearest"
         },
         "closestDistance": {
           "kind": "evaluate",
@@ -891,7 +901,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "startHere": {
           "kind": "move",
@@ -922,7 +933,8 @@
               ]
             }
           ],
-          "take": "nearest"
+          "cardinality": "one",
+          "by": "nearest"
         },
         "chaseStep": {
           "kind": "move",
@@ -954,7 +966,8 @@
               ]
             }
           ],
-          "take": "nearest"
+          "cardinality": "one",
+          "by": "nearest"
         },
         "fleeStep": {
           "kind": "move",
@@ -976,7 +989,8 @@
           "selected": "deriveDistance",
           "agent": "red",
           "space": "graph",
-          "take": "nearest"
+          "cardinality": "one",
+          "by": "nearest"
         },
         "closestDistance": {
           "kind": "evaluate",

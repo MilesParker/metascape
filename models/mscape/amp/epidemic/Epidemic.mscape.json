@@ -194,7 +194,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "moveIndividualInitial": {
           "kind": "move",
@@ -222,7 +223,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "moveIndividual": {
           "kind": "move",
@@ -301,7 +303,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "susceptible": {
           "kind": "query",

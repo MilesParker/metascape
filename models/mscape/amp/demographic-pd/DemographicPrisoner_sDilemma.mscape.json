@@ -201,7 +201,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "movetoDemographicPrisonnersDillemainGameSpace": {
           "kind": "move",
@@ -243,7 +244,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "movetoPlayerinGameSpac": {
           "kind": "move",
@@ -352,7 +354,8 @@
             {
               "function": "neighbor"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "playerCooperate": {
           "kind": "query",
@@ -579,7 +582,8 @@
             {
               "function": "available"
             }
-          ]
+          ],
+          "cardinality": "one"
         },
         "setCooperateToCooperate": {
           "kind": "set",

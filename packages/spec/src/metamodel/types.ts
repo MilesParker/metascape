@@ -418,6 +418,12 @@ export interface LibraryFunction extends Named {
    * gives one value (`count`, `sum`, `mean`).
    */
   aggregate?: boolean | undefined;
+  /**
+   * What an aggregate is when its input is a vector rather than a number worked
+   * out on each agent: `sum` of a vector adds the vector's items. The type of
+   * the input decides which it is, and no input fits both.
+   */
+  ofVector?: LibraryFunction | undefined;
 }
 
 /**
@@ -585,30 +591,30 @@ export interface Term {
 }
 
 /**
- * How many agents of a select's set flow on: `one` at random, `all` of them,
- * the `nearest` to the agent the select searches from, the one that minimizes
- * or maximizes a value worked out on each, or a number drawn at random with
- * (`draw`) or without (`sample`) replacement, worked out once for the
- * selection. MetaABM's cardinality queries.
+ * How many agents of a select's set flow on: `one`, `all` of them, or a
+ * number drawn at random with (`draw`) or without (`sample`) replacement,
+ * worked out once for the selection. MetaABM's cardinality queries.
  */
-export type Take =
-  | 'one'
-  | 'all'
-  | 'nearest'
-  | { minimize: Value }
-  | { maximize: Value }
-  | { draw: Value }
-  | { sample: Value };
+export type Cardinality = 'one' | 'all' | { draw: Value } | { sample: Value };
+
+/**
+ * Which agent a select of cardinality one takes: the `nearest` to the agent
+ * the select searches from, or the one that minimizes or maximizes a value
+ * worked out on each. MetaABM's `nearest`, `minimize` and `maximize` queries.
+ */
+export type Choice = 'nearest' | { minimize: Value } | { maximize: Value };
 
 /**
  * Selects agents of a type, from the agent bound by `selected`: those that meet
- * every condition of `where`, tested in order; `take` says how many flow on.
- * The acts after the select come after the choice, once for each agent taken:
- * a query after it tests the agent taken. MetaABM's `ASelect` and its queries.
+ * every condition of `where`, tested in order; `cardinality` says how many flow
+ * on, and `by` which one. The acts after the select come after the choice, once
+ * for each agent taken: a query after it tests the agent taken. MetaABM's
+ * `ASelect` and its queries.
  *
  * A select that no flow reaches stands on its own and is worked out where it
- * is named: by an aggregate, which reduces over the agents it takes, or by a
- * value read from it, which is read on the first agent it takes.
+ * is named: by an aggregate, which reduces over the agents it takes, or, when
+ * its cardinality is one, by a value read from it, which is read on the agent
+ * it takes.
  */
 export interface SelectAct extends SelectedAct {
   kind: 'select';
@@ -617,13 +623,13 @@ export interface SelectAct extends SelectedAct {
   space?: SpaceRef | undefined;
   /** The conditions every agent of the set meets, tested in order. Default: none. */
   where?: Term[] | undefined;
-  /** How many of the set flow on. Default `one`. */
-  take?: Take | undefined;
+  /** How many of the set flow on. */
+  cardinality: Cardinality;
   /**
-   * With `take` `nearest`, `minimize` or `maximize`: whether one of the agents
-   * tied for best flows on, chosen at random, or `all` of them. Default `one`.
+   * With cardinality `one`, which agent of the set is taken. Without it, or
+   * when several agents tie, one of them is taken at random.
    */
-  ties?: 'one' | 'all' | undefined;
+  by?: Choice | undefined;
   /**
    * Whether the agent the select searches from may be in its set. Default
    * false: a select that looks around an agent (by a spatial term or by

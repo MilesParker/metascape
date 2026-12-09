@@ -78,6 +78,7 @@ export const stupidModel1: Model = {
           space: 'grid2D',
           targets: ['movetoHabitatinGrid2D'],
           where: [{ function: 'available' }],
+          cardinality: 'one',
         },
         movetoHabitatinGrid2D: {
           kind: 'move',
@@ -105,6 +106,7 @@ export const stupidModel1: Model = {
             { function: 'available' },
             { function: 'within', inputs: [{ attribute: 'bugVision', selected: 'bugRule' }] },
           ],
+          cardinality: 'one',
         },
         movetoBuginGrid2D: {
           kind: 'move',

@@ -57,18 +57,6 @@
       "description": "Blues killed by greens since the last period began.",
       "default": 0
     },
-    "attributes.blueCount": {
-      "type": "integer",
-      "label": "Blues",
-      "description": "The blue citizens there are, counted at the start of each period.",
-      "default": 0
-    },
-    "attributes.greenCount": {
-      "type": "integer",
-      "label": "Greens",
-      "description": "The green citizens there are, counted at the start of each period.",
-      "default": 0
-    },
     "attributes.blueDistrust": {
       "type": "real",
       "label": "Blue distrust",
@@ -114,12 +102,6 @@
       "description": "Periods lived; a citizen older than the death age dies.",
       "default": 0
     },
-    "agents.citizen.attributes.otherSeen": {
-      "type": "integer",
-      "label": "Others seen",
-      "description": "Scratch for deciding and attacking: the citizens of the other group in view, counted as they are met.",
-      "default": 0
-    },
     "agents.citizen.execution": {
       "order": "agent",
       "rules": ["walk", "release", "decide", "fissioning", "metabolism", "death", "attackOther"]
@@ -133,14 +115,7 @@
         "history": {
           "kind": "rule",
           "description": "Each group distrusts the other for the kills it makes: the distrust of the greens is the greens' kills of the last period per blue, with the history of it carried over at the evaporation rate, at most 1, and the legitimacy is one minus it; the blues' likewise. The citizens are counted first, and the kills start again from none. It is the one agent of the chronicle, whose turn comes last in a period, after the citizens', as the legacy model works these out as the period ends. The legacy model tests, by a quirk, the other group's count than the one it divides by; here the divisor is what is tested, so that nobody is divided by none.",
-          "targets": [
-            "countBlue",
-            "countGreen",
-            "greenLater",
-            "blueLater",
-            "resetGreenKills",
-            "resetBlueKills"
-          ]
+          "targets": ["greenLater", "blueLater", "resetGreenKills", "resetBlueKills"]
         },
         "now": {
           "kind": "evaluate",
@@ -149,6 +124,7 @@
         },
         "everyCitizen": {
           "kind": "select",
+          "label": "Blue citizens",
           "selected": "history",
           "agent": "citizen",
           "where": [
@@ -164,23 +140,16 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "everyCitizenCount": {
           "kind": "evaluate",
           "selected": "everyCitizen",
           "function": "count"
         },
-        "countBlue": {
-          "kind": "set",
-          "selected": "history",
-          "attribute": "blueCount",
-          "parameter": {
-            "evaluate": "everyCitizenCount"
-          }
-        },
         "everyCitizenAlso": {
           "kind": "select",
+          "label": "Green citizens",
           "selected": "history",
           "agent": "citizen",
           "where": [
@@ -196,20 +165,12 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "everyCitizenAlsoCount": {
           "kind": "evaluate",
           "selected": "everyCitizenAlso",
           "function": "count"
-        },
-        "countGreen": {
-          "kind": "set",
-          "selected": "history",
-          "attribute": "greenCount",
-          "parameter": {
-            "evaluate": "everyCitizenAlsoCount"
-          }
         },
         "greenDistrustFlow": {
           "kind": "query",
@@ -217,7 +178,7 @@
           "function": "greater",
           "inputs": [
             {
-              "attribute": "blueCount"
+              "evaluate": "everyCitizenCount"
             },
             {
               "literal": 0
@@ -248,7 +209,7 @@
               "attribute": "killsByGreen"
             },
             {
-              "attribute": "blueCount"
+              "evaluate": "everyCitizenCount"
             }
           ],
           "targets": ["greenRaw"]
@@ -333,7 +294,7 @@
           "function": "lesserorEqual",
           "inputs": [
             {
-              "attribute": "blueCount"
+              "evaluate": "everyCitizenCount"
             },
             {
               "literal": 0
@@ -401,7 +362,7 @@
           "function": "greater",
           "inputs": [
             {
-              "attribute": "greenCount"
+              "evaluate": "everyCitizenAlsoCount"
             },
             {
               "literal": 0
@@ -432,7 +393,7 @@
               "attribute": "killsByBlue"
             },
             {
-              "attribute": "greenCount"
+              "evaluate": "everyCitizenAlsoCount"
             }
           ],
           "targets": ["blueRaw"]
@@ -517,7 +478,7 @@
           "function": "lesserorEqual",
           "inputs": [
             {
-              "attribute": "greenCount"
+              "evaluate": "everyCitizenAlsoCount"
             },
             {
               "literal": 0
@@ -610,7 +571,7 @@
         "literal": 1
       }
     },
-    "agents.citizen.acts.goActive.targets": ["afterKeepOther", "lonely"],
+    "agents.citizen.acts.goActive.targets": ["lonely"],
     "agents.citizen.acts.drawSide": {
       "kind": "evaluate",
       "selected": "place",
@@ -686,20 +647,12 @@
           ]
         }
       ],
-      "take": "all"
+      "cardinality": "all"
     },
     "agents.citizen.acts.afterOthersInViewCount": {
       "kind": "evaluate",
       "selected": "afterOthersInView",
       "function": "count"
-    },
-    "agents.citizen.acts.afterKeepOther": {
-      "kind": "set",
-      "selected": "decide",
-      "attribute": "citizen.otherSeen",
-      "parameter": {
-        "evaluate": "afterOthersInViewCount"
-      }
     },
     "agents.citizen.acts.lonely": {
       "kind": "query",
@@ -707,7 +660,7 @@
       "function": "lesserorEqual",
       "inputs": [
         {
-          "attribute": "citizen.otherSeen"
+          "evaluate": "afterOthersInViewCount"
         },
         {
           "literal": 0
@@ -763,7 +716,8 @@
         {
           "function": "available"
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "agents.citizen.acts.clone": {
       "kind": "create",
@@ -949,7 +903,8 @@
           ]
         }
       ],
-      "take": "nearest"
+      "cardinality": "one",
+      "by": "nearest"
     },
     "agents.citizen.acts.victimSite": {
       "kind": "select",
@@ -961,7 +916,8 @@
         {
           "function": "here"
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "agents.citizen.acts.victimDies": {
       "kind": "die",

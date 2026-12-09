@@ -156,7 +156,8 @@
             }
           ]
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "glider_live0": {
       "kind": "set",
@@ -213,7 +214,8 @@
             }
           ]
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "glider_live1": {
       "kind": "set",
@@ -270,7 +272,8 @@
             }
           ]
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "glider_live2": {
       "kind": "set",
@@ -327,7 +330,8 @@
             }
           ]
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "glider_live3": {
       "kind": "set",
@@ -384,7 +388,8 @@
             }
           ]
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "glider_live4": {
       "kind": "set",
@@ -455,7 +460,8 @@
             }
           ]
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "blinker_live0": {
       "kind": "set",
@@ -512,7 +518,8 @@
             }
           ]
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "blinker_live1": {
       "kind": "set",
@@ -569,7 +576,8 @@
             }
           ]
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "blinker_live2": {
       "kind": "set",
@@ -640,7 +648,8 @@
             }
           ]
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "rPentomino_live0": {
       "kind": "set",
@@ -697,7 +706,8 @@
             }
           ]
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "rPentomino_live1": {
       "kind": "set",
@@ -754,7 +764,8 @@
             }
           ]
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "rPentomino_live2": {
       "kind": "set",
@@ -811,7 +822,8 @@
             }
           ]
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "rPentomino_live3": {
       "kind": "set",
@@ -868,7 +880,8 @@
             }
           ]
         }
-      ]
+      ],
+      "cardinality": "one"
     },
     "rPentomino_live4": {
       "kind": "set",
@@ -974,7 +987,7 @@
               ]
             }
           ],
-          "take": "all"
+          "cardinality": "all"
         },
         "neighborsCount": {
           "kind": "evaluate",
@@ -1047,6 +1060,7 @@
         },
         "diesEither": {
           "kind": "or",
+          "label": "Three, or survives",
           "selected": "update",
           "targets": ["dies"]
         },

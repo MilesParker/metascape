@@ -9,7 +9,12 @@
 // closes. Deterministic, with the model's own order
 // of acts (and of each act's targets) breaking ties. While a graph is being
 // edited, what is still in it stays where it was drawn.
+//
+// An act no flow reaches, worked out where it is named, hangs below the act
+// that uses it, after that act's flow; its line goes up into the act, at the
+// right of the act's foot when a flow leaves from its middle.
 import type { FlowGraph, FlowNode } from '@metascape/spec';
+import { tabOf } from './tab';
 
 export const LANE_W = 320;
 export const BLOCK_W = 296;
@@ -22,6 +27,8 @@ const TRACK_PAD = 12;
 const TRACK_SEP = 12;
 /** How far a line passing a block keeps clear of its sides. */
 const SIDE = 10;
+/** Where a value enters an act whose flow leaves from the middle of its foot: this far right of it. */
+export const USE_PORT = BLOCK_W / 4;
 
 export interface PlacedAct {
   readonly node: FlowNode;
@@ -40,7 +47,12 @@ export interface PlacedAct {
 export interface Line {
   readonly from: FlowNode;
   readonly to: FlowNode;
-  /** The line's corners, from the source's bottom centre to the target's top centre. */
+  /**
+   * Whether `from` uses the value of `to`, which no flow reaches, rather than
+   * its flow going on to it: the value goes up the line into `from`.
+   */
+  readonly use: boolean;
+  /** The line's corners, from the source's foot to the target's top centre. */
   readonly points: readonly (readonly [number, number])[];
 }
 
@@ -104,21 +116,23 @@ export function layoutActs(
   heightOf: (node: FlowNode, width: number) => number,
   memory?: LayoutMemory,
 ): ActLayout {
-  const root = graph.nodes.get(rootId);
-  if (!root)
+  const tab = tabOf(graph, rootId);
+  if (!tab)
     return { acts: new Map(), lines: [], width: 0, height: 0, rows: 0, lanes: 0, exits: new Map() };
+  const root = tab.root;
 
-  // The acts the root's flows reach, in the order flows run.
-  const reached = new Set<FlowNode>();
-  const visit = (node: FlowNode) => {
-    if (reached.has(node)) return;
-    reached.add(node);
-    for (const target of node.targets) visit(target);
-  };
-  visit(root);
-  const ordered = graph.ordered.filter((node) => reached.has(node));
-  const sourcesOf = (node: FlowNode) => [...new Set(node.sources.filter((s) => reached.has(s)))];
-  const targetsOf = (node: FlowNode) => [...new Set(node.targets)];
+  // The acts the tab shows, upstream first; what each act's flow goes on to, then what it uses.
+  const ordered = tab.acts;
+  const flowsOf = (node: FlowNode) => tab.flows.get(node) ?? [];
+  const targetsOf = (node: FlowNode) => [
+    ...new Set([...flowsOf(node), ...(tab.uses.get(node) ?? [])]),
+  ];
+  const isUse = (from: FlowNode, to: FlowNode) => !flowsOf(from).includes(to);
+  const sources = new Map<FlowNode, FlowNode[]>();
+  for (const node of ordered)
+    for (const target of targetsOf(node))
+      sources.set(target, [...(sources.get(target) ?? []), node]);
+  const sourcesOf = (node: FlowNode) => sources.get(node) ?? [];
 
   // Rows: the longest path from the root.
   const row = new Map<FlowNode, number>();
@@ -157,8 +171,9 @@ export function layoutActs(
     const items: Item[] = [];
     let cursor = 0;
     // What this act fans out to: each direct target's own span and place, or the lane kept for a line.
-    const fanned: { lo: number; hi: number; at: number }[] = [];
+    const fanned: { lo: number; hi: number; at: number; flow: boolean }[] = [];
     for (const target of targetsOf(node)) {
+      const flow = !isUse(node, target);
       if (direct(target, node)) {
         const block = place(target);
         const shifted = shift(block.items, cursor);
@@ -166,7 +181,7 @@ export function layoutActs(
           (item): item is Extract<Item, { kind: 'act' }> =>
             item.kind === 'act' && item.node === target,
         )!;
-        fanned.push(own);
+        fanned.push({ ...own, flow });
         items.push(...shifted);
         cursor += block.width;
       } else {
@@ -179,23 +194,25 @@ export function layoutActs(
           r0,
           r1: row.get(target)! - 1,
         });
-        fanned.push({ lo: cursor, hi: cursor, at: cursor });
+        fanned.push({ lo: cursor, hi: cursor, at: cursor, flow });
         cursor += 1;
       }
     }
     // A chain runs straight down, over what it goes on to, and keeps free the lanes its block is in;
     // a fan-out is centred over the first and last of what it fans out to, and keeps free their lanes.
+    // An act with a flow is over its flow; what it uses is beside it.
+    const over = fanned.some((f) => f.flow) ? fanned.filter((f) => f.flow) : fanned;
     let lo = 0;
     let hi = 0;
     let at = 0;
-    if (fanned.length === 1) {
-      at = fanned[0]!.at;
+    if (over.length === 1) {
+      at = over[0]!.at;
       lo = Math.floor(at);
       hi = Math.ceil(at);
-    } else if (fanned.length > 1) {
-      at = (fanned[0]!.at + fanned[fanned.length - 1]!.at) / 2;
-      lo = Math.min(...fanned.map((f) => f.lo));
-      hi = Math.max(...fanned.map((f) => f.hi));
+    } else if (over.length > 1) {
+      at = (over[0]!.at + over[over.length - 1]!.at) / 2;
+      lo = Math.min(...over.map((f) => f.lo));
+      hi = Math.max(...over.map((f) => f.hi));
     }
     items.push({ kind: 'act', node, row: row.get(node)!, lo, hi, at });
     const at0 = at;
@@ -243,6 +260,12 @@ export function layoutActs(
         width = Math.max(width, Math.ceil(item.kind === 'act' ? item.hi : item.lane) + 1);
       }
     }
+    // A join lined up under this act may reach left of its first lane: the block starts there.
+    const least = Math.min(
+      0,
+      ...items.map((item) => Math.floor(item.kind === 'act' ? item.lo : item.lane)),
+    );
+    if (least < 0) return { items: shift(items, -least), width: width - least };
     return { items, width };
   };
 
@@ -342,8 +365,11 @@ export function layoutActs(
   // above one join, the lines from the row just above it among them.
   interface Turn {
     readonly gap: number;
-    /** Whether the turn is in the fan-out below `act` or in the join above it. */
-    readonly kind: 'out' | 'in';
+    /**
+     * Whether the turn is in the fan-out below `act`, in the lines below it of
+     * the values it uses, or in the join above it.
+     */
+    readonly kind: 'out' | 'use' | 'in';
     readonly act: FlowNode;
     readonly x0: number;
     readonly x1: number;
@@ -351,6 +377,7 @@ export function layoutActs(
   interface Route {
     readonly from: FlowNode;
     readonly to: FlowNode;
+    readonly use: boolean;
     readonly x0: number;
     readonly x1: number;
     readonly turns: Turn[];
@@ -372,7 +399,10 @@ export function layoutActs(
   const routes: Route[] = [];
   for (const from of ordered) {
     for (const to of targetsOf(from)) {
-      const x0 = center(spans.get(from)!.at);
+      const use = isUse(from, to);
+      // A value enters the foot of an act whose flow leaves from its middle to the right of it.
+      const x0 = center(spans.get(from)!.at) + (use && flowsOf(from).length > 0 ? USE_PORT : 0);
+      const outKind = use ? 'use' : 'out';
       const x1 = center(spans.get(to)!.at);
       const r0 = row.get(from)!;
       const r1 = row.get(to)!;
@@ -382,7 +412,7 @@ export function layoutActs(
         if (x0 !== x1)
           turns.push(
             lane === undefined
-              ? { gap: r0, kind: 'out', act: from, x0, x1 }
+              ? { gap: r0, kind: outKind, act: from, x0, x1 }
               : { gap: r0, kind: 'in', act: to, x0, x1 },
           );
       } else {
@@ -390,10 +420,10 @@ export function layoutActs(
         const x = [x1, x0].find((candidate) => clear(key, candidate, r0, r1)) ?? center(lane);
         const run = runs.find((other) => other.key === key)!;
         run.x = x;
-        if (x0 !== x) turns.push({ gap: r0, kind: 'out', act: from, x0, x1: x });
+        if (x0 !== x) turns.push({ gap: r0, kind: outKind, act: from, x0, x1: x });
         if (x !== x1) turns.push({ gap: r1 - 1, kind: 'in', act: to, x0: x, x1 });
       }
-      routes.push({ from, to, x0, x1, turns });
+      routes.push({ from, to, use, x0, x1, turns });
     }
   }
 
@@ -403,7 +433,7 @@ export function layoutActs(
   // two groups, a group other lines cross there is below: a line from above
   // must end on it, not pass down through it.
   interface Group {
-    readonly kind: 'out' | 'in';
+    readonly kind: Turn['kind'];
     readonly turns: Turn[];
     readonly first: number;
     l: number;
@@ -415,7 +445,11 @@ export function layoutActs(
   const trackOf = new Map<Turn, Group>();
   const trackCount = new Array<number>(rows).fill(0);
   for (let gap = 0; gap < rows; gap++) {
-    const byAct = { out: new Map<FlowNode, Group>(), in: new Map<FlowNode, Group>() };
+    const byAct = {
+      out: new Map<FlowNode, Group>(),
+      use: new Map<FlowNode, Group>(),
+      in: new Map<FlowNode, Group>(),
+    };
     routes.forEach((route, index) => {
       for (const turn of route.turns) {
         if (turn.gap !== gap) continue;
@@ -441,9 +475,9 @@ export function layoutActs(
         trackOf.set(turn, group);
       }
     });
-    const groups = [...byAct.out.values(), ...byAct.in.values()].sort(
-      (a, b) =>
-        (a.kind === b.kind ? 0 : a.kind === 'out' ? -1 : 1) || a.l - b.l || a.first - b.first,
+    const kindRank = { out: 0, use: 1, in: 2 } as const;
+    const groups = [...byAct.out.values(), ...byAct.use.values(), ...byAct.in.values()].sort(
+      (a, b) => kindRank[a.kind] - kindRank[b.kind] || a.l - b.l || a.first - b.first,
     );
     const shares = (a: ReadonlySet<number>, b: ReadonlySet<number>) => [...a].some((x) => b.has(x));
     const crossed = (g: Group, x: number) =>
@@ -453,7 +487,7 @@ export function layoutActs(
       return [...a.ups].some(
         (x) =>
           b.ups.has(x) &&
-          (crossed(a, x) !== crossed(b, x) ? crossed(b, x) : a.kind === 'out' && b.kind === 'in'),
+          (crossed(a, x) !== crossed(b, x) ? crossed(b, x) : a.kind !== 'in' && b.kind === 'in'),
       );
     };
     const near = (a: Group, b: Group) => !(a.r + TRACK_SEP < b.l || b.r + TRACK_SEP < a.l);
@@ -522,7 +556,7 @@ export function layoutActs(
       points.push([turn.x0, at], [turn.x1, at]);
     }
     points.push([route.x1, to.y]);
-    return { from: route.from, to: route.to, points };
+    return { from: route.from, to: route.to, use: route.use, points };
   });
 
   return {

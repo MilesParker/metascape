@@ -24,6 +24,7 @@ import {
   agentOfSelection,
   choicesFor,
   fitsField,
+  type EvaluateChoice,
   inputsFor,
   literalOf,
   selectionsUpstream,
@@ -283,8 +284,13 @@ function editsFor(
       );
     return edits;
   }
-  // One is what a select takes when it says nothing.
-  if (slot.role === 'take' && value === 'one') return [{ kind: 'remove', path: `${path}.take` }];
+  // A select's `by` is said only with cardinality one; without it, one is taken at random.
+  if (slot.role === 'cardinality' && value !== 'one' && act['by'] !== undefined)
+    return [
+      { kind: 'set', path: `${path}.cardinality`, value },
+      { kind: 'remove', path: `${path}.by` },
+    ];
+  if (slot.role === 'by' && value === null) return [{ kind: 'remove', path: `${path}.by` }];
   if (slot.index !== undefined) {
     const list = [...((act[slot.field] as unknown[] | undefined) ?? [])];
     list[slot.index] = value;
@@ -302,7 +308,7 @@ export function FieldPicker({
 }: {
   readonly edit: FieldEdit;
   readonly outline: ModelOutline;
-  readonly evaluates: readonly FlowNode[];
+  readonly evaluates: readonly EvaluateChoice[];
   readonly onClose: () => void;
 }): ReactElement {
   const editor = useEditor();
@@ -541,9 +547,9 @@ const ADDABLE = [
   'set',
   'select',
   'create',
-  'all',
-  'any',
-  'none',
+  'and',
+  'or',
+  'not',
   'move',
   'die',
   'leave',
@@ -598,7 +604,7 @@ function newAct(
     case 'create':
       if (!someAgent) return 'The model has no agents';
       return kind === 'select'
-        ? { kind, agent: someAgent }
+        ? { kind, agent: someAgent, cardinality: 'one' }
         : { kind, agent: someAgent, agentCount: { literal: 1 } };
     case 'move': {
       const destination = [...selectionsUpstream(after), ...(selecting ? [after] : [])].find(
