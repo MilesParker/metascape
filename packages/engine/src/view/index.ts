@@ -7,6 +7,7 @@ export {
   histogramView,
   networkView,
   timeSeriesView,
+  type AgentShape,
   type BarsViewSpec,
   type ContinuousViewSpec,
   type GridViewSpec,

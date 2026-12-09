@@ -21,6 +21,7 @@ import {
   stat,
   timeSeriesView,
   type Agent,
+  type AgentShape,
   type Cell,
   type Color,
   type Exploration as EngineExploration,
@@ -1341,6 +1342,26 @@ class World {
     return mark;
   }
 
+  /**
+   * The shape an agent's style draws it as: an oval as a circle, a rectangle as a square, and
+   * any marker as a circle half the size, as AMF's generated views drew them. Undefined for an
+   * arrow, which a view draws from the heading, and when the style names no shape.
+   */
+  #shape(agent: Agent, styleId?: string): AgentShape | undefined {
+    switch (this.#mark(agent, styleId)?.shape) {
+      case 'oval':
+        return 'circle';
+      case 'rectangle':
+        return 'square';
+      case 'marker':
+      case 'marker2':
+      case 'marker3':
+        return 'marker';
+      default:
+        return undefined;
+    }
+  }
+
   /** The heading of an agent its style draws as an arrow; undefined for any other shape. */
   #arrowHeading(agent: Agent): number | undefined {
     if (this.#mark(agent)?.shape !== 'arrow' || !(agent instanceof InterpAgent)) return undefined;
@@ -1375,14 +1396,9 @@ class World {
       };
       if (instance instanceof GridInstance) {
         const fill = info.fill;
-        const shape = info.members
-          .map((member) => member.styles[0]?.firstShape)
-          .find((found) => found !== undefined);
         for (const view of generals.length > 0 ? generals : [undefined]) {
           const shown = adjust(view, info.label);
           if (!shown) continue;
-          const occupantShape =
-            view?.occupantShape ?? (shape ? (shape === 'oval' ? 'circle' : 'square') : undefined);
           instance.scape.addView(
             gridView({
               ...shown,
@@ -1391,7 +1407,9 @@ class World {
                 ? { cellColor: (cell: Cell) => this.#color(cell, view?.style) ?? 0xeeeeee }
                 : {}),
               occupantColor: (occupant) => this.#color(occupant, view?.style),
-              ...(occupantShape ? { occupantShape } : {}),
+              ...(view?.occupantShape
+                ? { occupantShape: view.occupantShape }
+                : { occupantShapeOf: (occupant: Agent) => this.#shape(occupant, view?.style) }),
             }),
           );
         }
@@ -1432,6 +1450,7 @@ class World {
               scape: population as never,
               color: (agent: Agent) => this.#color(agent) ?? colors.gray,
               heading: (agent: Agent) => this.#arrowHeading(agent),
+              shape: (agent: Agent) => this.#shape(agent),
             }),
           );
         }

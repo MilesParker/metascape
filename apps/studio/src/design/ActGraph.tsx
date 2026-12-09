@@ -46,7 +46,14 @@ import {
   PAD_X,
   PAD_Y,
 } from './metrics';
-import { actKey, parseActKey, type ActOwner, type ElementKey, type ModelOutline } from './outline';
+import {
+  actKey,
+  labelOf,
+  parseActKey,
+  type ActOwner,
+  type ElementKey,
+  type ModelOutline,
+} from './outline';
 import { actPath, actsPath, placeOf } from './paths';
 import { ActReader, type Reading, type Slot, type Token } from './reading';
 import { removedWith, type ModelReadings } from './relations';
@@ -404,7 +411,9 @@ function Block({
   const acting = isRoot || selectionNode?.role === 'root';
   const selectionLabel = acting
     ? (outline.agents.get(owner.agent)?.label ?? owner.agent)
-    : (selectionNode?.act.label ?? reading.selection);
+    : selectionNode
+      ? labelOf(selectionNode.act, selectionNode.id)
+      : reading.selection;
   const selectionKey =
     acting || selectionNode === undefined ? undefined : actKey(owner.key, selectionNode.id);
   const lines = linesOf(reading, act.w);
@@ -456,7 +465,7 @@ function Block({
     <div
       role="group"
       data-act={node.id}
-      aria-label={`${reading.kind} ${node.act.label ?? node.id}`}
+      aria-label={`${reading.kind} ${labelOf(node.act, node.id)}`}
       className={cn(
         'group/block absolute flex flex-col rounded-md border bg-surface',
         // Its border is in the colour of the selection it is in: the one it makes, or acts on.
@@ -494,7 +503,7 @@ function Block({
             }
           }}
           title={[
-            node.act.description ?? node.act.label ?? node.id,
+            node.act.description ?? labelOf(node.act, node.id),
             mark && markText(mark),
             ...own.map((p) => p.message),
           ]

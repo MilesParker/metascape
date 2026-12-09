@@ -2,6 +2,7 @@
 //
 // The structure of a resolved mscape model, as the editor's hierarchy shows
 // it, and the lookups the act graph needs: every element by its key.
+import { humanize } from '@metascape/react';
 import {
   analyseFlows,
   coreLibrary,
@@ -87,7 +88,9 @@ export interface OutlineGroup {
   readonly record?: string | undefined;
 }
 
-const labelOf = (decl: { label?: string | undefined }, id: string): string => decl.label ?? id;
+/** An element's label; with none, its id in words: `deriveNearest` reads "Derive nearest". */
+export const labelOf = (decl: { label?: string | undefined }, id: string): string =>
+  decl.label ?? humanize(id);
 const join = (path: string, id: string): string => (path === '' ? id : `${path}.${id}`);
 
 /** A resolved model, indexed for the editor. */

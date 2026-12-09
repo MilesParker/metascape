@@ -9,6 +9,7 @@ import type { Agent, Model, Scape } from '@metascape/spec';
 import {
   actKey,
   agentKey,
+  labelOf,
   parseActKey,
   spaceKey,
   type ActOwner,
@@ -113,7 +114,7 @@ export class Scapes {
       rows.push(
         this.#row({
           key: `layer:${join(path, id)}`,
-          label: layer.label ?? id,
+          label: labelOf(layer, id),
           structure: 'value layer',
           agent: undefined,
           holder: path,

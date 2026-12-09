@@ -169,7 +169,9 @@ describe('StupidModel 1', () => {
       { shape: 'rectangle', color: colors.green, fill: true, inset: 0 },
     ]);
     const view = root.allViews.find((v) => v.type === 'grid');
-    expect(view).toMatchObject({ title: 'Grid 2D', occupantShape: 'circle' });
+    expect(view).toMatchObject({ title: 'Grid 2D' });
+    if (view?.type !== 'grid') throw new Error('no grid view');
+    expect(view.occupantShapeOf?.(bugs(root)[0]! as never)).toBe('circle');
   });
 
   it('makes the root scape and space attributes parameters', () => {

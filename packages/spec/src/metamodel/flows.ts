@@ -716,8 +716,6 @@ export class Behaviour {
   readonly watches = new Map<string, ActId[]>();
   /** The derive act of each derived attribute, by attribute reference. */
   readonly derives = new Map<string, ActId>();
-  /** The shape the style first gives, for views that need one shape per agent type. */
-  readonly firstShape: 'oval' | 'extents' | undefined;
   readonly #nodes = new Map<ActId, Node>();
 
   constructor(
@@ -744,7 +742,6 @@ export class Behaviour {
     this.#compileNodes(ordered);
     this.#wireUnits(ordered);
 
-    let firstShape: 'oval' | 'extents' | undefined;
     for (const node of ordered) {
       const act = node.act;
       switch (act.kind) {
@@ -765,10 +762,6 @@ export class Behaviour {
         case 'derive':
           this.derives.set(act.attribute, node.id);
           break;
-        case 'evaluate':
-          if (firstShape === undefined && act.function === 'shapeOval') firstShape = 'oval';
-          if (firstShape === undefined && act.function === 'shapeRectangle') firstShape = 'extents';
-          break;
         default:
           break;
       }
@@ -777,7 +770,6 @@ export class Behaviour {
     for (const list of [this.rules, this.initializers, this.builds]) {
       list.sort((a, b) => this.#nodes.get(a.id)!.order - this.#nodes.get(b.id)!.order);
     }
-    this.firstShape = firstShape;
   }
 
   /**

@@ -111,7 +111,8 @@ export type Shape = 'oval' | 'rectangle' | 'marker' | 'marker2' | 'marker3' | 'a
 
 /** One thing a style draws: a shape, filled or outlined, in a colour. */
 export interface Mark {
-  readonly shape: Shape;
+  /** Undefined when the style names no shape. */
+  readonly shape: Shape | undefined;
   readonly color: Color;
   readonly fill: boolean;
   /** How far the shape is shrunk, in twentieths of the agent's size (`shapeInset`). */
@@ -125,7 +126,7 @@ export interface Mark {
  */
 export class StyleAccumulator {
   color: Color = 0x000000;
-  shape: Shape = 'rectangle';
+  shape: Shape | undefined = undefined;
   inset = 0;
   readonly marks: Mark[] = [];
 

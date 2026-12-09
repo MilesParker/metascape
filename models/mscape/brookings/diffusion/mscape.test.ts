@@ -139,7 +139,7 @@ describe('Diffusion, as mscape models', () => {
       expected.forEach((color, k) => {
         cell.values[at] = options[k];
         expect(styleOf(cell as never), `${options[k]}`).toEqual([
-          { shape: 'rectangle', color, fill: true, inset: 0 },
+          { shape: undefined, color, fill: true, inset: 0 },
         ]);
       });
     }

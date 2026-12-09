@@ -346,11 +346,12 @@ export function GridView({
             const color = spec.occupantColor(occupant);
             if (color === undefined) continue;
             context.fillStyle = toCss(color);
-            if (spec.occupantShape === 'square') {
+            const shape = spec.occupantShape ?? spec.occupantShapeOf?.(occupant) ?? 'circle';
+            if (shape === 'square') {
               context.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
             } else {
               context.beginPath();
-              context.arc(cx, cy, radius, 0, Math.PI * 2);
+              context.arc(cx, cy, shape === 'marker' ? radius / 2 : radius, 0, Math.PI * 2);
               context.fill();
             }
           }

@@ -121,8 +121,9 @@ function agentAt(
 }
 
 /**
- * Agents in a continuous rectangle: circles sized in space units (never
- * under 1.5 screen pixels), or small triangles pointing along `heading`.
+ * Agents in a continuous rectangle: circles, squares or markers sized in space
+ * units (never under 1.5 screen pixels), or small triangles pointing along
+ * `heading`.
  */
 export function ContinuousView({
   spec,
@@ -160,7 +161,12 @@ export function ContinuousView({
         const y = agent.y * scale;
         const heading = spec.heading?.(agent);
         context.beginPath();
-        if (heading === undefined) {
+        const shape = heading === undefined ? spec.shape?.(agent) : undefined;
+        if (shape === 'square') {
+          context.rect(x - r, y - r, r * 2, r * 2);
+        } else if (shape === 'marker') {
+          context.arc(x, y, Math.max(minRadius, r / 2), 0, Math.PI * 2);
+        } else if (heading === undefined) {
           context.arc(x, y, r, 0, Math.PI * 2);
         } else {
           const length = Math.max(3 / zoom, r * 1.6);

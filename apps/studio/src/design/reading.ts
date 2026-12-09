@@ -17,6 +17,7 @@ import {
   agentKey,
   attrKey,
   fnKey,
+  labelOf,
   spaceKey,
   type ActOwner,
   type ElementKey,
@@ -449,7 +450,7 @@ export class ActReader {
       case 'derive':
       case 'diffuse':
         noteChecked = false;
-        tokens.push({ kind: 'title', text: act.label ?? node.id, slot: slot('label', 'label') });
+        tokens.push({ kind: 'title', text: labelOf(act, node.id), slot: slot('label', 'label') });
         if (act.kind === 'watch' || act.kind === 'derive')
           push(...attribute('attribute', act.attribute, node.id));
         if (act.kind === 'diffuse') {
@@ -484,7 +485,7 @@ export class ActReader {
       case 'select': {
         noteChecked = false;
         // A select is named in its block, in its colour.
-        note = act.label ?? node.id;
+        note = labelOf(act, node.id);
         // How many of the set flow on, and with one which, first: "one at random Individual in City".
         const option = (text: string, title: string): Token => ({
           kind: 'field',
@@ -547,7 +548,7 @@ export class ActReader {
       case 'load':
         // What it makes is a selection: named in its block, in its colour.
         noteChecked = false;
-        note = act.label ?? node.id;
+        note = labelOf(act, node.id);
         if (act.agentCount) push(...value('agentCount', act.agentCount));
         push(...agent('agent', act.agent));
         if (act.space) {

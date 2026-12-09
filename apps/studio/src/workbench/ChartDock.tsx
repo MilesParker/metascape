@@ -265,6 +265,7 @@ export function ChartCard({
             spec={spec}
             root={root}
             frame={frame}
+            fit={isSpatial(spec) ? 'contain' : undefined}
             chart={{
               fill: true,
               syncKey: `charts:${entry.id}`,

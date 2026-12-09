@@ -38,6 +38,9 @@ interface SpatialBase extends ViewBase {
   readonly legend?: readonly LegendEntry[];
 }
 
+/** How an agent is drawn: a circle, a square, or a marker (a circle half the size). */
+export type AgentShape = 'circle' | 'square' | 'marker';
+
 /** A scape with a lattice space drawn from above: each cell coloured, with occupants on top. */
 export interface GridViewSpec<
   C extends Cell = Cell,
@@ -50,8 +53,10 @@ export interface GridViewSpec<
   readonly cellColor?: (cell: C) => Color;
   /** Colour of each occupant; `undefined` hides it. Default: occupants are not drawn. */
   readonly occupantColor?: (occupant: O) => Color | undefined;
-  /** Default `circle`. */
-  readonly occupantShape?: 'circle' | 'square';
+  /** The shape of every occupant; when not given, each occupant's from `occupantShapeOf`. */
+  readonly occupantShape?: AgentShape;
+  /** The shape of each occupant. Default `circle`. */
+  readonly occupantShapeOf?: (occupant: O) => AgentShape | undefined;
   readonly background?: Color;
 }
 
@@ -65,6 +70,8 @@ export interface ContinuousViewSpec<A extends LocatedAgent = LocatedAgent> exten
   readonly radius?: (agent: A) => number;
   /** Direction in radians; when given, agents are drawn as pointers facing that way. */
   readonly heading?: (agent: A) => number | undefined;
+  /** The shape of an agent with no heading. Default `circle`. */
+  readonly shape?: (agent: A) => AgentShape | undefined;
   readonly background?: Color;
   /**
    * A shape drawn under the agents, such as the triangle of a simplex: its
