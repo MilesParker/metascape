@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "sugarscapeII4",
   "extends": "sugarscapeIII2",
   "label": "Sugarscape II-4: Wealth deciles",
@@ -17,23 +17,38 @@
       "label": "Share of the most wealth",
       "description": "The agent's sugar over the sugar of the richest agent. The legacy GAS_II_4 counts an agent in decile d when its sugar is strictly between d - 1 and d tenths of the greatest sugar, so an agent on a boundary, the richest among them, is in no decile; here the deciles are the tenths of this share, each from its lower bound, and the richest agent is in the tenth.",
       "attribute": "sexualAgent.wealthShare",
-      "value": {
-        "evaluate": "share"
-      }
+      "targets": ["sexualAgents"]
     },
     "agents.sexualAgent.acts.sexualAgents": {
       "kind": "select",
       "description": "All the sexual agents on the lattice.",
       "selected": "shareOfRichest",
+      "targets": ["sexualAgentsAll", "sexualAgentsIncludeSelf"],
       "agent": "sexualAgent",
-      "space": "lattice",
-      "cardinality": "all",
-      "includeSelf": true
+      "space": "lattice"
+    },
+    "agents.sexualAgent.acts.sexualAgentsAll": {
+      "kind": "query",
+      "selected": "sexualAgents",
+      "targets": ["sexualAgentsFound"],
+      "function": "all"
+    },
+    "agents.sexualAgent.acts.sexualAgentsIncludeSelf": {
+      "kind": "query",
+      "selected": "sexualAgents",
+      "targets": ["sexualAgentsFound"],
+      "function": "includeSelf"
+    },
+    "agents.sexualAgent.acts.sexualAgentsFound": {
+      "kind": "and",
+      "selected": "sexualAgents",
+      "targets": ["mostSugar"]
     },
     "agents.sexualAgent.acts.mostSugar": {
       "kind": "evaluate",
       "description": "The most sugar any sexual agent holds.",
       "selected": "sexualAgents",
+      "targets": ["share"],
       "function": "maximum",
       "inputs": [
         {

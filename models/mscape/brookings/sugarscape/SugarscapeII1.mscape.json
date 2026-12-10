@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "sugarscapeII1",
   "label": "Sugarscape II-1: Immediate growback",
   "description": "Agents with random vision and metabolism move to the best sugar they can see on a two-peaked landscape, eat it and die when they run out; sugar grows back to capacity at once.",
@@ -148,15 +148,15 @@
           "kind": "select",
           "description": "A free cell chosen at random, the same distribution as Ascape's findRandomUnoccupiedCell.",
           "selected": "initialize",
+          "targets": ["findHomeAvailable"],
           "agent": "sugarCell",
-          "space": "lattice",
+          "space": "lattice"
+        },
+        "findHomeAvailable": {
+          "kind": "query",
+          "selected": "findHome",
           "targets": ["settle"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "function": "available"
         },
         "settle": {
           "kind": "move",
@@ -168,6 +168,7 @@
           "kind": "evaluate",
           "description": "Draws the death age between the minimum and maximum death age.",
           "selected": "initialize",
+          "targets": ["setDeathAge"],
           "function": "randomInRange",
           "inputs": [
             {
@@ -176,22 +177,22 @@
             {
               "attribute": "maxDeathAge"
             }
-          ],
-          "targets": ["setDeathAge"]
+          ]
         },
         "setDeathAge": {
           "kind": "set",
           "selected": "initialize",
+          "targets": ["drawAge"],
           "attribute": "sugarAgent.deathAge",
           "parameter": {
             "evaluate": "drawDeathAge"
-          },
-          "targets": ["drawAge"]
+          }
         },
         "drawAge": {
           "kind": "evaluate",
           "description": "Draws the starting age from 0 to the death age, after the death age is set.",
           "selected": "initialize",
+          "targets": ["setAge"],
           "function": "randomInRange",
           "inputs": [
             {
@@ -200,8 +201,7 @@
             {
               "attribute": "sugarAgent.deathAge"
             }
-          ],
-          "targets": ["setAge"]
+          ]
         },
         "setAge": {
           "kind": "set",
@@ -215,6 +215,7 @@
           "kind": "evaluate",
           "description": "Draws the vision between the minimum and maximum vision.",
           "selected": "initialize",
+          "targets": ["setVision"],
           "function": "randomInRange",
           "inputs": [
             {
@@ -223,8 +224,7 @@
             {
               "attribute": "maxVision"
             }
-          ],
-          "targets": ["setVision"]
+          ]
         },
         "setVision": {
           "kind": "set",
@@ -238,6 +238,7 @@
           "kind": "evaluate",
           "description": "Draws the sugar metabolism between the minimum and maximum sugar metabolism.",
           "selected": "initialize",
+          "targets": ["setMetabolism"],
           "function": "randomInRange",
           "inputs": [
             {
@@ -246,8 +247,7 @@
             {
               "attribute": "maxSugarMetabolism"
             }
-          ],
-          "targets": ["setMetabolism"]
+          ]
         },
         "setMetabolism": {
           "kind": "set",
@@ -261,6 +261,7 @@
           "kind": "evaluate",
           "description": "Draws the initial sugar between the minimum and maximum initial sugar.",
           "selected": "initialize",
+          "targets": ["setSugar"],
           "function": "randomInRange",
           "inputs": [
             {
@@ -269,8 +270,7 @@
             {
               "attribute": "maxInitialSugar"
             }
-          ],
-          "targets": ["setSugar"]
+          ]
         },
         "setSugar": {
           "kind": "set",
@@ -290,34 +290,50 @@
           "kind": "select",
           "description": "The best cell in sight: of the cells along the four lines of sight and its own cell, the one with the most sugar, ties at random (its own cell included), whether or not it is occupied.",
           "selected": "movement",
+          "targets": ["inSightLineOfSight", "inSightMaximize", "inSightIncludeSelf"],
           "agent": "sugarCell",
-          "space": "lattice",
-          "targets": ["bestIsFree"],
-          "where": [
+          "space": "lattice"
+        },
+        "inSightLineOfSight": {
+          "kind": "query",
+          "selected": "inSight",
+          "targets": ["inSightFound"],
+          "function": "lineOfSight",
+          "inputs": [
             {
-              "function": "lineOfSight",
-              "inputs": [
-                {
-                  "attribute": "sugarAgent.vision",
-                  "selected": "movement"
-                }
-              ]
+              "attribute": "sugarAgent.vision",
+              "selected": "movement"
             }
-          ],
-          "cardinality": "one",
-          "by": {
-            "maximize": {
+          ]
+        },
+        "inSightMaximize": {
+          "kind": "query",
+          "selected": "inSight",
+          "targets": ["inSightFound"],
+          "function": "maximize",
+          "inputs": [
+            {
               "attribute": "sugarCell.sugar"
             }
-          },
-          "includeSelf": true
+          ]
+        },
+        "inSightIncludeSelf": {
+          "kind": "query",
+          "selected": "inSight",
+          "targets": ["inSightFound"],
+          "function": "includeSelf"
+        },
+        "inSightFound": {
+          "kind": "and",
+          "selected": "inSight",
+          "targets": ["bestIsFree"]
         },
         "bestIsFree": {
           "kind": "query",
           "description": "Only a free cell is moved to. The query comes after the choice, so a best cell that is taken means the agent stays; a region in the select would instead rule out taken cells before choosing, which is not what Ascape does.",
           "selected": "inSight",
-          "function": "available",
-          "targets": ["goThere"]
+          "targets": ["goThere"],
+          "function": "available"
         },
         "goThere": {
           "kind": "move",
@@ -335,19 +351,20 @@
           "kind": "select",
           "description": "The cell the agent stands on.",
           "selected": "harvest",
+          "targets": ["underfootHere"],
           "agent": "sugarCell",
-          "space": "lattice",
+          "space": "lattice"
+        },
+        "underfootHere": {
+          "kind": "query",
+          "selected": "underfoot",
           "targets": ["gather"],
-          "where": [
-            {
-              "function": "here"
-            }
-          ],
-          "cardinality": "one"
+          "function": "here"
         },
         "gather": {
           "kind": "evaluate",
           "selected": "harvest",
+          "targets": ["keep"],
           "function": "add",
           "inputs": [
             {
@@ -357,17 +374,16 @@
               "attribute": "sugarCell.sugar",
               "selected": "underfoot"
             }
-          ],
-          "targets": ["keep"]
+          ]
         },
         "keep": {
           "kind": "set",
           "selected": "harvest",
+          "targets": ["eaten"],
           "attribute": "sugarAgent.sugar",
           "parameter": {
             "evaluate": "gather"
-          },
-          "targets": ["eaten"]
+          }
         },
         "eaten": {
           "kind": "set",
@@ -386,6 +402,7 @@
         "spend": {
           "kind": "evaluate",
           "selected": "metabolism",
+          "targets": ["paid"],
           "function": "sub",
           "inputs": [
             {
@@ -394,8 +411,7 @@
             {
               "attribute": "sugarAgent.sugarMetabolism"
             }
-          ],
-          "targets": ["paid"]
+          ]
         },
         "paid": {
           "kind": "set",
@@ -408,13 +424,13 @@
         "older": {
           "kind": "evaluate",
           "selected": "metabolism",
+          "targets": ["aged"],
           "function": "increment",
           "inputs": [
             {
               "attribute": "sugarAgent.age"
             }
-          ],
-          "targets": ["aged"]
+          ]
         },
         "aged": {
           "kind": "set",
@@ -433,6 +449,7 @@
           "kind": "query",
           "description": "True when the agent's sugar is zero or less.",
           "selected": "starvation",
+          "targets": ["starve"],
           "function": "lesserorEqual",
           "inputs": [
             {
@@ -441,8 +458,7 @@
             {
               "constant": "zero"
             }
-          ],
-          "targets": ["starve"]
+          ]
         },
         "starve": {
           "kind": "die",
@@ -464,14 +480,14 @@
             "red": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "colorRed",
-              "targets": ["circle"]
+              "targets": ["circle"],
+              "function": "colorRed"
             },
             "circle": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "shapeOval",
-              "targets": ["fill"]
+              "targets": ["fill"],
+              "function": "shapeOval"
             },
             "fill": {
               "kind": "evaluate",
@@ -508,20 +524,21 @@
           "kind": "evaluate",
           "description": "The cell's own column, which nothing else in the mscape metamodel gave a cell. The evaluates locationX and locationY were added for this landscape.",
           "selected": "initialize",
-          "function": "locationX",
-          "targets": ["row"]
+          "targets": ["row"],
+          "function": "locationX"
         },
         "row": {
           "kind": "evaluate",
           "description": "The cell's own row.",
           "selected": "initialize",
-          "function": "locationY",
-          "targets": ["peak1X"]
+          "targets": ["peak1X"],
+          "function": "locationY"
         },
         "peak1X": {
           "kind": "evaluate",
           "description": "Column of the first peak: 0.8 of the lattice width.",
           "selected": "initialize",
+          "targets": ["peak1Y"],
           "function": "mul",
           "inputs": [
             {
@@ -531,13 +548,13 @@
               "literal": 0.8,
               "type": "real"
             }
-          ],
-          "targets": ["peak1Y"]
+          ]
         },
         "peak1Y": {
           "kind": "evaluate",
           "description": "Row of the first peak: 0.2 of the lattice height.",
           "selected": "initialize",
+          "targets": ["across1"],
           "function": "mul",
           "inputs": [
             {
@@ -547,12 +564,12 @@
               "literal": 0.2,
               "type": "real"
             }
-          ],
-          "targets": ["across1"]
+          ]
         },
         "across1": {
           "kind": "evaluate",
           "selected": "initialize",
+          "targets": ["down1"],
           "function": "sub",
           "inputs": [
             {
@@ -561,12 +578,12 @@
             {
               "evaluate": "peak1X"
             }
-          ],
-          "targets": ["down1"]
+          ]
         },
         "down1": {
           "kind": "evaluate",
           "selected": "initialize",
+          "targets": ["away1"],
           "function": "sub",
           "inputs": [
             {
@@ -575,12 +592,12 @@
             {
               "evaluate": "peak1Y"
             }
-          ],
-          "targets": ["away1"]
+          ]
         },
         "away1": {
           "kind": "evaluate",
           "selected": "initialize",
+          "targets": ["squared1"],
           "function": "hypotuneuse",
           "inputs": [
             {
@@ -589,12 +606,12 @@
             {
               "evaluate": "down1"
             }
-          ],
-          "targets": ["squared1"]
+          ]
         },
         "squared1": {
           "kind": "evaluate",
           "selected": "initialize",
+          "targets": ["scaled1"],
           "function": "mul",
           "inputs": [
             {
@@ -603,12 +620,12 @@
             {
               "evaluate": "away1"
             }
-          ],
-          "targets": ["scaled1"]
+          ]
         },
         "scaled1": {
           "kind": "evaluate",
           "selected": "initialize",
+          "targets": ["fall1"],
           "function": "mul",
           "inputs": [
             {
@@ -617,36 +634,36 @@
             {
               "attribute": "sugarMoundness"
             }
-          ],
-          "targets": ["fall1"]
+          ]
         },
         "fall1": {
           "kind": "evaluate",
           "selected": "initialize",
+          "targets": ["height1"],
           "function": "neg",
           "inputs": [
             {
               "evaluate": "scaled1"
             }
-          ],
-          "targets": ["height1"]
+          ]
         },
         "height1": {
           "kind": "evaluate",
           "description": "How much the first peak contributes at this cell: exp(-moundness * distance^2), where the distance is from this cell to the peak.",
           "selected": "initialize",
+          "targets": ["peak2X"],
           "function": "exp",
           "inputs": [
             {
               "evaluate": "fall1"
             }
-          ],
-          "targets": ["peak2X"]
+          ]
         },
         "peak2X": {
           "kind": "evaluate",
           "description": "Column of the second peak: 0.3 of the lattice width.",
           "selected": "initialize",
+          "targets": ["peak2Y"],
           "function": "mul",
           "inputs": [
             {
@@ -656,13 +673,13 @@
               "literal": 0.3,
               "type": "real"
             }
-          ],
-          "targets": ["peak2Y"]
+          ]
         },
         "peak2Y": {
           "kind": "evaluate",
           "description": "Row of the second peak: 0.7 of the lattice height.",
           "selected": "initialize",
+          "targets": ["across2"],
           "function": "mul",
           "inputs": [
             {
@@ -672,12 +689,12 @@
               "literal": 0.7,
               "type": "real"
             }
-          ],
-          "targets": ["across2"]
+          ]
         },
         "across2": {
           "kind": "evaluate",
           "selected": "initialize",
+          "targets": ["down2"],
           "function": "sub",
           "inputs": [
             {
@@ -686,12 +703,12 @@
             {
               "evaluate": "peak2X"
             }
-          ],
-          "targets": ["down2"]
+          ]
         },
         "down2": {
           "kind": "evaluate",
           "selected": "initialize",
+          "targets": ["away2"],
           "function": "sub",
           "inputs": [
             {
@@ -700,12 +717,12 @@
             {
               "evaluate": "peak2Y"
             }
-          ],
-          "targets": ["away2"]
+          ]
         },
         "away2": {
           "kind": "evaluate",
           "selected": "initialize",
+          "targets": ["squared2"],
           "function": "hypotuneuse",
           "inputs": [
             {
@@ -714,12 +731,12 @@
             {
               "evaluate": "down2"
             }
-          ],
-          "targets": ["squared2"]
+          ]
         },
         "squared2": {
           "kind": "evaluate",
           "selected": "initialize",
+          "targets": ["scaled2"],
           "function": "mul",
           "inputs": [
             {
@@ -728,12 +745,12 @@
             {
               "evaluate": "away2"
             }
-          ],
-          "targets": ["scaled2"]
+          ]
         },
         "scaled2": {
           "kind": "evaluate",
           "selected": "initialize",
+          "targets": ["fall2"],
           "function": "mul",
           "inputs": [
             {
@@ -742,36 +759,36 @@
             {
               "attribute": "sugarMoundness"
             }
-          ],
-          "targets": ["fall2"]
+          ]
         },
         "fall2": {
           "kind": "evaluate",
           "selected": "initialize",
+          "targets": ["height2"],
           "function": "neg",
           "inputs": [
             {
               "evaluate": "scaled2"
             }
-          ],
-          "targets": ["height2"]
+          ]
         },
         "height2": {
           "kind": "evaluate",
           "description": "How much the second peak contributes at this cell: exp(-moundness * distance^2).",
           "selected": "initialize",
+          "targets": ["bothPeaks"],
           "function": "exp",
           "inputs": [
             {
               "evaluate": "fall2"
             }
-          ],
-          "targets": ["bothPeaks"]
+          ]
         },
         "bothPeaks": {
           "kind": "evaluate",
           "description": "The two peaks' contributions added together.",
           "selected": "initialize",
+          "targets": ["upToOne"],
           "function": "add",
           "inputs": [
             {
@@ -780,13 +797,13 @@
             {
               "evaluate": "height2"
             }
-          ],
-          "targets": ["upToOne"]
+          ]
         },
         "upToOne": {
           "kind": "evaluate",
           "description": "The sum, but at most 1.",
           "selected": "initialize",
+          "targets": ["toCapacity"],
           "function": "min",
           "inputs": [
             {
@@ -796,12 +813,12 @@
               "literal": 1,
               "type": "real"
             }
-          ],
-          "targets": ["toCapacity"]
+          ]
         },
         "toCapacity": {
           "kind": "evaluate",
           "selected": "initialize",
+          "targets": ["roundUp"],
           "function": "mul",
           "inputs": [
             {
@@ -811,12 +828,12 @@
               "literal": 4,
               "type": "real"
             }
-          ],
-          "targets": ["roundUp"]
+          ]
         },
         "roundUp": {
           "kind": "evaluate",
           "selected": "initialize",
+          "targets": ["rounded"],
           "function": "add",
           "inputs": [
             {
@@ -826,30 +843,29 @@
               "literal": 0.5,
               "type": "real"
             }
-          ],
-          "targets": ["rounded"]
+          ]
         },
         "rounded": {
           "kind": "evaluate",
           "description": "The capacity: 4 times the capped sum, rounded half up (the legacy Math.round).",
           "selected": "initialize",
+          "targets": ["setCapacity"],
           "function": "floor",
           "inputs": [
             {
               "evaluate": "roundUp"
             }
-          ],
-          "targets": ["setCapacity"]
+          ]
         },
         "setCapacity": {
           "kind": "set",
           "description": "Stores the capacity.",
           "selected": "initialize",
+          "targets": ["fillUp"],
           "attribute": "sugarCell.capacity",
           "parameter": {
             "evaluate": "rounded"
-          },
-          "targets": ["fillUp"]
+          }
         },
         "fillUp": {
           "kind": "set",
@@ -890,6 +906,7 @@
             "share": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["sugarRed"],
               "function": "div",
               "inputs": [
                 {
@@ -899,13 +916,13 @@
                   "literal": 4,
                   "type": "real"
                 }
-              ],
-              "targets": ["sugarRed"]
+              ]
             },
             "sugarRed": {
               "kind": "evaluate",
               "description": "Yellow is (227, 179, 65): each part goes up to its value over 255.",
               "selected": "look",
+              "targets": ["sugarGreen"],
               "function": "mul",
               "inputs": [
                 {
@@ -915,12 +932,12 @@
                   "literal": 0.8901960784313725,
                   "type": "real"
                 }
-              ],
-              "targets": ["sugarGreen"]
+              ]
             },
             "sugarGreen": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["sugarBlue"],
               "function": "mul",
               "inputs": [
                 {
@@ -930,12 +947,12 @@
                   "literal": 0.7019607843137254,
                   "type": "real"
                 }
-              ],
-              "targets": ["sugarBlue"]
+              ]
             },
             "sugarBlue": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["yellow"],
               "function": "mul",
               "inputs": [
                 {
@@ -945,12 +962,12 @@
                   "literal": 0.2549019607843137,
                   "type": "real"
                 }
-              ],
-              "targets": ["yellow"]
+              ]
             },
             "yellow": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["square"],
               "function": "colorRGB",
               "inputs": [
                 {
@@ -962,14 +979,13 @@
                 {
                   "evaluate": "sugarBlue"
                 }
-              ],
-              "targets": ["square"]
+              ]
             },
             "square": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "shapeRectangle",
-              "targets": ["fill"]
+              "targets": ["fill"],
+              "function": "shapeRectangle"
             },
             "fill": {
               "kind": "evaluate",

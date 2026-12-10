@@ -12,8 +12,6 @@ import {
   type AttributeType,
   type ScalarType,
   type BorderRuleSetting,
-  type Cardinality,
-  type Choice,
   type Diagnostic,
   type ExecutionSettings,
   type Extension,
@@ -31,7 +29,6 @@ import {
   type Space,
   type StateOption,
   type Style,
-  type Term,
   type Value,
   type ValueLayer,
 } from './types';
@@ -181,24 +178,6 @@ const selectedFlow = { ...flow, selected: path };
 const root = { ...flow, space: path.optional() };
 const sink = { ...selectedFlow, function: id, inputs: z.array(input).optional() };
 
-const term: z.ZodType<Term> = z.strictObject({ function: id, inputs: z.array(input).optional() });
-
-const cardinality: z.ZodType<Cardinality> = z.union(
-  [z.enum(['one', 'all']), z.strictObject({ draw: value }), z.strictObject({ sample: value })],
-  {
-    error: (issue) =>
-      issue.input === undefined
-        ? 'A select says how many agents it takes: `one`, `all`, `{ draw }` or `{ sample }`.'
-        : undefined,
-  },
-);
-
-const choice: z.ZodType<Choice> = z.union([
-  z.literal('nearest'),
-  z.strictObject({ minimize: value }),
-  z.strictObject({ maximize: value }),
-]);
-
 const pickCount: z.ZodType<PickCount> = z.union([
   z.number(),
   z.strictObject({ attribute: attributeRef }),
@@ -217,13 +196,7 @@ const act: z.ZodType<Act> = z.discriminatedUnion('kind', [
   z.strictObject({ ...root, kind: z.literal('build') }),
   z.strictObject({ ...root, kind: z.literal('initialize') }),
   z.strictObject({ ...root, kind: z.literal('watch'), attribute: attributeRef }),
-  z.strictObject({
-    ...named,
-    space: path.optional(),
-    kind: z.literal('derive'),
-    attribute: attributeRef,
-    value: input,
-  }),
+  z.strictObject({ ...root, kind: z.literal('derive'), attribute: attributeRef }),
   z.strictObject({
     ...root,
     kind: z.literal('diffuse'),
@@ -237,11 +210,6 @@ const act: z.ZodType<Act> = z.discriminatedUnion('kind', [
     kind: z.literal('select'),
     agent: path.optional(),
     space: path.optional(),
-    where: z.array(term).optional(),
-    cardinality,
-    by: choice.optional(),
-    includeSelf: z.boolean().optional(),
-    else: z.array(path).optional(),
   }),
   z.strictObject({
     ...selectedFlow,

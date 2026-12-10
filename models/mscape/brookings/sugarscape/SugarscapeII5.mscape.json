@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "sugarscapeII5",
   "extends": "sugarscapeII2",
   "label": "Sugarscape II-5: Neighbor networks",
@@ -48,15 +48,26 @@
     "agents.sugarAgent.acts.neighbourhood": {
       "kind": "select",
       "selected": "trackNeighbours",
+      "targets": ["neighbourhoodNeighbor", "neighbourhoodAll"],
       "agent": "sugarAgent",
-      "space": "lattice",
-      "targets": ["linkUp", "oneMoreLink"],
-      "where": [
-        {
-          "function": "neighbor"
-        }
-      ],
-      "cardinality": "all"
+      "space": "lattice"
+    },
+    "agents.sugarAgent.acts.neighbourhoodNeighbor": {
+      "kind": "query",
+      "selected": "neighbourhood",
+      "targets": ["neighbourhoodFound"],
+      "function": "neighbor"
+    },
+    "agents.sugarAgent.acts.neighbourhoodAll": {
+      "kind": "query",
+      "selected": "neighbourhood",
+      "targets": ["neighbourhoodFound"],
+      "function": "all"
+    },
+    "agents.sugarAgent.acts.neighbourhoodFound": {
+      "kind": "and",
+      "selected": "neighbourhood",
+      "targets": ["linkUp", "oneMoreLink"]
     },
     "agents.sugarAgent.acts.linkUp": {
       "kind": "connect",
@@ -68,13 +79,13 @@
     "agents.sugarAgent.acts.oneMoreLink": {
       "kind": "evaluate",
       "selected": "trackNeighbours",
+      "targets": ["countLink"],
       "function": "increment",
       "inputs": [
         {
           "attribute": "sugarAgent.links"
         }
-      ],
-      "targets": ["countLink"]
+      ]
     },
     "agents.sugarAgent.acts.countLink": {
       "kind": "set",

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "coordinationGameStep1",
   "label": "Coordination Game: Step 1",
   "description": "Players on a lattice take random steps and play a coordination game with a random neighbor: matching on red or on blue pays the player. After a few plays each player copies the colour of any neighbor who is scoring better.",
@@ -216,13 +216,13 @@
           "agent": "site",
           "space": "lattice",
           "selected": "start",
+          "targets": ["startSiteAvailable"]
+        },
+        "startSiteAvailable": {
+          "kind": "query",
+          "selected": "startSite",
           "targets": ["startHere"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "function": "available"
         },
         "startHere": {
           "kind": "move",
@@ -240,13 +240,13 @@
           "agent": "site",
           "space": "lattice",
           "selected": "randomWalk",
+          "targets": ["nextSiteNeighbor"]
+        },
+        "nextSiteNeighbor": {
+          "kind": "query",
+          "selected": "nextSite",
           "targets": ["step"],
-          "where": [
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "one"
+          "function": "neighbor"
         },
         "step": {
           "kind": "move",
@@ -340,32 +340,46 @@
         "betterOne": {
           "kind": "select",
           "selected": "update",
+          "targets": ["betterOneNeighbor", "betterOneGreater", "betterOneMaximize"],
           "agent": "player",
-          "space": "lattice",
-          "targets": ["copyColor"],
-          "where": [
+          "space": "lattice"
+        },
+        "betterOneNeighbor": {
+          "kind": "query",
+          "selected": "betterOne",
+          "targets": ["betterOneFound"],
+          "function": "neighbor"
+        },
+        "betterOneGreater": {
+          "kind": "query",
+          "selected": "betterOne",
+          "targets": ["betterOneFound"],
+          "function": "greater",
+          "inputs": [
             {
-              "function": "neighbor"
+              "attribute": "player.totalScore"
             },
             {
-              "function": "greater",
-              "inputs": [
-                {
-                  "attribute": "player.totalScore"
-                },
-                {
-                  "attribute": "player.totalScore",
-                  "selected": "update"
-                }
-              ]
+              "attribute": "player.totalScore",
+              "selected": "update"
             }
-          ],
-          "cardinality": "one",
-          "by": {
-            "maximize": {
+          ]
+        },
+        "betterOneMaximize": {
+          "kind": "query",
+          "selected": "betterOne",
+          "targets": ["betterOneFound"],
+          "function": "maximize",
+          "inputs": [
+            {
               "attribute": "player.totalScore"
             }
-          }
+          ]
+        },
+        "betterOneFound": {
+          "kind": "and",
+          "selected": "betterOne",
+          "targets": ["copyColor"]
         },
         "copyColor": {
           "kind": "set",
@@ -387,6 +401,11 @@
           "agent": "player",
           "space": "lattice",
           "selected": "playRandomNeighbor",
+          "targets": ["partnerNeighbor"]
+        },
+        "partnerNeighbor": {
+          "kind": "query",
+          "selected": "partner",
           "targets": [
             "noScore",
             "iAmRed",
@@ -396,16 +415,12 @@
             "moreCount",
             "remember"
           ],
-          "where": [
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "one"
+          "function": "neighbor"
         },
         "iAmRed": {
           "kind": "query",
           "selected": "playRandomNeighbor",
+          "targets": ["bothRed"],
           "function": "equal",
           "inputs": [
             {
@@ -414,12 +429,12 @@
             {
               "option": "player.color.red"
             }
-          ],
-          "targets": ["bothRed"]
+          ]
         },
         "iAmBlue": {
           "kind": "query",
           "selected": "playRandomNeighbor",
+          "targets": ["bothBlue"],
           "function": "equal",
           "inputs": [
             {
@@ -428,12 +443,12 @@
             {
               "option": "player.color.blue"
             }
-          ],
-          "targets": ["bothBlue"]
+          ]
         },
         "partnerRed": {
           "kind": "query",
           "selected": "partner",
+          "targets": ["bothRed"],
           "function": "equal",
           "inputs": [
             {
@@ -442,12 +457,12 @@
             {
               "option": "player.color.red"
             }
-          ],
-          "targets": ["bothRed"]
+          ]
         },
         "partnerBlue": {
           "kind": "query",
           "selected": "partner",
+          "targets": ["bothBlue"],
           "function": "equal",
           "inputs": [
             {
@@ -456,8 +471,7 @@
             {
               "option": "player.color.blue"
             }
-          ],
-          "targets": ["bothBlue"]
+          ]
         },
         "noScore": {
           "kind": "set",
@@ -496,13 +510,13 @@
         "moreCount": {
           "kind": "evaluate",
           "selected": "playRandomNeighbor",
+          "targets": ["countPlay"],
           "function": "increment",
           "inputs": [
             {
               "attribute": "player.count"
             }
-          ],
-          "targets": ["countPlay"]
+          ]
         },
         "countPlay": {
           "kind": "set",
@@ -517,6 +531,7 @@
           "label": "Remember",
           "description": "The last five scores with the latest one added at the end and the oldest forgotten.",
           "selected": "playRandomNeighbor",
+          "targets": ["keepPlays"],
           "function": "shift",
           "inputs": [
             {
@@ -525,29 +540,28 @@
             {
               "attribute": "player.latestScore"
             }
-          ],
-          "targets": ["keepPlays"]
+          ]
         },
         "keepPlays": {
           "kind": "set",
           "selected": "playRandomNeighbor",
+          "targets": ["recent"],
           "attribute": "player.plays",
           "parameter": {
             "evaluate": "remember"
-          },
-          "targets": ["recent"]
+          }
         },
         "recent": {
           "kind": "evaluate",
           "description": "The sum of the last five scores.",
           "selected": "playRandomNeighbor",
+          "targets": ["keepTotal", "payoff"],
           "function": "sum",
           "inputs": [
             {
               "attribute": "player.plays"
             }
-          ],
-          "targets": ["keepTotal", "payoff"]
+          ]
         },
         "keepTotal": {
           "kind": "set",
@@ -560,6 +574,7 @@
         "payoff": {
           "kind": "evaluate",
           "selected": "playRandomNeighbor",
+          "targets": ["keepPayoff"],
           "function": "mul",
           "inputs": [
             {
@@ -568,8 +583,7 @@
             {
               "literal": 10
             }
-          ],
-          "targets": ["keepPayoff"]
+          ]
         },
         "keepPayoff": {
           "kind": "set",

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "bionlandG",
   "extends": "bionlandF",
   "label": "Bionland: Step G",
@@ -43,6 +43,7 @@
     "agents.red.acts.fedOrange": {
       "kind": "evaluate",
       "selected": "consumeOrange",
+      "targets": ["keepFedOrange"],
       "function": "add",
       "inputs": [
         {
@@ -51,8 +52,7 @@
         {
           "evaluate": "eatenOrange"
         }
-      ],
-      "targets": ["keepFedOrange"]
+      ]
     },
     "agents.red.acts.keepFedOrange": {
       "kind": "set",
@@ -65,6 +65,7 @@
     "agents.red.acts.fedBlue": {
       "kind": "evaluate",
       "selected": "consumeBlue",
+      "targets": ["keepFedBlue"],
       "function": "add",
       "inputs": [
         {
@@ -73,8 +74,7 @@
         {
           "evaluate": "eatenBlue"
         }
-      ],
-      "targets": ["keepFedBlue"]
+      ]
     },
     "agents.red.acts.keepFedBlue": {
       "kind": "set",
@@ -87,6 +87,7 @@
     "agents.red.acts.paid": {
       "kind": "evaluate",
       "selected": "leaveEnergy",
+      "targets": ["keepPaid"],
       "function": "sub",
       "inputs": [
         {
@@ -95,17 +96,16 @@
         {
           "attribute": "bionEnergyLeakage"
         }
-      ],
-      "targets": ["keepPaid"]
+      ]
     },
     "agents.red.acts.keepPaid": {
       "kind": "set",
       "selected": "leaveEnergy",
+      "targets": ["grown"],
       "attribute": "red.storedEnergy",
       "parameter": {
         "evaluate": "paid"
-      },
-      "targets": ["grown"]
+      }
     },
     "agents.red.acts.fission": {
       "kind": "rule",
@@ -117,6 +117,7 @@
     "agents.red.acts.strong": {
       "kind": "query",
       "selected": "fission",
+      "targets": ["room"],
       "function": "greater",
       "inputs": [
         {
@@ -126,29 +127,37 @@
           "literal": 2,
           "type": "real"
         }
-      ],
-      "targets": ["room"]
+      ]
     },
     "agents.red.acts.room": {
       "kind": "select",
       "selected": "fission",
+      "targets": ["roomNeighbor", "roomAvailable"],
       "agent": "tile",
-      "space": "territory",
-      "targets": ["half", "child"],
-      "where": [
-        {
-          "function": "neighbor"
-        },
-        {
-          "function": "available"
-        }
-      ],
-      "cardinality": "one"
+      "space": "territory"
+    },
+    "agents.red.acts.roomNeighbor": {
+      "kind": "query",
+      "selected": "room",
+      "targets": ["roomFound"],
+      "function": "neighbor"
+    },
+    "agents.red.acts.roomAvailable": {
+      "kind": "query",
+      "selected": "room",
+      "targets": ["roomFound"],
+      "function": "available"
+    },
+    "agents.red.acts.roomFound": {
+      "kind": "and",
+      "selected": "room",
+      "targets": ["half", "child"]
     },
     "agents.red.acts.half": {
       "kind": "evaluate",
       "description": "Half of its energy, which parent and child each keep.",
       "selected": "fission",
+      "targets": ["keepHalf"],
       "function": "div",
       "inputs": [
         {
@@ -158,8 +167,7 @@
           "literal": 2,
           "type": "real"
         }
-      ],
-      "targets": ["keepHalf"]
+      ]
     },
     "agents.red.acts.keepHalf": {
       "kind": "set",
@@ -172,11 +180,11 @@
     "agents.red.acts.child": {
       "kind": "create",
       "selected": "room",
+      "targets": ["childEnergy", "childArrives"],
       "agent": "red",
       "agentCount": {
         "literal": 1
-      },
-      "targets": ["childEnergy", "childArrives"]
+      }
     },
     "agents.red.acts.childEnergy": {
       "kind": "set",
@@ -201,6 +209,7 @@
     "agents.red.acts.spent": {
       "kind": "query",
       "selected": "death",
+      "targets": ["dies"],
       "function": "lesserorEqual",
       "inputs": [
         {
@@ -209,8 +218,7 @@
         {
           "constant": "zero"
         }
-      ],
-      "targets": ["dies"]
+      ]
     },
     "agents.red.acts.dies": {
       "kind": "die",
@@ -228,6 +236,7 @@
     "agents.orange.acts.fedRed": {
       "kind": "evaluate",
       "selected": "consumeRed",
+      "targets": ["keepFedRed"],
       "function": "add",
       "inputs": [
         {
@@ -236,8 +245,7 @@
         {
           "evaluate": "eatenRed"
         }
-      ],
-      "targets": ["keepFedRed"]
+      ]
     },
     "agents.orange.acts.keepFedRed": {
       "kind": "set",
@@ -250,6 +258,7 @@
     "agents.orange.acts.fedBlue": {
       "kind": "evaluate",
       "selected": "consumeBlue",
+      "targets": ["keepFedBlue"],
       "function": "add",
       "inputs": [
         {
@@ -258,8 +267,7 @@
         {
           "evaluate": "eatenBlue"
         }
-      ],
-      "targets": ["keepFedBlue"]
+      ]
     },
     "agents.orange.acts.keepFedBlue": {
       "kind": "set",
@@ -272,6 +280,7 @@
     "agents.orange.acts.paid": {
       "kind": "evaluate",
       "selected": "leaveEnergy",
+      "targets": ["keepPaid"],
       "function": "sub",
       "inputs": [
         {
@@ -280,17 +289,16 @@
         {
           "attribute": "bionEnergyLeakage"
         }
-      ],
-      "targets": ["keepPaid"]
+      ]
     },
     "agents.orange.acts.keepPaid": {
       "kind": "set",
       "selected": "leaveEnergy",
+      "targets": ["grown"],
       "attribute": "orange.storedEnergy",
       "parameter": {
         "evaluate": "paid"
-      },
-      "targets": ["grown"]
+      }
     },
     "agents.orange.acts.fission": {
       "kind": "rule",
@@ -302,6 +310,7 @@
     "agents.orange.acts.strong": {
       "kind": "query",
       "selected": "fission",
+      "targets": ["room"],
       "function": "greater",
       "inputs": [
         {
@@ -311,29 +320,37 @@
           "literal": 2,
           "type": "real"
         }
-      ],
-      "targets": ["room"]
+      ]
     },
     "agents.orange.acts.room": {
       "kind": "select",
       "selected": "fission",
+      "targets": ["roomNeighbor", "roomAvailable"],
       "agent": "tile",
-      "space": "territory",
-      "targets": ["half", "child"],
-      "where": [
-        {
-          "function": "neighbor"
-        },
-        {
-          "function": "available"
-        }
-      ],
-      "cardinality": "one"
+      "space": "territory"
+    },
+    "agents.orange.acts.roomNeighbor": {
+      "kind": "query",
+      "selected": "room",
+      "targets": ["roomFound"],
+      "function": "neighbor"
+    },
+    "agents.orange.acts.roomAvailable": {
+      "kind": "query",
+      "selected": "room",
+      "targets": ["roomFound"],
+      "function": "available"
+    },
+    "agents.orange.acts.roomFound": {
+      "kind": "and",
+      "selected": "room",
+      "targets": ["half", "child"]
     },
     "agents.orange.acts.half": {
       "kind": "evaluate",
       "description": "Half of its energy, which parent and child each keep.",
       "selected": "fission",
+      "targets": ["keepHalf"],
       "function": "div",
       "inputs": [
         {
@@ -343,8 +360,7 @@
           "literal": 2,
           "type": "real"
         }
-      ],
-      "targets": ["keepHalf"]
+      ]
     },
     "agents.orange.acts.keepHalf": {
       "kind": "set",
@@ -357,11 +373,11 @@
     "agents.orange.acts.child": {
       "kind": "create",
       "selected": "room",
+      "targets": ["childEnergy", "childArrives"],
       "agent": "orange",
       "agentCount": {
         "literal": 1
-      },
-      "targets": ["childEnergy", "childArrives"]
+      }
     },
     "agents.orange.acts.childEnergy": {
       "kind": "set",
@@ -386,6 +402,7 @@
     "agents.orange.acts.spent": {
       "kind": "query",
       "selected": "death",
+      "targets": ["dies"],
       "function": "lesserorEqual",
       "inputs": [
         {
@@ -394,8 +411,7 @@
         {
           "constant": "zero"
         }
-      ],
-      "targets": ["dies"]
+      ]
     },
     "agents.orange.acts.dies": {
       "kind": "die",
@@ -413,6 +429,7 @@
     "agents.blue.acts.fedRed": {
       "kind": "evaluate",
       "selected": "consumeRed",
+      "targets": ["keepFedRed"],
       "function": "add",
       "inputs": [
         {
@@ -421,8 +438,7 @@
         {
           "evaluate": "eatenRed"
         }
-      ],
-      "targets": ["keepFedRed"]
+      ]
     },
     "agents.blue.acts.keepFedRed": {
       "kind": "set",
@@ -435,6 +451,7 @@
     "agents.blue.acts.fedOrange": {
       "kind": "evaluate",
       "selected": "consumeOrange",
+      "targets": ["keepFedOrange"],
       "function": "add",
       "inputs": [
         {
@@ -443,8 +460,7 @@
         {
           "evaluate": "eatenOrange"
         }
-      ],
-      "targets": ["keepFedOrange"]
+      ]
     },
     "agents.blue.acts.keepFedOrange": {
       "kind": "set",
@@ -457,6 +473,7 @@
     "agents.blue.acts.paid": {
       "kind": "evaluate",
       "selected": "leaveEnergy",
+      "targets": ["keepPaid"],
       "function": "sub",
       "inputs": [
         {
@@ -465,17 +482,16 @@
         {
           "attribute": "bionEnergyLeakage"
         }
-      ],
-      "targets": ["keepPaid"]
+      ]
     },
     "agents.blue.acts.keepPaid": {
       "kind": "set",
       "selected": "leaveEnergy",
+      "targets": ["grown"],
       "attribute": "blue.storedEnergy",
       "parameter": {
         "evaluate": "paid"
-      },
-      "targets": ["grown"]
+      }
     },
     "agents.blue.acts.fission": {
       "kind": "rule",
@@ -487,6 +503,7 @@
     "agents.blue.acts.strong": {
       "kind": "query",
       "selected": "fission",
+      "targets": ["room"],
       "function": "greater",
       "inputs": [
         {
@@ -496,29 +513,37 @@
           "literal": 2,
           "type": "real"
         }
-      ],
-      "targets": ["room"]
+      ]
     },
     "agents.blue.acts.room": {
       "kind": "select",
       "selected": "fission",
+      "targets": ["roomNeighbor", "roomAvailable"],
       "agent": "tile",
-      "space": "territory",
-      "targets": ["half", "child"],
-      "where": [
-        {
-          "function": "neighbor"
-        },
-        {
-          "function": "available"
-        }
-      ],
-      "cardinality": "one"
+      "space": "territory"
+    },
+    "agents.blue.acts.roomNeighbor": {
+      "kind": "query",
+      "selected": "room",
+      "targets": ["roomFound"],
+      "function": "neighbor"
+    },
+    "agents.blue.acts.roomAvailable": {
+      "kind": "query",
+      "selected": "room",
+      "targets": ["roomFound"],
+      "function": "available"
+    },
+    "agents.blue.acts.roomFound": {
+      "kind": "and",
+      "selected": "room",
+      "targets": ["half", "child"]
     },
     "agents.blue.acts.half": {
       "kind": "evaluate",
       "description": "Half of its energy, which parent and child each keep.",
       "selected": "fission",
+      "targets": ["keepHalf"],
       "function": "div",
       "inputs": [
         {
@@ -528,8 +553,7 @@
           "literal": 2,
           "type": "real"
         }
-      ],
-      "targets": ["keepHalf"]
+      ]
     },
     "agents.blue.acts.keepHalf": {
       "kind": "set",
@@ -542,11 +566,11 @@
     "agents.blue.acts.child": {
       "kind": "create",
       "selected": "room",
+      "targets": ["childEnergy", "childArrives"],
       "agent": "blue",
       "agentCount": {
         "literal": 1
-      },
-      "targets": ["childEnergy", "childArrives"]
+      }
     },
     "agents.blue.acts.childEnergy": {
       "kind": "set",
@@ -571,6 +595,7 @@
     "agents.blue.acts.spent": {
       "kind": "query",
       "selected": "death",
+      "targets": ["dies"],
       "function": "lesserorEqual",
       "inputs": [
         {
@@ -579,8 +604,7 @@
         {
           "constant": "zero"
         }
-      ],
-      "targets": ["dies"]
+      ]
     },
     "agents.blue.acts.dies": {
       "kind": "die",
@@ -625,105 +649,84 @@
     "agents.red.acts.keepLeftOrange": {
       "kind": "set",
       "selected": "underfootOrange",
+      "targets": ["fedOrange"],
       "attribute": "tile.orangeEnergy",
       "parameter": {
         "evaluate": "leftOrange"
-      },
-      "targets": ["fedOrange"]
+      }
     },
     "agents.red.acts.consumeBlue.description": "Eats up to the bion energy consumption of the blue energy on its tile, which the tile loses and the bion keeps.",
     "agents.red.acts.keepLeftBlue": {
       "kind": "set",
       "selected": "underfootBlue",
+      "targets": ["fedBlue"],
       "attribute": "tile.blueEnergy",
       "parameter": {
         "evaluate": "leftBlue"
-      },
-      "targets": ["fedBlue"]
+      }
     },
     "agents.red.acts.leaveEnergy.description": "Pays the leakage for living and leaves that energy of its own species on its tile, to a full tile of 1.",
-    "agents.red.acts.underfootLeave": {
-      "kind": "select",
-      "selected": "leaveEnergy",
-      "agent": "tile",
-      "space": "territory",
+    "agents.red.acts.underfootLeaveHere": {
+      "kind": "query",
+      "selected": "underfootLeave",
       "targets": ["paid"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.orange.acts.start.targets": ["startEnergy", "startSite"],
     "agents.orange.acts.consumeRed.description": "Eats up to the bion energy consumption of the red energy on its tile, which the tile loses and the bion keeps.",
     "agents.orange.acts.keepLeftRed": {
       "kind": "set",
       "selected": "underfootRed",
+      "targets": ["fedRed"],
       "attribute": "tile.redEnergy",
       "parameter": {
         "evaluate": "leftRed"
-      },
-      "targets": ["fedRed"]
+      }
     },
     "agents.orange.acts.consumeBlue.description": "Eats up to the bion energy consumption of the blue energy on its tile, which the tile loses and the bion keeps.",
     "agents.orange.acts.keepLeftBlue": {
       "kind": "set",
       "selected": "underfootBlue",
+      "targets": ["fedBlue"],
       "attribute": "tile.blueEnergy",
       "parameter": {
         "evaluate": "leftBlue"
-      },
-      "targets": ["fedBlue"]
+      }
     },
     "agents.orange.acts.leaveEnergy.description": "Pays the leakage for living and leaves that energy of its own species on its tile, to a full tile of 1.",
-    "agents.orange.acts.underfootLeave": {
-      "kind": "select",
-      "selected": "leaveEnergy",
-      "agent": "tile",
-      "space": "territory",
+    "agents.orange.acts.underfootLeaveHere": {
+      "kind": "query",
+      "selected": "underfootLeave",
       "targets": ["paid"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.blue.acts.start.targets": ["startEnergy", "startSite"],
     "agents.blue.acts.consumeRed.description": "Eats up to the bion energy consumption of the red energy on its tile, which the tile loses and the bion keeps.",
     "agents.blue.acts.keepLeftRed": {
       "kind": "set",
       "selected": "underfootRed",
+      "targets": ["fedRed"],
       "attribute": "tile.redEnergy",
       "parameter": {
         "evaluate": "leftRed"
-      },
-      "targets": ["fedRed"]
+      }
     },
     "agents.blue.acts.consumeOrange.description": "Eats up to the bion energy consumption of the orange energy on its tile, which the tile loses and the bion keeps.",
     "agents.blue.acts.keepLeftOrange": {
       "kind": "set",
       "selected": "underfootOrange",
+      "targets": ["fedOrange"],
       "attribute": "tile.orangeEnergy",
       "parameter": {
         "evaluate": "leftOrange"
-      },
-      "targets": ["fedOrange"]
+      }
     },
     "agents.blue.acts.leaveEnergy.description": "Pays the leakage for living and leaves that energy of its own species on its tile, to a full tile of 1.",
-    "agents.blue.acts.underfootLeave": {
-      "kind": "select",
-      "selected": "leaveEnergy",
-      "agent": "tile",
-      "space": "territory",
+    "agents.blue.acts.underfootLeaveHere": {
+      "kind": "query",
+      "selected": "underfootLeave",
       "targets": ["paid"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     }
   },
   "remove": [

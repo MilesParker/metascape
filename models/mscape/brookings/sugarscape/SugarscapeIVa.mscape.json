@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "sugarscapeIVa",
   "extends": "sugarscapeIV1",
   "label": "Sugarscape IV-a: Trade as in the book",
@@ -49,20 +49,32 @@
       "kind": "select",
       "description": "Each agent on a neighbouring cell, the four around the agent's own (findNeighborsOnHost), one after another. Kept legacy behaviour (the coded port's README, item 12): the legacy rule draws a random order of its neighbours (uniqueSeries) and then visits them in the order of the list, neighbors.get(i), which a select of all of them does too. A sample of four in place of the all would visit them in a random order.",
       "selected": "trade",
+      "targets": ["partnersNeighbor", "partnersAll"],
       "agent": "spiceAgent",
-      "space": "lattice",
-      "targets": ["bargain"],
-      "where": [
-        {
-          "function": "neighbor"
-        }
-      ],
-      "cardinality": "all"
+      "space": "lattice"
+    },
+    "agents.spiceAgent.acts.partnersNeighbor": {
+      "kind": "query",
+      "selected": "partners",
+      "targets": ["partnersFound"],
+      "function": "neighbor"
+    },
+    "agents.spiceAgent.acts.partnersAll": {
+      "kind": "query",
+      "selected": "partners",
+      "targets": ["partnersFound"],
+      "function": "all"
+    },
+    "agents.spiceAgent.acts.partnersFound": {
+      "kind": "and",
+      "selected": "partners",
+      "targets": ["bargain"]
     },
     "agents.spiceAgent.acts.bargain": {
       "kind": "evaluate",
       "description": "The bargain with this neighbour (the value method trade): one-unit trades at the geometric mean of the MRSs, worked out again from the holdings of the moment, for as long as the neighbour accepts. It reads both agents' stocks and metabolisms, and gives both agents' sugar and spice after it, the trades made and the sum of the logs of their prices.",
       "selected": "partners",
+      "targets": ["ownSugar", "ownSpice", "theirSugar", "theirSpice", "made", "logged"],
       "function": "trade",
       "inputs": [
         {
@@ -97,13 +109,13 @@
           "attribute": "spiceAgent.spiceMetabolism",
           "selected": "partners"
         }
-      ],
-      "targets": ["ownSugar", "ownSpice", "theirSugar", "theirSpice", "made", "logged"]
+      ]
     },
     "agents.spiceAgent.acts.ownSugar": {
       "kind": "evaluate",
       "description": "The agent's sugar after the bargain.",
       "selected": "partners",
+      "targets": ["setOwnSugar"],
       "function": "item",
       "inputs": [
         {
@@ -112,8 +124,7 @@
         {
           "literal": 0
         }
-      ],
-      "targets": ["setOwnSugar"]
+      ]
     },
     "agents.spiceAgent.acts.setOwnSugar": {
       "kind": "set",
@@ -127,6 +138,7 @@
       "kind": "evaluate",
       "description": "The agent's spice after it.",
       "selected": "partners",
+      "targets": ["setOwnSpice"],
       "function": "item",
       "inputs": [
         {
@@ -135,8 +147,7 @@
         {
           "literal": 1
         }
-      ],
-      "targets": ["setOwnSpice"]
+      ]
     },
     "agents.spiceAgent.acts.setOwnSpice": {
       "kind": "set",
@@ -150,6 +161,7 @@
       "kind": "evaluate",
       "description": "The partner's sugar after it.",
       "selected": "partners",
+      "targets": ["setTheirSugar"],
       "function": "item",
       "inputs": [
         {
@@ -158,8 +170,7 @@
         {
           "literal": 2
         }
-      ],
-      "targets": ["setTheirSugar"]
+      ]
     },
     "agents.spiceAgent.acts.setTheirSugar": {
       "kind": "set",
@@ -173,6 +184,7 @@
       "kind": "evaluate",
       "description": "The partner's spice after it.",
       "selected": "partners",
+      "targets": ["setTheirSpice"],
       "function": "item",
       "inputs": [
         {
@@ -181,8 +193,7 @@
         {
           "literal": 3
         }
-      ],
-      "targets": ["setTheirSpice"]
+      ]
     },
     "agents.spiceAgent.acts.setTheirSpice": {
       "kind": "set",
@@ -196,6 +207,7 @@
       "kind": "evaluate",
       "description": "How many trades the bargain made.",
       "selected": "partners",
+      "targets": ["tradesSoFar"],
       "function": "item",
       "inputs": [
         {
@@ -204,13 +216,13 @@
         {
           "literal": 4
         }
-      ],
-      "targets": ["tradesSoFar"]
+      ]
     },
     "agents.spiceAgent.acts.tradesSoFar": {
       "kind": "evaluate",
       "description": "The agent's trades this period, these included.",
       "selected": "partners",
+      "targets": ["countTrades"],
       "function": "add",
       "inputs": [
         {
@@ -220,8 +232,7 @@
         {
           "evaluate": "made"
         }
-      ],
-      "targets": ["countTrades"]
+      ]
     },
     "agents.spiceAgent.acts.countTrades": {
       "kind": "set",
@@ -235,6 +246,7 @@
       "kind": "evaluate",
       "description": "The sum of the log prices of those trades.",
       "selected": "partners",
+      "targets": ["pricesSoFar"],
       "function": "item",
       "inputs": [
         {
@@ -243,13 +255,13 @@
         {
           "literal": 5
         }
-      ],
-      "targets": ["pricesSoFar"]
+      ]
     },
     "agents.spiceAgent.acts.pricesSoFar": {
       "kind": "evaluate",
       "description": "The agent's log prices this period, these included.",
       "selected": "partners",
+      "targets": ["sumPrices"],
       "function": "add",
       "inputs": [
         {
@@ -259,8 +271,7 @@
         {
           "evaluate": "logged"
         }
-      ],
-      "targets": ["sumPrices"]
+      ]
     },
     "agents.spiceAgent.acts.sumPrices": {
       "kind": "set",

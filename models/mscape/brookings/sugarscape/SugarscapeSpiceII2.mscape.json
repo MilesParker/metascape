@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "sugarscapeSpiceII2",
   "extends": "sugarscapeSpiceII1",
   "label": "Sugarscape Spice II-2: Sugar and spice, unit growback",
@@ -9,18 +9,19 @@
       "kind": "evaluate",
       "description": "The cell's sugar plus one.",
       "selected": "growBack",
+      "targets": ["notMore"],
       "function": "increment",
       "inputs": [
         {
           "attribute": "spiceCell.sugar"
         }
-      ],
-      "targets": ["notMore"]
+      ]
     },
     "agents.spiceCell.acts.notMore": {
       "kind": "evaluate",
       "description": "That sugar, but not more than the capacity.",
       "selected": "growBack",
+      "targets": ["grown"],
       "function": "min",
       "inputs": [
         {
@@ -29,8 +30,7 @@
         {
           "attribute": "spiceCell.capacity"
         }
-      ],
-      "targets": ["grown"]
+      ]
     },
     "agents.spiceCell.acts.grown": {
       "kind": "set",

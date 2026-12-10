@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "coordinationGameStep4",
   "extends": "coordinationGameStep1",
   "label": "Coordination Game: Step 4",
@@ -46,6 +46,7 @@
     "agents.player.acts.reproduces": {
       "kind": "query",
       "selected": "metabolism",
+      "targets": ["restartCount", "forgotten", "doesNotReproduce"],
       "function": "equal",
       "inputs": [
         {
@@ -54,42 +55,49 @@
         {
           "attribute": "repScore"
         }
-      ],
-      "targets": ["restartCount", "forgotten", "doesNotReproduce"]
+      ]
     },
     "agents.player.acts.restartCount": {
       "kind": "set",
       "selected": "metabolism",
+      "targets": ["freeSite"],
       "attribute": "player.count",
       "parameter": {
         "literal": 0
-      },
-      "targets": ["freeSite"]
+      }
     },
     "agents.player.acts.freeSite": {
       "kind": "select",
       "selected": "metabolism",
+      "targets": ["freeSiteNeighbor", "freeSiteAvailable"],
       "agent": "site",
-      "space": "lattice",
-      "targets": ["baby"],
-      "where": [
-        {
-          "function": "neighbor"
-        },
-        {
-          "function": "available"
-        }
-      ],
-      "cardinality": "one"
+      "space": "lattice"
+    },
+    "agents.player.acts.freeSiteNeighbor": {
+      "kind": "query",
+      "selected": "freeSite",
+      "targets": ["freeSiteFound"],
+      "function": "neighbor"
+    },
+    "agents.player.acts.freeSiteAvailable": {
+      "kind": "query",
+      "selected": "freeSite",
+      "targets": ["freeSiteFound"],
+      "function": "available"
+    },
+    "agents.player.acts.freeSiteFound": {
+      "kind": "and",
+      "selected": "freeSite",
+      "targets": ["baby"]
     },
     "agents.player.acts.baby": {
       "kind": "create",
       "selected": "freeSite",
+      "targets": ["babyScore", "babyPayoff", "babyCount", "babyArrives", "parentBlue"],
       "agent": "player",
       "agentCount": {
         "literal": 1
-      },
-      "targets": ["babyScore", "babyPayoff", "babyCount", "babyArrives", "parentBlue"]
+      }
     },
     "agents.player.acts.babyScore": {
       "kind": "set",
@@ -126,6 +134,7 @@
     "agents.player.acts.parentBlue": {
       "kind": "query",
       "selected": "baby",
+      "targets": ["babyBlue"],
       "function": "equal",
       "inputs": [
         {
@@ -135,8 +144,7 @@
         {
           "option": "player.color.blue"
         }
-      ],
-      "targets": ["babyBlue"]
+      ]
     },
     "agents.player.acts.babyBlue": {
       "kind": "set",
@@ -151,6 +159,7 @@
       "label": "Forgotten",
       "description": "The last five scores with all but the latest set to 0: each times 0, but the latest times 1 (the mask `latestOnly`).",
       "selected": "metabolism",
+      "targets": ["forget"],
       "function": "mul",
       "inputs": [
         {
@@ -159,8 +168,7 @@
         {
           "attribute": "player.latestOnly"
         }
-      ],
-      "targets": ["forget"]
+      ]
     },
     "agents.player.acts.forget": {
       "kind": "set",
@@ -178,6 +186,7 @@
     "agents.player.acts.doingBadly": {
       "kind": "query",
       "selected": "metabolism",
+      "targets": ["playedEnough"],
       "function": "lesserorEqual",
       "inputs": [
         {
@@ -186,12 +195,12 @@
         {
           "attribute": "minDieScore"
         }
-      ],
-      "targets": ["playedEnough"]
+      ]
     },
     "agents.player.acts.playedEnough": {
       "kind": "query",
       "selected": "metabolism",
+      "targets": ["fails"],
       "function": "greaterorEqual",
       "inputs": [
         {
@@ -200,8 +209,7 @@
         {
           "attribute": "turnsToDie"
         }
-      ],
-      "targets": ["fails"]
+      ]
     },
     "agents.player.acts.dies": {
       "kind": "die",
@@ -228,6 +236,10 @@
     "agents.player.acts.counts",
     "agents.player.acts.enoughPlays",
     "agents.player.acts.betterOne",
+    "agents.player.acts.betterOneNeighbor",
+    "agents.player.acts.betterOneGreater",
+    "agents.player.acts.betterOneMaximize",
+    "agents.player.acts.betterOneFound",
     "agents.player.acts.copyColor"
   ]
 }

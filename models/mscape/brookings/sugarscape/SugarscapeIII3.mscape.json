@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "sugarscapeIII3",
   "extends": "sugarscapeIII2",
   "label": "Sugarscape III-3: Sexual reproduction and metabolism",
@@ -45,6 +45,7 @@
           "kind": "query",
           "description": "A sugar metabolism the legacy colour table has a colour for.",
           "selected": "look",
+          "targets": ["red", "pastTable"],
           "function": "lesserorEqual",
           "inputs": [
             {
@@ -54,12 +55,12 @@
               "literal": 4,
               "type": "integer"
             }
-          ],
-          "targets": ["red", "pastTable"]
+          ]
         },
         "red": {
           "kind": "evaluate",
           "selected": "look",
+          "targets": ["green"],
           "function": "item",
           "inputs": [
             {
@@ -68,12 +69,12 @@
             {
               "attribute": "sexualAgent.sugarMetabolism"
             }
-          ],
-          "targets": ["green"]
+          ]
         },
         "green": {
           "kind": "evaluate",
           "selected": "look",
+          "targets": ["blue"],
           "function": "item",
           "inputs": [
             {
@@ -82,12 +83,12 @@
             {
               "attribute": "sexualAgent.sugarMetabolism"
             }
-          ],
-          "targets": ["blue"]
+          ]
         },
         "blue": {
           "kind": "evaluate",
           "selected": "look",
+          "targets": ["colour"],
           "function": "item",
           "inputs": [
             {
@@ -96,12 +97,12 @@
             {
               "attribute": "sexualAgent.sugarMetabolism"
             }
-          ],
-          "targets": ["colour"]
+          ]
         },
         "colour": {
           "kind": "evaluate",
           "selected": "look",
+          "targets": ["circle"],
           "function": "colorRGB",
           "inputs": [
             {
@@ -113,8 +114,7 @@
             {
               "evaluate": "blue"
             }
-          ],
-          "targets": ["circle"]
+          ]
         },
         "pastTable": {
           "kind": "not",
@@ -125,14 +125,14 @@
         "white": {
           "kind": "evaluate",
           "selected": "look",
-          "function": "colorWhite",
-          "targets": ["circle"]
+          "targets": ["circle"],
+          "function": "colorWhite"
         },
         "circle": {
           "kind": "evaluate",
           "selected": "look",
-          "function": "shapeOval",
-          "targets": ["fill"]
+          "targets": ["fill"],
+          "function": "shapeOval"
         },
         "fill": {
           "kind": "evaluate",

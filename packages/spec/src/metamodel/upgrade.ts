@@ -16,6 +16,8 @@
 // What else it changes is said in the notes it returns.
 import type { Act, ActId, Cardinality, Choice, Input, Model, Term, Value } from './types';
 import { MODEL_SCHEMA_VERSION } from './types';
+import { flowEveryAct } from './upgrade-flows';
+import { upgradeActsToV4 } from './upgrade-v4';
 import { rewriteActs } from './upgrade-values';
 
 /** An act as schema version 2 had it: the fields this upgrade reads, and any others. */
@@ -752,20 +754,29 @@ export function flattenGroups(acts: Record<string, V2Act>): {
 
 /**
  * Upgrades the acts of one agent, scape or style from schema version 2 (with
- * no groups) to version 3: their form (`upgradeSelections`), then what they
- * compute (`rewriteActs`). Notes what changed beyond the form.
+ * no groups) to the present one: to version 3 their form
+ * (`upgradeSelections`), then what they compute (`rewriteActs`), then every
+ * act a step of a flow again (`flowEveryAct`), as in version 2; then to
+ * version 4 (`upgradeActsToV4`), whose selects and derives have their queries
+ * and gates in their flows again. Notes what changed beyond the form.
  */
 export function upgradeActs(
   acts: Record<ActId, V2Act>,
   where: string,
   notes: string[],
 ): Record<ActId, Act> {
-  return rewriteActs(upgradeSelections(acts, where, notes), where, notes) as Record<ActId, Act>;
+  const rewritten = rewriteActs(upgradeSelections(acts, where, notes), where, notes);
+  const v3 = flowEveryAct(rewritten as Record<ActId, Act>, where, notes);
+  return upgradeActsToV4(
+    v3 as unknown as Record<string, unknown>,
+    where,
+    notes,
+  ) as unknown as Record<ActId, Act>;
 }
 
 /**
  * Upgrades a whole model of schema version 2 (already parsed as JSON, and
- * resolved if it was an overlay) to version 3. Returns the model, not yet
+ * resolved if it was an overlay) to the present one. Returns the model, not yet
  * checked, and notes of what the upgrade changed beyond the form.
  */
 export function upgradeModel(source: Record<string, unknown>): {
@@ -800,7 +811,7 @@ export function upgradeModel(source: Record<string, unknown>): {
 }
 
 /**
- * Upgrades a model of schema version 2 to version 3 and gives it as a model,
+ * Upgrades a model of schema version 2 to the present one and gives it as a model,
  * not yet checked: the notes of what changed are dropped.
  */
 export function upgradedModel(source: Record<string, unknown>): Model {

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "sugarscapeII7",
   "extends": "sugarscapeII2",
   "label": "Sugarscape II-7: Seasons",
@@ -29,6 +29,7 @@
     "agents.sugarCell.acts.cycle": {
       "kind": "evaluate",
       "selected": "growBack",
+      "targets": ["phase"],
       "function": "mul",
       "inputs": [
         {
@@ -42,6 +43,7 @@
     "agents.sugarCell.acts.phase": {
       "kind": "evaluate",
       "selected": "growBack",
+      "targets": ["lateInCycle"],
       "function": "mod",
       "inputs": [
         {
@@ -60,6 +62,7 @@
     "agents.sugarCell.acts.lateInCycle": {
       "kind": "query",
       "selected": "growBack",
+      "targets": ["summerTop", "earlyInCycle"],
       "function": "greater",
       "inputs": [
         {
@@ -69,12 +72,12 @@
           "attribute": "seasonLength"
         }
       ],
-      "description": "In the second half of the cycle of two seasons.",
-      "targets": ["summerTop", "earlyInCycle"]
+      "description": "In the second half of the cycle of two seasons."
     },
     "agents.sugarCell.acts.nearTop": {
       "kind": "query",
       "selected": "growBack",
+      "targets": ["summerTop", "farBottom"],
       "function": "lesser",
       "inputs": [
         {
@@ -84,8 +87,7 @@
           "literal": 25
         }
       ],
-      "description": "In the top half of the lattice (rows above 25).",
-      "targets": ["summerTop", "farBottom"]
+      "description": "In the top half of the lattice (rows above 25)."
     },
     "agents.sugarCell.acts.summerTop": {
       "kind": "and",
@@ -132,6 +134,7 @@
     "agents.sugarCell.acts.unitCapped": {
       "kind": "evaluate",
       "selected": "growBack",
+      "targets": ["unitSet"],
       "function": "min",
       "inputs": [
         {
@@ -140,8 +143,7 @@
         {
           "attribute": "sugarCell.capacity"
         }
-      ],
-      "targets": ["unitSet"]
+      ]
     },
     "agents.sugarCell.acts.unitSet": {
       "kind": "set",
@@ -169,6 +171,7 @@
     "agents.sugarCell.acts.winterCapped": {
       "kind": "evaluate",
       "selected": "growBack",
+      "targets": ["winterSet"],
       "function": "min",
       "inputs": [
         {
@@ -177,8 +180,7 @@
         {
           "attribute": "sugarCell.capacity"
         }
-      ],
-      "targets": ["winterSet"]
+      ]
     },
     "agents.sugarCell.acts.winterSet": {
       "kind": "set",
@@ -191,7 +193,7 @@
   },
   "replace": {
     "agents.sugarCell.acts.growBack.description": "Sugar grows back one unit per period in the summer half of the landscape and slowly (the winter rate) in the winter half, the seasons alternating: with a season of fifty periods, periods 1 to 50 are winter in the top half (rows above the middle of the lattice) and summer in the rest, and the next fifty the other way about. Both the winter rate and the length of a season are read each period, so they can be changed while it runs.",
-    "agents.sugarCell.acts.growBack.targets": ["now", "seasonRow", "lateInCycle", "nearTop"]
+    "agents.sugarCell.acts.growBack.targets": ["now", "seasonRow", "cycle", "nearTop"]
   },
   "remove": [
     "agents.sugarCell.acts.oneMore",

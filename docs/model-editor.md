@@ -58,8 +58,8 @@ hidden.
 - **Every act shows its selection** (`selected`), so a reader can tell at a glance what it acts
   on. No line is drawn to the select.
 - **Evaluate results come in through fields.** A field naming an evaluate is the reference; no
-  line is drawn for it. An evaluate need not be upstream of the act that names it: its
-  expression stands wherever it is named.
+  line is drawn for it. The evaluate is upstream of the act that names it, in its flow (since
+  2026-12-09; see "Every act in a flow" at the end).
 
 ### Selection scopes
 
@@ -1038,3 +1038,54 @@ don't do that"; and to centring a block over what it fans out to, yes.
   one it makes (the rule, a select, a create) or the one it acts on. A select or create names itself
   on the line under its kind, in its colour; a click edits it. The room the layout kept for region
   boxes and their labels is gone. Supersedes D34's region for the rule's agent.
+
+# Every act in a flow: what was built
+
+Status: **built** (2026-12-09), on the owner's reversal in `docs/dataflow-review.md` ("Reversed
+(owner, 2026-12-09): every act is in a flow"). Replaces the parts of "Studio, built" there that hung
+named acts below their users.
+
+- **A tab draws its root's flows** (`tab.ts`, `layout.ts`). The acts are those its root reaches by
+  targets and by a select's `else`; every line goes down from the root. No act hangs below the act
+  that uses it, and no line goes up. Boids' Steer is one DAG: Steer, the boid's own velocity,
+  Crowding and what is worked out on each boid in it, Separation, Neighbours and theirs, Alignment
+  and Cohesion, and down to the sets of next heading and next velocity.
+- **What stays a reference** is shown as text in the field that names it, as every evaluate is: an
+  evaluate worked out on each candidate of a select's `where` or `by` (Boids' `flockGap`), and what
+  a derive's value names (`closestDistance`). Removing an act removes the references only it names
+  (`relations.ts`).
+- **A port on every act** but a derive, evaluates included; it adds any kind of act after it. An act
+  added after an evaluate uses it in its first value field: a set's value (on an attribute whose
+  type fits it), a query's or evaluate's first input. After an aggregate, the new act is on the
+  agent that made the select.
+- **New › Evaluate** in a value field's picker adds an evaluate (`add` of the field's value and 0)
+  just before the act in its flow, and puts it in the field. In a derive's value it is added
+  outside any flow. An act with no single act before it refuses, and says so.
+- **Checked** in `npm run dev` on Boids' Steer: the graph is one DAG from Steer down; a Set added
+  after Angle(Wanted) sets Heading from it; New › Evaluate on Minimum's second input puts
+  `Maximum speed + 0` into the flow above Minimum. Both were left as drafts.
+- **Not built.** A select's `where` terms are still text, not edited by pickers. The upgrade made
+  chains (`docs/dataflow-review.md`, departure 16); a modeller who wants side-by-side steps
+  reconnects them by hand.
+
+# Queries back: what was built
+
+Status: **built** (2026-12-09), on the owner's rulings in `docs/dataflow-review.md` ("Queries back",
+"Derives back to AMF's form"). Replaces "Every act in a flow" above where they differ.
+
+- **D39. Queries are blocks again.** A select's block names what it selects ("Boid in Flock");
+  each query after it is a block, take queries too (`All`, `Nearest`). (Reverses D37's take as a
+  field.)
+- **D40. The choice is marked once where the flow leaves the queries** (D14 again): one, all,
+  nearest, minimize, maximize, draw or sample, in the select's colour, on the line from the last
+  query or `and` of the region, with room kept for it in the gap below. A select with no queries
+  is marked on its own line out.
+- **D41. A derive has a flow and a port.** Its blocks are its flow; its value is the last evaluate
+  the flow reaches. New › Evaluate adds to the flow, in a derive as anywhere.
+- **Nothing stays a reference.** A tab shows every act its root reaches; the cardinality and `by`
+  pickers are gone.
+- **Checked** in `npm run dev`: Boids' Steer (Crowding and Neighbours, each Within and All into an
+  And, marked `all`); Ascape Boids' Alignment Rule, where `flock`'s Distance evaluate comes before
+  the query `Distance > 0`, then Within, Team and All meet in an And marked `all`; Epidemic's
+  Transmission, which reads as the example above (Neighbor, marked `one`, then Susceptible and the
+  draw); Boids' Derive nearest (Select Closest, Nearest, marked `nearest`, then Distance).

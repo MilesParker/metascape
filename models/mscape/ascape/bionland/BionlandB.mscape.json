@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "bionlandB",
   "extends": "bionlandA",
   "label": "Bionland: Step B",
@@ -15,15 +15,15 @@
     "agents.bion.acts.nextSite": {
       "kind": "select",
       "selected": "randomWalk",
+      "targets": ["nextSiteNeighbor"],
       "agent": "tile",
-      "space": "territory",
+      "space": "territory"
+    },
+    "agents.bion.acts.nextSiteNeighbor": {
+      "kind": "query",
+      "selected": "nextSite",
       "targets": ["step"],
-      "where": [
-        {
-          "function": "neighbor"
-        }
-      ],
-      "cardinality": "one"
+      "function": "neighbor"
     },
     "agents.bion.acts.step": {
       "kind": "move",

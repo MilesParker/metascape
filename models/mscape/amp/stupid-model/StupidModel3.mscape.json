@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "stupidModel3",
   "label": "StupidModel 3",
   "description": "As StupidModel 2, and every habitat also accumulates food by a draw in [0, 0.01) per period. Bugs neither eat nor look for food.",
@@ -77,15 +77,15 @@
           "kind": "select",
           "label": "RandomHabitat",
           "selected": "initialize",
+          "targets": ["randomHabitatAvailable"],
           "agent": "habitat",
-          "space": "grid2D",
+          "space": "grid2D"
+        },
+        "randomHabitatAvailable": {
+          "kind": "query",
+          "selected": "randomHabitat",
           "targets": ["movetoHabitatinGrid2D"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "function": "available"
         },
         "movetoHabitatinGrid2D": {
           "kind": "move",
@@ -104,24 +104,32 @@
           "kind": "select",
           "label": "NearbySpace",
           "selected": "randomMovement",
+          "targets": ["nearbySpaceAvailable", "nearbySpaceWithin"],
           "agent": "habitat",
-          "space": "grid2D",
-          "targets": ["movetoHabitatinGrid2DCopy"],
-          "where": [
+          "space": "grid2D"
+        },
+        "nearbySpaceAvailable": {
+          "kind": "query",
+          "selected": "nearbySpace",
+          "targets": ["nearbySpaceFound"],
+          "function": "available"
+        },
+        "nearbySpaceWithin": {
+          "kind": "query",
+          "selected": "nearbySpace",
+          "targets": ["nearbySpaceFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "available"
-            },
-            {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "bugVision",
-                  "selected": "randomMovement"
-                }
-              ]
+              "attribute": "bugVision",
+              "selected": "randomMovement"
             }
-          ],
-          "cardinality": "one"
+          ]
+        },
+        "nearbySpaceFound": {
+          "kind": "and",
+          "selected": "nearbySpace",
+          "targets": ["movetoHabitatinGrid2DCopy"]
         },
         "movetoHabitatinGrid2DCopy": {
           "kind": "move",
@@ -140,13 +148,13 @@
           "kind": "evaluate",
           "label": "Grow: Increment Size",
           "selected": "grow",
+          "targets": ["setSizeToGrowIncrementSize"],
           "function": "increment",
           "inputs": [
             {
               "attribute": "bug.size"
             }
-          ],
-          "targets": ["setSizeToGrowIncrementSize"]
+          ]
         },
         "setSizeToGrowIncrementSize": {
           "kind": "set",
@@ -175,6 +183,7 @@
               "kind": "evaluate",
               "label": "Bug Size Ratio",
               "selected": "bugRule",
+              "targets": ["bugSizeUnit"],
               "function": "div",
               "inputs": [
                 {
@@ -184,13 +193,13 @@
                   "literal": 10,
                   "type": "real"
                 }
-              ],
-              "targets": ["bugSizeUnit"]
+              ]
             },
             "bugSizeUnit": {
               "kind": "evaluate",
               "label": "Bug Size Unit",
               "selected": "bugRule",
+              "targets": ["invertBugSize"],
               "function": "min",
               "inputs": [
                 {
@@ -200,13 +209,13 @@
                   "literal": 1,
                   "type": "real"
                 }
-              ],
-              "targets": ["invertBugSize"]
+              ]
             },
             "bugRuleColorRGB_BugRuleMinimum_BugSizeRatioLiteral1pt0_Literal1pt0Literal1pt0_": {
               "kind": "evaluate",
               "label": "Bug Rule: Color RGB(Bug Rule: Minimum(Bug Size Ratio, Literal 1.0), Literal 1.0, Literal 1.0)",
               "selected": "bugRule",
+              "targets": ["bugRuleShapeOval"],
               "function": "colorRGB",
               "inputs": [
                 {
@@ -219,15 +228,14 @@
                 {
                   "evaluate": "invertBugSize"
                 }
-              ],
-              "targets": ["bugRuleShapeOval"]
+              ]
             },
             "bugRuleShapeOval": {
               "kind": "evaluate",
               "label": "Bug Rule: Shape Oval()",
               "selected": "bugRule",
-              "function": "shapeOval",
-              "targets": ["bugRuleGraphicFill"]
+              "targets": ["bugRuleGraphicFill"],
+              "function": "shapeOval"
             },
             "bugRuleGraphicFill": {
               "kind": "evaluate",
@@ -239,6 +247,9 @@
               "kind": "evaluate",
               "label": "Invert Bug Size",
               "selected": "bugRule",
+              "targets": [
+                "bugRuleColorRGB_BugRuleMinimum_BugSizeRatioLiteral1pt0_Literal1pt0Literal1pt0_"
+              ],
               "function": "sub",
               "inputs": [
                 {
@@ -247,9 +258,6 @@
                 {
                   "evaluate": "bugSizeUnit"
                 }
-              ],
-              "targets": [
-                "bugRuleColorRGB_BugRuleMinimum_BugSizeRatioLiteral1pt0_Literal1pt0Literal1pt0_"
               ]
             }
           }
@@ -286,6 +294,7 @@
           "kind": "evaluate",
           "label": "CalculateFoodProductionRate",
           "selected": "determindFoodProduction",
+          "targets": ["newFoodProductionValue"],
           "function": "randomInRange",
           "inputs": [
             {
@@ -294,13 +303,13 @@
             {
               "attribute": "habitat.maximumFoodProductionRate"
             }
-          ],
-          "targets": ["newFoodProductionValue"]
+          ]
         },
         "newFoodProductionValue": {
           "kind": "evaluate",
           "label": "NewFoodProductionValue",
           "selected": "determindFoodProduction",
+          "targets": ["setFoodAvailablity"],
           "function": "add",
           "inputs": [
             {
@@ -309,8 +318,7 @@
             {
               "evaluate": "calculateFoodProductionRate"
             }
-          ],
-          "targets": ["setFoodAvailablity"]
+          ]
         },
         "setFoodAvailablity": {
           "kind": "set",
@@ -339,15 +347,15 @@
               "kind": "evaluate",
               "label": "Habitat Rule: Color Black()",
               "selected": "habitatRule",
-              "function": "colorBlack",
-              "targets": ["habitatRuleShapeRectangle"]
+              "targets": ["habitatRuleShapeRectangle"],
+              "function": "colorBlack"
             },
             "habitatRuleShapeRectangle": {
               "kind": "evaluate",
               "label": "Habitat Rule: Shape Rectangle()",
               "selected": "habitatRule",
-              "function": "shapeRectangle",
-              "targets": ["habitatRuleGraphicFill"]
+              "targets": ["habitatRuleGraphicFill"],
+              "function": "shapeRectangle"
             },
             "habitatRuleGraphicFill": {
               "kind": "evaluate",

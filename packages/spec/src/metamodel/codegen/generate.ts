@@ -13,20 +13,21 @@
 //   interpreter fires it once for each arrival.
 // - The tests of a select's candidates are written out as one expression, in
 //   the order of its `where` and with the interpreter's short cuts.
-// - A select that stands on its own, worked out where it is named (by an
-//   aggregate, or a value read from it), is written out there, as a function
-//   called in place.
+// - A select that stands on its own, worked out where it is named (on each
+//   candidate of another select, or in a derive's value), is written out
+//   there, as a function called in place. A select its aggregates gather is
+//   searched by each of them, where the flow reaches it.
 //
 // A root act whose flow uses what is not generated yet is left to the
 // interpreter, and the reason kept (`Behaviour.interpretedBecause`).
 import type { Agent } from '@metascape/engine';
-import type { AggregateRows, Datum, SpatialTerm } from '../functions';
+import type { AggregateRows, Datum, FunctionImplementation, SpatialTerm } from '../functions';
 import type { Behaviour, Node, Unit } from '../flows';
 import { coreFunctions, isVectorType, LAZY_FUNCTIONS } from '../functions';
 import type { FlowTerm } from '../flow-graph';
 import type { AgentInfo, AttributeInfo, ScapeInfo, SpaceInfo } from '../model-index';
 import type { RunState } from '../runtime';
-import type { ActId, Input, SelectAct, Value } from '../types';
+import type { ActId, CompiledSelect, Input, Value } from '../types';
 import {
   boolean,
   code,
@@ -169,7 +170,7 @@ ${this.#declarations(scope)}${body}}
   derive(node: Node, fn: Code): Code {
     const act = node.act as Extract<FlowAct, { kind: 'derive' }>;
     const scope = this.#scope(undefined, 'root', node.id, code`Self`);
-    const value = this.#input(act.value, node.id, scope);
+    const value = this.#input(act.value!, node.id, scope);
     return code`function ${fn}(Self, S) {
   const R = Self.random;
 ${this.#declarations(scope)}return ${value};
@@ -286,6 +287,8 @@ ${this.#declarations(scope)}return ${value};
     }
     switch (node.role) {
       case 'select':
+        // A select its aggregates gather: they search it, and the flow goes on from them, here.
+        if (node.gathers.length > 0) return this.#units(node.units, scope);
         return this.#select(node, scope);
       case 'create':
         return this.#create(node, scope);
@@ -437,8 +440,8 @@ ${this.#declarations(scope)}return ${value};
     const core =
       named?.kind === 'aggregate' && entry.impl === named.ofVector
         ? entry.impl
-        : named?.kind !== 'spatial' &&
-            named?.ofVector2D !== undefined &&
+        : (named?.kind === 'value' || named?.kind === 'aggregate') &&
+            named.ofVector2D !== undefined &&
             entry.impl === named.ofVector2D
           ? entry.impl
           : named;
@@ -459,8 +462,8 @@ ${this.#declarations(scope)}return ${value};
     const pure = isCore
       ? template
         ? !template.random
-        : PURE_IMPLEMENTATIONS.has(site.function) || entry.impl.pure === true
-      : entry.impl.pure === true;
+        : PURE_IMPLEMENTATIONS.has(site.function) || isPure(entry.impl)
+      : isPure(entry.impl);
     if (scope.kind === 'candidate' && !pure) {
       throw new NotGenerated(
         `a selection tests its candidates with \`${site.function}\`, which is not pure`,
@@ -659,7 +662,7 @@ ${each}}
    */
   #search(node: Node, scope: Scope, chosen: Code): Code {
     const selection = node.selection!;
-    const act = node.act as SelectAct;
+    const act = node.act as CompiledSelect;
     const s = this.emitter.constant(selection, 'e', node.id);
     const origin = this.#local('O');
     const space = this.#local('Sp');
@@ -937,3 +940,8 @@ ${after()}}
 
 /** The text of generated code, for tests. */
 export { textOf };
+
+/** Whether a function's implementation says it is pure. */
+function isPure(impl: FunctionImplementation): boolean {
+  return impl.kind === 'value' && impl.pure === true;
+}

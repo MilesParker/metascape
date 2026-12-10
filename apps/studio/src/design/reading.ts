@@ -3,15 +3,7 @@
 // How an act reads in the graph: its fields in reading order, as code would
 // put them (`Status ← Exposed`, `Transmission Draw < Contact Transmission
 // Probability`), each naming the element it refers to.
-import {
-  cardinalityOf,
-  choiceOf,
-  type CardinalityKind,
-  type ChoiceKind,
-  type FlowNode,
-  type Input,
-  type Value,
-} from '@metascape/spec';
+import type { FlowNode, Input, Value } from '@metascape/spec';
 import {
   actKey,
   agentKey,
@@ -39,15 +31,7 @@ export type FieldType =
 
 /** What a field holds, which decides the values offered for it. */
 export type SlotRole =
-  | 'attribute'
-  | 'value'
-  | 'function'
-  | 'agent'
-  | 'space'
-  | 'selection'
-  | 'cardinality'
-  | 'by'
-  | 'label';
+  'attribute' | 'value' | 'function' | 'agent' | 'space' | 'selection' | 'label';
 
 /** Where a field is in its act: the act's field (and the item of a list), and what fits there. */
 export interface Slot {
@@ -57,22 +41,6 @@ export interface Slot {
 }
 
 const slot = (field: string, role: SlotRole, index?: number): Slot => ({ field, role, index });
-
-/** What a select's `cardinality` says, as its field's tooltip. */
-export const CARDINALITY_TITLES: Readonly<Record<CardinalityKind, string>> = {
-  one: 'Cardinality · one agent of the set',
-  all: 'Cardinality · every agent of the set',
-  draw: 'Cardinality · a number of draws from the set, with replacement',
-  sample: 'Cardinality · a number of different agents of the set',
-};
-
-/** What a select's `by` says, as its field's tooltip; `random` when it has none. */
-export const BY_TITLES: Readonly<Record<ChoiceKind | 'random', string>> = {
-  random: 'By · at random',
-  nearest: 'By · the nearest agent of the set',
-  minimize: 'By · the agent of the set with the least value',
-  maximize: 'By · the agent of the set with the greatest value',
-};
 
 export type Token =
   | {
@@ -190,14 +158,6 @@ function noteFor(
   const extra = wordsOf(label).filter((word) => !STOP.has(word) && !said.has(stem(word)));
   return extra.length > 0 ? label : undefined;
 }
-
-/** The tokens, as read only: none placed at a slot of the act. */
-const fixed = (tokens: readonly Token[]): Token[] =>
-  tokens.map((token) =>
-    (token.kind === 'field' || token.kind === 'symbol') && token.slot !== undefined
-      ? { ...token, slot: undefined }
-      : token,
-  );
 
 /** The tokens, with the fields (and operators) among them placed at a slot of the act. */
 const at = (where: Slot | undefined, tokens: readonly Token[]): Token[] =>
@@ -468,13 +428,6 @@ export class ActReader {
           word('in');
           push(...space('space', act.space));
         }
-        // A derive's value, worked out on the agent the attribute is of, on a line of its own.
-        if (act.kind === 'derive')
-          push(
-            { kind: 'break', text: '' },
-            { kind: 'symbol', text: '=' },
-            ...value('value', act.value),
-          );
         if (act.kind === 'schedule') {
           if (act.start !== undefined) word(`from ${act.start}`);
           if (act.interval !== undefined) word(`every ${act.interval}`);
@@ -486,61 +439,12 @@ export class ActReader {
         noteChecked = false;
         // A select is named in its block, in its colour.
         note = labelOf(act, node.id);
-        // How many of the set flow on, and with one which, first: "one at random Individual in City".
-        const option = (text: string, title: string): Token => ({
-          kind: 'field',
-          type: 'option',
-          text,
-          element: undefined,
-          selection: undefined,
-          of: undefined,
-          title,
-        });
-        // How many draws or samples, and the value the choice ranks by, follow their kinds.
-        const { kind: cardinality, count } = cardinalityOf(act.cardinality ?? 'one');
-        push(
-          ...at(slot('cardinality', 'cardinality'), [
-            option(cardinality, CARDINALITY_TITLES[cardinality]),
-          ]),
-        );
-        if (count !== undefined)
-          push({ kind: 'symbol', text: '(' }, ...fixed(this.#value(count, selected, root)), {
-            kind: 'symbol',
-            text: ')',
-          });
-        if (cardinality === 'one') {
-          const by = choiceOf(act.by);
-          push(
-            ...at(slot('by', 'by'), [
-              option(by.kind ?? 'at random', BY_TITLES[by.kind ?? 'random']),
-            ]),
-          );
-          // Worked out on each agent of the set.
-          if (by.value !== undefined)
-            push({ kind: 'symbol', text: '(' }, ...fixed(this.#value(by.value, node.id, root)), {
-              kind: 'symbol',
-              text: ')',
-            });
-        }
+        // What it selects; its queries, and which of the set flow on, follow it in its flow.
         if (act.agent) push(...agent('agent', act.agent));
         else word('location');
         if (act.space) {
           word('in');
           push(...space('space', act.space));
-        }
-        // Each term of its `where` on a line of its own, tested on each agent of the set, in order.
-        (act.where ?? []).forEach((term, i) => {
-          push({ kind: 'break', text: '' });
-          word(i === 0 ? 'where' : 'and');
-          push(...fixed(this.#call(term.function, term.inputs ?? [], node.id, root)));
-        });
-        if (act.else !== undefined && act.else.length > 0) {
-          push({ kind: 'break', text: '' });
-          word('else');
-          act.else.forEach((id, i) => {
-            if (i > 0) push({ kind: 'symbol', text: ',' });
-            push(this.#actRef('act', id, 'Else'));
-          });
         }
         break;
       }

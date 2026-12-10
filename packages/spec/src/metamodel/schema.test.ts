@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { stupidModel1 } from './examples/stupid-model-1';
 import { ModelFormatError, modelJsonSchema, parseModel } from './schema';
-import type { Act, Model, SelectAct } from './types';
+import type { Act, Model } from './types';
 
 /** One act of every kind, with every optional field, to show the schema accepts all the types allow. */
 const everyAct: Record<string, Act> = {
@@ -18,7 +18,7 @@ const everyAct: Record<string, Act> = {
   build: { kind: 'build' },
   initialize: { kind: 'initialize' },
   watch: { kind: 'watch', attribute: 'cell.heat' },
-  derive: { kind: 'derive', attribute: 'cell.heat', value: { literal: 1, type: 'real' } },
+  derive: { kind: 'derive', attribute: 'cell.heat', targets: ['evaluate'] },
   diffuse: {
     kind: 'diffuse',
     diffused: 'cell.heat',
@@ -31,11 +31,7 @@ const everyAct: Record<string, Act> = {
     selected: 'rule',
     agent: 'cell',
     space: 'grid',
-    where: [{ function: 'within', inputs: [{ attribute: 'rate', selected: 'rule' }] }],
-    cardinality: 'one',
-    by: { maximize: { attribute: 'cell.heat' } },
-    includeSelf: true,
-    else: ['die'],
+    targets: ['query'],
   },
   create: {
     kind: 'create',
@@ -97,7 +93,7 @@ const everyAct: Record<string, Act> = {
 };
 
 const everything: Model = {
-  schemaVersion: 3,
+  schemaVersion: 4,
   id: 'm',
   language: 'typescript',
   label: 'M',
@@ -206,7 +202,7 @@ describe('parseModel', () => {
 
   it('reads a literal type only from the attribute types', () => {
     const model = JSON.parse(JSON.stringify(stupidModel1)) as Model;
-    Object.assign((model.agents!.bug!.acts!.nearbySpace as SelectAct).where![1]!, {
+    Object.assign(model.agents!.bug!.acts!.nearbySpaceWithin!, {
       inputs: [{ literal: 1, type: 'numeric' }],
     });
     expect(() => parseModel(model)).toThrow(ModelFormatError);

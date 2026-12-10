@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "life",
   "label": "Game of Life",
   "description": "John Conway's Game of Life (Martin Gardner, Scientific American, October 1970): a two-dimensional cellular automaton in which a live cell survives with two or three live neighbors and a dead cell comes alive with exactly three. Simple local rules produce oscillators, gliders that travel across the lattice and long-lived chaotic growth, and it is the standard demonstration of emergence in agent-based systems. Updating is synchronous: every cell counts its live neighbours (the Count rule) before any cell changes (the Update rule). The lattice is periodic unless its Periodic parameter is off; the start is a random soup or a known pattern in the middle. Departures from the coded model this was written from: the pattern parameter's option is rPentomino, not r-pentomino, since option IDs have no hyphen; and the width, the height and Periodic are parameters of the lattice.",
@@ -46,6 +46,7 @@
       "label": "Pattern column",
       "description": "The column of the pattern's top left corner: half the width, rounded down, less one (so a pattern of three cells across is centred). The pattern's cells are placed relative to it.",
       "selected": "setUp",
+      "targets": ["originXLess"],
       "function": "div",
       "inputs": [
         {
@@ -54,25 +55,25 @@
         {
           "literal": 2
         }
-      ],
-      "targets": ["originXLess"]
+      ]
     },
     "originXLess": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["originY"],
       "function": "decrement",
       "inputs": [
         {
           "evaluate": "originX"
         }
-      ],
-      "targets": ["originY"]
+      ]
     },
     "originY": {
       "kind": "evaluate",
       "label": "Pattern row",
       "description": "The row of the pattern's top left corner: half the height, rounded down, less one.",
       "selected": "setUp",
+      "targets": ["originYLess"],
       "function": "div",
       "inputs": [
         {
@@ -81,23 +82,23 @@
         {
           "literal": 2
         }
-      ],
-      "targets": ["originYLess"]
+      ]
     },
     "originYLess": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["is_glider", "is_blinker", "is_rPentomino"],
       "function": "decrement",
       "inputs": [
         {
           "evaluate": "originY"
         }
-      ],
-      "targets": ["is_glider", "is_blinker", "is_rPentomino"]
+      ]
     },
     "is_glider": {
       "kind": "query",
       "selected": "setUp",
+      "targets": ["glider_x0"],
       "function": "equal",
       "inputs": [
         {
@@ -107,12 +108,12 @@
           "option": "pattern.glider"
         }
       ],
-      "description": "Whether the starting pattern is the glider. Its cells, as offsets (column, row) from the pattern's corner: (1, 0), (2, 1), (0, 2), (1, 2), (2, 2).",
-      "targets": ["glider_x0"]
+      "description": "Whether the starting pattern is the glider. Its cells, as offsets (column, row) from the pattern's corner: (1, 0), (2, 1), (0, 2), (1, 2), (2, 2)."
     },
     "glider_x0": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["glider_y0"],
       "function": "add",
       "inputs": [
         {
@@ -121,12 +122,12 @@
         {
           "literal": 1
         }
-      ],
-      "targets": ["glider_y0"]
+      ]
     },
     "glider_y0": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["glider_cell0"],
       "function": "add",
       "inputs": [
         {
@@ -135,42 +136,42 @@
         {
           "literal": 0
         }
-      ],
-      "targets": ["glider_cell0"]
+      ]
     },
     "glider_cell0": {
       "kind": "select",
       "selected": "setUp",
+      "targets": ["glider_cell0Location2D"],
       "agent": "cell",
-      "space": "world",
+      "space": "world"
+    },
+    "glider_cell0Location2D": {
+      "kind": "query",
+      "selected": "glider_cell0",
       "targets": ["glider_live0"],
-      "where": [
+      "function": "location2D",
+      "inputs": [
         {
-          "function": "location2D",
-          "inputs": [
-            {
-              "evaluate": "glider_x0"
-            },
-            {
-              "evaluate": "glider_y0"
-            }
-          ]
+          "evaluate": "glider_x0"
+        },
+        {
+          "evaluate": "glider_y0"
         }
-      ],
-      "cardinality": "one"
+      ]
     },
     "glider_live0": {
       "kind": "set",
       "selected": "glider_cell0",
+      "targets": ["glider_x1"],
       "attribute": "cell.on",
       "parameter": {
         "constant": "true"
-      },
-      "targets": ["glider_x1"]
+      }
     },
     "glider_x1": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["glider_y1"],
       "function": "add",
       "inputs": [
         {
@@ -179,12 +180,12 @@
         {
           "literal": 2
         }
-      ],
-      "targets": ["glider_y1"]
+      ]
     },
     "glider_y1": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["glider_cell1"],
       "function": "add",
       "inputs": [
         {
@@ -193,42 +194,42 @@
         {
           "literal": 1
         }
-      ],
-      "targets": ["glider_cell1"]
+      ]
     },
     "glider_cell1": {
       "kind": "select",
       "selected": "setUp",
+      "targets": ["glider_cell1Location2D"],
       "agent": "cell",
-      "space": "world",
+      "space": "world"
+    },
+    "glider_cell1Location2D": {
+      "kind": "query",
+      "selected": "glider_cell1",
       "targets": ["glider_live1"],
-      "where": [
+      "function": "location2D",
+      "inputs": [
         {
-          "function": "location2D",
-          "inputs": [
-            {
-              "evaluate": "glider_x1"
-            },
-            {
-              "evaluate": "glider_y1"
-            }
-          ]
+          "evaluate": "glider_x1"
+        },
+        {
+          "evaluate": "glider_y1"
         }
-      ],
-      "cardinality": "one"
+      ]
     },
     "glider_live1": {
       "kind": "set",
       "selected": "glider_cell1",
+      "targets": ["glider_x2"],
       "attribute": "cell.on",
       "parameter": {
         "constant": "true"
-      },
-      "targets": ["glider_x2"]
+      }
     },
     "glider_x2": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["glider_y2"],
       "function": "add",
       "inputs": [
         {
@@ -237,12 +238,12 @@
         {
           "literal": 0
         }
-      ],
-      "targets": ["glider_y2"]
+      ]
     },
     "glider_y2": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["glider_cell2"],
       "function": "add",
       "inputs": [
         {
@@ -251,42 +252,42 @@
         {
           "literal": 2
         }
-      ],
-      "targets": ["glider_cell2"]
+      ]
     },
     "glider_cell2": {
       "kind": "select",
       "selected": "setUp",
+      "targets": ["glider_cell2Location2D"],
       "agent": "cell",
-      "space": "world",
+      "space": "world"
+    },
+    "glider_cell2Location2D": {
+      "kind": "query",
+      "selected": "glider_cell2",
       "targets": ["glider_live2"],
-      "where": [
+      "function": "location2D",
+      "inputs": [
         {
-          "function": "location2D",
-          "inputs": [
-            {
-              "evaluate": "glider_x2"
-            },
-            {
-              "evaluate": "glider_y2"
-            }
-          ]
+          "evaluate": "glider_x2"
+        },
+        {
+          "evaluate": "glider_y2"
         }
-      ],
-      "cardinality": "one"
+      ]
     },
     "glider_live2": {
       "kind": "set",
       "selected": "glider_cell2",
+      "targets": ["glider_x3"],
       "attribute": "cell.on",
       "parameter": {
         "constant": "true"
-      },
-      "targets": ["glider_x3"]
+      }
     },
     "glider_x3": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["glider_y3"],
       "function": "add",
       "inputs": [
         {
@@ -295,12 +296,12 @@
         {
           "literal": 1
         }
-      ],
-      "targets": ["glider_y3"]
+      ]
     },
     "glider_y3": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["glider_cell3"],
       "function": "add",
       "inputs": [
         {
@@ -309,42 +310,42 @@
         {
           "literal": 2
         }
-      ],
-      "targets": ["glider_cell3"]
+      ]
     },
     "glider_cell3": {
       "kind": "select",
       "selected": "setUp",
+      "targets": ["glider_cell3Location2D"],
       "agent": "cell",
-      "space": "world",
+      "space": "world"
+    },
+    "glider_cell3Location2D": {
+      "kind": "query",
+      "selected": "glider_cell3",
       "targets": ["glider_live3"],
-      "where": [
+      "function": "location2D",
+      "inputs": [
         {
-          "function": "location2D",
-          "inputs": [
-            {
-              "evaluate": "glider_x3"
-            },
-            {
-              "evaluate": "glider_y3"
-            }
-          ]
+          "evaluate": "glider_x3"
+        },
+        {
+          "evaluate": "glider_y3"
         }
-      ],
-      "cardinality": "one"
+      ]
     },
     "glider_live3": {
       "kind": "set",
       "selected": "glider_cell3",
+      "targets": ["glider_x4"],
       "attribute": "cell.on",
       "parameter": {
         "constant": "true"
-      },
-      "targets": ["glider_x4"]
+      }
     },
     "glider_x4": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["glider_y4"],
       "function": "add",
       "inputs": [
         {
@@ -353,12 +354,12 @@
         {
           "literal": 2
         }
-      ],
-      "targets": ["glider_y4"]
+      ]
     },
     "glider_y4": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["glider_cell4"],
       "function": "add",
       "inputs": [
         {
@@ -367,29 +368,28 @@
         {
           "literal": 2
         }
-      ],
-      "targets": ["glider_cell4"]
+      ]
     },
     "glider_cell4": {
       "kind": "select",
       "selected": "setUp",
+      "targets": ["glider_cell4Location2D"],
       "agent": "cell",
-      "space": "world",
+      "space": "world"
+    },
+    "glider_cell4Location2D": {
+      "kind": "query",
+      "selected": "glider_cell4",
       "targets": ["glider_live4"],
-      "where": [
+      "function": "location2D",
+      "inputs": [
         {
-          "function": "location2D",
-          "inputs": [
-            {
-              "evaluate": "glider_x4"
-            },
-            {
-              "evaluate": "glider_y4"
-            }
-          ]
+          "evaluate": "glider_x4"
+        },
+        {
+          "evaluate": "glider_y4"
         }
-      ],
-      "cardinality": "one"
+      ]
     },
     "glider_live4": {
       "kind": "set",
@@ -402,6 +402,7 @@
     "is_blinker": {
       "kind": "query",
       "selected": "setUp",
+      "targets": ["blinker_x0"],
       "function": "equal",
       "inputs": [
         {
@@ -411,12 +412,12 @@
           "option": "pattern.blinker"
         }
       ],
-      "description": "Whether the starting pattern is the blinker. Its cells, as offsets (column, row) from the pattern's corner: (0, 0), (1, 0), (2, 0).",
-      "targets": ["blinker_x0"]
+      "description": "Whether the starting pattern is the blinker. Its cells, as offsets (column, row) from the pattern's corner: (0, 0), (1, 0), (2, 0)."
     },
     "blinker_x0": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["blinker_y0"],
       "function": "add",
       "inputs": [
         {
@@ -425,12 +426,12 @@
         {
           "literal": 0
         }
-      ],
-      "targets": ["blinker_y0"]
+      ]
     },
     "blinker_y0": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["blinker_cell0"],
       "function": "add",
       "inputs": [
         {
@@ -439,42 +440,42 @@
         {
           "literal": 0
         }
-      ],
-      "targets": ["blinker_cell0"]
+      ]
     },
     "blinker_cell0": {
       "kind": "select",
       "selected": "setUp",
+      "targets": ["blinker_cell0Location2D"],
       "agent": "cell",
-      "space": "world",
+      "space": "world"
+    },
+    "blinker_cell0Location2D": {
+      "kind": "query",
+      "selected": "blinker_cell0",
       "targets": ["blinker_live0"],
-      "where": [
+      "function": "location2D",
+      "inputs": [
         {
-          "function": "location2D",
-          "inputs": [
-            {
-              "evaluate": "blinker_x0"
-            },
-            {
-              "evaluate": "blinker_y0"
-            }
-          ]
+          "evaluate": "blinker_x0"
+        },
+        {
+          "evaluate": "blinker_y0"
         }
-      ],
-      "cardinality": "one"
+      ]
     },
     "blinker_live0": {
       "kind": "set",
       "selected": "blinker_cell0",
+      "targets": ["blinker_x1"],
       "attribute": "cell.on",
       "parameter": {
         "constant": "true"
-      },
-      "targets": ["blinker_x1"]
+      }
     },
     "blinker_x1": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["blinker_y1"],
       "function": "add",
       "inputs": [
         {
@@ -483,12 +484,12 @@
         {
           "literal": 1
         }
-      ],
-      "targets": ["blinker_y1"]
+      ]
     },
     "blinker_y1": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["blinker_cell1"],
       "function": "add",
       "inputs": [
         {
@@ -497,42 +498,42 @@
         {
           "literal": 0
         }
-      ],
-      "targets": ["blinker_cell1"]
+      ]
     },
     "blinker_cell1": {
       "kind": "select",
       "selected": "setUp",
+      "targets": ["blinker_cell1Location2D"],
       "agent": "cell",
-      "space": "world",
+      "space": "world"
+    },
+    "blinker_cell1Location2D": {
+      "kind": "query",
+      "selected": "blinker_cell1",
       "targets": ["blinker_live1"],
-      "where": [
+      "function": "location2D",
+      "inputs": [
         {
-          "function": "location2D",
-          "inputs": [
-            {
-              "evaluate": "blinker_x1"
-            },
-            {
-              "evaluate": "blinker_y1"
-            }
-          ]
+          "evaluate": "blinker_x1"
+        },
+        {
+          "evaluate": "blinker_y1"
         }
-      ],
-      "cardinality": "one"
+      ]
     },
     "blinker_live1": {
       "kind": "set",
       "selected": "blinker_cell1",
+      "targets": ["blinker_x2"],
       "attribute": "cell.on",
       "parameter": {
         "constant": "true"
-      },
-      "targets": ["blinker_x2"]
+      }
     },
     "blinker_x2": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["blinker_y2"],
       "function": "add",
       "inputs": [
         {
@@ -541,12 +542,12 @@
         {
           "literal": 2
         }
-      ],
-      "targets": ["blinker_y2"]
+      ]
     },
     "blinker_y2": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["blinker_cell2"],
       "function": "add",
       "inputs": [
         {
@@ -555,29 +556,28 @@
         {
           "literal": 0
         }
-      ],
-      "targets": ["blinker_cell2"]
+      ]
     },
     "blinker_cell2": {
       "kind": "select",
       "selected": "setUp",
+      "targets": ["blinker_cell2Location2D"],
       "agent": "cell",
-      "space": "world",
+      "space": "world"
+    },
+    "blinker_cell2Location2D": {
+      "kind": "query",
+      "selected": "blinker_cell2",
       "targets": ["blinker_live2"],
-      "where": [
+      "function": "location2D",
+      "inputs": [
         {
-          "function": "location2D",
-          "inputs": [
-            {
-              "evaluate": "blinker_x2"
-            },
-            {
-              "evaluate": "blinker_y2"
-            }
-          ]
+          "evaluate": "blinker_x2"
+        },
+        {
+          "evaluate": "blinker_y2"
         }
-      ],
-      "cardinality": "one"
+      ]
     },
     "blinker_live2": {
       "kind": "set",
@@ -590,6 +590,7 @@
     "is_rPentomino": {
       "kind": "query",
       "selected": "setUp",
+      "targets": ["rPentomino_x0"],
       "function": "equal",
       "inputs": [
         {
@@ -599,12 +600,12 @@
           "option": "pattern.rPentomino"
         }
       ],
-      "description": "Whether the starting pattern is the r-pentomino. Its cells, as offsets (column, row) from the pattern's corner: (1, 0), (2, 0), (0, 1), (1, 1), (1, 2).",
-      "targets": ["rPentomino_x0"]
+      "description": "Whether the starting pattern is the r-pentomino. Its cells, as offsets (column, row) from the pattern's corner: (1, 0), (2, 0), (0, 1), (1, 1), (1, 2)."
     },
     "rPentomino_x0": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["rPentomino_y0"],
       "function": "add",
       "inputs": [
         {
@@ -613,12 +614,12 @@
         {
           "literal": 1
         }
-      ],
-      "targets": ["rPentomino_y0"]
+      ]
     },
     "rPentomino_y0": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["rPentomino_cell0"],
       "function": "add",
       "inputs": [
         {
@@ -627,42 +628,42 @@
         {
           "literal": 0
         }
-      ],
-      "targets": ["rPentomino_cell0"]
+      ]
     },
     "rPentomino_cell0": {
       "kind": "select",
       "selected": "setUp",
+      "targets": ["rPentomino_cell0Location2D"],
       "agent": "cell",
-      "space": "world",
+      "space": "world"
+    },
+    "rPentomino_cell0Location2D": {
+      "kind": "query",
+      "selected": "rPentomino_cell0",
       "targets": ["rPentomino_live0"],
-      "where": [
+      "function": "location2D",
+      "inputs": [
         {
-          "function": "location2D",
-          "inputs": [
-            {
-              "evaluate": "rPentomino_x0"
-            },
-            {
-              "evaluate": "rPentomino_y0"
-            }
-          ]
+          "evaluate": "rPentomino_x0"
+        },
+        {
+          "evaluate": "rPentomino_y0"
         }
-      ],
-      "cardinality": "one"
+      ]
     },
     "rPentomino_live0": {
       "kind": "set",
       "selected": "rPentomino_cell0",
+      "targets": ["rPentomino_x1"],
       "attribute": "cell.on",
       "parameter": {
         "constant": "true"
-      },
-      "targets": ["rPentomino_x1"]
+      }
     },
     "rPentomino_x1": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["rPentomino_y1"],
       "function": "add",
       "inputs": [
         {
@@ -671,12 +672,12 @@
         {
           "literal": 2
         }
-      ],
-      "targets": ["rPentomino_y1"]
+      ]
     },
     "rPentomino_y1": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["rPentomino_cell1"],
       "function": "add",
       "inputs": [
         {
@@ -685,42 +686,42 @@
         {
           "literal": 0
         }
-      ],
-      "targets": ["rPentomino_cell1"]
+      ]
     },
     "rPentomino_cell1": {
       "kind": "select",
       "selected": "setUp",
+      "targets": ["rPentomino_cell1Location2D"],
       "agent": "cell",
-      "space": "world",
+      "space": "world"
+    },
+    "rPentomino_cell1Location2D": {
+      "kind": "query",
+      "selected": "rPentomino_cell1",
       "targets": ["rPentomino_live1"],
-      "where": [
+      "function": "location2D",
+      "inputs": [
         {
-          "function": "location2D",
-          "inputs": [
-            {
-              "evaluate": "rPentomino_x1"
-            },
-            {
-              "evaluate": "rPentomino_y1"
-            }
-          ]
+          "evaluate": "rPentomino_x1"
+        },
+        {
+          "evaluate": "rPentomino_y1"
         }
-      ],
-      "cardinality": "one"
+      ]
     },
     "rPentomino_live1": {
       "kind": "set",
       "selected": "rPentomino_cell1",
+      "targets": ["rPentomino_x2"],
       "attribute": "cell.on",
       "parameter": {
         "constant": "true"
-      },
-      "targets": ["rPentomino_x2"]
+      }
     },
     "rPentomino_x2": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["rPentomino_y2"],
       "function": "add",
       "inputs": [
         {
@@ -729,12 +730,12 @@
         {
           "literal": 0
         }
-      ],
-      "targets": ["rPentomino_y2"]
+      ]
     },
     "rPentomino_y2": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["rPentomino_cell2"],
       "function": "add",
       "inputs": [
         {
@@ -743,42 +744,42 @@
         {
           "literal": 1
         }
-      ],
-      "targets": ["rPentomino_cell2"]
+      ]
     },
     "rPentomino_cell2": {
       "kind": "select",
       "selected": "setUp",
+      "targets": ["rPentomino_cell2Location2D"],
       "agent": "cell",
-      "space": "world",
+      "space": "world"
+    },
+    "rPentomino_cell2Location2D": {
+      "kind": "query",
+      "selected": "rPentomino_cell2",
       "targets": ["rPentomino_live2"],
-      "where": [
+      "function": "location2D",
+      "inputs": [
         {
-          "function": "location2D",
-          "inputs": [
-            {
-              "evaluate": "rPentomino_x2"
-            },
-            {
-              "evaluate": "rPentomino_y2"
-            }
-          ]
+          "evaluate": "rPentomino_x2"
+        },
+        {
+          "evaluate": "rPentomino_y2"
         }
-      ],
-      "cardinality": "one"
+      ]
     },
     "rPentomino_live2": {
       "kind": "set",
       "selected": "rPentomino_cell2",
+      "targets": ["rPentomino_x3"],
       "attribute": "cell.on",
       "parameter": {
         "constant": "true"
-      },
-      "targets": ["rPentomino_x3"]
+      }
     },
     "rPentomino_x3": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["rPentomino_y3"],
       "function": "add",
       "inputs": [
         {
@@ -787,12 +788,12 @@
         {
           "literal": 1
         }
-      ],
-      "targets": ["rPentomino_y3"]
+      ]
     },
     "rPentomino_y3": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["rPentomino_cell3"],
       "function": "add",
       "inputs": [
         {
@@ -801,42 +802,42 @@
         {
           "literal": 1
         }
-      ],
-      "targets": ["rPentomino_cell3"]
+      ]
     },
     "rPentomino_cell3": {
       "kind": "select",
       "selected": "setUp",
+      "targets": ["rPentomino_cell3Location2D"],
       "agent": "cell",
-      "space": "world",
+      "space": "world"
+    },
+    "rPentomino_cell3Location2D": {
+      "kind": "query",
+      "selected": "rPentomino_cell3",
       "targets": ["rPentomino_live3"],
-      "where": [
+      "function": "location2D",
+      "inputs": [
         {
-          "function": "location2D",
-          "inputs": [
-            {
-              "evaluate": "rPentomino_x3"
-            },
-            {
-              "evaluate": "rPentomino_y3"
-            }
-          ]
+          "evaluate": "rPentomino_x3"
+        },
+        {
+          "evaluate": "rPentomino_y3"
         }
-      ],
-      "cardinality": "one"
+      ]
     },
     "rPentomino_live3": {
       "kind": "set",
       "selected": "rPentomino_cell3",
+      "targets": ["rPentomino_x4"],
       "attribute": "cell.on",
       "parameter": {
         "constant": "true"
-      },
-      "targets": ["rPentomino_x4"]
+      }
     },
     "rPentomino_x4": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["rPentomino_y4"],
       "function": "add",
       "inputs": [
         {
@@ -845,12 +846,12 @@
         {
           "literal": 1
         }
-      ],
-      "targets": ["rPentomino_y4"]
+      ]
     },
     "rPentomino_y4": {
       "kind": "evaluate",
       "selected": "setUp",
+      "targets": ["rPentomino_cell4"],
       "function": "add",
       "inputs": [
         {
@@ -859,29 +860,28 @@
         {
           "literal": 2
         }
-      ],
-      "targets": ["rPentomino_cell4"]
+      ]
     },
     "rPentomino_cell4": {
       "kind": "select",
       "selected": "setUp",
+      "targets": ["rPentomino_cell4Location2D"],
       "agent": "cell",
-      "space": "world",
+      "space": "world"
+    },
+    "rPentomino_cell4Location2D": {
+      "kind": "query",
+      "selected": "rPentomino_cell4",
       "targets": ["rPentomino_live4"],
-      "where": [
+      "function": "location2D",
+      "inputs": [
         {
-          "function": "location2D",
-          "inputs": [
-            {
-              "evaluate": "rPentomino_x4"
-            },
-            {
-              "evaluate": "rPentomino_y4"
-            }
-          ]
+          "evaluate": "rPentomino_x4"
+        },
+        {
+          "evaluate": "rPentomino_y4"
         }
-      ],
-      "cardinality": "one"
+      ]
     },
     "rPentomino_live4": {
       "kind": "set",
@@ -922,6 +922,7 @@
         "isRandom": {
           "kind": "query",
           "selected": "seed",
+          "targets": ["draw"],
           "function": "equal",
           "inputs": [
             {
@@ -930,18 +931,18 @@
             {
               "option": "pattern.random"
             }
-          ],
-          "targets": ["draw"]
+          ]
         },
         "draw": {
           "kind": "evaluate",
           "selected": "seed",
-          "function": "randomUnit",
-          "targets": ["drawnAlive"]
+          "targets": ["drawnAlive"],
+          "function": "randomUnit"
         },
         "drawnAlive": {
           "kind": "query",
           "selected": "seed",
+          "targets": ["setAlive"],
           "function": "lesser",
           "inputs": [
             {
@@ -950,8 +951,7 @@
             {
               "attribute": "density"
             }
-          ],
-          "targets": ["setAlive"]
+          ]
         },
         "setAlive": {
           "kind": "set",
@@ -966,32 +966,48 @@
           "label": "Count",
           "space": "world",
           "description": "First half of a synchronous update: each cell counts its live neighbours and keeps the count, without changing state, so the count does not depend on the order cells run in.",
-          "targets": ["setCount"]
+          "targets": ["neighbors"]
         },
         "neighbors": {
           "kind": "select",
           "selected": "count",
+          "targets": ["neighborsNeighbor", "neighborsIdentity", "neighborsAll"],
           "agent": "cell",
           "space": "world",
-          "description": "Every neighbouring cell (the eight of a Moore neighbourhood) that is alive: each adds one to the count.",
-          "where": [
+          "description": "Every neighbouring cell (the eight of a Moore neighbourhood) that is alive: each adds one to the count."
+        },
+        "neighborsNeighbor": {
+          "kind": "query",
+          "selected": "neighbors",
+          "targets": ["neighborsFound"],
+          "function": "neighbor"
+        },
+        "neighborsIdentity": {
+          "kind": "query",
+          "selected": "neighbors",
+          "targets": ["neighborsFound"],
+          "function": "identity",
+          "inputs": [
             {
-              "function": "neighbor"
-            },
-            {
-              "function": "identity",
-              "inputs": [
-                {
-                  "attribute": "cell.on"
-                }
-              ]
+              "attribute": "cell.on"
             }
-          ],
-          "cardinality": "all"
+          ]
+        },
+        "neighborsAll": {
+          "kind": "query",
+          "selected": "neighbors",
+          "targets": ["neighborsFound"],
+          "function": "all"
+        },
+        "neighborsFound": {
+          "kind": "and",
+          "selected": "neighbors",
+          "targets": ["neighborsCount"]
         },
         "neighborsCount": {
           "kind": "evaluate",
           "selected": "neighbors",
+          "targets": ["setCount"],
           "function": "count"
         },
         "setCount": {
@@ -1012,6 +1028,7 @@
         "three": {
           "kind": "query",
           "selected": "update",
+          "targets": ["lives", "diesEither"],
           "function": "equal",
           "inputs": [
             {
@@ -1020,23 +1037,23 @@
             {
               "literal": 3
             }
-          ],
-          "targets": ["lives", "diesEither"]
+          ]
         },
         "alive": {
           "kind": "query",
           "selected": "update",
+          "targets": ["survives"],
           "function": "identity",
           "inputs": [
             {
               "attribute": "cell.on"
             }
-          ],
-          "targets": ["survives"]
+          ]
         },
         "two": {
           "kind": "query",
           "selected": "update",
+          "targets": ["survives"],
           "function": "equal",
           "inputs": [
             {
@@ -1045,8 +1062,7 @@
             {
               "literal": 2
             }
-          ],
-          "targets": ["survives"]
+          ]
         },
         "survives": {
           "kind": "and",
@@ -1103,13 +1119,13 @@
             "isAlive": {
               "kind": "query",
               "selected": "look",
+              "targets": ["green", "isDead"],
               "function": "identity",
               "inputs": [
                 {
                   "attribute": "cell.on"
                 }
-              ],
-              "targets": ["green", "isDead"]
+              ]
             },
             "isDead": {
               "kind": "not",
@@ -1119,6 +1135,7 @@
             "green": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["fillGreen"],
               "function": "colorRGB",
               "inputs": [
                 {
@@ -1133,8 +1150,7 @@
                   "literal": 0.357,
                   "type": "real"
                 }
-              ],
-              "targets": ["fillGreen"]
+              ]
             },
             "fillGreen": {
               "kind": "evaluate",
@@ -1144,6 +1160,7 @@
             "dark": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["fillDark"],
               "function": "colorRGB",
               "inputs": [
                 {
@@ -1158,8 +1175,7 @@
                   "literal": 0.133,
                   "type": "real"
                 }
-              ],
-              "targets": ["fillDark"]
+              ]
             },
             "fillDark": {
               "kind": "evaluate",

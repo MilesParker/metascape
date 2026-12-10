@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "boids",
   "label": "Boids",
   "description": "Craig Reynolds' boids (1987): each bird steers by three local rules, separation from crowding neighbors, alignment with the velocities of neighbors in sight, and cohesion toward their center, yet the group flocks without any leader or global plan. The model runs in a periodic square space, every boid working out its next heading and velocity before any boid moves, and tracks polarization (the length of the mean heading, as vectors of length 1: near 0 for disorder and 1 for perfect alignment) and the mean distance to the nearest neighbor.",
@@ -150,12 +150,13 @@
           "kind": "initialize",
           "space": "world",
           "description": "A boid starts on a heading drawn from a whole turn, at a speed drawn between the starting speed and the maximum speed.",
-          "targets": ["faceStart"]
+          "targets": ["wholeTurn"]
         },
         "wholeTurn": {
           "kind": "evaluate",
           "description": "A whole turn, in radians.",
           "selected": "start",
+          "targets": ["startHeading"],
           "function": "toRadians",
           "inputs": [
             {
@@ -168,6 +169,7 @@
           "kind": "evaluate",
           "description": "A heading drawn at random from a whole turn.",
           "selected": "start",
+          "targets": ["faceStart"],
           "function": "randomToLimit",
           "inputs": [
             {
@@ -179,6 +181,7 @@
           "kind": "evaluate",
           "description": "A speed drawn at random between the starting speed and the maximum speed.",
           "selected": "start",
+          "targets": ["goStart"],
           "function": "randomInRange",
           "inputs": [
             {
@@ -192,11 +195,11 @@
         "faceStart": {
           "kind": "set",
           "selected": "start",
+          "targets": ["startingSpeed"],
           "attribute": "boid.heading",
           "parameter": {
             "evaluate": "startHeading"
-          },
-          "targets": ["goStart"]
+          }
         },
         "goStart": {
           "kind": "set",
@@ -211,48 +214,73 @@
           "label": "Steer",
           "description": "Steers away from crowding neighbors, toward the velocities of the neighbors in sight and toward their center, turning by at most the maximum turn and keeping between the minimum and maximum speeds. The next heading and velocity are kept apart until every boid has worked out its own.",
           "space": "world",
-          "targets": ["keepNextHeading"]
+          "targets": ["ownVelocity"]
         },
         "neighbours": {
           "kind": "select",
           "description": "The other boids in sight.",
           "selected": "steer",
+          "targets": ["neighboursWithin", "neighboursAll"],
           "agent": "boid",
-          "space": "world",
-          "where": [
+          "space": "world"
+        },
+        "neighboursWithin": {
+          "kind": "query",
+          "selected": "neighbours",
+          "targets": ["neighboursFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "vision"
-                }
-              ]
+              "attribute": "vision"
             }
-          ],
-          "cardinality": "all"
+          ]
+        },
+        "neighboursAll": {
+          "kind": "query",
+          "selected": "neighbours",
+          "targets": ["neighboursFound"],
+          "function": "all"
+        },
+        "neighboursFound": {
+          "kind": "and",
+          "selected": "neighbours",
+          "targets": ["neighbourVelocity"]
         },
         "crowding": {
           "kind": "select",
           "description": "The other boids closer than the minimum separation.",
           "selected": "steer",
+          "targets": ["crowdingWithin", "crowdingAll"],
           "agent": "boid",
-          "space": "world",
-          "where": [
+          "space": "world"
+        },
+        "crowdingWithin": {
+          "kind": "query",
+          "selected": "crowding",
+          "targets": ["crowdingFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "minSeparation"
-                }
-              ]
+              "attribute": "minSeparation"
             }
-          ],
-          "cardinality": "all"
+          ]
+        },
+        "crowdingAll": {
+          "kind": "query",
+          "selected": "crowding",
+          "targets": ["crowdingFound"],
+          "function": "all"
+        },
+        "crowdingFound": {
+          "kind": "and",
+          "selected": "crowding",
+          "targets": ["toCrowding"]
         },
         "ownVelocity": {
           "kind": "evaluate",
           "description": "The boid's velocity, as a vector.",
           "selected": "steer",
+          "targets": ["crowding"],
           "function": "along",
           "inputs": [
             {
@@ -269,12 +297,14 @@
           "kind": "evaluate",
           "description": "The way to a crowding neighbor, the shorter way round the plane.",
           "selected": "crowding",
+          "targets": ["away"],
           "function": "displacement"
         },
         "away": {
           "kind": "evaluate",
           "description": "The way straight away from a crowding neighbor.",
           "selected": "crowding",
+          "targets": ["awayHeading"],
           "function": "neg",
           "inputs": [
             {
@@ -285,6 +315,7 @@
         "awayHeading": {
           "kind": "evaluate",
           "selected": "crowding",
+          "targets": ["gap"],
           "function": "angle",
           "inputs": [
             {
@@ -296,6 +327,7 @@
           "kind": "evaluate",
           "description": "How far the crowding neighbor is.",
           "selected": "crowding",
+          "targets": ["inside"],
           "function": "magnitude",
           "inputs": [
             {
@@ -307,6 +339,7 @@
           "kind": "evaluate",
           "description": "How far inside the minimum separation the crowding neighbor is: the closer, the more.",
           "selected": "crowding",
+          "targets": ["push"],
           "function": "sub",
           "inputs": [
             {
@@ -321,6 +354,7 @@
           "kind": "evaluate",
           "description": "A push away from a crowding neighbor, as strong as it is close.",
           "selected": "crowding",
+          "targets": ["separation"],
           "function": "along",
           "inputs": [
             {
@@ -336,6 +370,7 @@
           "label": "Separation",
           "description": "Separation: the pushes away from the crowding neighbors, added up.",
           "selected": "crowding",
+          "targets": ["separationPart"],
           "function": "sum",
           "inputs": [
             {
@@ -347,6 +382,7 @@
           "kind": "evaluate",
           "description": "A neighbor's velocity, as a vector.",
           "selected": "neighbours",
+          "targets": ["velocityDifference"],
           "function": "along",
           "inputs": [
             {
@@ -363,6 +399,7 @@
           "kind": "evaluate",
           "description": "How a neighbor's velocity differs from the boid's own.",
           "selected": "neighbours",
+          "targets": ["toNeighbour"],
           "function": "sub",
           "inputs": [
             {
@@ -378,6 +415,7 @@
           "label": "Alignment",
           "description": "Alignment: the neighbors' mean velocity less the boid's own, and nothing when it sees none.",
           "selected": "neighbours",
+          "targets": ["cohesion"],
           "function": "mean",
           "inputs": [
             {
@@ -389,6 +427,7 @@
           "kind": "evaluate",
           "description": "The way to a neighbor, the shorter way round the plane.",
           "selected": "neighbours",
+          "targets": ["alignment"],
           "function": "displacement"
         },
         "cohesion": {
@@ -396,6 +435,7 @@
           "label": "Cohesion",
           "description": "Cohesion: the way to the center of the neighbors, and nothing when it sees none.",
           "selected": "neighbours",
+          "targets": ["alignmentPart"],
           "function": "mean",
           "inputs": [
             {
@@ -406,6 +446,7 @@
         "separationPart": {
           "kind": "evaluate",
           "selected": "steer",
+          "targets": ["separated"],
           "function": "mul",
           "inputs": [
             {
@@ -419,6 +460,7 @@
         "alignmentPart": {
           "kind": "evaluate",
           "selected": "steer",
+          "targets": ["aligned"],
           "function": "mul",
           "inputs": [
             {
@@ -432,6 +474,7 @@
         "cohesionPart": {
           "kind": "evaluate",
           "selected": "steer",
+          "targets": ["wanted"],
           "function": "mul",
           "inputs": [
             {
@@ -445,6 +488,7 @@
         "separated": {
           "kind": "evaluate",
           "selected": "steer",
+          "targets": ["neighbours"],
           "function": "add",
           "inputs": [
             {
@@ -458,6 +502,7 @@
         "aligned": {
           "kind": "evaluate",
           "selected": "steer",
+          "targets": ["cohesionPart"],
           "function": "add",
           "inputs": [
             {
@@ -473,6 +518,7 @@
           "label": "Wanted",
           "description": "The velocity the boid wants: its own, plus the three rules, each times its weight.",
           "selected": "steer",
+          "targets": ["wantedHeading"],
           "function": "add",
           "inputs": [
             {
@@ -486,6 +532,7 @@
         "wantedHeading": {
           "kind": "evaluate",
           "selected": "steer",
+          "targets": ["turnLimit"],
           "function": "angle",
           "inputs": [
             {
@@ -497,6 +544,7 @@
           "kind": "evaluate",
           "description": "The maximum turn, in radians.",
           "selected": "steer",
+          "targets": ["newHeading"],
           "function": "toRadians",
           "inputs": [
             {
@@ -508,6 +556,7 @@
           "kind": "evaluate",
           "description": "The heading turned toward the one wanted, by at most the maximum turn.",
           "selected": "steer",
+          "targets": ["keepNextHeading"],
           "function": "turnToward",
           "inputs": [
             {
@@ -525,6 +574,7 @@
         "wantedSpeed": {
           "kind": "evaluate",
           "selected": "steer",
+          "targets": ["notTooFast"],
           "function": "magnitude",
           "inputs": [
             {
@@ -535,6 +585,7 @@
         "notTooFast": {
           "kind": "evaluate",
           "selected": "steer",
+          "targets": ["newVelocity"],
           "function": "min",
           "inputs": [
             {
@@ -549,6 +600,7 @@
           "kind": "evaluate",
           "description": "The speed wanted, kept between the minimum and maximum speeds.",
           "selected": "steer",
+          "targets": ["keepNextVelocity"],
           "function": "max",
           "inputs": [
             {
@@ -562,11 +614,11 @@
         "keepNextHeading": {
           "kind": "set",
           "selected": "steer",
+          "targets": ["wantedSpeed"],
           "attribute": "boid.nextHeading",
           "parameter": {
             "evaluate": "newHeading"
-          },
-          "targets": ["keepNextVelocity"]
+          }
         },
         "keepNextVelocity": {
           "kind": "set",
@@ -586,22 +638,22 @@
         "takeHeading": {
           "kind": "set",
           "selected": "fly",
+          "targets": ["takeVelocity"],
           "attribute": "boid.heading",
           "parameter": {
             "attribute": "boid.nextHeading",
             "selected": "fly"
-          },
-          "targets": ["takeVelocity"]
+          }
         },
         "takeVelocity": {
           "kind": "set",
           "selected": "fly",
+          "targets": ["flyOn"],
           "attribute": "boid.velocity",
           "parameter": {
             "attribute": "boid.nextVelocity",
             "selected": "fly"
-          },
-          "targets": ["flyOn"]
+          }
         },
         "flyOn": {
           "kind": "move",
@@ -612,17 +664,20 @@
           "description": "How far the nearest other boid is.",
           "attribute": "boid.nearestDistance",
           "space": "world",
-          "value": {
-            "evaluate": "closestDistance"
-          }
+          "targets": ["closest"]
         },
         "closest": {
           "kind": "select",
           "selected": "deriveNearest",
+          "targets": ["closestNearest"],
           "agent": "boid",
-          "space": "world",
-          "cardinality": "one",
-          "by": "nearest"
+          "space": "world"
+        },
+        "closestNearest": {
+          "kind": "query",
+          "selected": "closest",
+          "targets": ["closestDistance"],
+          "function": "nearest"
         },
         "closestDistance": {
           "kind": "evaluate",
@@ -643,20 +698,20 @@
             "arrow": {
               "kind": "evaluate",
               "selected": "paint",
-              "function": "shapeArrow",
-              "targets": ["colour"]
+              "targets": ["colour"],
+              "function": "shapeArrow"
             },
             "colour": {
               "kind": "evaluate",
               "selected": "paint",
+              "targets": ["fill"],
               "function": "colorHue",
               "inputs": [
                 {
                   "attribute": "boid.heading",
                   "selected": "paint"
                 }
-              ],
-              "targets": ["fill"]
+              ]
             },
             "fill": {
               "kind": "evaluate",

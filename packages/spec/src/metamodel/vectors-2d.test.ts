@@ -12,7 +12,7 @@ import type { Act, Model } from './types';
 // Two movers in a periodic plane of 10 by 10, at random places.
 
 const model = (acts: Record<string, Act>, attributes: Model['attributes'] = {}): Model => ({
-  schemaVersion: 3,
+  schemaVersion: 4,
   id: 'test',
   language: 'typescript',
   attributes,
@@ -72,46 +72,62 @@ describe('2D vector functions', () => {
 
 /** Each period every mover keeps its displacement to the other plus its own along(heading, 1), and the mean of those. */
 const steps: Record<string, Act> = {
-  look: { kind: 'rule', space: 'plane', targets: ['keep'] },
+  look: { kind: 'rule', space: 'plane', targets: ['other'] },
   other: {
     kind: 'select',
     selected: 'look',
     agent: 'mover',
     space: 'plane',
-    where: [{ function: 'within', inputs: [{ literal: 100, type: 'real' }] }],
-    cardinality: 'all',
+    targets: ['otherWithin'],
   },
-  toOther: { kind: 'evaluate', selected: 'other', function: 'displacement' },
+  otherWithin: {
+    kind: 'query',
+    selected: 'other',
+    function: 'within',
+    inputs: [{ literal: 100, type: 'real' }],
+    targets: ['otherAll'],
+  },
+  otherAll: { kind: 'query', selected: 'other', function: 'all', targets: ['toOther'] },
+  toOther: {
+    kind: 'evaluate',
+    selected: 'other',
+    function: 'displacement',
+    targets: ['meanWay'],
+  },
   facing: {
     kind: 'evaluate',
     selected: 'look',
     function: 'along',
     inputs: [{ attribute: 'mover.heading' }, { literal: 1, type: 'real' }],
+    targets: ['both'],
   },
   meanWay: {
     kind: 'evaluate',
     selected: 'other',
     function: 'mean',
     inputs: [{ evaluate: 'toOther' }],
+    targets: ['facing'],
   },
   both: {
     kind: 'evaluate',
     selected: 'look',
     function: 'add',
     inputs: [{ evaluate: 'meanWay' }, { evaluate: 'facing' }],
+    targets: ['keep'],
   },
   keep: {
     kind: 'set',
     selected: 'look',
     attribute: 'mover.found',
     parameter: { evaluate: 'both' },
-    targets: ['keepSize'],
+    targets: ['length'],
   },
   length: {
     kind: 'evaluate',
     selected: 'look',
     function: 'magnitude',
     inputs: [{ evaluate: 'meanWay' }],
+    targets: ['keepSize'],
   },
   keepSize: {
     kind: 'set',

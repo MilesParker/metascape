@@ -10,7 +10,7 @@ import type { Model } from '../types';
  * energy left. Now and then a newcomer arrives on an empty patch.
  */
 export const forager: Model = {
-  schemaVersion: 3,
+  schemaVersion: 4,
   id: 'foragers',
   label: 'Foragers',
   description: 'Movement, eating, reproduction and death on a regrowing landscape.',
@@ -99,9 +99,24 @@ export const forager: Model = {
           selected: 'immigrate',
           agent: 'patch',
           space: 'land',
+          targets: ['landingHere', 'landingAvailable'],
+        },
+        landingHere: {
+          kind: 'query',
+          selected: 'landing',
+          function: 'here',
+          targets: ['landingFound'],
+        },
+        landingAvailable: {
+          kind: 'query',
+          selected: 'landing',
+          function: 'available',
+          targets: ['landingFound'],
+        },
+        landingFound: {
+          kind: 'and',
+          selected: 'landing',
           targets: ['newcomer'],
-          where: [{ function: 'here' }, { function: 'available' }],
-          cardinality: 'one',
         },
         newcomer: {
           kind: 'create',
@@ -199,9 +214,13 @@ export const forager: Model = {
           selected: 'initialize',
           agent: 'patch',
           space: 'land',
+          targets: ['freePatchAvailable'],
+        },
+        freePatchAvailable: {
+          kind: 'query',
+          selected: 'freePatch',
+          function: 'available',
           targets: ['settle'],
-          where: [{ function: 'available' }],
-          cardinality: 'one',
         },
         settle: { kind: 'move', selected: 'initialize', destination: 'freePatch' },
         initialEnergy: {
@@ -231,29 +250,51 @@ export const forager: Model = {
           selected: 'live',
           agent: 'patch',
           space: 'land',
+          targets: ['currentHere'],
+        },
+        currentHere: {
+          kind: 'query',
+          selected: 'current',
+          function: 'here',
           targets: ['best'],
-          where: [{ function: 'here' }],
-          cardinality: 'one',
         },
         best: {
           kind: 'select',
           selected: 'live',
           agent: 'patch',
           space: 'land',
+          targets: ['bestNeighbor', 'bestAvailable', 'bestGreater', 'bestMaximize'],
+        },
+        bestNeighbor: {
+          kind: 'query',
+          selected: 'best',
+          function: 'neighbor',
+          targets: ['bestFound'],
+        },
+        bestAvailable: {
+          kind: 'query',
+          selected: 'best',
+          function: 'available',
+          targets: ['bestFound'],
+        },
+        bestGreater: {
+          kind: 'query',
+          selected: 'best',
+          function: 'greater',
+          inputs: [{ attribute: 'patch.food' }, { attribute: 'patch.food', selected: 'current' }],
+          targets: ['bestFound'],
+        },
+        bestMaximize: {
+          kind: 'query',
+          selected: 'best',
+          function: 'maximize',
+          inputs: [{ attribute: 'patch.food' }],
+          targets: ['bestFound'],
+        },
+        bestFound: {
+          kind: 'and',
+          selected: 'best',
           targets: ['moveToBest'],
-          where: [
-            { function: 'neighbor' },
-            { function: 'available' },
-            {
-              function: 'greater',
-              inputs: [
-                { attribute: 'patch.food' },
-                { attribute: 'patch.food', selected: 'current' },
-              ],
-            },
-          ],
-          cardinality: 'one',
-          by: { maximize: { attribute: 'patch.food' } },
         },
         moveToBest: { kind: 'move', selected: 'live', destination: 'best' },
         site: {
@@ -261,9 +302,13 @@ export const forager: Model = {
           selected: 'live',
           agent: 'patch',
           space: 'land',
+          targets: ['siteHere'],
+        },
+        siteHere: {
+          kind: 'query',
+          selected: 'site',
+          function: 'here',
           targets: ['fed', 'eaten'],
-          where: [{ function: 'here' }],
-          cardinality: 'one',
         },
         fed: {
           kind: 'evaluate',
@@ -322,9 +367,24 @@ export const forager: Model = {
           selected: 'live',
           agent: 'patch',
           space: 'land',
+          targets: ['birthplaceNeighbor', 'birthplaceAvailable'],
+        },
+        birthplaceNeighbor: {
+          kind: 'query',
+          selected: 'birthplace',
+          function: 'neighbor',
+          targets: ['birthplaceFound'],
+        },
+        birthplaceAvailable: {
+          kind: 'query',
+          selected: 'birthplace',
+          function: 'available',
+          targets: ['birthplaceFound'],
+        },
+        birthplaceFound: {
+          kind: 'and',
+          selected: 'birthplace',
           targets: ['child'],
-          where: [{ function: 'neighbor' }, { function: 'available' }],
-          cardinality: 'one',
         },
         child: {
           kind: 'create',

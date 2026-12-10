@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "schelling",
   "label": "Schelling segregation",
   "description": "Thomas Schelling's segregation model ('Dynamic Models of Segregation', Journal of Mathematical Sociology, 1971). Residents of two groups live on a grid with some empty sites and move to a random vacancy whenever too small a share of their neighbors is like themselves. Even a mild preference for like neighbors drives strongly segregated neighborhoods that nobody intended.",
@@ -144,8 +144,8 @@
         "evaluate": "firstGroupSize"
       },
       "selected": "setUp",
-      "description": "The first group is the ratio of the residents, rounded; the others are the rest.",
-      "targets": ["markGroupA"]
+      "targets": ["markGroupA"],
+      "description": "The first group is the ratio of the residents, rounded; the others are the rest."
     },
     "markGroupA": {
       "kind": "set",
@@ -287,13 +287,13 @@
           "agent": "site",
           "space": "town",
           "selected": "settle",
+          "targets": ["startSiteAvailable"]
+        },
+        "startSiteAvailable": {
+          "kind": "query",
+          "selected": "startSite",
           "targets": ["startHere"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "function": "available"
         },
         "startHere": {
           "kind": "move",
@@ -304,58 +304,88 @@
           "kind": "perform",
           "space": "town",
           "description": "Works out how happy the resident is where it stands: the share of its occupied neighbouring sites that hold its own group, or 1 when it has no neighbours at all (nothing to be unhappy about), and whether that is below its tolerance. Caused by the resident's own turn, and again after every turn, so the statistics describe the town as it is when the period ends.",
-          "targets": ["hasNeighbours", "hasNone", "belowTolerance"]
+          "targets": ["around", "hasNone", "belowTolerance"]
         },
         "around": {
           "kind": "select",
           "agent": "resident",
           "space": "town",
           "selected": "assess",
-          "where": [
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "all"
+          "targets": ["aroundNeighbor", "aroundAll"]
+        },
+        "aroundNeighbor": {
+          "kind": "query",
+          "selected": "around",
+          "targets": ["aroundFound"],
+          "function": "neighbor"
+        },
+        "aroundAll": {
+          "kind": "query",
+          "selected": "around",
+          "targets": ["aroundFound"],
+          "function": "all"
+        },
+        "aroundFound": {
+          "kind": "and",
+          "selected": "around",
+          "targets": ["aroundCount"]
         },
         "sameGroup": {
           "kind": "select",
           "agent": "resident",
           "space": "town",
           "selected": "assess",
-          "where": [
+          "targets": ["sameGroupNeighbor", "sameGroupEqual", "sameGroupAll"]
+        },
+        "sameGroupNeighbor": {
+          "kind": "query",
+          "selected": "sameGroup",
+          "targets": ["sameGroupFound"],
+          "function": "neighbor"
+        },
+        "sameGroupEqual": {
+          "kind": "query",
+          "selected": "sameGroup",
+          "targets": ["sameGroupFound"],
+          "function": "equal",
+          "inputs": [
             {
-              "function": "neighbor"
+              "attribute": "resident.group"
             },
             {
-              "function": "equal",
-              "inputs": [
-                {
-                  "attribute": "resident.group"
-                },
-                {
-                  "attribute": "resident.group",
-                  "selected": "assess"
-                }
-              ]
+              "attribute": "resident.group",
+              "selected": "assess"
             }
-          ],
-          "cardinality": "all"
+          ]
+        },
+        "sameGroupAll": {
+          "kind": "query",
+          "selected": "sameGroup",
+          "targets": ["sameGroupFound"],
+          "function": "all"
+        },
+        "sameGroupFound": {
+          "kind": "and",
+          "selected": "sameGroup",
+          "targets": ["sameGroupCount"]
         },
         "aroundCount": {
           "kind": "evaluate",
           "selected": "around",
+          "targets": ["hasNeighbours"],
           "function": "count"
         },
         "sameGroupCount": {
           "kind": "evaluate",
           "selected": "sameGroup",
+          "targets": ["sameGroupReal"],
           "function": "count"
         },
         "sameGroupReal": {
           "kind": "evaluate",
           "description": "The count of like neighbours as a real number, so that the share is not truncated.",
           "selected": "assess",
+          "targets": ["likeRatio"],
           "function": "mul",
           "inputs": [
             {
@@ -379,7 +409,7 @@
             }
           ],
           "selected": "assess",
-          "targets": ["likeRatio"]
+          "targets": ["sameGroup"]
         },
         "likeRatio": {
           "kind": "evaluate",
@@ -475,13 +505,13 @@
           "agent": "site",
           "space": "town",
           "selected": "relocate",
+          "targets": ["newHomeAvailable"]
+        },
+        "newHomeAvailable": {
+          "kind": "query",
+          "selected": "newHome",
           "targets": ["moveOut"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "function": "available"
         },
         "moveOut": {
           "kind": "move",

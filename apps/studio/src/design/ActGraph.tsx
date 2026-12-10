@@ -3,9 +3,8 @@
 // One root act's graph, drawn: blocks and fields as positioned HTML, lines as
 // SVG, at one scale. The rule's own agent and each select or create are a
 // selection in a colour of their own: a block's border is in the colour of
-// the selection it is in, and it names that selection in words. A flow's line
-// has its arrow at the act it goes on to; the line of a value an act uses, at
-// the act that uses it.
+// the selection it is in, and it names that selection in words. Every line is
+// a flow's, down from the root: its arrow is at the act the flow goes on to.
 import type { FlowNode } from '@metascape/spec';
 import { PenLine, Plus, Undo2, X } from 'lucide-react';
 import { LevelTag } from './LevelTag';
@@ -33,7 +32,7 @@ import {
   type Spot,
 } from './edit-ui';
 import { markText, type Mark } from './editor';
-import { Drawing, LANE_W, type ActLayout, type PlacedAct } from './layout';
+import { choiceLeaves, Drawing, LANE_W, MARK_H, type ActLayout, type PlacedAct } from './layout';
 
 import {
   blockHeight,
@@ -97,6 +96,55 @@ function scopesOf(layout: ActLayout): Scope[] {
     scopes.push({ node, colour, act });
   }
   return scopes;
+}
+
+interface ChoiceMark {
+  readonly x: number;
+  readonly y: number;
+  readonly text: string;
+  readonly title: string;
+  /** The select whose choice it is. */
+  readonly select: FlowNode;
+}
+
+const CHOICE_TITLES = {
+  one: 'One agent of the set, at random, flows on',
+  all: 'Every agent of the set flows on',
+  nearest: 'The nearest agent of the set flows on',
+  minimize: 'The agent of the set with the least value flows on',
+  maximize: 'The agent of the set with the greatest value flows on',
+  draw: 'A number of draws from the set, with replacement, flow on',
+  sample: 'A number of different agents of the set flow on',
+} as const;
+
+/** The choice of each select, marked once on each line where the flow leaves its queries. */
+function marksOf(layout: ActLayout): ChoiceMark[] {
+  const marks: ChoiceMark[] = [];
+  for (const act of layout.acts.values()) {
+    const node = act.node;
+    if (!choiceLeaves(node)) continue;
+    const region = node.region!;
+    const choice =
+      (['all', 'draw', 'sample', 'nearest', 'minimize', 'maximize'] as const).find((take) =>
+        region.takes.has(take),
+      ) ?? 'one';
+    for (const target of node.targets) {
+      if (!region.next.includes(target)) continue;
+      const line = layout.lines.find((l) => l.from === node && l.to === target);
+      if (!line) continue;
+      const [x, y] = line.points[0]!;
+      // Lines that leave together are marked once.
+      if (marks.some((m) => m.x === x && m.y === y + MARK_H / 2)) continue;
+      marks.push({
+        x,
+        y: y + MARK_H / 2,
+        text: choice,
+        title: CHOICE_TITLES[choice],
+        select: region.select,
+      });
+    }
+  }
+  return marks;
 }
 
 /**
@@ -389,7 +437,7 @@ function Block({
   readonly onSelect: (key: ElementKey) => void;
   readonly onSelectionEdit: (element: Element) => void;
   readonly onTextEdit: (element: Element) => void;
-  /** The port under the block, where a flow leaves; an act worked out where it is named has none. */
+  /** The port under the block, where a flow leaves. */
   readonly onHandle: ((event: ReactPointerEvent<HTMLButtonElement>) => void) | undefined;
   /** The selected block's one control: remove, override, or remove the override. */
   readonly control: BlockControl | undefined;
@@ -834,7 +882,8 @@ export function ActGraph({
     [drawing, owner, rootId, rootKey, graphReadings],
   );
   const scopes = useMemo(() => scopesOf(layout), [layout]);
-  /** The acts a flow reaches: an act no flow reaches is worked out where it is named, and has no flow. */
+  const marks = useMemo(() => marksOf(layout), [layout]);
+  /** The acts a flow reaches: only those have a port to go on from. */
   const flowing = useMemo(() => reachedByRoots(owner.graph), [owner]);
   /** The act of this graph a key names, if it is one. */
   const nodeOf = (key: ElementKey | undefined): FlowNode | undefined => {
@@ -1021,7 +1070,7 @@ export function ActGraph({
   const lineControls = (() => {
     if (!shownLine || !editor) return undefined;
     const found = layout.lines.find(
-      (l) => !l.use && l.from.id === shownLine.from && l.to.id === shownLine.to,
+      (l) => l.from.id === shownLine.from && l.to.id === shownLine.to,
     );
     if (!found) return undefined;
     const [x, y] = halfway(found.points);
@@ -1088,14 +1137,9 @@ export function ActGraph({
             {layout.lines.map((l) => {
               // The selected line, and the flow through the selected act, are in the accent;
               // what a removal would take, in red.
-              // The line of a value is in the accent when the act that uses it or the act is selected.
-              const chosen = !l.use && shownLine?.from === l.from.id && shownLine.to === l.to.id;
+              const chosen = shownLine?.from === l.from.id && shownLine.to === l.to.id;
               const gone = doomed !== undefined && (doomed.has(l.from.id) || doomed.has(l.to.id));
-              const strong =
-                chosen ||
-                (l.use
-                  ? l.from === selectedNode || l.to === selectedNode
-                  : flow.has(l.from) && flow.has(l.to));
+              const strong = chosen || (flow.has(l.from) && flow.has(l.to));
               const d = corners(l.points);
               const arrow = `url(#${gone ? 'act-arrow-gone' : strong ? 'act-arrow-strong' : 'act-arrow'})`;
               return (
@@ -1107,9 +1151,9 @@ export function ActGraph({
                       gone ? 'stroke-danger' : strong ? 'stroke-accent' : 'stroke-line-strong'
                     }
                     strokeWidth={chosen ? 2.5 : 1.5}
-                    {...(l.use ? { markerStart: arrow } : { markerEnd: arrow })}
+                    markerEnd={arrow}
                   />
-                  {editor && !l.use && (
+                  {editor && (
                     <path
                       d={d}
                       fill="none"
@@ -1167,12 +1211,7 @@ export function ActGraph({
               onTextEdit={(element) =>
                 setEditing({ kind: 'text', node: act.node, spot: spotOf(element) })
               }
-              onHandle={
-                // A derive has no flow: what its value needs is named in it.
-                flowing.has(act.node) && act.node.act.kind !== 'derive'
-                  ? onHandle(act.node)
-                  : undefined
-              }
+              onHandle={flowing.has(act.node) ? onHandle(act.node) : undefined}
               control={controlOf(act.node)}
               scopeColour={scopeColours.get(graphReadings.get(act.node)!.selection)}
               colourOf={colourOf}
@@ -1183,6 +1222,24 @@ export function ActGraph({
                 )
               }
             />
+          ))}
+          {marks.map((mark, i) => (
+            <span
+              key={i}
+              title={mark.title}
+              className={cn(
+                `scope-${scopeColours.get(mark.select.id) ?? 0}`,
+                'pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-full border bg-surface px-2 text-small leading-[15px] font-semibold',
+              )}
+              style={{
+                left: mark.x,
+                top: mark.y,
+                borderColor: 'var(--scope-line)',
+                color: 'var(--scope-text)',
+              }}
+            >
+              {mark.text}
+            </span>
           ))}
           {lineControls && (
             <div

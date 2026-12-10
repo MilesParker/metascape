@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "bionlandA",
   "label": "Bionland: Step A",
   "description": "A bare 25 x 25 lattice with 100 bions dropped at random positions. Nothing moves yet: the first step of the Bionland tutorial. (Ascape org.ascape.examples.bionland.Model_A. Step A: the lattice and 100 randomly placed bions. Authors and citation are not stated in the sources.)",
@@ -69,6 +69,7 @@
             "paint": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["fill"],
               "function": "colorRGB",
               "inputs": [
                 {
@@ -83,8 +84,7 @@
                   "literal": 0.3568627450980392,
                   "type": "real"
                 }
-              ],
-              "targets": ["fill"]
+              ]
             },
             "fill": {
               "kind": "evaluate",
@@ -110,15 +110,15 @@
         "startSite": {
           "kind": "select",
           "selected": "start",
+          "targets": ["startSiteAvailable"],
           "agent": "tile",
-          "space": "territory",
+          "space": "territory"
+        },
+        "startSiteAvailable": {
+          "kind": "query",
+          "selected": "startSite",
           "targets": ["startHere"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "function": "available"
         },
         "startHere": {
           "kind": "move",
@@ -139,6 +139,7 @@
             "paint": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["fill"],
               "function": "colorRGB",
               "inputs": [
                 {
@@ -153,8 +154,7 @@
                   "literal": 0,
                   "type": "real"
                 }
-              ],
-              "targets": ["fill"]
+              ]
             },
             "fill": {
               "kind": "evaluate",

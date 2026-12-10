@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "conwayLifeSmallWorld",
   "label": "Conway's Life: ConwayLifeSmallWorld",
   "description": "Conway's Life on a lattice with Ascape's small-world neighbourhood (Ascape 5.6.1 edu.brook.life.ConwayLifeSmallWorld, a copy of ConwayLife that builds Array2DSmallWorld on a 60 by 60 extent). Array2DSmallWorld takes each cell's Moore neighbours within a radius (default 1) and replaces each, with probability randomEdgeRatio (default 0), by a random cell. The legacy model builds the space with the no-argument constructor, which sets no geometry, so the lattice is not periodic, and it never sets the radius or the ratio: with the defaults this is plain Moore Life on a 60 by 60 lattice with hard edges, which is what is written here, and cells at the edge have fewer neighbours. The coded port exposed the radius and the random edge ratio as parameters, which the legacy model does not; they are left out of this model, since rewiring the neighbourhoods needs a small-world network generator that the mscape metamodel does not have yet (docs/roadmap.md). Cells update synchronously, as in ConwayLife.",
@@ -44,12 +44,13 @@
         "draw": {
           "kind": "evaluate",
           "selected": "seed",
-          "function": "randomUnit",
-          "targets": ["drawnAlive"]
+          "targets": ["drawnAlive"],
+          "function": "randomUnit"
         },
         "drawnAlive": {
           "kind": "query",
           "selected": "seed",
+          "targets": ["setAlive"],
           "function": "lesser",
           "inputs": [
             {
@@ -58,8 +59,7 @@
             {
               "attribute": "initialAliveDensity"
             }
-          ],
-          "targets": ["setAlive"]
+          ]
         },
         "setAlive": {
           "kind": "set",
@@ -74,32 +74,48 @@
           "label": "Count",
           "space": "world",
           "description": "First half of the legacy synchronous rule (the execute of ExecuteThenUpdate, in which a cell reads its neighbours): each cell counts its live neighbours (the legacy countNeighbors with the IS_ALIVE conditional) and keeps the count. No cell changes state here, so the count does not depend on the order cells run in. ",
-          "targets": ["setCount"]
+          "targets": ["neighbors"]
         },
         "neighbors": {
           "kind": "select",
           "selected": "count",
+          "targets": ["neighborsNeighbor", "neighborsIdentity", "neighborsAll"],
           "agent": "cell",
           "space": "world",
-          "description": "Every neighbouring cell (the eight of a Moore neighbourhood; fewer at an edge that does not wrap) that is alive: each adds one to the count.",
-          "where": [
+          "description": "Every neighbouring cell (the eight of a Moore neighbourhood; fewer at an edge that does not wrap) that is alive: each adds one to the count."
+        },
+        "neighborsNeighbor": {
+          "kind": "query",
+          "selected": "neighbors",
+          "targets": ["neighborsFound"],
+          "function": "neighbor"
+        },
+        "neighborsIdentity": {
+          "kind": "query",
+          "selected": "neighbors",
+          "targets": ["neighborsFound"],
+          "function": "identity",
+          "inputs": [
             {
-              "function": "neighbor"
-            },
-            {
-              "function": "identity",
-              "inputs": [
-                {
-                  "attribute": "cell.on"
-                }
-              ]
+              "attribute": "cell.on"
             }
-          ],
-          "cardinality": "all"
+          ]
+        },
+        "neighborsAll": {
+          "kind": "query",
+          "selected": "neighbors",
+          "targets": ["neighborsFound"],
+          "function": "all"
+        },
+        "neighborsFound": {
+          "kind": "and",
+          "selected": "neighbors",
+          "targets": ["neighborsCount"]
         },
         "neighborsCount": {
           "kind": "evaluate",
           "selected": "neighbors",
+          "targets": ["setCount"],
           "function": "count"
         },
         "setCount": {
@@ -120,6 +136,7 @@
         "three": {
           "kind": "query",
           "selected": "update",
+          "targets": ["lives", "diesEither"],
           "function": "equal",
           "inputs": [
             {
@@ -128,23 +145,23 @@
             {
               "literal": 3
             }
-          ],
-          "targets": ["lives", "diesEither"]
+          ]
         },
         "alive": {
           "kind": "query",
           "selected": "update",
+          "targets": ["survives"],
           "function": "identity",
           "inputs": [
             {
               "attribute": "cell.on"
             }
-          ],
-          "targets": ["survives"]
+          ]
         },
         "two": {
           "kind": "query",
           "selected": "update",
+          "targets": ["survives"],
           "function": "equal",
           "inputs": [
             {
@@ -153,8 +170,7 @@
             {
               "literal": 2
             }
-          ],
-          "targets": ["survives"]
+          ]
         },
         "survives": {
           "kind": "and",
@@ -211,13 +227,13 @@
             "isAlive": {
               "kind": "query",
               "selected": "look",
+              "targets": ["aliveColor", "isDead"],
               "function": "identity",
               "inputs": [
                 {
                   "attribute": "cell.on"
                 }
-              ],
-              "targets": ["aliveColor", "isDead"]
+              ]
             },
             "isDead": {
               "kind": "not",
@@ -227,6 +243,7 @@
             "aliveColor": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["fillAlive"],
               "function": "colorRGB",
               "inputs": [
                 {
@@ -241,8 +258,7 @@
                   "literal": 1,
                   "type": "real"
                 }
-              ],
-              "targets": ["fillAlive"]
+              ]
             },
             "fillAlive": {
               "kind": "evaluate",
@@ -252,6 +268,7 @@
             "deadColor": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["fillDead"],
               "function": "colorRGB",
               "inputs": [
                 {
@@ -266,8 +283,7 @@
                   "literal": 0,
                   "type": "real"
                 }
-              ],
-              "targets": ["fillDead"]
+              ]
             },
             "fillDead": {
               "kind": "evaluate",

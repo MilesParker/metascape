@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "emergenceOfFirms",
   "label": "Emergence of Firms",
   "description": "Axtell's model of the emergence of firms, from Ascape 5.6.1 edu.brook.firms.Model1 (Employee, Firm, UtilityFunction, and org.ascape.util.Function for its golden-section search), by way of the coded port in models/coded/brookings/firms. Employees choose an effort level and a firm to work in, by comparing their current firm, founding a new one, and the neighbouring firms, under local increasing returns to scale: a firm's output is its total effort plus sigma times the total effort to the power beta, shared equally among its members. Firms form and a skewed size distribution emerges without any central coordination. Citation: Axtell, R. L. (1999). The emergence of firms in a population of agents: Local increasing returns, unstable Nash equilibria, and power law size distributions. Brookings Institution, Center on Social and Economic Dynamics, Working Paper No. 3. The employees, the firms and the choice are acts; the best effort for a firm, a golden-section search of the employee's utility, is a value method of the suite (models/methods/brookings/firms/effort.ts), and so is the utility at that effort. Departures from the legacy model: the number of employees and the two returns parameters are parameters (the legacy model fixes them); the legacy model compares its options in order and takes one only if strictly better than the best so far, here the best of the employee's own firm and its neighbours is one selection, ties at random, and a new firm is taken only if strictly better than it, which differs only where two utilities are exactly equal; the firm views are a lattice of slots, each firm in the first slot free when it was formed, coloured by average effort or by output per member relative to the most (the legacy views also draw each firm's size as the height of its column, and two more pack the firms by age, which this lattice does not; size is in the histogram and the charts); the firm's own iterate, which never runs in the legacy model (its firms are inactive), and the employee's last-period effort, set and never read, are not carried. Kept from the legacy model: one twentieth of the employees act in each period, drawn without replacement (the rule's pick); the golden-section search with its bookkeeping of the probe values; an employee who founds a firm takes its preference theta as its effort, not the effort the search found; the neighbours of a firm are the previous and next in the order of formation, taken round, or every other firm when there are three or fewer; initial firms are formed in the order the employees start. Random draws are the model's own: runs are determined by the seed, and agree with the coded port in distribution, not draw by draw.",
@@ -61,9 +61,7 @@
       "kind": "derive",
       "label": "Employees who act",
       "attribute": "actorsPerPeriod",
-      "value": {
-        "evaluate": "twentieth"
-      }
+      "targets": ["twentieth"]
     },
     "twentieth": {
       "kind": "evaluate",
@@ -98,18 +96,18 @@
         "place": {
           "kind": "derive",
           "attribute": "slot.index",
-          "value": {
-            "evaluate": "atColumn"
-          }
+          "targets": ["row"]
         },
         "row": {
           "kind": "evaluate",
           "selected": "place",
+          "targets": ["rowStart"],
           "function": "locationY"
         },
         "rowStart": {
           "kind": "evaluate",
           "selected": "place",
+          "targets": ["column"],
           "function": "mul",
           "inputs": [
             {
@@ -123,6 +121,7 @@
         "column": {
           "kind": "evaluate",
           "selected": "place",
+          "targets": ["atColumn"],
           "function": "locationX"
         },
         "atColumn": {
@@ -152,14 +151,14 @@
             "white": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "colorWhite",
-              "targets": ["square"]
+              "targets": ["square"],
+              "function": "colorWhite"
             },
             "square": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "shapeRectangle",
-              "targets": ["fill"]
+              "targets": ["fill"],
+              "function": "shapeRectangle"
             },
             "fill": {
               "kind": "evaluate",
@@ -199,26 +198,26 @@
         "drawTheta": {
           "kind": "evaluate",
           "selected": "start",
-          "function": "randomUnit",
-          "targets": ["setTheta"]
+          "targets": ["setTheta"],
+          "function": "randomUnit"
         },
         "setTheta": {
           "kind": "set",
           "selected": "start",
+          "targets": ["startEffort"],
           "attribute": "employee.theta",
           "parameter": {
             "evaluate": "drawTheta"
-          },
-          "targets": ["startEffort"]
+          }
         },
         "startEffort": {
           "kind": "set",
           "selected": "start",
+          "targets": ["foundsFirst"],
           "attribute": "employee.effort",
           "parameter": {
             "attribute": "employee.theta"
-          },
-          "targets": ["foundsFirst"]
+          }
         },
         "foundsFirst": {
           "kind": "cause",
@@ -234,8 +233,8 @@
         "newFirm": {
           "kind": "create",
           "selected": "found",
-          "agent": "firm",
-          "targets": ["founder", "founderEffort", "founderOnly", "lastPlace", "freeSlot"]
+          "targets": ["founder", "founderEffort", "founderOnly", "lastPlace", "freeSlot"],
+          "agent": "firm"
         },
         "founder": {
           "kind": "connect",
@@ -264,22 +263,22 @@
         "lastPlace": {
           "kind": "set",
           "selected": "newFirm",
+          "targets": ["oneMoreFirm"],
           "attribute": "firm.rank",
           "parameter": {
             "attribute": "firmCount"
-          },
-          "targets": ["oneMoreFirm"]
+          }
         },
         "oneMoreFirm": {
           "kind": "evaluate",
           "selected": "found",
+          "targets": ["countFirm"],
           "function": "increment",
           "inputs": [
             {
               "attribute": "firmCount"
             }
-          ],
-          "targets": ["countFirm"]
+          ]
         },
         "countFirm": {
           "kind": "set",
@@ -293,20 +292,31 @@
           "kind": "select",
           "description": "The free slot that comes first, row by row: a firm keeps its slot until it dissolves, as in the legacy fixed-position firm views.",
           "selected": "found",
+          "targets": ["freeSlotAvailable", "freeSlotMinimize"],
           "agent": "slot",
-          "space": "slots",
-          "targets": ["placed"],
-          "where": [
+          "space": "slots"
+        },
+        "freeSlotAvailable": {
+          "kind": "query",
+          "selected": "freeSlot",
+          "targets": ["freeSlotFound"],
+          "function": "available"
+        },
+        "freeSlotMinimize": {
+          "kind": "query",
+          "selected": "freeSlot",
+          "targets": ["freeSlotFound"],
+          "function": "minimize",
+          "inputs": [
             {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one",
-          "by": {
-            "minimize": {
               "attribute": "slot.index"
             }
-          }
+          ]
+        },
+        "freeSlotFound": {
+          "kind": "and",
+          "selected": "freeSlot",
+          "targets": ["placed"]
         },
         "placed": {
           "kind": "move",
@@ -326,43 +336,44 @@
           "kind": "select",
           "label": "Own firm",
           "selected": "choose",
+          "targets": ["employerNeighbor"],
           "agent": "firm",
-          "space": "employment",
+          "space": "employment"
+        },
+        "employerNeighbor": {
+          "kind": "query",
+          "selected": "employer",
           "targets": ["lessSize"],
-          "where": [
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "one"
+          "function": "neighbor"
         },
         "lessSize": {
           "kind": "evaluate",
           "description": "The number of the firm's other members.",
           "selected": "employer",
+          "targets": ["stepOutSize"],
           "function": "decrement",
           "inputs": [
             {
               "attribute": "firm.size",
               "selected": "employer"
             }
-          ],
-          "targets": ["stepOutSize"]
+          ]
         },
         "stepOutSize": {
           "kind": "set",
           "description": "The employee steps out of its firm's size and effort while it weighs its options, so that its own firm is weighed by its other members alone, as the legacy model has it (\"the employee will not count itself\"). It steps back in if it stays.",
           "selected": "employer",
+          "targets": ["lessEffort"],
           "attribute": "firm.size",
           "parameter": {
             "evaluate": "lessSize"
-          },
-          "targets": ["lessEffort"]
+          }
         },
         "lessEffort": {
           "kind": "evaluate",
           "description": "The firm's effort without the employee's.",
           "selected": "employer",
+          "targets": ["othersThere"],
           "function": "sub",
           "inputs": [
             {
@@ -373,13 +384,13 @@
               "attribute": "employee.effort",
               "selected": "choose"
             }
-          ],
-          "targets": ["others"]
+          ]
         },
         "othersThere": {
           "kind": "evaluate",
           "description": "1 if the firm has other members, else 0.",
           "selected": "employer",
+          "targets": ["others"],
           "function": "min",
           "inputs": [
             {
@@ -394,6 +405,7 @@
           "kind": "evaluate",
           "description": "And none at all if it has no other members. The firm's effort is kept by adding and taking away its members' efforts as they come and go, so it may differ from their sum in the last digits; a firm with no other members has none exactly, so that a sole member weighs its own firm exactly as it weighs a new one, and stays, as in the legacy model, which sums the efforts each time.",
           "selected": "employer",
+          "targets": ["stepOut"],
           "function": "mul",
           "inputs": [
             {
@@ -402,50 +414,66 @@
             {
               "evaluate": "othersThere"
             }
-          ],
-          "targets": ["stepOut"]
+          ]
         },
         "stepOut": {
           "kind": "set",
           "selected": "employer",
+          "targets": ["best"],
           "attribute": "firm.effort",
           "parameter": {
             "evaluate": "others"
-          },
-          "targets": ["best"]
+          }
         },
         "best": {
           "kind": "select",
           "label": "Best firm",
           "description": "Of the employee's own firm and the firms next to it in the order of formation, the one where its utility at its best effort is greatest. The neighbours are the previous and the next firm, the order taken round, as Ascape's findWithin with radius 1 (nFriends / 2) gives them in the list of firms; with three firms or fewer that is every other firm, as the legacy model has it. (The legacy \"friends\" option, off in its code, is not carried.)",
           "selected": "employer",
+          "targets": ["ahead", "bestIncludeSelf"],
           "agent": "firm",
-          "space": "employment",
-          "targets": ["startsAnew"],
-          "where": [
+          "space": "employment"
+        },
+        "bestLesserorEqual": {
+          "kind": "query",
+          "selected": "best",
+          "targets": ["bestFound"],
+          "function": "lesserorEqual",
+          "inputs": [
             {
-              "function": "lesserorEqual",
-              "inputs": [
-                {
-                  "evaluate": "apart"
-                },
-                {
-                  "literal": 1
-                }
-              ]
+              "evaluate": "apart"
+            },
+            {
+              "literal": 1
             }
-          ],
-          "cardinality": "one",
-          "by": {
-            "maximize": {
+          ]
+        },
+        "bestMaximize": {
+          "kind": "query",
+          "selected": "best",
+          "targets": ["bestFound"],
+          "function": "maximize",
+          "inputs": [
+            {
               "evaluate": "theirUtility"
             }
-          },
-          "includeSelf": true
+          ]
+        },
+        "bestIncludeSelf": {
+          "kind": "query",
+          "selected": "best",
+          "targets": ["bestFound"],
+          "function": "includeSelf"
+        },
+        "bestFound": {
+          "kind": "and",
+          "selected": "best",
+          "targets": ["foundEffort"]
         },
         "ahead": {
           "kind": "evaluate",
           "selected": "best",
+          "targets": ["aheadRound"],
           "function": "sub",
           "inputs": [
             {
@@ -460,6 +488,7 @@
         "aheadRound": {
           "kind": "evaluate",
           "selected": "best",
+          "targets": ["forward"],
           "function": "add",
           "inputs": [
             {
@@ -474,6 +503,7 @@
           "kind": "evaluate",
           "description": "How many places the firm comes after the employee's own, the order taken round.",
           "selected": "best",
+          "targets": ["behind"],
           "function": "mod",
           "inputs": [
             {
@@ -487,6 +517,7 @@
         "behind": {
           "kind": "evaluate",
           "selected": "best",
+          "targets": ["behindRound"],
           "function": "sub",
           "inputs": [
             {
@@ -501,6 +532,7 @@
         "behindRound": {
           "kind": "evaluate",
           "selected": "best",
+          "targets": ["backward"],
           "function": "add",
           "inputs": [
             {
@@ -515,6 +547,7 @@
           "kind": "evaluate",
           "description": "How many places it comes before it, the order taken round.",
           "selected": "best",
+          "targets": ["apart"],
           "function": "mod",
           "inputs": [
             {
@@ -529,6 +562,7 @@
           "kind": "evaluate",
           "description": "How far apart the two firms are in the order of formation, taken round.",
           "selected": "best",
+          "targets": ["theirEffort"],
           "function": "min",
           "inputs": [
             {
@@ -543,6 +577,7 @@
           "kind": "evaluate",
           "description": "The best effort in the firm, given its members other than the employee (value method).",
           "selected": "best",
+          "targets": ["theirUtility"],
           "function": "bestEffort",
           "inputs": [
             {
@@ -567,6 +602,7 @@
           "kind": "evaluate",
           "description": "The employee's utility in the firm at that effort (value method).",
           "selected": "best",
+          "targets": ["bestLesserorEqual", "bestMaximize"],
           "function": "effortUtility",
           "inputs": [
             {
@@ -594,6 +630,7 @@
           "kind": "evaluate",
           "description": "The best effort in a new firm, with no other members.",
           "selected": "choose",
+          "targets": ["foundUtility"],
           "function": "bestEffort",
           "inputs": [
             {
@@ -618,6 +655,7 @@
           "kind": "evaluate",
           "description": "The utility of that effort in a new firm.",
           "selected": "choose",
+          "targets": ["startsAnew"],
           "function": "effortUtility",
           "inputs": [
             {
@@ -645,6 +683,7 @@
           "kind": "query",
           "description": "A new firm is strictly better than the best firm.",
           "selected": "choose",
+          "targets": ["anewEffort", "joins"],
           "function": "greater",
           "inputs": [
             {
@@ -653,18 +692,17 @@
             {
               "evaluate": "theirUtility"
             }
-          ],
-          "targets": ["anewEffort", "joins"]
+          ]
         },
         "anewEffort": {
           "kind": "set",
           "description": "Kept from the legacy model: an employee who founds a firm takes its preference theta as its effort, not the effort the search found (legacy Employee.formFirm).",
           "selected": "choose",
+          "targets": ["leaves"],
           "attribute": "employee.effort",
           "parameter": {
             "attribute": "employee.theta"
-          },
-          "targets": ["leaves"]
+          }
         },
         "leaves": {
           "kind": "disconnect",
@@ -690,15 +728,16 @@
           "kind": "set",
           "description": "Its effort is the best effort in that firm.",
           "selected": "choose",
+          "targets": ["addEffort"],
           "attribute": "employee.effort",
           "parameter": {
             "evaluate": "theirEffort"
-          },
-          "targets": ["addEffort"]
+          }
         },
         "addEffort": {
           "kind": "evaluate",
           "selected": "best",
+          "targets": ["addedEffort"],
           "function": "add",
           "inputs": [
             {
@@ -708,43 +747,43 @@
             {
               "evaluate": "theirEffort"
             }
-          ],
-          "targets": ["addedEffort"]
+          ]
         },
         "addedEffort": {
           "kind": "set",
           "selected": "best",
+          "targets": ["addSize"],
           "attribute": "firm.effort",
           "parameter": {
             "evaluate": "addEffort"
-          },
-          "targets": ["addSize"]
+          }
         },
         "addSize": {
           "kind": "evaluate",
           "selected": "best",
+          "targets": ["addedSize"],
           "function": "increment",
           "inputs": [
             {
               "attribute": "firm.size",
               "selected": "best"
             }
-          ],
-          "targets": ["addedSize"]
+          ]
         },
         "addedSize": {
           "kind": "set",
           "selected": "best",
+          "targets": ["emptied", "works"],
           "attribute": "firm.size",
           "parameter": {
             "evaluate": "addSize"
-          },
-          "targets": ["emptied", "works"]
+          }
         },
         "emptied": {
           "kind": "query",
           "description": "The employee goes to another firm and was the sole member of its own, which has no members left (legacy Firm.terminate): asked before the employee's link moves.",
           "selected": "employer",
+          "targets": ["later", "fewerFirms", "dissolves"],
           "function": "equal",
           "inputs": [
             {
@@ -754,42 +793,52 @@
             {
               "literal": 0
             }
-          ],
-          "targets": ["later", "fewerFirms", "dissolves"]
+          ]
         },
         "later": {
           "kind": "select",
           "label": "Later firms",
           "selected": "employer",
-          "agent": "firm",
-          "targets": ["placeBefore"],
-          "where": [
+          "targets": ["laterGreater", "laterAll"],
+          "agent": "firm"
+        },
+        "laterGreater": {
+          "kind": "query",
+          "selected": "later",
+          "targets": ["laterFound"],
+          "function": "greater",
+          "inputs": [
             {
-              "function": "greater",
-              "inputs": [
-                {
-                  "attribute": "firm.rank"
-                },
-                {
-                  "attribute": "firm.rank",
-                  "selected": "employer"
-                }
-              ]
+              "attribute": "firm.rank"
+            },
+            {
+              "attribute": "firm.rank",
+              "selected": "employer"
             }
-          ],
-          "cardinality": "all"
+          ]
+        },
+        "laterAll": {
+          "kind": "query",
+          "selected": "later",
+          "targets": ["laterFound"],
+          "function": "all"
+        },
+        "laterFound": {
+          "kind": "and",
+          "selected": "later",
+          "targets": ["placeBefore"]
         },
         "placeBefore": {
           "kind": "evaluate",
           "selected": "later",
+          "targets": ["moveUp"],
           "function": "decrement",
           "inputs": [
             {
               "attribute": "firm.rank",
               "selected": "later"
             }
-          ],
-          "targets": ["moveUp"]
+          ]
         },
         "moveUp": {
           "kind": "set",
@@ -803,13 +852,13 @@
         "fewerFirms": {
           "kind": "evaluate",
           "selected": "employer",
+          "targets": ["oneFewerSet"],
           "function": "decrement",
           "inputs": [
             {
               "attribute": "firmCount"
             }
-          ],
-          "targets": ["oneFewerSet"]
+          ]
         },
         "oneFewerSet": {
           "kind": "set",
@@ -881,9 +930,7 @@
           "kind": "derive",
           "label": "Average effort",
           "attribute": "firm.avgEffort",
-          "value": {
-            "evaluate": "effortPer"
-          }
+          "targets": ["effortPer"]
         },
         "effortPer": {
           "kind": "evaluate",
@@ -903,13 +950,12 @@
           "label": "Output per member",
           "attribute": "firm.unitOutput",
           "description": "The firm's output over its members (legacy getAvgOutput).",
-          "value": {
-            "evaluate": "perMember"
-          }
+          "targets": ["scaled"]
         },
         "scaled": {
           "kind": "evaluate",
           "selected": "unit",
+          "targets": ["scaledBy"],
           "function": "pow",
           "inputs": [
             {
@@ -923,6 +969,7 @@
         "scaledBy": {
           "kind": "evaluate",
           "selected": "unit",
+          "targets": ["firmOutput"],
           "function": "mul",
           "inputs": [
             {
@@ -937,6 +984,7 @@
           "kind": "evaluate",
           "description": "Output as a function of effort (legacy UtilityFunction.output): effort + sigma × effort ^ beta.",
           "selected": "unit",
+          "targets": ["perMember"],
           "function": "add",
           "inputs": [
             {
@@ -965,22 +1013,36 @@
           "label": "Share of the most output per member",
           "attribute": "firm.outputShare",
           "description": "The firm's output per member over the greatest of any firm, from 0 to 1, as the legacy output colour reads it (avgOutput / max).",
-          "value": {
-            "evaluate": "ofMost"
-          }
+          "targets": ["mostProductive"]
         },
         "mostProductive": {
           "kind": "select",
           "selected": "share",
+          "targets": ["mostProductiveMaximize", "mostProductiveIncludeSelf"],
           "agent": "firm",
-          "space": "employment",
-          "cardinality": "one",
-          "by": {
-            "maximize": {
+          "space": "employment"
+        },
+        "mostProductiveMaximize": {
+          "kind": "query",
+          "selected": "mostProductive",
+          "targets": ["mostProductiveFound"],
+          "function": "maximize",
+          "inputs": [
+            {
               "attribute": "firm.unitOutput"
             }
-          },
-          "includeSelf": true
+          ]
+        },
+        "mostProductiveIncludeSelf": {
+          "kind": "query",
+          "selected": "mostProductive",
+          "targets": ["mostProductiveFound"],
+          "function": "includeSelf"
+        },
+        "mostProductiveFound": {
+          "kind": "and",
+          "selected": "mostProductive",
+          "targets": ["ofMost"]
         },
         "ofMost": {
           "kind": "evaluate",
@@ -1011,6 +1073,7 @@
             "shade": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["rise"],
               "function": "min",
               "inputs": [
                 {
@@ -1020,12 +1083,12 @@
                   "literal": 1,
                   "type": "real"
                 }
-              ],
-              "targets": ["rise"]
+              ]
             },
             "rise": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["color"],
               "function": "sub",
               "inputs": [
                 {
@@ -1035,12 +1098,12 @@
                 {
                   "evaluate": "shade"
                 }
-              ],
-              "targets": ["color"]
+              ]
             },
             "color": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["square"],
               "function": "colorRGB",
               "inputs": [
                 {
@@ -1053,14 +1116,13 @@
                 {
                   "evaluate": "rise"
                 }
-              ],
-              "targets": ["square"]
+              ]
             },
             "square": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "shapeRectangle",
-              "targets": ["fill"]
+              "targets": ["fill"],
+              "function": "shapeRectangle"
             },
             "fill": {
               "kind": "evaluate",
@@ -1081,6 +1143,7 @@
             "shade": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["rise"],
               "function": "min",
               "inputs": [
                 {
@@ -1090,12 +1153,12 @@
                   "literal": 1,
                   "type": "real"
                 }
-              ],
-              "targets": ["rise"]
+              ]
             },
             "rise": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["color"],
               "function": "sub",
               "inputs": [
                 {
@@ -1105,12 +1168,12 @@
                 {
                   "evaluate": "shade"
                 }
-              ],
-              "targets": ["color"]
+              ]
             },
             "color": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["square"],
               "function": "colorRGB",
               "inputs": [
                 {
@@ -1123,14 +1186,13 @@
                   "literal": 0,
                   "type": "real"
                 }
-              ],
-              "targets": ["square"]
+              ]
             },
             "square": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "shapeRectangle",
-              "targets": ["fill"]
+              "targets": ["fill"],
+              "function": "shapeRectangle"
             },
             "fill": {
               "kind": "evaluate",

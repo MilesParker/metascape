@@ -1,33 +1,38 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "sugarscapeII6",
   "extends": "sugarscapeII2",
   "label": "Sugarscape II-6: Migration from a corner",
   "description": "Agents with long vision start packed into a 20 by 20 corner of a landscape with flatter peaks and migrate across it in waves; the run stops after 50 periods.",
-  "add": {
-    "agents.sugarAgent.acts.cornerX": {
-      "kind": "evaluate",
-      "selected": "findHome",
-      "function": "locationX",
-      "inputs": []
-    },
-    "agents.sugarAgent.acts.cornerY": {
-      "kind": "evaluate",
-      "selected": "findHome",
-      "function": "locationY",
-      "inputs": []
-    }
-  },
   "replace": {
     "attributes.sugarMoundness.default": 0.0037,
     "attributes.minVision.default": 6,
     "attributes.maxVision.default": 10,
-    "agents.sugarAgent.acts.findHome.description": "A starting agent is placed at random on an unoccupied cell of the 20 by 20 corner of the lattice that starts at column 0, row 30.",
-    "agents.sugarAgent.acts.findHome.where": [
-      {
+    "agents.sugarAgent.acts": {
+      "initialize": {
+        "kind": "initialize",
+        "description": "Setup of each agent, in the legacy order: a random free cell, then death age, age (from 0 to the death age), vision, sugar metabolism and initial sugar. Where a minimum is above its maximum the draw returns the minimum; the coded port throws.",
+        "space": "lattice",
+        "targets": ["findHome", "drawDeathAge", "drawVision", "drawMetabolism", "drawSugar"]
+      },
+      "findHome": {
+        "kind": "select",
+        "description": "A starting agent is placed at random on an unoccupied cell of the 20 by 20 corner of the lattice that starts at column 0, row 30.",
+        "selected": "initialize",
+        "targets": ["cornerX", "findHomeAvailable"],
+        "agent": "sugarCell",
+        "space": "lattice"
+      },
+      "findHomeAvailable": {
+        "kind": "query",
+        "selected": "findHome",
+        "targets": ["findHomeFound"],
         "function": "available"
       },
-      {
+      "findHomeLesser": {
+        "kind": "query",
+        "selected": "findHome",
+        "targets": ["findHomeFound"],
         "function": "lesser",
         "inputs": [
           {
@@ -38,7 +43,10 @@
           }
         ]
       },
-      {
+      "findHomeGreaterorEqual": {
+        "kind": "query",
+        "selected": "findHome",
+        "targets": ["findHomeFound"],
         "function": "greaterorEqual",
         "inputs": [
           {
@@ -48,7 +56,333 @@
             "literal": 30
           }
         ]
+      },
+      "findHomeFound": {
+        "kind": "and",
+        "selected": "findHome",
+        "targets": ["settle"]
+      },
+      "settle": {
+        "kind": "move",
+        "description": "Moves to that cell.",
+        "selected": "initialize",
+        "destination": "findHome"
+      },
+      "drawDeathAge": {
+        "kind": "evaluate",
+        "description": "Draws the death age between the minimum and maximum death age.",
+        "selected": "initialize",
+        "targets": ["setDeathAge"],
+        "function": "randomInRange",
+        "inputs": [
+          {
+            "attribute": "minDeathAge"
+          },
+          {
+            "attribute": "maxDeathAge"
+          }
+        ]
+      },
+      "setDeathAge": {
+        "kind": "set",
+        "selected": "initialize",
+        "targets": ["drawAge"],
+        "attribute": "sugarAgent.deathAge",
+        "parameter": {
+          "evaluate": "drawDeathAge"
+        }
+      },
+      "drawAge": {
+        "kind": "evaluate",
+        "description": "Draws the starting age from 0 to the death age, after the death age is set.",
+        "selected": "initialize",
+        "targets": ["setAge"],
+        "function": "randomInRange",
+        "inputs": [
+          {
+            "literal": 0
+          },
+          {
+            "attribute": "sugarAgent.deathAge"
+          }
+        ]
+      },
+      "setAge": {
+        "kind": "set",
+        "selected": "initialize",
+        "attribute": "sugarAgent.age",
+        "parameter": {
+          "evaluate": "drawAge"
+        }
+      },
+      "drawVision": {
+        "kind": "evaluate",
+        "description": "Draws the vision between the minimum and maximum vision.",
+        "selected": "initialize",
+        "targets": ["setVision"],
+        "function": "randomInRange",
+        "inputs": [
+          {
+            "attribute": "minVision"
+          },
+          {
+            "attribute": "maxVision"
+          }
+        ]
+      },
+      "setVision": {
+        "kind": "set",
+        "selected": "initialize",
+        "attribute": "sugarAgent.vision",
+        "parameter": {
+          "evaluate": "drawVision"
+        }
+      },
+      "drawMetabolism": {
+        "kind": "evaluate",
+        "description": "Draws the sugar metabolism between the minimum and maximum sugar metabolism.",
+        "selected": "initialize",
+        "targets": ["setMetabolism"],
+        "function": "randomInRange",
+        "inputs": [
+          {
+            "attribute": "minSugarMetabolism"
+          },
+          {
+            "attribute": "maxSugarMetabolism"
+          }
+        ]
+      },
+      "setMetabolism": {
+        "kind": "set",
+        "selected": "initialize",
+        "attribute": "sugarAgent.sugarMetabolism",
+        "parameter": {
+          "evaluate": "drawMetabolism"
+        }
+      },
+      "drawSugar": {
+        "kind": "evaluate",
+        "description": "Draws the initial sugar between the minimum and maximum initial sugar.",
+        "selected": "initialize",
+        "targets": ["setSugar"],
+        "function": "randomInRange",
+        "inputs": [
+          {
+            "attribute": "minInitialSugar"
+          },
+          {
+            "attribute": "maxInitialSugar"
+          }
+        ]
+      },
+      "setSugar": {
+        "kind": "set",
+        "selected": "initialize",
+        "attribute": "sugarAgent.sugar",
+        "parameter": {
+          "evaluate": "drawSugar"
+        }
+      },
+      "movement": {
+        "kind": "rule",
+        "description": "Looks along the four lattice directions as far as its vision, and at its own cell, picks the cell with the most sugar, and moves there only if that cell is free (Ascape's findMaximumWithin, then isAvailable). If the best cell is taken, the agent stays where it is.",
+        "space": "lattice",
+        "targets": ["inSight"]
+      },
+      "inSight": {
+        "kind": "select",
+        "description": "The best cell in sight: of the cells along the four lines of sight and its own cell, the one with the most sugar, ties at random (its own cell included), whether or not it is occupied.",
+        "selected": "movement",
+        "targets": ["inSightLineOfSight", "inSightMaximize", "inSightIncludeSelf"],
+        "agent": "sugarCell",
+        "space": "lattice"
+      },
+      "inSightLineOfSight": {
+        "kind": "query",
+        "selected": "inSight",
+        "targets": ["inSightFound"],
+        "function": "lineOfSight",
+        "inputs": [
+          {
+            "attribute": "sugarAgent.vision",
+            "selected": "movement"
+          }
+        ]
+      },
+      "inSightMaximize": {
+        "kind": "query",
+        "selected": "inSight",
+        "targets": ["inSightFound"],
+        "function": "maximize",
+        "inputs": [
+          {
+            "attribute": "sugarCell.sugar"
+          }
+        ]
+      },
+      "inSightIncludeSelf": {
+        "kind": "query",
+        "selected": "inSight",
+        "targets": ["inSightFound"],
+        "function": "includeSelf"
+      },
+      "inSightFound": {
+        "kind": "and",
+        "selected": "inSight",
+        "targets": ["bestIsFree"]
+      },
+      "bestIsFree": {
+        "kind": "query",
+        "description": "Only a free cell is moved to. The query comes after the choice, so a best cell that is taken means the agent stays; a region in the select would instead rule out taken cells before choosing, which is not what Ascape does.",
+        "selected": "inSight",
+        "targets": ["goThere"],
+        "function": "available"
+      },
+      "goThere": {
+        "kind": "move",
+        "description": "Moves to the chosen cell.",
+        "selected": "movement",
+        "destination": "inSight"
+      },
+      "harvest": {
+        "kind": "rule",
+        "description": "Takes all the sugar on the agent's cell: the agent's sugar goes up by the cell's, and the cell is emptied (legacy SugarAgent.harvest).",
+        "space": "lattice",
+        "targets": ["underfoot"]
+      },
+      "underfoot": {
+        "kind": "select",
+        "description": "The cell the agent stands on.",
+        "selected": "harvest",
+        "targets": ["underfootHere"],
+        "agent": "sugarCell",
+        "space": "lattice"
+      },
+      "underfootHere": {
+        "kind": "query",
+        "selected": "underfoot",
+        "targets": ["gather"],
+        "function": "here"
+      },
+      "gather": {
+        "kind": "evaluate",
+        "selected": "harvest",
+        "targets": ["keep"],
+        "function": "add",
+        "inputs": [
+          {
+            "attribute": "sugarAgent.sugar"
+          },
+          {
+            "attribute": "sugarCell.sugar",
+            "selected": "underfoot"
+          }
+        ]
+      },
+      "keep": {
+        "kind": "set",
+        "selected": "harvest",
+        "targets": ["eaten"],
+        "attribute": "sugarAgent.sugar",
+        "parameter": {
+          "evaluate": "gather"
+        }
+      },
+      "eaten": {
+        "kind": "set",
+        "description": "Empties the cell.",
+        "selected": "underfoot",
+        "attribute": "sugarCell.sugar",
+        "parameter": {
+          "literal": 0
+        }
+      },
+      "metabolism": {
+        "kind": "rule",
+        "description": "Pays the sugar metabolism out of the agent's sugar and ages the agent one period.",
+        "targets": ["spend", "older"]
+      },
+      "spend": {
+        "kind": "evaluate",
+        "selected": "metabolism",
+        "targets": ["paid"],
+        "function": "sub",
+        "inputs": [
+          {
+            "attribute": "sugarAgent.sugar"
+          },
+          {
+            "attribute": "sugarAgent.sugarMetabolism"
+          }
+        ]
+      },
+      "paid": {
+        "kind": "set",
+        "selected": "metabolism",
+        "attribute": "sugarAgent.sugar",
+        "parameter": {
+          "evaluate": "spend"
+        }
+      },
+      "older": {
+        "kind": "evaluate",
+        "selected": "metabolism",
+        "targets": ["aged"],
+        "function": "increment",
+        "inputs": [
+          {
+            "attribute": "sugarAgent.age"
+          }
+        ]
+      },
+      "aged": {
+        "kind": "set",
+        "selected": "metabolism",
+        "attribute": "sugarAgent.age",
+        "parameter": {
+          "evaluate": "older"
+        }
+      },
+      "starvation": {
+        "kind": "rule",
+        "description": "Death Starvation: the agent dies when it has no sugar left.",
+        "targets": ["noSugar"]
+      },
+      "noSugar": {
+        "kind": "query",
+        "description": "True when the agent's sugar is zero or less.",
+        "selected": "starvation",
+        "targets": ["starve"],
+        "function": "lesserorEqual",
+        "inputs": [
+          {
+            "attribute": "sugarAgent.sugar"
+          },
+          {
+            "constant": "zero"
+          }
+        ]
+      },
+      "starve": {
+        "kind": "die",
+        "description": "The agent dies and its cell is free.",
+        "selected": "starvation"
+      },
+      "cornerX": {
+        "kind": "evaluate",
+        "selected": "findHome",
+        "targets": ["cornerY"],
+        "function": "locationX",
+        "inputs": []
+      },
+      "cornerY": {
+        "kind": "evaluate",
+        "selected": "findHome",
+        "targets": ["findHomeLesser", "findHomeGreaterorEqual"],
+        "function": "locationY",
+        "inputs": []
       }
-    ]
+    }
   }
 }

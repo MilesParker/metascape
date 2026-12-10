@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "bionlandD",
   "extends": "bionlandC",
   "label": "Bionland: Step D",
@@ -49,6 +49,7 @@
       "kind": "evaluate",
       "description": "A vision drawn at random from the range (the legacy Bion.initialize).",
       "selected": "start",
+      "targets": ["keepVision"],
       "function": "randomInRange",
       "inputs": [
         {
@@ -57,8 +58,7 @@
         {
           "attribute": "maximumVision"
         }
-      ],
-      "targets": ["keepVision"]
+      ]
     },
     "agents.red.acts.keepVision": {
       "kind": "set",
@@ -78,22 +78,32 @@
     "agents.red.acts.nearestBlue": {
       "kind": "select",
       "selected": "moveAwayBlue",
+      "targets": ["nearestBlueWithin", "nearestBlueNearest"],
       "agent": "blue",
-      "space": "territory",
-      "targets": ["nearestBlueStep"],
-      "where": [
+      "space": "territory"
+    },
+    "agents.red.acts.nearestBlueWithin": {
+      "kind": "query",
+      "selected": "nearestBlue",
+      "targets": ["nearestBlueFound"],
+      "function": "within",
+      "inputs": [
         {
-          "function": "within",
-          "inputs": [
-            {
-              "attribute": "red.vision",
-              "selected": "moveAwayBlue"
-            }
-          ]
+          "attribute": "red.vision",
+          "selected": "moveAwayBlue"
         }
-      ],
-      "cardinality": "one",
-      "by": "nearest"
+      ]
+    },
+    "agents.red.acts.nearestBlueNearest": {
+      "kind": "query",
+      "selected": "nearestBlue",
+      "targets": ["nearestBlueFound"],
+      "function": "nearest"
+    },
+    "agents.red.acts.nearestBlueFound": {
+      "kind": "and",
+      "selected": "nearestBlue",
+      "targets": ["nearestBlueStep"]
     },
     "agents.red.acts.nearestBlueStep": {
       "kind": "move",
@@ -105,6 +115,7 @@
       "kind": "evaluate",
       "description": "A vision drawn at random from the range (the legacy Bion.initialize).",
       "selected": "start",
+      "targets": ["keepVision"],
       "function": "randomInRange",
       "inputs": [
         {
@@ -113,8 +124,7 @@
         {
           "attribute": "maximumVision"
         }
-      ],
-      "targets": ["keepVision"]
+      ]
     },
     "agents.orange.acts.keepVision": {
       "kind": "set",
@@ -134,22 +144,32 @@
     "agents.orange.acts.nearestRed": {
       "kind": "select",
       "selected": "moveAwayRed",
+      "targets": ["nearestRedWithin", "nearestRedNearest"],
       "agent": "red",
-      "space": "territory",
-      "targets": ["nearestRedStep"],
-      "where": [
+      "space": "territory"
+    },
+    "agents.orange.acts.nearestRedWithin": {
+      "kind": "query",
+      "selected": "nearestRed",
+      "targets": ["nearestRedFound"],
+      "function": "within",
+      "inputs": [
         {
-          "function": "within",
-          "inputs": [
-            {
-              "attribute": "orange.vision",
-              "selected": "moveAwayRed"
-            }
-          ]
+          "attribute": "orange.vision",
+          "selected": "moveAwayRed"
         }
-      ],
-      "cardinality": "one",
-      "by": "nearest"
+      ]
+    },
+    "agents.orange.acts.nearestRedNearest": {
+      "kind": "query",
+      "selected": "nearestRed",
+      "targets": ["nearestRedFound"],
+      "function": "nearest"
+    },
+    "agents.orange.acts.nearestRedFound": {
+      "kind": "and",
+      "selected": "nearestRed",
+      "targets": ["nearestRedStep"]
     },
     "agents.orange.acts.nearestRedStep": {
       "kind": "move",
@@ -161,6 +181,7 @@
       "kind": "evaluate",
       "description": "A vision drawn at random from the range (the legacy Bion.initialize).",
       "selected": "start",
+      "targets": ["keepVision"],
       "function": "randomInRange",
       "inputs": [
         {
@@ -169,8 +190,7 @@
         {
           "attribute": "maximumVision"
         }
-      ],
-      "targets": ["keepVision"]
+      ]
     },
     "agents.blue.acts.keepVision": {
       "kind": "set",
@@ -190,22 +210,32 @@
     "agents.blue.acts.nearestOrange": {
       "kind": "select",
       "selected": "moveAwayOrange",
+      "targets": ["nearestOrangeWithin", "nearestOrangeNearest"],
       "agent": "orange",
-      "space": "territory",
-      "targets": ["nearestOrangeStep"],
-      "where": [
+      "space": "territory"
+    },
+    "agents.blue.acts.nearestOrangeWithin": {
+      "kind": "query",
+      "selected": "nearestOrange",
+      "targets": ["nearestOrangeFound"],
+      "function": "within",
+      "inputs": [
         {
-          "function": "within",
-          "inputs": [
-            {
-              "attribute": "blue.vision",
-              "selected": "moveAwayOrange"
-            }
-          ]
+          "attribute": "blue.vision",
+          "selected": "moveAwayOrange"
         }
-      ],
-      "cardinality": "one",
-      "by": "nearest"
+      ]
+    },
+    "agents.blue.acts.nearestOrangeNearest": {
+      "kind": "query",
+      "selected": "nearestOrange",
+      "targets": ["nearestOrangeFound"],
+      "function": "nearest"
+    },
+    "agents.blue.acts.nearestOrangeFound": {
+      "kind": "and",
+      "selected": "nearestOrange",
+      "targets": ["nearestOrangeStep"]
     },
     "agents.blue.acts.nearestOrangeStep": {
       "kind": "move",

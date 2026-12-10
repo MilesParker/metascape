@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "abDiffusion",
   "label": "Diffusion: AB Diffusion Model",
   "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The AB model (Ascape edu.brook.diffusion.ABModel and ABCell): every cell plays one of two actions, A (yellow) or B (black), against its four von Neumann neighbours in a coordination game: two playing A pay each 3, two playing B pay each 2, a mismatch pays 0. A cell chooses its action by noisy best response (a logit rule), so the action that pays more locally spreads, subject to error; the model has no popularity term. Every cell starts playing B. Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The mscape metamodel has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. Departures from the legacy model: the legacy beta is a static field of the cell class, here a parameter of the model; the legacy float arithmetic is double here; the counts of cells playing A and B in the chart are added (the legacy model had none); the legacy cell size and draw-every-N-updates settings are dropped.",
@@ -57,6 +57,7 @@
           "kind": "evaluate",
           "description": "The number of cells.",
           "selected": "decide",
+          "targets": ["perCell"],
           "function": "mul",
           "inputs": [
             {
@@ -65,13 +66,13 @@
             {
               "attribute": "world.height"
             }
-          ],
-          "targets": ["perCell"]
+          ]
         },
         "perCell": {
           "kind": "evaluate",
           "description": "One over the number of cells, as a real: the whole-number division of two integers would give 0.",
           "selected": "decide",
+          "targets": ["decidingShare"],
           "function": "div",
           "inputs": [
             {
@@ -81,13 +82,13 @@
             {
               "evaluate": "sites"
             }
-          ],
-          "targets": ["decidingShare"]
+          ]
         },
         "decidingShare": {
           "kind": "evaluate",
           "description": "The chance that a cell is among those that decide this period: the decisions per period over the number of cells.",
           "selected": "decide",
+          "targets": ["lot"],
           "function": "mul",
           "inputs": [
             {
@@ -96,20 +97,20 @@
             {
               "evaluate": "perCell"
             }
-          ],
-          "targets": ["lot"]
+          ]
         },
         "lot": {
           "kind": "evaluate",
           "selected": "decide",
-          "function": "randomUnit",
-          "targets": ["isChosen"]
+          "targets": ["isChosen"],
+          "function": "randomUnit"
         },
         "isChosen": {
           "kind": "query",
           "label": "Is chosen",
           "description": "Passes the cells that decide this period.",
           "selected": "decide",
+          "targets": ["neighbors"],
           "function": "lesser",
           "inputs": [
             {
@@ -118,67 +119,98 @@
             {
               "evaluate": "decidingShare"
             }
-          ],
-          "targets": ["aPayoff"]
+          ]
         },
         "neighbors": {
           "kind": "select",
           "label": "Neighbours playing A",
           "selected": "decide",
+          "targets": ["neighborsNeighbor", "neighborsEqual", "neighborsAll"],
           "agent": "cell",
           "space": "world",
-          "description": "Every neighbouring cell (the four of a von Neumann neighbourhood); each adds one to the count of the action it plays.",
-          "where": [
+          "description": "Every neighbouring cell (the four of a von Neumann neighbourhood); each adds one to the count of the action it plays."
+        },
+        "neighborsNeighbor": {
+          "kind": "query",
+          "selected": "neighbors",
+          "targets": ["neighborsFound"],
+          "function": "neighbor"
+        },
+        "neighborsEqual": {
+          "kind": "query",
+          "selected": "neighbors",
+          "targets": ["neighborsFound"],
+          "function": "equal",
+          "inputs": [
             {
-              "function": "neighbor"
+              "attribute": "cell.action"
             },
             {
-              "function": "equal",
-              "inputs": [
-                {
-                  "attribute": "cell.action"
-                },
-                {
-                  "option": "cell.action.a"
-                }
-              ]
+              "option": "cell.action.a"
             }
-          ],
-          "cardinality": "all"
+          ]
+        },
+        "neighborsAll": {
+          "kind": "query",
+          "selected": "neighbors",
+          "targets": ["neighborsFound"],
+          "function": "all"
+        },
+        "neighborsFound": {
+          "kind": "and",
+          "selected": "neighbors",
+          "targets": ["neighborsCount"]
         },
         "neighborsCount": {
           "kind": "evaluate",
           "selected": "neighbors",
+          "targets": ["aPayoff"],
           "function": "count"
         },
         "neighborsAlso": {
           "kind": "select",
           "label": "Neighbours playing B",
           "selected": "decide",
+          "targets": ["neighborsAlsoNeighbor", "neighborsAlsoEqual", "neighborsAlsoAll"],
           "agent": "cell",
           "space": "world",
-          "description": "Every neighbouring cell (the four of a von Neumann neighbourhood); each adds one to the count of the action it plays.",
-          "where": [
+          "description": "Every neighbouring cell (the four of a von Neumann neighbourhood); each adds one to the count of the action it plays."
+        },
+        "neighborsAlsoNeighbor": {
+          "kind": "query",
+          "selected": "neighborsAlso",
+          "targets": ["neighborsAlsoFound"],
+          "function": "neighbor"
+        },
+        "neighborsAlsoEqual": {
+          "kind": "query",
+          "selected": "neighborsAlso",
+          "targets": ["neighborsAlsoFound"],
+          "function": "equal",
+          "inputs": [
             {
-              "function": "neighbor"
+              "attribute": "cell.action"
             },
             {
-              "function": "equal",
-              "inputs": [
-                {
-                  "attribute": "cell.action"
-                },
-                {
-                  "option": "cell.action.b"
-                }
-              ]
+              "option": "cell.action.b"
             }
-          ],
-          "cardinality": "all"
+          ]
+        },
+        "neighborsAlsoAll": {
+          "kind": "query",
+          "selected": "neighborsAlso",
+          "targets": ["neighborsAlsoFound"],
+          "function": "all"
+        },
+        "neighborsAlsoFound": {
+          "kind": "and",
+          "selected": "neighborsAlso",
+          "targets": ["neighborsAlsoCount"]
         },
         "neighborsAlsoCount": {
           "kind": "evaluate",
           "selected": "neighborsAlso",
+          "targets": ["bPayoff"],
           "function": "count"
         },
         "aPayoff": {
@@ -186,6 +218,7 @@
           "label": "Payoff of A",
           "description": "A pays 3 against each neighbour playing A (the legacy calculatePayoff: states sum to 2) and 0 against each playing B.",
           "selected": "decide",
+          "targets": ["neighborsAlso"],
           "function": "mul",
           "inputs": [
             {
@@ -194,14 +227,14 @@
             {
               "literal": 3
             }
-          ],
-          "targets": ["bPayoff"]
+          ]
         },
         "bPayoff": {
           "kind": "evaluate",
           "label": "Payoff of B",
           "description": "B pays 2 against each neighbour playing B (states sum to 4) and 0 against each playing A.",
           "selected": "decide",
+          "targets": ["aScaled"],
           "function": "mul",
           "inputs": [
             {
@@ -210,12 +243,12 @@
             {
               "literal": 2
             }
-          ],
-          "targets": ["aScaled"]
+          ]
         },
         "aScaled": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["aTerm"],
           "function": "mul",
           "inputs": [
             {
@@ -224,24 +257,24 @@
             {
               "evaluate": "aPayoff"
             }
-          ],
-          "targets": ["aTerm"]
+          ]
         },
         "aTerm": {
           "kind": "evaluate",
           "description": "The weight of A: e to the power of beta times its payoff. Beta is the rationality of the choice: zero is a coin toss.",
           "selected": "decide",
+          "targets": ["bScaled"],
           "function": "exp",
           "inputs": [
             {
               "evaluate": "aScaled"
             }
-          ],
-          "targets": ["bScaled"]
+          ]
         },
         "bScaled": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["bTerm"],
           "function": "mul",
           "inputs": [
             {
@@ -250,24 +283,24 @@
             {
               "evaluate": "bPayoff"
             }
-          ],
-          "targets": ["bTerm"]
+          ]
         },
         "bTerm": {
           "kind": "evaluate",
           "description": "The weight of B.",
           "selected": "decide",
+          "targets": ["termSum"],
           "function": "exp",
           "inputs": [
             {
               "evaluate": "bScaled"
             }
-          ],
-          "targets": ["termSum"]
+          ]
         },
         "termSum": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["probA"],
           "function": "add",
           "inputs": [
             {
@@ -276,13 +309,13 @@
             {
               "evaluate": "bTerm"
             }
-          ],
-          "targets": ["probA"]
+          ]
         },
         "probA": {
           "kind": "evaluate",
           "label": "Probability of A",
           "selected": "decide",
+          "targets": ["draw"],
           "function": "div",
           "inputs": [
             {
@@ -291,19 +324,19 @@
             {
               "evaluate": "termSum"
             }
-          ],
-          "targets": ["draw"]
+          ]
         },
         "draw": {
           "kind": "evaluate",
           "description": "A float between 0 and 1, as the legacy nextFloat.",
           "selected": "decide",
-          "function": "randomUnit",
-          "targets": ["choosesA"]
+          "targets": ["choosesA"],
+          "function": "randomUnit"
         },
         "choosesA": {
           "kind": "query",
           "selected": "decide",
+          "targets": ["setA", "choosesB"],
           "function": "lesser",
           "inputs": [
             {
@@ -312,8 +345,7 @@
             {
               "evaluate": "probA"
             }
-          ],
-          "targets": ["setA", "choosesB"]
+          ]
         },
         "setA": {
           "kind": "set",
@@ -351,6 +383,7 @@
             "isA": {
               "kind": "query",
               "selected": "look",
+              "targets": ["colorA"],
               "function": "equal",
               "inputs": [
                 {
@@ -359,14 +392,13 @@
                 {
                   "option": "cell.action.a"
                 }
-              ],
-              "targets": ["colorA"]
+              ]
             },
             "colorA": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "colorYellow",
-              "targets": ["fillA"]
+              "targets": ["fillA"],
+              "function": "colorYellow"
             },
             "fillA": {
               "kind": "evaluate",
@@ -376,6 +408,7 @@
             "isB": {
               "kind": "query",
               "selected": "look",
+              "targets": ["colorB"],
               "function": "equal",
               "inputs": [
                 {
@@ -384,12 +417,12 @@
                 {
                   "option": "cell.action.b"
                 }
-              ],
-              "targets": ["colorB"]
+              ]
             },
             "colorB": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["fillB"],
               "function": "colorRGB",
               "inputs": [
                 {
@@ -404,8 +437,7 @@
                   "literal": 0,
                   "type": "real"
                 }
-              ],
-              "targets": ["fillB"]
+              ]
             },
             "fillB": {
               "kind": "evaluate",

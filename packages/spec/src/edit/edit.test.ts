@@ -515,7 +515,7 @@ describe("Civil Violence I's person type", () => {
     ]);
     for (const type of ['cop', 'citizen']) {
       expect(actOf(edited, type, 'stepGo')).toBeUndefined();
-      expect(actOf(edited, type, 'stepSite')).not.toHaveProperty('targets');
+      expect(actOf(edited, type, 'stepSiteNeighbor')).not.toHaveProperty('targets');
     }
   });
 });
@@ -534,12 +534,12 @@ describe("Epidemic's Transmission rule", () => {
     ]);
   });
 
-  it('adds an act between a select and its query, within the selection', () => {
+  it('adds an act between two queries of a select, within the selection', () => {
     const edited = edit(epidemic, [
       {
         kind: 'addAct',
         acts,
-        after: 'potentialExposure',
+        after: 'potentialExposureNeighbor',
         before: 'susceptible',
         act: {
           kind: 'query',
@@ -549,7 +549,7 @@ describe("Epidemic's Transmission rule", () => {
         },
       },
     ]);
-    expect(actOf(edited, 'individual', 'potentialExposure')).toMatchObject({
+    expect(actOf(edited, 'individual', 'potentialExposureNeighbor')).toMatchObject({
       targets: ['notDeadHere'],
     });
     expect(actOf(edited, 'individual', 'notDeadHere')).toMatchObject({
@@ -560,13 +560,13 @@ describe("Epidemic's Transmission rule", () => {
 
   it('joins two acts, and takes the line away again to the same text', () => {
     const joined = edit(epidemic, [
-      { kind: 'connect', acts, from: 'potentialExposure', to: 'transmissionDraw' },
+      { kind: 'connect', acts, from: 'potentialExposureNeighbor', to: 'transmissionDraw' },
     ]);
-    expect(actOf(joined, 'individual', 'potentialExposure')).toMatchObject({
+    expect(actOf(joined, 'individual', 'potentialExposureNeighbor')).toMatchObject({
       targets: ['susceptible', 'transmissionDraw'],
     });
     const apart = edit({ text: joined.text }, [
-      { kind: 'disconnect', acts, from: 'potentialExposure', to: 'transmissionDraw' },
+      { kind: 'disconnect', acts, from: 'potentialExposureNeighbor', to: 'transmissionDraw' },
     ]);
     expect(apart.text).toBe(epidemic.text);
   });
@@ -588,7 +588,7 @@ describe("Epidemic's Transmission rule", () => {
       ['transmissionDraw', 'transmitted', 'setStatusToExposedCopy'].map((id) => `${acts}.${id}`),
     );
     expect(actOf(edited, 'individual', 'susceptible')).toBeUndefined();
-    expect(actOf(edited, 'individual', 'potentialExposure')).not.toHaveProperty('targets');
+    expect(actOf(edited, 'individual', 'potentialExposureNeighbor')).not.toHaveProperty('targets');
   });
 
   it('puts the root acts in a new order, each with the acts after it', () => {

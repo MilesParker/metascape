@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "sugarscapeII2",
   "extends": "sugarscapeII1",
   "label": "Sugarscape II-2: Unit growback",
@@ -9,18 +9,19 @@
       "kind": "evaluate",
       "description": "The cell's sugar plus one.",
       "selected": "growBack",
+      "targets": ["notMore"],
       "function": "increment",
       "inputs": [
         {
           "attribute": "sugarCell.sugar"
         }
-      ],
-      "targets": ["notMore"]
+      ]
     },
     "agents.sugarCell.acts.notMore": {
       "kind": "evaluate",
       "description": "That sugar, but not more than the capacity.",
       "selected": "growBack",
+      "targets": ["grown"],
       "function": "min",
       "inputs": [
         {
@@ -29,8 +30,7 @@
         {
           "attribute": "sugarCell.capacity"
         }
-      ],
-      "targets": ["grown"]
+      ]
     },
     "agents.sugarCell.acts.grown": {
       "kind": "set",

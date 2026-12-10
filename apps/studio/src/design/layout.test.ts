@@ -3,7 +3,7 @@ import { catalog } from '@metascape/models';
 import { mscapeSourceOf } from '@metascape/models/mscape';
 import { describe, expect, it } from 'vitest';
 import { namesOf, type FlowNode } from '@metascape/spec';
-import { layoutActs, MARGIN, USE_PORT, type ActLayout } from './layout';
+import { layoutActs, MARGIN, type ActLayout } from './layout';
 import { blockHeight } from './metrics';
 import { ModelOutline } from './outline';
 import { ActReader } from './reading';
@@ -127,10 +127,9 @@ describe('the act graph layout', () => {
     for (const line of layout.lines) {
       const from = layout.acts.get(line.from)!;
       const to = layout.acts.get(line.to)!;
-      // A value goes into the foot of an act with a flow to the right of its middle.
-      const flows = layout.lines.some((l) => l.from === line.from && !l.use);
-      const port = line.use && flows ? USE_PORT : 0;
-      expect(line.points[0]).toEqual([from.x + from.w / 2 + port, from.y + from.h]);
+      expect(line.points[0]).toEqual([from.x + from.w / 2, from.y + from.h]);
+      // Every line goes down, from the root.
+      expect(to.y, `${line.from.id} → ${line.to.id}`).toBeGreaterThan(from.y);
       expect(line.points[line.points.length - 1]).toEqual([to.x + to.w / 2, to.y]);
       for (let i = 1; i < line.points.length; i++) {
         const [x0, y0] = line.points[i - 1]!;
@@ -159,13 +158,13 @@ describe('the act graph layout', () => {
     }
   });
 
-  it.each(graphs)('$name: the tab shows every act the flow uses', (graph) => {
+  it.each(graphs)('$name: what the flow names is drawn', (graph) => {
     const { owner, root } = graph;
     const layout = layoutOf(graph);
     for (const act of layout.acts.values())
       for (const id of namesOf(act.node.act)) {
         const named = owner.graph.nodes.get(id);
-        if (named && named.sources.length === 0 && named.role !== 'root')
+        if (named)
           expect(layout.acts.has(named), `${act.node.id} names ${id} (${root})`).toBe(true);
       }
   });

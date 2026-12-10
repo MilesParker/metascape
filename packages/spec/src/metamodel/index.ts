@@ -29,6 +29,9 @@ export {
 } from './functions';
 export {
   analyseFlows,
+  gather,
+  isTake,
+  type FlowRegion,
   cardinalityOf,
   choiceOf,
   namesOf,
@@ -98,6 +101,8 @@ export {
   type ResolveWithOriginsOptions,
 } from './resolve';
 export { flattenGroups, upgradeActs, upgradeModel, type V2Act } from './upgrade';
+export { flowEveryAct } from './upgrade-flows';
+export { compileActs, type CompiledActs, type SelectOrigins } from './compile';
 export { traceRun } from './trace';
 export {
   continuousOccupants,

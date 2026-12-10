@@ -122,7 +122,7 @@ export class MethodCodeError extends Error {
 }
 
 /** Every act of an agent or style, by its ID, in the order written. */
-export function actsOf(acts: Record<ActId, Act> | undefined): [ActId, Act][] {
+export function actsOf<A = Act>(acts: Record<ActId, A> | undefined): [ActId, A][] {
   return acts ? Object.entries(acts) : [];
 }
 

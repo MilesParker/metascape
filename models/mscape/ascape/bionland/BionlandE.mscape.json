@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "bionlandE",
   "extends": "bionlandD",
   "label": "Bionland: Step E",
@@ -45,6 +45,7 @@
       "kind": "evaluate",
       "description": "Red energy and orange energy both make red; the colour clips at full.",
       "selected": "look",
+      "targets": ["orangeShade"],
       "function": "add",
       "inputs": [
         {
@@ -53,13 +54,13 @@
         {
           "attribute": "tile.orangeEnergy"
         }
-      ],
-      "targets": ["orangeShade"]
+      ]
     },
     "agents.tile.styles.tileStyle.acts.orangeShade": {
       "kind": "evaluate",
       "description": "Orange energy is drawn as 0.8 of the green.",
       "selected": "look",
+      "targets": ["paint"],
       "function": "mul",
       "inputs": [
         {
@@ -69,8 +70,7 @@
           "literal": 0.8,
           "type": "real"
         }
-      ],
-      "targets": ["paint"]
+      ]
     },
     "agents.red.acts.consumeOrange": {
       "kind": "rule",
@@ -82,20 +82,21 @@
     "agents.red.acts.underfootOrange": {
       "kind": "select",
       "selected": "consumeOrange",
+      "targets": ["underfootOrangeHere"],
       "agent": "tile",
-      "space": "territory",
+      "space": "territory"
+    },
+    "agents.red.acts.underfootOrangeHere": {
+      "kind": "query",
+      "selected": "underfootOrange",
       "targets": ["eatenOrange"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.red.acts.eatenOrange": {
       "kind": "evaluate",
       "description": "What it can eat.",
       "selected": "consumeOrange",
+      "targets": ["leftOrange"],
       "function": "min",
       "inputs": [
         {
@@ -105,12 +106,12 @@
         {
           "attribute": "bionEnergyConsumption"
         }
-      ],
-      "targets": ["leftOrange"]
+      ]
     },
     "agents.red.acts.leftOrange": {
       "kind": "evaluate",
       "selected": "consumeOrange",
+      "targets": ["keepLeftOrange"],
       "function": "sub",
       "inputs": [
         {
@@ -120,8 +121,7 @@
         {
           "evaluate": "eatenOrange"
         }
-      ],
-      "targets": ["keepLeftOrange"]
+      ]
     },
     "agents.red.acts.keepLeftOrange": {
       "kind": "set",
@@ -141,20 +141,21 @@
     "agents.red.acts.underfootBlue": {
       "kind": "select",
       "selected": "consumeBlue",
+      "targets": ["underfootBlueHere"],
       "agent": "tile",
-      "space": "territory",
+      "space": "territory"
+    },
+    "agents.red.acts.underfootBlueHere": {
+      "kind": "query",
+      "selected": "underfootBlue",
       "targets": ["eatenBlue"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.red.acts.eatenBlue": {
       "kind": "evaluate",
       "description": "What it can eat.",
       "selected": "consumeBlue",
+      "targets": ["leftBlue"],
       "function": "min",
       "inputs": [
         {
@@ -164,12 +165,12 @@
         {
           "attribute": "bionEnergyConsumption"
         }
-      ],
-      "targets": ["leftBlue"]
+      ]
     },
     "agents.red.acts.leftBlue": {
       "kind": "evaluate",
       "selected": "consumeBlue",
+      "targets": ["keepLeftBlue"],
       "function": "sub",
       "inputs": [
         {
@@ -179,8 +180,7 @@
         {
           "evaluate": "eatenBlue"
         }
-      ],
-      "targets": ["keepLeftBlue"]
+      ]
     },
     "agents.red.acts.keepLeftBlue": {
       "kind": "set",
@@ -200,19 +200,20 @@
     "agents.red.acts.underfootLeave": {
       "kind": "select",
       "selected": "leaveEnergy",
+      "targets": ["underfootLeaveHere"],
       "agent": "tile",
-      "space": "territory",
+      "space": "territory"
+    },
+    "agents.red.acts.underfootLeaveHere": {
+      "kind": "query",
+      "selected": "underfootLeave",
       "targets": ["grown"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.red.acts.grown": {
       "kind": "evaluate",
       "selected": "leaveEnergy",
+      "targets": ["capped"],
       "function": "add",
       "inputs": [
         {
@@ -222,13 +223,13 @@
         {
           "attribute": "bionEnergyLeakage"
         }
-      ],
-      "targets": ["capped"]
+      ]
     },
     "agents.red.acts.capped": {
       "kind": "evaluate",
       "description": "No tile holds more than 1.",
       "selected": "leaveEnergy",
+      "targets": ["keepCapped"],
       "function": "min",
       "inputs": [
         {
@@ -238,8 +239,7 @@
           "literal": 1,
           "type": "real"
         }
-      ],
-      "targets": ["keepCapped"]
+      ]
     },
     "agents.red.acts.keepCapped": {
       "kind": "set",
@@ -259,20 +259,21 @@
     "agents.orange.acts.underfootRed": {
       "kind": "select",
       "selected": "consumeRed",
+      "targets": ["underfootRedHere"],
       "agent": "tile",
-      "space": "territory",
+      "space": "territory"
+    },
+    "agents.orange.acts.underfootRedHere": {
+      "kind": "query",
+      "selected": "underfootRed",
       "targets": ["eatenRed"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.orange.acts.eatenRed": {
       "kind": "evaluate",
       "description": "What it can eat.",
       "selected": "consumeRed",
+      "targets": ["leftRed"],
       "function": "min",
       "inputs": [
         {
@@ -282,12 +283,12 @@
         {
           "attribute": "bionEnergyConsumption"
         }
-      ],
-      "targets": ["leftRed"]
+      ]
     },
     "agents.orange.acts.leftRed": {
       "kind": "evaluate",
       "selected": "consumeRed",
+      "targets": ["keepLeftRed"],
       "function": "sub",
       "inputs": [
         {
@@ -297,8 +298,7 @@
         {
           "evaluate": "eatenRed"
         }
-      ],
-      "targets": ["keepLeftRed"]
+      ]
     },
     "agents.orange.acts.keepLeftRed": {
       "kind": "set",
@@ -318,20 +318,21 @@
     "agents.orange.acts.underfootBlue": {
       "kind": "select",
       "selected": "consumeBlue",
+      "targets": ["underfootBlueHere"],
       "agent": "tile",
-      "space": "territory",
+      "space": "territory"
+    },
+    "agents.orange.acts.underfootBlueHere": {
+      "kind": "query",
+      "selected": "underfootBlue",
       "targets": ["eatenBlue"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.orange.acts.eatenBlue": {
       "kind": "evaluate",
       "description": "What it can eat.",
       "selected": "consumeBlue",
+      "targets": ["leftBlue"],
       "function": "min",
       "inputs": [
         {
@@ -341,12 +342,12 @@
         {
           "attribute": "bionEnergyConsumption"
         }
-      ],
-      "targets": ["leftBlue"]
+      ]
     },
     "agents.orange.acts.leftBlue": {
       "kind": "evaluate",
       "selected": "consumeBlue",
+      "targets": ["keepLeftBlue"],
       "function": "sub",
       "inputs": [
         {
@@ -356,8 +357,7 @@
         {
           "evaluate": "eatenBlue"
         }
-      ],
-      "targets": ["keepLeftBlue"]
+      ]
     },
     "agents.orange.acts.keepLeftBlue": {
       "kind": "set",
@@ -377,19 +377,20 @@
     "agents.orange.acts.underfootLeave": {
       "kind": "select",
       "selected": "leaveEnergy",
+      "targets": ["underfootLeaveHere"],
       "agent": "tile",
-      "space": "territory",
+      "space": "territory"
+    },
+    "agents.orange.acts.underfootLeaveHere": {
+      "kind": "query",
+      "selected": "underfootLeave",
       "targets": ["grown"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.orange.acts.grown": {
       "kind": "evaluate",
       "selected": "leaveEnergy",
+      "targets": ["capped"],
       "function": "add",
       "inputs": [
         {
@@ -399,13 +400,13 @@
         {
           "attribute": "bionEnergyLeakage"
         }
-      ],
-      "targets": ["capped"]
+      ]
     },
     "agents.orange.acts.capped": {
       "kind": "evaluate",
       "description": "No tile holds more than 1.",
       "selected": "leaveEnergy",
+      "targets": ["keepCapped"],
       "function": "min",
       "inputs": [
         {
@@ -415,8 +416,7 @@
           "literal": 1,
           "type": "real"
         }
-      ],
-      "targets": ["keepCapped"]
+      ]
     },
     "agents.orange.acts.keepCapped": {
       "kind": "set",
@@ -436,20 +436,21 @@
     "agents.blue.acts.underfootRed": {
       "kind": "select",
       "selected": "consumeRed",
+      "targets": ["underfootRedHere"],
       "agent": "tile",
-      "space": "territory",
+      "space": "territory"
+    },
+    "agents.blue.acts.underfootRedHere": {
+      "kind": "query",
+      "selected": "underfootRed",
       "targets": ["eatenRed"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.blue.acts.eatenRed": {
       "kind": "evaluate",
       "description": "What it can eat.",
       "selected": "consumeRed",
+      "targets": ["leftRed"],
       "function": "min",
       "inputs": [
         {
@@ -459,12 +460,12 @@
         {
           "attribute": "bionEnergyConsumption"
         }
-      ],
-      "targets": ["leftRed"]
+      ]
     },
     "agents.blue.acts.leftRed": {
       "kind": "evaluate",
       "selected": "consumeRed",
+      "targets": ["keepLeftRed"],
       "function": "sub",
       "inputs": [
         {
@@ -474,8 +475,7 @@
         {
           "evaluate": "eatenRed"
         }
-      ],
-      "targets": ["keepLeftRed"]
+      ]
     },
     "agents.blue.acts.keepLeftRed": {
       "kind": "set",
@@ -495,20 +495,21 @@
     "agents.blue.acts.underfootOrange": {
       "kind": "select",
       "selected": "consumeOrange",
+      "targets": ["underfootOrangeHere"],
       "agent": "tile",
-      "space": "territory",
+      "space": "territory"
+    },
+    "agents.blue.acts.underfootOrangeHere": {
+      "kind": "query",
+      "selected": "underfootOrange",
       "targets": ["eatenOrange"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.blue.acts.eatenOrange": {
       "kind": "evaluate",
       "description": "What it can eat.",
       "selected": "consumeOrange",
+      "targets": ["leftOrange"],
       "function": "min",
       "inputs": [
         {
@@ -518,12 +519,12 @@
         {
           "attribute": "bionEnergyConsumption"
         }
-      ],
-      "targets": ["leftOrange"]
+      ]
     },
     "agents.blue.acts.leftOrange": {
       "kind": "evaluate",
       "selected": "consumeOrange",
+      "targets": ["keepLeftOrange"],
       "function": "sub",
       "inputs": [
         {
@@ -533,8 +534,7 @@
         {
           "evaluate": "eatenOrange"
         }
-      ],
-      "targets": ["keepLeftOrange"]
+      ]
     },
     "agents.blue.acts.keepLeftOrange": {
       "kind": "set",
@@ -554,19 +554,20 @@
     "agents.blue.acts.underfootLeave": {
       "kind": "select",
       "selected": "leaveEnergy",
+      "targets": ["underfootLeaveHere"],
       "agent": "tile",
-      "space": "territory",
+      "space": "territory"
+    },
+    "agents.blue.acts.underfootLeaveHere": {
+      "kind": "query",
+      "selected": "underfootLeave",
       "targets": ["grown"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.blue.acts.grown": {
       "kind": "evaluate",
       "selected": "leaveEnergy",
+      "targets": ["capped"],
       "function": "add",
       "inputs": [
         {
@@ -576,13 +577,13 @@
         {
           "attribute": "bionEnergyLeakage"
         }
-      ],
-      "targets": ["capped"]
+      ]
     },
     "agents.blue.acts.capped": {
       "kind": "evaluate",
       "description": "No tile holds more than 1.",
       "selected": "leaveEnergy",
+      "targets": ["keepCapped"],
       "function": "min",
       "inputs": [
         {
@@ -592,8 +593,7 @@
           "literal": 1,
           "type": "real"
         }
-      ],
-      "targets": ["keepCapped"]
+      ]
     },
     "agents.blue.acts.keepCapped": {
       "kind": "set",

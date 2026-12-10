@@ -6,7 +6,7 @@
 // are named.
 import type { FlowNode, Input, LibraryFunction, LiteralValue } from '@metascape/spec';
 import type { ActOwner, ModelOutline } from './outline';
-import { BY_TITLES, CARDINALITY_TITLES, type Slot } from './reading';
+import type { Slot } from './reading';
 
 /** An evaluate a value may name, as a field names it: its label, or what it works out. */
 export interface EvaluateChoice {
@@ -28,8 +28,6 @@ export interface Choice {
 
 const SELECTING: ReadonlySet<string> = new Set(['root', 'select', 'create']);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-/** A field's tooltip without the field's name: what is offered says it as a hint. */
-const afterDot = (title: string) => title.slice(title.indexOf(' · ') + ' · '.length);
 
 /** The selections an act works within or can name: the root and the selects and creates upstream of it. */
 export function selectionsUpstream(node: FlowNode): FlowNode[] {
@@ -115,7 +113,7 @@ export function fits(value: ValueType, expected: ValueType): boolean {
 }
 
 /** The type of an attribute's values. */
-function attributeType(outline: ModelOutline, ref: string): ValueType {
+export function attributeType(outline: ModelOutline, ref: string): ValueType {
   const decl = outline.attributes.get(ref)?.decl;
   if (!decl) return 'generic';
   if (decl.type === 'state') return `state:${ref}`;
@@ -378,57 +376,6 @@ export function choicesFor(
         if (selection.role !== 'root' || slot.field === 'selected')
           offer('Selections', selectionLabel(selection), selection.id);
       break;
-    // The values that need no other value; one that does is kept while it is the act's.
-    case 'cardinality': {
-      const hint = (kind: keyof typeof CARDINALITY_TITLES) => afterDot(CARDINALITY_TITLES[kind]);
-      for (const cardinality of ['one', 'all'] as const)
-        choices.push({
-          group: 'Cardinality',
-          label: cardinality,
-          value: cardinality,
-          hint: hint(cardinality),
-          current: same(cardinality, now),
-        });
-      if (typeof now === 'object' && now !== null) {
-        const kind = Object.keys(now)[0] as 'draw' | 'sample';
-        choices.push({
-          group: 'Cardinality',
-          label: kind,
-          value: now,
-          hint: hint(kind),
-          current: true,
-        });
-      }
-      break;
-    }
-    case 'by': {
-      // No `by` takes one at random.
-      choices.push({
-        group: 'By',
-        label: 'at random',
-        value: null,
-        hint: afterDot(BY_TITLES.random),
-        current: now === undefined,
-      });
-      choices.push({
-        group: 'By',
-        label: 'nearest',
-        value: 'nearest',
-        hint: afterDot(BY_TITLES.nearest),
-        current: now === 'nearest',
-      });
-      if (typeof now === 'object' && now !== null) {
-        const kind = Object.keys(now)[0] as 'minimize' | 'maximize';
-        choices.push({
-          group: 'By',
-          label: kind,
-          value: now,
-          hint: afterDot(BY_TITLES[kind]),
-          current: true,
-        });
-      }
-      break;
-    }
     case 'label':
       break;
   }

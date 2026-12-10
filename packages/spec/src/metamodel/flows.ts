@@ -20,10 +20,14 @@
 //   last of the acts that feed it, so that every selection it depends on is
 //   bound.
 // - Every other act fires once for each frame that reaches it.
-// - What no flow reaches stands on its own and is worked out where it is
-//   named: an evaluate, as any value, and a select, by an aggregate that
-//   reduces over the agents it takes, or by a value read from it, on the first
-//   agent it takes. A derive's value is worked out so too.
+// - An aggregate after a select gathers it: the select does not go on for
+//   each agent it takes; the aggregates search it, work out what lies between
+//   on each agent taken, reduce it, and the flow goes on from them, once.
+// - An evaluate the flow has reached is remembered on its path; one named
+//   that the flow has not reached is worked out where it is named. What no
+//   flow reaches (an evaluate or select worked out on each candidate of a
+//   select's `where`, or in a derive's value) is worked out so, and a select
+//   standing so on the first agent it takes.
 import {
   CellOccupant,
   HostCell,
@@ -53,8 +57,10 @@ import {
   type ValueType,
   Vector2D,
 } from './functions';
+import { compileActs } from './compile';
 import {
   analyseFlows,
+  gather,
   LOGIC_KINDS,
   type CardinalityKind,
   type ChoiceKind,
@@ -93,7 +99,7 @@ import {
   type Constant,
   type Input,
   type LibraryFunction,
-  type SelectAct,
+  type CompiledSelect,
   type Value,
 } from './types';
 
@@ -729,7 +735,8 @@ export class Behaviour {
     /** The implementations of the method acts, by act ID. A method without one does nothing. */
     readonly methods: ReadonlyMap<ActId, MethodFunction> = new Map(),
   ) {
-    const graph = analyseFlows(group, (id) => this.#termOfFunction(id));
+    const termOf = (id: string) => this.#termOfFunction(id);
+    const graph = analyseFlows(compileActs(group, termOf).acts, termOf);
     for (const node of graph.nodes.values()) {
       const compiled = Object.assign(node, {
         units: [] as Unit[],
@@ -738,6 +745,7 @@ export class Behaviour {
       });
       this.#nodes.set(node.id, compiled as unknown as Node);
     }
+    gather(graph, (node) => this.isAggregate(node as Node));
     const ordered = graph.ordered as readonly Node[];
     this.#compileNodes(ordered);
     this.#wireUnits(ordered);
@@ -811,7 +819,9 @@ export class Behaviour {
       const node = this.#nodes.get(rootId);
       if (node?.act.kind !== 'derive') throw new Error(`Internal error: no derive \`${rootId}\``);
       const frame = new Frame(state, undefined, rootId, agent, agent.random);
-      return this.#input(node.act.value, rootId).get(frame) as Datum | undefined;
+      const value = node.act.value;
+      if (value === undefined) throw new Error(`Internal error: derive \`${rootId}\` not compiled`);
+      return this.#input(value, rootId).get(frame) as Datum | undefined;
     } catch (error) {
       if (error instanceof NoAgentTaken) return undefined;
       throw error;
@@ -1134,14 +1144,14 @@ export class Behaviour {
 
   /** What a value function is told of a term's call, by the select and the term's position. */
   termCallInfo(select: Node, index: number): CallInfo {
-    const term = (select.act as SelectAct).where![index]!;
+    const term = (select.act as CompiledSelect).where![index]!;
     return this.#compiledOf(termKey(select.id, index), term.function, term.inputs ?? [], select.id)
       .info;
   }
 
   /** The function made for a term's call of a value function. */
   termCall(select: Node, index: number): Call {
-    const term = (select.act as SelectAct).where![index]!;
+    const term = (select.act as CompiledSelect).where![index]!;
     return this.#compiledOf(termKey(select.id, index), term.function, term.inputs ?? [], select.id)
       .call;
   }
@@ -1317,7 +1327,7 @@ export class Behaviour {
   #selection(node: Node): Selection {
     const shape = node.selection!;
     const select = node;
-    const selectAct = select.act as SelectAct;
+    const selectAct = select.act as CompiledSelect;
     const { spatial, cardinality, by, every, includeSelf } = shape;
     // A choice by rank looks around the agent the select searches from.
     const locating =
@@ -1563,7 +1573,9 @@ export class Behaviour {
     for (const node of ordered) {
       if (node.role === 'select') {
         (node as { selection: Selection }).selection = this.#selection(node);
-        node.fire = this.#select(node);
+        // A select its aggregates gather: they search it, and the flow goes on from them, here.
+        node.fire =
+          node.gathers.length > 0 ? (frame) => runUnits(node.units, frame) : this.#select(node);
       } else if (node.role === 'create') {
         node.fire = this.#create(node);
       } else if (node.role === 'statement') {
@@ -1724,9 +1736,14 @@ export class Behaviour {
     const unitsInto = (source: Node, target: Node): Unit[] =>
       source.otherwise.includes(target) ? source.elseUnits : source.units;
 
-    // The acts after each act.
+    // The acts after each act. What a select's aggregates gather is worked out by them, on each
+    // agent the select takes; the flow goes on from the aggregates, where it reached the select.
     for (const node of ordered) {
-      if (node.role === 'control') continue;
+      if (node.role === 'control' || node.gatheredBy) continue;
+      if (node.gathers.length > 0) {
+        for (const aggregate of node.gathers) node.units.push(statementUnit(aggregate as Node));
+        continue;
+      }
       for (const target of node.targets)
         if (target.role !== 'control') node.units.push(statementUnit(target));
       for (const target of node.otherwise)
@@ -1958,7 +1975,9 @@ export function indexFunctions(
           ? { fn: fn.ofVector, impl: impl.ofVector }
           : undefined;
       const vector2D =
-        fn.ofVector2D !== undefined && impl.kind !== 'spatial' && impl.ofVector2D !== undefined
+        fn.ofVector2D !== undefined &&
+        (impl.kind === 'value' || impl.kind === 'aggregate') &&
+        impl.ofVector2D !== undefined
           ? { fn: fn.ofVector2D, impl: impl.ofVector2D }
           : undefined;
       found.set(id, { fn, impl, ofVector: vector, ofVector2D: vector2D });

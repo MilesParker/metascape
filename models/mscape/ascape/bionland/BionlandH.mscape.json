@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "bionlandH",
   "extends": "bionlandG",
   "label": "Bionland: Step H",
@@ -23,27 +23,43 @@
     "agents.red.acts.richestOrange": {
       "kind": "select",
       "selected": "moveTowardOrangeEnergy",
+      "targets": ["richestOrangeWithin", "richestOrangeMaximize", "richestOrangeIncludeSelf"],
       "agent": "tile",
-      "space": "territory",
-      "targets": ["richestOrangeStep"],
-      "where": [
+      "space": "territory"
+    },
+    "agents.red.acts.richestOrangeWithin": {
+      "kind": "query",
+      "selected": "richestOrange",
+      "targets": ["richestOrangeFound"],
+      "function": "within",
+      "inputs": [
         {
-          "function": "within",
-          "inputs": [
-            {
-              "attribute": "red.vision",
-              "selected": "moveTowardOrangeEnergy"
-            }
-          ]
+          "attribute": "red.vision",
+          "selected": "moveTowardOrangeEnergy"
         }
-      ],
-      "cardinality": "one",
-      "by": {
-        "maximize": {
+      ]
+    },
+    "agents.red.acts.richestOrangeMaximize": {
+      "kind": "query",
+      "selected": "richestOrange",
+      "targets": ["richestOrangeFound"],
+      "function": "maximize",
+      "inputs": [
+        {
           "attribute": "tile.orangeEnergy"
         }
-      },
-      "includeSelf": true
+      ]
+    },
+    "agents.red.acts.richestOrangeIncludeSelf": {
+      "kind": "query",
+      "selected": "richestOrange",
+      "targets": ["richestOrangeFound"],
+      "function": "includeSelf"
+    },
+    "agents.red.acts.richestOrangeFound": {
+      "kind": "and",
+      "selected": "richestOrange",
+      "targets": ["richestOrangeStep"]
     },
     "agents.red.acts.richestOrangeStep": {
       "kind": "move",
@@ -61,27 +77,43 @@
     "agents.red.acts.richestBlue": {
       "kind": "select",
       "selected": "moveAwayBlueEnergy",
+      "targets": ["richestBlueWithin", "richestBlueMaximize", "richestBlueIncludeSelf"],
       "agent": "tile",
-      "space": "territory",
-      "targets": ["richestBlueStep"],
-      "where": [
+      "space": "territory"
+    },
+    "agents.red.acts.richestBlueWithin": {
+      "kind": "query",
+      "selected": "richestBlue",
+      "targets": ["richestBlueFound"],
+      "function": "within",
+      "inputs": [
         {
-          "function": "within",
-          "inputs": [
-            {
-              "attribute": "red.vision",
-              "selected": "moveAwayBlueEnergy"
-            }
-          ]
+          "attribute": "red.vision",
+          "selected": "moveAwayBlueEnergy"
         }
-      ],
-      "cardinality": "one",
-      "by": {
-        "maximize": {
+      ]
+    },
+    "agents.red.acts.richestBlueMaximize": {
+      "kind": "query",
+      "selected": "richestBlue",
+      "targets": ["richestBlueFound"],
+      "function": "maximize",
+      "inputs": [
+        {
           "attribute": "tile.blueEnergy"
         }
-      },
-      "includeSelf": true
+      ]
+    },
+    "agents.red.acts.richestBlueIncludeSelf": {
+      "kind": "query",
+      "selected": "richestBlue",
+      "targets": ["richestBlueFound"],
+      "function": "includeSelf"
+    },
+    "agents.red.acts.richestBlueFound": {
+      "kind": "and",
+      "selected": "richestBlue",
+      "targets": ["richestBlueStep"]
     },
     "agents.red.acts.richestBlueStep": {
       "kind": "move",
@@ -93,6 +125,7 @@
       "kind": "evaluate",
       "description": "The leakage divided by the energy gain: what living costs.",
       "selected": "leaveEnergy",
+      "targets": ["paid"],
       "function": "div",
       "inputs": [
         {
@@ -101,8 +134,7 @@
         {
           "attribute": "bionEnergyGain"
         }
-      ],
-      "targets": ["paid"]
+      ]
     },
     "agents.orange.acts.moveTowardBlueEnergy": {
       "kind": "rule",
@@ -114,27 +146,43 @@
     "agents.orange.acts.richestBlue": {
       "kind": "select",
       "selected": "moveTowardBlueEnergy",
+      "targets": ["richestBlueWithin", "richestBlueMaximize", "richestBlueIncludeSelf"],
       "agent": "tile",
-      "space": "territory",
-      "targets": ["richestBlueStep"],
-      "where": [
+      "space": "territory"
+    },
+    "agents.orange.acts.richestBlueWithin": {
+      "kind": "query",
+      "selected": "richestBlue",
+      "targets": ["richestBlueFound"],
+      "function": "within",
+      "inputs": [
         {
-          "function": "within",
-          "inputs": [
-            {
-              "attribute": "orange.vision",
-              "selected": "moveTowardBlueEnergy"
-            }
-          ]
+          "attribute": "orange.vision",
+          "selected": "moveTowardBlueEnergy"
         }
-      ],
-      "cardinality": "one",
-      "by": {
-        "maximize": {
+      ]
+    },
+    "agents.orange.acts.richestBlueMaximize": {
+      "kind": "query",
+      "selected": "richestBlue",
+      "targets": ["richestBlueFound"],
+      "function": "maximize",
+      "inputs": [
+        {
           "attribute": "tile.blueEnergy"
         }
-      },
-      "includeSelf": true
+      ]
+    },
+    "agents.orange.acts.richestBlueIncludeSelf": {
+      "kind": "query",
+      "selected": "richestBlue",
+      "targets": ["richestBlueFound"],
+      "function": "includeSelf"
+    },
+    "agents.orange.acts.richestBlueFound": {
+      "kind": "and",
+      "selected": "richestBlue",
+      "targets": ["richestBlueStep"]
     },
     "agents.orange.acts.richestBlueStep": {
       "kind": "move",
@@ -152,27 +200,43 @@
     "agents.orange.acts.richestRed": {
       "kind": "select",
       "selected": "moveAwayRedEnergy",
+      "targets": ["richestRedWithin", "richestRedMaximize", "richestRedIncludeSelf"],
       "agent": "tile",
-      "space": "territory",
-      "targets": ["richestRedStep"],
-      "where": [
+      "space": "territory"
+    },
+    "agents.orange.acts.richestRedWithin": {
+      "kind": "query",
+      "selected": "richestRed",
+      "targets": ["richestRedFound"],
+      "function": "within",
+      "inputs": [
         {
-          "function": "within",
-          "inputs": [
-            {
-              "attribute": "orange.vision",
-              "selected": "moveAwayRedEnergy"
-            }
-          ]
+          "attribute": "orange.vision",
+          "selected": "moveAwayRedEnergy"
         }
-      ],
-      "cardinality": "one",
-      "by": {
-        "maximize": {
+      ]
+    },
+    "agents.orange.acts.richestRedMaximize": {
+      "kind": "query",
+      "selected": "richestRed",
+      "targets": ["richestRedFound"],
+      "function": "maximize",
+      "inputs": [
+        {
           "attribute": "tile.redEnergy"
         }
-      },
-      "includeSelf": true
+      ]
+    },
+    "agents.orange.acts.richestRedIncludeSelf": {
+      "kind": "query",
+      "selected": "richestRed",
+      "targets": ["richestRedFound"],
+      "function": "includeSelf"
+    },
+    "agents.orange.acts.richestRedFound": {
+      "kind": "and",
+      "selected": "richestRed",
+      "targets": ["richestRedStep"]
     },
     "agents.orange.acts.richestRedStep": {
       "kind": "move",
@@ -184,6 +248,7 @@
       "kind": "evaluate",
       "description": "The leakage divided by the energy gain: what living costs.",
       "selected": "leaveEnergy",
+      "targets": ["paid"],
       "function": "div",
       "inputs": [
         {
@@ -192,8 +257,7 @@
         {
           "attribute": "bionEnergyGain"
         }
-      ],
-      "targets": ["paid"]
+      ]
     },
     "agents.blue.acts.moveTowardRedEnergy": {
       "kind": "rule",
@@ -205,27 +269,43 @@
     "agents.blue.acts.richestRed": {
       "kind": "select",
       "selected": "moveTowardRedEnergy",
+      "targets": ["richestRedWithin", "richestRedMaximize", "richestRedIncludeSelf"],
       "agent": "tile",
-      "space": "territory",
-      "targets": ["richestRedStep"],
-      "where": [
+      "space": "territory"
+    },
+    "agents.blue.acts.richestRedWithin": {
+      "kind": "query",
+      "selected": "richestRed",
+      "targets": ["richestRedFound"],
+      "function": "within",
+      "inputs": [
         {
-          "function": "within",
-          "inputs": [
-            {
-              "attribute": "blue.vision",
-              "selected": "moveTowardRedEnergy"
-            }
-          ]
+          "attribute": "blue.vision",
+          "selected": "moveTowardRedEnergy"
         }
-      ],
-      "cardinality": "one",
-      "by": {
-        "maximize": {
+      ]
+    },
+    "agents.blue.acts.richestRedMaximize": {
+      "kind": "query",
+      "selected": "richestRed",
+      "targets": ["richestRedFound"],
+      "function": "maximize",
+      "inputs": [
+        {
           "attribute": "tile.redEnergy"
         }
-      },
-      "includeSelf": true
+      ]
+    },
+    "agents.blue.acts.richestRedIncludeSelf": {
+      "kind": "query",
+      "selected": "richestRed",
+      "targets": ["richestRedFound"],
+      "function": "includeSelf"
+    },
+    "agents.blue.acts.richestRedFound": {
+      "kind": "and",
+      "selected": "richestRed",
+      "targets": ["richestRedStep"]
     },
     "agents.blue.acts.richestRedStep": {
       "kind": "move",
@@ -243,27 +323,43 @@
     "agents.blue.acts.richestOrange": {
       "kind": "select",
       "selected": "moveAwayOrangeEnergy",
+      "targets": ["richestOrangeWithin", "richestOrangeMaximize", "richestOrangeIncludeSelf"],
       "agent": "tile",
-      "space": "territory",
-      "targets": ["richestOrangeStep"],
-      "where": [
+      "space": "territory"
+    },
+    "agents.blue.acts.richestOrangeWithin": {
+      "kind": "query",
+      "selected": "richestOrange",
+      "targets": ["richestOrangeFound"],
+      "function": "within",
+      "inputs": [
         {
-          "function": "within",
-          "inputs": [
-            {
-              "attribute": "blue.vision",
-              "selected": "moveAwayOrangeEnergy"
-            }
-          ]
+          "attribute": "blue.vision",
+          "selected": "moveAwayOrangeEnergy"
         }
-      ],
-      "cardinality": "one",
-      "by": {
-        "maximize": {
+      ]
+    },
+    "agents.blue.acts.richestOrangeMaximize": {
+      "kind": "query",
+      "selected": "richestOrange",
+      "targets": ["richestOrangeFound"],
+      "function": "maximize",
+      "inputs": [
+        {
           "attribute": "tile.orangeEnergy"
         }
-      },
-      "includeSelf": true
+      ]
+    },
+    "agents.blue.acts.richestOrangeIncludeSelf": {
+      "kind": "query",
+      "selected": "richestOrange",
+      "targets": ["richestOrangeFound"],
+      "function": "includeSelf"
+    },
+    "agents.blue.acts.richestOrangeFound": {
+      "kind": "and",
+      "selected": "richestOrange",
+      "targets": ["richestOrangeStep"]
     },
     "agents.blue.acts.richestOrangeStep": {
       "kind": "move",
@@ -275,6 +371,7 @@
       "kind": "evaluate",
       "description": "The leakage divided by the energy gain: what living costs.",
       "selected": "leaveEnergy",
+      "targets": ["paid"],
       "function": "div",
       "inputs": [
         {
@@ -283,8 +380,7 @@
         {
           "attribute": "bionEnergyGain"
         }
-      ],
-      "targets": ["paid"]
+      ]
     }
   },
   "replace": {
@@ -318,18 +414,11 @@
       "fission",
       "death"
     ],
-    "agents.red.acts.underfootLeave": {
-      "kind": "select",
-      "selected": "leaveEnergy",
-      "agent": "tile",
-      "space": "territory",
+    "agents.red.acts.underfootLeaveHere": {
+      "kind": "query",
+      "selected": "underfootLeave",
       "targets": ["cost"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.red.acts.paid.inputs": [
       {
@@ -339,18 +428,11 @@
         "evaluate": "cost"
       }
     ],
-    "agents.orange.acts.underfootLeave": {
-      "kind": "select",
-      "selected": "leaveEnergy",
-      "agent": "tile",
-      "space": "territory",
+    "agents.orange.acts.underfootLeaveHere": {
+      "kind": "query",
+      "selected": "underfootLeave",
       "targets": ["cost"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.orange.acts.paid.inputs": [
       {
@@ -360,18 +442,11 @@
         "evaluate": "cost"
       }
     ],
-    "agents.blue.acts.underfootLeave": {
-      "kind": "select",
-      "selected": "leaveEnergy",
-      "agent": "tile",
-      "space": "territory",
+    "agents.blue.acts.underfootLeaveHere": {
+      "kind": "query",
+      "selected": "underfootLeave",
       "targets": ["cost"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.blue.acts.paid.inputs": [
       {
@@ -385,12 +460,21 @@
   "remove": [
     "agents.red.acts.moveAwayBlue",
     "agents.red.acts.nearestBlue",
+    "agents.red.acts.nearestBlueWithin",
+    "agents.red.acts.nearestBlueNearest",
+    "agents.red.acts.nearestBlueFound",
     "agents.red.acts.nearestBlueStep",
     "agents.orange.acts.moveAwayRed",
     "agents.orange.acts.nearestRed",
+    "agents.orange.acts.nearestRedWithin",
+    "agents.orange.acts.nearestRedNearest",
+    "agents.orange.acts.nearestRedFound",
     "agents.orange.acts.nearestRedStep",
     "agents.blue.acts.moveAwayOrange",
     "agents.blue.acts.nearestOrange",
+    "agents.blue.acts.nearestOrangeWithin",
+    "agents.blue.acts.nearestOrangeNearest",
+    "agents.blue.acts.nearestOrangeFound",
     "agents.blue.acts.nearestOrangeStep"
   ]
 }

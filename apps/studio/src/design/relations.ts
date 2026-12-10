@@ -7,12 +7,9 @@ import type { ModelEditor, Step } from './editor';
 import { actKey, parseActKey, type ActOwner, type ElementKey, type ModelOutline } from './outline';
 import { actPath, actsPath } from './paths';
 import { ActReader, type Reading } from './reading';
-import { namedFrom, reachedByRoots, tabOf } from './tab';
+import { tabOf } from './tab';
 
-/**
- * The acts a root act's tab shows, the root first: those its flows reach, and
- * those no flow reaches that they name.
- */
+/** The acts of a root act's tab, the root first: those its flows reach. */
 export function shownIn(owner: ActOwner, rootId: string): FlowNode[] {
   return [...(tabOf(owner.graph, rootId)?.acts ?? [])];
 }
@@ -79,9 +76,8 @@ export class ModelReadings {
 
 /**
  * The edits that remove an act. A root act takes with it the acts no other
- * root act's tab shows; another act's sources are joined to the targets
- * that only it led to, so that a chain stays a chain. Either takes with it
- * what no flow reaches that only it, or what it takes, names.
+ * root act's tab has; another act's sources are joined to the targets
+ * that only it led to, so that a chain stays a chain.
  */
 export function removeActSteps(
   editor: ModelEditor | undefined,
@@ -107,16 +103,7 @@ export function removeActSteps(
       .filter(own)
       .map((n) => ({ kind: 'removeAct', acts, act: n.id }));
   }
-  // What only this act names, of what no flow reaches: named no more once it is gone.
-  const graph = owner.graph;
-  const flowing = reachedByRoots(graph);
-  const before = namedFrom(graph, flowing);
-  const after = namedFrom(graph, flowing, new Set([node]));
-  const unnamed = graph.ordered.filter((n) => n !== node && before.has(n) && !after.has(n));
-  const steps: Step[] = [
-    { kind: 'removeAct', acts, act: node.id },
-    ...unnamed.filter(own).map((n): Step => ({ kind: 'removeAct', acts, act: n.id })),
-  ];
+  const steps: Step[] = [{ kind: 'removeAct', acts, act: node.id }];
   for (const target of node.targets) {
     if (target.sources.length !== 1) continue;
     for (const source of node.sources)

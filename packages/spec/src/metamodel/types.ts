@@ -368,7 +368,7 @@ export interface Scape extends ScapeBase {
 export type ImplementationLanguage = 'typescript';
 
 /** The version of the mscape metamodel described here. */
-export const MODEL_SCHEMA_VERSION = 3;
+export const MODEL_SCHEMA_VERSION = 4;
 
 /** A model: its root scape. */
 export interface Model extends ScapeBase {
@@ -560,16 +560,29 @@ export interface WatchAct extends RootActBase {
 }
 
 /**
- * Computes a derived attribute. MetaABM's `ADerive`, whose value was the last
- * evaluate its flow reached. It has no flow of its own: its value is worked out
- * where the attribute is read, as any value is where it is named.
+ * Computes a derived attribute. MetaABM's `ADerive`: its acts are its flow, and
+ * its value is the last evaluate the flow reaches (an evaluate with no targets),
+ * as AMF's generator returns it. Where gates make the flow end on more than one
+ * evaluate, the value is the one the flow reaches. The flow is worked out where
+ * the attribute is read.
  */
-export interface DeriveAct extends Omit<RootActBase, 'targets'> {
+export interface DeriveAct extends RootActBase {
+  kind: 'derive';
+  attribute: AttributeRef;
+  /** Not in a model: a derive's value is the last evaluate of its flow (see `CompiledDerive`). */
+  value?: undefined;
+}
+
+/**
+ * A derive as the interpreter and generated code run it, made from a model's
+ * derive by `compileActs`: its value is named, and the acts of its flow are
+ * worked out where it names them.
+ */
+export interface CompiledDerive extends Omit<RootActBase, 'targets'> {
   kind: 'derive';
   attribute: AttributeRef;
   /** The derived attribute's value, worked out on the agent it belongs to. */
   value: Input;
-  /** A derive has no flow: what its value needs is named in it. */
   targets?: undefined;
 }
 
@@ -593,11 +606,11 @@ export type RootAct =
   RuleAct | ScheduleAct | BuildAct | InitializeAct | WatchAct | DeriveAct | DiffuseAct | PerformAct;
 
 /**
- * A condition of a select's set: a spatial term (`neighbor`, `within`, `here`,
+ * A condition of a compiled select's set (see `CompiledSelect`): a spatial term (`neighbor`, `within`, `here`,
  * `available`, `lineOfSight`, `withinExtents`, `location2D`), which also says
  * where to look, or a function whose output is a boolean. Its inputs are
  * worked out on each candidate: an attribute with no `selected` is the
- * candidate's. MetaABM's `AQuery` attached to an `ASelect`.
+ * candidate's. Made from a query act in a select's region.
  */
 export interface Term {
   function: FunctionId;
@@ -605,34 +618,54 @@ export interface Term {
 }
 
 /**
- * How many agents of a select's set flow on: `one`, `all` of them, or a
+ * How many agents of a compiled select's set flow on: `one`, `all` of them, or a
  * number drawn at random with (`draw`) or without (`sample`) replacement,
- * worked out once for the selection. MetaABM's cardinality queries.
+ * worked out once for the selection. Made from the queries `all`, `draw` and
+ * `sample` in a select's region.
  */
 export type Cardinality = 'one' | 'all' | { draw: Value } | { sample: Value };
 
 /**
- * Which agent a select of cardinality one takes: the `nearest` to the agent
- * the select searches from, or the one that minimizes or maximizes a value
- * worked out on each. MetaABM's `nearest`, `minimize` and `maximize` queries.
+ * Which agent a compiled select of cardinality one takes: the `nearest` to the
+ * agent the select searches from, or the one that minimizes or maximizes a value
+ * worked out on each. Made from the queries `nearest`, `minimize` and `maximize`.
  */
 export type Choice = 'nearest' | { minimize: Value } | { maximize: Value };
 
 /**
- * Selects agents of a type, from the agent bound by `selected`: those that meet
- * every condition of `where`, tested in order; `cardinality` says how many flow
- * on, and `by` which one. The acts after the select come after the choice, once
- * for each agent taken: a query after it tests the agent taken. MetaABM's
- * `ASelect` and its queries.
- *
- * A select that no flow reaches stands on its own and is worked out where it
- * is named: by an aggregate, which reduces over the agents it takes, or, when
- * its cardinality is one, by a value read from it, which is read on the agent
- * it takes.
+ * Selects agents of a type, from the agent bound by `selected`. MetaABM's
+ * `ASelect`. The queries after it on the same selection, and the logic acts
+ * joining them, are its region: they say which agents are in its set (`neighbor`,
+ * `within`, `available`, conditions on each candidate, and the evaluates worked out
+ * on each candidate before a query reads them) and which are taken (`all`,
+ * `nearest`, `minimize`, `maximize`, `draw`, `sample`; one at random when none
+ * says), and `includeSelf` lets the agent searched from be in the set. Where the
+ * flow leaves the region, it goes on once for each agent taken; a `not` after the
+ * region is where it goes when nothing is found. `compileActs` makes the region
+ * into the fields of a `CompiledSelect`.
  */
 export interface SelectAct extends SelectedAct {
   kind: 'select';
   /** The agent type to select. Without one, a select in a grid selects cells or locations. */
+  agent?: AgentRef | undefined;
+  space?: SpaceRef | undefined;
+  /** Not in a model: the region's queries say these (see `CompiledSelect`). */
+  where?: undefined;
+  cardinality?: undefined;
+  by?: undefined;
+  includeSelf?: undefined;
+  else?: undefined;
+}
+
+/**
+ * A select as the interpreter and generated code run it, made from a select and
+ * its region by `compileActs`: the conditions every agent of the set meets,
+ * tested in order; how many flow on and which one; and where the flow goes when
+ * the set is empty. A select that no flow reaches (worked out on each candidate
+ * of another select, or in a derive) is worked out where it is named.
+ */
+export interface CompiledSelect extends SelectedAct {
+  kind: 'select';
   agent?: AgentRef | undefined;
   space?: SpaceRef | undefined;
   /** The conditions every agent of the set meets, tested in order. Default: none. */
@@ -832,6 +865,14 @@ export type Act =
   | MethodAct;
 
 export type ActKind = Act['kind'];
+
+/**
+ * An act as the interpreter, generated code and checker work with it, made by
+ * `compileActs`: a select with its region compiled into its fields, a derive
+ * with its value named. The query and logic acts of a region are gone into the
+ * select; the other acts are as written.
+ */
+export type CompiledAct = Exclude<Act, SelectAct | DeriveAct> | CompiledSelect | CompiledDerive;
 
 /** The kinds of root act. */
 export const ROOT_ACT_KINDS = [

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "bionlandR",
   "label": "Bionland: Step R",
   "description": "Fifteen bions of three species chase and flee each other across a random directed graph of 50 nodes, whose links are occasionally rebuilt. (Ascape org.ascape.examples.bionland.Model_R. Step R: moves the movement rules of Step D onto a random graph (a node links to each other node with some probability). Authors and citation are not stated in the sources.)",
@@ -128,20 +128,26 @@
         "assignPick": {
           "kind": "select",
           "selected": "assign",
+          "targets": ["assignPickAll"],
           "agent": "node",
-          "space": "graph",
+          "space": "graph"
+        },
+        "assignPickAll": {
+          "kind": "query",
+          "selected": "assignPick",
           "targets": ["assignDraw"],
-          "cardinality": "all"
+          "function": "all"
         },
         "assignDraw": {
           "kind": "evaluate",
           "selected": "assignPick",
-          "function": "randomUnit",
-          "targets": ["assignChance"]
+          "targets": ["assignChance"],
+          "function": "randomUnit"
         },
         "assignChance": {
           "kind": "query",
           "selected": "assignPick",
+          "targets": ["assignOneWay", "assignTwoWay"],
           "function": "lesser",
           "inputs": [
             {
@@ -150,12 +156,12 @@
             {
               "attribute": "probBuildLink"
             }
-          ],
-          "targets": ["assignOneWay", "assignTwoWay"]
+          ]
         },
         "assignOneWay": {
           "kind": "query",
           "selected": "assignPick",
+          "targets": ["assignOut"],
           "function": "equal",
           "inputs": [
             {
@@ -164,8 +170,7 @@
             {
               "literal": true
             }
-          ],
-          "targets": ["assignOut"]
+          ]
         },
         "assignOut": {
           "kind": "connect",
@@ -178,6 +183,7 @@
         "assignTwoWay": {
           "kind": "query",
           "selected": "assignPick",
+          "targets": ["assignBoth"],
           "function": "equal",
           "inputs": [
             {
@@ -186,8 +192,7 @@
             {
               "literal": false
             }
-          ],
-          "targets": ["assignBoth"]
+          ]
         },
         "assignBoth": {
           "kind": "connect",
@@ -207,12 +212,13 @@
         "changeDraw": {
           "kind": "evaluate",
           "selected": "change",
-          "function": "randomUnit",
-          "targets": ["changes"]
+          "targets": ["changes"],
+          "function": "randomUnit"
         },
         "changes": {
           "kind": "query",
           "selected": "change",
+          "targets": ["linked", "relinkPick"],
           "function": "lesser",
           "inputs": [
             {
@@ -221,21 +227,31 @@
             {
               "attribute": "probChangeNeighbors"
             }
-          ],
-          "targets": ["linked", "relinkPick"]
+          ]
         },
         "linked": {
           "kind": "select",
           "selected": "change",
+          "targets": ["linkedNeighbor", "linkedAll"],
           "agent": "node",
-          "space": "graph",
-          "targets": ["dropLink"],
-          "where": [
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "all"
+          "space": "graph"
+        },
+        "linkedNeighbor": {
+          "kind": "query",
+          "selected": "linked",
+          "targets": ["linkedFound"],
+          "function": "neighbor"
+        },
+        "linkedAll": {
+          "kind": "query",
+          "selected": "linked",
+          "targets": ["linkedFound"],
+          "function": "all"
+        },
+        "linkedFound": {
+          "kind": "and",
+          "selected": "linked",
+          "targets": ["dropLink"]
         },
         "dropLink": {
           "kind": "disconnect",
@@ -247,20 +263,26 @@
         "relinkPick": {
           "kind": "select",
           "selected": "change",
+          "targets": ["relinkPickAll"],
           "agent": "node",
-          "space": "graph",
+          "space": "graph"
+        },
+        "relinkPickAll": {
+          "kind": "query",
+          "selected": "relinkPick",
           "targets": ["relinkDraw"],
-          "cardinality": "all"
+          "function": "all"
         },
         "relinkDraw": {
           "kind": "evaluate",
           "selected": "relinkPick",
-          "function": "randomUnit",
-          "targets": ["relinkChance"]
+          "targets": ["relinkChance"],
+          "function": "randomUnit"
         },
         "relinkChance": {
           "kind": "query",
           "selected": "relinkPick",
+          "targets": ["relinkOneWay", "relinkTwoWay"],
           "function": "lesserorEqual",
           "inputs": [
             {
@@ -269,12 +291,12 @@
             {
               "attribute": "probBuildLink"
             }
-          ],
-          "targets": ["relinkOneWay", "relinkTwoWay"]
+          ]
         },
         "relinkOneWay": {
           "kind": "query",
           "selected": "relinkPick",
+          "targets": ["relinkOut"],
           "function": "equal",
           "inputs": [
             {
@@ -283,8 +305,7 @@
             {
               "literal": true
             }
-          ],
-          "targets": ["relinkOut"]
+          ]
         },
         "relinkOut": {
           "kind": "connect",
@@ -297,6 +318,7 @@
         "relinkTwoWay": {
           "kind": "query",
           "selected": "relinkPick",
+          "targets": ["relinkBoth"],
           "function": "equal",
           "inputs": [
             {
@@ -305,8 +327,7 @@
             {
               "literal": false
             }
-          ],
-          "targets": ["relinkBoth"]
+          ]
         },
         "relinkBoth": {
           "kind": "connect",
@@ -321,22 +342,31 @@
           "attribute": "node.links",
           "space": "graph",
           "description": "How many nodes this one links to.",
-          "value": {
-            "evaluate": "countLinks"
-          }
+          "targets": ["ownNode"]
         },
         "ownNode": {
           "kind": "select",
           "selected": "deriveLinks",
+          "targets": ["ownNodeHere", "ownNodeIncludeSelf"],
           "agent": "node",
-          "space": "graph",
-          "where": [
-            {
-              "function": "here"
-            }
-          ],
-          "cardinality": "one",
-          "includeSelf": true
+          "space": "graph"
+        },
+        "ownNodeHere": {
+          "kind": "query",
+          "selected": "ownNode",
+          "targets": ["ownNodeFound"],
+          "function": "here"
+        },
+        "ownNodeIncludeSelf": {
+          "kind": "query",
+          "selected": "ownNode",
+          "targets": ["ownNodeFound"],
+          "function": "includeSelf"
+        },
+        "ownNodeFound": {
+          "kind": "and",
+          "selected": "ownNode",
+          "targets": ["countLinks"]
         },
         "countLinks": {
           "kind": "evaluate",
@@ -402,15 +432,15 @@
         "startNode": {
           "kind": "select",
           "selected": "start",
+          "targets": ["startNodeAvailable"],
           "agent": "node",
-          "space": "graph",
+          "space": "graph"
+        },
+        "startNodeAvailable": {
+          "kind": "query",
+          "selected": "startNode",
           "targets": ["startHere"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "function": "available"
         },
         "startHere": {
           "kind": "move",
@@ -427,22 +457,32 @@
         "chasePick": {
           "kind": "select",
           "selected": "chase",
+          "targets": ["chasePickWithin", "chasePickNearest"],
           "agent": "orange",
-          "space": "graph",
-          "targets": ["chaseStep"],
-          "where": [
+          "space": "graph"
+        },
+        "chasePickWithin": {
+          "kind": "query",
+          "selected": "chasePick",
+          "targets": ["chasePickFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "red.vision",
-                  "selected": "chase"
-                }
-              ]
+              "attribute": "red.vision",
+              "selected": "chase"
             }
-          ],
-          "cardinality": "one",
-          "by": "nearest"
+          ]
+        },
+        "chasePickNearest": {
+          "kind": "query",
+          "selected": "chasePick",
+          "targets": ["chasePickFound"],
+          "function": "nearest"
+        },
+        "chasePickFound": {
+          "kind": "and",
+          "selected": "chasePick",
+          "targets": ["chaseStep"]
         },
         "chaseStep": {
           "kind": "move",
@@ -460,22 +500,32 @@
         "fleePick": {
           "kind": "select",
           "selected": "flee",
+          "targets": ["fleePickWithin", "fleePickNearest"],
           "agent": "blue",
-          "space": "graph",
-          "targets": ["fleeStep"],
-          "where": [
+          "space": "graph"
+        },
+        "fleePickWithin": {
+          "kind": "query",
+          "selected": "fleePick",
+          "targets": ["fleePickFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "red.vision",
-                  "selected": "flee"
-                }
-              ]
+              "attribute": "red.vision",
+              "selected": "flee"
             }
-          ],
-          "cardinality": "one",
-          "by": "nearest"
+          ]
+        },
+        "fleePickNearest": {
+          "kind": "query",
+          "selected": "fleePick",
+          "targets": ["fleePickFound"],
+          "function": "nearest"
+        },
+        "fleePickFound": {
+          "kind": "and",
+          "selected": "fleePick",
+          "targets": ["fleeStep"]
         },
         "fleeStep": {
           "kind": "move",
@@ -488,17 +538,20 @@
           "attribute": "red.preyDistance",
           "space": "graph",
           "description": "How many links away the nearest orange bion is.",
-          "value": {
-            "evaluate": "closestDistance"
-          }
+          "targets": ["closest"]
         },
         "closest": {
           "kind": "select",
           "selected": "deriveDistance",
+          "targets": ["closestNearest"],
           "agent": "orange",
-          "space": "graph",
-          "cardinality": "one",
-          "by": "nearest"
+          "space": "graph"
+        },
+        "closestNearest": {
+          "kind": "query",
+          "selected": "closest",
+          "targets": ["closestDistance"],
+          "function": "nearest"
         },
         "closestDistance": {
           "kind": "evaluate",
@@ -520,8 +573,8 @@
             "colour": {
               "kind": "evaluate",
               "selected": "paint",
-              "function": "colorRed",
-              "targets": ["fill"]
+              "targets": ["fill"],
+              "function": "colorRed"
             },
             "fill": {
               "kind": "evaluate",
@@ -588,15 +641,15 @@
         "startNode": {
           "kind": "select",
           "selected": "start",
+          "targets": ["startNodeAvailable"],
           "agent": "node",
-          "space": "graph",
+          "space": "graph"
+        },
+        "startNodeAvailable": {
+          "kind": "query",
+          "selected": "startNode",
           "targets": ["startHere"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "function": "available"
         },
         "startHere": {
           "kind": "move",
@@ -613,22 +666,32 @@
         "chasePick": {
           "kind": "select",
           "selected": "chase",
+          "targets": ["chasePickWithin", "chasePickNearest"],
           "agent": "blue",
-          "space": "graph",
-          "targets": ["chaseStep"],
-          "where": [
+          "space": "graph"
+        },
+        "chasePickWithin": {
+          "kind": "query",
+          "selected": "chasePick",
+          "targets": ["chasePickFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "orange.vision",
-                  "selected": "chase"
-                }
-              ]
+              "attribute": "orange.vision",
+              "selected": "chase"
             }
-          ],
-          "cardinality": "one",
-          "by": "nearest"
+          ]
+        },
+        "chasePickNearest": {
+          "kind": "query",
+          "selected": "chasePick",
+          "targets": ["chasePickFound"],
+          "function": "nearest"
+        },
+        "chasePickFound": {
+          "kind": "and",
+          "selected": "chasePick",
+          "targets": ["chaseStep"]
         },
         "chaseStep": {
           "kind": "move",
@@ -646,22 +709,32 @@
         "fleePick": {
           "kind": "select",
           "selected": "flee",
+          "targets": ["fleePickWithin", "fleePickNearest"],
           "agent": "red",
-          "space": "graph",
-          "targets": ["fleeStep"],
-          "where": [
+          "space": "graph"
+        },
+        "fleePickWithin": {
+          "kind": "query",
+          "selected": "fleePick",
+          "targets": ["fleePickFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "orange.vision",
-                  "selected": "flee"
-                }
-              ]
+              "attribute": "orange.vision",
+              "selected": "flee"
             }
-          ],
-          "cardinality": "one",
-          "by": "nearest"
+          ]
+        },
+        "fleePickNearest": {
+          "kind": "query",
+          "selected": "fleePick",
+          "targets": ["fleePickFound"],
+          "function": "nearest"
+        },
+        "fleePickFound": {
+          "kind": "and",
+          "selected": "fleePick",
+          "targets": ["fleeStep"]
         },
         "fleeStep": {
           "kind": "move",
@@ -674,17 +747,20 @@
           "attribute": "orange.preyDistance",
           "space": "graph",
           "description": "How many links away the nearest blue bion is.",
-          "value": {
-            "evaluate": "closestDistance"
-          }
+          "targets": ["closest"]
         },
         "closest": {
           "kind": "select",
           "selected": "deriveDistance",
+          "targets": ["closestNearest"],
           "agent": "blue",
-          "space": "graph",
-          "cardinality": "one",
-          "by": "nearest"
+          "space": "graph"
+        },
+        "closestNearest": {
+          "kind": "query",
+          "selected": "closest",
+          "targets": ["closestDistance"],
+          "function": "nearest"
         },
         "closestDistance": {
           "kind": "evaluate",
@@ -706,8 +782,8 @@
             "colour": {
               "kind": "evaluate",
               "selected": "paint",
-              "function": "colorOrange",
-              "targets": ["fill"]
+              "targets": ["fill"],
+              "function": "colorOrange"
             },
             "fill": {
               "kind": "evaluate",
@@ -774,15 +850,15 @@
         "startNode": {
           "kind": "select",
           "selected": "start",
+          "targets": ["startNodeAvailable"],
           "agent": "node",
-          "space": "graph",
+          "space": "graph"
+        },
+        "startNodeAvailable": {
+          "kind": "query",
+          "selected": "startNode",
           "targets": ["startHere"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "function": "available"
         },
         "startHere": {
           "kind": "move",
@@ -799,22 +875,32 @@
         "chasePick": {
           "kind": "select",
           "selected": "chase",
+          "targets": ["chasePickWithin", "chasePickNearest"],
           "agent": "red",
-          "space": "graph",
-          "targets": ["chaseStep"],
-          "where": [
+          "space": "graph"
+        },
+        "chasePickWithin": {
+          "kind": "query",
+          "selected": "chasePick",
+          "targets": ["chasePickFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "blue.vision",
-                  "selected": "chase"
-                }
-              ]
+              "attribute": "blue.vision",
+              "selected": "chase"
             }
-          ],
-          "cardinality": "one",
-          "by": "nearest"
+          ]
+        },
+        "chasePickNearest": {
+          "kind": "query",
+          "selected": "chasePick",
+          "targets": ["chasePickFound"],
+          "function": "nearest"
+        },
+        "chasePickFound": {
+          "kind": "and",
+          "selected": "chasePick",
+          "targets": ["chaseStep"]
         },
         "chaseStep": {
           "kind": "move",
@@ -832,22 +918,32 @@
         "fleePick": {
           "kind": "select",
           "selected": "flee",
+          "targets": ["fleePickWithin", "fleePickNearest"],
           "agent": "orange",
-          "space": "graph",
-          "targets": ["fleeStep"],
-          "where": [
+          "space": "graph"
+        },
+        "fleePickWithin": {
+          "kind": "query",
+          "selected": "fleePick",
+          "targets": ["fleePickFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "blue.vision",
-                  "selected": "flee"
-                }
-              ]
+              "attribute": "blue.vision",
+              "selected": "flee"
             }
-          ],
-          "cardinality": "one",
-          "by": "nearest"
+          ]
+        },
+        "fleePickNearest": {
+          "kind": "query",
+          "selected": "fleePick",
+          "targets": ["fleePickFound"],
+          "function": "nearest"
+        },
+        "fleePickFound": {
+          "kind": "and",
+          "selected": "fleePick",
+          "targets": ["fleeStep"]
         },
         "fleeStep": {
           "kind": "move",
@@ -860,17 +956,20 @@
           "attribute": "blue.preyDistance",
           "space": "graph",
           "description": "How many links away the nearest red bion is.",
-          "value": {
-            "evaluate": "closestDistance"
-          }
+          "targets": ["closest"]
         },
         "closest": {
           "kind": "select",
           "selected": "deriveDistance",
+          "targets": ["closestNearest"],
           "agent": "red",
-          "space": "graph",
-          "cardinality": "one",
-          "by": "nearest"
+          "space": "graph"
+        },
+        "closestNearest": {
+          "kind": "query",
+          "selected": "closest",
+          "targets": ["closestDistance"],
+          "function": "nearest"
         },
         "closestDistance": {
           "kind": "evaluate",
@@ -892,8 +991,8 @@
             "colour": {
               "kind": "evaluate",
               "selected": "paint",
-              "function": "colorBlue",
-              "targets": ["fill"]
+              "targets": ["fill"],
+              "function": "colorBlue"
             },
             "fill": {
               "kind": "evaluate",

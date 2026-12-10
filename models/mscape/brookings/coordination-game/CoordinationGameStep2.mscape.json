@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "coordinationGameStep2",
   "extends": "coordinationGameStep1",
   "label": "Coordination Game: Step 2",

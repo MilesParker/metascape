@@ -22,15 +22,18 @@ import { renameInRun } from '../shell/ModelMenu';
 import { Popover, PopoverAnchor, PopoverContent } from '../ui/primitives';
 import {
   agentOfSelection,
+  attributeType,
   choicesFor,
+  fits,
   fitsField,
   type EvaluateChoice,
   inputsFor,
   literalOf,
   selectionsUpstream,
+  typeOfValue,
 } from './choices';
 import type { ModelEditor, Outcome, Step } from './editor';
-import type { ActOwner, ModelOutline } from './outline';
+import type { ActOwner, AttributeInfo, ModelOutline } from './outline';
 import { actPath, actsPath, agentPath, pathOfKey, placeOf } from './paths';
 import { kindWord, symbolText, type Slot } from './reading';
 
@@ -284,13 +287,6 @@ function editsFor(
       );
     return edits;
   }
-  // A select's `by` is said only with cardinality one; without it, one is taken at random.
-  if (slot.role === 'cardinality' && value !== 'one' && act['by'] !== undefined)
-    return [
-      { kind: 'set', path: `${path}.cardinality`, value },
-      { kind: 'remove', path: `${path}.by` },
-    ];
-  if (slot.role === 'by' && value === null) return [{ kind: 'remove', path: `${path}.by` }];
   if (slot.index !== undefined) {
     const list = [...((act[slot.field] as unknown[] | undefined) ?? [])];
     list[slot.index] = value;
@@ -342,6 +338,32 @@ export function FieldPicker({
     onClose();
     attempt(editor, spot, ...editsFor(outline, owner, node, slot, value));
   };
+  // A new evaluate for a value: a step just before the act in its flow. It starts from what the
+  // field holds.
+  const now =
+    slot.index === undefined
+      ? (node.act as unknown as Record<string, unknown>)[slot.field]
+      : ((node.act as unknown as Record<string, unknown[] | undefined>)[slot.field] ?? [])[
+          slot.index
+        ];
+  const addEvaluate = () => {
+    onClose();
+    attempt(editor, spot, {
+      kind: 'addValue',
+      acts: actsPath(owner.key),
+      act: node.id,
+      field: slot.field,
+      index: slot.index,
+      evaluate: {
+        function: 'add',
+        inputs: [
+          now !== undefined && !('multiValue' in (now as object)) ? now : { literal: 0 },
+          { literal: 0 },
+        ],
+      },
+      inFlow: true,
+    });
+  };
   return (
     <At spot={spot} onClose={onClose}>
       <Command
@@ -384,6 +406,18 @@ export function FieldPicker({
           <Command.Empty className="px-3 py-4 text-center text-small text-muted">
             None
           </Command.Empty>
+          {slot.role === 'value' && editor && (
+            <Command.Group heading="New" className={GROUP}>
+              <Command.Item
+                value="new evaluate"
+                onSelect={addEvaluate}
+                className={ITEM}
+                data-moved={moved.moved || search !== ''}
+              >
+                <span className="min-w-0 flex-1 truncate">Evaluate</span>
+              </Command.Item>
+            </Command.Group>
+          )}
           {groups.map((group) => (
             <Command.Group key={group} heading={group} className={GROUP}>
               {choices.map((choice, i) =>
@@ -555,7 +589,13 @@ const ADDABLE = [
   'leave',
 ] as const;
 
-/** A new act of a kind, to follow `after`, with fields to start from; or why there can be none. */
+/**
+ * A new act of a kind, to follow `after`, with fields to start from; or why
+ * there can be none. After an evaluate, the act uses it in its first value
+ * field: a set's parameter (on an attribute it fits, if one does), a query's
+ * or evaluate's first input. After an aggregate the flow is where it reached
+ * the select the aggregate gathers, so the act is on that select's selection.
+ */
 function newAct(
   kind: (typeof ADDABLE)[number],
   outline: ModelOutline,
@@ -563,14 +603,40 @@ function newAct(
   after: FlowNode,
 ): Record<string, unknown> | string {
   const selecting = after.role === 'root' || after.role === 'select' || after.role === 'create';
-  const selection = selecting
-    ? after
-    : owner.graph.nodes.get((after.act as { selected?: string }).selected ?? '');
+  const nodeOf = (id: string | undefined) => owner.graph.nodes.get(id ?? '');
+  let selection = selecting ? after : nodeOf((after.act as { selected?: string }).selected);
+  const evaluate = after.act.kind === 'evaluate' ? after.act : undefined;
+  const gathering =
+    evaluate !== undefined &&
+    outline.functions.get(evaluate.function)?.aggregate === true &&
+    selection?.role === 'select';
+  if (gathering) selection = nodeOf((selection!.act as { selected?: string }).selected);
   const agent = agentOfSelection(owner, selection);
   const attributes = [...outline.attributes.values()].filter(
     (info) => info.ownerKind !== 'space' && info.ownerPath === agent,
   );
-  const first = attributes[0];
+  const used = evaluate ? { evaluate: after.id } : undefined;
+  const usedType = used ? typeOfValue(outline, owner, used) : undefined;
+  const first =
+    (usedType !== undefined
+      ? attributes.find((info) => fits(usedType, attributeType(outline, info.ref)))
+      : undefined) ?? attributes[0];
+  const withSelection = (act: Record<string, unknown>) =>
+    gathering && selection ? { ...act, selected: selection.id } : act;
+  const made = madeAct(kind, outline, owner, after, selecting, attributes, first, used);
+  return typeof made === 'string' ? made : withSelection(made);
+}
+
+function madeAct(
+  kind: (typeof ADDABLE)[number],
+  outline: ModelOutline,
+  owner: ActOwner,
+  after: FlowNode,
+  selecting: boolean,
+  attributes: readonly AttributeInfo[],
+  first: AttributeInfo | undefined,
+  used: Input | undefined,
+): Record<string, unknown> | string {
   const valueFor = (info: typeof first): Input => {
     if (!info) return { literal: 0 };
     const decl = info.decl;
@@ -585,7 +651,7 @@ function newAct(
       return {
         kind,
         function: 'equal',
-        inputs: [first ? { attribute: first.ref } : { literal: 0 }, valueFor(first)],
+        inputs: [used ?? (first ? { attribute: first.ref } : { literal: 0 }), valueFor(first)],
       };
     case 'evaluate': {
       const numeric = attributes.find(
@@ -594,17 +660,17 @@ function newAct(
       return {
         kind,
         function: 'add',
-        inputs: [numeric ? { attribute: numeric.ref } : { literal: 0 }, { literal: 0 }],
+        inputs: [used ?? (numeric ? { attribute: numeric.ref } : { literal: 0 }), { literal: 0 }],
       };
     }
     case 'set':
       if (!first) return 'The selection has no attributes to set';
-      return { kind, attribute: first.ref, parameter: valueFor(first) };
+      return { kind, attribute: first.ref, parameter: used ?? valueFor(first) };
     case 'select':
     case 'create':
       if (!someAgent) return 'The model has no agents';
       return kind === 'select'
-        ? { kind, agent: someAgent, cardinality: 'one' }
+        ? { kind, agent: someAgent }
         : { kind, agent: someAgent, agentCount: { literal: 1 } };
     case 'move': {
       const destination = [...selectionsUpstream(after), ...(selecting ? [after] : [])].find(

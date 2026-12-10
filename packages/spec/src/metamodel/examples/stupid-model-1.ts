@@ -14,7 +14,7 @@ import type { Model } from '../types';
 
 /** Bugs that move at random to an empty neighbouring cell within their vision. */
 export const stupidModel1: Model = {
-  schemaVersion: 3,
+  schemaVersion: 4,
   id: 'stupidModel1',
   label: 'StupidModel1',
   pluralLabel: 'StupidModel1s',
@@ -76,9 +76,13 @@ export const stupidModel1: Model = {
           selected: 'initialize',
           agent: 'habitat',
           space: 'grid2D',
+          targets: ['randomHabitatAvailable'],
+        },
+        randomHabitatAvailable: {
+          kind: 'query',
+          selected: 'randomHabitat',
+          function: 'available',
           targets: ['movetoHabitatinGrid2D'],
-          where: [{ function: 'available' }],
-          cardinality: 'one',
         },
         movetoHabitatinGrid2D: {
           kind: 'move',
@@ -101,12 +105,25 @@ export const stupidModel1: Model = {
           selected: 'bugRule',
           agent: 'habitat',
           space: 'grid2D',
+          targets: ['nearbySpaceAvailable', 'nearbySpaceWithin'],
+        },
+        nearbySpaceAvailable: {
+          kind: 'query',
+          selected: 'nearbySpace',
+          function: 'available',
+          targets: ['nearbySpaceFound'],
+        },
+        nearbySpaceWithin: {
+          kind: 'query',
+          selected: 'nearbySpace',
+          function: 'within',
+          inputs: [{ attribute: 'bugVision', selected: 'bugRule' }],
+          targets: ['nearbySpaceFound'],
+        },
+        nearbySpaceFound: {
+          kind: 'and',
+          selected: 'nearbySpace',
           targets: ['movetoBuginGrid2D'],
-          where: [
-            { function: 'available' },
-            { function: 'within', inputs: [{ attribute: 'bugVision', selected: 'bugRule' }] },
-          ],
-          cardinality: 'one',
         },
         movetoBuginGrid2D: {
           kind: 'move',

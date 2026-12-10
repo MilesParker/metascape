@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "sugarscapeIVd",
   "extends": "sugarscapeIVa",
   "label": "Sugarscape IV-d: Negotiation",
@@ -58,20 +58,15 @@
           "kind": "select",
           "description": "Each negotiating agent on a neighbouring cell, one after another, in the order of the list. Kept legacy behaviour (the coded port's README, item 12): TradeT4 draws a random order of its neighbours and then visits them in the order of the list. It replaces the spice agent's, which would select spice agents, of which there are none.",
           "selected": "trade",
+          "targets": ["partnersNeighbor", "partnersAll"],
           "agent": "negotiatingAgent",
-          "space": "lattice",
-          "targets": ["bargain"],
-          "where": [
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "all"
+          "space": "lattice"
         },
         "bargain": {
           "kind": "evaluate",
           "description": "The negotiation with this neighbour (the value method negotiation): it reads both agents' stocks, metabolisms, first-offer and negotiating factors and how many offers each will make, and gives both agents' sugar and spice after it, the trades made (none or one) and the log of the price. Kept legacy behaviour (the coded port's README, item 14): every response is the neighbour's, also after the roles have swapped, and offerResponse compares the responder's MRS with offerList[iteration], which is always 0. An opening offer accepted is the one-unit trade (item 13); an accepted counter-offer is the trade Exchange2 sizes.",
           "selected": "partners",
+          "targets": ["ownSugar", "ownSpice", "theirSugar", "theirSpice", "made", "logged"],
           "function": "negotiation",
           "inputs": [
             {
@@ -130,13 +125,13 @@
               "attribute": "negotiatingAgent.maxNumOffers",
               "selected": "partners"
             }
-          ],
-          "targets": ["ownSugar", "ownSpice", "theirSugar", "theirSpice", "made", "logged"]
+          ]
         },
         "drawMaxOffers": {
           "kind": "evaluate",
           "description": "Draws how many offers the agent will make, from 2 to 10.",
           "selected": "initialize",
+          "targets": ["setMaxOffers"],
           "function": "randomInRange",
           "inputs": [
             {
@@ -145,8 +140,7 @@
             {
               "literal": 10
             }
-          ],
-          "targets": ["setMaxOffers"]
+          ]
         },
         "setMaxOffers": {
           "kind": "set",

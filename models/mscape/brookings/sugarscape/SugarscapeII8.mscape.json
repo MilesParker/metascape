@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "sugarscapeII8",
   "extends": "sugarscapeII2",
   "label": "Sugarscape II-8: Pollution",
@@ -185,6 +185,7 @@
     "agents.sugarAgent.acts.perceived": {
       "kind": "evaluate",
       "selected": "inSight",
+      "targets": ["perceivedValue"],
       "function": "add",
       "inputs": [
         {
@@ -199,6 +200,7 @@
     "agents.sugarAgent.acts.perceivedValue": {
       "kind": "evaluate",
       "selected": "inSight",
+      "targets": ["inSightMaximize"],
       "function": "div",
       "inputs": [
         {
@@ -228,6 +230,7 @@
     "agents.sugarAgent.acts.dirtier": {
       "kind": "evaluate",
       "selected": "underfoot",
+      "targets": ["soiled"],
       "function": "add",
       "inputs": [
         {
@@ -236,17 +239,16 @@
         {
           "evaluate": "soil"
         }
-      ],
-      "targets": ["soiled"]
+      ]
     },
     "agents.sugarAgent.acts.soiled": {
       "kind": "set",
       "selected": "underfoot",
+      "targets": ["eaten"],
       "attribute": "sugarCell.pollution",
       "parameter": {
         "evaluate": "dirtier"
-      },
-      "targets": ["eaten"]
+      }
     },
     "agents.sugarAgent.acts.polluting": {
       "kind": "rule",
@@ -257,19 +259,20 @@
     "agents.sugarAgent.acts.onCell": {
       "kind": "select",
       "selected": "polluting",
+      "targets": ["onCellHere"],
       "agent": "sugarCell",
-      "space": "lattice",
+      "space": "lattice"
+    },
+    "agents.sugarAgent.acts.onCellHere": {
+      "kind": "query",
+      "selected": "onCell",
       "targets": ["smoke"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.sugarAgent.acts.smoke": {
       "kind": "evaluate",
       "selected": "polluting",
+      "targets": ["smokier"],
       "function": "mul",
       "inputs": [
         {
@@ -279,12 +282,12 @@
           "literal": 50,
           "type": "real"
         }
-      ],
-      "targets": ["smokier"]
+      ]
     },
     "agents.sugarAgent.acts.smokier": {
       "kind": "evaluate",
       "selected": "polluting",
+      "targets": ["smoked"],
       "function": "add",
       "inputs": [
         {
@@ -294,8 +297,7 @@
         {
           "evaluate": "smoke"
         }
-      ],
-      "targets": ["smoked"]
+      ]
     },
     "agents.sugarAgent.acts.smoked": {
       "kind": "set",
@@ -320,6 +322,7 @@
     "agents.sugarCell.acts.higher": {
       "kind": "query",
       "selected": "trackHighest",
+      "targets": ["keepHighest"],
       "function": "greater",
       "inputs": [
         {
@@ -328,8 +331,7 @@
         {
           "attribute": "maxPollution"
         }
-      ],
-      "targets": ["keepHighest"]
+      ]
     },
     "agents.sugarCell.acts.keepHighest": {
       "kind": "set",
@@ -345,27 +347,20 @@
       "kind": "select",
       "description": "The best cell in sight: of the cells along the four lines of sight and its own cell, the one with the most sugar, ties at random (its own cell included), whether or not it is occupied.",
       "selected": "movement",
+      "targets": ["perceived", "inSightLineOfSight", "inSightIncludeSelf"],
       "agent": "sugarCell",
-      "space": "lattice",
-      "targets": ["bestIsFree"],
-      "where": [
+      "space": "lattice"
+    },
+    "agents.sugarAgent.acts.inSightMaximize": {
+      "kind": "query",
+      "selected": "inSight",
+      "targets": ["inSightFound"],
+      "function": "maximize",
+      "inputs": [
         {
-          "function": "lineOfSight",
-          "inputs": [
-            {
-              "attribute": "sugarAgent.vision",
-              "selected": "movement"
-            }
-          ]
-        }
-      ],
-      "cardinality": "one",
-      "by": {
-        "maximize": {
           "evaluate": "perceivedValue"
         }
-      },
-      "includeSelf": true
+      ]
     },
     "agents.sugarAgent.acts.keep.targets": ["soil"]
   }

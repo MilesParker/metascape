@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "civilViolenceI",
   "label": "Civil Violence: Model I",
   "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view.",
@@ -118,6 +118,7 @@
     "sites": {
       "kind": "evaluate",
       "selected": "build",
+      "targets": ["citizensWanted", "copsWanted"],
       "function": "mul",
       "inputs": [
         {
@@ -126,12 +127,12 @@
         {
           "attribute": "lattice.height"
         }
-      ],
-      "targets": ["citizensWanted", "copsWanted"]
+      ]
     },
     "citizensWanted": {
       "kind": "evaluate",
       "selected": "build",
+      "targets": ["citizenCount"],
       "function": "mul",
       "inputs": [
         {
@@ -140,20 +141,19 @@
         {
           "evaluate": "sites"
         }
-      ],
-      "targets": ["citizenCount"]
+      ]
     },
     "citizenCount": {
       "kind": "evaluate",
       "description": "How many citizens to create: initial population density times the number of sites (width times height), rounded down, as the coded port truncates.",
       "selected": "build",
+      "targets": ["createCitizens"],
       "function": "floor",
       "inputs": [
         {
           "evaluate": "citizensWanted"
         }
-      ],
-      "targets": ["createCitizens"]
+      ]
     },
     "createCitizens": {
       "kind": "create",
@@ -168,6 +168,7 @@
     "copsWanted": {
       "kind": "evaluate",
       "selected": "build",
+      "targets": ["copCount"],
       "function": "mul",
       "inputs": [
         {
@@ -176,20 +177,19 @@
         {
           "evaluate": "sites"
         }
-      ],
-      "targets": ["copCount"]
+      ]
     },
     "copCount": {
       "kind": "evaluate",
       "description": "How many cops to create: initial cop density times the number of sites, rounded down.",
       "selected": "build",
+      "targets": ["createCops"],
       "function": "floor",
       "inputs": [
         {
           "evaluate": "copsWanted"
         }
-      ],
-      "targets": ["createCops"]
+      ]
     },
     "createCops": {
       "kind": "create",
@@ -210,12 +210,13 @@
     "erodes": {
       "kind": "evaluate",
       "selected": "drift",
-      "function": "timeNow",
-      "targets": ["phase"]
+      "targets": ["phase"],
+      "function": "timeNow"
     },
     "phase": {
       "kind": "evaluate",
       "selected": "drift",
+      "targets": ["erosionDue"],
       "function": "mod",
       "inputs": [
         {
@@ -224,13 +225,13 @@
         {
           "attribute": "erosionInterval"
         }
-      ],
-      "targets": ["erosionDue"]
+      ]
     },
     "erosionDue": {
       "kind": "query",
       "description": "True every erosion interval periods: the period number modulo the interval is zero. Run 3 uses 3.",
       "selected": "drift",
+      "targets": ["lowered"],
       "function": "equal",
       "inputs": [
         {
@@ -239,12 +240,12 @@
         {
           "literal": 0
         }
-      ],
-      "targets": ["lowered"]
+      ]
     },
     "lowered": {
       "kind": "evaluate",
       "selected": "drift",
+      "targets": ["floored"],
       "function": "sub",
       "inputs": [
         {
@@ -253,12 +254,12 @@
         {
           "attribute": "legitimacyErosion"
         }
-      ],
-      "targets": ["floored"]
+      ]
     },
     "floored": {
       "kind": "evaluate",
       "selected": "drift",
+      "targets": ["setEroded"],
       "function": "max",
       "inputs": [
         {
@@ -268,8 +269,7 @@
           "literal": 0,
           "type": "real"
         }
-      ],
-      "targets": ["setEroded"]
+      ]
     },
     "setEroded": {
       "kind": "set",
@@ -283,13 +283,14 @@
     "now": {
       "kind": "evaluate",
       "selected": "drift",
-      "function": "timeNow",
-      "targets": ["cutEnabled"]
+      "targets": ["cutEnabled"],
+      "function": "timeNow"
     },
     "cutEnabled": {
       "kind": "query",
       "description": "A legitimacy cut period of 0 means never.",
       "selected": "drift",
+      "targets": ["cutDue"],
       "function": "greater",
       "inputs": [
         {
@@ -298,13 +299,13 @@
         {
           "literal": 0
         }
-      ],
-      "targets": ["cutDue"]
+      ]
     },
     "cutDue": {
       "kind": "query",
       "description": "True at the legitimacy cut period (Run 4 cuts after period 75).",
       "selected": "drift",
+      "targets": ["setCut"],
       "function": "equal",
       "inputs": [
         {
@@ -313,8 +314,7 @@
         {
           "attribute": "legitimacyCutPeriod"
         }
-      ],
-      "targets": ["setCut"]
+      ]
     },
     "setCut": {
       "kind": "set",
@@ -347,6 +347,7 @@
             "paper": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["fill"],
               "function": "colorRGB",
               "inputs": [
                 {
@@ -361,8 +362,7 @@
                   "literal": 0.839,
                   "type": "real"
                 }
-              ],
-              "targets": ["fill"]
+              ]
             },
             "fill": {
               "kind": "evaluate",
@@ -390,15 +390,15 @@
           "kind": "select",
           "description": "A free site, chosen at random.",
           "selected": "place",
+          "targets": ["startSiteAvailable"],
           "agent": "site",
-          "space": "lattice",
+          "space": "lattice"
+        },
+        "startSiteAvailable": {
+          "kind": "query",
+          "selected": "startSite",
           "targets": ["startGo"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "function": "available"
         },
         "startGo": {
           "kind": "move",
@@ -417,15 +417,15 @@
           "kind": "select",
           "description": "One neighbouring site, chosen at random. Only one is tried.",
           "selected": "walk",
+          "targets": ["stepSiteNeighbor"],
           "agent": "site",
-          "space": "lattice",
+          "space": "lattice"
+        },
+        "stepSiteNeighbor": {
+          "kind": "query",
+          "selected": "stepSite",
           "targets": ["stepGo"],
-          "where": [
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "one"
+          "function": "neighbor"
         },
         "stepGo": {
           "kind": "move",
@@ -513,8 +513,8 @@
         "drawHardship": {
           "kind": "evaluate",
           "selected": "place",
-          "function": "randomUnit",
-          "targets": ["setHardship"]
+          "targets": ["setHardship"],
+          "function": "randomUnit"
         },
         "setHardship": {
           "kind": "set",
@@ -527,8 +527,8 @@
         "drawRisk": {
           "kind": "evaluate",
           "selected": "place",
-          "function": "randomUnit",
-          "targets": ["setRisk"]
+          "targets": ["setRisk"],
+          "function": "randomUnit"
         },
         "setRisk": {
           "kind": "set",
@@ -543,13 +543,12 @@
           "label": "Grievance",
           "description": "Computes grievance when it is read: hardship times (1 - legitimacy) times (1 - active threshold), so it follows legitimacy and the threshold as they change.",
           "attribute": "citizen.grievance",
-          "value": {
-            "evaluate": "grievanceValue"
-          }
+          "targets": ["illegitimacy"]
         },
         "illegitimacy": {
           "kind": "evaluate",
           "selected": "grievanceOf",
+          "targets": ["hardshipShare"],
           "function": "sub",
           "inputs": [
             {
@@ -564,6 +563,7 @@
         "hardshipShare": {
           "kind": "evaluate",
           "selected": "grievanceOf",
+          "targets": ["aboveThreshold"],
           "function": "mul",
           "inputs": [
             {
@@ -577,6 +577,7 @@
         "aboveThreshold": {
           "kind": "evaluate",
           "selected": "grievanceOf",
+          "targets": ["grievanceValue"],
           "function": "sub",
           "inputs": [
             {
@@ -605,6 +606,7 @@
           "kind": "query",
           "description": "Jailed citizens do not walk.",
           "selected": "walk",
+          "targets": ["walkAllowed"],
           "function": "different",
           "inputs": [
             {
@@ -613,20 +615,19 @@
             {
               "option": "citizen.state.jailed"
             }
-          ],
-          "targets": ["walkAllowed"]
+          ]
         },
         "walkAllowed": {
           "kind": "query",
           "description": "Whether citizens walk at all; Run 1 turns it off.",
           "selected": "walk",
+          "targets": ["stepSite"],
           "function": "identity",
           "inputs": [
             {
               "attribute": "citizensMove"
             }
-          ],
-          "targets": ["stepSite"]
+          ]
         },
         "release": {
           "kind": "rule",
@@ -639,6 +640,7 @@
           "kind": "query",
           "description": "Only jailed citizens serve a term.",
           "selected": "release",
+          "targets": ["tick", "termOver"],
           "function": "equal",
           "inputs": [
             {
@@ -647,20 +649,19 @@
             {
               "option": "citizen.state.jailed"
             }
-          ],
-          "targets": ["tick", "termOver"]
+          ]
         },
         "tick": {
           "kind": "evaluate",
           "description": "The jail term left, less one.",
           "selected": "release",
+          "targets": ["setTicked"],
           "function": "decrement",
           "inputs": [
             {
               "attribute": "citizen.jailTermsLeft"
             }
-          ],
-          "targets": ["setTicked"]
+          ]
         },
         "setTicked": {
           "kind": "set",
@@ -674,6 +675,7 @@
           "kind": "query",
           "description": "True when no periods of the term are left.",
           "selected": "release",
+          "targets": ["setFree", "homeSite"],
           "function": "lesserorEqual",
           "inputs": [
             {
@@ -682,8 +684,7 @@
             {
               "literal": 0
             }
-          ],
-          "targets": ["setFree", "homeSite"]
+          ]
         },
         "setFree": {
           "kind": "set",
@@ -698,41 +699,56 @@
           "kind": "select",
           "description": "The site where the citizen was arrested, found from the coordinates it kept.",
           "selected": "release",
+          "targets": ["homeSiteLocation2D"],
           "agent": "site",
-          "space": "lattice",
+          "space": "lattice"
+        },
+        "homeSiteLocation2D": {
+          "kind": "query",
+          "selected": "homeSite",
           "targets": ["nearHome"],
-          "where": [
+          "function": "location2D",
+          "inputs": [
             {
-              "function": "location2D",
-              "inputs": [
-                {
-                  "attribute": "citizen.homeX",
-                  "selected": "release"
-                },
-                {
-                  "attribute": "citizen.homeY",
-                  "selected": "release"
-                }
-              ]
+              "attribute": "citizen.homeX",
+              "selected": "release"
+            },
+            {
+              "attribute": "citizen.homeY",
+              "selected": "release"
             }
-          ],
-          "cardinality": "one"
+          ]
         },
         "nearHome": {
           "kind": "select",
           "description": "The free site nearest to the arrest site, which counts itself if it is free.",
           "selected": "homeSite",
+          "targets": ["nearHomeAvailable", "nearHomeNearest", "nearHomeIncludeSelf"],
           "agent": "site",
-          "space": "lattice",
-          "targets": ["backGo"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one",
-          "by": "nearest",
-          "includeSelf": true
+          "space": "lattice"
+        },
+        "nearHomeAvailable": {
+          "kind": "query",
+          "selected": "nearHome",
+          "targets": ["nearHomeFound"],
+          "function": "available"
+        },
+        "nearHomeNearest": {
+          "kind": "query",
+          "selected": "nearHome",
+          "targets": ["nearHomeFound"],
+          "function": "nearest"
+        },
+        "nearHomeIncludeSelf": {
+          "kind": "query",
+          "selected": "nearHome",
+          "targets": ["nearHomeFound"],
+          "function": "includeSelf"
+        },
+        "nearHomeFound": {
+          "kind": "and",
+          "selected": "nearHome",
+          "targets": ["backGo"]
         },
         "backGo": {
           "kind": "move",
@@ -751,6 +767,7 @@
           "kind": "query",
           "description": "Jailed citizens do not decide.",
           "selected": "decide",
+          "targets": ["activeInView"],
           "function": "different",
           "inputs": [
             {
@@ -759,83 +776,112 @@
             {
               "option": "citizen.state.jailed"
             }
-          ],
-          "targets": ["activePlusOne"]
+          ]
         },
         "copsInView": {
           "kind": "select",
           "description": "Every cop within citizen vision (inclusive), as the legacy count of cops within the vision radius.",
           "selected": "decide",
+          "targets": ["copsInViewWithin", "copsInViewAll"],
           "agent": "cop",
-          "space": "lattice",
-          "where": [
+          "space": "lattice"
+        },
+        "copsInViewWithin": {
+          "kind": "query",
+          "selected": "copsInView",
+          "targets": ["copsInViewFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "citizenVision",
-                  "selected": "decide"
-                }
-              ]
+              "attribute": "citizenVision",
+              "selected": "decide"
             }
-          ],
-          "cardinality": "all"
+          ]
+        },
+        "copsInViewAll": {
+          "kind": "query",
+          "selected": "copsInView",
+          "targets": ["copsInViewFound"],
+          "function": "all"
+        },
+        "copsInViewFound": {
+          "kind": "and",
+          "selected": "copsInView",
+          "targets": ["copsInViewCount"]
         },
         "copsInViewCount": {
           "kind": "evaluate",
           "selected": "copsInView",
+          "targets": ["copsPerActive"],
           "function": "count"
         },
         "activeInView": {
           "kind": "select",
           "description": "Every other active citizen within citizen vision (inclusive).",
           "selected": "decide",
+          "targets": ["activeInViewWithin", "activeInViewEqual", "activeInViewAll"],
           "agent": "citizen",
-          "space": "lattice",
-          "where": [
+          "space": "lattice"
+        },
+        "activeInViewWithin": {
+          "kind": "query",
+          "selected": "activeInView",
+          "targets": ["activeInViewFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "citizenVision",
-                  "selected": "decide"
-                }
-              ]
+              "attribute": "citizenVision",
+              "selected": "decide"
+            }
+          ]
+        },
+        "activeInViewEqual": {
+          "kind": "query",
+          "selected": "activeInView",
+          "targets": ["activeInViewFound"],
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "citizen.state"
             },
             {
-              "function": "equal",
-              "inputs": [
-                {
-                  "attribute": "citizen.state"
-                },
-                {
-                  "option": "citizen.state.active"
-                }
-              ]
+              "option": "citizen.state.active"
             }
-          ],
-          "cardinality": "all"
+          ]
+        },
+        "activeInViewAll": {
+          "kind": "query",
+          "selected": "activeInView",
+          "targets": ["activeInViewFound"],
+          "function": "all"
+        },
+        "activeInViewFound": {
+          "kind": "and",
+          "selected": "activeInView",
+          "targets": ["activeInViewCount"]
         },
         "activeInViewCount": {
           "kind": "evaluate",
           "selected": "activeInView",
+          "targets": ["activePlusOne"],
           "function": "count"
         },
         "activePlusOne": {
           "kind": "evaluate",
           "description": "Active citizens in view, plus one for the citizen itself, as if it were active. The legacy comment on k: one cop and only this citizen active gives a ratio of 1.",
           "selected": "decide",
+          "targets": ["copsInView"],
           "function": "increment",
           "inputs": [
             {
               "evaluate": "activeInViewCount"
             }
-          ],
-          "targets": ["copsPerActive"]
+          ]
         },
         "copsPerActive": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["exponent"],
           "function": "div",
           "inputs": [
             {
@@ -844,12 +890,12 @@
             {
               "evaluate": "activePlusOne"
             }
-          ],
-          "targets": ["exponent"]
+          ]
         },
         "exponent": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["unarrested"],
           "function": "mul",
           "inputs": [
             {
@@ -859,24 +905,24 @@
               "literal": -2.302585092994046,
               "type": "real"
             }
-          ],
-          "targets": ["unarrested"]
+          ]
         },
         "unarrested": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["arrestProbability"],
           "function": "exp",
           "inputs": [
             {
               "evaluate": "exponent"
             }
-          ],
-          "targets": ["arrestProbability"]
+          ]
         },
         "arrestProbability": {
           "kind": "evaluate",
           "description": "The estimated probability of arrest, 1 - exp(-k * floor(cops / (active + 1))), with k = -ln 0.1 (2.3026), set so that one cop in view and only this citizen active gives 0.9. As in the legacy code (two Java ints) the quotient is an integer division and truncates, so the estimate is zero unless the cops in view number at least the active citizens plus one. It ends a chain of evaluates that starts at Active plus one.",
           "selected": "decide",
+          "targets": ["perceivedRisk"],
           "function": "sub",
           "inputs": [
             {
@@ -886,12 +932,12 @@
             {
               "evaluate": "unarrested"
             }
-          ],
-          "targets": ["perceivedRisk"]
+          ]
         },
         "perceivedRisk": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["netGrievance"],
           "function": "mul",
           "inputs": [
             {
@@ -900,13 +946,13 @@
             {
               "attribute": "citizen.riskAversion"
             }
-          ],
-          "targets": ["netGrievance"]
+          ]
         },
         "netGrievance": {
           "kind": "evaluate",
           "description": "Grievance minus the perceived risk, which is the arrest probability times risk aversion.",
           "selected": "decide",
+          "targets": ["rebels"],
           "function": "sub",
           "inputs": [
             {
@@ -915,13 +961,13 @@
             {
               "evaluate": "perceivedRisk"
             }
-          ],
-          "targets": ["rebels"]
+          ]
         },
         "rebels": {
           "kind": "query",
           "description": "Decides the state: a net grievance above the active threshold (strictly) makes the citizen active.",
           "selected": "decide",
+          "targets": ["goActive", "stays"],
           "function": "greater",
           "inputs": [
             {
@@ -930,8 +976,7 @@
             {
               "attribute": "activeThreshold"
             }
-          ],
-          "targets": ["goActive", "stays"]
+          ]
         },
         "stays": {
           "kind": "not",
@@ -972,6 +1017,7 @@
             "rebelling": {
               "kind": "query",
               "selected": "look",
+              "targets": ["red", "quiet"],
               "function": "equal",
               "inputs": [
                 {
@@ -980,8 +1026,7 @@
                 {
                   "option": "citizen.state.active"
                 }
-              ],
-              "targets": ["red", "quiet"]
+              ]
             },
             "quiet": {
               "kind": "not",
@@ -991,14 +1036,14 @@
             "red": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "colorRed",
-              "targets": ["redOval"]
+              "targets": ["redOval"],
+              "function": "colorRed"
             },
             "redOval": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "shapeOval",
-              "targets": ["redFill"]
+              "targets": ["redFill"],
+              "function": "shapeOval"
             },
             "redFill": {
               "kind": "evaluate",
@@ -1008,14 +1053,14 @@
             "blue": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "colorBlue",
-              "targets": ["blueOval"]
+              "targets": ["blueOval"],
+              "function": "colorBlue"
             },
             "blueOval": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "shapeOval",
-              "targets": ["blueFill"]
+              "targets": ["blueFill"],
+              "function": "shapeOval"
             },
             "blueFill": {
               "kind": "evaluate",
@@ -1224,8 +1269,8 @@
         "drawRank": {
           "kind": "evaluate",
           "selected": "place",
-          "function": "randomUnit",
-          "targets": ["setRank"]
+          "targets": ["setRank"],
+          "function": "randomUnit"
         },
         "setRank": {
           "kind": "set",
@@ -1246,47 +1291,60 @@
           "kind": "select",
           "description": "The active citizen to arrest: the nearest active one within cop vision.",
           "selected": "patrol",
+          "targets": ["targetWithin", "targetEqual", "targetNearest"],
           "agent": "citizen",
-          "space": "lattice",
-          "targets": ["arrestSite"],
-          "where": [
+          "space": "lattice"
+        },
+        "targetWithin": {
+          "kind": "query",
+          "selected": "target",
+          "targets": ["targetFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "copVision",
-                  "selected": "patrol"
-                }
-              ]
+              "attribute": "copVision",
+              "selected": "patrol"
+            }
+          ]
+        },
+        "targetEqual": {
+          "kind": "query",
+          "selected": "target",
+          "targets": ["targetFound"],
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "citizen.state"
             },
             {
-              "function": "equal",
-              "inputs": [
-                {
-                  "attribute": "citizen.state"
-                },
-                {
-                  "option": "citizen.state.active"
-                }
-              ]
+              "option": "citizen.state.active"
             }
-          ],
-          "cardinality": "one",
-          "by": "nearest"
+          ]
+        },
+        "targetNearest": {
+          "kind": "query",
+          "selected": "target",
+          "targets": ["targetFound"],
+          "function": "nearest"
+        },
+        "targetFound": {
+          "kind": "and",
+          "selected": "target",
+          "targets": ["arrestSite"]
         },
         "arrestSite": {
           "kind": "select",
           "description": "The site the target stands on, found before the citizen leaves it so the cop can move there afterwards.",
           "selected": "target",
+          "targets": ["arrestSiteHere"],
           "agent": "site",
-          "space": "lattice",
+          "space": "lattice"
+        },
+        "arrestSiteHere": {
+          "kind": "query",
+          "selected": "arrestSite",
           "targets": ["jail", "drawTerm", "homeX", "homeY", "removed", "takePlace"],
-          "where": [
-            {
-              "function": "here"
-            }
-          ],
-          "cardinality": "one"
+          "function": "here"
         },
         "jail": {
           "kind": "set",
@@ -1301,6 +1359,7 @@
           "kind": "evaluate",
           "description": "The target's jail term, drawn uniformly from 0 to the jail term, both ends included. At the jail term 2147483647 the original sets the term to that value and draws nothing; this draw is made anyway, which in a run of a few hundred periods all but never releases a citizen.",
           "selected": "patrol",
+          "targets": ["setTerm"],
           "function": "randomInRange",
           "inputs": [
             {
@@ -1309,8 +1368,7 @@
             {
               "attribute": "jailTerm"
             }
-          ],
-          "targets": ["setTerm"]
+          ]
         },
         "setTerm": {
           "kind": "set",
@@ -1324,8 +1382,8 @@
           "kind": "evaluate",
           "description": "Column of the arrest site, kept so that release can find the place again.",
           "selected": "arrestSite",
-          "function": "locationX",
-          "targets": ["setHomeX"]
+          "targets": ["setHomeX"],
+          "function": "locationX"
         },
         "setHomeX": {
           "kind": "set",
@@ -1339,8 +1397,8 @@
           "kind": "evaluate",
           "description": "Row of the arrest site, kept so that release can find the place again.",
           "selected": "arrestSite",
-          "function": "locationY",
-          "targets": ["setHomeY"]
+          "targets": ["setHomeY"],
+          "function": "locationY"
         },
         "setHomeY": {
           "kind": "set",
@@ -1372,6 +1430,7 @@
           "kind": "evaluate",
           "description": "The cop's rank times the initial cop density.",
           "selected": "withdraw",
+          "targets": ["now"],
           "function": "mul",
           "inputs": [
             {
@@ -1380,18 +1439,18 @@
             {
               "attribute": "initialCopDensity"
             }
-          ],
-          "targets": ["now"]
+          ]
         },
         "now": {
           "kind": "evaluate",
           "selected": "withdraw",
-          "function": "timeNow",
-          "targets": ["cut"]
+          "targets": ["cut"],
+          "function": "timeNow"
         },
         "cut": {
           "kind": "evaluate",
           "selected": "withdraw",
+          "targets": ["remaining"],
           "function": "mul",
           "inputs": [
             {
@@ -1400,13 +1459,13 @@
             {
               "evaluate": "now"
             }
-          ],
-          "targets": ["remaining"]
+          ]
         },
         "remaining": {
           "kind": "evaluate",
           "description": "The cop density now: the initial cop density less the step times the period.",
           "selected": "withdraw",
+          "targets": ["surplus"],
           "function": "sub",
           "inputs": [
             {
@@ -1415,13 +1474,13 @@
             {
               "evaluate": "cut"
             }
-          ],
-          "targets": ["surplus"]
+          ]
         },
         "surplus": {
           "kind": "query",
           "description": "True when the cop's scaled rank is at or above the density now, so there are more cops than the density allows.",
           "selected": "withdraw",
+          "targets": ["retire"],
           "function": "greaterorEqual",
           "inputs": [
             {
@@ -1430,8 +1489,7 @@
             {
               "evaluate": "remaining"
             }
-          ],
-          "targets": ["retire"]
+          ]
         },
         "retire": {
           "kind": "die",
@@ -1453,14 +1511,14 @@
             "black": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "colorBlack",
-              "targets": ["blackOval"]
+              "targets": ["blackOval"],
+              "function": "colorBlack"
             },
             "blackOval": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "shapeOval",
-              "targets": ["blackFill"]
+              "targets": ["blackFill"],
+              "function": "shapeOval"
             },
             "blackFill": {
               "kind": "evaluate",

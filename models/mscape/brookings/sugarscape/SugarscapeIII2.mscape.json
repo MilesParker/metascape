@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "sugarscapeIII2",
   "extends": "sugarscapeII2",
   "label": "Sugarscape III-2: Sexual reproduction and vision",
@@ -78,11 +78,11 @@
         "setSugar": {
           "kind": "set",
           "selected": "initialize",
+          "targets": ["keepEndowment"],
           "attribute": "sexualAgent.sugar",
           "parameter": {
             "evaluate": "drawSugar"
-          },
-          "targets": ["keepEndowment"]
+          }
         },
         "keepEndowment": {
           "kind": "set",
@@ -97,21 +97,22 @@
           "kind": "evaluate",
           "description": "Female or male, with equal chance.",
           "selected": "initialize",
-          "function": "randomIs",
-          "targets": ["setSex"]
+          "targets": ["setSex"],
+          "function": "randomIs"
         },
         "setSex": {
           "kind": "set",
           "selected": "initialize",
+          "targets": ["isFemale"],
           "attribute": "sexualAgent.female",
           "parameter": {
             "evaluate": "drawSex"
-          },
-          "targets": ["isFemale"]
+          }
         },
         "isFemale": {
           "kind": "query",
           "selected": "initialize",
+          "targets": ["drawFemaleEnd", "isMale"],
           "function": "equal",
           "inputs": [
             {
@@ -120,13 +121,13 @@
             {
               "constant": "true"
             }
-          ],
-          "targets": ["drawFemaleEnd", "isMale"]
+          ]
         },
         "drawFemaleEnd": {
           "kind": "evaluate",
           "description": "A female is fertile up to an age from 40 to 50.",
           "selected": "initialize",
+          "targets": ["setFemaleEnd"],
           "function": "randomInRange",
           "inputs": [
             {
@@ -135,8 +136,7 @@
             {
               "literal": 50
             }
-          ],
-          "targets": ["setFemaleEnd"]
+          ]
         },
         "setFemaleEnd": {
           "kind": "set",
@@ -155,6 +155,7 @@
           "kind": "evaluate",
           "description": "A male is fertile up to an age from 50 to 60.",
           "selected": "initialize",
+          "targets": ["setMaleEnd"],
           "function": "randomInRange",
           "inputs": [
             {
@@ -163,8 +164,7 @@
             {
               "literal": 60
             }
-          ],
-          "targets": ["setMaleEnd"]
+          ]
         },
         "setMaleEnd": {
           "kind": "set",
@@ -178,6 +178,7 @@
           "kind": "evaluate",
           "description": "Fertile from an age from 12 to 15.",
           "selected": "initialize",
+          "targets": ["setBegin"],
           "function": "randomInRange",
           "inputs": [
             {
@@ -186,8 +187,7 @@
             {
               "literal": 15
             }
-          ],
-          "targets": ["setBegin"]
+          ]
         },
         "setBegin": {
           "kind": "set",
@@ -207,72 +207,103 @@
           "kind": "select",
           "description": "The mates: every neighbouring agent of the other sex that is fertile.",
           "selected": "reproduction",
-          "agent": "sexualAgent",
-          "space": "lattice",
-          "targets": ["stillRich", "stillOldEnough", "stillYoungEnough"],
-          "where": [
-            {
-              "function": "neighbor"
-            },
-            {
-              "function": "different",
-              "inputs": [
-                {
-                  "attribute": "sexualAgent.female",
-                  "selected": "mates"
-                },
-                {
-                  "attribute": "sexualAgent.female",
-                  "selected": "reproduction"
-                }
-              ]
-            },
-            {
-              "function": "greaterorEqual",
-              "inputs": [
-                {
-                  "attribute": "sexualAgent.sugar",
-                  "selected": "mates"
-                },
-                {
-                  "attribute": "sexualAgent.initialSugarEndowment",
-                  "selected": "mates"
-                }
-              ]
-            },
-            {
-              "function": "greaterorEqual",
-              "inputs": [
-                {
-                  "attribute": "sexualAgent.age",
-                  "selected": "mates"
-                },
-                {
-                  "attribute": "sexualAgent.beginReproductionAge",
-                  "selected": "mates"
-                }
-              ]
-            },
-            {
-              "function": "lesserorEqual",
-              "inputs": [
-                {
-                  "attribute": "sexualAgent.age",
-                  "selected": "mates"
-                },
-                {
-                  "attribute": "sexualAgent.endReproductionAge",
-                  "selected": "mates"
-                }
-              ]
-            }
+          "targets": [
+            "matesNeighbor",
+            "matesDifferent",
+            "matesGreaterorEqual",
+            "matesGreaterorEqual2",
+            "matesLesserorEqual",
+            "matesAll"
           ],
-          "cardinality": "all"
+          "agent": "sexualAgent",
+          "space": "lattice"
+        },
+        "matesNeighbor": {
+          "kind": "query",
+          "selected": "mates",
+          "targets": ["matesFound"],
+          "function": "neighbor"
+        },
+        "matesDifferent": {
+          "kind": "query",
+          "selected": "mates",
+          "targets": ["matesFound"],
+          "function": "different",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.female",
+              "selected": "mates"
+            },
+            {
+              "attribute": "sexualAgent.female",
+              "selected": "reproduction"
+            }
+          ]
+        },
+        "matesGreaterorEqual": {
+          "kind": "query",
+          "selected": "mates",
+          "targets": ["matesFound"],
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.sugar",
+              "selected": "mates"
+            },
+            {
+              "attribute": "sexualAgent.initialSugarEndowment",
+              "selected": "mates"
+            }
+          ]
+        },
+        "matesGreaterorEqual2": {
+          "kind": "query",
+          "selected": "mates",
+          "targets": ["matesFound"],
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.age",
+              "selected": "mates"
+            },
+            {
+              "attribute": "sexualAgent.beginReproductionAge",
+              "selected": "mates"
+            }
+          ]
+        },
+        "matesLesserorEqual": {
+          "kind": "query",
+          "selected": "mates",
+          "targets": ["matesFound"],
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "attribute": "sexualAgent.age",
+              "selected": "mates"
+            },
+            {
+              "attribute": "sexualAgent.endReproductionAge",
+              "selected": "mates"
+            }
+          ]
+        },
+        "matesAll": {
+          "kind": "query",
+          "selected": "mates",
+          "targets": ["matesFound"],
+          "function": "all"
+        },
+        "matesFound": {
+          "kind": "and",
+          "selected": "mates",
+          "targets": ["stillRich", "stillOldEnough", "stillYoungEnough"]
         },
         "stillRich": {
           "kind": "query",
           "description": "The agent still holds its endowment: each child costs it sugar, so this is asked again for each mate.",
           "selected": "reproduction",
+          "targets": ["stillFertile"],
           "function": "greaterorEqual",
           "inputs": [
             {
@@ -283,12 +314,12 @@
               "attribute": "sexualAgent.initialSugarEndowment",
               "selected": "reproduction"
             }
-          ],
-          "targets": ["stillFertile"]
+          ]
         },
         "stillOldEnough": {
           "kind": "query",
           "selected": "reproduction",
+          "targets": ["stillFertile"],
           "function": "greaterorEqual",
           "inputs": [
             {
@@ -299,12 +330,12 @@
               "attribute": "sexualAgent.beginReproductionAge",
               "selected": "reproduction"
             }
-          ],
-          "targets": ["stillFertile"]
+          ]
         },
         "stillYoungEnough": {
           "kind": "query",
           "selected": "reproduction",
+          "targets": ["stillFertile"],
           "function": "lesserorEqual",
           "inputs": [
             {
@@ -315,8 +346,7 @@
               "attribute": "sexualAgent.endReproductionAge",
               "selected": "reproduction"
             }
-          ],
-          "targets": ["stillFertile"]
+          ]
         },
         "stillFertile": {
           "kind": "and",
@@ -328,45 +358,61 @@
           "kind": "select",
           "description": "Whether the agent has a free cell around it for the child (Ascape's isNeighborAvailable).",
           "selected": "reproduction",
+          "targets": ["roomHereNeighbor", "roomHereAvailable"],
           "agent": "sugarCell",
-          "space": "lattice",
-          "targets": ["birth"],
-          "where": [
-            {
-              "function": "neighbor"
-            },
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one",
-          "else": ["roomThere"]
+          "space": "lattice"
+        },
+        "roomHereNeighbor": {
+          "kind": "query",
+          "selected": "roomHere",
+          "targets": ["roomHereFound"],
+          "function": "neighbor"
+        },
+        "roomHereAvailable": {
+          "kind": "query",
+          "selected": "roomHere",
+          "targets": ["roomHereFound"],
+          "function": "available"
+        },
+        "roomHereFound": {
+          "kind": "and",
+          "selected": "roomHere",
+          "targets": ["birth", "roomHereNothing"]
+        },
+        "roomHereNothing": {
+          "kind": "not",
+          "selected": "roomHere",
+          "targets": ["roomThere"]
         },
         "roomThere": {
           "kind": "select",
           "description": "Whether the mate has a free cell around it.",
           "selected": "mates",
+          "targets": ["roomThereNeighbor", "roomThereAvailable"],
           "agent": "sugarCell",
-          "space": "lattice",
-          "targets": ["birth"],
-          "where": [
-            {
-              "function": "neighbor"
-            },
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "space": "lattice"
+        },
+        "roomThereNeighbor": {
+          "kind": "query",
+          "selected": "roomThere",
+          "targets": ["roomThereFound"],
+          "function": "neighbor"
+        },
+        "roomThereAvailable": {
+          "kind": "query",
+          "selected": "roomThere",
+          "targets": ["roomThereFound"],
+          "function": "available"
+        },
+        "roomThereFound": {
+          "kind": "and",
+          "selected": "roomThere",
+          "targets": ["birth"]
         },
         "birth": {
           "kind": "create",
           "description": "The child, a new sexual agent, made when either parent has a free cell around it, as the legacy rule asks first. Created agents do not run the Initialize act, so what the legacy child draws as a new agent (death age, sex, the ages it is fertile between, its endowment) is drawn here, and what it inherits is set from its parents. It is 0 periods old and first acts in the next period.",
           "selected": "reproduction",
-          "agent": "sexualAgent",
-          "agentCount": {
-            "literal": 1
-          },
           "targets": [
             "mateShare",
             "selfShare",
@@ -378,12 +424,17 @@
             "visionCoin",
             "metabolismCoin",
             "placeHere"
-          ]
+          ],
+          "agent": "sexualAgent",
+          "agentCount": {
+            "literal": 1
+          }
         },
         "mateShare": {
           "kind": "evaluate",
           "description": "The mate's share: 5 sugar, or what it has (legacy getContributionToChild).",
           "selected": "birth",
+          "targets": ["mateLeft", "childSugar"],
           "function": "min",
           "inputs": [
             {
@@ -394,8 +445,7 @@
               "literal": 5,
               "type": "real"
             }
-          ],
-          "targets": ["mateLeft", "childSugar"]
+          ]
         },
         "childSugar": {
           "kind": "set",
@@ -409,6 +459,7 @@
         "mateLeft": {
           "kind": "evaluate",
           "selected": "birth",
+          "targets": ["matePays"],
           "function": "sub",
           "inputs": [
             {
@@ -418,8 +469,7 @@
             {
               "evaluate": "mateShare"
             }
-          ],
-          "targets": ["matePays"]
+          ]
         },
         "matePays": {
           "kind": "set",
@@ -434,6 +484,7 @@
           "kind": "evaluate",
           "description": "The agent's own share: 5 sugar, or what it has.",
           "selected": "birth",
+          "targets": ["selfLeft"],
           "function": "min",
           "inputs": [
             {
@@ -444,12 +495,12 @@
               "literal": 5,
               "type": "real"
             }
-          ],
-          "targets": ["selfLeft"]
+          ]
         },
         "selfLeft": {
           "kind": "evaluate",
           "selected": "birth",
+          "targets": ["selfPays"],
           "function": "sub",
           "inputs": [
             {
@@ -459,8 +510,7 @@
             {
               "evaluate": "selfShare"
             }
-          ],
-          "targets": ["selfPays"]
+          ]
         },
         "selfPays": {
           "kind": "set",
@@ -483,6 +533,7 @@
           "kind": "evaluate",
           "description": "The death age, drawn as at setup.",
           "selected": "birth",
+          "targets": ["setChildDeathAge"],
           "function": "randomInRange",
           "inputs": [
             {
@@ -491,8 +542,7 @@
             {
               "attribute": "maxDeathAge"
             }
-          ],
-          "targets": ["setChildDeathAge"]
+          ]
         },
         "setChildDeathAge": {
           "kind": "set",
@@ -505,21 +555,22 @@
         "childSex": {
           "kind": "evaluate",
           "selected": "birth",
-          "function": "randomIs",
-          "targets": ["setChildSex"]
+          "targets": ["setChildSex"],
+          "function": "randomIs"
         },
         "setChildSex": {
           "kind": "set",
           "selected": "birth",
+          "targets": ["childIsFemale"],
           "attribute": "sexualAgent.female",
           "parameter": {
             "evaluate": "childSex"
-          },
-          "targets": ["childIsFemale"]
+          }
         },
         "childIsFemale": {
           "kind": "query",
           "selected": "birth",
+          "targets": ["childFemaleEnd", "childIsMale"],
           "function": "equal",
           "inputs": [
             {
@@ -529,12 +580,12 @@
             {
               "constant": "true"
             }
-          ],
-          "targets": ["childFemaleEnd", "childIsMale"]
+          ]
         },
         "childFemaleEnd": {
           "kind": "evaluate",
           "selected": "birth",
+          "targets": ["setChildFemaleEnd"],
           "function": "randomInRange",
           "inputs": [
             {
@@ -543,8 +594,7 @@
             {
               "literal": 50
             }
-          ],
-          "targets": ["setChildFemaleEnd"]
+          ]
         },
         "setChildFemaleEnd": {
           "kind": "set",
@@ -562,6 +612,7 @@
         "childMaleEnd": {
           "kind": "evaluate",
           "selected": "birth",
+          "targets": ["setChildMaleEnd"],
           "function": "randomInRange",
           "inputs": [
             {
@@ -570,8 +621,7 @@
             {
               "literal": 60
             }
-          ],
-          "targets": ["setChildMaleEnd"]
+          ]
         },
         "setChildMaleEnd": {
           "kind": "set",
@@ -584,6 +634,7 @@
         "childBegin": {
           "kind": "evaluate",
           "selected": "birth",
+          "targets": ["setChildBegin"],
           "function": "randomInRange",
           "inputs": [
             {
@@ -592,8 +643,7 @@
             {
               "literal": 15
             }
-          ],
-          "targets": ["setChildBegin"]
+          ]
         },
         "setChildBegin": {
           "kind": "set",
@@ -607,6 +657,7 @@
           "kind": "evaluate",
           "description": "The endowment the child must keep to be fertile: a draw of initial sugar, as the legacy child draws one.",
           "selected": "birth",
+          "targets": ["setChildEndowment"],
           "function": "randomInRange",
           "inputs": [
             {
@@ -615,8 +666,7 @@
             {
               "attribute": "maxInitialSugar"
             }
-          ],
-          "targets": ["setChildEndowment"]
+          ]
         },
         "setChildEndowment": {
           "kind": "set",
@@ -630,8 +680,8 @@
           "kind": "query",
           "description": "The child's vision is one parent's, either with equal chance.",
           "selected": "birth",
-          "function": "randomIs",
-          "targets": ["visionOfSelf", "visionOfMateInstead"]
+          "targets": ["visionOfSelf", "visionOfMateInstead"],
+          "function": "randomIs"
         },
         "visionOfSelf": {
           "kind": "set",
@@ -660,8 +710,8 @@
           "kind": "query",
           "description": "The child's sugar metabolism is one parent's, either with equal chance, drawn apart from the vision.",
           "selected": "birth",
-          "function": "randomIs",
-          "targets": ["metabolismOfSelf", "metabolismOfMateInstead"]
+          "targets": ["metabolismOfSelf", "metabolismOfMateInstead"],
+          "function": "randomIs"
         },
         "metabolismOfSelf": {
           "kind": "set",
@@ -690,19 +740,31 @@
           "kind": "select",
           "description": "The child's cell: a free cell around the agent, one at random (Ascape's findRandomAvailableNeighbor), as the legacy rule prefers the agent's own cells.",
           "selected": "reproduction",
+          "targets": ["placeHereNeighbor", "placeHereAvailable"],
           "agent": "sugarCell",
-          "space": "lattice",
-          "targets": ["arriveHere"],
-          "where": [
-            {
-              "function": "neighbor"
-            },
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one",
-          "else": ["placeThere"]
+          "space": "lattice"
+        },
+        "placeHereNeighbor": {
+          "kind": "query",
+          "selected": "placeHere",
+          "targets": ["placeHereFound"],
+          "function": "neighbor"
+        },
+        "placeHereAvailable": {
+          "kind": "query",
+          "selected": "placeHere",
+          "targets": ["placeHereFound"],
+          "function": "available"
+        },
+        "placeHereFound": {
+          "kind": "and",
+          "selected": "placeHere",
+          "targets": ["arriveHere", "placeHereNothing"]
+        },
+        "placeHereNothing": {
+          "kind": "not",
+          "selected": "placeHere",
+          "targets": ["placeThere"]
         },
         "arriveHere": {
           "kind": "move",
@@ -714,18 +776,26 @@
           "kind": "select",
           "description": "A free cell around the mate, one at random.",
           "selected": "mates",
+          "targets": ["placeThereNeighbor", "placeThereAvailable"],
           "agent": "sugarCell",
-          "space": "lattice",
-          "targets": ["arriveThere"],
-          "where": [
-            {
-              "function": "neighbor"
-            },
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "space": "lattice"
+        },
+        "placeThereNeighbor": {
+          "kind": "query",
+          "selected": "placeThere",
+          "targets": ["placeThereFound"],
+          "function": "neighbor"
+        },
+        "placeThereAvailable": {
+          "kind": "query",
+          "selected": "placeThere",
+          "targets": ["placeThereFound"],
+          "function": "available"
+        },
+        "placeThereFound": {
+          "kind": "and",
+          "selected": "placeThere",
+          "targets": ["arriveThere"]
         },
         "arriveThere": {
           "kind": "move",
@@ -742,6 +812,7 @@
           "kind": "query",
           "description": "True when the agent's sugar is zero or less.",
           "selected": "death",
+          "targets": ["starveOrOld"],
           "function": "lesserorEqual",
           "inputs": [
             {
@@ -750,13 +821,13 @@
             {
               "constant": "zero"
             }
-          ],
-          "targets": ["starveOrOld"]
+          ]
         },
         "tooOld": {
           "kind": "query",
           "description": "True when the agent is as old as its death age.",
           "selected": "death",
+          "targets": ["starveOrOld"],
           "function": "greaterorEqual",
           "inputs": [
             {
@@ -765,8 +836,7 @@
             {
               "attribute": "sexualAgent.deathAge"
             }
-          ],
-          "targets": ["starveOrOld"]
+          ]
         },
         "starveOrOld": {
           "kind": "or",
@@ -794,6 +864,7 @@
               "kind": "query",
               "description": "A vision the legacy colour table has a colour for.",
               "selected": "look",
+              "targets": ["red", "pastTable"],
               "function": "lesserorEqual",
               "inputs": [
                 {
@@ -803,12 +874,12 @@
                   "literal": 6,
                   "type": "integer"
                 }
-              ],
-              "targets": ["red", "pastTable"]
+              ]
             },
             "red": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["green"],
               "function": "item",
               "inputs": [
                 {
@@ -817,12 +888,12 @@
                 {
                   "attribute": "sexualAgent.vision"
                 }
-              ],
-              "targets": ["green"]
+              ]
             },
             "green": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["blue"],
               "function": "item",
               "inputs": [
                 {
@@ -831,12 +902,12 @@
                 {
                   "attribute": "sexualAgent.vision"
                 }
-              ],
-              "targets": ["blue"]
+              ]
             },
             "blue": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["colour"],
               "function": "item",
               "inputs": [
                 {
@@ -845,12 +916,12 @@
                 {
                   "attribute": "sexualAgent.vision"
                 }
-              ],
-              "targets": ["colour"]
+              ]
             },
             "colour": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["circle"],
               "function": "colorRGB",
               "inputs": [
                 {
@@ -862,8 +933,7 @@
                 {
                   "evaluate": "blue"
                 }
-              ],
-              "targets": ["circle"]
+              ]
             },
             "pastTable": {
               "kind": "not",
@@ -874,14 +944,14 @@
             "white": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "colorWhite",
-              "targets": ["circle"]
+              "targets": ["circle"],
+              "function": "colorWhite"
             },
             "circle": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "shapeOval",
-              "targets": ["fill"]
+              "targets": ["fill"],
+              "function": "shapeOval"
             },
             "fill": {
               "kind": "evaluate",

@@ -1170,10 +1170,7 @@ class World {
    * evaporation). Without a rate the cell takes the mean; without an
    * evaporation rate nothing evaporates.
    */
-  #diffusion(
-    act: Extract<ReturnType<typeof actsOf>[number][1], { kind: 'diffuse' }>,
-    name: string,
-  ): Rule<Agent> {
+  #diffusion(act: Extract<Act, { kind: 'diffuse' }>, name: string): Rule<Agent> {
     const { state, index } = this;
     const diffused = index.attribute(act.diffused);
     const rate = act.diffusionRate !== undefined ? index.attribute(act.diffusionRate) : undefined;

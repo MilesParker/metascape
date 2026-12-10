@@ -3,8 +3,18 @@
 // The checker for the mscape model, which is derived from the
 // MetaABM metamodel (see ./types.ts for its provenance).
 import { withBuiltIns } from './built-ins';
+import { compileActs, type CompiledActs } from './compile';
 import { coreLibrary } from './core-library';
-import { cardinalityOf, choiceOf, selectValues, valuesOf, valuesWithPaths } from './flow-graph';
+import {
+  cardinalityOf,
+  choiceOf,
+  namesOf,
+  termsOf,
+  type FlowAct,
+  selectValues,
+  valuesOf,
+  valuesWithPaths,
+} from './flow-graph';
 import {
   elementType,
   isCondition,
@@ -40,7 +50,7 @@ import {
   type PrototypeType,
   type RootAct,
   type Scape,
-  type SelectAct,
+  type CompiledSelect,
   type SelectLikeAct,
   type Space,
   type SpaceRef,
@@ -345,7 +355,8 @@ interface Actable {
 interface ActInfo {
   /** The act's path within its agent or style: `bugRule`, `moves.step`. */
   id: ActRef;
-  act: Act;
+  /** As the model has it, in the first checks; compiled (`compileActs`) in the rest. */
+  act: FlowAct;
   path: Path;
 }
 
@@ -353,8 +364,12 @@ const ROOT_KINDS: ReadonlySet<string> = new Set(ROOT_ACT_KINDS);
 const SELECT_KINDS: ReadonlySet<string> = new Set([...ROOT_ACT_KINDS, 'select', 'create', 'load']);
 const LOGIC_KINDS: ReadonlySet<string> = new Set(['and', 'or', 'not']);
 
-const isRoot = (act: Act): act is RootAct => ROOT_KINDS.has(act.kind);
-const isSelectLike = (act: Act): act is SelectLikeAct => SELECT_KINDS.has(act.kind);
+const isRoot = (act: FlowAct): act is Extract<FlowAct, RootAct | { kind: 'derive' }> =>
+  ROOT_KINDS.has(act.kind);
+const isSelectLike = (
+  act: FlowAct,
+): act is Extract<FlowAct, SelectLikeAct | { kind: 'select' | 'derive' }> =>
+  SELECT_KINDS.has(act.kind);
 
 class Checker {
   private readonly diagnostics: Diagnostic[] = [];
@@ -427,12 +442,20 @@ class Checker {
     }
   }
 
+  /**
+   * While compiled acts are checked: moves a path in a compiled act to the act
+   * of the model it was made from (a term of a select's `where` to its query).
+   */
+  relocate: ((path: Path) => Path) | undefined;
+
   error(path: Path, message: string): void {
-    this.diagnostics.push({ path: formatPath(path), severity: 'error', message });
+    const at = this.relocate ? this.relocate(path) : path;
+    this.diagnostics.push({ path: formatPath(at), severity: 'error', message });
   }
 
   warn(path: Path, message: string): void {
-    this.diagnostics.push({ path: formatPath(path), severity: 'warning', message });
+    const at = this.relocate ? this.relocate(path) : path;
+    this.diagnostics.push({ path: formatPath(at), severity: 'warning', message });
   }
 
   // ─────────────────────────── Structure ───────────────────────────
@@ -903,14 +926,11 @@ class ActChecker {
   private readonly computing = new Set<ActRef>();
   /** The acts some root act's flow reaches. */
   private readonly reached = new Set<ActRef>();
-  /**
-   * The evaluates named in the inputs of acts that run, whether or not a flow
-   * reaches them: each is worked out where it is named (AMF's generator wrote
-   * an evaluate's expression into the act that named it, unless the evaluate
-   * was on the act's path), and the selects that stand on their own named by
-   * them, which are worked out where they are named.
-   */
-  private readonly named = new Set<ActRef>();
+  /** The selects that aggregates gather: what lies between, and the aggregates. */
+  private readonly gathered = new Map<
+    ActId,
+    { readonly region: ReadonlySet<ActId>; readonly exits: ReadonlySet<ActId> }
+  >();
 
   constructor(
     private readonly checker: Checker,
@@ -918,10 +938,33 @@ class ActChecker {
   ) {}
 
   run(): void {
-    this.collect(this.actable.acts, this.actable.path);
-    for (const info of this.acts.values()) this.checkReferences(info);
+    const path = this.actable.path;
+    // The acts as the model has them: every act in a flow, and no loops.
+    this.collect(this.actable.acts, path);
+    for (const info of this.acts.values()) this.checkFollowers(info);
     this.checkAcyclic();
     this.checkReachable();
+    this.checkNamesAcyclic();
+    // The acts compiled, a select's region made its fields: the rest.
+    const compiled = compileActs(this.actable.acts, termsOf());
+    for (const { act, message } of compiled.problems) this.checker.error([...path, act], message);
+    for (const map of [this.acts, this.sources, this.upstreamCache] as Map<unknown, unknown>[]) {
+      map.clear();
+    }
+    this.reached.clear();
+    this.collect(compiled.acts, path);
+    this.markReached();
+    this.checker.relocate = (at) => relocate(at, path, compiled, this.actable.acts);
+    try {
+      this.compiledChecks();
+    } finally {
+      this.checker.relocate = undefined;
+    }
+  }
+
+  private compiledChecks(): void {
+    for (const info of this.acts.values()) this.checkReferences(info);
+    this.checkGathering();
     for (const info of this.acts.values()) {
       this.checkFlow(info);
       this.checkStandingReads(info);
@@ -930,7 +973,7 @@ class ActChecker {
     for (const info of this.acts.values()) this.checkOccupancy(info);
   }
 
-  private collect(members: Record<ActId, Act>, path: Path): void {
+  private collect(members: Record<ActId, FlowAct>, path: Path): void {
     for (const [id, act] of Object.entries(members)) {
       this.acts.set(id, { id, act, path: [...path, id] });
       this.sources.set(id, this.sources.get(id) ?? []);
@@ -967,7 +1010,8 @@ class ActChecker {
     return info;
   }
 
-  private checkReferences({ id, act, path }: ActInfo): void {
+  /** The targets of an act, as the model has it, are acts of the same agent or style. */
+  private checkFollowers({ id, act, path }: ActInfo): void {
     const checker = this.checker;
     const checkFollower = (target: ActId, at: Path) => {
       if (this.acts.has(target)) {
@@ -984,9 +1028,10 @@ class ActChecker {
       if (target === id) checker.error(at, 'An act cannot target itself. Flows are acyclic.');
     };
     act.targets?.forEach((target, index) => checkFollower(target, [...path, 'targets', index]));
-    if (act.kind === 'select') {
-      act.else?.forEach((target, index) => checkFollower(target, [...path, 'else', index]));
-    }
+  }
+
+  private checkReferences({ id, act, path }: ActInfo): void {
+    const checker = this.checker;
     if ('selected' in act && act.selected !== undefined) {
       this.resolveSelection(act.selected, [...path, 'selected']);
     }
@@ -1011,7 +1056,9 @@ class ActChecker {
         const expected = resolved
           ? checker.attributeType(act.attribute, resolved.attribute)
           : 'generic';
-        this.checkInputValue(act.value, [...path, 'value'], expected, `\`${act.attribute}\``);
+        if (act.value !== undefined) {
+          this.checkInputValue(act.value, [...path, 'value'], expected, `\`${act.attribute}\``);
+        }
         break;
       }
       case 'diffuse':
@@ -1031,7 +1078,7 @@ class ActChecker {
       case 'select':
         if (act.agent !== undefined) checker.resolveAgent(act.agent, [...path, 'agent']);
         if (act.space !== undefined) checker.resolveSpace(act.space, [...path, 'space']);
-        this.checkSet(id, act, path);
+        if (act.cardinality !== undefined) this.checkSet(id, act, path);
         break;
       case 'create':
       case 'load':
@@ -1322,7 +1369,7 @@ class ActChecker {
    * select no flow reaches, that it leads nowhere, as it is worked out where
    * it is named.
    */
-  private checkSet(id: ActId, act: SelectAct, path: Path): void {
+  private checkSet(id: ActId, act: CompiledSelect, path: Path): void {
     const checker = this.checker;
     act.where?.forEach((term, index) => {
       const at = [...path, 'where', index];
@@ -1590,7 +1637,8 @@ class ActChecker {
     for (const id of this.acts.keys()) if (!state.has(id)) visit(id);
   }
 
-  private checkReachable(): void {
+  /** Marks the acts some root act's flow reaches. */
+  private markReached(): void {
     const reached = this.reached;
     const pending = [...this.acts.values()]
       .filter((info) => isRoot(info.act))
@@ -1603,40 +1651,115 @@ class ActChecker {
         if (this.acts.has(target)) pending.push(target);
       }
     }
-    // What the acts that run name: evaluates, and selects that stand on their own.
-    const naming = [...reached];
-    const name = (id: ActId | undefined) => {
-      if (id === undefined || this.named.has(id) || reached.has(id)) return;
-      const act = this.acts.get(id)?.act;
-      const standing = act?.kind === 'select' && (this.sources.get(id) ?? []).length === 0;
-      if (act?.kind !== 'evaluate' && !standing) return;
-      this.named.add(id);
-      naming.push(id);
-    };
-    while (naming.length > 0) {
-      const act = this.acts.get(naming.pop()!)?.act;
-      if (!act) continue;
-      if ('selected' in act) name(act.selected);
-      for (const value of valuesOf(act)) {
-        if ('evaluate' in value) name(value.evaluate);
-        if ('attribute' in value) name(value.selected);
-      }
-    }
+  }
+
+  /** Every act of the model is a step in a flow from a root act. */
+  private checkReachable(): void {
+    this.markReached();
     for (const info of this.acts.values()) {
-      if (this.named.has(info.id) && info.act.kind === 'evaluate' && info.act.targets?.length) {
-        this.checker.error(
-          [...info.path, 'targets'],
-          'No flow reaches this evaluate, so it is worked out where it is named, and has no flow of its own: it has no targets.',
-        );
-      }
-      if (reached.has(info.id) || this.named.has(info.id)) continue;
+      if (this.reached.has(info.id)) continue;
+      const uses = [...this.acts.values()].filter((other) => namesOf(other.act).includes(info.id));
       this.checker.error(
         info.path,
-        info.act.kind === 'select' && (this.sources.get(info.id) ?? []).length === 0
-          ? 'No flow reaches this select and nothing names it, so it is never worked out. Name it in an aggregate, or read a value from it, in a flow that runs.'
-          : 'No root act is upstream of this act, so it never runs. Make it a target of an act in a flow that starts at a rule, initialize or other root act, or name it in an input of one that does.',
+        uses.length > 0
+          ? `No flow reaches this ${info.act.kind}, which ${list(uses.map((u) => u.id))} ${uses.length === 1 ? 'uses' : 'use'}. Every act is a step in a flow: make it a target of an act upstream of what uses it.`
+          : 'No root act is upstream of this act, so it never runs. Make it a target of an act in a flow that starts at a rule, initialize or other root act.',
       );
     }
+  }
+
+  /**
+   * The selects that aggregates gather, each with what lies between: from a
+   * select, the evaluates its flow reaches up to the aggregates over it.
+   * Reports a select an aggregate gathers that has anything else after it,
+   * and an act between that another flow reaches.
+   */
+  private checkGathering(): void {
+    for (const info of this.acts.values()) {
+      if (info.act.kind !== 'select' || !this.reached.has(info.id)) continue;
+      const region = new Set<ActId>();
+      const exits = new Set<ActId>();
+      const others: ActId[] = [];
+      const pending = [...(info.act.targets ?? [])];
+      while (pending.length > 0) {
+        const id = pending.pop()!;
+        const act = this.acts.get(id)?.act;
+        if (!act || region.has(id) || exits.has(id)) continue;
+        if (act.kind !== 'evaluate') others.push(id);
+        else if (act.selected === info.id && this.reducedBy(act)) exits.add(id);
+        else {
+          region.add(id);
+          pending.push(...(act.targets ?? []));
+        }
+      }
+      if (exits.size === 0) continue;
+      const aggregates = list([...exits]);
+      if (others.length > 0 || (info.act.else ?? []).length > 0) {
+        this.checker.error(
+          info.path,
+          `${aggregates} after this select ${exits.size === 1 ? 'gathers' : 'gather'} it: what comes between is worked out on each agent it takes, and the flow goes on from the aggregate, once. So only evaluates come between, and the select has no \`else\`; ${list(others) || 'its else'} cannot follow it.`,
+        );
+        continue;
+      }
+      for (const id of region) {
+        const outside = (this.sources.get(id) ?? []).filter((s) => s !== info.id && !region.has(s));
+        if (outside.length > 0) {
+          this.checker.error(
+            this.acts.get(id)!.path,
+            `This evaluate is worked out on each agent \`${info.id}\` takes, for ${aggregates}, which ${exits.size === 1 ? 'gathers' : 'gather'} it; ${list(outside)} cannot flow into it.`,
+          );
+        }
+      }
+      this.gathered.set(info.id, { region, exits });
+    }
+  }
+
+  /**
+   * A flow and the values its acts name have no loops: an act's flow does not
+   * lead to an act it names, nor to one whose value it needs. A root act's
+   * selection is bound everywhere in its flow, so it does not count.
+   */
+  private checkNamesAcyclic(): void {
+    const after = new Map<ActId, ActId[]>();
+    const edge = (from: ActId, to: ActId) => {
+      if (from === to || !this.acts.has(from) || !this.acts.has(to)) return;
+      after.set(from, [...(after.get(from) ?? []), to]);
+    };
+    for (const info of this.acts.values()) {
+      for (const target of followers(info.act)) edge(info.id, target);
+      for (const ref of namesOf(info.act)) {
+        const named = this.acts.get(ref)?.act;
+        if (!named || isRoot(named)) continue;
+        edge(ref, info.id);
+      }
+    }
+    const state = new Map<ActId, 'visiting' | 'done'>();
+    const stack: ActId[] = [];
+    const reported = new Set<ActId>();
+    const visit = (id: ActId) => {
+      state.set(id, 'visiting');
+      stack.push(id);
+      for (const next of after.get(id) ?? []) {
+        const seen = state.get(next);
+        if (seen === 'visiting') {
+          const cycle = [...stack.slice(stack.indexOf(next)), next];
+          // A loop of flow alone is reported by checkAcyclic.
+          const flowOnly = cycle
+            .slice(1)
+            .every((to, i) => followers(this.acts.get(cycle[i]!)?.act).includes(to));
+          if (!flowOnly && !reported.has(next)) {
+            reported.add(next);
+            this.checker.error(
+              this.acts.get(next)!.path,
+              `This act's flow and the values named along it loop back: ${cycle.map((c) => `\`${c}\``).join(' → ')}. What an act names is worked out before it: upstream of it in its flow, never after it.`,
+            );
+          }
+        } else if (seen === undefined) visit(next);
+      }
+      stack.pop();
+      state.set(id, 'done');
+    };
+    for (const id of this.acts.keys()) if (!state.has(id)) visit(id);
   }
 
   /** Every act upstream of an act: those whose flows reach it. */
@@ -1644,12 +1767,23 @@ class ActChecker {
     const cached = this.upstreamCache.get(id);
     if (cached) return cached;
     const found = new Set<ActId>();
-    const pending = [...(this.sources.get(id) ?? [])];
+    // Past an aggregate that gathers a select, the flow is where it reached the select: neither
+    // the select nor what lies between is upstream.
+    const sourcesOf = (of: ActId): ActId[] => {
+      for (const [select, { region, exits }] of this.gathered) {
+        if (!exits.has(of)) continue;
+        return (this.sources.get(of) ?? []).flatMap((source) =>
+          source === select || region.has(source) ? (this.sources.get(select) ?? []) : [source],
+        );
+      }
+      return this.sources.get(of) ?? [];
+    };
+    const pending = [...sourcesOf(id)];
     while (pending.length > 0) {
       const source = pending.pop()!;
       if (found.has(source) || !this.acts.has(source)) continue;
       found.add(source);
-      pending.push(...(this.sources.get(source) ?? []));
+      pending.push(...sourcesOf(source));
     }
     this.upstreamCache.set(id, found);
     return found;
@@ -1660,8 +1794,18 @@ class ActChecker {
    * of it, or a select that stands on its own, worked out there from a
    * selection bound there.
    */
-  private boundAt(id: ActId, selection: ActId | undefined, seen = new Set<ActId>()): boolean {
-    if (selection === undefined || selection === id || this.upstream(id).has(selection)) {
+  private boundAt(
+    id: ActId,
+    selection: ActId | undefined,
+    seen = new Set<ActId>(),
+    also?: ActId,
+  ): boolean {
+    if (
+      selection === undefined ||
+      selection === id ||
+      selection === also ||
+      this.upstream(id).has(selection)
+    ) {
       return true;
     }
     if (seen.has(selection)) return false;
@@ -1669,7 +1813,7 @@ class ActChecker {
     const act = this.acts.get(selection)?.act;
     if (!act) return true;
     const standing = act.kind === 'select' && (this.sources.get(selection) ?? []).length === 0;
-    return standing && this.boundAt(id, act.selected, seen);
+    return standing && this.boundAt(id, act.selected, seen, also);
   }
 
   /** Reports a selection named at `path` that is not bound at the act `id`. */
@@ -1695,7 +1839,13 @@ class ActChecker {
    * selection is the select it reduces, worked out where it is named, so what
    * that select selects from must be.
    */
-  private requireBound(id: ActId, ref: ActId, path: Path, seen = new Set<ActId>()): void {
+  private requireBound(
+    id: ActId,
+    ref: ActId,
+    path: Path,
+    seen = new Set<ActId>(),
+    also?: ActId,
+  ): void {
     if (seen.has(ref)) return;
     seen.add(ref);
     const info = this.acts.get(ref);
@@ -1704,7 +1854,7 @@ class ActChecker {
     const evaluate = info.act;
     const reduced = this.reducedBy(evaluate);
     const selection = reduced ? reduced.selected : evaluate.selected;
-    if (!this.boundAt(id, selection)) {
+    if (!this.boundAt(id, selection, new Set(), also)) {
       this.checker.error(
         path,
         `\`${ref}\` works on \`${selection}\`, which is not bound at this act. An evaluate named in an input is worked out where it is named, on what its selection is bound to there: its selection must be this act's or one upstream of it.`,
@@ -1713,8 +1863,8 @@ class ActChecker {
     }
     if (reduced) return;
     for (const value of valuesOf(evaluate)) {
-      if ('evaluate' in value) this.requireBound(id, value.evaluate, path, seen);
-      else if ('attribute' in value && !this.boundAt(id, value.selected)) {
+      if ('evaluate' in value) this.requireBound(id, value.evaluate, path, seen, also);
+      else if ('attribute' in value && !this.boundAt(id, value.selected, new Set(), also)) {
         this.checker.error(
           path,
           `\`${ref}\` reads \`${value.attribute}\` of \`${value.selected}\`, which is not bound at this act.`,
@@ -1724,10 +1874,10 @@ class ActChecker {
   }
 
   /** The select an aggregate reduces, if the evaluate is one. */
-  private reducedBy(act: Act): SelectAct | undefined {
+  private reducedBy(act: FlowAct): CompiledSelect | undefined {
     if (act.kind !== 'evaluate' || !this.functionOf(act, [])?.aggregate) return undefined;
     const reduced = this.acts.get(act.selected)?.act;
-    return reduced?.kind === 'select' ? reduced : undefined;
+    return reduced?.kind === 'select' && reduced.cardinality !== undefined ? reduced : undefined;
   }
 
   /** Selections and values must come from upstream: they are bound only on the flows that pass through them. */
@@ -1740,11 +1890,16 @@ class ActChecker {
     else if ('selected' in act && act.selected !== undefined) {
       this.requireSelection(id, act.selected, [...path, 'selected']);
     }
+    // An aggregate's inputs are worked out on each agent of the select it reduces.
+    const also = reduced ? (act as { selected: ActId }).selected : undefined;
     for (const [value, at] of valuesWithPaths(act, path)) {
-      if ('evaluate' in value) this.requireBound(id, value.evaluate, [...at, 'evaluate']);
+      if ('evaluate' in value) {
+        this.requireBound(id, value.evaluate, [...at, 'evaluate'], new Set(), also);
+      }
       if (
         'attribute' in value &&
         value.selected !== undefined &&
+        value.selected !== also &&
         value.selected !== ('selected' in act ? act.selected : undefined)
       ) {
         this.requireSelection(id, value.selected, [...at, 'selected']);
@@ -1929,9 +2084,11 @@ class ActChecker {
           }
         });
       });
-      for (const [value, at] of selectValues(act, path)) reads.push([value, at, false]);
+      if (act.cardinality !== undefined) {
+        for (const [value, at] of selectValues(act, path)) reads.push([value, at, false]);
+      }
     }
-    if (act.kind === 'derive' && !('multiValue' in act.value)) {
+    if (act.kind === 'derive' && act.value !== undefined && !('multiValue' in act.value)) {
       reads.push([act.value, [...path, 'value'], false]);
     }
     for (const [value, at, isParameter] of reads) {
@@ -2021,8 +2178,37 @@ function editDistance(a: string, b: string): number {
 }
 
 /** The acts a flow goes on to from an act: its targets, and a select's `else`. */
-function followers(act: Act | undefined): ActId[] {
+function followers(act: FlowAct | undefined): ActId[] {
   if (!act) return [];
   const targets = act.targets ?? [];
   return act.kind === 'select' && act.else ? [...targets, ...act.else] : targets;
+}
+
+/**
+ * A path in a compiled act moved to the act of the model it was made from: a
+ * term of a select's `where` to its query, its cardinality and `by` to theirs,
+ * an act the compiling made to the derive or select it was made for.
+ */
+function relocate(
+  at: Path,
+  owner: Path,
+  { origins, madeFor }: CompiledActs,
+  acts: Record<ActId, Act>,
+): Path {
+  if (at.length <= owner.length) return at;
+  const id = String(at[owner.length]);
+  const rest = at.slice(owner.length + 1);
+  const origin = origins.get(id);
+  if (origin && rest[0] === 'where' && typeof rest[1] === 'number') {
+    const from = origin.where[rest[1]];
+    if (from !== undefined) return [...owner, from, ...rest.slice(2)];
+  }
+  if (origin && (rest[0] === 'by' || rest[0] === 'cardinality')) {
+    const from = rest[0] === 'by' ? origin.by : origin.cardinality;
+    if (from !== undefined) return [...owner, from, 'inputs', 0, ...rest.slice(2)];
+  }
+  const base = madeFor.get(id);
+  if (base !== undefined) return [...owner, base];
+  if (rest[0] === 'value' && acts[id]?.kind === 'derive') return [...owner, id];
+  return at;
 }

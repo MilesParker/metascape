@@ -10,7 +10,7 @@ import type { Model } from '../types';
  * with two or three. So the outcome does not depend on the order cells act in.
  */
 export const life: Model = {
-  schemaVersion: 3,
+  schemaVersion: 4,
   id: 'life',
   label: 'Life',
   description: "Conway's Game of Life on a torus.",
@@ -56,19 +56,44 @@ export const life: Model = {
           attribute: 'cell.on',
           parameter: { constant: 'true' },
         },
-        count: { kind: 'rule', label: 'Count', space: 'world', targets: ['setCount'] },
+        count: { kind: 'rule', label: 'Count', space: 'world', targets: ['neighbors'] },
         neighbors: {
           kind: 'select',
           selected: 'count',
           agent: 'cell',
           space: 'world',
-          where: [
-            { function: 'neighbor' },
-            { function: 'identity', inputs: [{ attribute: 'cell.on' }] },
-          ],
-          cardinality: 'all',
+          targets: ['neighborsNeighbor', 'neighborsIdentity', 'neighborsAll'],
         },
-        neighborsCount: { kind: 'evaluate', selected: 'neighbors', function: 'count' },
+        neighborsNeighbor: {
+          kind: 'query',
+          selected: 'neighbors',
+          function: 'neighbor',
+          targets: ['neighborsFound'],
+        },
+        neighborsIdentity: {
+          kind: 'query',
+          selected: 'neighbors',
+          function: 'identity',
+          inputs: [{ attribute: 'cell.on' }],
+          targets: ['neighborsFound'],
+        },
+        neighborsAll: {
+          kind: 'query',
+          selected: 'neighbors',
+          function: 'all',
+          targets: ['neighborsFound'],
+        },
+        neighborsFound: {
+          kind: 'and',
+          selected: 'neighbors',
+          targets: ['neighborsCount'],
+        },
+        neighborsCount: {
+          kind: 'evaluate',
+          selected: 'neighbors',
+          function: 'count',
+          targets: ['setCount'],
+        },
         setCount: {
           kind: 'set',
           selected: 'count',

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "stupidModel1",
   "label": "StupidModel 1",
   "description": "Bugs move to a random free cell within their vision on a periodic Moore grid, nothing else.",
@@ -69,15 +69,15 @@
           "kind": "select",
           "label": "Random Habitat",
           "selected": "initialize",
+          "targets": ["randomHabitatAvailable"],
           "agent": "habitat",
-          "space": "grid2D",
+          "space": "grid2D"
+        },
+        "randomHabitatAvailable": {
+          "kind": "query",
+          "selected": "randomHabitat",
           "targets": ["movetoHabitatinGrid2D"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "function": "available"
         },
         "movetoHabitatinGrid2D": {
           "kind": "move",
@@ -97,24 +97,32 @@
           "kind": "select",
           "label": "Nearby Space",
           "selected": "bugRule",
+          "targets": ["nearbySpaceAvailable", "nearbySpaceWithin"],
           "agent": "habitat",
-          "space": "grid2D",
-          "targets": ["movetoBuginGrid2D"],
-          "where": [
+          "space": "grid2D"
+        },
+        "nearbySpaceAvailable": {
+          "kind": "query",
+          "selected": "nearbySpace",
+          "targets": ["nearbySpaceFound"],
+          "function": "available"
+        },
+        "nearbySpaceWithin": {
+          "kind": "query",
+          "selected": "nearbySpace",
+          "targets": ["nearbySpaceFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "available"
-            },
-            {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "bugVision",
-                  "selected": "bugRule"
-                }
-              ]
+              "attribute": "bugVision",
+              "selected": "bugRule"
             }
-          ],
-          "cardinality": "one"
+          ]
+        },
+        "nearbySpaceFound": {
+          "kind": "and",
+          "selected": "nearbySpace",
+          "targets": ["movetoBuginGrid2D"]
         },
         "movetoBuginGrid2D": {
           "kind": "move",
@@ -140,15 +148,15 @@
               "kind": "evaluate",
               "label": "Bug Rule: Color Red()",
               "selected": "bugRule",
-              "function": "colorRed",
-              "targets": ["bugRuleShapeOval"]
+              "targets": ["bugRuleShapeOval"],
+              "function": "colorRed"
             },
             "bugRuleShapeOval": {
               "kind": "evaluate",
               "label": "Bug Rule: Shape Oval()",
               "selected": "bugRule",
-              "function": "shapeOval",
-              "targets": ["bugRuleGraphicFill"]
+              "targets": ["bugRuleGraphicFill"],
+              "function": "shapeOval"
             },
             "bugRuleGraphicFill": {
               "kind": "evaluate",
@@ -182,15 +190,15 @@
               "kind": "evaluate",
               "label": "Habitat Rule: Color Green()",
               "selected": "habitatRule",
-              "function": "colorGreen",
-              "targets": ["habitatRuleShapeRectangle"]
+              "targets": ["habitatRuleShapeRectangle"],
+              "function": "colorGreen"
             },
             "habitatRuleShapeRectangle": {
               "kind": "evaluate",
               "label": "Habitat Rule: Shape Rectangle()",
               "selected": "habitatRule",
-              "function": "shapeRectangle",
-              "targets": ["habitatRuleGraphicFill"]
+              "targets": ["habitatRuleGraphicFill"],
+              "function": "shapeRectangle"
             },
             "habitatRuleGraphicFill": {
               "kind": "evaluate",

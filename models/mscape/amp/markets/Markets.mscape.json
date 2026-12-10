@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "markets",
   "label": "Markets",
   "pluralLabel": "Marketss",
@@ -170,13 +170,13 @@
           "kind": "evaluate",
           "label": "Random State(Strategy)",
           "selected": "initialize",
+          "targets": ["setStrategyToRandomState_Strategy_"],
           "function": "randomState",
           "inputs": [
             {
               "attribute": "trader.strategy"
             }
-          ],
-          "targets": ["setStrategyToRandomState_Strategy_"]
+          ]
         },
         "setStrategyToRandomState_Strategy_": {
           "kind": "set",
@@ -198,26 +198,34 @@
           "kind": "select",
           "label": "Selling",
           "selected": "ask",
+          "targets": ["sellingNeighbor", "sellingIdentical"],
           "agent": "instrument",
-          "space": "instrumentHolders",
-          "targets": ["instrumentFirm"],
-          "where": [
+          "space": "instrumentHolders"
+        },
+        "sellingNeighbor": {
+          "kind": "query",
+          "selected": "selling",
+          "targets": ["sellingFound"],
+          "function": "neighbor"
+        },
+        "sellingIdentical": {
+          "kind": "query",
+          "selected": "selling",
+          "targets": ["sellingFound"],
+          "function": "identical",
+          "inputs": [
             {
-              "function": "neighbor"
+              "attribute": "instrument.status"
             },
             {
-              "function": "identical",
-              "inputs": [
-                {
-                  "attribute": "instrument.status"
-                },
-                {
-                  "option": "instrument.status.held"
-                }
-              ]
+              "option": "instrument.status.held"
             }
-          ],
-          "cardinality": "one"
+          ]
+        },
+        "sellingFound": {
+          "kind": "and",
+          "selected": "selling",
+          "targets": ["instrumentFirm"]
         },
         "buy": {
           "kind": "rule",
@@ -229,38 +237,53 @@
           "kind": "select",
           "label": "Bought Instrument",
           "selected": "firm",
-          "agent": "instrument",
-          "space": "firmInstruments",
-          "targets": ["setStatusToHeld"],
-          "where": [
-            {
-              "function": "neighbor"
-            },
-            {
-              "function": "identical",
-              "inputs": [
-                {
-                  "attribute": "instrument.status"
-                },
-                {
-                  "option": "instrument.status.ask"
-                }
-              ]
-            },
-            {
-              "function": "lesserorEqual",
-              "inputs": [
-                {
-                  "attribute": "instrument.totalPrice"
-                },
-                {
-                  "attribute": "trader.funds",
-                  "selected": "execute"
-                }
-              ]
-            }
+          "targets": [
+            "boughtInstrumentNeighbor",
+            "boughtInstrumentIdentical",
+            "boughtInstrumentLesserorEqual"
           ],
-          "cardinality": "one"
+          "agent": "instrument",
+          "space": "firmInstruments"
+        },
+        "boughtInstrumentNeighbor": {
+          "kind": "query",
+          "selected": "boughtInstrument",
+          "targets": ["boughtInstrumentFound"],
+          "function": "neighbor"
+        },
+        "boughtInstrumentIdentical": {
+          "kind": "query",
+          "selected": "boughtInstrument",
+          "targets": ["boughtInstrumentFound"],
+          "function": "identical",
+          "inputs": [
+            {
+              "attribute": "instrument.status"
+            },
+            {
+              "option": "instrument.status.ask"
+            }
+          ]
+        },
+        "boughtInstrumentLesserorEqual": {
+          "kind": "query",
+          "selected": "boughtInstrument",
+          "targets": ["boughtInstrumentFound"],
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "attribute": "instrument.totalPrice"
+            },
+            {
+              "attribute": "trader.funds",
+              "selected": "execute"
+            }
+          ]
+        },
+        "boughtInstrumentFound": {
+          "kind": "and",
+          "selected": "boughtInstrument",
+          "targets": ["setStatusToHeld"]
         },
         "setStatusToOfferred": {
           "kind": "set",
@@ -275,30 +298,31 @@
           "kind": "set",
           "label": "Set Status To Held",
           "selected": "boughtInstrument",
+          "targets": ["fundsSubtractTotalPrice"],
           "attribute": "instrument.status",
           "parameter": {
             "option": "instrument.status.held"
-          },
-          "targets": ["fundsSubtractTotalPrice"]
+          }
         },
         "instrumentFirm": {
           "kind": "select",
           "label": "Instrument Firm",
           "selected": "selling",
+          "targets": ["instrumentFirmNeighbor"],
           "agent": "firm",
-          "space": "firmInstruments",
+          "space": "firmInstruments"
+        },
+        "instrumentFirmNeighbor": {
+          "kind": "query",
+          "selected": "instrumentFirm",
           "targets": ["sharePriceAdjustment"],
-          "where": [
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "one"
+          "function": "neighbor"
         },
         "sharePriceAdjustment": {
           "kind": "evaluate",
           "label": "Share Price Adjustment",
           "selected": "ask",
+          "targets": ["newSharePrice"],
           "function": "uniformAdditiveDistribution",
           "inputs": [
             {
@@ -310,13 +334,13 @@
             {
               "multiValue": ["sharePriceAdjustmentMaximum"]
             }
-          ],
-          "targets": ["newSharePrice"]
+          ]
         },
         "newSharePrice": {
           "kind": "evaluate",
           "label": "New Share Price",
           "selected": "ask",
+          "targets": ["setOfferPriceToNewSharePrice"],
           "function": "mul",
           "inputs": [
             {
@@ -326,23 +350,23 @@
               "attribute": "firm.lastPrice",
               "selected": "instrumentFirm"
             }
-          ],
-          "targets": ["setOfferPriceToNewSharePrice"]
+          ]
         },
         "setOfferPriceToNewSharePrice": {
           "kind": "set",
           "label": "Set Offer Price To New Share Price",
           "selected": "selling",
+          "targets": ["setStatusToOfferred"],
           "attribute": "instrument.offerPrice",
           "parameter": {
             "evaluate": "newSharePrice"
-          },
-          "targets": ["setStatusToOfferred"]
+          }
         },
         "fundsSubtractTotalPrice": {
           "kind": "evaluate",
           "label": "Funds Subtract Total Price",
           "selected": "boughtInstrument",
+          "targets": ["setFundsToFundsSubtractTotalPrice"],
           "function": "sub",
           "inputs": [
             {
@@ -352,37 +376,37 @@
             {
               "attribute": "instrument.totalPrice"
             }
-          ],
-          "targets": ["setFundsToFundsSubtractTotalPrice"]
+          ]
         },
         "setFundsToFundsSubtractTotalPrice": {
           "kind": "set",
           "label": "Set Funds To Funds Subtract Total Price",
           "selected": "execute",
+          "targets": ["offerPriceAddZero"],
           "attribute": "trader.funds",
           "parameter": {
             "evaluate": "fundsSubtractTotalPrice"
-          },
-          "targets": ["offerPriceAddZero"]
+          }
         },
         "seller": {
           "kind": "select",
           "label": "Seller",
           "selected": "boughtInstrument",
+          "targets": ["sellerNeighbor"],
           "agent": "trader",
-          "space": "instrumentHolders",
+          "space": "instrumentHolders"
+        },
+        "sellerNeighbor": {
+          "kind": "query",
+          "selected": "seller",
           "targets": ["fundsAddTotalPrice"],
-          "where": [
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "one"
+          "function": "neighbor"
         },
         "fundsAddTotalPrice": {
           "kind": "evaluate",
           "label": "Funds Add Total Price",
           "selected": "seller",
+          "targets": ["setFundsToFundsAddTotalPrice"],
           "function": "add",
           "inputs": [
             {
@@ -392,41 +416,40 @@
               "attribute": "instrument.totalPrice",
               "selected": "boughtInstrument"
             }
-          ],
-          "targets": ["setFundsToFundsAddTotalPrice"]
+          ]
         },
         "setFundsToFundsAddTotalPrice": {
           "kind": "set",
           "label": "Set Funds To Funds Add Total Price",
           "selected": "seller",
+          "targets": ["disconnect"],
           "attribute": "trader.funds",
           "parameter": {
             "evaluate": "fundsAddTotalPrice"
-          },
-          "targets": ["disconnect"]
+          }
         },
         "offeredFirm": {
           "kind": "select",
           "label": "Offered Firm",
           "selected": "buy",
-          "agent": "firm",
           "targets": ["connectTrader"],
-          "cardinality": "one"
+          "agent": "firm"
         },
         "setLastPriceToOfferPriceAddZero": {
           "kind": "set",
           "label": "Set Last Price To Offer Price Add Zero",
           "selected": "firm",
+          "targets": ["seller"],
           "attribute": "firm.lastPrice",
           "parameter": {
             "evaluate": "offerPriceAddZero"
-          },
-          "targets": ["seller"]
+          }
         },
         "initialTraderFunds": {
           "kind": "evaluate",
           "label": "Initial Trader Funds",
           "selected": "initialize",
+          "targets": ["setFundsToInitialTraderFunds"],
           "function": "uniformAdditiveDistribution",
           "inputs": [
             {
@@ -438,8 +461,7 @@
             {
               "multiValue": ["initialTraderFundsMaximum"]
             }
-          ],
-          "targets": ["setFundsToInitialTraderFunds"]
+          ]
         },
         "setFundsToInitialTraderFunds": {
           "kind": "set",
@@ -454,22 +476,23 @@
           "kind": "disconnect",
           "label": "Disconnect",
           "selected": "seller",
-          "within": "instrumentHolders",
-          "targets": ["connectInstrument"]
+          "targets": ["connectInstrument"],
+          "within": "instrumentHolders"
         },
         "connectInstrument": {
           "kind": "connect",
           "label": "Connect Instrument",
           "selected": "execute",
+          "targets": ["incrementCount"],
           "destination": "boughtInstrument",
           "within": "instrumentHolders",
-          "directed": false,
-          "targets": ["incrementCount"]
+          "directed": false
         },
         "decrementSellerCount": {
           "kind": "evaluate",
           "label": "Decrement Seller Count",
           "selected": "seller",
+          "targets": ["setSellerInstrumentCountToDecrementSellerCount"],
           "function": "sub",
           "inputs": [
             {
@@ -478,8 +501,7 @@
             {
               "constant": "unit"
             }
-          ],
-          "targets": ["setSellerInstrumentCountToDecrementSellerCount"]
+          ]
         },
         "setSellerInstrumentCountToDecrementSellerCount": {
           "kind": "set",
@@ -494,23 +516,23 @@
           "kind": "evaluate",
           "label": "Increment Count",
           "selected": "execute",
+          "targets": ["setInstrumentCountToIncrementCount"],
           "function": "increment",
           "inputs": [
             {
               "attribute": "trader.instrumentCount"
             }
-          ],
-          "targets": ["setInstrumentCountToIncrementCount"]
+          ]
         },
         "setInstrumentCountToIncrementCount": {
           "kind": "set",
           "label": "Set Instrument Count To Increment Count",
           "selected": "execute",
+          "targets": ["decrementSellerCount"],
           "attribute": "trader.instrumentCount",
           "parameter": {
             "evaluate": "incrementCount"
-          },
-          "targets": ["decrementSellerCount"]
+          }
         },
         "connectTrader": {
           "kind": "connect",
@@ -530,20 +552,21 @@
           "kind": "select",
           "label": "Firm",
           "selected": "execute",
+          "targets": ["firmNeighbor"],
           "agent": "firm",
-          "space": "targetBuyFirms",
+          "space": "targetBuyFirms"
+        },
+        "firmNeighbor": {
+          "kind": "query",
+          "selected": "firm",
           "targets": ["boughtInstrument"],
-          "where": [
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "one"
+          "function": "neighbor"
         },
         "offerPriceAddZero": {
           "kind": "evaluate",
           "label": "Offer Price Add Zero",
           "selected": "boughtInstrument",
+          "targets": ["setLastPriceToOfferPriceAddZero"],
           "function": "add",
           "inputs": [
             {
@@ -552,15 +575,14 @@
             {
               "constant": "zero"
             }
-          ],
-          "targets": ["setLastPriceToOfferPriceAddZero"]
+          ]
         },
         "disconnectCopy": {
           "kind": "disconnect",
           "label": "Disconnect Copy",
           "selected": "buy",
-          "within": "targetBuyFirms",
-          "targets": ["offeredFirm"]
+          "targets": ["offeredFirm"],
+          "within": "targetBuyFirms"
         }
       },
       "styles": {
@@ -580,15 +602,15 @@
               "kind": "evaluate",
               "label": "Color Blue()",
               "selected": "traderRule",
-              "function": "colorBlue",
-              "targets": ["shapeRectangle"]
+              "targets": ["shapeRectangle"],
+              "function": "colorBlue"
             },
             "shapeRectangle": {
               "kind": "evaluate",
               "label": "Shape Rectangle()",
               "selected": "traderRule",
-              "function": "shapeRectangle",
-              "targets": ["graphicFill"]
+              "targets": ["graphicFill"],
+              "function": "shapeRectangle"
             },
             "graphicFill": {
               "kind": "evaluate",
@@ -650,6 +672,7 @@
           "kind": "evaluate",
           "label": "Initial Firm Value",
           "selected": "initialize",
+          "targets": ["setLastEarningsToInitialFirmValue"],
           "function": "uniformAdditiveDistribution",
           "inputs": [
             {
@@ -661,8 +684,7 @@
             {
               "multiValue": ["initialFirmValueMaximum"]
             }
-          ],
-          "targets": ["setLastEarningsToInitialFirmValue"]
+          ]
         },
         "setLastEarningsToInitialFirmValue": {
           "kind": "set",
@@ -683,6 +705,7 @@
           "kind": "evaluate",
           "label": "Earning Movement Factor",
           "selected": "modifyEarnings",
+          "targets": ["lastEarningsMultiplyEarningMovementFactor"],
           "function": "uniformAdditiveDistribution",
           "inputs": [
             {
@@ -694,13 +717,13 @@
             {
               "multiValue": ["earningMovementFactorMaximum"]
             }
-          ],
-          "targets": ["lastEarningsMultiplyEarningMovementFactor"]
+          ]
         },
         "lastEarningsMultiplyEarningMovementFactor": {
           "kind": "evaluate",
           "label": "Last Earnings Multiply Earning Movement Factor",
           "selected": "modifyEarnings",
+          "targets": ["setLastEarningsToLastEarningsMultiplyEarningMovementFactor"],
           "function": "mul",
           "inputs": [
             {
@@ -709,8 +732,7 @@
             {
               "evaluate": "earningMovementFactor"
             }
-          ],
-          "targets": ["setLastEarningsToLastEarningsMultiplyEarningMovementFactor"]
+          ]
         },
         "setLastEarningsToLastEarningsMultiplyEarningMovementFactor": {
           "kind": "set",
@@ -731,6 +753,7 @@
           "kind": "query",
           "label": "Shares Internal Greater Zero Query",
           "selected": "offerShares",
+          "targets": ["sharesInternalSubtractFirmSharesperInstrument"],
           "function": "greater",
           "inputs": [
             {
@@ -739,23 +762,23 @@
             {
               "constant": "zero"
             }
-          ],
-          "targets": ["sharesInternalSubtractFirmSharesperInstrument"]
+          ]
         },
         "setSharesInternalToSharesInternalSubtractFirmSharesperInstrument": {
           "kind": "set",
           "label": "Set Shares Internal To Shares Internal Subtract Firm Shares per Instrument",
           "selected": "offerShares",
+          "targets": ["createInstrument"],
           "attribute": "firm.sharesInternal",
           "parameter": {
             "evaluate": "sharesInternalSubtractFirmSharesperInstrument"
-          },
-          "targets": ["createInstrument"]
+          }
         },
         "sharesInternalSubtractFirmSharesperInstrument": {
           "kind": "evaluate",
           "label": "Shares Internal Subtract Firm Shares per Instrument",
           "selected": "offerShares",
+          "targets": ["setSharesInternalToSharesInternalSubtractFirmSharesperInstrument"],
           "function": "sub",
           "inputs": [
             {
@@ -764,15 +787,14 @@
             {
               "attribute": "firmSharesperInstrument"
             }
-          ],
-          "targets": ["setSharesInternalToSharesInternalSubtractFirmSharesperInstrument"]
+          ]
         },
         "createInstrument": {
           "kind": "create",
           "label": "Create Instrument",
           "selected": "offerShares",
-          "agent": "instrument",
-          "targets": ["setStatusToHeld", "connectFirmCopy"]
+          "targets": ["setStatusToHeld", "connectFirmCopy"],
+          "agent": "instrument"
         },
         "cause": {
           "kind": "cause",
@@ -793,25 +815,26 @@
           "kind": "set",
           "label": "Set Status To Held",
           "selected": "createInstrument",
+          "targets": ["setOfferPriceToLastPrice"],
           "attribute": "instrument.status",
           "parameter": {
             "option": "instrument.status.held"
-          },
-          "targets": ["setOfferPriceToLastPrice"]
+          }
         },
         "connectFirmCopy": {
           "kind": "connect",
           "label": "Connect Firm Copy",
           "selected": "offerShares",
+          "targets": ["initialTrader"],
           "destination": "createInstrument",
           "within": "firmInstruments",
-          "directed": false,
-          "targets": ["initialTrader"]
+          "directed": false
         },
         "initialFirmPrice": {
           "kind": "evaluate",
           "label": "Initial Firm Price",
           "selected": "initialize",
+          "targets": ["setLastPriceToInitialFirmPrice"],
           "function": "uniformAdditiveDistribution",
           "inputs": [
             {
@@ -823,8 +846,7 @@
             {
               "multiValue": ["initialFirmPriceMaximum"]
             }
-          ],
-          "targets": ["setLastPriceToInitialFirmPrice"]
+          ]
         },
         "setLastPriceToInitialFirmPrice": {
           "kind": "set",
@@ -839,51 +861,50 @@
           "kind": "set",
           "label": "Set Offer Price To Last Price",
           "selected": "createInstrument",
+          "targets": ["setSharesToFirmSharesperInstrument"],
           "attribute": "instrument.offerPrice",
           "parameter": {
             "attribute": "firm.lastPrice",
             "selected": "offerShares"
-          },
-          "targets": ["setSharesToFirmSharesperInstrument"]
+          }
         },
         "initialTrader": {
           "kind": "select",
           "label": "Initial Trader",
           "selected": "createInstrument",
-          "agent": "trader",
           "targets": ["connectInstrument"],
-          "cardinality": "one"
+          "agent": "trader"
         },
         "connectInstrument": {
           "kind": "connect",
           "label": "Connect Instrument",
           "selected": "initialTrader",
+          "targets": ["incrementInstrumentCount"],
           "destination": "createInstrument",
           "within": "instrumentHolders",
-          "directed": false,
-          "targets": ["incrementInstrumentCount"]
+          "directed": false
         },
         "setInstrumentCountToIncrementInstrumentCount": {
           "kind": "set",
           "label": "Set Instrument Count To Increment Instrument Count",
           "selected": "initialTrader",
+          "targets": ["cause"],
           "attribute": "trader.instrumentCount",
           "parameter": {
             "evaluate": "incrementInstrumentCount"
-          },
-          "targets": ["cause"]
+          }
         },
         "incrementInstrumentCount": {
           "kind": "evaluate",
           "label": "Increment Instrument Count",
           "selected": "initialTrader",
+          "targets": ["setInstrumentCountToIncrementInstrumentCount"],
           "function": "increment",
           "inputs": [
             {
               "attribute": "trader.instrumentCount"
             }
-          ],
-          "targets": ["setInstrumentCountToIncrementInstrumentCount"]
+          ]
         },
         "setSharesInternalToFirmSharesCount": {
           "kind": "set",
@@ -898,9 +919,7 @@
           "kind": "derive",
           "label": "Derive Price Earnings Ratio",
           "attribute": "firm.priceEarningsRatio",
-          "value": {
-            "evaluate": "lastPriceDivideLastEarnings"
-          }
+          "targets": ["lastPriceDivideLastEarnings"]
         },
         "lastPriceDivideLastEarnings": {
           "kind": "evaluate",
@@ -926,22 +945,33 @@
           "kind": "select",
           "label": "Firm",
           "selected": "clearOffers",
-          "agent": "instrument",
-          "targets": ["setStatusToHeldCopy"],
-          "where": [
+          "targets": ["firmIdentical", "firmAll"],
+          "agent": "instrument"
+        },
+        "firmIdentical": {
+          "kind": "query",
+          "selected": "firm",
+          "targets": ["firmFound"],
+          "function": "identical",
+          "inputs": [
             {
-              "function": "identical",
-              "inputs": [
-                {
-                  "attribute": "instrument.status"
-                },
-                {
-                  "option": "instrument.status.ask"
-                }
-              ]
+              "attribute": "instrument.status"
+            },
+            {
+              "option": "instrument.status.ask"
             }
-          ],
-          "cardinality": "all"
+          ]
+        },
+        "firmAll": {
+          "kind": "query",
+          "selected": "firm",
+          "targets": ["firmFound"],
+          "function": "all"
+        },
+        "firmFound": {
+          "kind": "and",
+          "selected": "firm",
+          "targets": ["setStatusToHeldCopy"]
         },
         "setStatusToHeldCopy": {
           "kind": "set",
@@ -970,15 +1000,15 @@
               "kind": "evaluate",
               "label": "Color Red()",
               "selected": "firmRule",
-              "function": "colorRed",
-              "targets": ["shapeRectangle"]
+              "targets": ["shapeRectangle"],
+              "function": "colorRed"
             },
             "shapeRectangle": {
               "kind": "evaluate",
               "label": "Shape Rectangle()",
               "selected": "firmRule",
-              "function": "shapeRectangle",
-              "targets": ["graphicFill"]
+              "targets": ["graphicFill"],
+              "function": "shapeRectangle"
             },
             "graphicFill": {
               "kind": "evaluate",
@@ -1046,9 +1076,7 @@
           "kind": "derive",
           "label": "Derive Total Price",
           "attribute": "instrument.totalPrice",
-          "value": {
-            "evaluate": "offerPriceMultiplyShares"
-          }
+          "targets": ["offerPriceMultiplyShares"]
         },
         "offerPriceMultiplyShares": {
           "kind": "evaluate",
@@ -1068,22 +1096,21 @@
           "kind": "derive",
           "label": "Derive Firm Price Earnings Ratio",
           "attribute": "instrument.firmPriceEarningsRatio",
-          "value": {
-            "evaluate": "_Unspecified_"
-          }
+          "targets": ["offerredFirm"]
         },
         "offerredFirm": {
           "kind": "select",
           "label": "Offerred Firm",
           "selected": "deriveFirmPriceEarningsRatio",
+          "targets": ["offerredFirmNeighbor"],
           "agent": "firm",
-          "space": "firmInstruments",
-          "where": [
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "one"
+          "space": "firmInstruments"
+        },
+        "offerredFirmNeighbor": {
+          "kind": "query",
+          "selected": "offerredFirm",
+          "targets": ["_Unspecified_"],
+          "function": "neighbor"
         },
         "_Unspecified_": {
           "kind": "evaluate",
@@ -1117,15 +1144,15 @@
               "kind": "evaluate",
               "label": "Color Gray()",
               "selected": "instrumentRule",
-              "function": "colorGray",
-              "targets": ["shapeOval"]
+              "targets": ["shapeOval"],
+              "function": "colorGray"
             },
             "shapeOval": {
               "kind": "evaluate",
               "label": "Shape Oval()",
               "selected": "instrumentRule",
-              "function": "shapeOval",
-              "targets": ["graphicFill"]
+              "targets": ["graphicFill"],
+              "function": "shapeOval"
             },
             "graphicFill": {
               "kind": "evaluate",
@@ -1137,6 +1164,7 @@
               "kind": "query",
               "label": "Status Identical Held Query",
               "selected": "instrumentRule",
+              "targets": ["colorGray"],
               "function": "identical",
               "inputs": [
                 {
@@ -1145,13 +1173,13 @@
                 {
                   "option": "instrument.status.held"
                 }
-              ],
-              "targets": ["colorGray"]
+              ]
             },
             "statusIdenticalOfferredQuery": {
               "kind": "query",
               "label": "Status Identical Offerred Query",
               "selected": "instrumentRule",
+              "targets": ["colorBlack"],
               "function": "identical",
               "inputs": [
                 {
@@ -1160,15 +1188,14 @@
                 {
                   "option": "instrument.status.ask"
                 }
-              ],
-              "targets": ["colorBlack"]
+              ]
             },
             "colorBlack": {
               "kind": "evaluate",
               "label": "Color Black()",
               "selected": "instrumentRule",
-              "function": "colorBlack",
-              "targets": ["shapeOval"]
+              "targets": ["shapeOval"],
+              "function": "colorBlack"
             }
           }
         }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "pd2dgaPreference",
   "extends": "pd2dga",
   "label": "Spatial IPD (GA): PD2DGA_PREFERENCE",
@@ -14,19 +14,20 @@
     "agents.player.acts.preferenceLast": {
       "kind": "evaluate",
       "selected": "playPreference",
+      "targets": ["preferenceIndex"],
       "function": "length",
       "inputs": [
         {
           "attribute": "player.strategies",
           "selected": "playPreference"
         }
-      ],
-      "targets": ["preferenceIndex"]
+      ]
     },
     "agents.player.acts.preferenceIndex": {
       "kind": "evaluate",
       "description": "The preference gene is the last bit.",
       "selected": "playPreference",
+      "targets": ["preferenceGene"],
       "function": "sub",
       "inputs": [
         {
@@ -35,12 +36,12 @@
         {
           "literal": 1
         }
-      ],
-      "targets": ["preferenceGene"]
+      ]
     },
     "agents.player.acts.preferenceGene": {
       "kind": "evaluate",
       "selected": "playPreference",
+      "targets": ["preferenceTwice"],
       "function": "item",
       "inputs": [
         {
@@ -50,12 +51,12 @@
         {
           "evaluate": "preferenceIndex"
         }
-      ],
-      "targets": ["preferenceTwice"]
+      ]
     },
     "agents.player.acts.preferenceTwice": {
       "kind": "evaluate",
       "selected": "playPreference",
+      "targets": ["preferenceLean"],
       "function": "mul",
       "inputs": [
         {
@@ -64,13 +65,13 @@
         {
           "literal": 2
         }
-      ],
-      "targets": ["preferenceLean"]
+      ]
     },
     "agents.player.acts.preferenceLean": {
       "kind": "evaluate",
       "description": "Plus 1 to look for the closest, minus 1 for the furthest.",
       "selected": "playPreference",
+      "targets": ["keepLean"],
       "function": "sub",
       "inputs": [
         {
@@ -79,17 +80,16 @@
         {
           "evaluate": "preferenceTwice"
         }
-      ],
-      "targets": ["keepLean"]
+      ]
     },
     "agents.player.acts.keepLean": {
       "kind": "set",
       "selected": "playPreference",
+      "targets": ["preferencePlays"],
       "attribute": "player.bias",
       "parameter": {
         "evaluate": "preferenceLean"
-      },
-      "targets": ["preferencePlays"]
+      }
     },
     "agents.player.acts.preferencePlays": {
       "kind": "cause",

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "sugarscapeII3",
   "extends": "sugarscapeII2",
   "label": "Sugarscape II-3: Carrying capacity",

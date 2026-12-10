@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "pd2dgaMultipleTo",
   "extends": "pd2dga",
   "label": "Spatial IPD (GA): PD2DGAMultipleTo",
@@ -14,11 +14,11 @@
     "agents.player.acts.playClosestBias": {
       "kind": "set",
       "selected": "playClosest",
+      "targets": ["playClosestPlays"],
       "attribute": "player.bias",
       "parameter": {
         "literal": 1
-      },
-      "targets": ["playClosestPlays"]
+      }
     },
     "agents.player.acts.playClosestPlays": {
       "kind": "cause",

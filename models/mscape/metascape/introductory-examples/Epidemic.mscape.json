@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "epidemic",
   "label": "Epidemic (SIR on a small-world network)",
   "description": "A susceptible-infected-recovered epidemic spreading over a Watts-Strogatz small-world network (Watts and Strogatz, Nature, 1998) with the compartmental logic of Kermack and McKendrick (1927). Each susceptible person is infected with probability 1 - (1 - transmission)^n, where n is the number of infected neighbors; infected people recover after a fixed period and are immune, permanently or for a limited time. Updating is synchronous, so results do not depend on the order of agents. A few random shortcuts make the outbreak far faster than on a pure ring. The run stops once no one is infected. The people stand on a ring and are linked to their contacts; the size of the population is the length of the ring.",
@@ -232,13 +232,13 @@
           "agent": "site",
           "space": "ring",
           "selected": "settle",
+          "targets": ["startSiteAvailable"]
+        },
+        "startSiteAvailable": {
+          "kind": "query",
+          "selected": "startSite",
           "targets": ["startHere"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "function": "available"
         },
         "startHere": {
           "kind": "move",
@@ -268,16 +268,19 @@
         "myColumn": {
           "kind": "evaluate",
           "selected": "wire",
+          "targets": ["ringNext"],
           "function": "locationX"
         },
         "theirColumn": {
           "kind": "evaluate",
           "selected": "ringNext",
+          "targets": ["apart"],
           "function": "locationX"
         },
         "apart": {
           "kind": "evaluate",
           "selected": "ringNext",
+          "targets": ["apartAround"],
           "function": "sub",
           "inputs": [
             {
@@ -291,6 +294,7 @@
         "apartAround": {
           "kind": "evaluate",
           "selected": "ringNext",
+          "targets": ["ahead"],
           "function": "add",
           "inputs": [
             {
@@ -304,6 +308,7 @@
         "ahead": {
           "kind": "evaluate",
           "selected": "ringNext",
+          "targets": ["ringNextGreater", "ringNextLesserorEqual"],
           "function": "mod",
           "inputs": [
             {
@@ -318,47 +323,64 @@
           "kind": "initialize",
           "space": "ring",
           "description": "Links each person to the k people after it on the ring (the ring joins up), which makes every person's contacts the k on each side. Each of those links is, with the rewiring probability, redirected instead to a person chosen at random from everybody (Watts and Strogatz, 'Collective dynamics of small-world networks', Nature, 1998): the few shortcuts that make the outbreak fast. The legacy generator never redirects to the person itself or to an existing contact, which here can happen, with a chance of about the number of contacts over the population.",
-          "targets": ["ringNext"]
+          "targets": ["myColumn"]
         },
         "ringNext": {
           "kind": "select",
           "agent": "person",
           "space": "ring",
           "selected": "wire",
-          "targets": ["draw"],
-          "where": [
+          "targets": ["theirColumn", "ringNextWithin", "ringNextAll"]
+        },
+        "ringNextWithin": {
+          "kind": "query",
+          "selected": "ringNext",
+          "targets": ["ringNextFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "k"
-                }
-              ]
-            },
-            {
-              "function": "greater",
-              "inputs": [
-                {
-                  "evaluate": "ahead"
-                },
-                {
-                  "literal": 0
-                }
-              ]
-            },
-            {
-              "function": "lesserorEqual",
-              "inputs": [
-                {
-                  "evaluate": "ahead"
-                },
-                {
-                  "attribute": "k"
-                }
-              ]
+              "attribute": "k"
             }
-          ],
-          "cardinality": "all"
+          ]
+        },
+        "ringNextGreater": {
+          "kind": "query",
+          "selected": "ringNext",
+          "targets": ["ringNextFound"],
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "ahead"
+            },
+            {
+              "literal": 0
+            }
+          ]
+        },
+        "ringNextLesserorEqual": {
+          "kind": "query",
+          "selected": "ringNext",
+          "targets": ["ringNextFound"],
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "evaluate": "ahead"
+            },
+            {
+              "attribute": "k"
+            }
+          ]
+        },
+        "ringNextAll": {
+          "kind": "query",
+          "selected": "ringNext",
+          "targets": ["ringNextFound"],
+          "function": "all"
+        },
+        "ringNextFound": {
+          "kind": "and",
+          "selected": "ringNext",
+          "targets": ["draw"]
         },
         "draw": {
           "kind": "evaluate",
@@ -385,8 +407,7 @@
           "agent": "person",
           "space": "contacts",
           "selected": "wire",
-          "targets": ["rewireLink"],
-          "cardinality": "one"
+          "targets": ["rewireLink"]
         },
         "rewireLink": {
           "kind": "connect",
@@ -420,32 +441,45 @@
           "kind": "initialize",
           "space": "ring",
           "description": "Infects the people with the lowest numbers, as many as the initially infected (all of them, if there are fewer people). Each counts how many have a lower number than its own, and those that count fewer than the number to infect are infected.",
-          "targets": ["isFirst"]
+          "targets": ["earlier"]
         },
         "earlier": {
           "kind": "select",
           "agent": "person",
           "space": "ring",
           "selected": "seed",
-          "where": [
+          "targets": ["earlierLesser", "earlierAll"]
+        },
+        "earlierLesser": {
+          "kind": "query",
+          "selected": "earlier",
+          "targets": ["earlierFound"],
+          "function": "lesser",
+          "inputs": [
             {
-              "function": "lesser",
-              "inputs": [
-                {
-                  "attribute": "person.key"
-                },
-                {
-                  "attribute": "person.key",
-                  "selected": "seed"
-                }
-              ]
+              "attribute": "person.key"
+            },
+            {
+              "attribute": "person.key",
+              "selected": "seed"
             }
-          ],
-          "cardinality": "all"
+          ]
+        },
+        "earlierAll": {
+          "kind": "query",
+          "selected": "earlier",
+          "targets": ["earlierFound"],
+          "function": "all"
+        },
+        "earlierFound": {
+          "kind": "and",
+          "selected": "earlier",
+          "targets": ["earlierCount"]
         },
         "earlierCount": {
           "kind": "evaluate",
           "selected": "earlier",
+          "targets": ["isFirst"],
           "function": "count"
         },
         "isFirst": {
@@ -483,34 +517,50 @@
           "kind": "rule",
           "space": "contacts",
           "description": "Each person counts the infected people among its contacts. Every person counts before any changes, so that the epidemic does not depend on the order people act in: the count is of the period's start.",
-          "targets": ["countContact"]
+          "targets": ["contact"]
         },
         "contact": {
           "kind": "select",
           "agent": "person",
           "space": "contacts",
           "selected": "countInfected",
-          "where": [
+          "targets": ["contactNeighbor", "contactEqual", "contactAll"]
+        },
+        "contactNeighbor": {
+          "kind": "query",
+          "selected": "contact",
+          "targets": ["contactFound"],
+          "function": "neighbor"
+        },
+        "contactEqual": {
+          "kind": "query",
+          "selected": "contact",
+          "targets": ["contactFound"],
+          "function": "equal",
+          "inputs": [
             {
-              "function": "neighbor"
+              "attribute": "person.health"
             },
             {
-              "function": "equal",
-              "inputs": [
-                {
-                  "attribute": "person.health"
-                },
-                {
-                  "option": "person.health.infected"
-                }
-              ]
+              "option": "person.health.infected"
             }
-          ],
-          "cardinality": "all"
+          ]
+        },
+        "contactAll": {
+          "kind": "query",
+          "selected": "contact",
+          "targets": ["contactFound"],
+          "function": "all"
+        },
+        "contactFound": {
+          "kind": "and",
+          "selected": "contact",
+          "targets": ["contactCount"]
         },
         "contactCount": {
           "kind": "evaluate",
           "selected": "contact",
+          "targets": ["countContact"],
           "function": "count"
         },
         "countContact": {
@@ -524,6 +574,7 @@
         "olderBy1": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["runsOut"],
           "function": "increment",
           "inputs": [
             {
@@ -535,6 +586,7 @@
         "keepOdds": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["allMiss"],
           "function": "sub",
           "inputs": [
             {
@@ -549,6 +601,7 @@
         "allMiss": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["catchOdds"],
           "function": "pow",
           "inputs": [
             {
@@ -563,6 +616,7 @@
         "catchOdds": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["catches"],
           "function": "sub",
           "inputs": [
             {
@@ -577,6 +631,7 @@
         "exposure": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["keepOdds"],
           "function": "randomUnit"
         },
         "decide": {
@@ -623,7 +678,7 @@
             }
           ],
           "selected": "decide",
-          "targets": ["catches"]
+          "targets": ["exposure"]
         },
         "catches": {
           "kind": "query",
@@ -668,7 +723,7 @@
             }
           ],
           "selected": "decide",
-          "targets": ["runsOut"]
+          "targets": ["olderBy1"]
         },
         "runsOut": {
           "kind": "query",

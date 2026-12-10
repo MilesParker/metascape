@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "wolfSheep",
   "label": "Wolf Sheep Predation",
   "description": "Wolf Sheep Predation (Wilensky, 1997, NetLogo Models Library), after the Lotka-Volterra predator-prey equations. Sheep wander a periodic grid eating grass, which regrows slowly; wolves wander and eat sheep. Animals pay energy to move, die when it runs out, and reproduce at random, splitting their energy with the offspring. The agent-based version shows what the equations cannot: oscillating populations that are driven by space, chance and local extinctions.",
@@ -415,8 +415,7 @@
           "agent": "patch",
           "space": "meadow",
           "selected": "start",
-          "targets": ["startHere"],
-          "cardinality": "one"
+          "targets": ["startHere"]
         },
         "startHere": {
           "kind": "move",
@@ -434,13 +433,13 @@
           "agent": "patch",
           "space": "meadow",
           "selected": "wander",
+          "targets": ["nextPatchNeighbor"]
+        },
+        "nextPatchNeighbor": {
+          "kind": "query",
+          "selected": "nextPatch",
           "targets": ["step"],
-          "where": [
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "one"
+          "function": "neighbor"
         },
         "step": {
           "kind": "move",
@@ -479,13 +478,13 @@
           "agent": "patch",
           "space": "meadow",
           "selected": "graze",
+          "targets": ["underfootHere"]
+        },
+        "underfootHere": {
+          "kind": "query",
+          "selected": "underfoot",
           "targets": ["hasGrass"],
-          "where": [
-            {
-              "function": "here"
-            }
-          ],
-          "cardinality": "one"
+          "function": "here"
         },
         "hasGrass": {
           "kind": "query",
@@ -632,13 +631,13 @@
           "agent": "patch",
           "space": "meadow",
           "selected": "reproduce",
+          "targets": ["parentPatchHere"]
+        },
+        "parentPatchHere": {
+          "kind": "query",
+          "selected": "parentPatch",
           "targets": ["offspring"],
-          "where": [
-            {
-              "function": "here"
-            }
-          ],
-          "cardinality": "one"
+          "function": "here"
         },
         "offspring": {
           "kind": "create",
@@ -780,8 +779,7 @@
           "agent": "patch",
           "space": "meadow",
           "selected": "start",
-          "targets": ["startHere"],
-          "cardinality": "one"
+          "targets": ["startHere"]
         },
         "startHere": {
           "kind": "move",
@@ -799,13 +797,13 @@
           "agent": "patch",
           "space": "meadow",
           "selected": "wander",
+          "targets": ["nextPatchNeighbor"]
+        },
+        "nextPatchNeighbor": {
+          "kind": "query",
+          "selected": "nextPatch",
           "targets": ["step"],
-          "where": [
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "one"
+          "function": "neighbor"
         },
         "step": {
           "kind": "move",
@@ -844,13 +842,13 @@
           "agent": "sheep",
           "space": "meadow",
           "selected": "hunt",
+          "targets": ["preyHere"]
+        },
+        "preyHere": {
+          "kind": "query",
+          "selected": "prey",
           "targets": ["eaten", "fed"],
-          "where": [
-            {
-              "function": "here"
-            }
-          ],
-          "cardinality": "one"
+          "function": "here"
         },
         "eaten": {
           "kind": "die",
@@ -973,13 +971,13 @@
           "agent": "patch",
           "space": "meadow",
           "selected": "reproduce",
+          "targets": ["parentPatchHere"]
+        },
+        "parentPatchHere": {
+          "kind": "query",
+          "selected": "parentPatch",
           "targets": ["offspring"],
-          "where": [
-            {
-              "function": "here"
-            }
-          ],
-          "cardinality": "one"
+          "function": "here"
         },
         "offspring": {
           "kind": "create",

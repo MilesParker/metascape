@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "coordinationGameStep5",
   "extends": "coordinationGameStep2",
   "label": "Coordination Game: Step 5",
@@ -15,10 +15,9 @@
     "agents.player.acts.friend1": {
       "kind": "select",
       "selected": "start",
-      "agent": "player",
-      "space": "friends",
       "targets": ["befriend1"],
-      "cardinality": "one"
+      "agent": "player",
+      "space": "friends"
     },
     "agents.player.acts.befriend1": {
       "kind": "connect",
@@ -30,10 +29,9 @@
     "agents.player.acts.friend2": {
       "kind": "select",
       "selected": "start",
-      "agent": "player",
-      "space": "friends",
       "targets": ["befriend2"],
-      "cardinality": "one"
+      "agent": "player",
+      "space": "friends"
     },
     "agents.player.acts.befriend2": {
       "kind": "connect",
@@ -45,10 +43,9 @@
     "agents.player.acts.friend3": {
       "kind": "select",
       "selected": "start",
-      "agent": "player",
-      "space": "friends",
       "targets": ["befriend3"],
-      "cardinality": "one"
+      "agent": "player",
+      "space": "friends"
     },
     "agents.player.acts.befriend3": {
       "kind": "connect",
@@ -60,10 +57,9 @@
     "agents.player.acts.friend4": {
       "kind": "select",
       "selected": "start",
-      "agent": "player",
-      "space": "friends",
       "targets": ["befriend4"],
-      "cardinality": "one"
+      "agent": "player",
+      "space": "friends"
     },
     "agents.player.acts.befriend4": {
       "kind": "connect",

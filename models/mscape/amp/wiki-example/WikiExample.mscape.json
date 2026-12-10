@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "wikiExample",
   "label": "Wiki Example",
   "description": "Individuals of random ages scattered over a bounded city grid each period move next to a randomly chosen individual of the same age within their vision, so same-aged individuals gradually cluster together.",
@@ -76,50 +76,66 @@
           "kind": "select",
           "label": "Partner",
           "selected": "findPartner",
+          "targets": ["partnerWithin", "partnerIdentical"],
           "agent": "individual",
-          "space": "city",
-          "targets": ["partnerNeighbor"],
-          "where": [
+          "space": "city"
+        },
+        "partnerWithin": {
+          "kind": "query",
+          "selected": "partner",
+          "targets": ["partnerFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "individual.vision",
-                  "selected": "findPartner"
-                }
-              ]
+              "attribute": "individual.vision",
+              "selected": "findPartner"
+            }
+          ]
+        },
+        "partnerIdentical": {
+          "kind": "query",
+          "selected": "partner",
+          "targets": ["partnerFound"],
+          "function": "identical",
+          "inputs": [
+            {
+              "attribute": "individual.age",
+              "selected": "findPartner"
             },
             {
-              "function": "identical",
-              "inputs": [
-                {
-                  "attribute": "individual.age",
-                  "selected": "findPartner"
-                },
-                {
-                  "attribute": "individual.age"
-                }
-              ]
+              "attribute": "individual.age"
             }
-          ],
-          "cardinality": "one"
+          ]
+        },
+        "partnerFound": {
+          "kind": "and",
+          "selected": "partner",
+          "targets": ["partnerNeighbor"]
         },
         "partnerNeighbor": {
           "kind": "select",
           "label": "Partner Neighbor",
           "selected": "partner",
+          "targets": ["partnerNeighborAvailable", "partnerNeighborNeighbor"],
           "agent": "block",
-          "space": "city",
-          "targets": ["moveIndividual"],
-          "where": [
-            {
-              "function": "available"
-            },
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "one"
+          "space": "city"
+        },
+        "partnerNeighborAvailable": {
+          "kind": "query",
+          "selected": "partnerNeighbor",
+          "targets": ["partnerNeighborFound"],
+          "function": "available"
+        },
+        "partnerNeighborNeighbor": {
+          "kind": "query",
+          "selected": "partnerNeighbor",
+          "targets": ["partnerNeighborFound"],
+          "function": "neighbor"
+        },
+        "partnerNeighborFound": {
+          "kind": "and",
+          "selected": "partnerNeighbor",
+          "targets": ["moveIndividual"]
         },
         "moveIndividual": {
           "kind": "move",
@@ -147,13 +163,13 @@
           "kind": "evaluate",
           "label": "Initial State: Random To Limit(Maximum Age)",
           "selected": "initialState",
+          "targets": ["setAgeToInitialStateRandomToLimit_MaximumAge_"],
           "function": "randomToLimit",
           "inputs": [
             {
               "attribute": "maximumAge"
             }
-          ],
-          "targets": ["setAgeToInitialStateRandomToLimit_MaximumAge_"]
+          ]
         },
         "initialMovement": {
           "kind": "initialize",
@@ -166,15 +182,15 @@
           "kind": "select",
           "label": "Individual",
           "selected": "initialMovement",
+          "targets": ["individualAvailable"],
           "agent": "block",
-          "space": "city",
+          "space": "city"
+        },
+        "individualAvailable": {
+          "kind": "query",
+          "selected": "individual",
           "targets": ["moveIndividualCopy"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "function": "available"
         },
         "moveIndividualCopy": {
           "kind": "move",
@@ -186,8 +202,8 @@
           "kind": "evaluate",
           "label": "Initial State: Random Unit()",
           "selected": "initialState",
-          "function": "randomUnit",
-          "targets": ["setWealthToInitialStateRandomUnit"]
+          "targets": ["setWealthToInitialStateRandomUnit"],
+          "function": "randomUnit"
         },
         "setWealthToInitialStateRandomUnit": {
           "kind": "set",
@@ -222,13 +238,14 @@
               "kind": "evaluate",
               "label": "Individual Rule: Shape Oval()",
               "selected": "individualRule",
-              "function": "shapeOval",
-              "targets": ["individualRuleGraphicFill"]
+              "targets": ["individualRuleGraphicFill"],
+              "function": "shapeOval"
             },
             "individualRuleColorRGB_WealthUnitUnit_": {
               "kind": "evaluate",
               "label": "Individual Rule: Color RGB(Wealth, Unit, Unit)",
               "selected": "individualRule",
+              "targets": ["individualRuleShapeOval"],
               "function": "colorRGB",
               "inputs": [
                 {
@@ -240,8 +257,7 @@
                 {
                   "constant": "unit"
                 }
-              ],
-              "targets": ["individualRuleShapeOval"]
+              ]
             }
           }
         }

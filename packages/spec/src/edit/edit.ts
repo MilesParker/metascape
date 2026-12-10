@@ -92,6 +92,22 @@ export type Edit =
       readonly before?: string | undefined;
       readonly act: Readonly<Plain>;
     }
+  /**
+   * Adds an evaluate for a value field of an act, and names it there: `field`,
+   * at `index` in a list. In a flow, the evaluate goes just before the act,
+   * between it and the one act before it; for a value that stays a reference
+   * (a derive's), it is in no flow. Its `selected`, if not given, is the act's
+   * selection.
+   */
+  | {
+      readonly kind: 'addValue';
+      readonly acts: string;
+      readonly act: string;
+      readonly field: string;
+      readonly index?: number | undefined;
+      readonly evaluate: Readonly<Plain>;
+      readonly inFlow: boolean;
+    }
   /** Draws a line from one act to another (a join, where the target has a line in already). */
   | { readonly kind: 'connect'; readonly acts: string; readonly from: string; readonly to: string }
   /** Takes away the line from one act to another. */
@@ -535,6 +551,8 @@ function perform(draft: Draft, edit: Edit): string | undefined {
       return undefined;
     case 'addAct':
       return addAct(draft, edit.acts, edit.after, edit.before, edit.act);
+    case 'addValue':
+      return addValue(draft, edit);
     case 'connect':
       connect(draft, edit.acts, edit.from, edit.to);
       return undefined;
@@ -860,6 +878,43 @@ function addAct(
       ? [...targets, id]
       : targets.map((target) => (target === before ? id : target)),
   );
+  return path;
+}
+
+function addValue(draft: Draft, edit: Extract<Edit, { kind: 'addValue' }>): string {
+  const { acts, act: at } = edit;
+  const user = actAt(draft, acts, at);
+  ensureOwn(draft, `${actPath(acts, at)}.${edit.field}`, actPath(acts, at));
+  const given: Plain = { ...clone(edit.evaluate), kind: 'evaluate' };
+  if (given['selected'] === undefined) {
+    given['selected'] = SELECTING_KINDS.has(user.kind)
+      ? at
+      : (user as { selected?: string }).selected;
+  }
+  let path: string;
+  if (edit.inFlow) {
+    const all = (draft.get(acts) ?? {}) as Record<string, Act>;
+    const before = Object.keys(all).filter((id) => targetsOf(all[id]!).includes(at));
+    if (before.length !== 1) {
+      refuse(
+        before.length === 0
+          ? `Nothing comes before ${code(at)} in its flow to put the evaluate after`
+          : `${code(at)} has ${before.length} acts before it; add the evaluate after one of them`,
+      );
+    }
+    path = addAct(draft, acts, before[0]!, at, given);
+  } else {
+    delete given['targets'];
+    path = addTo(draft, acts, definedActs(draft, acts, at), given);
+  }
+  const named = { evaluate: lastOf(path) };
+  const field = `${actPath(acts, at)}.${edit.field}`;
+  if (edit.index === undefined) setField(draft, field, named);
+  else {
+    const list = [...((draft.get(field) as unknown[] | undefined) ?? [])];
+    list[edit.index] = named;
+    setField(draft, field, list);
+  }
   return path;
 }
 

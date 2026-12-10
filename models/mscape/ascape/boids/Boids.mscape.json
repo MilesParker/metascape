@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "boidsAscape",
   "label": "Boids (Ascape)",
   "description": "An implementation of Craig Reynolds' Boids (1987), the classic A-Life model of flocking from simple rules. Boids steer by priority: avoid obstacles, avoid collisions, head for the flock, then align with it. (Ascape org.ascape.examples.boids.BaseModel.)",
@@ -115,11 +115,11 @@
     "makeRed": {
       "kind": "create",
       "selected": "setUp",
+      "targets": ["isRed"],
       "agent": "boid",
       "agentCount": {
         "attribute": "numRedBoids"
-      },
-      "targets": ["isRed"]
+      }
     },
     "isRed": {
       "kind": "set",
@@ -132,11 +132,11 @@
     "makeBlue": {
       "kind": "create",
       "selected": "setUp",
+      "targets": ["isBlue"],
       "agent": "boid",
       "agentCount": {
         "attribute": "numBlueBoids"
-      },
-      "targets": ["isBlue"]
+      }
     },
     "isBlue": {
       "kind": "set",
@@ -194,12 +194,13 @@
           "kind": "initialize",
           "space": "world",
           "description": "A boid starts on a random heading, at the initial velocity.",
-          "targets": ["aim", "pace"]
+          "targets": ["aimRange", "pace"]
         },
         "aimRange": {
           "kind": "evaluate",
           "description": "A whole turn, in radians.",
           "selected": "start",
+          "targets": ["aim"],
           "function": "toRadians",
           "inputs": [
             {
@@ -212,13 +213,13 @@
           "kind": "evaluate",
           "description": "A heading drawn at random from a whole turn.",
           "selected": "start",
+          "targets": ["keepAim"],
           "function": "randomToLimit",
           "inputs": [
             {
               "evaluate": "aimRange"
             }
-          ],
-          "targets": ["keepAim"]
+          ]
         },
         "keepAim": {
           "kind": "set",
@@ -261,62 +262,81 @@
         "nearObstacle": {
           "kind": "select",
           "selected": "avoidObstacles",
+          "targets": ["nearObstacleGap", "nearObstacleWithin", "nearObstacleNearest"],
           "agent": "obstacle",
-          "space": "world",
-          "targets": ["avoidObstaclesTurn"],
-          "where": [
+          "space": "world"
+        },
+        "nearObstacleWithin": {
+          "kind": "query",
+          "selected": "nearObstacle",
+          "targets": ["nearObstacleFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "initialObstacleAvoidanceRange"
-                }
-              ]
+              "attribute": "initialObstacleAvoidanceRange"
+            }
+          ]
+        },
+        "nearObstacleGreater": {
+          "kind": "query",
+          "selected": "nearObstacle",
+          "targets": ["nearObstacleFound"],
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "nearObstacleGap"
             },
             {
-              "function": "greater",
-              "inputs": [
-                {
-                  "evaluate": "nearObstacleGap"
-                },
-                {
-                  "literal": 0,
-                  "type": "real"
-                }
-              ]
+              "literal": 0,
+              "type": "real"
             }
-          ],
-          "cardinality": "one",
-          "by": "nearest"
+          ]
+        },
+        "nearObstacleNearest": {
+          "kind": "query",
+          "selected": "nearObstacle",
+          "targets": ["nearObstacleFound"],
+          "function": "nearest"
+        },
+        "nearObstacleFound": {
+          "kind": "and",
+          "selected": "nearObstacle",
+          "targets": ["avoidObstaclesPickY"]
         },
         "nearObstacleGap": {
           "kind": "evaluate",
           "selected": "nearObstacle",
+          "targets": ["nearObstacleGreater"],
           "function": "distance"
         },
         "avoidObstaclesPickX": {
           "kind": "evaluate",
           "selected": "nearObstacle",
+          "targets": ["avoidObstaclesMyX"],
           "function": "locationX"
         },
         "avoidObstaclesPickY": {
           "kind": "evaluate",
           "selected": "nearObstacle",
+          "targets": ["avoidObstaclesMyY"],
           "function": "locationY"
         },
         "avoidObstaclesMyX": {
           "kind": "evaluate",
           "selected": "avoidObstacles",
+          "targets": ["avoidObstaclesDx"],
           "function": "locationX"
         },
         "avoidObstaclesMyY": {
           "kind": "evaluate",
           "selected": "avoidObstacles",
+          "targets": ["avoidObstaclesDy"],
           "function": "locationY"
         },
         "avoidObstaclesDx": {
           "kind": "evaluate",
           "selected": "nearObstacle",
+          "targets": ["avoidObstaclesAngle"],
           "function": "sub",
           "inputs": [
             {
@@ -330,6 +350,7 @@
         "avoidObstaclesDy": {
           "kind": "evaluate",
           "selected": "nearObstacle",
+          "targets": ["avoidObstaclesPickX"],
           "function": "sub",
           "inputs": [
             {
@@ -343,6 +364,7 @@
         "avoidObstaclesAngle": {
           "kind": "evaluate",
           "selected": "nearObstacle",
+          "targets": ["avoidObstaclesHalfTurn"],
           "function": "atan2",
           "inputs": [
             {
@@ -357,6 +379,7 @@
           "kind": "evaluate",
           "description": "Half a turn, in radians.",
           "selected": "nearObstacle",
+          "targets": ["avoidObstaclesAway"],
           "function": "toRadians",
           "inputs": [
             {
@@ -369,6 +392,7 @@
           "kind": "evaluate",
           "description": "The heading turned half a turn: straight away.",
           "selected": "nearObstacle",
+          "targets": ["avoidObstaclesTurn"],
           "function": "add",
           "inputs": [
             {
@@ -382,11 +406,11 @@
         "avoidObstaclesTurn": {
           "kind": "set",
           "selected": "avoidObstacles",
+          "targets": ["avoidObstaclesClaim"],
           "attribute": "boid.heading",
           "parameter": {
             "evaluate": "avoidObstaclesAway"
-          },
-          "targets": ["avoidObstaclesClaim"]
+          }
         },
         "avoidObstaclesClaim": {
           "kind": "set",
@@ -407,6 +431,7 @@
         "avoidCollisionsBlue": {
           "kind": "query",
           "selected": "avoidCollisions",
+          "targets": ["avoidCollisionsGo"],
           "function": "equal",
           "inputs": [
             {
@@ -416,12 +441,12 @@
             {
               "option": "boid.team.blue"
             }
-          ],
-          "targets": ["avoidCollisionsGo"]
+          ]
         },
         "avoidCollisionsFree": {
           "kind": "query",
           "selected": "avoidCollisions",
+          "targets": ["avoidCollisionsGo"],
           "function": "equal",
           "inputs": [
             {
@@ -431,8 +456,7 @@
             {
               "literal": false
             }
-          ],
-          "targets": ["avoidCollisionsGo"]
+          ]
         },
         "avoidCollisionsGo": {
           "kind": "and",
@@ -442,75 +466,97 @@
         "collider": {
           "kind": "select",
           "selected": "avoidCollisions",
+          "targets": ["colliderGap", "colliderWithin", "colliderEqual", "colliderNearest"],
           "agent": "boid",
-          "space": "world",
-          "targets": ["avoidCollisionsTurn"],
-          "where": [
+          "space": "world"
+        },
+        "colliderWithin": {
+          "kind": "query",
+          "selected": "collider",
+          "targets": ["colliderFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "initialCollisionRange"
-                }
-              ]
-            },
-            {
-              "function": "greater",
-              "inputs": [
-                {
-                  "evaluate": "colliderGap"
-                },
-                {
-                  "literal": 0,
-                  "type": "real"
-                }
-              ]
-            },
-            {
-              "function": "equal",
-              "inputs": [
-                {
-                  "attribute": "boid.team",
-                  "selected": "collider"
-                },
-                {
-                  "attribute": "boid.team",
-                  "selected": "avoidCollisions"
-                }
-              ]
+              "attribute": "initialCollisionRange"
             }
-          ],
-          "cardinality": "one",
-          "by": "nearest"
+          ]
+        },
+        "colliderGreater": {
+          "kind": "query",
+          "selected": "collider",
+          "targets": ["colliderFound"],
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "colliderGap"
+            },
+            {
+              "literal": 0,
+              "type": "real"
+            }
+          ]
+        },
+        "colliderEqual": {
+          "kind": "query",
+          "selected": "collider",
+          "targets": ["colliderFound"],
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "boid.team",
+              "selected": "collider"
+            },
+            {
+              "attribute": "boid.team",
+              "selected": "avoidCollisions"
+            }
+          ]
+        },
+        "colliderNearest": {
+          "kind": "query",
+          "selected": "collider",
+          "targets": ["colliderFound"],
+          "function": "nearest"
+        },
+        "colliderFound": {
+          "kind": "and",
+          "selected": "collider",
+          "targets": ["avoidCollisionsPickY"]
         },
         "colliderGap": {
           "kind": "evaluate",
           "selected": "collider",
+          "targets": ["colliderGreater"],
           "function": "distance"
         },
         "avoidCollisionsPickX": {
           "kind": "evaluate",
           "selected": "collider",
+          "targets": ["avoidCollisionsMyX"],
           "function": "locationX"
         },
         "avoidCollisionsPickY": {
           "kind": "evaluate",
           "selected": "collider",
+          "targets": ["avoidCollisionsMyY"],
           "function": "locationY"
         },
         "avoidCollisionsMyX": {
           "kind": "evaluate",
           "selected": "avoidCollisions",
+          "targets": ["avoidCollisionsDx"],
           "function": "locationX"
         },
         "avoidCollisionsMyY": {
           "kind": "evaluate",
           "selected": "avoidCollisions",
+          "targets": ["avoidCollisionsDy"],
           "function": "locationY"
         },
         "avoidCollisionsDx": {
           "kind": "evaluate",
           "selected": "collider",
+          "targets": ["avoidCollisionsAngle"],
           "function": "sub",
           "inputs": [
             {
@@ -524,6 +570,7 @@
         "avoidCollisionsDy": {
           "kind": "evaluate",
           "selected": "collider",
+          "targets": ["avoidCollisionsPickX"],
           "function": "sub",
           "inputs": [
             {
@@ -537,6 +584,7 @@
         "avoidCollisionsAngle": {
           "kind": "evaluate",
           "selected": "collider",
+          "targets": ["avoidCollisionsHalfTurn"],
           "function": "atan2",
           "inputs": [
             {
@@ -551,6 +599,7 @@
           "kind": "evaluate",
           "description": "Half a turn, in radians.",
           "selected": "collider",
+          "targets": ["avoidCollisionsAway"],
           "function": "toRadians",
           "inputs": [
             {
@@ -563,6 +612,7 @@
           "kind": "evaluate",
           "description": "The heading turned half a turn: straight away.",
           "selected": "collider",
+          "targets": ["avoidCollisionsTurn"],
           "function": "add",
           "inputs": [
             {
@@ -576,11 +626,11 @@
         "avoidCollisionsTurn": {
           "kind": "set",
           "selected": "avoidCollisions",
+          "targets": ["avoidCollisionsClaim"],
           "attribute": "boid.heading",
           "parameter": {
             "evaluate": "avoidCollisionsAway"
-          },
-          "targets": ["avoidCollisionsClaim"]
+          }
         },
         "avoidCollisionsClaim": {
           "kind": "set",
@@ -601,6 +651,7 @@
         "cohesionBlue": {
           "kind": "query",
           "selected": "cohesion",
+          "targets": ["cohesionGo"],
           "function": "equal",
           "inputs": [
             {
@@ -610,12 +661,12 @@
             {
               "option": "boid.team.blue"
             }
-          ],
-          "targets": ["cohesionGo"]
+          ]
         },
         "cohesionFree": {
           "kind": "query",
           "selected": "cohesion",
+          "targets": ["cohesionGo"],
           "function": "equal",
           "inputs": [
             {
@@ -625,59 +676,77 @@
             {
               "literal": false
             }
-          ],
-          "targets": ["cohesionGo"]
+          ]
         },
         "cohesionGo": {
           "kind": "and",
           "selected": "cohesion",
-          "targets": ["cohesionAny"]
+          "targets": ["flockmateMyX"]
         },
         "flockmate": {
           "kind": "select",
           "selected": "cohesion",
+          "targets": ["flockmateGap", "flockmateWithin", "flockmateEqual", "flockmateAll"],
           "agent": "boid",
-          "space": "world",
-          "where": [
+          "space": "world"
+        },
+        "flockmateWithin": {
+          "kind": "query",
+          "selected": "flockmate",
+          "targets": ["flockmateFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "initialFlockRange"
-                }
-              ]
-            },
-            {
-              "function": "greater",
-              "inputs": [
-                {
-                  "evaluate": "flockmateGap"
-                },
-                {
-                  "literal": 0,
-                  "type": "real"
-                }
-              ]
-            },
-            {
-              "function": "equal",
-              "inputs": [
-                {
-                  "attribute": "boid.team",
-                  "selected": "flockmate"
-                },
-                {
-                  "attribute": "boid.team",
-                  "selected": "cohesion"
-                }
-              ]
+              "attribute": "initialFlockRange"
             }
-          ],
-          "cardinality": "all"
+          ]
+        },
+        "flockmateGreater": {
+          "kind": "query",
+          "selected": "flockmate",
+          "targets": ["flockmateFound"],
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "flockmateGap"
+            },
+            {
+              "literal": 0,
+              "type": "real"
+            }
+          ]
+        },
+        "flockmateEqual": {
+          "kind": "query",
+          "selected": "flockmate",
+          "targets": ["flockmateFound"],
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "boid.team",
+              "selected": "flockmate"
+            },
+            {
+              "attribute": "boid.team",
+              "selected": "cohesion"
+            }
+          ]
+        },
+        "flockmateAll": {
+          "kind": "query",
+          "selected": "flockmate",
+          "targets": ["flockmateFound"],
+          "function": "all"
+        },
+        "flockmateFound": {
+          "kind": "and",
+          "selected": "flockmate",
+          "targets": ["flockmateX"]
         },
         "flockmateFlockX": {
           "kind": "evaluate",
           "selected": "flockmate",
+          "targets": ["flockmateFlockY"],
           "function": "sum",
           "inputs": [
             {
@@ -688,6 +757,7 @@
         "flockmateFlockY": {
           "kind": "evaluate",
           "selected": "flockmate",
+          "targets": ["flockmateCount2"],
           "function": "sum",
           "inputs": [
             {
@@ -698,36 +768,43 @@
         "flockmateCount2": {
           "kind": "evaluate",
           "selected": "flockmate",
+          "targets": ["cohesionAny"],
           "function": "count"
         },
         "flockmateGap": {
           "kind": "evaluate",
           "selected": "flockmate",
+          "targets": ["flockmateGreater"],
           "function": "distance"
         },
         "flockmateX": {
           "kind": "evaluate",
           "selected": "flockmate",
+          "targets": ["flockmateDx"],
           "function": "locationX"
         },
         "flockmateMyX": {
           "kind": "evaluate",
           "selected": "cohesion",
+          "targets": ["flockmateMyY"],
           "function": "locationX"
         },
         "flockmateMyY": {
           "kind": "evaluate",
           "selected": "cohesion",
+          "targets": ["flockmate"],
           "function": "locationY"
         },
         "flockmateY": {
           "kind": "evaluate",
           "selected": "flockmate",
+          "targets": ["flockmateDy"],
           "function": "locationY"
         },
         "flockmateDx": {
           "kind": "evaluate",
           "selected": "flockmate",
+          "targets": ["flockmateRelX"],
           "function": "sub",
           "inputs": [
             {
@@ -741,6 +818,7 @@
         "flockmateDy": {
           "kind": "evaluate",
           "selected": "flockmate",
+          "targets": ["flockmateRelY"],
           "function": "sub",
           "inputs": [
             {
@@ -755,6 +833,7 @@
           "kind": "evaluate",
           "description": "The way to the mate along the first axis, the shorter way round the plane.",
           "selected": "flockmate",
+          "targets": ["flockmateY"],
           "function": "IEEEremainder",
           "inputs": [
             {
@@ -769,6 +848,7 @@
           "kind": "evaluate",
           "description": "The way to the mate along the second axis, the shorter way round the plane.",
           "selected": "flockmate",
+          "targets": ["flockmateFlockX"],
           "function": "IEEEremainder",
           "inputs": [
             {
@@ -782,6 +862,7 @@
         "cohesionAny": {
           "kind": "query",
           "selected": "cohesion",
+          "targets": ["cohesionCx"],
           "function": "greater",
           "inputs": [
             {
@@ -790,13 +871,13 @@
             {
               "literal": 0
             }
-          ],
-          "targets": ["cohesionFar"]
+          ]
         },
         "cohesionCx": {
           "kind": "evaluate",
           "description": "The centre of the flock, relative to the boid, along the first axis.",
           "selected": "cohesion",
+          "targets": ["cohesionCy"],
           "function": "div",
           "inputs": [
             {
@@ -811,6 +892,7 @@
           "kind": "evaluate",
           "description": "The centre of the flock, relative to the boid, along the second axis.",
           "selected": "cohesion",
+          "targets": ["cohesionLength"],
           "function": "div",
           "inputs": [
             {
@@ -825,6 +907,7 @@
           "kind": "evaluate",
           "description": "How far the centre of the flock is.",
           "selected": "cohesion",
+          "targets": ["cohesionFar"],
           "function": "hypotuneuse",
           "inputs": [
             {
@@ -838,6 +921,7 @@
         "cohesionFar": {
           "kind": "query",
           "selected": "cohesion",
+          "targets": ["cohesionAngle"],
           "function": "greater",
           "inputs": [
             {
@@ -846,12 +930,12 @@
             {
               "attribute": "initialClumpingRange"
             }
-          ],
-          "targets": ["cohesionHead"]
+          ]
         },
         "cohesionAngle": {
           "kind": "evaluate",
           "selected": "cohesion",
+          "targets": ["cohesionHead"],
           "function": "atan2",
           "inputs": [
             {
@@ -865,11 +949,11 @@
         "cohesionHead": {
           "kind": "set",
           "selected": "cohesion",
+          "targets": ["cohesionClaim"],
           "attribute": "boid.heading",
           "parameter": {
             "evaluate": "cohesionAngle"
-          },
-          "targets": ["cohesionClaim"]
+          }
         },
         "cohesionClaim": {
           "kind": "set",
@@ -890,6 +974,7 @@
         "alignHeadingBlue": {
           "kind": "query",
           "selected": "alignHeading",
+          "targets": ["alignHeadingGo"],
           "function": "equal",
           "inputs": [
             {
@@ -899,12 +984,12 @@
             {
               "option": "boid.team.blue"
             }
-          ],
-          "targets": ["alignHeadingGo"]
+          ]
         },
         "alignHeadingFree": {
           "kind": "query",
           "selected": "alignHeading",
+          "targets": ["alignHeadingGo"],
           "function": "equal",
           "inputs": [
             {
@@ -914,59 +999,77 @@
             {
               "literal": false
             }
-          ],
-          "targets": ["alignHeadingGo"]
+          ]
         },
         "alignHeadingGo": {
           "kind": "and",
           "selected": "alignHeading",
-          "targets": ["alignAny", "alignClaim"]
+          "targets": ["flock", "alignClaim"]
         },
         "flock": {
           "kind": "select",
           "selected": "alignHeading",
+          "targets": ["flockGap", "flockWithin", "flockEqual", "flockAll"],
           "agent": "boid",
-          "space": "world",
-          "where": [
+          "space": "world"
+        },
+        "flockWithin": {
+          "kind": "query",
+          "selected": "flock",
+          "targets": ["flockFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "initialHeadingRange"
-                }
-              ]
-            },
-            {
-              "function": "greater",
-              "inputs": [
-                {
-                  "evaluate": "flockGap"
-                },
-                {
-                  "literal": 0,
-                  "type": "real"
-                }
-              ]
-            },
-            {
-              "function": "equal",
-              "inputs": [
-                {
-                  "attribute": "boid.team",
-                  "selected": "flock"
-                },
-                {
-                  "attribute": "boid.team",
-                  "selected": "alignHeading"
-                }
-              ]
+              "attribute": "initialHeadingRange"
             }
-          ],
-          "cardinality": "all"
+          ]
+        },
+        "flockGreater": {
+          "kind": "query",
+          "selected": "flock",
+          "targets": ["flockFound"],
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "flockGap"
+            },
+            {
+              "literal": 0,
+              "type": "real"
+            }
+          ]
+        },
+        "flockEqual": {
+          "kind": "query",
+          "selected": "flock",
+          "targets": ["flockFound"],
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "boid.team",
+              "selected": "flock"
+            },
+            {
+              "attribute": "boid.team",
+              "selected": "alignHeading"
+            }
+          ]
+        },
+        "flockAll": {
+          "kind": "query",
+          "selected": "flock",
+          "targets": ["flockFound"],
+          "function": "all"
+        },
+        "flockFound": {
+          "kind": "and",
+          "selected": "flock",
+          "targets": ["flockCos"]
         },
         "flockCosSum2": {
           "kind": "evaluate",
           "selected": "flock",
+          "targets": ["flockSinSum2"],
           "function": "sum",
           "inputs": [
             {
@@ -977,6 +1080,7 @@
         "flockSinSum2": {
           "kind": "evaluate",
           "selected": "flock",
+          "targets": ["flockCount"],
           "function": "sum",
           "inputs": [
             {
@@ -987,16 +1091,19 @@
         "flockCount": {
           "kind": "evaluate",
           "selected": "flock",
+          "targets": ["alignAny"],
           "function": "count"
         },
         "flockGap": {
           "kind": "evaluate",
           "selected": "flock",
+          "targets": ["flockGreater"],
           "function": "distance"
         },
         "flockCos": {
           "kind": "evaluate",
           "selected": "flock",
+          "targets": ["flockSin"],
           "function": "cos",
           "inputs": [
             {
@@ -1007,6 +1114,7 @@
         "flockSin": {
           "kind": "evaluate",
           "selected": "flock",
+          "targets": ["flockCosSum2"],
           "function": "sin",
           "inputs": [
             {
@@ -1017,6 +1125,7 @@
         "alignAny": {
           "kind": "query",
           "selected": "alignHeading",
+          "targets": ["alignAverage"],
           "function": "greater",
           "inputs": [
             {
@@ -1025,13 +1134,13 @@
             {
               "literal": 0
             }
-          ],
-          "targets": ["alignKeep"]
+          ]
         },
         "alignAverage": {
           "kind": "evaluate",
           "description": "The average heading of the flock: the angle of the sum of their unit vectors.",
           "selected": "alignHeading",
+          "targets": ["alignSum"],
           "function": "atan2",
           "inputs": [
             {
@@ -1045,6 +1154,7 @@
         "alignSum": {
           "kind": "evaluate",
           "selected": "alignHeading",
+          "targets": ["alignHalf"],
           "function": "add",
           "inputs": [
             {
@@ -1060,6 +1170,7 @@
           "kind": "evaluate",
           "description": "Half way between its own heading and the flock average.",
           "selected": "alignHeading",
+          "targets": ["alignKeep"],
           "function": "div",
           "inputs": [
             {
@@ -1105,32 +1216,41 @@
           "description": "How far the nearest team-mate is.",
           "attribute": "boid.mateDistance",
           "space": "world",
-          "value": {
-            "evaluate": "closestMateDistance"
-          }
+          "targets": ["closestMate"]
         },
         "closestMate": {
           "kind": "select",
           "selected": "deriveMateDistance",
+          "targets": ["closestMateEqual", "closestMateNearest"],
           "agent": "boid",
-          "space": "world",
-          "where": [
+          "space": "world"
+        },
+        "closestMateEqual": {
+          "kind": "query",
+          "selected": "closestMate",
+          "targets": ["closestMateFound"],
+          "function": "equal",
+          "inputs": [
             {
-              "function": "equal",
-              "inputs": [
-                {
-                  "attribute": "boid.team",
-                  "selected": "closestMate"
-                },
-                {
-                  "attribute": "boid.team",
-                  "selected": "deriveMateDistance"
-                }
-              ]
+              "attribute": "boid.team",
+              "selected": "closestMate"
+            },
+            {
+              "attribute": "boid.team",
+              "selected": "deriveMateDistance"
             }
-          ],
-          "cardinality": "one",
-          "by": "nearest"
+          ]
+        },
+        "closestMateNearest": {
+          "kind": "query",
+          "selected": "closestMate",
+          "targets": ["closestMateFound"],
+          "function": "nearest"
+        },
+        "closestMateFound": {
+          "kind": "and",
+          "selected": "closestMate",
+          "targets": ["closestMateDistance"]
         },
         "closestMateDistance": {
           "kind": "evaluate",
@@ -1151,12 +1271,13 @@
             "arrow": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "shapeArrow",
-              "targets": ["isBlueBoid"]
+              "targets": ["isBlueBoid"],
+              "function": "shapeArrow"
             },
             "isBlueBoid": {
               "kind": "query",
               "selected": "look",
+              "targets": ["blueColour", "isRedBoid"],
               "function": "equal",
               "inputs": [
                 {
@@ -1165,14 +1286,13 @@
                 {
                   "option": "boid.team.blue"
                 }
-              ],
-              "targets": ["blueColour", "isRedBoid"]
+              ]
             },
             "blueColour": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "colorBlue",
-              "targets": ["blueFill"]
+              "targets": ["blueFill"],
+              "function": "colorBlue"
             },
             "blueFill": {
               "kind": "evaluate",
@@ -1187,8 +1307,8 @@
             "redColour": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "colorRed",
-              "targets": ["redFill"]
+              "targets": ["redFill"],
+              "function": "colorRed"
             },
             "redFill": {
               "kind": "evaluate",
@@ -1228,6 +1348,7 @@
             "black": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["fill"],
               "function": "colorRGB",
               "inputs": [
                 {
@@ -1242,8 +1363,7 @@
                   "literal": 0,
                   "type": "real"
                 }
-              ],
-              "targets": ["fill"]
+              ]
             },
             "fill": {
               "kind": "evaluate",

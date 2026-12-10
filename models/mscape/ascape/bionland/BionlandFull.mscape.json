@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "bionlandFull",
   "extends": "bionlandP",
   "label": "Bionland: Full Model",
@@ -49,6 +49,7 @@
       "kind": "evaluate",
       "description": "Red energy and orange energy both make red; the colour clips at full.",
       "selected": "look",
+      "targets": ["orangeShade"],
       "function": "add",
       "inputs": [
         {
@@ -57,13 +58,13 @@
         {
           "attribute": "tile.orangeEnergy"
         }
-      ],
-      "targets": ["orangeShade"]
+      ]
     },
     "agents.tile.styles.tileStyle.acts.orangeShade": {
       "kind": "evaluate",
       "description": "Orange energy is drawn as 0.8 of the green.",
       "selected": "look",
+      "targets": ["paint"],
       "function": "mul",
       "inputs": [
         {
@@ -73,13 +74,13 @@
           "literal": 0.8,
           "type": "real"
         }
-      ],
-      "targets": ["paint"]
+      ]
     },
     "agents.red.acts.drawVision": {
       "kind": "evaluate",
       "description": "A vision drawn at random from the range (the legacy Bion.initialize).",
       "selected": "start",
+      "targets": ["keepVision"],
       "function": "randomInRange",
       "inputs": [
         {
@@ -88,8 +89,7 @@
         {
           "attribute": "maxVision"
         }
-      ],
-      "targets": ["keepVision"]
+      ]
     },
     "agents.red.acts.keepVision": {
       "kind": "set",
@@ -102,6 +102,7 @@
     "agents.red.acts.childVision": {
       "kind": "evaluate",
       "selected": "child",
+      "targets": ["keepChildVision"],
       "function": "randomInRange",
       "inputs": [
         {
@@ -110,8 +111,7 @@
         {
           "attribute": "maxVision"
         }
-      ],
-      "targets": ["keepChildVision"]
+      ]
     },
     "agents.red.acts.keepChildVision": {
       "kind": "set",
@@ -125,6 +125,7 @@
       "kind": "evaluate",
       "description": "The leakage times the energy gain: what it leaves behind.",
       "selected": "leaveEnergy",
+      "targets": ["grown"],
       "function": "mul",
       "inputs": [
         {
@@ -133,13 +134,13 @@
         {
           "attribute": "energyGain"
         }
-      ],
-      "targets": ["grown"]
+      ]
     },
     "agents.orange.acts.drawVision": {
       "kind": "evaluate",
       "description": "A vision drawn at random from the range (the legacy Bion.initialize).",
       "selected": "start",
+      "targets": ["keepVision"],
       "function": "randomInRange",
       "inputs": [
         {
@@ -148,8 +149,7 @@
         {
           "attribute": "maxVision"
         }
-      ],
-      "targets": ["keepVision"]
+      ]
     },
     "agents.orange.acts.keepVision": {
       "kind": "set",
@@ -162,6 +162,7 @@
     "agents.orange.acts.childVision": {
       "kind": "evaluate",
       "selected": "child",
+      "targets": ["keepChildVision"],
       "function": "randomInRange",
       "inputs": [
         {
@@ -170,8 +171,7 @@
         {
           "attribute": "maxVision"
         }
-      ],
-      "targets": ["keepChildVision"]
+      ]
     },
     "agents.orange.acts.keepChildVision": {
       "kind": "set",
@@ -185,6 +185,7 @@
       "kind": "evaluate",
       "description": "The leakage times the energy gain: what it leaves behind.",
       "selected": "leaveEnergy",
+      "targets": ["grown"],
       "function": "mul",
       "inputs": [
         {
@@ -193,13 +194,13 @@
         {
           "attribute": "energyGain"
         }
-      ],
-      "targets": ["grown"]
+      ]
     },
     "agents.blue.acts.drawVision": {
       "kind": "evaluate",
       "description": "A vision drawn at random from the range (the legacy Bion.initialize).",
       "selected": "start",
+      "targets": ["keepVision"],
       "function": "randomInRange",
       "inputs": [
         {
@@ -208,8 +209,7 @@
         {
           "attribute": "maxVision"
         }
-      ],
-      "targets": ["keepVision"]
+      ]
     },
     "agents.blue.acts.keepVision": {
       "kind": "set",
@@ -222,6 +222,7 @@
     "agents.blue.acts.childVision": {
       "kind": "evaluate",
       "selected": "child",
+      "targets": ["keepChildVision"],
       "function": "randomInRange",
       "inputs": [
         {
@@ -230,8 +231,7 @@
         {
           "attribute": "maxVision"
         }
-      ],
-      "targets": ["keepChildVision"]
+      ]
     },
     "agents.blue.acts.keepChildVision": {
       "kind": "set",
@@ -245,6 +245,7 @@
       "kind": "evaluate",
       "description": "The leakage times the energy gain: what it leaves behind.",
       "selected": "leaveEnergy",
+      "targets": ["grown"],
       "function": "mul",
       "inputs": [
         {
@@ -253,8 +254,7 @@
         {
           "attribute": "energyGain"
         }
-      ],
-      "targets": ["grown"]
+      ]
     }
   },
   "replace": {
@@ -308,18 +308,11 @@
       }
     ],
     "agents.red.acts.start.targets": ["drawVision", "startEnergy", "startSite"],
-    "agents.red.acts.underfootLeave": {
-      "kind": "select",
-      "selected": "leaveEnergy",
-      "agent": "tile",
-      "space": "territory",
+    "agents.red.acts.underfootLeaveHere": {
+      "kind": "query",
+      "selected": "underfootLeave",
       "targets": ["paid"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.red.acts.grown.inputs": [
       {
@@ -355,18 +348,11 @@
     ],
     "agents.red.acts.child.targets": ["childEnergy", "childArrives", "childVision"],
     "agents.orange.acts.start.targets": ["drawVision", "startEnergy", "startSite"],
-    "agents.orange.acts.underfootLeave": {
-      "kind": "select",
-      "selected": "leaveEnergy",
-      "agent": "tile",
-      "space": "territory",
+    "agents.orange.acts.underfootLeaveHere": {
+      "kind": "query",
+      "selected": "underfootLeave",
       "targets": ["paid"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.orange.acts.grown.inputs": [
       {
@@ -402,18 +388,11 @@
     ],
     "agents.orange.acts.child.targets": ["childEnergy", "childArrives", "childVision"],
     "agents.blue.acts.start.targets": ["drawVision", "startEnergy", "startSite"],
-    "agents.blue.acts.underfootLeave": {
-      "kind": "select",
-      "selected": "leaveEnergy",
-      "agent": "tile",
-      "space": "territory",
+    "agents.blue.acts.underfootLeaveHere": {
+      "kind": "query",
+      "selected": "underfootLeave",
       "targets": ["paid"],
-      "where": [
-        {
-          "function": "here"
-        }
-      ],
-      "cardinality": "one"
+      "function": "here"
     },
     "agents.blue.acts.grown.inputs": [
       {
@@ -457,9 +436,11 @@
     "attributes.bionEnergyGain",
     "agents.red.acts.randomWalk",
     "agents.red.acts.nextSite",
+    "agents.red.acts.nextSiteNeighbor",
     "agents.red.acts.step",
     "agents.red.acts.consumeBlue",
     "agents.red.acts.underfootBlue",
+    "agents.red.acts.underfootBlueHere",
     "agents.red.acts.eatenBlue",
     "agents.red.acts.leftBlue",
     "agents.red.acts.keepLeftBlue",
@@ -468,9 +449,11 @@
     "agents.red.acts.cost",
     "agents.orange.acts.randomWalk",
     "agents.orange.acts.nextSite",
+    "agents.orange.acts.nextSiteNeighbor",
     "agents.orange.acts.step",
     "agents.orange.acts.consumeRed",
     "agents.orange.acts.underfootRed",
+    "agents.orange.acts.underfootRedHere",
     "agents.orange.acts.eatenRed",
     "agents.orange.acts.leftRed",
     "agents.orange.acts.keepLeftRed",
@@ -479,9 +462,11 @@
     "agents.orange.acts.cost",
     "agents.blue.acts.randomWalk",
     "agents.blue.acts.nextSite",
+    "agents.blue.acts.nextSiteNeighbor",
     "agents.blue.acts.step",
     "agents.blue.acts.consumeOrange",
     "agents.blue.acts.underfootOrange",
+    "agents.blue.acts.underfootOrangeHere",
     "agents.blue.acts.eatenOrange",
     "agents.blue.acts.leftOrange",
     "agents.blue.acts.keepLeftOrange",

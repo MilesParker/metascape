@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "coordinationGameStep3",
   "extends": "coordinationGameStep2",
   "label": "Coordination Game: Step 3",
@@ -34,6 +34,7 @@
     "agents.player.acts.blueTotal": {
       "kind": "evaluate",
       "selected": "update",
+      "targets": ["redTotal"],
       "function": "mul",
       "inputs": [
         {
@@ -42,12 +43,12 @@
         {
           "attribute": "blueScore"
         }
-      ],
-      "targets": ["redTotal"]
+      ]
     },
     "agents.player.acts.redTotal": {
       "kind": "evaluate",
       "selected": "update",
+      "targets": ["redBetter", "blueBetter"],
       "function": "mul",
       "inputs": [
         {
@@ -56,12 +57,12 @@
         {
           "attribute": "redScore"
         }
-      ],
-      "targets": ["redBetter", "blueBetter"]
+      ]
     },
     "agents.player.acts.redBetter": {
       "kind": "query",
       "selected": "update",
+      "targets": ["replyRed", "levelEither"],
       "function": "greater",
       "inputs": [
         {
@@ -70,12 +71,12 @@
         {
           "evaluate": "blueTotal"
         }
-      ],
-      "targets": ["replyRed", "levelEither"]
+      ]
     },
     "agents.player.acts.blueBetter": {
       "kind": "query",
       "selected": "update",
+      "targets": ["replyBlue", "levelEither"],
       "function": "greater",
       "inputs": [
         {
@@ -84,8 +85,7 @@
         {
           "evaluate": "redTotal"
         }
-      ],
-      "targets": ["replyBlue", "levelEither"]
+      ]
     },
     "agents.player.acts.replyRed": {
       "kind": "set",
@@ -122,6 +122,7 @@
       "kind": "evaluate",
       "description": "The red flags with a 0 added for this partner, and the oldest forgotten. A partner that played red then makes it a 1.",
       "selected": "playRandomNeighbor",
+      "targets": ["keepReds"],
       "function": "shift",
       "inputs": [
         {
@@ -130,22 +131,22 @@
         {
           "literal": 0
         }
-      ],
-      "targets": ["keepReds"]
+      ]
     },
     "agents.player.acts.keepReds": {
       "kind": "set",
       "selected": "playRandomNeighbor",
+      "targets": ["partnerWasRed"],
       "attribute": "player.reds",
       "parameter": {
         "evaluate": "shiftReds"
-      },
-      "targets": ["partnerWasRed"]
+      }
     },
     "agents.player.acts.partnerWasRed": {
       "kind": "query",
       "description": "Passes when the partner played red. It is tested after the flags are shifted, so that the latest partner is the last of the five.",
       "selected": "partner",
+      "targets": ["sawRed"],
       "function": "equal",
       "inputs": [
         {
@@ -154,12 +155,12 @@
         {
           "option": "player.color.red"
         }
-      ],
-      "targets": ["sawRed"]
+      ]
     },
     "agents.player.acts.sawRed": {
       "kind": "evaluate",
       "selected": "playRandomNeighbor",
+      "targets": ["keepSawRed"],
       "function": "setItem",
       "inputs": [
         {
@@ -171,8 +172,7 @@
         {
           "literal": 1
         }
-      ],
-      "targets": ["keepSawRed"]
+      ]
     },
     "agents.player.acts.keepSawRed": {
       "kind": "set",
@@ -186,6 +186,7 @@
       "kind": "evaluate",
       "description": "The blue flags with a 0 added for this partner, and the oldest forgotten. A partner that played blue then makes it a 1.",
       "selected": "playRandomNeighbor",
+      "targets": ["keepBlues"],
       "function": "shift",
       "inputs": [
         {
@@ -194,22 +195,22 @@
         {
           "literal": 0
         }
-      ],
-      "targets": ["keepBlues"]
+      ]
     },
     "agents.player.acts.keepBlues": {
       "kind": "set",
       "selected": "playRandomNeighbor",
+      "targets": ["partnerWasBlue"],
       "attribute": "player.blues",
       "parameter": {
         "evaluate": "shiftBlues"
-      },
-      "targets": ["partnerWasBlue"]
+      }
     },
     "agents.player.acts.partnerWasBlue": {
       "kind": "query",
       "description": "Passes when the partner played blue. It is tested after the flags are shifted, so that the latest partner is the last of the five.",
       "selected": "partner",
+      "targets": ["sawBlue"],
       "function": "equal",
       "inputs": [
         {
@@ -218,12 +219,12 @@
         {
           "option": "player.color.blue"
         }
-      ],
-      "targets": ["sawBlue"]
+      ]
     },
     "agents.player.acts.sawBlue": {
       "kind": "evaluate",
       "selected": "playRandomNeighbor",
+      "targets": ["keepSawBlue"],
       "function": "setItem",
       "inputs": [
         {
@@ -235,8 +236,7 @@
         {
           "literal": 1
         }
-      ],
-      "targets": ["keepSawBlue"]
+      ]
     },
     "agents.player.acts.keepSawBlue": {
       "kind": "set",
@@ -249,13 +249,13 @@
     "agents.player.acts.redSum": {
       "kind": "evaluate",
       "selected": "playRandomNeighbor",
+      "targets": ["keepreds"],
       "function": "sum",
       "inputs": [
         {
           "attribute": "player.reds"
         }
-      ],
-      "targets": ["keepreds"]
+      ]
     },
     "agents.player.acts.keepreds": {
       "kind": "set",
@@ -268,13 +268,13 @@
     "agents.player.acts.blueSum": {
       "kind": "evaluate",
       "selected": "playRandomNeighbor",
+      "targets": ["keepblues"],
       "function": "sum",
       "inputs": [
         {
           "attribute": "player.blues"
         }
-      ],
-      "targets": ["keepblues"]
+      ]
     },
     "agents.player.acts.keepblues": {
       "kind": "set",
@@ -288,11 +288,9 @@
   "replace": {
     "agents.player.acts.update.description": "Revises the colour once enough plays have been made (more than the five a player remembers). The player switches to the colour with the higher expected payoff against the colours of its last five partners (a best reply), choosing at random on a tie or, with the error chance, at random.",
     "agents.player.acts.playRandomNeighbor.description": "Plays one randomly chosen neighbouring player, if there is one. The player scores the red score if both are red, the blue score if both are blue, and nothing otherwise, and remembers its last five scores; its total is their sum. Only the player who is playing scores. It also remembers the colours of its last five partners, as how many were red and how many blue.",
-    "agents.player.acts.partner": {
-      "kind": "select",
-      "agent": "player",
-      "space": "lattice",
-      "selected": "playRandomNeighbor",
+    "agents.player.acts.partnerNeighbor": {
+      "kind": "query",
+      "selected": "partner",
       "targets": [
         "noScore",
         "iAmRed",
@@ -306,14 +304,16 @@
         "redSum",
         "blueSum"
       ],
-      "where": [
-        {
-          "function": "neighbor"
-        }
-      ],
-      "cardinality": "one"
+      "function": "neighbor"
     },
     "agents.player.acts.sensible.targets": ["mistaken", "blueTotal"]
   },
-  "remove": ["agents.player.acts.betterOne", "agents.player.acts.copyColor"]
+  "remove": [
+    "agents.player.acts.betterOne",
+    "agents.player.acts.betterOneNeighbor",
+    "agents.player.acts.betterOneGreater",
+    "agents.player.acts.betterOneMaximize",
+    "agents.player.acts.betterOneFound",
+    "agents.player.acts.copyColor"
+  ]
 }

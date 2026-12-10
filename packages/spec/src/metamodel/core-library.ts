@@ -501,6 +501,68 @@ export const coreLibrary: Library = {
           },
           output: { type: 'boolean' },
         },
+        all: {
+          label: 'All',
+          description:
+            'Causes all agents that meet the other query terms to be included in a selection. Without this query term, a single random agent is picked out of all agents matching the query terms.',
+          output: { type: 'boolean' },
+        },
+        nearest: {
+          label: 'Nearest',
+          description:
+            'Takes the nearest agent (including grid cells) or location to the agent searched from, of those that meet the other query terms. If more than one is the same distance away, one of them is taken at random.',
+          output: { type: 'boolean' },
+        },
+        minimize: {
+          label: 'Minimize',
+          description:
+            'Takes the agent with the lowest value for the specified input, of those that meet the other query terms; one at random of those tied. For example, a select of heat cells with Neighbor, Available and Minimize of heat takes the neighbouring available cell with the lowest heat.',
+          inputs: {
+            value: {
+              type: 'numeric',
+              label: 'Value',
+              description: 'The value we will minimize for.',
+            },
+          },
+          output: { type: 'boolean' },
+        },
+        maximize: {
+          label: 'Maximize',
+          description:
+            'Takes the agent with the highest value for the specified input, of those that meet the other query terms; one at random of those tied.',
+          inputs: {
+            value: {
+              type: 'numeric',
+              label: 'Value',
+              description: 'The value we will maximize for.',
+            },
+          },
+          output: { type: 'boolean' },
+        },
+        draw: {
+          label: 'Draw',
+          description:
+            'Makes a selection a number of draws at random, with replacement, from the agents that meet the other query terms: each draw is any of them, so an agent drawn twice is chosen twice, and flows on to the targets once for each time it is drawn. Nothing is chosen if no agent meets the terms. Not in the original library: added for the social networks of the Retirement model (Axtell and Epstein, 1999), whose members are drawn this way, and for a number of agents that act in a period.',
+          inputs: {
+            count: { type: 'integer', label: 'Count' },
+          },
+          output: { type: 'boolean' },
+        },
+        sample: {
+          label: 'Sample',
+          description:
+            'Makes a selection a number of different agents chosen at random, without replacement, from the agents that meet the other query terms, in the order they are chosen; all of them if there are no more than the number. Not in the original library: the companion of "draw".',
+          inputs: {
+            count: { type: 'integer', label: 'Count' },
+          },
+          output: { type: 'boolean' },
+        },
+        includeSelf: {
+          label: 'Include Self',
+          description:
+            "Specifies whether the agent that we are searching from -- that is, the agent of the selection for this Query Action's selection -- is included in the results of the search.",
+          output: { type: 'boolean' },
+        },
       },
     },
     random: {

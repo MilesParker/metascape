@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "abcDiffusion",
   "label": "Diffusion: ABC Diffusion Model",
   "description": "Norms of behaviour spread through a social or geographic network when agents adopt behaviours by a combination of their inherent payoff and their local popularity (the number of neighbours who have adopted them), subject to some random error (H. Peyton Young, \"Diffusion in Social Networks\", CSED Working Paper #2, The Brookings Institution; the About text gives no year). This implementation is a Java version, in Ascape 5.6.1 (edu.brook.diffusion), of a model first developed in Macintosh-specific Pascal code by Robert Axtell, implemented by Miles Parker. The ABC model (Ascape edu.brook.diffusion.ABCModel and ABCCell): cells on a Moore lattice choose among three actions, and differ in how much each action pays them, by their characteristic (high, medium or low); an action's weight also grows with the share of the eight neighbours taking it (gamma). Each period 25 cells are chosen by repeated random draw, with replacement (the legacy REPEATED_DRAW execution style with 25 agents per iteration), and each decides at once, seeing the actions its neighbours have taken so far (asynchronous updating). The mscape metamodel has no setting for how many agents act in a period (and an act can only cause acts of its own agent type), so here every cell, in a fresh random order each period, decides with probability 25 divided by the number of cells: the number deciding in a period is binomial with the legacy mean of 25, and no cell decides twice in a period, where a cell drawn twice would in the legacy model. The 25 is a parameter, Decisions per period. Departures from the legacy model: the legacy settings are static fields of the cell class, here parameters of the model; the legacy float arithmetic is double here. The matrix of the legacy model, 9 or 18 statics matrixHA to matrixLF, is three vectors here, matrixH, matrixM and matrixL, one item for each action (Studio shows them as a table). The payoffs, weights and neighbour counts of the three actions are vectors with an item for each action, A first, as the legacy arrays are (the action of a cell is a state, and Option Index and Option At turn it into an item's place and back); the colours of the actions are vectors too. The coded port charts the number of cells playing each action in the upper and in the lower half of the lattice, as the legacy collectors do; this model charts the cells playing each action in all, since the mscape metamodel cannot yet count the cells of an action within a half (a count over a qualified subset); the halves can still be seen on the lattice. The legacy cell size and draw-every-N-updates settings are dropped.",
@@ -156,19 +156,20 @@
         "column": {
           "kind": "evaluate",
           "selected": "place",
-          "function": "locationX",
-          "targets": ["row"]
+          "targets": ["row"],
+          "function": "locationX"
         },
         "row": {
           "kind": "evaluate",
           "selected": "place",
-          "function": "locationY",
-          "targets": ["diagonal"]
+          "targets": ["diagonal"],
+          "function": "locationY"
         },
         "diagonal": {
           "kind": "evaluate",
           "description": "x + y.",
           "selected": "place",
+          "targets": ["parity"],
           "function": "add",
           "inputs": [
             {
@@ -177,12 +178,12 @@
             {
               "evaluate": "row"
             }
-          ],
-          "targets": ["parity"]
+          ]
         },
         "parity": {
           "kind": "evaluate",
           "selected": "place",
+          "targets": ["half"],
           "function": "mod",
           "inputs": [
             {
@@ -191,13 +192,13 @@
             {
               "literal": 2
             }
-          ],
-          "targets": ["half"]
+          ]
         },
         "half": {
           "kind": "evaluate",
           "description": "Half the height, rounded down (the legacy integer division).",
           "selected": "place",
+          "targets": ["isOdd"],
           "function": "div",
           "inputs": [
             {
@@ -206,13 +207,13 @@
             {
               "literal": 2
             }
-          ],
-          "targets": ["isOdd"]
+          ]
         },
         "isOdd": {
           "kind": "query",
           "description": "A cell off the even squares: its characteristic depends on the half it is in. The other cells keep the default, medium.",
           "selected": "place",
+          "targets": ["isUpper", "isLower"],
           "function": "equal",
           "inputs": [
             {
@@ -221,12 +222,12 @@
             {
               "literal": 1
             }
-          ],
-          "targets": ["isUpper", "isLower"]
+          ]
         },
         "isUpper": {
           "kind": "query",
           "selected": "place",
+          "targets": ["setHigh"],
           "function": "lesser",
           "inputs": [
             {
@@ -235,8 +236,7 @@
             {
               "evaluate": "half"
             }
-          ],
-          "targets": ["setHigh"]
+          ]
         },
         "setHigh": {
           "kind": "set",
@@ -249,6 +249,7 @@
         "isLower": {
           "kind": "query",
           "selected": "place",
+          "targets": ["setLow"],
           "function": "greaterorEqual",
           "inputs": [
             {
@@ -257,8 +258,7 @@
             {
               "evaluate": "half"
             }
-          ],
-          "targets": ["setLow"]
+          ]
         },
         "setLow": {
           "kind": "set",
@@ -278,6 +278,7 @@
         "isHigh": {
           "kind": "query",
           "selected": "payoffs",
+          "targets": ["giveHigh"],
           "function": "equal",
           "inputs": [
             {
@@ -286,8 +287,7 @@
             {
               "option": "cell.characteristic.high"
             }
-          ],
-          "targets": ["giveHigh"]
+          ]
         },
         "giveHigh": {
           "kind": "set",
@@ -300,6 +300,7 @@
         "isMedium": {
           "kind": "query",
           "selected": "payoffs",
+          "targets": ["giveMedium"],
           "function": "equal",
           "inputs": [
             {
@@ -308,8 +309,7 @@
             {
               "option": "cell.characteristic.medium"
             }
-          ],
-          "targets": ["giveMedium"]
+          ]
         },
         "giveMedium": {
           "kind": "set",
@@ -322,6 +322,7 @@
         "isLow": {
           "kind": "query",
           "selected": "payoffs",
+          "targets": ["giveLow"],
           "function": "equal",
           "inputs": [
             {
@@ -330,8 +331,7 @@
             {
               "option": "cell.characteristic.low"
             }
-          ],
-          "targets": ["giveLow"]
+          ]
         },
         "giveLow": {
           "kind": "set",
@@ -352,30 +352,31 @@
           "kind": "evaluate",
           "description": "The size of each payoff.",
           "selected": "weights",
+          "targets": ["wholes"],
           "function": "abs",
           "inputs": [
             {
               "attribute": "cell.payoff"
             }
-          ],
-          "targets": ["wholes"]
+          ]
         },
         "wholes": {
           "kind": "evaluate",
           "description": "The whole part of each size: 0 below 1.",
           "selected": "weights",
+          "targets": ["counts"],
           "function": "floor",
           "inputs": [
             {
               "evaluate": "sizes"
             }
-          ],
-          "targets": ["counts"]
+          ]
         },
         "counts": {
           "kind": "evaluate",
           "description": "No more than 1 for each: 1 where the payoff counts.",
           "selected": "weights",
+          "targets": ["setWeight"],
           "function": "min",
           "inputs": [
             {
@@ -385,8 +386,7 @@
               "literal": 1,
               "type": "real"
             }
-          ],
-          "targets": ["setWeight"]
+          ]
         },
         "setWeight": {
           "kind": "set",
@@ -407,6 +407,7 @@
           "kind": "evaluate",
           "description": "The number of cells.",
           "selected": "decide",
+          "targets": ["perCell"],
           "function": "mul",
           "inputs": [
             {
@@ -415,13 +416,13 @@
             {
               "attribute": "world.height"
             }
-          ],
-          "targets": ["perCell"]
+          ]
         },
         "perCell": {
           "kind": "evaluate",
           "description": "One over the number of cells, as a real: the whole-number division of two integers would give 0.",
           "selected": "decide",
+          "targets": ["decidingShare"],
           "function": "div",
           "inputs": [
             {
@@ -431,13 +432,13 @@
             {
               "evaluate": "sites"
             }
-          ],
-          "targets": ["decidingShare"]
+          ]
         },
         "decidingShare": {
           "kind": "evaluate",
           "description": "The chance that a cell is among those that decide this period: the decisions per period over the number of cells.",
           "selected": "decide",
+          "targets": ["lot"],
           "function": "mul",
           "inputs": [
             {
@@ -446,20 +447,20 @@
             {
               "evaluate": "perCell"
             }
-          ],
-          "targets": ["lot"]
+          ]
         },
         "lot": {
           "kind": "evaluate",
           "selected": "decide",
-          "function": "randomUnit",
-          "targets": ["isChosen"]
+          "targets": ["isChosen"],
+          "function": "randomUnit"
         },
         "isChosen": {
           "kind": "query",
           "label": "Is chosen",
           "description": "Passes the cells that decide this period.",
           "selected": "decide",
+          "targets": ["clear", "neighbors", "share"],
           "function": "lesser",
           "inputs": [
             {
@@ -468,8 +469,7 @@
             {
               "evaluate": "decidingShare"
             }
-          ],
-          "targets": ["clear", "neighbors", "share"]
+          ]
         },
         "clear": {
           "kind": "set",
@@ -482,34 +482,46 @@
         "neighbors": {
           "kind": "select",
           "selected": "decide",
+          "targets": ["neighborsNeighbor", "neighborsAll"],
           "agent": "cell",
           "space": "world",
-          "description": "Every neighbouring cell (the eight of a Moore neighbourhood); each adds one to the count of the action it plays.",
-          "targets": ["theirs"],
-          "where": [
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "all"
+          "description": "Every neighbouring cell (the eight of a Moore neighbourhood); each adds one to the count of the action it plays."
+        },
+        "neighborsNeighbor": {
+          "kind": "query",
+          "selected": "neighbors",
+          "targets": ["neighborsFound"],
+          "function": "neighbor"
+        },
+        "neighborsAll": {
+          "kind": "query",
+          "selected": "neighbors",
+          "targets": ["neighborsFound"],
+          "function": "all"
+        },
+        "neighborsFound": {
+          "kind": "and",
+          "selected": "neighbors",
+          "targets": ["theirs"]
         },
         "theirs": {
           "kind": "evaluate",
           "description": "The place of the neighbour's action among the actions, A first.",
           "selected": "decide",
+          "targets": ["seen"],
           "function": "optionIndex",
           "inputs": [
             {
               "attribute": "cell.action",
               "selected": "neighbors"
             }
-          ],
-          "targets": ["seen"]
+          ]
         },
         "seen": {
           "kind": "evaluate",
           "description": "How many neighbours counted so far play that action.",
           "selected": "decide",
+          "targets": ["more"],
           "function": "item",
           "inputs": [
             {
@@ -518,24 +530,24 @@
             {
               "evaluate": "theirs"
             }
-          ],
-          "targets": ["more"]
+          ]
         },
         "more": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["bumped"],
           "function": "increment",
           "inputs": [
             {
               "evaluate": "seen"
             }
-          ],
-          "targets": ["bumped"]
+          ]
         },
         "bumped": {
           "kind": "evaluate",
           "description": "The counts with one more for that action.",
           "selected": "decide",
+          "targets": ["setCount"],
           "function": "setItem",
           "inputs": [
             {
@@ -547,8 +559,7 @@
             {
               "evaluate": "more"
             }
-          ],
-          "targets": ["setCount"]
+          ]
         },
         "setCount": {
           "kind": "set",
@@ -562,6 +573,7 @@
           "kind": "evaluate",
           "description": "The share of the eight neighbours playing each action. The term of each action is worked out in the same way, each as the legacy aTerm: e to the power of beta times (its payoff plus gamma times that share), or zero if the action carries no weight.",
           "selected": "decide",
+          "targets": ["pull"],
           "function": "div",
           "inputs": [
             {
@@ -571,12 +583,12 @@
               "literal": 8,
               "type": "real"
             }
-          ],
-          "targets": ["pull"]
+          ]
         },
         "pull": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["total"],
           "function": "mul",
           "inputs": [
             {
@@ -585,12 +597,12 @@
             {
               "evaluate": "share"
             }
-          ],
-          "targets": ["total"]
+          ]
         },
         "total": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["scaled"],
           "function": "add",
           "inputs": [
             {
@@ -599,12 +611,12 @@
             {
               "evaluate": "pull"
             }
-          ],
-          "targets": ["scaled"]
+          ]
         },
         "scaled": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["raw"],
           "function": "mul",
           "inputs": [
             {
@@ -613,24 +625,24 @@
             {
               "evaluate": "total"
             }
-          ],
-          "targets": ["raw"]
+          ]
         },
         "raw": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["term"],
           "function": "exp",
           "inputs": [
             {
               "evaluate": "scaled"
             }
-          ],
-          "targets": ["term"]
+          ]
         },
         "term": {
           "kind": "evaluate",
           "description": "The weight of each action in the draw.",
           "selected": "decide",
+          "targets": ["drawn"],
           "function": "mul",
           "inputs": [
             {
@@ -639,24 +651,24 @@
             {
               "evaluate": "raw"
             }
-          ],
-          "targets": ["drawn"]
+          ]
         },
         "drawn": {
           "kind": "evaluate",
           "description": "The place of the action drawn, in proportion to the weights.",
           "selected": "decide",
+          "targets": ["chosen"],
           "function": "randomWeighted",
           "inputs": [
             {
               "evaluate": "term"
             }
-          ],
-          "targets": ["chosen"]
+          ]
         },
         "chosen": {
           "kind": "evaluate",
           "selected": "decide",
+          "targets": ["setAction"],
           "function": "optionAt",
           "inputs": [
             {
@@ -665,8 +677,7 @@
             {
               "evaluate": "drawn"
             }
-          ],
-          "targets": ["setAction"]
+          ]
         },
         "setAction": {
           "kind": "set",
@@ -692,17 +703,18 @@
               "kind": "evaluate",
               "description": "The place of the cell's action among the actions, A first.",
               "selected": "look",
+              "targets": ["red"],
               "function": "optionIndex",
               "inputs": [
                 {
                   "attribute": "cell.action"
                 }
-              ],
-              "targets": ["red"]
+              ]
             },
             "red": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["green"],
               "function": "item",
               "inputs": [
                 {
@@ -711,12 +723,12 @@
                 {
                   "evaluate": "colourSlot"
                 }
-              ],
-              "targets": ["green"]
+              ]
             },
             "green": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["blue"],
               "function": "item",
               "inputs": [
                 {
@@ -725,12 +737,12 @@
                 {
                   "evaluate": "colourSlot"
                 }
-              ],
-              "targets": ["blue"]
+              ]
             },
             "blue": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["colour"],
               "function": "item",
               "inputs": [
                 {
@@ -739,12 +751,12 @@
                 {
                   "evaluate": "colourSlot"
                 }
-              ],
-              "targets": ["colour"]
+              ]
             },
             "colour": {
               "kind": "evaluate",
               "selected": "look",
+              "targets": ["fill"],
               "function": "colorRGB",
               "inputs": [
                 {
@@ -756,8 +768,7 @@
                 {
                   "evaluate": "blue"
                 }
-              ],
-              "targets": ["fill"]
+              ]
             },
             "fill": {
               "kind": "evaluate",

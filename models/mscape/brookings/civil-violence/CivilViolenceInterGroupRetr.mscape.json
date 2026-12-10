@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "civilViolenceInterGroupRetr",
   "extends": "civilViolenceII",
   "label": "Civil Violence: Model II with Retaliation (CVModelInterGroupRetr)",
@@ -9,52 +9,73 @@
     "agents.citizen.acts.beforeOthersInView": {
       "kind": "select",
       "selected": "decide",
+      "targets": [
+        "beforeOthersInViewWithin",
+        "beforeOthersInViewDifferent",
+        "beforeOthersInViewAll"
+      ],
       "agent": "citizen",
-      "space": "lattice",
-      "where": [
+      "space": "lattice"
+    },
+    "agents.citizen.acts.beforeOthersInViewWithin": {
+      "kind": "query",
+      "selected": "beforeOthersInView",
+      "targets": ["beforeOthersInViewFound"],
+      "function": "within",
+      "inputs": [
         {
-          "function": "within",
-          "inputs": [
-            {
-              "attribute": "citizenVision",
-              "selected": "decide"
-            }
-          ]
+          "attribute": "citizenVision",
+          "selected": "decide"
+        }
+      ]
+    },
+    "agents.citizen.acts.beforeOthersInViewDifferent": {
+      "kind": "query",
+      "selected": "beforeOthersInView",
+      "targets": ["beforeOthersInViewFound"],
+      "function": "different",
+      "inputs": [
+        {
+          "attribute": "citizen.group"
         },
         {
-          "function": "different",
-          "inputs": [
-            {
-              "attribute": "citizen.group"
-            },
-            {
-              "attribute": "citizen.group",
-              "selected": "decide"
-            }
-          ]
+          "attribute": "citizen.group",
+          "selected": "decide"
         }
-      ],
-      "cardinality": "all"
+      ]
+    },
+    "agents.citizen.acts.beforeOthersInViewAll": {
+      "kind": "query",
+      "selected": "beforeOthersInView",
+      "targets": ["beforeOthersInViewFound"],
+      "function": "all"
+    },
+    "agents.citizen.acts.beforeOthersInViewFound": {
+      "kind": "and",
+      "selected": "beforeOthersInView",
+      "targets": ["beforeOthersInViewCount"]
     },
     "agents.citizen.acts.beforeOthersInViewCount": {
       "kind": "evaluate",
       "selected": "beforeOthersInView",
+      "targets": ["halfOthers"],
       "function": "count"
     },
     "agents.citizen.acts.activePlusOneNow": {
       "kind": "evaluate",
       "selected": "decide",
+      "targets": ["beforeOthersInView"],
       "function": "increment",
       "inputs": [
         {
           "evaluate": "activeInViewCount"
         }
-      ],
-      "targets": ["halfOthers"]
+      ]
     },
     "agents.citizen.acts.halfOthers": {
       "kind": "evaluate",
       "selected": "decide",
+      "targets": ["copsInView"],
       "function": "mul",
       "inputs": [
         {
@@ -64,12 +85,12 @@
           "literal": 0.5,
           "type": "real"
         }
-      ],
-      "targets": ["threat"]
+      ]
     },
     "agents.citizen.acts.threat": {
       "kind": "evaluate",
       "selected": "decide",
+      "targets": ["copsPerActive"],
       "function": "add",
       "inputs": [
         {
@@ -78,12 +99,22 @@
         {
           "evaluate": "halfOthers"
         }
-      ],
-      "targets": ["copsPerActive"]
+      ]
     }
   },
   "replace": {
-    "agents.citizen.acts.notInJail.targets": ["activePlusOneNow"],
+    "agents.citizen.acts.copsInViewCount": {
+      "kind": "evaluate",
+      "selected": "copsInView",
+      "targets": ["threat"],
+      "function": "count"
+    },
+    "agents.citizen.acts.activeInViewCount": {
+      "kind": "evaluate",
+      "selected": "activeInView",
+      "targets": ["activePlusOneNow"],
+      "function": "count"
+    },
     "agents.citizen.acts.copsPerActive.inputs": [
       {
         "evaluate": "threat"

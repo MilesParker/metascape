@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "region",
   "label": "Epidemic (AMP): Regional",
   "description": "Several cities, each a bounded grid of individuals running the Epidemic disease model, stand on a periodic regional map. Individuals occasionally migrate to a neighbouring city; one city is chosen at random as the origin of the infection.",
@@ -206,15 +206,15 @@
           "kind": "select",
           "label": "City Location",
           "selected": "setupLocation",
+          "targets": ["cityLocationAvailable"],
           "agent": "regionalLocation",
-          "space": "regionalMap",
+          "space": "regionalMap"
+        },
+        "cityLocationAvailable": {
+          "kind": "query",
+          "selected": "cityLocation",
           "targets": ["moveCity"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "function": "available"
         }
       },
       "styles": {
@@ -237,6 +237,10 @@
               "kind": "query",
               "label": "City Rule: Community Infection Status Identical Infections Observed Query",
               "selected": "cityRule",
+              "targets": [
+                "cityRuleColorYellow",
+                "not_CityRule_CityRuleOrIdentityOutbreakCityQuery__"
+              ],
               "function": "identical",
               "inputs": [
                 {
@@ -245,18 +249,14 @@
                 {
                   "option": "city.communityInfectionStatus.infectionsObserved"
                 }
-              ],
-              "targets": [
-                "cityRuleColorYellow",
-                "not_CityRule_CityRuleOrIdentityOutbreakCityQuery__"
               ]
             },
             "cityRuleColorYellow": {
               "kind": "evaluate",
               "label": "City Rule: Color Yellow()",
               "selected": "cityRule",
-              "function": "colorYellow",
-              "targets": ["cityRuleShapeOval"]
+              "targets": ["cityRuleShapeOval"],
+              "function": "colorYellow"
             },
             "not_CityRule_CityRuleOrIdentityOutbreakCityQuery__": {
               "kind": "not",
@@ -268,15 +268,15 @@
               "kind": "evaluate",
               "label": "City Rule: Color Blue()",
               "selected": "cityRule",
-              "function": "colorBlue",
-              "targets": ["cityRuleShapeOval"]
+              "targets": ["cityRuleShapeOval"],
+              "function": "colorBlue"
             },
             "cityRuleShapeOval": {
               "kind": "evaluate",
               "label": "City Rule: Shape Oval()",
               "selected": "cityRule",
-              "function": "shapeOval",
-              "targets": ["cityRuleGraphicFill"]
+              "targets": ["cityRuleGraphicFill"],
+              "function": "shapeOval"
             },
             "cityRuleGraphicFill": {
               "kind": "evaluate",
@@ -288,6 +288,7 @@
               "kind": "query",
               "label": "City Rule: Community Infection Status Identical Origin City Query",
               "selected": "cityRule",
+              "targets": ["cityRuleColorGray"],
               "function": "identical",
               "inputs": [
                 {
@@ -296,15 +297,14 @@
                 {
                   "option": "city.communityInfectionStatus.originCity"
                 }
-              ],
-              "targets": ["cityRuleColorGray"]
+              ]
             },
             "cityRuleColorGray": {
               "kind": "evaluate",
               "label": "City Rule: Color Gray()",
               "selected": "cityRule",
-              "function": "colorGray",
-              "targets": ["cityRuleShapeOval"]
+              "targets": ["cityRuleShapeOval"],
+              "function": "colorGray"
             }
           }
         }
@@ -383,15 +383,15 @@
               "kind": "select",
               "label": "Individual",
               "selected": "initializeLocation",
+              "targets": ["individualAvailable"],
               "agent": "city.place",
-              "space": "city.map",
+              "space": "city.map"
+            },
+            "individualAvailable": {
+              "kind": "query",
+              "selected": "individual",
               "targets": ["moveIndividual"],
-              "where": [
-                {
-                  "function": "available"
-                }
-              ],
-              "cardinality": "one"
+              "function": "available"
             },
             "moveIndividual": {
               "kind": "move",
@@ -410,18 +410,26 @@
               "kind": "select",
               "label": "Neighboring Location",
               "selected": "movement",
+              "targets": ["neighboringLocationAvailable", "neighboringLocationNeighbor"],
               "agent": "city.place",
-              "space": "city.map",
-              "targets": ["moveIndividualCopy"],
-              "where": [
-                {
-                  "function": "available"
-                },
-                {
-                  "function": "neighbor"
-                }
-              ],
-              "cardinality": "one"
+              "space": "city.map"
+            },
+            "neighboringLocationAvailable": {
+              "kind": "query",
+              "selected": "neighboringLocation",
+              "targets": ["neighboringLocationFound"],
+              "function": "available"
+            },
+            "neighboringLocationNeighbor": {
+              "kind": "query",
+              "selected": "neighboringLocation",
+              "targets": ["neighboringLocationFound"],
+              "function": "neighbor"
+            },
+            "neighboringLocationFound": {
+              "kind": "and",
+              "selected": "neighboringLocation",
+              "targets": ["moveIndividualCopy"]
             },
             "moveIndividualCopy": {
               "kind": "move",
@@ -444,13 +452,14 @@
               "kind": "evaluate",
               "label": "Infection Draw",
               "selected": "initializeState",
-              "function": "randomUnit",
-              "targets": ["initializeStateInfectionDrawLesserInitialInfectionProbabilityQuery"]
+              "targets": ["initializeStateInfectionDrawLesserInitialInfectionProbabilityQuery"],
+              "function": "randomUnit"
             },
             "initializeStateInfectionDrawLesserInitialInfectionProbabilityQuery": {
               "kind": "query",
               "label": "Initialize State: Infection Draw Lesser Initial Infection Probability Query",
               "selected": "initializeState",
+              "targets": ["setStatusToExposed"],
               "function": "lesser",
               "inputs": [
                 {
@@ -459,8 +468,7 @@
                 {
                   "attribute": "initialInfectionProbability"
                 }
-              ],
-              "targets": ["setStatusToExposed"]
+              ]
             },
             "setStatusToExposed": {
               "kind": "set",
@@ -485,6 +493,9 @@
               "kind": "query",
               "label": "Transmit: Status Identical Infectious Query",
               "selected": "transmission",
+              "targets": [
+                "transmission_StatusIdenticalSymptomInfectiousQueryOrTransmitStatusIdenticalInfectiousQuery_"
+              ],
               "function": "identical",
               "inputs": [
                 {
@@ -493,29 +504,27 @@
                 {
                   "option": "city.individual.status.asymptomInfectious"
                 }
-              ],
-              "targets": [
-                "transmission_StatusIdenticalSymptomInfectiousQueryOrTransmitStatusIdenticalInfectiousQuery_"
               ]
             },
             "vulnerable": {
               "kind": "select",
               "label": "Vulnerable",
               "selected": "transmission",
+              "targets": ["vulnerableNeighbor"],
               "agent": "city.individual",
-              "space": "city.map",
+              "space": "city.map"
+            },
+            "vulnerableNeighbor": {
+              "kind": "query",
+              "selected": "vulnerable",
               "targets": ["susceptible"],
-              "where": [
-                {
-                  "function": "neighbor"
-                }
-              ],
-              "cardinality": "one"
+              "function": "neighbor"
             },
             "susceptible": {
               "kind": "query",
               "label": "Susceptible",
               "selected": "vulnerable",
+              "targets": ["transmissionDraw"],
               "function": "identical",
               "inputs": [
                 {
@@ -524,20 +533,20 @@
                 {
                   "option": "city.individual.status.susceptible"
                 }
-              ],
-              "targets": ["transmissionDraw"]
+              ]
             },
             "transmissionDraw": {
               "kind": "evaluate",
               "label": "Transmission Draw",
               "selected": "vulnerable",
-              "function": "randomUnit",
-              "targets": ["transmitted"]
+              "targets": ["transmitted"],
+              "function": "randomUnit"
             },
             "transmitted": {
               "kind": "query",
               "label": "Transmitted",
               "selected": "vulnerable",
+              "targets": ["setStatusToExposedCopy"],
               "function": "lesser",
               "inputs": [
                 {
@@ -546,8 +555,7 @@
                 {
                   "attribute": "city.individual.contactTransmissionProbability"
                 }
-              ],
-              "targets": ["setStatusToExposedCopy"]
+              ]
             },
             "setStatusToExposedCopy": {
               "kind": "set",
@@ -569,6 +577,7 @@
               "kind": "query",
               "label": "Exposure Ends",
               "selected": "progression",
+              "targets": ["exposureEndsNoAsymptomatic", "exposureEndsAsymtomatic"],
               "function": "identical",
               "inputs": [
                 {
@@ -577,13 +586,13 @@
                 {
                   "attribute": "city.individual.exposureEndPeriod"
                 }
-              ],
-              "targets": ["exposureEndsNoAsymptomatic", "exposureEndsAsymtomatic"]
+              ]
             },
             "infectionEnds": {
               "kind": "query",
               "label": "Infection Ends",
               "selected": "progression",
+              "targets": ["mortalityDraw"],
               "function": "identical",
               "inputs": [
                 {
@@ -592,13 +601,13 @@
                 {
                   "attribute": "city.individual.outcomePeriod"
                 }
-              ],
-              "targets": ["mortalityDraw"]
+              ]
             },
             "progressionMortalityDrawLesserCaseMortalityRateQuery": {
               "kind": "query",
               "label": "Progression: Mortality Draw Lesser Case Mortality Rate Query",
               "selected": "progression",
+              "targets": ["setStatusToDead", "survived"],
               "function": "lesser",
               "inputs": [
                 {
@@ -607,15 +616,14 @@
                 {
                   "attribute": "caseMortalityRate"
                 }
-              ],
-              "targets": ["setStatusToDead", "survived"]
+              ]
             },
             "mortalityDraw": {
               "kind": "evaluate",
               "label": "Mortality Draw",
               "selected": "progression",
-              "function": "randomUnit",
-              "targets": ["progressionMortalityDrawLesserCaseMortalityRateQuery"]
+              "targets": ["progressionMortalityDrawLesserCaseMortalityRateQuery"],
+              "function": "randomUnit"
             },
             "setStatusToDead": {
               "kind": "set",
@@ -652,6 +660,7 @@
               "kind": "evaluate",
               "label": "Exposure Length",
               "selected": "exposure",
+              "targets": ["endExposure"],
               "function": "randomInRange",
               "inputs": [
                 {
@@ -660,8 +669,7 @@
                 {
                   "attribute": "maxPeriodExposure"
                 }
-              ],
-              "targets": ["endExposure"]
+              ]
             },
             "setExposureEndPeriodToEndExposure": {
               "kind": "set",
@@ -676,6 +684,7 @@
               "kind": "evaluate",
               "label": "End Exposure",
               "selected": "exposure",
+              "targets": ["setExposureEndPeriodToEndExposure", "asymptomaticLength"],
               "function": "add",
               "inputs": [
                 {
@@ -684,20 +693,20 @@
                 {
                   "evaluate": "exposureLength"
                 }
-              ],
-              "targets": ["setExposureEndPeriodToEndExposure", "asymptomaticLength"]
+              ]
             },
             "exposureNow": {
               "kind": "evaluate",
               "label": "Exposure: Now()",
               "selected": "exposure",
-              "function": "timeNow",
-              "targets": ["exposureLength"]
+              "targets": ["exposureLength"],
+              "function": "timeNow"
             },
             "asymptomaticLength": {
               "kind": "evaluate",
               "label": "Asymptomatic Length",
               "selected": "exposure",
+              "targets": ["endAsymptomatic"],
               "function": "randomInRange",
               "inputs": [
                 {
@@ -706,13 +715,13 @@
                 {
                   "attribute": "maxPeriodAsymptomInfection"
                 }
-              ],
-              "targets": ["endAsymptomatic"]
+              ]
             },
             "endAsymptomatic": {
               "kind": "evaluate",
               "label": "End Asymptomatic",
               "selected": "exposure",
+              "targets": ["setAsymptomaticEndPeriodToEndAsymptomatic", "symptomLength"],
               "function": "add",
               "inputs": [
                 {
@@ -721,8 +730,7 @@
                 {
                   "evaluate": "asymptomaticLength"
                 }
-              ],
-              "targets": ["setAsymptomaticEndPeriodToEndAsymptomatic", "symptomLength"]
+              ]
             },
             "setAsymptomaticEndPeriodToEndAsymptomatic": {
               "kind": "set",
@@ -737,6 +745,7 @@
               "kind": "query",
               "label": "Exposure: Status Identical Exposed Query",
               "selected": "exposure",
+              "targets": ["exposureNow"],
               "function": "identical",
               "inputs": [
                 {
@@ -745,26 +754,26 @@
                 {
                   "option": "city.individual.status.exposed"
                 }
-              ],
-              "targets": ["exposureNow"]
+              ]
             },
             "progressionPeriod": {
               "kind": "evaluate",
               "label": "Progression Period",
               "selected": "progression",
-              "function": "timeNow",
               "targets": [
                 "exposureEnds",
                 "infectionEnds",
                 "noAsymptomaticPeriod",
                 "asymptomaticPeriodExists",
                 "asmytomaticEnds"
-              ]
+              ],
+              "function": "timeNow"
             },
             "symptomLength": {
               "kind": "evaluate",
               "label": "Symptom Length",
               "selected": "exposure",
+              "targets": ["endInfection"],
               "function": "randomInRange",
               "inputs": [
                 {
@@ -773,13 +782,13 @@
                 {
                   "attribute": "maxPeriodSymptomInfection"
                 }
-              ],
-              "targets": ["endInfection"]
+              ]
             },
             "endInfection": {
               "kind": "evaluate",
               "label": "End Infection",
               "selected": "exposure",
+              "targets": ["setOutcomePeriodToEndInfection"],
               "function": "add",
               "inputs": [
                 {
@@ -788,8 +797,7 @@
                 {
                   "evaluate": "symptomLength"
                 }
-              ],
-              "targets": ["setOutcomePeriodToEndInfection"]
+              ]
             },
             "setOutcomePeriodToEndInfection": {
               "kind": "set",
@@ -804,6 +812,10 @@
               "kind": "query",
               "label": "Asymptomatic Period Exists",
               "selected": "progression",
+              "targets": [
+                "exposureEndsAsymtomatic",
+                "progression_AsmytomaticEndsAndAsymptomaticPeriodExists_"
+              ],
               "function": "different",
               "inputs": [
                 {
@@ -812,16 +824,13 @@
                 {
                   "attribute": "city.individual.asymptomaticEndPeriod"
                 }
-              ],
-              "targets": [
-                "exposureEndsAsymtomatic",
-                "progression_AsmytomaticEndsAndAsymptomaticPeriodExists_"
               ]
             },
             "noAsymptomaticPeriod": {
               "kind": "query",
               "label": "No Asymptomatic Period",
               "selected": "progression",
+              "targets": ["exposureEndsNoAsymptomatic"],
               "function": "identical",
               "inputs": [
                 {
@@ -830,8 +839,7 @@
                 {
                   "attribute": "city.individual.asymptomaticEndPeriod"
                 }
-              ],
-              "targets": ["exposureEndsNoAsymptomatic"]
+              ]
             },
             "setStatusToAsymptomInfectious": {
               "kind": "set",
@@ -867,6 +875,7 @@
               "kind": "query",
               "label": "Asmytomatic Ends",
               "selected": "progression",
+              "targets": ["progression_AsmytomaticEndsAndAsymptomaticPeriodExists_"],
               "function": "identical",
               "inputs": [
                 {
@@ -875,8 +884,7 @@
                 {
                   "attribute": "city.individual.asymptomaticEndPeriod"
                 }
-              ],
-              "targets": ["progression_AsmytomaticEndsAndAsymptomaticPeriodExists_"]
+              ]
             },
             "progression_AsmytomaticEndsAndAsymptomaticPeriodExists_": {
               "kind": "and",
@@ -888,16 +896,19 @@
               "kind": "set",
               "label": "Set Status To Symptom Infectious",
               "selected": "progression",
+              "targets": ["setCommunityInfectionStatusToInfectionsObserved"],
               "attribute": "city.individual.status",
               "parameter": {
                 "option": "city.individual.status.symptomInfectious"
-              },
-              "targets": ["setCommunityInfectionStatusToInfectionsObserved"]
+              }
             },
             "transmissionStatusIdenticalSymptomInfectiousQuery": {
               "kind": "query",
               "label": "Transmission: Status Identical Symptom Infectious Query",
               "selected": "transmission",
+              "targets": [
+                "transmission_StatusIdenticalSymptomInfectiousQueryOrTransmitStatusIdenticalInfectiousQuery_"
+              ],
               "function": "identical",
               "inputs": [
                 {
@@ -906,9 +917,6 @@
                 {
                   "option": "city.individual.status.symptomInfectious"
                 }
-              ],
-              "targets": [
-                "transmission_StatusIdenticalSymptomInfectiousQueryOrTransmitStatusIdenticalInfectiousQuery_"
               ]
             },
             "transmission_StatusIdenticalSymptomInfectiousQueryOrTransmitStatusIdenticalInfectiousQuery_": {
@@ -921,6 +929,9 @@
               "kind": "query",
               "label": "Movement: Status Different Dead Query",
               "selected": "movement",
+              "targets": [
+                "movement_StatusDifferentDeadQueryAndStatusDifferentSymptomInfectiousQuery_"
+              ],
               "function": "different",
               "inputs": [
                 {
@@ -929,15 +940,15 @@
                 {
                   "option": "city.individual.status.dead"
                 }
-              ],
-              "targets": [
-                "movement_StatusDifferentDeadQueryAndStatusDifferentSymptomInfectiousQuery_"
               ]
             },
             "movementStatusDifferentSymptomInfectiousQuery": {
               "kind": "query",
               "label": "Movement: Status Different Symptom Infectious Query",
               "selected": "movement",
+              "targets": [
+                "movement_StatusDifferentDeadQueryAndStatusDifferentSymptomInfectiousQuery_"
+              ],
               "function": "different",
               "inputs": [
                 {
@@ -946,15 +957,16 @@
                 {
                   "option": "city.individual.status.symptomInfectious"
                 }
-              ],
-              "targets": [
-                "movement_StatusDifferentDeadQueryAndStatusDifferentSymptomInfectiousQuery_"
               ]
             },
             "movementMovementDrawLesserMovementProbabilityQuery": {
               "kind": "query",
               "label": "Movement: Movement Draw Lesser Movement Probability Query",
               "selected": "movement",
+              "targets": [
+                "movementStatusDifferentDeadQuery",
+                "movementStatusDifferentSymptomInfectiousQuery"
+              ],
               "function": "lesser",
               "inputs": [
                 {
@@ -963,18 +975,14 @@
                 {
                   "attribute": "movementProbability"
                 }
-              ],
-              "targets": [
-                "movementStatusDifferentDeadQuery",
-                "movementStatusDifferentSymptomInfectiousQuery"
               ]
             },
             "movementDraw": {
               "kind": "evaluate",
               "label": "Movement Draw",
               "selected": "movement",
-              "function": "randomUnit",
-              "targets": ["movementMovementDrawLesserMovementProbabilityQuery"]
+              "targets": ["movementMovementDrawLesserMovementProbabilityQuery"],
+              "function": "randomUnit"
             },
             "movement_StatusDifferentDeadQueryAndStatusDifferentSymptomInfectiousQuery_": {
               "kind": "and",
@@ -986,6 +994,7 @@
               "kind": "evaluate",
               "label": "Individual Transmission Rate",
               "selected": "initializeState",
+              "targets": ["setContactTransmissionProbabilityToIndividualTransmissionRate"],
               "function": "randomInRange",
               "inputs": [
                 {
@@ -994,8 +1003,7 @@
                 {
                   "attribute": "maxContactTransmissionProbability"
                 }
-              ],
-              "targets": ["setContactTransmissionProbabilityToIndividualTransmissionRate"]
+              ]
             },
             "setContactTransmissionProbabilityToIndividualTransmissionRate": {
               "kind": "set",
@@ -1017,13 +1025,14 @@
               "kind": "evaluate",
               "label": "Migrate: Random Unit()",
               "selected": "migrate",
-              "function": "randomUnit",
-              "targets": ["migrateMigrateRandomUnitLesserMigrationProbabilityQuery"]
+              "targets": ["migrateMigrateRandomUnitLesserMigrationProbabilityQuery"],
+              "function": "randomUnit"
             },
             "migrateMigrateRandomUnitLesserMigrationProbabilityQuery": {
               "kind": "query",
               "label": "Migrate: Migrate: Random Unit() Lesser Migration Probability Query",
               "selected": "migrate",
+              "targets": ["neighboringCity"],
               "function": "lesser",
               "inputs": [
                 {
@@ -1032,41 +1041,41 @@
                 {
                   "attribute": "migrationProbability"
                 }
-              ],
-              "targets": ["neighboringCity"]
+              ]
             },
             "newLocation": {
               "kind": "select",
               "label": "New Location",
               "selected": "neighboringCity",
+              "targets": ["newLocationAvailable"],
               "agent": "city.place",
-              "space": "city.map",
+              "space": "city.map"
+            },
+            "newLocationAvailable": {
+              "kind": "query",
+              "selected": "newLocation",
               "targets": ["moveCity"],
-              "where": [
-                {
-                  "function": "available"
-                }
-              ],
-              "cardinality": "one"
+              "function": "available"
             },
             "neighboringCity": {
               "kind": "select",
               "label": "Neighboring City",
               "selected": "migrate",
+              "targets": ["neighboringCityNeighbor"],
               "agent": "city",
-              "space": "regionalMap",
+              "space": "regionalMap"
+            },
+            "neighboringCityNeighbor": {
+              "kind": "query",
+              "selected": "neighboringCity",
               "targets": ["newLocation"],
-              "where": [
-                {
-                  "function": "neighbor"
-                }
-              ],
-              "cardinality": "one"
+              "function": "neighbor"
             },
             "initializeStateCommunityInfectionStatusIdenticalOriginCityQuery": {
               "kind": "query",
               "label": "Initialize State: Community Infection Status Identical Origin City Query",
               "selected": "initializeState",
+              "targets": ["infectionDraw"],
               "function": "identical",
               "inputs": [
                 {
@@ -1075,40 +1084,39 @@
                 {
                   "option": "city.communityInfectionStatus.originCity"
                 }
-              ],
-              "targets": ["infectionDraw"]
+              ]
             },
             "initializeStateNotInitialCityAssignedQuery": {
               "kind": "query",
               "label": "Initialize State: Not Initial City Assigned Query",
               "selected": "initializeState",
+              "targets": ["setInitialCityAssignedToTrue"],
               "function": "not",
               "inputs": [
                 {
                   "attribute": "initialCityAssigned"
                 }
-              ],
-              "targets": ["setInitialCityAssignedToTrue"]
+              ]
             },
             "setCommunityInfectionStatusToOriginCity": {
               "kind": "set",
               "label": "Set Community Infection Status To Origin City",
               "selected": "initializeState",
+              "targets": ["initializeStateCommunityInfectionStatusIdenticalOriginCityQuery"],
               "attribute": "city.communityInfectionStatus",
               "parameter": {
                 "option": "city.communityInfectionStatus.originCity"
-              },
-              "targets": ["initializeStateCommunityInfectionStatusIdenticalOriginCityQuery"]
+              }
             },
             "setInitialCityAssignedToTrue": {
               "kind": "set",
               "label": "Set Initial City Assigned To True",
               "selected": "initializeState",
+              "targets": ["setCommunityInfectionStatusToOriginCity"],
               "attribute": "initialCityAssigned",
               "parameter": {
                 "constant": "true"
-              },
-              "targets": ["setCommunityInfectionStatusToOriginCity"]
+              }
             },
             "moveCity": {
               "kind": "move",
@@ -1150,15 +1158,15 @@
                   "kind": "evaluate",
                   "label": "Individual Rule: Color Blue()",
                   "selected": "individualRule",
-                  "function": "colorBlue",
-                  "targets": ["individualRuleShapeOval"]
+                  "targets": ["individualRuleShapeOval"],
+                  "function": "colorBlue"
                 },
                 "individualRuleShapeOval": {
                   "kind": "evaluate",
                   "label": "Individual Rule: Shape Oval()",
                   "selected": "individualRule",
-                  "function": "shapeOval",
-                  "targets": ["individualRuleGraphicFill"]
+                  "targets": ["individualRuleGraphicFill"],
+                  "function": "shapeOval"
                 },
                 "individualRuleGraphicFill": {
                   "kind": "evaluate",
@@ -1170,27 +1178,28 @@
                   "kind": "evaluate",
                   "label": "Individual Rule: Color Yellow()",
                   "selected": "individualRule",
-                  "function": "colorYellow",
-                  "targets": ["individualRuleShapeOval"]
+                  "targets": ["individualRuleShapeOval"],
+                  "function": "colorYellow"
                 },
                 "individualRuleColorOrange": {
                   "kind": "evaluate",
                   "label": "Individual Rule: Color Orange()",
                   "selected": "individualRule",
-                  "function": "colorOrange",
-                  "targets": ["individualRuleShapeOval"]
+                  "targets": ["individualRuleShapeOval"],
+                  "function": "colorOrange"
                 },
                 "individualRuleColorGreen": {
                   "kind": "evaluate",
                   "label": "Individual Rule: Color Green()",
                   "selected": "individualRule",
-                  "function": "colorGreen",
-                  "targets": ["individualRuleShapeOval"]
+                  "targets": ["individualRuleShapeOval"],
+                  "function": "colorGreen"
                 },
                 "individualRuleStatusIdenticalSusceptibleQuery": {
                   "kind": "query",
                   "label": "Individual Rule: Status Identical Susceptible Query",
                   "selected": "individualRule",
+                  "targets": ["individualRuleColorBlue"],
                   "function": "identical",
                   "inputs": [
                     {
@@ -1199,13 +1208,13 @@
                     {
                       "option": "city.individual.status.susceptible"
                     }
-                  ],
-                  "targets": ["individualRuleColorBlue"]
+                  ]
                 },
                 "individualRuleStatusIdenticalExposedQuery": {
                   "kind": "query",
                   "label": "Individual Rule: Status Identical Exposed Query",
                   "selected": "individualRule",
+                  "targets": ["individualRuleColorYellow"],
                   "function": "identical",
                   "inputs": [
                     {
@@ -1214,13 +1223,13 @@
                     {
                       "option": "city.individual.status.exposed"
                     }
-                  ],
-                  "targets": ["individualRuleColorYellow"]
+                  ]
                 },
                 "individualRuleStatusIdenticalInfectiousQuery": {
                   "kind": "query",
                   "label": "Individual Rule: Status Identical Infectious Query",
                   "selected": "individualRule",
+                  "targets": ["individualRuleColorOrange"],
                   "function": "identical",
                   "inputs": [
                     {
@@ -1229,13 +1238,13 @@
                     {
                       "option": "city.individual.status.asymptomInfectious"
                     }
-                  ],
-                  "targets": ["individualRuleColorOrange"]
+                  ]
                 },
                 "individualRuleStatusIdenticalRecoveredQuery": {
                   "kind": "query",
                   "label": "Individual Rule: Status Identical Recovered Query",
                   "selected": "individualRule",
+                  "targets": ["individualRuleColorGreen"],
                   "function": "identical",
                   "inputs": [
                     {
@@ -1244,13 +1253,13 @@
                     {
                       "option": "city.individual.status.recovered"
                     }
-                  ],
-                  "targets": ["individualRuleColorGreen"]
+                  ]
                 },
                 "individualRuleStatusIdenticalDeadQuery": {
                   "kind": "query",
                   "label": "Individual Rule: Status Identical Dead Query",
                   "selected": "individualRule",
+                  "targets": ["individualRuleColorBlack"],
                   "function": "identical",
                   "inputs": [
                     {
@@ -1259,20 +1268,20 @@
                     {
                       "option": "city.individual.status.dead"
                     }
-                  ],
-                  "targets": ["individualRuleColorBlack"]
+                  ]
                 },
                 "individualRuleColorBlack": {
                   "kind": "evaluate",
                   "label": "Individual Rule: Color Black()",
                   "selected": "individualRule",
-                  "function": "colorBlack",
-                  "targets": ["individualRuleShapeOval"]
+                  "targets": ["individualRuleShapeOval"],
+                  "function": "colorBlack"
                 },
                 "individualRuleStatusIdenticalSymptomInfectiousQuery": {
                   "kind": "query",
                   "label": "Individual Rule: Status Identical Symptom Infectious Query",
                   "selected": "individualRule",
+                  "targets": ["individualRuleColorRed"],
                   "function": "identical",
                   "inputs": [
                     {
@@ -1281,15 +1290,14 @@
                     {
                       "option": "city.individual.status.symptomInfectious"
                     }
-                  ],
-                  "targets": ["individualRuleColorRed"]
+                  ]
                 },
                 "individualRuleColorRed": {
                   "kind": "evaluate",
                   "label": "Individual Rule: Color Red()",
                   "selected": "individualRule",
-                  "function": "colorRed",
-                  "targets": ["individualRuleShapeOval"]
+                  "targets": ["individualRuleShapeOval"],
+                  "function": "colorRed"
                 }
               }
             }

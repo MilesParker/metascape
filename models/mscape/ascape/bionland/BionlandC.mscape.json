@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "bionlandC",
   "extends": "bionlandB",
   "label": "Bionland: Step C",
@@ -28,15 +28,15 @@
         "startSite": {
           "kind": "select",
           "selected": "start",
+          "targets": ["startSiteAvailable"],
           "agent": "tile",
-          "space": "territory",
+          "space": "territory"
+        },
+        "startSiteAvailable": {
+          "kind": "query",
+          "selected": "startSite",
           "targets": ["startHere"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "function": "available"
         },
         "startHere": {
           "kind": "move",
@@ -53,15 +53,15 @@
         "nextSite": {
           "kind": "select",
           "selected": "randomWalk",
+          "targets": ["nextSiteNeighbor"],
           "agent": "tile",
-          "space": "territory",
+          "space": "territory"
+        },
+        "nextSiteNeighbor": {
+          "kind": "query",
+          "selected": "nextSite",
           "targets": ["step"],
-          "where": [
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "one"
+          "function": "neighbor"
         },
         "step": {
           "kind": "move",
@@ -82,8 +82,8 @@
             "paint": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "colorRed",
-              "targets": ["fill"]
+              "targets": ["fill"],
+              "function": "colorRed"
             },
             "fill": {
               "kind": "evaluate",
@@ -113,15 +113,15 @@
         "startSite": {
           "kind": "select",
           "selected": "start",
+          "targets": ["startSiteAvailable"],
           "agent": "tile",
-          "space": "territory",
+          "space": "territory"
+        },
+        "startSiteAvailable": {
+          "kind": "query",
+          "selected": "startSite",
           "targets": ["startHere"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "function": "available"
         },
         "startHere": {
           "kind": "move",
@@ -138,15 +138,15 @@
         "nextSite": {
           "kind": "select",
           "selected": "randomWalk",
+          "targets": ["nextSiteNeighbor"],
           "agent": "tile",
-          "space": "territory",
+          "space": "territory"
+        },
+        "nextSiteNeighbor": {
+          "kind": "query",
+          "selected": "nextSite",
           "targets": ["step"],
-          "where": [
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "one"
+          "function": "neighbor"
         },
         "step": {
           "kind": "move",
@@ -167,8 +167,8 @@
             "paint": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "colorOrange",
-              "targets": ["fill"]
+              "targets": ["fill"],
+              "function": "colorOrange"
             },
             "fill": {
               "kind": "evaluate",
@@ -198,15 +198,15 @@
         "startSite": {
           "kind": "select",
           "selected": "start",
+          "targets": ["startSiteAvailable"],
           "agent": "tile",
-          "space": "territory",
+          "space": "territory"
+        },
+        "startSiteAvailable": {
+          "kind": "query",
+          "selected": "startSite",
           "targets": ["startHere"],
-          "where": [
-            {
-              "function": "available"
-            }
-          ],
-          "cardinality": "one"
+          "function": "available"
         },
         "startHere": {
           "kind": "move",
@@ -223,15 +223,15 @@
         "nextSite": {
           "kind": "select",
           "selected": "randomWalk",
+          "targets": ["nextSiteNeighbor"],
           "agent": "tile",
-          "space": "territory",
+          "space": "territory"
+        },
+        "nextSiteNeighbor": {
+          "kind": "query",
+          "selected": "nextSite",
           "targets": ["step"],
-          "where": [
-            {
-              "function": "neighbor"
-            }
-          ],
-          "cardinality": "one"
+          "function": "neighbor"
         },
         "step": {
           "kind": "move",
@@ -252,8 +252,8 @@
             "paint": {
               "kind": "evaluate",
               "selected": "look",
-              "function": "colorBlue",
-              "targets": ["fill"]
+              "targets": ["fill"],
+              "function": "colorBlue"
             },
             "fill": {
               "kind": "evaluate",
@@ -272,6 +272,7 @@
       "kind": "evaluate",
       "description": "The number of sites.",
       "selected": "setUp",
+      "targets": ["filled"],
       "function": "mul",
       "inputs": [
         {
@@ -280,13 +281,13 @@
         {
           "attribute": "territory.height"
         }
-      ],
-      "targets": ["filled"]
+      ]
     },
     "acts.filled": {
       "kind": "evaluate",
       "description": "The sites to fill, at the density.",
       "selected": "setUp",
+      "targets": ["each"],
       "function": "mul",
       "inputs": [
         {
@@ -295,13 +296,13 @@
         {
           "attribute": "initialPopulationDensity"
         }
-      ],
-      "targets": ["each"]
+      ]
     },
     "acts.each": {
       "kind": "evaluate",
       "description": "The size of each species: a third of them, as a whole number.",
       "selected": "setUp",
+      "targets": ["createRed", "createOrange", "createBlue"],
       "function": "div",
       "inputs": [
         {
@@ -311,8 +312,7 @@
           "literal": 3,
           "type": "real"
         }
-      ],
-      "targets": ["createRed", "createOrange", "createBlue"]
+      ]
     },
     "acts.createRed": {
       "kind": "create",

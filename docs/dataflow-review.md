@@ -1,7 +1,7 @@
 # Dataflow in the mscape metamodel: a review
 
 Status: 2026-12-04. A review for the owner, with proposals P1 to P8, decided (see the end) and
-built as schema version 3 (see Built).
+built as schema version 3 (see Built). Partly reversed on 2026-12-09: every act is in a flow again (see the end).
 
 The question: which constructs of the act graph are needed, where the dataflow approach earns its
 place, and whether its claimed advantages are real. The claimed advantages: no explicit loops in
@@ -156,7 +156,7 @@ them, and gives one value. No new form of input is needed:
   `setLikeShare`, on the acting resident, uses `{ evaluate: "likeCount" }`.
 - The checker requires that an aggregate's `selected` is a select, and that its value is used
   outside that selection.
-- Standing on its own (owner, 2026-12-03): an evaluate that acts only name, an aggregate, and a
+- Standing on its own (owner, 2026-12-03; reversed 2026-12-09, see the end): an evaluate that acts only name, an aggregate, and a
   select that only aggregates name are not steps in a flow. They have no edges and are worked out
   where they are named, as evaluates already are. Studio must show them, and let them be built, in
   a place of their own; the act graph today draws only what a rule's edges reach (roadmap).
@@ -294,7 +294,8 @@ built 2026-12-08 (see "Studio, built" below).
 
 Built 2026-12-08 in Studio's design mode, each as specified above.
 
-- **Every act a flow uses** (`design/tab.ts`, `layout.ts`, `relations.ts`). A root's tab shows
+- **Every act a flow uses** (`design/tab.ts`, `layout.ts`, `relations.ts`; replaced on
+  2026-12-09, see the end: every act is in a flow, and every line goes down). A root's tab shows
   the acts its flows reach, by targets and by a select's `else` (an `else` was not drawn
   before), and the acts no flow reaches that they name, transitively. A named act hangs below
   the act that uses it, after that act's flow; its line goes up into that act, with its arrow
@@ -310,7 +311,7 @@ Built 2026-12-08 in Studio's design mode, each as specified above.
   was flow on acts no flow reaches: Emergence of Firms' `ahead` → `aheadRound` → `forward` and
   `behind` → `behindRound` → `backward`, targets between evaluates that `best`'s `where` names.
   Those four targets are removed, and the checker now reports targets on an evaluate no flow
-  reaches.
+  reaches (gone 2026-12-09: those evaluates are references of `best`'s `where`).
 - **Evaluates** show what they work out, and their label first only when they have one. A new
   evaluate's ID is made up from its kind, as for any new act.
 - **A field that uses an unnamed evaluate** shows its expression, two evaluates deep (`…`
@@ -343,7 +344,8 @@ Schema version 3, 2026-12-04, on main. All of the agreed proposals but P2, which
   `minimum`, `maximum` and `any` (P1); `and`, `or`, `not` and `choose` as functions (P4). `sum`
   of a vector adds its items (see "One sum" below).
 - **Checker, interpreter and generated code.** A select or evaluate that no flow reaches stands on
-  its own and is worked out where it is named, and remembered there. An aggregate searches its
+  its own and is worked out where it is named, and remembered there (reversed 2026-12-09: every
+  act is in a flow but the references listed at the end). An aggregate searches its
   select from where it is named. The `where` terms are tested in order. A select's `else` is
   decided from the same search as its flow. `docs/codegen.md` says how the generated code does it.
 - **Upgrade** (`metamodel/upgrade.ts`, `upgrade-values.ts`; `upgradeModel`). Version 2's regions
@@ -504,3 +506,234 @@ Open questions from building it (2026-12-04), each taken the conservative way fo
 10. **Closed (2026-12-08): no model has it**; the importer notes it where it translates one. Was:
     **Two selects split from one can both reach an act that names only the first** (TestMovement's
     `andOrAgent`, in the importer's tests; no catalogue model). The importer notes it.
+
+## Reversed (owner, 2026-12-09): every act is in a flow
+
+Version 3 left evaluates and selects that only other acts name out of every flow ("standing on its
+own", P1, and the checker rule that reports targets on an evaluate no flow reaches). In the act
+graph that hung such acts below the acts using them, with lines going up, so a rule's graph was no
+longer a DAG from its root: Boids' Steer shows Neighbours and Crowding with no line from Steer and a
+second path into each set, and an evaluate has no port, so nothing can be added after one. The owner
+reviewed it on 2026-12-09: the original act design is a DAG, as in AMF, and version 3 strayed from it.
+
+Decided:
+
+- **Every act is reached from its root by flow**, evaluates and selects included, as in AMF. An
+  evaluate is a step: acts that use it (a set assigning it, a query or select using it as a
+  predicate, another evaluate) come after it. The checker requires every act to be reachable from a
+  root, and stops reporting targets on evaluates.
+- **The port under every act adds any kind of act after it.** An act added after an evaluate uses
+  it in its first value field (a set's parameter, a query's or evaluate's input).
+- **Lines go down from the root only.** No line goes up into the act that uses a value.
+- The models are upgraded so that every act a flow used to name is reached by flow again.
+
+Still references, not flow steps, shown as text in the field that names them: an evaluate worked
+out on each candidate of a select's own `where` (Boids' `flockGap` on `flock`), and a derive's value
+(`closestDistance` on `closest`, chosen from `deriveNearest`). Whether these too should follow AMF's
+form (select → evaluate → query; the derive's value as the last evaluate on its path) is open for the
+owner, together with every other departure of version 3 from AMF, listed in the next section.
+
+### Built (2026-12-09)
+
+- **Checker** (`check.ts`). Every act is reached from a root, through targets or a select's
+  `else`, or is one of the two references below; anything else is an error that names the act
+  using it ("No flow reaches this evaluate, which `x` uses"). The rule that reported targets on an
+  evaluate no flow reaches is gone. A new check follows flow and references together: an act
+  must come after what it names, so a value named downstream of where it is worked out, or a loop
+  through names, is reported with its path.
+- **References** (`referencesOf` in `flow-graph.ts`). What stays a reference: the acts a select's
+  own `where` and `by` name, worked out on each candidate (transitively, while their selection
+  leads back to the select), and what a derive's `value` names, transitively. These are drawn in
+  no flow and shown as text in the field that names them.
+- **Gathering** (`gather` in `flow-graph.ts`; the interpreter and the generated code). A select
+  whose flow, through evaluates only, ends in aggregates over it gathers: the evaluates between
+  are worked out on each member inside the aggregate, the aggregates are worked out once, and
+  their targets go on with the agent that made the select. Boids' Crowding is one: Crowding →
+  the gap to each one → … → Separation, the sum, → the rest of Steer on the boid. The checker
+  allows only evaluates between a gathering select and its aggregates, no `else`, and nothing
+  entering that stretch from outside it.
+- **Upgrade** (`upgrade-flows.ts`, `flowEveryAct`; `models/scripts/upgrade-flows.ts`). Each act no
+  flow reached goes just before the first act in flow order that names it, in the order its values
+  are worked out, as one chain; a select's chain is the select, the acts worked out on each
+  member, then its aggregates. Where the act using it has several sources, the chain goes after
+  the act they all come through, and the upgrade notes it (no model needed that). The importer
+  runs the same step. Every mscape model was upgraded: 159 new flow edges in 24 files, and the
+  examples written in TypeScript by hand.
+- **Runs.** Every model, interpreted and generated, seeds 1 and 2, 25 periods, runs as it did
+  before (all 102).
+- **Studio** (`design/tab.ts`, `layout.ts`, `ActGraph.tsx`, `edit-ui.tsx`). A tab draws its root's
+  flows only, every line going down. Every act but a derive has a port, evaluates included; an act
+  added after an evaluate uses it in its first value field (after an aggregate, the new act is on
+  the agent that made the select). A field's picker has New › Evaluate, which puts an evaluate
+  into the flow just before the act and uses it there (in a derive's value, outside any flow).
+  Checked in Studio on Boids' Steer: one DAG from Steer through Crowding and Neighbours down to
+  the sets of next heading and next velocity; a Set added after Angle(Wanted) sets Heading from
+  it; New › Evaluate on Minimum's second input puts `Maximum speed + 0` into the flow above it.
+
+**Queries back (owner, 2026-12-09).** P3's `where` is taken back: the conditions that describe a
+select's set are query acts after the select again, as in AMF, and the choice is made where the
+flow leaves them. Logic acts (`and`, `or`, `not`, P8) join queries there again. The owner had
+agreed P3 as written on 2026-12-03; seen in the models, it is an approach of its own rather than
+AMF's. The rest of the select goes back to AMF's form too (owner, same day): cardinality and which one
+is taken (`all`, `nearest`, `minimize`, `maximize`, draws) are query functions again, an empty set
+is a `none` after the queries, and `includeSelf` goes back to whatever AMF used for it. The select
+is AMF's `ASelect` again. This settles departures 4, 5, 11 and 12 below.
+Gathering (2) is kept as built (owner, 2026-12-09).
+
+**Derives back to AMF's form (owner, 2026-12-09).** No act stands outside a flow, a derive's
+included: a derive's acts are its flow, and its value is the result of the last evaluate that flow
+reaches, as AMF's generator returns it. The `value` field goes. A derive whose flow has gates ends
+on more than one evaluate, and gives the one its flow reaches, as in AMF, so its `choose` goes back
+to gates (departure 13). The reversal note above wrongly kept a derive's value as a reference; that
+exception was in the brief, not the owner's decision. This settles departures 7 and 13.
+
+**Built for the rulings (2026-12-09).** Schema version 4.
+
+- **Selects** (`types.ts`, `schema.ts`). A select has its agent and space and nothing else. The
+  queries after it describe its set, as AMF's `ASelect` and its queries: spatial functions,
+  conditions, and the query functions `all`, `nearest`, `minimize`, `maximize`, `draw`, `sample`
+  and `includeSelf` (`core-library.ts`, implementation kind `take`). Several queries meet in an
+  `and`; an empty set goes to a `not` after them (P8's names: `none` is `not`, `all` is `and`).
+  What is worked out on each candidate is an evaluate in the flow before the query that reads it
+  (Ascape Boids' `flockGap` → `flockGreater`; Prisoner's Dilemma 2D GA's `distance` → `biased` →
+  `opponentMinimize`).
+- **Derives.** A derive has targets; its value is the last evaluate its flow reaches. `value` is
+  gone. Sugarscape's `mrsOf`, the one gated derive, has version 2's gates again (`noSugarHeld`,
+  `someSugarHeld`, `spiceBelowZero`, `lowSpice`, `enoughOfBoth`), and `choose` stays a library
+  function.
+- **The region rule** (`flow-graph.ts`, `FlowRegion`), from `inferascape.ext`, `infer.ext` and
+  `ScapeAspect.xpt`, checked against version 2's `regions`: a select's region is the queries
+  reached from it through queries, a condition (a query that is not spatial) only when it comes
+  straight from the select (`conditionForState`); a logic act fed only by the region is in it; the
+  flow leaves the region with the agents taken; a `not` fed only by spatial and take queries (or
+  their `and`) is where it goes when nothing is found (`ANone` in `EndBlock`). With no `nearest`,
+  `all` or `minimize`/`maximize`, one is taken at random (`findMethod`). The points the generators
+  leave open are below.
+- **One compiled form** (`compile.ts`, `compileActs`). The interpreter and the code generator run
+  the acts compiled: each region made into the select's test, count and choice as version 3 had
+  them, a derive's flow into its value. So nothing about how a model runs changed.
+- **Checker** (`check.ts`). `referencesOf` and its exceptions are gone. Every act must be reached
+  from a root act by targets; the check that follows flows and the values they name together
+  finds no loop in any model. The rest is checked on the compiled acts, and reported at the
+  query or act it came from.
+- **Upgrade** (`upgrade-v4.ts`; `models/scripts/upgrade-v4.ts`). All 102 models: each select's
+  terms became queries in their order, then its take queries, joined by an `and` (`…Found`), with
+  a `not` (`…Nothing`) for its else; what a term worked out on each candidate became a chain from
+  the select to the query that reads it; a derive's value became the end of a chain from the
+  derive. The importer goes on from version 3 to 4 in the same way.
+- **Runs.** Every model, interpreted and generated, seeds 1 and 2, 25 periods, runs as before
+  (all 102). No model changed.
+- **Studio.** Queries are blocks again; the choice is marked on the line where the flow leaves
+  them (`docs/model-editor.md`, "Queries back").
+
+**Where the generators leave the rule open.** All seven accepted as built (owner, 2026-12-09),
+including one select for each place a region is left (6) and `toward` and `away` on the move act (7).
+
+1. **A condition after a candidate's evaluate.** The generators count a condition as part of the
+   search only when it is a target of the select itself (`conditionForState`), and compute the
+   evaluates it reads inside the test (`Conditional` with `InnerEvaluation`). The ruling puts the
+   evaluate in the flow first (select → evaluate → query), which no rule of the generators covers:
+   read literally, such a query is a test after the choice. Built: a condition fed only by the
+   select or by evaluates on its candidates is part of the search. Models: Bionland Q and S, Boids,
+   Emergence of Firms, Epidemic, Sugarscape II-6, Spice II-1 and II-2, IV-1 and IV-a to IV-i.
+2. **A `minimize` or `maximize` of a candidate's evaluate.** The same question for a take query
+   (`minimize(biased)`). Built the same way. Models: Emergence of Firms, the eight Prisoner's
+   Dilemma 2D GA models, Sugarscape II-8, Spice II-1 and II-2, IV-1 and IV-a to IV-i.
+3. **A query after the choice.** A condition fed by a spatial query rather than the select is,
+   by the generators' rule, a test on the agent taken, not part of the search: Epidemic's
+   `susceptible` after `neighbor` (one neighbour is met, then tested), as in `model-editor.md`'s
+   example. Version 2 read it the same. 40 queries in 24 models (the Prisoner's Dilemma and
+   Coordination Game partners, the Classes models' `isLow`/`isMedium`/`isHigh`, Heatbugs,
+   Sugarscape, Wolf Sheep, the four Epidemic models).
+4. **The order of the tests.** The generators order spatial functions by `queryOrder`; they say
+   nothing of the order of conditions. Built: in the order the queries are written. It matters
+   only where a condition draws a random number.
+5. **A gated derive's last case.** `Java.xpt` returns from each gated evaluate in turn; if no gate
+   passes, the method returns nothing. Built: the gates are tested in flow order and the last
+   evaluate is the value when none before it passed, without testing its own gates. `mrsOf`'s
+   gates cover every case, so it makes no difference there.
+6. **A region left at more than one place** (departure 10, not ruled). AMF lets each exit make
+   its own choice. Kept as built: one select for each place (`everyCitizenAlso`,
+   `neighborsAlso`); the checker refuses a region left at more than one place.
+7. **`toward` and `away`** are still the move act's `step`, not query functions; the rulings did
+   not mention them.
+
+## Departures from AMF, for the owner
+
+Every place where version 3, with the change above, differs from how AMF's acts are designed.
+Departures 4, 5, 7, 9 (`all` as a query function), 11, 12 and 13 were built back to AMF's form on
+2026-12-09, in schema version 4 ("Built for the rulings" above).
+All are decided, as marked; see the owner's rulings of 2026-12-09 above. "AMF" is the MetaABM metamodel
+and its Xpand generators (`legacy/amp`), and version 2, which followed it.
+
+**From the proposals**
+
+1. **Aggregates** _Decided (owner, 2026-12-03, P1; confirmed 2026-12-09)._ (P1). AMF: an accumulator, a select of every agent whose flow adds one or a value
+   to an attribute outside it, after a set that clears that attribute to zero. Now: an evaluate of
+   `count`, `sum`, `mean`, `minimum`, `maximum` or `any` whose `selected` is the select. The
+   clearing set and the adding set are gone.
+2. **Gathering** _Kept as built (owner, 2026-12-09)._ (new, 2026-12-09, from P1). AMF: every act after a select of all runs once for
+   each member. Now: a select whose flow reaches only evaluates and then aggregates over it does
+   not run its flow per member; the aggregates gather the members, and what follows an aggregate
+   runs once, on the agent that made the select. Without this, putting aggregates back into flow
+   would make everything after them run once per member.
+3. **Evaluates without IDs on screen** _Decided (owner, 2026-12-03, P2)._ (P2). AMF: an evaluate shows its name. Now: the file is the
+   same, and Studio shows the expression, and the label only when there is one.
+4. **A select holds its set** _Decided (owner, 2026-12-03, P3; choice and cardinality separate, 2026-12-08)._ (P3). AMF: a select followed by query acts, spatial (`neighbor`,
+   `here`, …) and conditions, with `all`, `nearest`, `minimize`, `maximize` and the rest as query
+   functions saying which agents are taken, and a `none` act for an empty set. Now: the select's
+   `where`, `cardinality`, `by`, `else` and `includeSelf` fields. Nothing keeps every tie: a
+   select of one with a tie takes one at random.
+5. **Conditions on candidates are references** _Settled: queries back (owner, 2026-12-09)._ (P3, and the reversal's first exception). AMF: a
+   condition on the candidates is a query act in the select's flow, and an evaluate it reads is a
+   step before it. Now: a `where` term names an evaluate worked out on each candidate (Boids'
+   `flockGap` on `flock`; Emergence of Firms' `ahead` → `aheadRound` → `forward`), outside any
+   flow. In Studio a `where` term is text, not edited by a picker. AMF's form would be the
+   select, then the evaluate, then the query.
+6. **Conditions as values** _Decided (owner, 2026-12-03, P4)._ (P4). AMF: a value that depends on a condition is two gated sets
+   (Life's `setOn` and `setOff`). Now: `and`, `or`, `not` and `choose` as library functions,
+   alongside the gates.
+7. **A derive states its value** _Settled: the last evaluate (owner, 2026-12-09)._ (P6, and the reversal's second exception). AMF: the derive's value
+   is the last evaluate on its path, and its path is a flow (`Java.xpt` returns that evaluate,
+   the one with no targets). Now: `value` on the derive, and what
+   it names is worked out outside any flow; a derive has no port. AMF's form would be the derive's
+   flow down to its last evaluate.
+8. **Groups, IDs and functions** _Decided (owner, 2026-12-03, P7)._ (P7). AMF: acts in groups (in the models, only each owner's root
+   group); IDs qualified by their group (`moves.step`); four kinds of library function. Now: no
+   groups, plain IDs within the owner, one kind of function with an output type and an optional
+   symbol.
+9. **Logic acts** _Decided (owner, 2026-12-03, P8)._ (P8). AMF: `AAll`, `AAny`, `ANone`, and `all` and `not` also as query functions.
+   Now: the acts are `and`, `or` and `not`; `not` takes one input (Life's `dies` became `not` of
+   `lives`); an `all` with one input is dropped; `all` only says how many a select takes, as its
+   cardinality.
+
+**From the upgrade from version 2**
+
+10. **`…Also` selects.** _Follows from P3 (owner, 2026-12-03)._ AMF: one select whose set is taken from in more than one place, each with
+    its own choice. Now: one select for each place (Civil Violence II's `everyCitizenAlso`, AB
+    Diffusion's `neighborsAlso`).
+11. **`…Else` selects.** _Decided (owner, 2026-12-08: one search)._ AMF: a `none` after a select's queries, deciding from the same search.
+    Now: where that else searched with other tests, a select of its own (Sugarscape's `roomHere`
+    and `placeHere`).
+12. **Logic of `where` terms as evaluates.** _Follows from P3 and P4 (owner, 2026-12-03)._ AMF: queries combined by `all`, `any` and `none` acts
+    in the select's flow. Now: an evaluate of `and`, `or` or `not` named by the `where`.
+13. **Gated derives as `choose`.** _Follows from P4 and P6 (owner, 2026-12-03)._ AMF: a derive whose flow had gates leading to different
+    evaluates. Now: its `value` is a `choose`.
+14. **Scratch counts dropped.** _Decided (owner, 2026-12-08: clean up everything that can be)._ AMF: an attribute set from an accumulator and read later in the
+    same flow (Schelling's `likeSeen`, Boids' `sumVx`). Now: what read it reads the aggregate.
+15. **Every tie** _Decided (owner, 2026-12-08: the richest is the maximum of sugar)._ (Sugarscape II-4). AMF: the richest select took every agent tied for most sugar.
+    Now: a select of every sexual agent and the aggregate `mostSugar`, the `maximum` of their
+    sugar.
+
+**From putting every act in a flow (2026-12-09)**
+
+16. **Chains, not branches.** _Kept: as in AMF, a join is either source (owner, 2026-12-09)._ The upgrade puts what a flow used to name into one chain before its
+    first user, in the order its values are worked out. Where two values do not depend on each
+    other, the chain still orders them, so some edges carry only order: in Boids' Steer,
+    `toNeighbour` → `alignment`, though `alignment` does not use `toNeighbour`. AMF lets the
+    modeller branch such steps side by side and join them; a modeller can still do that, but the
+    upgrade does not.
+17. **Edges past what they name.** _Kept: as in AMF (owner, 2026-12-09)._ In a chain, an act's flow passes acts it does not name, and an
+    act names values worked out several steps above it. The checker allows any value upstream in
+    the flow. AMF's Java generator (`Java.xpt`, `Evaluation`) does the same: an evaluate is a local
+    variable in its flow's block, read by anything after it there.

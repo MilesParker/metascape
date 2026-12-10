@@ -171,6 +171,18 @@ export type SpatialTerm =
   | 'withinExtents'
   | 'displacement';
 
+/** The queries of a select's region that say which agents of its set are taken. */
+export const TAKE_FUNCTIONS = [
+  'all',
+  'nearest',
+  'minimize',
+  'maximize',
+  'draw',
+  'sample',
+  'includeSelf',
+] as const;
+export type TakeFunction = (typeof TAKE_FUNCTIONS)[number];
+
 /** The rows an aggregate reduces: for each agent the selection takes, its inputs worked out on it. */
 export type AggregateRows = readonly (readonly Argument[])[];
 
@@ -189,6 +201,13 @@ export type FunctionImplementation =
       readonly ofVector2D?: FunctionImplementation | undefined;
     }
   | { readonly kind: 'spatial'; readonly term: SpatialTerm }
+  /**
+   * A query of a select's region that says which agents of the set are taken
+   * (`all`, `nearest`, `minimize`, `maximize`, `draw`, `sample`), or that the
+   * agent searched from may be among them (`includeSelf`). Not called: the
+   * select's compiled fields say it (`compileActs`).
+   */
+  | { readonly kind: 'take'; readonly take: TakeFunction }
   | {
       readonly kind: 'aggregate';
       /** One value from the rows; of no rows, a fixed answer (the mean of nothing is 0). */
@@ -427,6 +446,7 @@ const arithmetic = (
 });
 
 const spatial = (term: SpatialTerm): FunctionImplementation => ({ kind: 'spatial', term });
+const take = (which: TakeFunction): FunctionImplementation => ({ kind: 'take', take: which });
 
 const aggregate = (
   reduce: (rows: AggregateRows) => Datum,
@@ -693,6 +713,15 @@ export const coreFunctions: Readonly<Record<string, FunctionImplementation>> = {
   location2D: spatial('location2D'),
   withinExtents: spatial('withinExtents'),
   displacement: spatial('displacement'),
+
+  // The queries of a select's region that say which agents are taken.
+  all: take('all'),
+  nearest: take('nearest'),
+  minimize: take('minimize'),
+  maximize: take('maximize'),
+  draw: take('draw'),
+  sample: take('sample'),
+  includeSelf: take('includeSelf'),
 
   // Random functions, as Ascape's `RandomFunctions`.
   randomInRange: {

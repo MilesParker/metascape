@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "norms",
   "label": "Norms",
   "description": "A ring of agents, each holding a binary norm (such as driving on the left or the right) and a sampling radius. Agents adopt the majority norm within their radius and adjust the radius incrementally, so that the radius evolves with the stability of the norm.",
@@ -204,71 +204,111 @@
           "kind": "perform",
           "space": "ring",
           "description": "The share of the agents within the sample radius (the agent itself included) that hold norm 1, as the sample average. Distance is along the ring, and a radius that reaches halfway round takes in every agent.",
-          "targets": ["share"]
+          "targets": ["holdsOne"]
         },
         "inRange": {
           "kind": "select",
           "agent": "normCell",
           "space": "ring",
           "selected": "sample",
-          "where": [
+          "targets": ["inRangeWithin", "inRangeAll", "inRangeIncludeSelf"]
+        },
+        "inRangeWithin": {
+          "kind": "query",
+          "selected": "inRange",
+          "targets": ["inRangeFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "normCell.sampleRadius",
-                  "selected": "sample"
-                }
-              ]
+              "attribute": "normCell.sampleRadius",
+              "selected": "sample"
             }
-          ],
-          "cardinality": "all",
-          "includeSelf": true
+          ]
+        },
+        "inRangeAll": {
+          "kind": "query",
+          "selected": "inRange",
+          "targets": ["inRangeFound"],
+          "function": "all"
+        },
+        "inRangeIncludeSelf": {
+          "kind": "query",
+          "selected": "inRange",
+          "targets": ["inRangeFound"],
+          "function": "includeSelf"
+        },
+        "inRangeFound": {
+          "kind": "and",
+          "selected": "inRange",
+          "targets": ["inRangeCount"]
         },
         "holdsOne": {
           "kind": "select",
           "agent": "normCell",
           "space": "ring",
           "selected": "sample",
-          "where": [
+          "targets": ["holdsOneWithin", "holdsOneEqual", "holdsOneAll", "holdsOneIncludeSelf"]
+        },
+        "holdsOneWithin": {
+          "kind": "query",
+          "selected": "holdsOne",
+          "targets": ["holdsOneFound"],
+          "function": "within",
+          "inputs": [
             {
-              "function": "within",
-              "inputs": [
-                {
-                  "attribute": "normCell.sampleRadius",
-                  "selected": "sample"
-                }
-              ]
+              "attribute": "normCell.sampleRadius",
+              "selected": "sample"
+            }
+          ]
+        },
+        "holdsOneEqual": {
+          "kind": "query",
+          "selected": "holdsOne",
+          "targets": ["holdsOneFound"],
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "normCell.strategy"
             },
             {
-              "function": "equal",
-              "inputs": [
-                {
-                  "attribute": "normCell.strategy"
-                },
-                {
-                  "option": "normCell.strategy.norm1"
-                }
-              ]
+              "option": "normCell.strategy.norm1"
             }
-          ],
-          "cardinality": "all",
-          "includeSelf": true
+          ]
+        },
+        "holdsOneAll": {
+          "kind": "query",
+          "selected": "holdsOne",
+          "targets": ["holdsOneFound"],
+          "function": "all"
+        },
+        "holdsOneIncludeSelf": {
+          "kind": "query",
+          "selected": "holdsOne",
+          "targets": ["holdsOneFound"],
+          "function": "includeSelf"
+        },
+        "holdsOneFound": {
+          "kind": "and",
+          "selected": "holdsOne",
+          "targets": ["holdsOneCount"]
         },
         "inRangeCount": {
           "kind": "evaluate",
           "selected": "inRange",
+          "targets": ["share"],
           "function": "count"
         },
         "holdsOneCount": {
           "kind": "evaluate",
           "selected": "holdsOne",
+          "targets": ["onesReal"],
           "function": "count"
         },
         "onesReal": {
           "kind": "evaluate",
           "description": "The count holding norm 1 as a real number, so that the share is not truncated.",
           "selected": "sample",
+          "targets": ["inRange"],
           "function": "mul",
           "inputs": [
             {
@@ -534,27 +574,28 @@
         "sampleNew": {
           "kind": "set",
           "selected": "update",
+          "targets": ["sampleAtNew"],
           "attribute": "normCell.sampleRadius",
           "parameter": {
             "attribute": "normCell.radius"
-          },
-          "targets": ["sampleAtNew"]
+          }
         },
         "sampleAtNew": {
           "kind": "cause",
           "selected": "update",
-          "result": "sample",
-          "targets": ["roll"]
+          "targets": ["roll"],
+          "result": "sample"
         },
         "roll": {
           "kind": "evaluate",
           "selected": "update",
-          "function": "randomUnit",
-          "targets": ["listens"]
+          "targets": ["listens"],
+          "function": "randomUnit"
         },
         "listens": {
           "kind": "query",
           "selected": "update",
+          "targets": ["minority", "noisy"],
           "function": "greater",
           "inputs": [
             {
@@ -563,12 +604,12 @@
             {
               "attribute": "ambientNoise"
             }
-          ],
-          "targets": ["minority", "noisy"]
+          ]
         },
         "minority": {
           "kind": "query",
           "selected": "update",
+          "targets": ["takeZero", "majority"],
           "function": "lesser",
           "inputs": [
             {
@@ -578,8 +619,7 @@
               "literal": 0.5,
               "type": "real"
             }
-          ],
-          "targets": ["takeZero", "majority"]
+          ]
         },
         "takeZero": {
           "kind": "set",
@@ -610,19 +650,19 @@
         "noiseToss": {
           "kind": "evaluate",
           "selected": "update",
-          "function": "randomIs",
-          "targets": ["noiseOne"]
+          "targets": ["noiseOne"],
+          "function": "randomIs"
         },
         "noiseOne": {
           "kind": "query",
           "selected": "update",
+          "targets": ["noiseTakesOne", "noiseZero"],
           "function": "identity",
           "inputs": [
             {
               "evaluate": "noiseToss"
             }
-          ],
-          "targets": ["noiseTakesOne", "noiseZero"]
+          ]
         },
         "noiseTakesOne": {
           "kind": "set",

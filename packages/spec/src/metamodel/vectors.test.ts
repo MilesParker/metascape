@@ -185,7 +185,7 @@ describe('vector attributes', () => {
       };
       sizedModel.acts = {
         ...sizedModel.acts,
-        derive: { kind: 'derive', attribute: 'twice', value: { evaluate: 'double' } },
+        derive: { kind: 'derive', attribute: 'twice', targets: ['double'] },
         double: {
           kind: 'evaluate',
           selected: 'derive',

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "id": "sugarscapeIV1",
   "extends": "sugarscapeSpiceII2",
   "label": "Sugarscape IV-1: Sugar and spice, no trade",
@@ -9,18 +9,19 @@
       "kind": "evaluate",
       "description": "The cell's spice plus one.",
       "selected": "growBack",
+      "targets": ["notMoreSpice"],
       "function": "increment",
       "inputs": [
         {
           "attribute": "spiceCell.spice"
         }
-      ],
-      "targets": ["notMoreSpice"]
+      ]
     },
     "agents.spiceCell.acts.notMoreSpice": {
       "kind": "evaluate",
       "description": "That spice, but not more than the spice capacity.",
       "selected": "growBack",
+      "targets": ["spiceGrown"],
       "function": "min",
       "inputs": [
         {
@@ -29,8 +30,7 @@
         {
           "attribute": "spiceCell.spiceCapacity"
         }
-      ],
-      "targets": ["spiceGrown"]
+      ]
     },
     "agents.spiceCell.acts.spiceGrown": {
       "kind": "set",
@@ -62,15 +62,9 @@
         "kind": "select",
         "description": "A free spice cell chosen at random, the same distribution as Ascape's findRandomUnoccupiedCell.",
         "selected": "initialize",
+        "targets": ["findHomeAvailable"],
         "agent": "spiceCell",
-        "space": "lattice",
-        "targets": ["settle"],
-        "where": [
-          {
-            "function": "available"
-          }
-        ],
-        "cardinality": "one"
+        "space": "lattice"
       },
       "setVision": {
         "kind": "set",
@@ -85,6 +79,7 @@
         "kind": "evaluate",
         "description": "Draws the sugar metabolism from 1 to 3: GAS_SpiceBase.initialize sets these bounds at every run (they were 1 and 4), so they are not parameters of the spice models.",
         "selected": "initialize",
+        "targets": ["setMetabolism"],
         "function": "randomInRange",
         "inputs": [
           {
@@ -93,13 +88,13 @@
           {
             "literal": 3
           }
-        ],
-        "targets": ["setMetabolism"]
+        ]
       },
       "drawSugar": {
         "kind": "evaluate",
         "description": "Draws the initial sugar between the minimum initial sugar and 30. The maximum stays 30: the spice models' 'max initial sugar' sets the maximum initial spice (a misnamed setter in GAS_SpiceBase, kept).",
         "selected": "initialize",
+        "targets": ["setSugar"],
         "function": "randomInRange",
         "inputs": [
           {
@@ -108,8 +103,7 @@
           {
             "literal": 30
           }
-        ],
-        "targets": ["setSugar"]
+        ]
       },
       "movement": {
         "kind": "rule",
@@ -127,19 +121,14 @@
         "kind": "select",
         "description": "The cell the agent stands on.",
         "selected": "harvest",
+        "targets": ["underfootHere"],
         "agent": "spiceCell",
-        "space": "lattice",
-        "targets": ["gather"],
-        "where": [
-          {
-            "function": "here"
-          }
-        ],
-        "cardinality": "one"
+        "space": "lattice"
       },
       "gather": {
         "kind": "evaluate",
         "selected": "harvest",
+        "targets": ["keep"],
         "function": "add",
         "inputs": [
           {
@@ -149,18 +138,17 @@
             "attribute": "spiceCell.sugar",
             "selected": "underfoot"
           }
-        ],
-        "targets": ["keep"]
+        ]
       },
       "eaten": {
         "kind": "set",
         "description": "Empties the cell of sugar.",
         "selected": "underfoot",
+        "targets": ["gatherSpice"],
         "attribute": "spiceCell.sugar",
         "parameter": {
           "literal": 0
-        },
-        "targets": ["gatherSpice"]
+        }
       },
       "metabolism": {
         "kind": "rule",
@@ -171,6 +159,7 @@
         "kind": "evaluate",
         "description": "The age plus two (see the rule).",
         "selected": "metabolism",
+        "targets": ["aged"],
         "function": "add",
         "inputs": [
           {
@@ -179,8 +168,7 @@
           {
             "literal": 2
           }
-        ],
-        "targets": ["aged"]
+        ]
       },
       "starvation": {
         "kind": "rule",
@@ -191,6 +179,7 @@
         "kind": "query",
         "description": "True when the agent's sugar is zero or less.",
         "selected": "starvation",
+        "targets": ["eitherGone"],
         "function": "lesserorEqual",
         "inputs": [
           {
@@ -199,13 +188,13 @@
           {
             "constant": "zero"
           }
-        ],
-        "targets": ["eitherGone"]
+        ]
       },
       "drawSpiceMetabolism": {
         "kind": "evaluate",
         "description": "Draws the spice metabolism between the minimum and maximum spice metabolism.",
         "selected": "initialize",
+        "targets": ["setSpiceMetabolism"],
         "function": "randomInRange",
         "inputs": [
           {
@@ -214,8 +203,7 @@
           {
             "attribute": "maxSpiceMetabolism"
           }
-        ],
-        "targets": ["setSpiceMetabolism"]
+        ]
       },
       "setSpiceMetabolism": {
         "kind": "set",
@@ -229,6 +217,7 @@
         "kind": "evaluate",
         "description": "Draws the initial spice between the minimum initial spice and the 'max initial sugar' parameter, which in GAS_SpiceBase (setMaxInitialSugar) sets the maximum initial spice.",
         "selected": "initialize",
+        "targets": ["setSpice"],
         "function": "randomInRange",
         "inputs": [
           {
@@ -237,8 +226,7 @@
           {
             "attribute": "maxInitialSugar"
           }
-        ],
-        "targets": ["setSpice"]
+        ]
       },
       "setSpice": {
         "kind": "set",
@@ -252,34 +240,49 @@
         "kind": "select",
         "description": "The free cell in sight with the most welfare for this agent, ties at random. Which of the tied cells it is does not matter: the welfare it gives is what the next two selections use.",
         "selected": "movement",
+        "targets": ["thereSugar", "bestInSightLineOfSight", "bestInSightAvailable"],
         "agent": "spiceCell",
-        "space": "lattice",
-        "targets": ["whereItStands"],
-        "where": [
+        "space": "lattice"
+      },
+      "bestInSightLineOfSight": {
+        "kind": "query",
+        "selected": "bestInSight",
+        "targets": ["bestInSightFound"],
+        "function": "lineOfSight",
+        "inputs": [
           {
-            "function": "lineOfSight",
-            "inputs": [
-              {
-                "attribute": "spiceAgent.vision",
-                "selected": "movement"
-              }
-            ]
-          },
-          {
-            "function": "available"
+            "attribute": "spiceAgent.vision",
+            "selected": "movement"
           }
-        ],
-        "cardinality": "one",
-        "by": {
-          "maximize": {
+        ]
+      },
+      "bestInSightAvailable": {
+        "kind": "query",
+        "selected": "bestInSight",
+        "targets": ["bestInSightFound"],
+        "function": "available"
+      },
+      "bestInSightMaximize": {
+        "kind": "query",
+        "selected": "bestInSight",
+        "targets": ["bestInSightFound"],
+        "function": "maximize",
+        "inputs": [
+          {
             "evaluate": "thereWelfare"
           }
-        }
+        ]
+      },
+      "bestInSightFound": {
+        "kind": "and",
+        "selected": "bestInSight",
+        "targets": ["whereItStands"]
       },
       "thereSugar": {
         "kind": "evaluate",
         "description": "The sugar the agent would hold there: its own and the cell's.",
         "selected": "bestInSight",
+        "targets": ["thereSugarTime"],
         "function": "add",
         "inputs": [
           {
@@ -295,6 +298,7 @@
         "kind": "evaluate",
         "description": "That sugar over the agent's sugar metabolism.",
         "selected": "bestInSight",
+        "targets": ["thereSpice"],
         "function": "div",
         "inputs": [
           {
@@ -310,6 +314,7 @@
         "kind": "evaluate",
         "description": "The spice the agent would hold there: its own and the cell's.",
         "selected": "bestInSight",
+        "targets": ["thereSpiceTime"],
         "function": "add",
         "inputs": [
           {
@@ -325,6 +330,7 @@
         "kind": "evaluate",
         "description": "That spice over the agent's spice metabolism.",
         "selected": "bestInSight",
+        "targets": ["thereWelfare"],
         "function": "div",
         "inputs": [
           {
@@ -340,6 +346,7 @@
         "kind": "evaluate",
         "description": "The welfare the agent would have on the candidate cell (SpiceCell.getPotentialValue): (sugar held + sugar there) / sugar metabolism times (spice held + spice there) / spice metabolism.",
         "selected": "bestInSight",
+        "targets": ["bestInSightMaximize"],
         "function": "mul",
         "inputs": [
           {
@@ -354,20 +361,21 @@
         "kind": "select",
         "description": "The cell the agent stands on, whose welfare the best is compared with.",
         "selected": "movement",
+        "targets": ["whereItStandsHere"],
         "agent": "spiceCell",
-        "space": "lattice",
-        "targets": ["worthMoving"],
-        "where": [
-          {
-            "function": "here"
-          }
-        ],
-        "cardinality": "one"
+        "space": "lattice"
+      },
+      "whereItStandsHere": {
+        "kind": "query",
+        "selected": "whereItStands",
+        "targets": ["hereSugar"],
+        "function": "here"
       },
       "hereSugar": {
         "kind": "evaluate",
         "description": "The sugar the agent would hold there: its own and the cell's.",
         "selected": "whereItStands",
+        "targets": ["hereSugarTime"],
         "function": "add",
         "inputs": [
           {
@@ -383,6 +391,7 @@
         "kind": "evaluate",
         "description": "That sugar over the agent's sugar metabolism.",
         "selected": "whereItStands",
+        "targets": ["hereSpice"],
         "function": "div",
         "inputs": [
           {
@@ -398,6 +407,7 @@
         "kind": "evaluate",
         "description": "The spice the agent would hold there: its own and the cell's.",
         "selected": "whereItStands",
+        "targets": ["hereSpiceTime"],
         "function": "add",
         "inputs": [
           {
@@ -413,6 +423,7 @@
         "kind": "evaluate",
         "description": "That spice over the agent's spice metabolism.",
         "selected": "whereItStands",
+        "targets": ["hereWelfare"],
         "function": "div",
         "inputs": [
           {
@@ -428,6 +439,7 @@
         "kind": "evaluate",
         "description": "The welfare the agent has on its own cell, by the same measure.",
         "selected": "whereItStands",
+        "targets": ["worthMoving"],
         "function": "mul",
         "inputs": [
           {
@@ -442,6 +454,7 @@
         "kind": "query",
         "description": "The agent moves only if the best free cell gives more welfare than its own cell; if they are equal it stays (the legacy test is that its own cell's value is not the best).",
         "selected": "whereItStands",
+        "targets": ["nearestAsGood"],
         "function": "greater",
         "inputs": [
           {
@@ -450,48 +463,69 @@
           {
             "evaluate": "hereWelfare"
           }
-        ],
-        "targets": ["nearestAsGood"]
+        ]
       },
       "nearestAsGood": {
         "kind": "select",
         "description": "The nearest free cell in sight that gives as much welfare as the best, at random among the nearest.",
         "selected": "movement",
-        "agent": "spiceCell",
-        "space": "lattice",
-        "targets": ["goThere"],
-        "where": [
-          {
-            "function": "lineOfSight",
-            "inputs": [
-              {
-                "attribute": "spiceAgent.vision",
-                "selected": "movement"
-              }
-            ]
-          },
-          {
-            "function": "available"
-          },
-          {
-            "function": "equal",
-            "inputs": [
-              {
-                "evaluate": "alsoWelfare"
-              },
-              {
-                "evaluate": "thereWelfare"
-              }
-            ]
-          }
+        "targets": [
+          "alsoSugar",
+          "nearestAsGoodLineOfSight",
+          "nearestAsGoodAvailable",
+          "nearestAsGoodNearest"
         ],
-        "cardinality": "one",
-        "by": "nearest"
+        "agent": "spiceCell",
+        "space": "lattice"
+      },
+      "nearestAsGoodLineOfSight": {
+        "kind": "query",
+        "selected": "nearestAsGood",
+        "targets": ["nearestAsGoodFound"],
+        "function": "lineOfSight",
+        "inputs": [
+          {
+            "attribute": "spiceAgent.vision",
+            "selected": "movement"
+          }
+        ]
+      },
+      "nearestAsGoodAvailable": {
+        "kind": "query",
+        "selected": "nearestAsGood",
+        "targets": ["nearestAsGoodFound"],
+        "function": "available"
+      },
+      "nearestAsGoodEqual": {
+        "kind": "query",
+        "selected": "nearestAsGood",
+        "targets": ["nearestAsGoodFound"],
+        "function": "equal",
+        "inputs": [
+          {
+            "evaluate": "alsoWelfare"
+          },
+          {
+            "evaluate": "thereWelfare"
+          }
+        ]
+      },
+      "nearestAsGoodNearest": {
+        "kind": "query",
+        "selected": "nearestAsGood",
+        "targets": ["nearestAsGoodFound"],
+        "function": "nearest"
+      },
+      "nearestAsGoodFound": {
+        "kind": "and",
+        "selected": "nearestAsGood",
+        "targets": ["goThere"]
       },
       "alsoSugar": {
         "kind": "evaluate",
         "description": "The sugar the agent would hold there: its own and the cell's.",
         "selected": "nearestAsGood",
+        "targets": ["alsoSugarTime"],
         "function": "add",
         "inputs": [
           {
@@ -507,6 +541,7 @@
         "kind": "evaluate",
         "description": "That sugar over the agent's sugar metabolism.",
         "selected": "nearestAsGood",
+        "targets": ["alsoSpice"],
         "function": "div",
         "inputs": [
           {
@@ -522,6 +557,7 @@
         "kind": "evaluate",
         "description": "The spice the agent would hold there: its own and the cell's.",
         "selected": "nearestAsGood",
+        "targets": ["alsoSpiceTime"],
         "function": "add",
         "inputs": [
           {
@@ -537,6 +573,7 @@
         "kind": "evaluate",
         "description": "That spice over the agent's spice metabolism.",
         "selected": "nearestAsGood",
+        "targets": ["alsoWelfare"],
         "function": "div",
         "inputs": [
           {
@@ -552,6 +589,7 @@
         "kind": "evaluate",
         "description": "The welfare the agent would have on this candidate, by the same measure.",
         "selected": "nearestAsGood",
+        "targets": ["nearestAsGoodEqual"],
         "function": "mul",
         "inputs": [
           {
@@ -572,6 +610,7 @@
         "kind": "evaluate",
         "description": "The agent's spice plus the cell's.",
         "selected": "harvest",
+        "targets": ["keepSpice"],
         "function": "add",
         "inputs": [
           {
@@ -581,17 +620,16 @@
             "attribute": "spiceCell.spice",
             "selected": "underfoot"
           }
-        ],
-        "targets": ["keepSpice"]
+        ]
       },
       "keepSpice": {
         "kind": "set",
         "selected": "harvest",
+        "targets": ["spiceEaten"],
         "attribute": "spiceAgent.spice",
         "parameter": {
           "evaluate": "gatherSpice"
-        },
-        "targets": ["spiceEaten"]
+        }
       },
       "spiceEaten": {
         "kind": "set",
@@ -605,6 +643,7 @@
       "spendSpice": {
         "kind": "evaluate",
         "selected": "metabolism",
+        "targets": ["paidSpice"],
         "function": "sub",
         "inputs": [
           {
@@ -613,8 +652,7 @@
           {
             "attribute": "spiceAgent.spiceMetabolism"
           }
-        ],
-        "targets": ["paidSpice"]
+        ]
       },
       "paidSpice": {
         "kind": "set",
@@ -629,46 +667,13 @@
         "label": "MRS",
         "description": "The agent's marginal rate of substitution of spice for sugar now (SpiceAgent.calculateMRS): 100000 (the legacy aBigNumber) with no sugar; else 1/100000 with less than no spice; else sugar metabolism times spice over spice metabolism times sugar. The legacy test for spice is < 0, not <= 0, so an agent with no spice has an MRS of 0. Only the MRS chart reads it.",
         "attribute": "spiceAgent.mrs",
-        "value": {
-          "evaluate": "mrsOfValue"
-        }
-      },
-      "mrsOfValue2": {
-        "kind": "evaluate",
-        "selected": "mrsOf",
-        "function": "choose",
-        "inputs": [
-          {
-            "evaluate": "lowSpice"
-          },
-          {
-            "evaluate": "smallNumber"
-          },
-          {
-            "evaluate": "bigNumber"
-          }
-        ]
-      },
-      "mrsOfValue": {
-        "kind": "evaluate",
-        "selected": "mrsOf",
-        "function": "choose",
-        "inputs": [
-          {
-            "evaluate": "enoughOfBoth"
-          },
-          {
-            "evaluate": "rate"
-          },
-          {
-            "evaluate": "mrsOfValue2"
-          }
-        ]
+        "targets": ["noSugarHeld", "spiceBelowZero"]
       },
       "noSugarHeld": {
-        "kind": "evaluate",
         "description": "The agent has no sugar.",
+        "kind": "query",
         "selected": "mrsOf",
+        "targets": ["someSugarHeld"],
         "function": "lesserorEqual",
         "inputs": [
           {
@@ -691,21 +696,22 @@
           }
         ]
       },
-      "someSugarHeld": {
-        "kind": "evaluate",
-        "description": "The agent has some sugar.",
+      "bigNumberWhen": {
+        "kind": "and",
         "selected": "mrsOf",
-        "function": "not",
-        "inputs": [
-          {
-            "evaluate": "noSugarHeld"
-          }
-        ]
+        "targets": ["bigNumber"]
+      },
+      "someSugarHeld": {
+        "description": "The agent has some sugar.",
+        "kind": "not",
+        "selected": "mrsOf",
+        "targets": ["enoughOfBoth", "lowSpice"]
       },
       "spiceBelowZero": {
-        "kind": "evaluate",
         "description": "The agent has less than no spice (it can, in the models where it does not starve of spice).",
+        "kind": "query",
         "selected": "mrsOf",
+        "targets": ["spiceNotBelowZero", "lowSpice"],
         "function": "lesser",
         "inputs": [
           {
@@ -717,28 +723,20 @@
         ]
       },
       "spiceNotBelowZero": {
-        "kind": "evaluate",
+        "kind": "not",
         "selected": "mrsOf",
-        "function": "not",
-        "inputs": [
-          {
-            "evaluate": "spiceBelowZero"
-          }
-        ]
+        "targets": ["enoughOfBoth"]
       },
       "lowSpice": {
-        "kind": "evaluate",
         "description": "Some sugar, and less than no spice.",
+        "kind": "and",
         "selected": "mrsOf",
-        "function": "and",
-        "inputs": [
-          {
-            "evaluate": "spiceBelowZero"
-          },
-          {
-            "evaluate": "someSugarHeld"
-          }
-        ]
+        "targets": ["smallNumberWhen", "notLowSpice"]
+      },
+      "notLowSpice": {
+        "kind": "not",
+        "selected": "mrsOf",
+        "targets": ["bigNumberWhen"]
       },
       "smallNumber": {
         "kind": "evaluate",
@@ -756,24 +754,27 @@
           }
         ]
       },
-      "enoughOfBoth": {
-        "kind": "evaluate",
-        "description": "Some sugar, and no less than no spice.",
+      "smallNumberWhen": {
+        "kind": "and",
         "selected": "mrsOf",
-        "function": "and",
-        "inputs": [
-          {
-            "evaluate": "someSugarHeld"
-          },
-          {
-            "evaluate": "spiceNotBelowZero"
-          }
-        ]
+        "targets": ["smallNumber"]
+      },
+      "enoughOfBoth": {
+        "description": "Some sugar, and no less than no spice.",
+        "kind": "and",
+        "selected": "mrsOf",
+        "targets": ["spiceWorth", "notEnoughOfBoth"]
+      },
+      "notEnoughOfBoth": {
+        "kind": "not",
+        "selected": "mrsOf",
+        "targets": ["smallNumberWhen", "bigNumberWhen"]
       },
       "spiceWorth": {
         "kind": "evaluate",
         "description": "Sugar metabolism times spice held.",
         "selected": "mrsOf",
+        "targets": ["sugarWorth"],
         "function": "mul",
         "inputs": [
           {
@@ -788,6 +789,7 @@
         "kind": "evaluate",
         "description": "Spice metabolism times sugar held.",
         "selected": "mrsOf",
+        "targets": ["rate"],
         "function": "mul",
         "inputs": [
           {
@@ -816,6 +818,7 @@
         "kind": "query",
         "description": "True when the agent's spice is zero or less.",
         "selected": "starvation",
+        "targets": ["eitherGone"],
         "function": "lesserorEqual",
         "inputs": [
           {
@@ -824,8 +827,7 @@
           {
             "constant": "zero"
           }
-        ],
-        "targets": ["eitherGone"]
+        ]
       },
       "eitherGone": {
         "kind": "or",

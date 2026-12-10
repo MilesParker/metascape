@@ -4,7 +4,7 @@ import { assertValidModel, checkModel } from './check';
 import { stupidModel1 } from './examples/stupid-model-1';
 import { defineMethod, type MethodImplementation } from './method';
 import { ModelFormatError } from './schema';
-import type { Act, Agent, Diagnostic, Model, Scape, SelectAct, Term } from './types';
+import type { Act, Agent, Diagnostic, Model, Scape } from './types';
 
 /** A deep copy of a model (models are plain JSON data). */
 function clone(model: Model): Model {
@@ -37,12 +37,13 @@ function addBugActs(model: Model, acts: Record<string, Act>): void {
 
 const BUG = 'agents.bug.acts';
 
-/** The terms of the bug's `nearbySpace`: `available`, then `within` its vision. */
-function term(model: Model, index: number): Term {
-  return (bugAct(model, 'nearbySpace') as SelectAct).where![index]!;
+/** The queries of the bug's `nearbySpace`: `available`, then `within` its vision. */
+const QUERIES = ['nearbySpaceAvailable', 'nearbySpaceWithin'];
+function term(model: Model, index: number): Act {
+  return bugAct(model, QUERIES[index]!);
 }
-const AVAILABLE = `${BUG}.nearbySpace.where[0]`;
-const WITHIN = `${BUG}.nearbySpace.where[1]`;
+const AVAILABLE = `${BUG}.${QUERIES[0]}`;
+const WITHIN = `${BUG}.${QUERIES[1]}`;
 
 function expectFound(
   diagnostics: Diagnostic[],
@@ -370,7 +371,6 @@ describe('IDs (R1)', () => {
             selected: 'bugRule',
             agent: 'region.farmer',
             targets: ['wet'],
-            cardinality: 'one',
           },
           wet: {
             kind: 'query',
@@ -396,7 +396,7 @@ describe('reads (D7)', () => {
         bug(m).attributes = { size: { type: 'real' } };
         m.agents!.habitat!.attributes = { food: { type: 'real' } };
         addBugActs(m, acts);
-        Object.assign(bugAct(m, 'nearbySpace'), {
+        Object.assign(bugAct(m, 'nearbySpaceFound'), {
           targets: ['movetoBuginGrid2D', ...Object.keys(acts)],
         });
       }),
@@ -449,7 +449,7 @@ describe('flows', () => {
     expectFound(
       diagnostics,
       `${BUG}.movetoBuginGrid2D.targets[0]`,
-      'This flow loops back: `nearbySpace` → `movetoBuginGrid2D` → `nearbySpace`.',
+      'This flow loops back: `nearbySpace` → `nearbySpaceAvailable` → `nearbySpaceFound` → `movetoBuginGrid2D` → `nearbySpace`.',
     );
   });
 
@@ -471,10 +471,16 @@ describe('flows', () => {
     const unreachable = diagnostics
       .filter((d) => d.message.startsWith('No root act is upstream'))
       .map((d) => d.path);
-    expect(unreachable).toEqual([`${BUG}.movetoBuginGrid2D`]);
+    // `nearbySpace` is reported as used by its queries.
+    expect(unreachable).toEqual([
+      `${BUG}.nearbySpaceAvailable`,
+      `${BUG}.nearbySpaceWithin`,
+      `${BUG}.nearbySpaceFound`,
+      `${BUG}.movetoBuginGrid2D`,
+    ]);
   });
 
-  it('rejects targets on an evaluate no flow reaches', () => {
+  it('requires every act in a flow, what a select works out on each candidate included', () => {
     const diagnostics = checkModel(
       variant((m) => {
         addBugActs(m, {
@@ -490,15 +496,108 @@ describe('flows', () => {
             selected: 'nearbySpace',
             function: 'add',
             inputs: [{ evaluate: 'reach' }, { literal: 0 }],
+            targets: ['farEnough'],
+          },
+          farEnough: {
+            kind: 'query',
+            selected: 'nearbySpace',
+            function: 'greaterorEqual',
+            inputs: [{ evaluate: 'more' }, { literal: 0 }],
+            targets: ['nearbySpaceFound'],
+          },
+          older: {
+            kind: 'evaluate',
+            selected: 'bugRule',
+            function: 'add',
+            inputs: [{ attribute: 'bugVision' }, { literal: 1 }],
+          },
+          setVision: {
+            kind: 'set',
+            selected: 'bugRule',
+            attribute: 'bugVision',
+            parameter: { evaluate: 'older' },
           },
         });
-        Object.assign(term(m, 1), { inputs: [{ evaluate: 'more' }] });
+        // `reach` and `more` are worked out on each candidate, before the query that reads them.
+        bugAct(m, 'nearbySpace').targets!.push('reach');
+        bugAct(m, 'bugRule').targets!.push('setVision');
+      }),
+    );
+    expect(diagnostics.filter((d) => d.path.startsWith(`${BUG}.reach`))).toEqual([]);
+    expect(diagnostics.filter((d) => d.path.startsWith(`${BUG}.more`))).toEqual([]);
+    expect(diagnostics.filter((d) => d.path.startsWith(`${BUG}.farEnough`))).toEqual([]);
+    expectFound(
+      diagnostics,
+      `${BUG}.older`,
+      'No flow reaches this evaluate, which `setVision` uses. Every act is a step in a flow',
+    );
+  });
+
+  it('lets an aggregate gather its select, and goes on from it where the flow reached the select', () => {
+    const gathered = (extra: Record<string, unknown> = {}) =>
+      checkModel(
+        variant((m) => {
+          addBugActs(m, {
+            others: {
+              kind: 'select',
+              selected: 'bugRule',
+              agent: 'bug',
+              targets: ['othersAll'],
+            },
+            othersAll: { kind: 'query', selected: 'others', function: 'all', targets: ['seen'] },
+            seen: { kind: 'evaluate', selected: 'others', function: 'count', targets: ['keep'] },
+            keep: {
+              kind: 'set',
+              selected: 'bugRule',
+              attribute: 'bugVision',
+              parameter: { evaluate: 'seen' },
+            },
+            ...extra,
+          });
+          bugAct(m, 'bugRule').targets!.push('others');
+        }),
+      );
+    expect(gathered().filter((d) => d.severity === 'error')).toEqual([]);
+    // After the aggregate the flow is where it reached the select: the select is not bound there.
+    expectFound(
+      gathered({
+        keep: {
+          kind: 'set',
+          selected: 'others',
+          attribute: 'bugVision',
+          parameter: { evaluate: 'seen' },
+        },
+      }),
+      `${BUG}.keep.selected`,
+      '`others` is not upstream of this act',
+    );
+  });
+
+  it('rejects a flow that leads to a value it needs', () => {
+    const diagnostics = checkModel(
+      variant((m) => {
+        addBugActs(m, {
+          early: {
+            kind: 'set',
+            selected: 'bugRule',
+            attribute: 'bugVision',
+            parameter: { evaluate: 'later' },
+            targets: ['later'],
+          },
+          later: {
+            kind: 'evaluate',
+            selected: 'bugRule',
+            function: 'add',
+            inputs: [{ attribute: 'bugVision' }, { literal: 1 }],
+          },
+        });
+        bugAct(m, 'bugRule').targets!.push('early');
       }),
     );
     expectFound(
       diagnostics,
-      `${BUG}.reach.targets`,
-      'No flow reaches this evaluate, so it is worked out where it is named, and has no flow of its own: it has no targets.',
+      `${BUG}.early`,
+      "This act's flow and the values named along it loop back: `early` → `later` → `early`.",
     );
   });
 
@@ -781,48 +880,54 @@ describe('selections', () => {
           targets: ['movetoBuginGrid2D'],
         },
       });
-      Object.assign(bugAct(m, 'nearbySpace'), { targets: ['stillAvailable'] });
+      Object.assign(bugAct(m, 'nearbySpaceFound'), { targets: ['stillAvailable'] });
     });
     expect(checkModel(model)).toEqual([]);
   });
 
-  it('allows `by` only with cardinality one', () => {
-    const diagnostics = checkModel(
-      variant((m) =>
-        Object.assign(bugAct(m, 'nearbySpace'), { cardinality: 'all', by: 'nearest' }),
-      ),
-    );
-    expectFound(diagnostics, `${BUG}.nearbySpace.by`, '`by` says which one agent');
-    const one = variant((m) => Object.assign(bugAct(m, 'nearbySpace'), { by: 'nearest' }));
-    expect(checkModel(one)).toEqual([]);
-  });
-
-  it('requires every select to state its cardinality', () => {
-    const diagnostics = checkModel(
-      variant((m) => Object.assign(bugAct(m, 'nearbySpace'), { cardinality: undefined })),
-    );
-    expectFound(diagnostics, `${BUG}.nearbySpace.cardinality`, 'how many agents it takes');
-  });
-
-  it('reads a value from a select that stands on its own only when it takes one', () => {
-    const read = (cardinality: 'one' | 'all') =>
+  it('takes one agent by `nearest`, never with `all`', () => {
+    const taking = (...functions: string[]) =>
       checkModel(
         variant((m) => {
-          bug(m).attributes = { size: { type: 'real' } };
-          addBugActs(m, {
-            other: { kind: 'select', selected: 'bugRule', agent: 'bug', cardinality },
-            copy: {
-              kind: 'set',
-              selected: 'bugRule',
-              attribute: 'bug.size',
-              parameter: { attribute: 'bug.size', selected: 'other' },
-            },
-          });
-          bugAct(m, 'bugRule').targets!.push('copy');
+          const found = bugAct(m, 'nearbySpaceFound');
+          for (const fn of functions) {
+            const id = `nearbySpace${fn[0]!.toUpperCase()}${fn.slice(1)}`;
+            addBugActs(m, {
+              [id]: {
+                kind: 'query',
+                selected: 'nearbySpace',
+                function: fn,
+                targets: ['nearbySpaceFound'],
+              },
+            });
+            bugAct(m, 'nearbySpace').targets!.push(id);
+          }
+          void found;
         }),
       );
-    expect(read('one')).toEqual([]);
-    expectFound(read('all'), `${BUG}.copy.parameter.selected`, '`other` takes all of its set');
+    expect(taking('nearest')).toEqual([]);
+    expect(taking('all', 'nearest').map((d) => d.message)).toContainEqual(
+      expect.stringContaining('`by` says which one agent'),
+    );
+  });
+
+  it("reads a value from a select in a derive's flow", () => {
+    const diagnostics = checkModel(
+      variant((m) => {
+        bug(m).attributes = { size: { type: 'real' }, copied: { type: 'real' } };
+        addBugActs(m, {
+          copy: { kind: 'derive', attribute: 'bug.copied', targets: ['other'] },
+          other: { kind: 'select', selected: 'copy', agent: 'bug', targets: ['size'] },
+          size: {
+            kind: 'evaluate',
+            selected: 'copy',
+            function: 'add',
+            inputs: [{ attribute: 'bug.size', selected: 'other' }, { literal: 0 }],
+          },
+        });
+      }),
+    );
+    expect(diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
   });
 
   it('requires spatial terms to have a space to look in', () => {
