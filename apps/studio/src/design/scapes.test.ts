@@ -63,7 +63,7 @@ describe('Scapes', () => {
     expect(tree('/EpidemicRegional.mscape.json')).toEqual([
       'Epidemic (AMP): Regional',
       '  Regional Map | grid of Regional Location',
-      '  Citys | list of City',
+      '  Cities | list of City',
       '    Map | grid of Place',
       '    Individuals | list of Individual',
     ]);

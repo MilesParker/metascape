@@ -1191,7 +1191,7 @@
     "city": {
       "kind": "grid",
       "label": "City",
-      "pluralLabel": "Citys",
+      "pluralLabel": "Cities",
       "borderRule": "aperiodic",
       "neighborhood": "euclidean",
       "dimensions": ["width", "height"],

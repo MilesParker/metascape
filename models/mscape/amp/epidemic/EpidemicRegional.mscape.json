@@ -130,7 +130,7 @@
     "city": {
       "kind": "scape",
       "label": "City",
-      "pluralLabel": "Citys",
+      "pluralLabel": "Cities",
       "description": "A simple model of epidemic dynamics. We define individual agents with different disease states. The progression of disease moves from succeptible to exposed to infectious (either symptomatic or asymptomatic) to some outcome state. Agents can transmit infection to their immediate neighbors.\n\nFor some background on the general approach, see Joshua M. Epstein. \"Generative Social Science\". 2006. Princeton. \n\nCopyright 2009, Miles Parker. Released under Eclipse Public License. All uses should be attributed.",
       "attributes": {
         "individualCount": {
@@ -159,7 +159,7 @@
           "options": {
             "originCity": {
               "label": "Origin City",
-              "pluralLabel": "Origin Citys"
+              "pluralLabel": "Origin Cities"
             },
             "infectionsObserved": {
               "label": "Infections Observed",

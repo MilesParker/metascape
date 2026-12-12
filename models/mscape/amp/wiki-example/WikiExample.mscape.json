@@ -274,7 +274,7 @@
     "city": {
       "kind": "grid",
       "label": "City",
-      "pluralLabel": "Citys",
+      "pluralLabel": "Cities",
       "neighborhood": "moore",
       "dimensions": ["width", "height"],
       "cells": "block",
