@@ -33,6 +33,10 @@ current: remove items when they are done.
 - **Rewinding the world.** The charts share a cursor over the run so far; going back in the
   views needs engine snapshots.
 - **Experiments.** Sweeps and side-by-side runs are not built.
+- **Saved run results** (MetaABM's AData; `docs/metaabm-gaps.md`, gap 6). A typed run-results
+  file, with a schema like the mscape model's: the runs, the parameters each ran with, and the
+  measurements of each period. The engine writes it and Studio reads it, to show and compare saved
+  runs. Experiments now keep their rows in memory only. To build with the experiments work.
 - **Model editor.** Design shows and edits mscape models (2026-11-26), with drafts, undo and saving from
   `npm run dev`; see `docs/model-editor.md`, whose "Open for the owner" list holds the editing round's
   questions. Since 2026-11-27: an element is edited where it is defined, with overrides ("Levels"), and IDs

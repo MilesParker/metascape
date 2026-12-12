@@ -8,7 +8,6 @@
     "agents.sexualAgent.attributes.sugarMetabolismReds": {
       "type": "real",
       "size": 5,
-      "immutable": true,
       "default": [1, 0, 0.6, 1, 1],
       "label": "Red of each sugar metabolism",
       "description": "The red of the colour an agent of each sugar metabolism is drawn in, from 0 to 1, an item for each sugar metabolism from 0 (the legacy GAS_III_3.colorForMetabolism; every agent has the same). The first item is white: the legacy table leaves that place unused."
@@ -16,7 +15,6 @@
     "agents.sexualAgent.attributes.sugarMetabolismGreens": {
       "type": "real",
       "size": 5,
-      "immutable": true,
       "default": [1, 0, 0, 0, 0],
       "label": "Green of each sugar metabolism",
       "description": "The green of the colour an agent of each sugar metabolism is drawn in, from 0 to 1, an item for each sugar metabolism from 0 (the legacy GAS_III_3.colorForMetabolism; every agent has the same). The first item is white: the legacy table leaves that place unused."
@@ -24,7 +22,6 @@
     "agents.sexualAgent.attributes.sugarMetabolismBlues": {
       "type": "real",
       "size": 5,
-      "immutable": true,
       "default": [1, 1, 1, 0.6, 0],
       "label": "Blue of each sugar metabolism",
       "description": "The blue of the colour an agent of each sugar metabolism is drawn in, from 0 to 1, an item for each sugar metabolism from 0 (the legacy GAS_III_3.colorForMetabolism; every agent has the same). The first item is white: the legacy table leaves that place unused."

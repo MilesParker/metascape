@@ -32,7 +32,6 @@
     "agents.player.attributes.latestOnly": {
       "type": "integer",
       "size": 5,
-      "immutable": true,
       "default": [0, 0, 0, 0, 1],
       "label": "Latest only",
       "description": "A mask of the last five scores that a player keeps when it forgets all but its last play: 1 for the latest, 0 for the rest. Every player has the same."

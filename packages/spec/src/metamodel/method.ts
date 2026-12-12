@@ -204,13 +204,18 @@ function viewClassOf(info: OwnerInfo): ViewClass {
     }
   }
   for (const attribute of info.attributes) {
+    // A derived attribute has no setter: its derive works it out.
     Object.defineProperty(Viewed.prototype, attribute.id, {
       get(this: View) {
         return this[STATE].read(this[HOLDER], attribute);
       },
-      set(this: View, value: Datum) {
-        this[STATE].write(this[HOLDER], attribute, value);
-      },
+      ...(attribute.decl.derived
+        ? {}
+        : {
+            set(this: View, value: Datum) {
+              this[STATE].write(this[HOLDER], attribute, value);
+            },
+          }),
       enumerable: true,
     });
   }

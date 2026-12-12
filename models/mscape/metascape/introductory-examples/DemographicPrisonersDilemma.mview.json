@@ -4,6 +4,7 @@
   "label": "Demographic Prisoner's Dilemma",
   "description": "How the Demographic Prisoner's Dilemma is shown: the torus with its players, and their numbers by strategy.",
   "summary": "Cooperators and defectors play, breed and die on a lattice; clusters of cooperation can survive.",
+  "includeAutoChart": false,
   "views": {
     "torus": {
       "kind": "space",

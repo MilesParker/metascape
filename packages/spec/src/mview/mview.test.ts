@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: EPL-2.0
 import { describe, expect, it } from 'vitest';
 import { life } from '../metamodel/examples';
+import { unitRgb } from '../metamodel/functions';
 import { compileModel } from '../metamodel/interpreter';
 import { RootScape } from '@metascape/engine';
 import { checkMView } from './check';
@@ -99,9 +100,52 @@ describe('mviews', () => {
     expect(model.summary).toBe('Cells live and die.');
     expect(model.period?.name).toBe('generation');
     const root = new RootScape(model, { seed: 1 });
-    expect(root.allViews.map((view) => view.title)).toEqual(['Cells', 'Alive']);
+    expect(root.allViews.map((view) => view.title)).toEqual(['Cells', 'Alive', 'Cells']);
     const chart = root.allViews[1];
     expect(chart).toMatchObject({ type: 'timeSeries', title: 'Alive' });
     expect(Object.values((chart as { colors: object }).colors)).toEqual([0x00aa00]);
+  });
+
+  it('give a compiled model a default chart of each styled agent, unless they leave it out', () => {
+    const root = new RootScape(compileModel(life, { mview: base }), { seed: 1 });
+    root.run(3);
+    // Alive and not, coloured as the cell's style draws them.
+    expect(root.allViews[2]).toMatchObject({
+      type: 'timeSeries',
+      title: 'Cells',
+      series: ['cell.on', 'cell.on.false'],
+      labels: { 'cell.on': 'Alive', 'cell.on.false': 'Not alive' },
+      colors: {
+        'cell.on': unitRgb(0.247, 0.643, 0.357),
+        'cell.on.false': unitRgb(0.094, 0.11, 0.133),
+      },
+    });
+    // Every cell of the 40 × 40 world is one or the other.
+    expect(root.data.latest('cell.on') + root.data.latest('cell.on.false')).toBe(1600);
+    const without = compileModel(life, { mview: { ...base, includeAutoChart: false } });
+    expect(new RootScape(without, { seed: 1 }).allViews.map((view) => view.title)).toEqual([
+      'World',
+      'Alive',
+    ]);
+  });
+
+  it('give a space view a key made from styles, unless they declare a legend', () => {
+    const keyOf = (mview: MView) => {
+      const root = new RootScape(compileModel(life, { mview }), { seed: 1 });
+      return (root.allViews[0] as { key?: unknown; legend?: unknown }).key;
+    };
+    // Alive and not, as the cell's style draws them.
+    expect(keyOf(base)).toEqual([
+      { color: unitRgb(0.247, 0.643, 0.357), label: 'Alive', mark: 'cell' },
+      { color: unitRgb(0.094, 0.11, 0.133), label: 'Not alive', mark: 'cell' },
+    ]);
+    const space = Object.keys(life.spaces ?? {})[0]!;
+    const declared: MView = {
+      ...base,
+      views: {
+        grid: { kind: 'space', space, legend: [{ color: '#00ff00', label: 'On' }] },
+      },
+    };
+    expect(keyOf(declared)).toBeUndefined();
   });
 });

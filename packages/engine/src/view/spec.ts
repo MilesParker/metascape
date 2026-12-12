@@ -34,8 +34,13 @@ export interface LegendEntry {
 }
 
 interface SpatialBase extends ViewBase {
-  /** What the colours mean. Without it, tools show the colours present, unlabelled. */
+  /** What the colours mean. Without it, tools show the colours present, named from `key`. */
   readonly legend?: readonly LegendEntry[];
+  /**
+   * What the model's styles say some colours mean, for a view with no `legend`: tools name
+   * the colours present from it, and list those it does not name unlabelled.
+   */
+  readonly key?: readonly LegendEntry[];
 }
 
 /** How an agent is drawn: a circle, a square, or a marker (a circle half the size). */

@@ -914,9 +914,12 @@ ${after()}}
       }
       case 'cause': {
         const agent = this.#local('C');
+        const acts = this.behaviour.causeBehaviour(act);
+        const runner =
+          acts === this.behaviour ? code`B` : this.emitter.constant(acts, 'k', node.id);
         return code`{
 const ${agent} = ${this.#agentOf(scope, act.selected)};
-S.trigger(${string(`\`${node.id}\``)}, () => B.run(${string(act.result)}, ${agent}, S));
+S.trigger(${string(`\`${node.id}\``)}, () => ${runner}.run(${string(act.result)}, ${agent}, S));
 ${after()}}
 `;
       }

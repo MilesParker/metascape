@@ -76,7 +76,7 @@ decided for each, under [Review items](#review-items); the owner decided the las
 | `IID` (`label`, `ID`)                                          | key + `label`                                                                                          | IDs are unique model-wide in MetaABM, but in practice act IDs repeat across agents (`rootActGroup`, `bugRule`) (**R1**).                                                                      |
 | `SNamed` (`pluralLabel`, `description`)                        | same fields                                                                                            |                                                                                                                                                                                               |
 | `SAttributed.attributes`                                       | `attributes` record                                                                                    |                                                                                                                                                                                               |
-| `SAttribute`                                                   | attribute: `type`, `default`, `gatherData`, `units`, `immutable`, `derived`                            | `defaultValue` is a string in the ecore; the mscape metamodel stores a typed literal. The earlier schema's `initial` expression goes, since initial values are set by Initialize acts.        |
+| `SAttribute`                                                   | attribute: `type`, `default`, `gatherData`, `units`, `derived`                                         | `defaultValue` is a string in the ecore; the mscape metamodel stores a typed literal. The earlier schema's `initial` expression goes, since initial values are set by Initialize acts.        |
 | `SAttributeType`                                               | `boolean`, `integer`, `real`, `symbol`                                                                 | `UNDEFINED` and `NUMERIC` are only for function prototypes (polymorphic arguments); models may not use them. `symbol` is new compared with the earlier schema (8 uses in the examples).       |
 | `SAttributeArray` (`size`)                                     | attribute with a `size`: a vector                                                                      | R3 reversed: `default` is one value or a list; not yet a parameter.                                                                                                                           |
 | `SState`, `SStateValue`, `defaultOption`                       | state attribute with `options` (each labelled and described) and `defaultOption`                       |                                                                                                                                                                                               |
@@ -532,7 +532,8 @@ marked _Decided (owner, 2026-11-17)_ where it is described:
 - **D8.** Two-phase rules update as Ascape did, after every rule's execute; the engine already
   did, so nothing changed (Interpreter: diffusion).
 - **D9.** A move onto a taken cell of a single-occupant grid does nothing (Interpreter: moves).
-- **D10.** Counting `false` of a boolean in run specs (Run specs: qualifiers of booleans).
+- **D10.** Counting `false` of a boolean in run specs (Run specs: qualifiers of booleans). Built
+  2026-12-11: the count of `false` is recorded (`agent.attribute.false`), and a chart can show it.
 - **D11.** `boundary2D` is left out (R11).
 - **D12.** Optional `execution` settings (R14).
 - And every interpreter reading listed under Ambiguities.
@@ -637,8 +638,9 @@ boolean1` for an attribute with no `sType`). The translation takes `integer`, ex
   (a literal, an option, an evaluate) it means nothing in the mscape metamodel, and a different one is
   dropped with a note. A value that is an act must be an evaluate.
 - **Defaults and explicit values.** XMI leaves out a value that is the ecore default; the
-  translation writes a flag (`directed`, `multiOccupant`, `gatherData`, `immutable`, `derived`)
-  or a border rule only when the XMI does, since the mscape metamodel has the same defaults. A missing
+  translation writes a flag (`directed`, `multiOccupant`, `gatherData`, `derived`)
+  or a border rule only when the XMI does (`immutable` is not carried: mscape has no immutable
+  attributes, owner 2026-12-10), since the mscape metamodel has the same defaults. A missing
   neighbourhood and a missing `sType` are written out, since the mscape metamodel requires a neighbourhood
   and a type. `units=""` is dropped.
 - **States.** `sType` and `defaultValue` of a state are dropped: the type is `state`, and the
@@ -664,10 +666,13 @@ Interpreter (`packages/spec/src/metamodel`: `interpreter.ts`, `flows.ts`, `runti
 runtimes left the meaning open. _Decided (owner, 2026-11-17):_ every reading below is accepted,
 with one change made then: an attribute read with no selection named has no fallback (D7).
 
-- **How a flow runs.** Depth first, as the generated code nests: an act fires for each frame (an
+- **How a flow runs.** Depth first: an act fires for each frame (an
   agent with every selection bound on its path) that reaches it, then the flow goes on to its
   targets, in the order flows run (upstream first, then the order the acts are written). So sets
-  inside an `all` selection accumulate, as they did in Ascape.
+  inside an `all` selection accumulate, as they did in Ascape. Sibling targets run in the order
+  they are written. AMF's generator sorted them and ran them in phases, so this is a departure
+  (decided by the owner, 2026-12-10; `docs/metaabm-gaps.md`, gap 1). An earlier version of this
+  reading gave "as the generated code nests" as its basis, which does not hold for siblings.
 - **A select's region** (refines R18). The set a select chooses from is described by the queries
   reached from it through queries alone, where a query that is not spatial counts only straight
   from the select, and by the logic acts fed only by those. A query that is not spatial and follows
@@ -1012,7 +1017,7 @@ the translator `packages/spec/src/metaabm/apar.ts`), decided while porting:
   (`MinContactTransmissionProbability`; a space's attribute after the space's ID, `CityWidth`),
   and the parameter plug-in's tests, written earlier, by label (`"Stop Period"`). Both are read;
   a label gets a note. Only the root scape's and its spaces' attributes can be set (the model's
-  parameters), not immutable or derived ones, as in AMP.
+  parameters), not derived ones, as in AMP. (AMP also left out immutable ones; mscape has none.)
 - **The engine's attributes.** `Stop Period` is the run spec's `stopPeriod`. It cannot be swept
   (an error). `Pause Period` is dropped with a note: a run spec has none.
 - **Values.** A real cannot set an integer attribute; an integer can set a real one. A state
@@ -1041,8 +1046,8 @@ the translator `packages/spec/src/metaabm/apar.ts`), decided while porting:
   attribute optional; the grammar did not). A `count` of a numeric attribute is the number of
   agents measured.
 - **Qualifiers of booleans** (not in ATest). _Decided (owner, 2026-11-17):_ a count of a boolean attribute counts `true` unless
-  the qualifier is `false`, which the stop condition of Schelling needs. A chart cannot show a
-  count of `false`, since the interpreter records only the count of `true`.
+  the qualifier is `false`, which the stop condition of Schelling needs. The interpreter records
+  both counts (`agent.attribute` and `agent.attribute.false`), so a chart can show either.
 - **What is recorded.** Statistics are collected for agents of the root scape only, and the
   cells of a grid are not counted, so a measure of either is a warning ("not recorded") and a
   constraint on it is `notFound`.

@@ -117,8 +117,6 @@ interface AttributeBase extends Named {
   gatherData?: boolean | undefined;
   /** Units of measure, for display. */
   units?: string | undefined;
-  /** Whether the value is fixed once the agent exists. */
-  immutable?: boolean | undefined;
   /** Whether the value is computed by a derive act rather than stored. */
   derived?: boolean | undefined;
   extensions?: Extension[] | undefined;
@@ -829,7 +827,10 @@ export interface ReplaceAct extends SelectedAct {
 /** Runs a root act on the current selection. MetaABM's `ACause`. */
 export interface CauseAct extends SelectedAct {
   kind: 'cause';
-  /** A root act of the same agent or style. */
+  /**
+   * A root act of the agent type the cause's selection takes: of the same agent
+   * or style when that is the cause's own type, else of the other agent type.
+   */
   result: ActRef;
 }
 

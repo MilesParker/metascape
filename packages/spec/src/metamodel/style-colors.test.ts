@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EPL-2.0
 import { colors } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
-import { stateColors } from './style-colors';
+import { valueColors } from './style-colors';
 import type { Act, Agent, Style } from './types';
 
 const status = {
@@ -50,7 +50,7 @@ describe('the colour a style gives each state', () => {
         red: paint('colorRed'),
       }),
     );
-    expect(stateColors(agent, 'person.status')).toEqual(
+    expect(valueColors(agent, 'person.status')).toEqual(
       new Map([
         ['well', colors.blue],
         ['sick', colors.red],
@@ -71,7 +71,7 @@ describe('the colour a style gives each state', () => {
         },
       }),
     );
-    expect(stateColors(agent, 'person.status')?.get('dead')).toBe(0x808080);
+    expect(valueColors(agent, 'person.status')?.get('dead')).toBe(0x808080);
   });
 
   it('is unread where a colour does not follow from the state alone', () => {
@@ -87,7 +87,7 @@ describe('the colour a style gives each state', () => {
         red: paint('colorRed'),
       }),
     );
-    expect(stateColors(byAge, 'person.status')).toBeUndefined();
+    expect(valueColors(byAge, 'person.status')).toBeUndefined();
   });
 
   it('is unread where a mark is drawn before any colour is set', () => {
@@ -99,7 +99,7 @@ describe('the colour a style gives each state', () => {
     );
     const look = agent.styles!.style0!.acts!.look as { targets: string[] };
     look.targets.push('fill');
-    expect(stateColors(agent, 'person.status')).toBeUndefined();
+    expect(valueColors(agent, 'person.status')).toBeUndefined();
   });
 
   it('leaves out a state two styles colour differently', () => {
@@ -117,6 +117,59 @@ describe('the colour a style gives each state', () => {
         red: paint('colorRed'),
       }),
     );
-    expect(stateColors(agent, 'person.status')).toEqual(new Map([['sick', colors.red]]));
+    expect(valueColors(agent, 'person.status')).toEqual(new Map([['sick', colors.red]]));
+  });
+
+  it('gives the other values the colour a `not` of a query flows into', () => {
+    const agent = person(
+      style({
+        isWell: is('well', 'blue'),
+        blue: paint('colorBlue'),
+        otherwise: { kind: 'not', selected: 'look', targets: ['red'] },
+        red: paint('colorRed'),
+      }),
+    );
+    (agent.styles!.style0!.acts!.isWell as { targets: string[] }).targets.push('otherwise');
+    expect(valueColors(agent, 'person.status')).toEqual(
+      new Map([
+        ['well', colors.blue],
+        ['sick', colors.red],
+        ['dead', colors.red],
+      ]),
+    );
+  });
+});
+
+describe('the colour a style gives each value of a boolean', () => {
+  it('is read from the attribute as a query, and its `not`', () => {
+    const cell: Agent = {
+      kind: 'agent',
+      attributes: { on: { type: 'boolean' } },
+      styles: {
+        look: {
+          kind: '2d',
+          acts: {
+            look: { kind: 'rule', targets: ['isOn'] },
+            isOn: {
+              kind: 'query',
+              selected: 'look',
+              function: 'identity',
+              inputs: [{ attribute: 'cell.on' }],
+              targets: ['green', 'isOff'],
+            },
+            isOff: { kind: 'not', selected: 'look', targets: ['black'] },
+            green: paint('colorGreen'),
+            black: paint('colorBlack'),
+            fill: { kind: 'evaluate', selected: 'look', function: 'graphicFill' },
+          },
+        },
+      },
+    };
+    expect(valueColors(cell, 'cell.on')).toEqual(
+      new Map([
+        [true, colors.green],
+        [false, colors.black],
+      ]),
+    );
   });
 });

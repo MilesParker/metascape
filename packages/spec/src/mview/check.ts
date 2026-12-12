@@ -211,7 +211,7 @@ export function checkMView(mview: MView, given: Model): Diagnostic[] {
     if (view.kind === 'chart') {
       view.series.forEach((m, i) => {
         if (!isFormulaSeries(m)) {
-          checkMeasurement(model, m, `${at}.series[${i}]`, report, { chart: true });
+          checkMeasurement(model, m, `${at}.series[${i}]`, report);
           return;
         }
         formulaMeasurements(m.formula).forEach((leaf, j) =>

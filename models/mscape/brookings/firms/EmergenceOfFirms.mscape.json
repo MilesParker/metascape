@@ -178,7 +178,6 @@
         "theta": {
           "type": "real",
           "label": "Theta",
-          "immutable": true,
           "description": "Preference for income (inversely, for leisure), from 0 to 1 (legacy UtilityFunction.theta)."
         },
         "effort": {

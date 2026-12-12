@@ -146,11 +146,16 @@ describe('Diffusion, as mscape models', () => {
   });
 
   it('charts the actions it records', () => {
-    for (const model of [abDiffusionMscape, abcDiffusionMscape, abcdefDiffusionMscape]) {
+    // Each leaves out its default chart: the action chart holds its counts.
+    for (const [model, count] of [
+      [abDiffusionMscape, 1],
+      [abcDiffusionMscape, 1],
+      [abcdefDiffusionMscape, 1],
+    ] as const) {
       const root = make(model, 1);
       const known = new Set(root.data.series.map((s) => s.id));
       const charts = root.allViews.filter((v) => v.type === 'timeSeries');
-      expect(charts).toHaveLength(1);
+      expect(charts).toHaveLength(count);
       for (const v of charts) for (const id of v.series) expect(known.has(id)).toBe(true);
     }
   });

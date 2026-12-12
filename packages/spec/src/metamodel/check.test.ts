@@ -914,7 +914,7 @@ describe('selections', () => {
   it("reads a value from a select in a derive's flow", () => {
     const diagnostics = checkModel(
       variant((m) => {
-        bug(m).attributes = { size: { type: 'real' }, copied: { type: 'real' } };
+        bug(m).attributes = { size: { type: 'real' }, copied: { type: 'real', derived: true } };
         addBugActs(m, {
           copy: { kind: 'derive', attribute: 'bug.copied', targets: ['other'] },
           other: { kind: 'select', selected: 'copy', agent: 'bug', targets: ['size'] },
@@ -928,6 +928,32 @@ describe('selections', () => {
       }),
     );
     expect(diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+  });
+
+  it('keeps derived attributes to their derives', () => {
+    const diagnostics = checkModel(
+      variant((m) => {
+        bug(m).attributes = {
+          size: { type: 'real' },
+          copied: { type: 'real', derived: true },
+          orphan: { type: 'real', derived: true },
+        };
+        addBugActs(m, {
+          copy: { kind: 'derive', attribute: 'bug.copied' },
+          wrong: { kind: 'derive', attribute: 'bug.size' },
+          setCopied: {
+            kind: 'set',
+            selected: 'bugRule',
+            attribute: 'bug.copied',
+            parameter: { literal: 1 },
+          },
+        });
+      }),
+    );
+    expectFound(diagnostics, `${BUG}.setCopied.attribute`, 'so it cannot be set');
+    expectFound(diagnostics, `${BUG}.wrong.attribute`, 'is not derived');
+    expectFound(diagnostics, 'agents.bug.attributes.orphan', 'no derive works it out');
+    expect(diagnostics.map((d) => d.path)).not.toContain('agents.bug.attributes.copied');
   });
 
   it('requires spatial terms to have a space to look in', () => {

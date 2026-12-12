@@ -223,6 +223,7 @@ export const mviewSchema = z.strictObject({
   description,
   summary: z.string().optional(), // one line for galleries; default: the description's first sentence
   views: z.record(id, view).optional(), // by ID, in order
+  includeAutoChart: z.boolean().optional(), // default true: the default charts follow the views
   measures: z.array(measurementSchema).optional(), // recorded besides those charted
   period: periodView.optional(),
   explorations: z.record(id, exploration).optional(), // things to try, by ID, in order
@@ -257,17 +258,18 @@ radius, `gini` for Sugarscape's wealth (the Gini coefficient of a numeric attrib
 
 What each part becomes in Studio, through `compileModel(model, { mview })`:
 
-| mview           | engine model                                                                                           | Studio                     |
-| --------------- | ------------------------------------------------------------------------------------------------------ | -------------------------- |
-| chart views     | `views()`: time series or bars views                                                                   | charts                     |
-| histogram views | `views()`: histogram views of a distribution the interpreter collects (`histogram.<view ID>`)          | histograms                 |
-| space views     | the views the interpreter adds to each space: title, role, legend, background, occupant shape, or none | the stage and side views   |
-| `measures`      | recorded series                                                                                        | data, export               |
-| `period`        | `period` (`startOf` for a start held by a parameter)                                                   | the transport, chart axes  |
-| `explorations`  | `explorations`; agent and act IDs become scape and rule names                                          | Things to try              |
-| `fields`        | `fields`, flattened to attribute IDs                                                                   | the inspector              |
-| `live`          | `live` on those parameters, which reach the model's attributes while it runs (`setParameter`)          | the parameter panel        |
-| `summary`       | `summary`                                                                                              | the Library, the workbench |
+| mview              | engine model                                                                                           | Studio                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------ | -------------------------- |
+| chart views        | `views()`: time series or bars views                                                                   | charts                     |
+| `includeAutoChart` | after the views, the model's default charts (`autoCharts`), unless it is false                         | charts                     |
+| histogram views    | `views()`: histogram views of a distribution the interpreter collects (`histogram.<view ID>`)          | histograms                 |
+| space views        | the views the interpreter adds to each space: title, role, legend, background, occupant shape, or none | the stage and side views   |
+| `measures`         | recorded series                                                                                        | data, export               |
+| `period`           | `period` (`startOf` for a start held by a parameter)                                                   | the transport, chart axes  |
+| `explorations`     | `explorations`; agent and act IDs become scape and rule names                                          | Things to try              |
+| `fields`           | `fields`, flattened to attribute IDs                                                                   | the inspector              |
+| `live`             | `live` on those parameters, which reach the model's attributes while it runs (`setParameter`)          | the parameter panel        |
+| `summary`          | `summary`                                                                                              | the Library, the workbench |
 
 Everything an mview names is an element of the model by its ID, as a run spec names it: agent types,
 attributes, spaces, rule acts, parameters (`maxVision`, `world.periodic`). So one mview serves every

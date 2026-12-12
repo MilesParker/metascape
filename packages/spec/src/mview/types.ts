@@ -215,6 +215,13 @@ export interface MView extends Described {
   /** The views, by ID, in the order a tool lists them. */
   views?: Record<string, View> | undefined;
   /**
+   * Whether tools show the model's default charts after these views: one for
+   * each styled agent type, counting its agents in each value of its state
+   * and boolean attributes (`autoCharts`). Default true; false where the
+   * views chart the same counts.
+   */
+  includeAutoChart?: boolean | undefined;
+  /**
    * Measures worth recording besides those charted. They, and every series of
    * the charts, are recorded as the model runs, whether or not the model
    * gathers the attributes they are of; the model runs as it did.

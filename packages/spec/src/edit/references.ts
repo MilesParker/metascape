@@ -75,8 +75,17 @@ export function indexReferences(model: Model): ReadonlyMap<string, readonly Refe
     }
   };
 
-  const visitAct = (path: string, flow: Act, acts: string) => {
+  const visitAct = (path: string, flow: Act, acts: string, record?: Record<string, Act>) => {
     const fields = flow as unknown as Plain;
+    // A cause's result is among the acts of the agent type its selection takes.
+    const resultActs = (): string => {
+      const selected = fields['selected'];
+      const from =
+        typeof selected === 'string' ? (record?.[selected] as Plain | undefined) : undefined;
+      const agent = from?.['agent'];
+      const at = typeof agent === 'string' ? owner(agent) : undefined;
+      return at === undefined ? acts : join(at, 'acts');
+    };
     const each = (key: string, to: (ref: string) => string | undefined) => {
       const named = fields[key];
       if (typeof named === 'string') note(`${path}.${key}`, to(named));
@@ -89,7 +98,7 @@ export function indexReferences(model: Model): ReadonlyMap<string, readonly Refe
     each('else', inActs);
     each('selected', inActs);
     each('destination', inActs);
-    each('result', inActs);
+    each('result', (ref) => act(resultActs(), ref));
     each('agent', owner);
     for (const key of ['space', 'within']) each(key, owner);
     for (const key of ['attribute', 'diffused', 'diffusionRate', 'evaporationRate']) {
@@ -124,7 +133,8 @@ export function indexReferences(model: Model): ReadonlyMap<string, readonly Refe
   };
 
   const visitActs = (acts: string, record: Record<string, Act> | undefined) => {
-    for (const [id, flow] of Object.entries(record ?? {})) visitAct(`${acts}.${id}`, flow, acts);
+    for (const [id, flow] of Object.entries(record ?? {}))
+      visitAct(`${acts}.${id}`, flow, acts, record);
   };
 
   const visitAttributes = (path: string, attributes: unknown) => {

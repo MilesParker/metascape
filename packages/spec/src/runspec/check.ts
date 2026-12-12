@@ -41,13 +41,7 @@ function checkModelId(id: string, model: Model, report: Report): void {
  * attribute, a qualifier is one of the attribute's values, and the run
  * records it (`recorded`: needed where its series is drawn or read).
  */
-export function checkMeasurement(
-  model: Model,
-  m: Measurement,
-  path: string,
-  report: Report,
-  options: { readonly chart?: boolean } = {},
-): void {
+export function checkMeasurement(model: Model, m: Measurement, path: string, report: Report): void {
   let wrong = false;
   const outer = report;
   report = (at, severity, message) => {
@@ -142,8 +136,6 @@ export function checkMeasurement(
         ? 'Not recorded: statistics are collected for the agents of the root scape only'
         : 'Not recorded: the cells of a grid are not counted',
     );
-  } else if (options.chart && !('id' in series)) {
-    report(`${path}.qualifier`, 'error', 'A chart can show only the count of true values');
   }
 }
 
@@ -194,13 +186,7 @@ function checkParameter(
     );
     return;
   }
-  if (attribute.immutable || attribute.derived) {
-    report(
-      `${path}.attribute`,
-      'error',
-      `\`${ref}\` is ${attribute.immutable ? 'immutable' : 'derived'}`,
-    );
-  }
+  if (attribute.derived) report(`${path}.attribute`, 'error', `\`${ref}\` is derived`);
   if (seen.has(ref))
     report(`${path}.attribute`, 'warning', `\`${ref}\` is set more than once; the first is used`);
   seen.add(ref);

@@ -64,7 +64,6 @@ const ORDER: Readonly<Record<ObjectKind, readonly string[]>> = {
     'max',
     'units',
     'gatherData',
-    'immutable',
     'derived',
     'extensions',
   ],

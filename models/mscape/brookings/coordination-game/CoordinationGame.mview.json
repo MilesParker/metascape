@@ -4,6 +4,7 @@
   "label": "Coordination Game",
   "description": "How the coordination game is shown: the lattice, the number of reds and blues over time, and as bars.",
   "summary": "Players on a lattice coordinate on a colour, by imitation, best reply or selection.",
+  "includeAutoChart": false,
   "views": {
     "lattice": {
       "kind": "space",

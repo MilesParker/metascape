@@ -11,6 +11,7 @@ import {
   ViewBody,
   ViewBoundary,
   type CanvasSurfaceHandle,
+  type Legend as LegendShown,
 } from '@metascape/react';
 import { Maximize2, Minimize2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactElement, type RefObject } from 'react';
@@ -95,10 +96,11 @@ function useSize(ref: RefObject<HTMLElement | null>): { width: number; height: n
   return size;
 }
 
-/** What the colours of a view mean, when the model says. */
-function Legend({ spec }: { readonly spec: ViewSpec }): ReactElement | null {
-  const legend = useMemo(() => legendOf(spec), [spec]);
-  if (!legend?.declared) return null;
+/**
+ * What the colours of a view mean, when the model says: the legend its mview declares, or the
+ * key its styles make, with the colours the key does not name.
+ */
+function Legend({ legend }: { readonly legend: LegendShown }): ReactElement {
   return (
     <ul className="max-h-full min-w-0 space-y-1 overflow-auto p-2 text-small scrollbar-thin">
       {legend.entries.map((entry, i) => (
@@ -150,7 +152,9 @@ function StageTile({
   const selection = useWorkbench((state) => state.selection);
   const setFocusView = useWorkbench((state) => state.setFocusView);
   const spatial = spec.type === 'grid' || spec.type === 'continuous' || spec.type === 'network';
-  const hasLegend = spatial && 'legend' in spec && (spec.legend?.length ?? 0) > 0;
+  // Counted again at each frame, since the colours the key does not name come and go.
+  const legend = legendOf(spec);
+  const hasLegend = legend?.entries.some((entry) => entry.label !== undefined) ?? false;
   const side = legendSide(spec, box);
   const selected = selection?.root === root ? selection.agent : undefined;
 
@@ -234,7 +238,7 @@ function StageTile({
               side === 'right' ? 'w-[min(200px,30%)] self-start' : 'max-h-[30%] w-full',
             )}
           >
-            <Legend spec={spec} />
+            {legend && <Legend legend={legend} />}
           </div>
         )}
       </div>

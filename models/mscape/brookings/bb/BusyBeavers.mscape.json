@@ -452,7 +452,6 @@
           "label": "Static rule, 2 states",
           "description": "The static beaver's rule for two states (legacy Bsr rule2): 00 -> 1R1, 01 -> 1L1, 10 -> 1L0, 11 -> 1L2.",
           "default": [1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0],
-          "immutable": true,
           "min": 0,
           "max": 1
         },
@@ -462,7 +461,6 @@
           "label": "Static rule, 3 states",
           "description": "The static beaver's rule for three states (legacy Bsr rule3): 00 -> 1R1, 01 -> 1L2, 10 -> 1L0, 11 -> 1R1, 20 -> 1L1, 21 -> 1R3.",
           "default": [1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1],
-          "immutable": true,
           "min": 0,
           "max": 1
         },
@@ -475,7 +473,6 @@
             1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 0, 1,
             1, 1, 1, 0, 1, 1, 0, 1, 0, 0, 0
           ],
-          "immutable": true,
           "min": 0,
           "max": 1
         },

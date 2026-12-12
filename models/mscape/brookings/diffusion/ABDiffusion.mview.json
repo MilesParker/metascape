@@ -3,6 +3,7 @@
   "id": "abDiffusion",
   "label": "AB Diffusion",
   "description": "How the AB model is shown: the lattice, and how many cells play each action.",
+  "includeAutoChart": false,
   "views": {
     "cellsPlayingEachAction": {
       "kind": "chart",

@@ -68,17 +68,11 @@ const STATISTIC = {
 } as const;
 
 /**
- * Where a measurement's value is found in a run's statistics: the series the
- * interpreter collects for it, or two series whose difference it is (the
- * agents whose boolean attribute is false are all of them less those for
- * which it is true). Undefined if the interpreter collects nothing for it:
- * statistics are collected for the agents of the root scape only, and the
- * cells of a grid are not counted.
+ * The series the interpreter collects for a measurement. Undefined if it
+ * collects nothing for it: statistics are collected for the agents of the root
+ * scape only, and the cells of a grid are not counted.
  */
-export function seriesOf(
-  model: Model,
-  measurement: Measurement,
-): { id: string } | { all: string; less: string } | undefined {
+export function seriesOf(model: Model, measurement: Measurement): { id: string } | undefined {
   const m = measurement.agent === '.' ? { ...measurement, agent: model.id } : measurement;
   if (m.agent.includes('.')) return undefined;
   if (m.attribute === undefined) {
@@ -99,10 +93,7 @@ export function seriesOf(
   if (m.measure !== 'count') return undefined;
   if (attribute.type === 'boolean') {
     if (m.qualifier === undefined || m.qualifier === true) return { id: base };
-    if (m.qualifier === false && !isCell(model, m.agent)) {
-      return { all: `${m.agent}.count`, less: base };
-    }
-    return undefined;
+    return m.qualifier === false ? { id: `${base}.false` } : undefined;
   }
   if (attribute.type === 'state' && typeof m.qualifier === 'string') {
     return attribute.options[m.qualifier] ? { id: `${base}.${m.qualifier}` } : undefined;
@@ -113,12 +104,8 @@ export function seriesOf(
 /** The value of a measurement in a run, as of the last period collected; undefined if it is not collected. */
 export function measureValue(root: RootScape, model: Model, m: Measurement): number | undefined {
   const series = seriesOf(model, m);
-  if (!series) return undefined;
-  const has = (id: string) => root.data.series.some((s) => s.id === id);
-  if ('id' in series) return has(series.id) ? root.data.latest(series.id) : undefined;
-  return has(series.all) && has(series.less)
-    ? root.data.latest(series.all) - root.data.latest(series.less)
-    : undefined;
+  if (!series || !root.data.series.some((s) => s.id === series.id)) return undefined;
+  return root.data.latest(series.id);
 }
 
 const STATISTIC_WORDS = {

@@ -95,6 +95,7 @@ import {
 } from './runtime';
 import {
   type Act,
+  type CauseAct,
   type ActId,
   type Constant,
   type Input,
@@ -796,6 +797,24 @@ export class Behaviour {
   /** Every act, by its ID. */
   get nodes(): ReadonlyMap<ActId, Node> {
     return this.#nodes;
+  }
+
+  /**
+   * The acts a cause's result is among: those of the agent type its selection
+   * takes (MetaABM's ACause), which are these when that is the owner's type.
+   */
+  causeBehaviour(act: CauseAct): Behaviour {
+    const from = this.#nodes.get(act.selected)?.act;
+    let ref: string | undefined;
+    if (from?.kind === 'select') {
+      const space = from.space === undefined ? undefined : this.index.owners.get(from.space);
+      ref = from.agent ?? (space?.kind === 'space' ? space.fill?.path : undefined);
+    } else if (from?.kind === 'create' || from?.kind === 'load') ref = from.agent;
+    if (ref === undefined || ref === this.owner.path) return this;
+    const owner = this.index.owners.get(ref);
+    const behaviour = owner?.kind === 'space' ? undefined : owner?.behaviour;
+    if (!behaviour) throw new Error(`Internal error: no acts of \`${ref}\``);
+    return behaviour;
   }
 
   /** Runs the flow of a root act for an agent. */
@@ -1704,12 +1723,16 @@ export class Behaviour {
           this.#emit(node, frame);
         };
       }
-      case 'cause':
+      case 'cause': {
+        // The other agent types' acts are compiled after these, so looked up on first run.
+        let acts: Behaviour | undefined;
         return (frame) => {
           const agent = this.agentOf(frame, act.selected);
-          frame.state.trigger(`\`${node.id}\``, () => this.run(act.result, agent, frame.state));
+          acts ??= this.causeBehaviour(act);
+          frame.state.trigger(`\`${node.id}\``, () => acts!.run(act.result, agent, frame.state));
           this.#emit(node, frame);
         };
+      }
       case 'method': {
         const runner = this.methodRunner(node);
         return (frame) => {

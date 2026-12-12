@@ -4,6 +4,7 @@
   "label": "Norms",
   "description": "How Norms is shown: the ring by norm and by radius, the sampling radius over time, and how many hold each norm.",
   "summary": "Agents on a ring learn the norm of their neighbours and how many neighbours to listen to.",
+  "includeAutoChart": false,
   "views": {
     "strategy": {
       "kind": "space",

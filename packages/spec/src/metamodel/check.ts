@@ -374,6 +374,8 @@ const isSelectLike = (
 class Checker {
   private readonly diagnostics: Diagnostic[] = [];
   readonly owners = new Map<string, Owner>();
+  /** The attributes a derive works out. */
+  readonly derived = new Set<Attribute>();
   private readonly actables: Actable[] = [];
   /** The functions of the library, and the value methods of the suite whose names the library does not have. */
   readonly functions: ReadonlyMap<string, FunctionInfo>;
@@ -404,7 +406,13 @@ class Checker {
     this.collectScape(this.model, '', `scape \`${this.model.id}\``, []);
     this.checkSpaceMembers();
     for (const actable of this.actables) new ActChecker(this, actable).run();
+    this.checkDerived();
     return this.diagnostics;
+  }
+
+  /** The acts of an agent type (not its styles'), by its path. */
+  actsOf(agent: string): Record<ActId, Act> | undefined {
+    return this.actables.find((a) => a.agent === agent && !a.style)?.acts;
   }
 
   /** The agent type of a grid's cells, or of a sized network's nodes, by the space's path. */
@@ -426,6 +434,20 @@ class Checker {
       return undefined;
     }
     return cells === agent || (found.occupants ?? []).includes(agent);
+  }
+
+  /** Every derived attribute has a derive that works it out. */
+  private checkDerived(): void {
+    for (const owner of this.owners.values()) {
+      for (const [id, attribute] of Object.entries(owner.attributes)) {
+        if (attribute.derived && !this.derived.has(attribute)) {
+          this.error(
+            [...owner.path, 'attributes', id],
+            `\`${id}\` is derived, but no derive works it out.`,
+          );
+        }
+      }
+    }
   }
 
   /** The cells and occupants of every space name agents of the model. */
@@ -1053,6 +1075,15 @@ class ActChecker {
       case 'derive': {
         if (act.space !== undefined) checker.resolveSpace(act.space, [...path, 'space']);
         const resolved = checker.resolveAttribute(act.attribute, [...path, 'attribute']);
+        if (resolved) {
+          checker.derived.add(resolved.attribute);
+          if (!resolved.attribute.derived) {
+            checker.error(
+              [...path, 'attribute'],
+              `\`${act.attribute}\` is not derived, so no derive can work it out. Mark it derived, or set it instead.`,
+            );
+          }
+        }
         const expected = resolved
           ? checker.attributeType(act.attribute, resolved.attribute)
           : 'generic';
@@ -1097,6 +1128,12 @@ class ActChecker {
         break;
       case 'set': {
         const resolved = checker.resolveAttribute(act.attribute, [...path, 'attribute']);
+        if (resolved?.attribute.derived) {
+          checker.error(
+            [...path, 'attribute'],
+            `\`${act.attribute}\` is derived: its derive works it out, so it cannot be set.`,
+          );
+        }
         const expected = resolved
           ? checker.attributeType(act.attribute, resolved.attribute)
           : 'generic';
@@ -1158,6 +1195,24 @@ class ActChecker {
         }
         break;
       case 'cause': {
+        // A root act of the agent type the cause's selection takes (MetaABM's ACause).
+        const agent = this.selectionAgent(act.selected);
+        if (agent !== undefined && agent !== this.actable.agent) {
+          const acts = checker.actsOf(agent);
+          const result = acts?.[act.result];
+          if (!result) {
+            checker.error(
+              [...path, 'result'],
+              `\`${act.result}\` is not an act of agent \`${agent}\`, the agent this cause selects${suggestion(act.result, Object.keys(acts ?? {}))}.`,
+            );
+          } else if (!ROOT_KINDS.has(result.kind)) {
+            checker.error(
+              [...path, 'result'],
+              `\`${act.result}\` is a ${result.kind} act; a cause runs a root act.`,
+            );
+          }
+          break;
+        }
         const result = this.resolveAct(act.result, [...path, 'result']);
         if (result && !isRoot(result.act)) {
           checker.error(

@@ -4,6 +4,7 @@
   "label": "Demographic Prisoner's Dilemma",
   "description": "How the demographic Prisoner's Dilemma is shown: the players on the lattice, and their numbers by strategy. Wealth and age, overall and by strategy, are recorded too.",
   "summary": "Cooperators and defectors play, breed and die on a lattice; zones of cooperation emerge.",
+  "includeAutoChart": false,
   "views": {
     "lattice": {
       "kind": "space",

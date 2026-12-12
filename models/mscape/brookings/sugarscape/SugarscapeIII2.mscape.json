@@ -35,7 +35,6 @@
         "visionReds": {
           "type": "real",
           "size": 7,
-          "immutable": true,
           "default": [1, 0, 0.302, 0.6, 1, 1, 1],
           "label": "Red of each vision",
           "description": "The red of the colour an agent of each vision is drawn in, from 0 to 1, an item for each vision from 0 (the legacy GAS_III_2.colorForVision; every agent has the same). The first item is white: the legacy table leaves that place unused."
@@ -43,7 +42,6 @@
         "visionGreens": {
           "type": "real",
           "size": 7,
-          "immutable": true,
           "default": [1, 0, 0, 0, 0, 0, 0],
           "label": "Green of each vision",
           "description": "The green of the colour an agent of each vision is drawn in, from 0 to 1, an item for each vision from 0 (the legacy GAS_III_2.colorForVision; every agent has the same). The first item is white: the legacy table leaves that place unused."
@@ -51,7 +49,6 @@
         "visionBlues": {
           "type": "real",
           "size": 7,
-          "immutable": true,
           "default": [1, 1, 1, 1, 0.6, 0.302, 0],
           "label": "Blue of each vision",
           "description": "The blue of the colour an agent of each vision is drawn in, from 0 to 1, an item for each vision from 0 (the legacy GAS_III_2.colorForVision; every agent has the same). The first item is white: the legacy table leaves that place unused."

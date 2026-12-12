@@ -147,6 +147,7 @@ export const mviewSchema: z.ZodType<MView> = z.strictObject({
   description,
   summary: z.string().optional(),
   views: z.record(id, view).optional(),
+  includeAutoChart: z.boolean().optional(),
   measures: z.array(measurementSchema).optional(),
   period: periodView.optional(),
   explorations: z.record(id, exploration).optional(),

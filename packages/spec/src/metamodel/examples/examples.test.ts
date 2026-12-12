@@ -231,8 +231,8 @@ describe('the numbers of the examples', () => {
     return hash.toString(16).padStart(16, '0');
   };
   const pinned: Record<string, Record<number, string>> = {
-    life: { 1: '26b1da13897c486c', 2: '73bc978bba28f432' },
-    schelling: { 1: '717d468c06e4f7d4', 2: '8c379e50000d4a5d' },
+    life: { 1: 'a68effba73fa43dd', 2: '4c730dae68ea2c25' },
+    schelling: { 1: '6c6eaa170f7e4b32', 2: '8668f2b0449eb5de' },
     forager: { 1: 'c054b8ba373970fc', 2: 'd026be1126892e2b' },
   };
 

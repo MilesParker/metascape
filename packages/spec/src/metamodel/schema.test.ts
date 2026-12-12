@@ -107,7 +107,6 @@ const everything: Model = {
       max: 1,
       gatherData: true,
       units: 'per period',
-      immutable: false,
       derived: false,
     },
     on: { type: 'boolean', default: true, extensions: [{ kind: 'x', anything: [1] }] },

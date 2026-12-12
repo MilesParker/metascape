@@ -786,7 +786,15 @@ export function upgradeModel(source: Record<string, unknown>): {
   const notes: string[] = [];
   const model = JSON.parse(JSON.stringify(source)) as typeof source;
   model['schemaVersion'] = MODEL_SCHEMA_VERSION;
+  // Attributes are no longer immutable (owner, 2026-12-10): the flag is dropped.
+  const dropImmutable = (attributes: unknown) => {
+    for (const attribute of Object.values((attributes ?? {}) as Record<string, object>))
+      delete (attribute as Record<string, unknown>)['immutable'];
+  };
   const upgradeOwner = (owner: Record<string, unknown>, where: string) => {
+    dropImmutable(owner['attributes']);
+    const spaces = owner['spaces'] as Record<string, Record<string, unknown>> | undefined;
+    for (const space of Object.values(spaces ?? {})) dropImmutable(space['attributes']);
     const acts = owner['acts'] as Record<string, V2Act> | undefined;
     if (acts) {
       const { acts: flat, renamed } = flattenGroups(acts);

@@ -838,13 +838,13 @@ class Translator {
     }
     const gatherData = reader.flag('gatherData');
     const units = reader.attr('units');
-    const immutable = reader.flag('immutable');
+    // Not carried: mscape has no immutable attributes (owner, 2026-12-10).
+    reader.flag('immutable');
     const derived = reader.flag('derived');
     const common = {
       ...named,
       gatherData,
       units: units === '' ? undefined : units,
-      immutable,
       derived,
     };
     const typeText = reader.attr('sType');

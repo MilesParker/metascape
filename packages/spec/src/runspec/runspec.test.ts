@@ -24,7 +24,7 @@ const model: Model = upgradedModel({
     rate: { type: 'real', default: 0.5 },
     name: { type: 'symbol' },
     open: { type: 'boolean' },
-    fixed: { type: 'integer', immutable: true },
+    fixed: { type: 'integer', derived: true },
     mode: { type: 'state', options: { calm: {}, wild: {} } },
   },
   agents: {
@@ -312,7 +312,7 @@ describe('checking', () => {
       'model: Is about the model `other`, not `world`',
       'incorporates[0]: There is no run spec `missing`',
       'parameters[0].value: `count` takes an integer',
-      'parameters[1].attribute: `fixed` is immutable',
+      'parameters[1].attribute: `fixed` is derived',
       'parameters[2].attribute: `walker.energy` is not a parameter: an attribute of the root scape or of one of its spaces',
       'parameters[3].value: `mode` takes one of calm, wild',
       'parameters[4].attribute: `count` is set more than once; the first is used',
@@ -365,9 +365,7 @@ describe('checking', () => {
         },
       },
     };
-    expect(checkMView(mview, model).map((d) => `${d.path}: ${d.message}`)).toEqual([
-      'views.walkers.series[1].qualifier: A chart can show only the count of true values (in model `world`)',
-    ]);
+    expect(checkMView(mview, model)).toEqual([]);
   });
 });
 

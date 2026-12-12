@@ -49,7 +49,9 @@ import {
   type HistogramView,
   type MView,
   type SpaceView,
+  type View,
 } from '../mview/types';
+import { autoCharts } from '../mview/auto-charts';
 import { assertNoErrors, checkRunSpec } from '../runspec/check';
 import {
   agentAt,
@@ -99,7 +101,8 @@ import {
   type MethodFunction,
   type MethodImplementations,
 } from './method';
-import { stateColors } from './style-colors';
+import { styleKey, type KeyedAgent } from './style-key';
+import { valueColors } from './style-colors';
 import { isValueMethod, valueMethodFunction, valueMethodImplementation } from './value-method';
 import {
   ContinuousInstance,
@@ -236,12 +239,17 @@ export function compileModel(given: Model, options: CompileOptions = {}): Engine
   const all = runSpec ? [...specs, runSpec] : specs;
   const lookup = options.runSpecLookup ?? lookupIn(all);
   if (mview) assertNoErrors(checkMView(mview, model));
-  const chartEntries = Object.entries(mview?.views ?? {}).filter(
+  // The mview's own views, then the model's default charts, unless it leaves them out.
+  const views: [string, View][] = [
+    ...Object.entries(mview?.views ?? {}),
+    ...(mview?.includeAutoChart === false ? [] : Object.entries(autoCharts(model))),
+  ];
+  const chartEntries = views.filter(
     (entry): entry is [string, ChartView] => entry[1].kind === 'chart',
   );
-  const mviewCharts = chartEntries.map(([, view]) => view);
+  const chartViews = chartEntries.map(([, view]) => view);
   const chartIds = chartEntries.map(([id]) => id);
-  const histograms = Object.entries(mview?.views ?? {}).filter(
+  const histograms = views.filter(
     (entry): entry is [string, HistogramView] => entry[1].kind === 'histogram',
   );
   for (const spec of all) assertNoErrors(checkRunSpec(spec, model, lookup));
@@ -252,7 +260,7 @@ export function compileModel(given: Model, options: CompileOptions = {}): Engine
   const run = own?.[0];
   const measured = [
     ...(mview?.measures ?? []),
-    ...mviewCharts.flatMap((chart) =>
+    ...chartViews.flatMap((chart) =>
       chart.series.flatMap((s) => (isFormulaSeries(s) ? formulaMeasurements(s.formula) : [s])),
     ),
     ...constraintsOf(specs.flatMap((spec) => resolveRunSpec(spec, lookup).stopWhen)),
@@ -271,7 +279,7 @@ export function compileModel(given: Model, options: CompileOptions = {}): Engine
         .map((m) => `${m.agent}.${m.attribute}`),
     ),
     histograms: histograms.map(([id, view]) => ({ id: histogramId(id), view })),
-    formulas: mviewCharts.flatMap((chart, c) =>
+    formulas: chartViews.flatMap((chart, c) =>
       chart.series.flatMap((s, i) =>
         isFormulaSeries(s) ? [{ id: formulaId(chartIds[c]!, i), formula: s.formula }] : [],
       ),
@@ -291,7 +299,7 @@ export function compileModel(given: Model, options: CompileOptions = {}): Engine
       ).values(),
     ],
   };
-  const charts = Object.entries(mview?.views ?? {}).flatMap(([id, view]) =>
+  const charts = views.flatMap(([id, view]) =>
     view.kind === 'chart'
       ? [chartSpec(model, view, id)]
       : view.kind === 'histogram'
@@ -330,8 +338,7 @@ export function compileModel(given: Model, options: CompileOptions = {}): Engine
 function chartSpec(model: Model, chart: ChartView, viewId: string): ViewSpec {
   const ids = chart.series.map((m, i) => {
     if (isFormulaSeries(m)) return formulaId(viewId, i);
-    const series = seriesOf(model, m);
-    return series && 'id' in series ? series.id : '';
+    return seriesOf(model, m)?.id ?? '';
   });
   const labels = Object.fromEntries(
     chart.series.map((m, i) => [
@@ -341,7 +348,7 @@ function chartSpec(model: Model, chart: ChartView, viewId: string): ViewSpec {
   );
   const colored = chart.series.flatMap((m, i) => {
     if (m.color !== undefined) return [[ids[i]!, colorOf(m.color)] as const];
-    const state = isFormulaSeries(m) ? undefined : stateColorOf(model, m);
+    const state = isFormulaSeries(m) ? undefined : valueColorOf(model, m);
     return state === undefined ? [] : [[ids[i]!, state] as const];
   });
   const common = {
@@ -446,17 +453,18 @@ function histogramSpec(viewId: string, histogram: HistogramView): ViewSpec {
 const colorOf = (text: string): Color => Number.parseInt(text.slice(1), 16);
 
 /**
- * The colour of a series that counts an option of a state attribute, as the
- * agent's style draws that option; undefined if the style does not colour it
- * in a way that can be read from its flow.
+ * The colour of a series that counts a value of a state or boolean attribute,
+ * as the agent's style draws that value; undefined if the style does not
+ * colour it in a way that can be read from its flow.
  */
-function stateColorOf(model: Model, m: Measurement): Color | undefined {
-  if (m.measure !== 'count' || m.attribute === undefined || typeof m.qualifier !== 'string') {
-    return undefined;
-  }
+function valueColorOf(model: Model, m: Measurement): Color | undefined {
+  if (m.measure !== 'count' || m.attribute === undefined) return undefined;
   const agent = agentAt(model, m.agent);
   const ref = m.agent === '.' || m.agent === model.id ? m.attribute : `${m.agent}.${m.attribute}`;
-  return agent && stateColors(agent, ref)?.get(m.qualifier);
+  // A count of a boolean with no qualifier counts true.
+  const boolean = agent?.attributes?.[m.attribute]?.type === 'boolean';
+  const value = m.qualifier ?? (boolean ? true : undefined);
+  return agent && value !== undefined ? valueColors(agent, ref)?.get(value) : undefined;
 }
 
 /**
@@ -1248,6 +1256,7 @@ class World {
           }
         } else if (attribute.type === 'boolean') {
           scape.addStatCollector(stat.count(id, (member) => value(member) === true));
+          scape.addStatCollector(stat.count(`${id}.false`, (member) => value(member) === false));
         } else if (attribute.options) {
           for (const option of attribute.options) {
             scape.addStatCollector(
@@ -1375,9 +1384,33 @@ class World {
       /** A lattice or network may have several views, each drawn with a style of its own; the others have one. */
       const generals = settings.filter((view) => view.agent === undefined);
       const general = generals[0];
-      /** What the mview changes of a space's default view, or undefined to leave it undrawn. */
-      const adjust = (view: SpaceView | undefined, title: string) => {
+      /**
+       * What the mview changes of a space's default view, or undefined to leave it undrawn. A view
+       * whose mview declares no legend has a key made from the styles of the agents it draws.
+       */
+      const adjust = (
+        view: SpaceView | undefined,
+        title: string,
+        drawn: readonly (readonly [AgentInfo | undefined, 'cell' | 'agent'])[],
+      ) => {
         if (view?.hidden) return undefined;
+        const key = view?.legend
+          ? []
+          : styleKey(
+              drawn.flatMap(([agent, mark]) =>
+                agent && agent.styles.length > 0
+                  ? [
+                      {
+                        agent: agent.decl as KeyedAgent['agent'],
+                        path: agent.path,
+                        label: agent.label,
+                        mark,
+                      },
+                    ]
+                  : [],
+              ),
+              view?.style,
+            );
         return {
           title: `${prefix}${view?.title ?? title}`,
           ...(view?.role !== undefined && { role: view.role }),
@@ -1388,13 +1421,17 @@ class World {
               ...(entry.mark !== undefined && { mark: entry.mark }),
             })),
           }),
+          ...(key.length > 0 && { key }),
           ...(view?.background !== undefined && { background: colorOf(view.background) }),
         };
       };
       if (instance instanceof GridInstance) {
         const fill = info.fill;
         for (const view of generals.length > 0 ? generals : [undefined]) {
-          const shown = adjust(view, info.label);
+          const shown = adjust(view, info.label, [
+            ...info.members.map((member) => [member, 'agent'] as const),
+            [fill, 'cell'],
+          ]);
           if (!shown) continue;
           instance.scape.addView(
             gridView({
@@ -1411,7 +1448,10 @@ class World {
           );
         }
       } else if (instance instanceof NetworkInstance) {
-        const shown = adjust(general, info.label);
+        const shown = adjust(general, info.label, [
+          ...info.members.map((member) => [member, 'agent'] as const),
+          [info.fill, 'agent'],
+        ]);
         if (!shown) continue;
         instance.scape.addView(
           networkView({
@@ -1439,7 +1479,10 @@ class World {
           );
           const title =
             instance.scapes.length > 1 ? `${info.label}: ${population.name}` : info.label;
-          const shown = adjust(own ?? general, title);
+          const member = info.members.find(
+            (agent) => scape.populations.get(agent.id) === population,
+          );
+          const shown = adjust(own ?? general, title, [[member, 'agent']]);
           if (!shown) continue;
           population.addView(
             continuousView({

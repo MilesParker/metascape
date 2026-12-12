@@ -453,6 +453,40 @@ describe('acts', () => {
     expect(membersOf(root, 'As').map((a) => value(a, 'n'))).toEqual([5, 5, 5]);
   });
 
+  it("causes a root act of the agent type it selects, as MetaABM's cause", async () => {
+    const model = counterModel(
+      {
+        bump: { kind: 'perform', targets: ['inc'] },
+        inc: {
+          kind: 'evaluate',
+          selected: 'bump',
+          function: 'increment',
+          inputs: [{ attribute: 'a.n' }],
+          targets: ['setN'],
+        },
+        setN: { kind: 'set', selected: 'bump', attribute: 'a.n', parameter: { evaluate: 'inc' } },
+      },
+      {
+        tick: { kind: 'rule', targets: ['every'] },
+        every: { kind: 'select', selected: 'tick', agent: 'a', targets: ['allOfThem'] },
+        allOfThem: { kind: 'query', selected: 'every', function: 'all', targets: ['kick'] },
+        kick: { kind: 'cause', selected: 'every', result: 'bump' },
+      },
+    );
+    for (const execution of ['interpreted', 'generated'] as const) {
+      const root = new RootScape(compileModel(model, { execution }), { seed: 1 });
+      root.iterate();
+      root.iterate();
+      expect(membersOf(root, 'As').map((a) => value(a, 'n'))).toEqual([2, 2, 2]);
+    }
+    const wrong = structuredClone(model);
+    (wrong.acts!['kick'] as { result: string }).result = 'tick';
+    const { checkModel } = await import('./check');
+    expect(checkModel(wrong).map((d) => d.message)).toContainEqual(
+      expect.stringContaining('`tick` is not an act of agent `a`'),
+    );
+  });
+
   it('runs a schedule from its start, every interval', () => {
     const root = new RootScape(
       compileModel(

@@ -218,7 +218,7 @@ function aparNames(model: Model): { byId: Map<string, Named>; byLabel: Map<strin
     byLabel.set(label, { ref });
   }
   const add = (ref: string, id: string, label: string | undefined, attribute: Attribute) => {
-    if (attribute.immutable) return;
+    if (attribute.derived) return;
     byId.set(id, { ref, attribute });
     if (label !== undefined) byLabel.set(label, { ref, attribute });
   };
@@ -533,7 +533,7 @@ export function translateAtest(text: string, options: AtestOptions): RunFileTran
       }
       const [agentPath, agent] = found[0]!;
       const attribute = Object.entries(agent.attributes ?? {}).find(
-        ([attributeId, a]) => !a.immutable && capitalize(attributeId) === attributeToken.text,
+        ([attributeId, a]) => !a.derived && capitalize(attributeId) === attributeToken.text,
       );
       if (!attribute) {
         report(

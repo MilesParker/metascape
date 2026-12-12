@@ -68,8 +68,7 @@ function useRun(): (element: Element, ...edits: (Edit | undefined)[]) => void {
 
 /** An attribute of a new type, keeping what still fits. */
 function retyped(decl: Attribute, type: string): Record<string, unknown> {
-  const { label, description, pluralLabel, units, gatherData, immutable, derived, extensions } =
-    decl;
+  const { label, description, pluralLabel, units, gatherData, derived, extensions } = decl;
   const kept = Object.fromEntries(
     Object.entries({
       label,
@@ -77,7 +76,6 @@ function retyped(decl: Attribute, type: string): Record<string, unknown> {
       description,
       units,
       gatherData,
-      immutable,
       derived,
       extensions,
     }).filter(([, value]) => value !== undefined),

@@ -135,7 +135,7 @@ describe('translating APar', () => {
     attributes: {
       count: { type: 'integer', label: 'Count', default: 10 },
       rate: { type: 'real', label: 'Rate', default: 0.5 },
-      fixed: { type: 'integer', immutable: true },
+      fixed: { type: 'integer', derived: true },
       mode: { type: 'state', options: { calm: {}, wild: {} } },
     },
     spaces: {

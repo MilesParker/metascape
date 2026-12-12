@@ -81,7 +81,6 @@ const attributeBase = {
   ...named,
   gatherData: z.boolean().optional(),
   units: z.string().optional(),
-  immutable: z.boolean().optional(),
   derived: z.boolean().optional(),
   extensions: z.array(extension).optional(),
 };

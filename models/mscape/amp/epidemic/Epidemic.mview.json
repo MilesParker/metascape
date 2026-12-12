@@ -3,6 +3,7 @@
   "id": "epidemic",
   "label": "Epidemic",
   "description": "How the Epidemic models are shown: the individuals of each status.",
+  "includeAutoChart": false,
   "views": {
     "individualsByStatus": {
       "kind": "chart",
