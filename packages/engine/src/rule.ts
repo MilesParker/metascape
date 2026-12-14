@@ -28,6 +28,11 @@ export interface Rule<A extends Agent = Agent> {
    * that each agent is still a member.
    */
   readonly causesRemoval?: boolean;
+  /**
+   * Where the rule is defined, for an editor to go to: for a model the
+   * interpreter runs, its agent's path and its act's ID, as `<agent>/<act>`.
+   */
+  readonly source?: string;
   execute(agent: A): void;
   update?(agent: A): void;
 }

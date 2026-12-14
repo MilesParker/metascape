@@ -408,12 +408,23 @@ export function formatPath(path: readonly PropertyKey[]): string {
   return text;
 }
 
-function structuralDiagnostics(error: z.ZodError): Diagnostic[] {
+function structuralDiagnostics(error: z.ZodError, input: unknown): Diagnostic[] {
   return error.issues.map((issue) => ({
     path: formatPath(issue.path),
     severity: 'error',
-    message: issue.message,
+    // An empty reference is a field not filled in yet, as a new act's are in Studio.
+    message: valueAt(input, issue.path) === '' ? 'Not chosen yet.' : issue.message,
   }));
+}
+
+function valueAt(input: unknown, path: readonly PropertyKey[]): unknown {
+  let value = input;
+  for (const key of path)
+    value =
+      typeof value === 'object' && value !== null
+        ? (value as Record<PropertyKey, unknown>)[key]
+        : undefined;
+  return value;
 }
 
 /**
@@ -434,14 +445,14 @@ export function parseModel(input: unknown): Model {
   }
   const result = modelSchema.safeParse(input);
   if (result.success) return result.data;
-  throw new ModelFormatError(structuralDiagnostics(result.error));
+  throw new ModelFormatError(structuralDiagnostics(result.error, input));
 }
 
 /** Like {@link parseModel}, for a function library. */
 export function parseLibrary(input: unknown): Library {
   const result = librarySchema.safeParse(input);
   if (result.success) return result.data;
-  throw new ModelFormatError(structuralDiagnostics(result.error));
+  throw new ModelFormatError(structuralDiagnostics(result.error, input));
 }
 
 /** The JSON Schema of the mscape metamodel, for editors and other tools. */

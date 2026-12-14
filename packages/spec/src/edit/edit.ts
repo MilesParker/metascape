@@ -144,13 +144,21 @@ export type EditResult =
     }
   | { readonly ok: false; readonly reason: string };
 
-/** Opens a model for editing. Throws a {@link ModelFormatError} if it does not resolve. */
+/**
+ * Opens a model for editing, whether or not it fits the schema: a draft may be
+ * invalid, and its problems are the check's to report. Throws a
+ * {@link ModelFormatError} only if its files are not JSON or do not resolve.
+ */
 export function openModel(files: ModelFiles): OpenModel {
   const source = read(files.text, '(model)');
   const bases = (files.bases ?? []).map((base) =>
     typeof base === 'string' ? read(base, '(base)') : base,
   );
-  const { model, origins } = resolveModelWithOrigins(source, { bases, keepAbstract: true });
+  const { model, origins } = resolveModelWithOrigins(source, {
+    bases,
+    keepAbstract: true,
+    unchecked: true,
+  });
   return { files, id: model.id, source, model, origins };
 }
 
@@ -289,6 +297,7 @@ class Draft {
     const { model, origins } = resolveModelWithOrigins(this.source, {
       bases: this.#bases,
       keepAbstract: true,
+      unchecked: true,
     });
     this.model = model;
     this.origins = origins;

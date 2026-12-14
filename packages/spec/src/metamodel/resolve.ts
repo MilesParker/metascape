@@ -73,6 +73,12 @@ export interface ResolveWithOriginsOptions extends ResolveOptions {
    * runtime get it without them.
    */
   readonly keepAbstract?: boolean | undefined;
+  /**
+   * Leaves the shape unchecked, for a draft being edited: a draft may be in any
+   * state, and what does not fit the schema is reported by the check, not
+   * refused. Such a model is for editing only.
+   */
+  readonly unchecked?: boolean | undefined;
 }
 
 /**
@@ -275,7 +281,7 @@ export function resolveModelWithOrigins(
   const flat = resolveTypes(clone(merged), origins, options.keepAbstract ? abstract : undefined);
   // The schema has no `abstract`: it is taken off to check the shape, and put back.
   for (const at of abstract) delete (pathIn(flat, at) as Plain)['abstract'];
-  const model = parseModel(flat);
+  const model = options.unchecked ? (flat as unknown as Model) : parseModel(flat);
   for (const at of abstract) (pathIn(model, at) as Plain)['abstract'] = true;
   return { model: withBuiltIns(model), origins };
 }

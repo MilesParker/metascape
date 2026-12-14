@@ -15,6 +15,8 @@ import {
   type Array2D,
   type Cell,
   type Graph,
+  type InspectedField,
+  type Inspectable,
   type Metric,
   type Random,
   type RootScape,
@@ -83,8 +85,38 @@ export function isHolder(value: unknown): value is Holder {
   );
 }
 
+/** A value as an inspector shows it: numbers to six significant digits, lists of up to eight items in full. */
+function shownDatum(value: Datum): number | string | boolean {
+  const number = (n: number) =>
+    Number.isInteger(n) ? String(n) : String(Number(n.toPrecision(6)));
+  if (value instanceof Vector2D) return `(${number(value.x)}, ${number(value.y)})`;
+  if (Array.isArray(value)) {
+    const items = value as readonly Scalar[];
+    if (items.length > 8) return `${items.length} items`;
+    return items.map((item) => (typeof item === 'number' ? number(item) : String(item))).join(', ');
+  }
+  return value as Scalar;
+}
+
+/** A holder's stored attribute values, for the inspector: derived ones are worked out only when read. */
+function inspectValues(holder: Holder): InspectedField[] {
+  return holder.info.attributes
+    .filter((attribute) => !attribute.decl.derived)
+    .map((attribute) => {
+      const value = holder.values[attribute.index] as Datum;
+      const decl = attribute.decl;
+      const option =
+        decl.type === 'state' && typeof value === 'string' ? decl.options[value] : undefined;
+      return {
+        key: attribute.id,
+        label: decl.label ?? attribute.id,
+        value: option ? (option.label ?? String(value)) : shownDatum(value),
+      };
+    });
+}
+
 /** An agent of a model: a cell occupant, which is also how agents in lists, networks and continuous spaces are made. */
-export class InterpAgent extends CellOccupant implements Holder {
+export class InterpAgent extends CellOccupant implements Holder, Inspectable {
   readonly values: Datum[];
   originals?: Datum[] | undefined;
   derived?: Map<number, DerivedValue> | undefined;
@@ -96,10 +128,18 @@ export class InterpAgent extends CellOccupant implements Holder {
     super();
     this.values = info.attributes.map((attribute) => context.state.initialOf(attribute));
   }
+
+  get kindLabel(): string {
+    return this.info.label;
+  }
+
+  inspect(): readonly InspectedField[] {
+    return inspectValues(this);
+  }
 }
 
 /** A cell of a grid whose cells are agents of a model (MetaABM's fill agent). */
-export class InterpCell extends HostCell implements Holder {
+export class InterpCell extends HostCell implements Holder, Inspectable {
   readonly values: Datum[];
   originals?: Datum[] | undefined;
   derived?: Map<number, DerivedValue> | undefined;
@@ -113,6 +153,14 @@ export class InterpCell extends HostCell implements Holder {
     super();
     this.values = info.attributes.map((attribute) => context.state.initialOf(attribute));
   }
+
+  get kindLabel(): string {
+    return this.info.label;
+  }
+
+  inspect(): readonly InspectedField[] {
+    return inspectValues(this);
+  }
 }
 
 /**
@@ -122,7 +170,7 @@ export class InterpCell extends HostCell implements Holder {
  * space, as the manager scape Ascape's generator made); a nested scape's own
  * rules belong to the population it is a member of.
  */
-export class InterpScape extends Scape<Agent> implements Holder {
+export class InterpScape extends Scape<Agent> implements Holder, Inspectable {
   readonly values: Datum[];
   originals?: Datum[] | undefined;
   derived?: Map<number, DerivedValue> | undefined;
@@ -145,6 +193,14 @@ export class InterpScape extends Scape<Agent> implements Holder {
       executionOrder: info.execution.order === 'agent' ? 'byAgent' : 'byRule',
     });
     this.values = info.attributes.map((attribute) => state.initialOf(attribute));
+  }
+
+  get kindLabel(): string {
+    return this.info.label;
+  }
+
+  inspect(): readonly InspectedField[] {
+    return inspectValues(this);
   }
 }
 

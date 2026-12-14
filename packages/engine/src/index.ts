@@ -3,6 +3,7 @@ export { Agent } from './agent';
 export { Cell, HostCell } from './cell';
 export { CellOccupant } from './cell-occupant';
 export { LocatedAgent } from './located-agent';
+export { isInspectable, type InspectedField, type Inspectable } from './inspectable';
 export {
   bool,
   choice,

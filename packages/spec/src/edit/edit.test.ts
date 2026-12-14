@@ -338,9 +338,15 @@ describe('Sugarscape II-2, an overlay of II-1', () => {
         value: { kind: 'rule' },
       }),
     ).toMatch(/add an element/);
-    expect(
-      refused(sugarscape, { kind: 'set', path: 'agents.sugarCell.acts.growBack.kind', value: 7 }),
-    ).toMatch(/would not resolve/);
+  });
+
+  it('makes an edit that leaves the model invalid: a draft may be in any state', () => {
+    const result = applyEdit(openModel(sugarscape), {
+      kind: 'set',
+      path: 'agents.sugarCell.acts.growBack.kind',
+      value: 7,
+    });
+    expect(result.ok).toBe(true);
   });
 });
 

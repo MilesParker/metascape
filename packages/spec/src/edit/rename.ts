@@ -234,7 +234,11 @@ class Renaming {
     if (!isPlain(source)) refuse(`${file} is not a model file`);
     const chain = this.#layout.chains.get(file) ?? [file];
     const bases = chain.slice(1).map((base) => this.json(base));
-    const { model, origins } = resolveModelWithOrigins(source, { bases, keepAbstract: true });
+    const { model, origins } = resolveModelWithOrigins(source, {
+      bases,
+      keepAbstract: true,
+      unchecked: true,
+    });
     const merged = resolveOverlays(source, { bases }, MODEL_OVERLAY);
     opened = {
       file,

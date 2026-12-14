@@ -1118,6 +1118,7 @@ class World {
           name,
           ...description,
           randomExecution,
+          source: `${agent.path}/${id}`,
           execute: picked
             ? (member) => {
                 if (picked(member)) run(member);

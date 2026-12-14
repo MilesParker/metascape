@@ -22,6 +22,12 @@ export interface NamedValue {
  * that label; a boolean's true goes by the attribute's label (Unhappy) and its
  * false by that label negated (Not unhappy).
  */
+/** An ID in words, as a label it does not have: capitalized, its camel case split. */
+function inWords(id: string): string {
+  const words = id.replace(/([a-z\d])([A-Z])/g, '$1 $2').toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 export function namedValues(agent: Agent | Scape): NamedValue[] {
   const attributes = Object.entries(agent.attributes ?? {});
   const optionLabels = attributes.flatMap(([, attribute]) =>
@@ -31,7 +37,8 @@ export function namedValues(agent: Agent | Scape): NamedValue[] {
   );
   const shared = (label: string) => optionLabels.filter((l) => l === label).length > 1;
   return attributes.flatMap(([id, attribute]): NamedValue[] => {
-    const name = attribute.label ?? id;
+    // Without a label, the ID in words: `female` reads Female, `isHungry` Is hungry.
+    const name = attribute.label ?? inWords(id);
     if (attribute.type === 'state') {
       return Object.entries(attribute.options).map(([option, given]) => {
         const label = given.label ?? option;
