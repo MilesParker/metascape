@@ -103,11 +103,11 @@ export class ModelEditor {
   }
 
   /**
-   * The editor of a draft as it is now, or undefined if its files do not
-   * resolve (Design then shows the last model that did, and edits nothing).
+   * The editor of a draft as it is now, valid or not, or undefined if its
+   * files are not JSON or do not resolve (Design then shows the last model
+   * that did, and edits nothing).
    */
   static of(draft: Draft, state: DraftState): ModelEditor | undefined {
-    if (!state.current) return undefined;
     const [own, ...bases] = state.files;
     try {
       const open = openModel({

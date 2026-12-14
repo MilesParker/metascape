@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import type { Agent } from '@metascape/engine';
+import { isInspectable, type Agent } from '@metascape/engine';
 import type { ReactElement } from 'react';
 import { humanize } from './labels';
 
@@ -45,7 +45,18 @@ export function rowsOf(agent: Agent): [string, Primitive][] {
     const value = record[key];
     if (!shown.has(key) && isPrimitive(value)) rows.push([key, value]);
   }
+  // A model the interpreter runs keeps its agents' values in a list; the agent says what they are.
+  if (isInspectable(agent)) {
+    for (const field of agent.inspect())
+      if (!shown.has(field.key)) rows.push([field.key, field.value]);
+  }
   return rows;
+}
+
+/** The readable names an agent gives its own values, by key. */
+function ownLabels(agent: Agent): ReadonlyMap<string, string> {
+  if (!isInspectable(agent)) return new Map();
+  return new Map(agent.inspect().map((field) => [field.key, field.label]));
 }
 
 /** One row of an inspector: the field, its readable label and its value as text. */
@@ -66,10 +77,13 @@ export function inspectorRows(
   fields?: Readonly<Record<string, string | null>>,
 ): InspectorRow[] {
   const rows: InspectorRow[] = [];
+  const own = ownLabels(agent);
   for (const [key, raw] of rowsOf(agent)) {
     const named = fields?.[key];
     if (named === null) continue;
-    const label = named ?? (key === 'id' ? 'Id' : humanize(key));
+    const given = own.get(key);
+    const label =
+      named ?? (key === 'id' ? 'Id' : given !== undefined && given !== key ? given : humanize(key));
     rows.push({ key, label, value: show(raw), raw });
   }
   return rows;

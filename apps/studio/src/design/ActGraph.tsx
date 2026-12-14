@@ -32,14 +32,15 @@ import {
   type Spot,
 } from './edit-ui';
 import { markText, type Mark } from './editor';
-import { choiceLeaves, Drawing, LANE_W, MARK_H, type ActLayout, type PlacedAct } from './layout';
+import { Drawing, LANE_W, type ActLayout, type PlacedAct } from './layout';
 
 import {
   blockHeight,
-  FIELD_H,
   HEADER_H,
   LINE_H,
+  lineHeight,
   linesOf,
+  fieldHeight,
   NOTE_H,
   ofWidth,
   PAD_X,
@@ -96,55 +97,6 @@ function scopesOf(layout: ActLayout): Scope[] {
     scopes.push({ node, colour, act });
   }
   return scopes;
-}
-
-interface ChoiceMark {
-  readonly x: number;
-  readonly y: number;
-  readonly text: string;
-  readonly title: string;
-  /** The select whose choice it is. */
-  readonly select: FlowNode;
-}
-
-const CHOICE_TITLES = {
-  one: 'One agent of the set, at random, flows on',
-  all: 'Every agent of the set flows on',
-  nearest: 'The nearest agent of the set flows on',
-  minimize: 'The agent of the set with the least value flows on',
-  maximize: 'The agent of the set with the greatest value flows on',
-  draw: 'A number of draws from the set, with replacement, flow on',
-  sample: 'A number of different agents of the set flow on',
-} as const;
-
-/** The choice of each select, marked once on each line where the flow leaves its queries. */
-function marksOf(layout: ActLayout): ChoiceMark[] {
-  const marks: ChoiceMark[] = [];
-  for (const act of layout.acts.values()) {
-    const node = act.node;
-    if (!choiceLeaves(node)) continue;
-    const region = node.region!;
-    const choice =
-      (['all', 'draw', 'sample', 'nearest', 'minimize', 'maximize'] as const).find((take) =>
-        region.takes.has(take),
-      ) ?? 'one';
-    for (const target of node.targets) {
-      if (!region.next.includes(target)) continue;
-      const line = layout.lines.find((l) => l.from === node && l.to === target);
-      if (!line) continue;
-      const [x, y] = line.points[0]!;
-      // Lines that leave together are marked once.
-      if (marks.some((m) => m.x === x && m.y === y + MARK_H / 2)) continue;
-      marks.push({
-        x,
-        y: y + MARK_H / 2,
-        text: choice,
-        title: CHOICE_TITLES[choice],
-        select: region.select,
-      });
-    }
-  }
-  return marks;
 }
 
 /**
@@ -229,11 +181,13 @@ interface TokenContext {
 function Field({
   token,
   width,
+  rows,
   problems,
   context,
 }: {
   readonly token: Extract<Token, { kind: 'field' }>;
   readonly width: number;
+  readonly rows: number;
   readonly problems: readonly ActProblem[];
   readonly context: TokenContext;
 }): ReactElement {
@@ -246,11 +200,12 @@ function Field({
   const edge = problemEdge(problems);
   const style: CSSProperties = {
     width,
-    height: FIELD_H,
+    height: fieldHeight(rows),
     ...(edge && { boxShadow: edge }),
   };
   const className = cn(
-    'flex shrink-0 items-center gap-1 overflow-hidden text-left text-ui whitespace-nowrap font-stretch-semi-condensed',
+    'flex shrink-0 items-center gap-1 overflow-hidden text-left text-ui font-stretch-semi-condensed',
+    rows > 1 ? 'leading-[17px]' : 'whitespace-nowrap',
     FIELD,
     ringed && RING,
     pointed && OCCURRENCE,
@@ -280,8 +235,10 @@ function Field({
         >
           {token.text}
         </span>
+      ) : token.empty !== undefined ? (
+        <span className="min-w-0 truncate text-muted italic">{token.empty}</span>
       ) : (
-        <span className="min-w-0 truncate">{token.text}</span>
+        <span className={cn('min-w-0', rows > 1 ? 'break-words' : 'truncate')}>{token.text}</span>
       )}
     </>
   );
@@ -315,11 +272,13 @@ function Field({
 function TokenView({
   token,
   width,
+  rows = 1,
   problems,
   context,
 }: {
   readonly token: Token;
   readonly width: number;
+  readonly rows?: number;
   readonly problems: readonly ActProblem[];
   readonly context: TokenContext;
 }): ReactElement {
@@ -330,6 +289,7 @@ function TokenView({
         <Field
           token={token}
           width={width}
+          rows={rows}
           problems={problemsAt(problems, token.slot)}
           context={context}
         />
@@ -472,7 +432,9 @@ function Block({
   const own = problems.filter((p) => !slots.some((slot) => problemsAt([p], slot).length > 0));
   const selectionEditable = actions !== undefined && !isRoot && 'selected' in node.act;
   const armedSelection = actions?.armed === `${node.id}/selected`;
-  const dashed = mark?.from !== undefined && !mark.changed;
+  // Where a rule comes from is said once, on its root block; another block says only what differs.
+  const shownMark =
+    mark && (isRoot || mark.changed || mark.overrides !== undefined) ? mark : undefined;
   const select = () => {
     actions?.onArm(undefined);
     onSelect(key);
@@ -520,7 +482,6 @@ function Block({
         borderColour === undefined
           ? 'border-line hover:border-line-strong'
           : `scope-${borderColour} border-(--scope-line)`,
-        dashed && 'border-dashed',
         selected && RING,
         doomed && 'border-danger! bg-danger/10!',
       )}
@@ -529,8 +490,8 @@ function Block({
         top: act.y,
         width: act.w,
         height: act.h,
-        // The selection is the ring alone; a dashed border still says where the act comes from.
-        ...(selected && !dashed && { borderColor: 'transparent' }),
+        // The selection is the ring alone.
+        ...(selected && { borderColor: 'transparent' }),
         padding: `${PAD_Y}px ${PAD_X}px`,
       }}
       onClick={(event) => {
@@ -568,7 +529,7 @@ function Block({
             />
           )}
           <span className="shrink-0 text-small font-medium text-muted">{reading.kind}</span>
-          {mark && <LevelTag mark={mark} active={selected} />}
+          {shownMark && <LevelTag mark={shownMark} active={selected} />}
         </button>
         {/* Every block names the agent it acts on. */}
         {selectionEditable ? (
@@ -625,12 +586,13 @@ function Block({
         </div>
       )}
       {lines.map((line, i) => (
-        <div key={i} className="flex items-center gap-1" style={{ height: LINE_H }}>
-          {line.map(({ token, width }, j) => (
+        <div key={i} className="flex items-center gap-1" style={{ height: lineHeight(line) }}>
+          {line.map(({ token, width, rows }, j) => (
             <TokenView
               key={j}
               token={token}
               width={width}
+              rows={rows}
               problems={problems}
               context={context(`${node.id}/${i}/${j}`)}
             />
@@ -670,18 +632,18 @@ function Block({
           )}
         </button>
       )}
-      {/* The port where the flow leaves: a click adds an act after this one, a drag connects it to another. */}
+      {/* The port: a click adds an act after this one, beside any it flows to; a drag connects it to another. */}
       {actions && onHandle && (
         <button
           type="button"
           aria-label="Add or connect"
           title="Add an act · drag to connect"
           className={cn(
-            'absolute grid size-5 -translate-x-1/2 cursor-crosshair touch-none place-items-center rounded-full border border-line-strong bg-surface text-muted shadow-pop hover:border-accent hover:bg-accent hover:text-accent-fg',
+            'absolute grid size-5 cursor-crosshair touch-none place-items-center rounded-full border border-line-strong bg-surface text-muted shadow-pop hover:border-accent hover:bg-accent hover:text-accent-fg',
             !selected && 'opacity-0 group-hover/block:opacity-100 focus-visible:opacity-100',
           )}
-          // Centred on the bottom edge, outside the block's 1 px border.
-          style={{ left: act.w / 2 - 1, bottom: -11 }}
+          // On the bottom right corner, off the line out, whose own + inserts into it.
+          style={{ right: -11, bottom: -11 }}
           onClick={(event) => event.stopPropagation()}
           onPointerDown={onHandle}
         >
@@ -882,7 +844,6 @@ export function ActGraph({
     [drawing, owner, rootId, rootKey, graphReadings],
   );
   const scopes = useMemo(() => scopesOf(layout), [layout]);
-  const marks = useMemo(() => marksOf(layout), [layout]);
   /** The acts a flow reaches: only those have a port to go on from. */
   const flowing = useMemo(() => reachedByRoots(owner.graph), [owner]);
   /** The act of this graph a key names, if it is one. */
@@ -952,7 +913,11 @@ export function ActGraph({
     const root = [...layout.acts.values()].find((act) => act.row === 0);
     if (!element) return;
     const left = root ? root.x + root.w / 2 - element.clientWidth / 2 : 0;
-    element.scrollTo({ left: Math.max(0, left), top: 0 });
+    const toRoot = () => element.scrollTo({ left: Math.max(0, left), top: 0 });
+    toRoot();
+    // Again once the page has settled: a scroll the router restores is not this graph's.
+    const frame = requestAnimationFrame(toRoot);
+    return () => cancelAnimationFrame(frame);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each graph shown, not on each edit
   }, [rootKey]);
 
@@ -1222,24 +1187,6 @@ export function ActGraph({
                 )
               }
             />
-          ))}
-          {marks.map((mark, i) => (
-            <span
-              key={i}
-              title={mark.title}
-              className={cn(
-                `scope-${scopeColours.get(mark.select.id) ?? 0}`,
-                'pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-full border bg-surface px-2 text-small leading-[15px] font-semibold',
-              )}
-              style={{
-                left: mark.x,
-                top: mark.y,
-                borderColor: 'var(--scope-line)',
-                color: 'var(--scope-text)',
-              }}
-            >
-              {mark.text}
-            </span>
           ))}
           {lineControls && (
             <div

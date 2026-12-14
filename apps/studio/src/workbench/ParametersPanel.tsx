@@ -14,7 +14,14 @@ import { cn } from '../lib/cn';
 import { Button } from '../ui/button';
 import { ChoiceMenu, Input, Segmented, Slider, Switch, Tip } from '../ui/primitives';
 
-const labelOf = (name: string, parameter: Parameter): string => parameter.label ?? humanize(name);
+/** A parameter's label; under a group whose name it starts with, the rest ("Width" under "Lattice", not "Lattice width"). */
+const labelOf = (name: string, parameter: Parameter): string => {
+  const label = parameter.label ?? humanize(name);
+  const group = parameter.group;
+  if (group === undefined || !label.startsWith(`${group} `)) return label;
+  const rest = label.slice(group.length + 1);
+  return rest.charAt(0).toUpperCase() + rest.slice(1);
+};
 
 /** A default value in words: numbers by {@link formatNumber}, a vector as its items. */
 const defaultTextOf = (value: ParameterInput): string =>

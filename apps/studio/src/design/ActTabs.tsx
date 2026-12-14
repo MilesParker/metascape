@@ -3,9 +3,9 @@
 // The tabs of Acts: the root acts of the agent shown, in the model's order,
 // which is its rule order, then after a divider its styles'. A tab shows its
 // root act's graph and selects nothing; dragging a rule's tab puts the rules
-// in a new order. A tab taken from a level below is marked with that level.
+// in a new order. A run of tabs taken from a level below is named once with that level.
 // Tabs that do not fit go on to another row: every rule is always in sight.
-import { useState, type DragEvent, type ReactElement } from 'react';
+import { Fragment, useState, type DragEvent, type ReactElement } from 'react';
 import { cn } from '../lib/cn';
 import { attempt, refuse, spotOf, useEditor } from './edit-ui';
 import { markText } from './editor';
@@ -15,6 +15,7 @@ import { AddButton } from './panel-ui';
 import { actsPath, agentPath, pathOfKey, placeOf } from './paths';
 import type { ActTab } from './scapes';
 import { newElement, RECORD_KINDS } from './new-element';
+import { kindWord } from './reading';
 
 /** A rule's tab being dragged to a new place. */
 interface Dragging {
@@ -52,9 +53,8 @@ function Tab({
   readonly onDrop: (element: Element) => void;
 }): ReactElement {
   const editor = useEditor();
-  const { outline, shown, selection, onShow } = props;
+  const { outline, shown, onShow } = props;
   const current = tab.key === shown;
-  const selected = tab.key === selection;
   const related = props.related.has(tab.key);
   const path = pathOfKey(outline, tab.key);
   const mark = editor?.markOf(path);
@@ -118,15 +118,7 @@ function Tab({
           .filter(Boolean)
           .join('\n')}
       >
-        <span
-          className={cn(
-            'truncate',
-            mark?.from && !mark.changed && !current && !related && 'text-faint',
-          )}
-        >
-          {tab.label}
-        </span>
-        {mark && <LevelTag mark={mark} active={selected} compact />}
+        <span className="truncate">{tab.label}</span>
         {severity !== undefined && (
           <span
             className={cn(
@@ -147,6 +139,7 @@ export function ActTabs(props: ActTabsProps): ReactElement {
   const [dragging, setDragging] = useState<Dragging>();
   const rules = tabs.filter((tab) => !tab.style);
   const styles = tabs.filter((tab) => tab.style);
+  const levelOf = (tab: ActTab) => editor?.markOf(pathOfKey(outline, tab.key));
 
   const drop = (element: Element) => {
     // A tab let go over itself, as a click that moved a little does, stays where it is.
@@ -196,29 +189,50 @@ export function ActTabs(props: ActTabsProps): ReactElement {
   return (
     <div className="flex shrink-0 items-end bg-bg pl-1 shadow-[inset_0_-1px_0_var(--color-line)]">
       <div role="tablist" aria-label="Acts" className="flex min-w-0 flex-wrap items-stretch">
-        {rules.map((tab) => (
-          <Tab
-            key={tab.key}
-            tab={tab}
-            props={props}
-            dragging={dragging}
-            onDragging={setDragging}
-            onDrop={drop}
-          />
-        ))}
-        {styles.length > 0 && (
-          <span className="mx-2 h-4 w-px shrink-0 self-center bg-line-strong" aria-hidden="true" />
+        {[rules, styles].map((group, g) =>
+          group.map((tab, i) => {
+            // Tabs from a level below are in rule order like the rest; a run of
+            // them from one level is named once, before it, in words.
+            const mark = levelOf(tab);
+            const previous = i > 0 ? levelOf(group[i - 1]!) : undefined;
+            const opens =
+              mark !== undefined &&
+              (previous === undefined || markText(previous) !== markText(mark));
+            // Where a run ends at a tab of this level's own, a short line closes it.
+            const closes = mark === undefined && previous !== undefined;
+            return (
+              <Fragment key={tab.key}>
+                {g === 1 && i === 0 && rules.length > 0 && (
+                  <span
+                    className="mx-2 h-4 w-px shrink-0 self-center bg-line-strong"
+                    aria-hidden="true"
+                  />
+                )}
+                {closes && (
+                  <span
+                    className="mx-1.5 h-3 w-px shrink-0 self-center bg-line"
+                    aria-hidden="true"
+                  />
+                )}
+                {/* A run's label wraps to a new row with its first tab, never apart from it. */}
+                <span className="flex shrink-0 items-stretch">
+                  {opens && (
+                    <span className="ml-2 flex h-9 items-center">
+                      <LevelTag mark={mark} active={false} />
+                    </span>
+                  )}
+                  <Tab
+                    tab={tab}
+                    props={props}
+                    dragging={dragging}
+                    onDragging={setDragging}
+                    onDrop={drop}
+                  />
+                </span>
+              </Fragment>
+            );
+          }),
         )}
-        {styles.map((tab) => (
-          <Tab
-            key={tab.key}
-            tab={tab}
-            props={props}
-            dragging={dragging}
-            onDragging={setDragging}
-            onDrop={drop}
-          />
-        ))}
       </div>
       {editor && agent !== undefined && (
         <div className="flex h-9 shrink-0 items-center">
@@ -227,6 +241,7 @@ export function ActTabs(props: ActTabsProps): ReactElement {
             className="ml-1"
             label="Add a rule"
             kinds={[...(RECORD_KINDS['acts'] ?? []), 'style']}
+            kindLabel={kindWord}
             onAdd={add}
           />
         </div>

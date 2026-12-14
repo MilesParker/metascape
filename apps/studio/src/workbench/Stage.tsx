@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { toCss, type Agent, type ViewSpec } from '@metascape/engine';
+import { Cell, isInspectable, toCss, type Agent, type ViewSpec } from '@metascape/engine';
 import {
   continuousAspect,
   historyDepth,
@@ -67,6 +67,12 @@ export function bestColumns(
 
 /** A readable name for an agent or cell. */
 export function agentTitle(agent: Agent): string {
+  // An agent that names its kind reads as "Boid 42" or "Sugar cell (8, 2)".
+  if (isInspectable(agent)) {
+    return agent instanceof Cell
+      ? `${agent.kindLabel} (${agent.x}, ${agent.y})`
+      : `${agent.kindLabel} ${agent.id}`;
+  }
   let scape: string;
   try {
     scape = agent.scape.name;

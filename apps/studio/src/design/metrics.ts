@@ -13,13 +13,17 @@ export const HEADER_H = 20;
 export const NOTE_H = 16;
 export const LINE_H = 26;
 export const FIELD_H = 22;
+/** Each further line of a field whose text wraps. */
+export const ROW_H = 17;
 /** A field's padding, left and right together. */
 const REFERENCE_PAD = 12;
 /** The least width of a field, so that a short one (`0`) is still a target. */
 const REFERENCE_MIN = 30;
 /** The widest the label of the selection a field reads from may be. */
-const OF_MAX = 96;
+const OF_MAX = 130;
 const GAP = 4;
+/** After the label naming whose attribute a field reads: its bar and the gaps either side. */
+const OF_GAP = 9;
 /** Inside a block of width `w`: its borders and its padding. */
 export const innerWidth = (w: number): number => w - 2 - 2 * PAD_X;
 /** Inside a block one lane wide. */
@@ -79,8 +83,9 @@ export function tokenWidth(token: Token): number {
   switch (token.kind) {
     case 'field': {
       // A selection is named in semibold, a little wider than the regular measured.
-      const text = sansWidth(token.text) * (token.type === 'selection' ? 1.07 : 1);
-      const of = token.of === undefined ? 0 : ofWidth(token) + 5;
+      const text =
+        sansWidth(token.text || (token.empty ?? '')) * (token.type === 'selection' ? 1.07 : 1);
+      const of = token.of === undefined ? 0 : ofWidth(token) + OF_GAP;
       const edge = token.type === 'evaluate' ? 3 : 0;
       return Math.min(INNER_W, Math.max(REFERENCE_MIN, text + of + REFERENCE_PAD + edge));
     }
@@ -94,11 +99,29 @@ export function tokenWidth(token: Token): number {
   }
 }
 
-/** A token as a line of a block draws it, at its width. */
+/** A token as a line of a block draws it, at its width, on as many rows as its text needs. */
 export interface Placed {
   readonly token: Token;
   readonly width: number;
+  readonly rows: number;
 }
+
+/** The rows a field's text needs at a width: a name too long for its field wraps rather than being cut. */
+export function rowsOf(token: Token, width: number): number {
+  if (token.kind !== 'field' || token.text === '') return 1;
+  const of = token.of === undefined ? 0 : ofWidth(token) + OF_GAP;
+  const edge = token.type === 'evaluate' ? 3 : 0;
+  const room = width - of - REFERENCE_PAD - edge;
+  const text = sansWidth(token.text) * (token.type === 'selection' ? 1.07 : 1);
+  return room <= 0 ? 1 : Math.max(1, Math.ceil((text - 2) / room));
+}
+
+/** The height of a field of so many rows. */
+export const fieldHeight = (rows: number): number => FIELD_H + (rows - 1) * ROW_H;
+
+/** The height of a line of a block: that of its tallest field. */
+export const lineHeight = (line: readonly Placed[]): number =>
+  LINE_H + (Math.max(1, ...line.map((p) => p.rows)) - 1) * ROW_H;
 
 /** A closing bracket, a comma, `=` and `←` stay with what they follow. */
 const sticks = (token: Token): boolean =>
@@ -122,19 +145,19 @@ export function linesOf(reading: Reading, w: number = BLOCK_W): Placed[][] {
     if (token.kind === 'break' || token.kind === 'title') {
       // A title is a line of its own, however wide the block.
       flush();
-      if (token.kind === 'title') lines.push([{ token, width: inner }]);
+      if (token.kind === 'title') lines.push([{ token, width: inner, rows: 1 }]);
       i++;
       continue;
     }
-    const group: Placed[] = [{ token, width: tokenWidth(token) }];
+    const group: Placed[] = [{ token, width: tokenWidth(token), rows: 1 }];
     for (i++; i < tokens.length && sticks(tokens[i]!); i++)
-      group.push({ token: tokens[i]!, width: tokenWidth(tokens[i]!) });
+      group.push({ token: tokens[i]!, width: tokenWidth(tokens[i]!), rows: 1 });
     if (line.length > 0 && spanOf(line) + GAP + spanOf(group) > inner) flush();
     // A name too long for a line of its own gives up width to what sticks to it.
     const over = spanOf(group) - inner;
     if (line.length === 0 && over > 0 && token.kind === 'field')
-      group[0] = { token, width: group[0]!.width - over };
-    line.push(...group);
+      group[0] = { token, width: group[0]!.width - over, rows: 1 };
+    line.push(...group.map((p) => ({ ...p, rows: rowsOf(p.token, p.width) })));
   }
   flush();
   return lines;
@@ -142,5 +165,6 @@ export function linesOf(reading: Reading, w: number = BLOCK_W): Placed[][] {
 
 /** The height of a block of width `w`. */
 export function blockHeight(reading: Reading, w: number = BLOCK_W): number {
-  return PAD_Y * 2 + HEADER_H + (reading.note ? NOTE_H : 0) + linesOf(reading, w).length * LINE_H;
+  const lines = linesOf(reading, w).reduce((sum, line) => sum + lineHeight(line), 0);
+  return PAD_Y * 2 + HEADER_H + (reading.note ? NOTE_H : 0) + lines;
 }

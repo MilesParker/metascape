@@ -48,7 +48,10 @@ export function FieldRow({
     attempt(editor, spotOf(element), { kind, path: field });
   return (
     <div className={cn('group/field', FIELD_GRID)}>
-      <span className={cn(FIELD_NAME, overridden ? 'text-accent' : 'text-muted')}>{label}</span>
+      <span className={cn(FIELD_NAME, 'text-muted')}>
+        {label}
+        {overridden && <span className="block text-small text-faint">Overridden</span>}
+      </span>
       <fieldset disabled={locked} className="min-w-0 disabled:text-muted">
         {children}
       </fieldset>
@@ -144,12 +147,15 @@ export function LevelControl({
 export function AddButton({
   label,
   kinds,
+  kindLabel = (kind) => kind,
   onAdd,
   className,
 }: {
   /** What is added, for the button's name: `Add a scape`. */
   readonly label: string;
   readonly kinds: readonly string[];
+  /** How a kind is named in the menu. */
+  readonly kindLabel?: (kind: string) => string;
   readonly onAdd: (kind: string, label: string, element: Element) => boolean;
   readonly className?: string;
 }): ReactElement {
@@ -177,7 +183,7 @@ export function AddButton({
               label="Kind"
               className={cn(INPUT, 'w-auto shrink-0')}
               value={kind}
-              options={kinds.map((k) => ({ value: k, label: k }))}
+              options={kinds.map((k) => ({ value: k, label: kindLabel(k) }))}
               onChange={setKind}
             />
           )}

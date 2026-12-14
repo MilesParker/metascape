@@ -7,7 +7,8 @@
 // model's draft (../drafts).
 import { useLoaderData, useNavigate, useSearch } from '@tanstack/react-router';
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
-import { Group, Panel, Separator } from 'react-resizable-panels';
+import { Group, Panel, Separator, type Layout } from 'react-resizable-panels';
+import { readLocal, writeLocal } from '../lib/storage';
 import type { ManifestModel } from '../catalog';
 import { DraftBar } from '../drafts/DraftBar';
 import type { Draft } from '../drafts/draft';
@@ -76,6 +77,12 @@ export function DesignPage(): ReactElement {
 }
 
 const NO_KEYS: ReadonlySet<ElementKey> = new Set();
+
+/** Where the width of Design's left column is kept, for every model. */
+const WIDTHS_KEY = 'layout:design';
+/** Structure's header and padding, and each of its rows, in pixels. */
+const STRUCTURE_HEAD = 48;
+const STRUCTURE_ROW = 28;
 
 const ID_INPUT =
   'h-6 w-full min-w-0 rounded border border-line bg-surface px-1.5 font-mono text-small text-fg focus:border-accent focus:outline-none';
@@ -150,9 +157,13 @@ function Design({
   const graphKey = holding ?? asked;
   const selectedRow = scapes.rowOf(selection);
   // Acts has the agent of the graph asked for; else the selected scape's; else the first rule's.
+  // A row with no rules of its own (a space) shows those of the nearest row above it that has some.
   const actsAgent = (() => {
     if (graphKey !== undefined) return agentOfAct(graphKey);
-    if (selectedRow !== undefined) return scapes.rows.get(selectedRow)?.agent;
+    for (let row = selectedRow; row !== undefined; row = scapes.parentOf(row)) {
+      const agent = scapes.rows.get(row)?.agent;
+      if (agent !== undefined && scapes.tabsOf(agent).length > 0) return agent;
+    }
     const first = outline.firstRootAct();
     return first === undefined ? '' : agentOfAct(first);
   })();
@@ -340,6 +351,10 @@ function Design({
   const related = useMemo(() => readings.relatedInHierarchy(selection), [readings, selection]);
   // The rules that use the element selected; an act's own rule is not marked.
   const tabsRelated = selection?.startsWith('act:') ? NO_KEYS : related;
+  const usedIn = useMemo(
+    () => [...tabsRelated].filter((key) => readings.refsOfRoot.has(key)),
+    [tabsRelated, readings],
+  );
   const relatedRows = useMemo(() => {
     const rows = new Set<ElementKey>();
     for (const key of related) {
@@ -416,16 +431,46 @@ function Design({
   const separator =
     'relative z-10 bg-line transition-colors data-[separator=active]:bg-accent data-[separator=active]:shadow-[0_0_0_1px_var(--accent)] data-[separator=focus]:bg-accent data-[separator=hover]:bg-accent data-[separator=hover]:shadow-[0_0_0_1px_var(--accent)]';
 
+  // Structure is as tall as its rows, up to most of the column, until a drag sets the split for this model.
+  const splitKey = `layout:design:${entry.id}`;
+  const structureShare = Math.min(
+    60,
+    Math.max(
+      12,
+      ((STRUCTURE_HEAD + scapes.rows.size * STRUCTURE_ROW) / Math.max(300, innerHeight - 48)) * 100,
+    ),
+  );
+  const split = readLocal<Layout | undefined>(splitKey, undefined) ?? {
+    structure: structureShare,
+    details: 100 - structureShare,
+  };
+
   return (
     <div className="flex h-full flex-col">
       <TopBar actions={<DraftBar draft={draft} mode="design" />}>
         <ModelMenu entry={entry} mode="design" />
         <ModeSwitch entry={entry} mode="design" />
       </TopBar>
-      <Group orientation="horizontal" className="min-h-0 flex-1" id="design-windows">
+      <Group
+        orientation="horizontal"
+        className="min-h-0 flex-1"
+        id="design-windows"
+        defaultLayout={readLocal<Layout | undefined>(WIDTHS_KEY, undefined)}
+        onLayoutChanged={(layout, meta) => {
+          if (meta.isUserInteraction) writeLocal(WIDTHS_KEY, layout);
+        }}
+      >
         <Panel id="left" defaultSize="340px" minSize="240px" maxSize="50%">
-          <Group orientation="vertical" className="h-full" id="design-left">
-            <Panel id="structure" defaultSize="38%" minSize="12%">
+          <Group
+            orientation="vertical"
+            className="h-full"
+            id="design-left"
+            defaultLayout={split}
+            onLayoutChanged={(layout, meta) => {
+              if (meta.isUserInteraction) writeLocal(splitKey, layout);
+            }}
+          >
+            <Panel id="structure" minSize="12%">
               <Structure
                 outline={outline}
                 scapes={scapes}
@@ -447,6 +492,7 @@ function Design({
                 row={subjectRow}
                 selection={selection}
                 related={related}
+                usedIn={usedIn}
                 problems={problems}
                 onSelect={select}
                 onPick={pick}

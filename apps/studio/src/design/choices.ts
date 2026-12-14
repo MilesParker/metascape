@@ -71,18 +71,22 @@ export function inputCount(fn: LibraryFunction | undefined): { least: number; mo
 }
 
 /** A placeholder input of a prototype's type. */
-function placeholder(type: string | undefined): Input {
-  if (type === 'boolean') return { constant: 'true' };
-  if (type === 'symbol') return { literal: '' };
-  return { literal: 0 };
-}
+/** How a function's hint names the library's prototype types: in the words the rest of Studio uses. */
+const TYPE_WORDS: Readonly<Record<string, string>> = {
+  numeric: 'number',
+  generic: 'any',
+  vector: 'list',
+  element: 'item',
+};
+
+/** An input not chosen yet: an empty reference, which the check reports until it is filled. */
+export const UNSET: Input = { attribute: '' };
 
 /** The inputs of an act after its function becomes `fn`: as many as it needs, the old ones first. */
 export function inputsFor(fn: LibraryFunction | undefined, inputs: readonly Input[]): Input[] {
-  const prototypes = Object.values(fn?.inputs ?? {});
   const { least, most } = inputCount(fn);
   const kept = inputs.slice(0, most);
-  for (let i = kept.length; i < least; i++) kept.push(placeholder(prototypes[i]?.type));
+  for (let i = kept.length; i < least; i++) kept.push(UNSET);
   return kept;
 }
 
@@ -357,7 +361,9 @@ export function choicesFor(
       // Under their library groups (Logical Operators, Math, 2D Vectors…), in the library's order.
       for (const [id, fn] of all) {
         const group = outline.functionGroups.get(id) ?? 'Functions';
-        const types = Object.values(fn.inputs ?? {}).map((input) => input.type);
+        const types = Object.values(fn.inputs ?? {}).map(
+          (input) => TYPE_WORDS[input.type] ?? input.type,
+        );
         const hint = fn.symbol ?? (types.length > 0 ? types.join(', ') : undefined);
         offer(group, fn.label ?? id, id, hint);
       }

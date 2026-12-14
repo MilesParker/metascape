@@ -22,8 +22,6 @@ const TRACK_H = 8;
 const TRACK_PAD = 12;
 /** The least distance between two tracks' lines on one level. */
 const TRACK_SEP = 12;
-/** From a block's bottom to the first track below the choice mark on the line leaving it. */
-export const MARK_H = 28;
 /** How far a line passing a block keeps clear of its sides. */
 const SIDE = 10;
 
@@ -491,8 +489,7 @@ export function layoutActs(
   const trackBottom = new Array<number>(rows).fill(TRACK_PAD);
   for (const node of ordered) {
     const r = row.get(node)!;
-    const below = choiceLeaves(node) ? MARK_H : TRACK_PAD;
-    trackTop[r] = Math.max(trackTop[r]!, heights.get(node)! - rowHeight[r]! + below);
+    trackTop[r] = Math.max(trackTop[r]!, heights.get(node)! - rowHeight[r]! + TRACK_PAD);
   }
   // A gap without tracks keeps the same room above and below.
   const gapHeight = trackCount.map((count, r) =>
@@ -576,17 +573,4 @@ export class Drawing {
     for (const [line, lane] of laid.exits) this.#exits.set(line, lane);
     return laid;
   }
-}
-
-/**
- * Whether the flow leaves a select's region from `node` with the agents it
- * takes: the line it leaves by carries the choice's mark.
- */
-export function choiceLeaves(node: FlowNode): boolean {
-  const region = node.region;
-  return (
-    region !== undefined &&
-    region.leaves.includes(node) &&
-    node.targets.some((target) => region.next.includes(target))
-  );
 }

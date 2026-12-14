@@ -59,6 +59,8 @@ export type Token =
       readonly title: string;
       /** Where in the act the field is, if it can be changed there. */
       readonly slot?: Slot | undefined;
+      /** For a field not chosen yet: what goes there, shown in its place. */
+      readonly empty?: string | undefined;
     }
   | {
       readonly kind: 'symbol';
@@ -88,7 +90,7 @@ export interface Reading {
 export const kindWord = (kind: string): string => kind.charAt(0).toUpperCase() + kind.slice(1);
 
 /** How deep a field shows the expressions of the unnamed evaluates in an expression. */
-const NESTING = 2;
+const NESTING = 4;
 
 const SYMBOLS: Readonly<Record<string, string>> = {
   '!=': '≠',
@@ -98,6 +100,20 @@ const SYMBOLS: Readonly<Record<string, string>> = {
 
 /** An operator's symbol as Studio shows it: `!=`, `<=` and `>=` read ≠, ≤ and ≥. */
 export const symbolText = (symbol: string): string => SYMBOLS[symbol] ?? symbol;
+
+/**
+ * The spatial functions that relate each candidate of a select to the agent
+ * searching, and the word that names that agent after them: `Neighbor of
+ * Resident`, `Distance from Boid`.
+ */
+const RELATIVE: Readonly<Record<string, 'of' | 'from'>> = {
+  within: 'of',
+  withinExtents: 'of',
+  neighbor: 'of',
+  lineOfSight: 'from',
+  distance: 'from',
+  displacement: 'from',
+};
 
 const STOP = new Set([
   'a',
@@ -196,7 +212,7 @@ export class ActReader {
     title: string,
     selection?: string,
     of?: string,
-  ): Token {
+  ): Extract<Token, { kind: 'field' }> {
     return { kind: 'field', type, text, element, selection, of, title };
   }
 
@@ -265,6 +281,11 @@ export class ActReader {
   }
 
   #plainValue(value: Value, selected: string, root: string, isSetParameter: boolean): Token[] {
+    if ('attribute' in value && value.attribute === '') {
+      const what = isSetParameter ? 'Value' : 'Attribute';
+      const field = this.#field('attribute', '', undefined, `${what} · not chosen yet`);
+      return [{ ...field, empty: what }];
+    }
     if ('attribute' in value) {
       const info = this.outline.attributes.get(value.attribute);
       const label = info?.label ?? value.attribute;
@@ -272,11 +293,7 @@ export class ActReader {
         return [this.#field('attribute', label, attrKey(value.attribute), `Attribute · ${label}`)];
       }
       const from = this.#readFrom(value, selected, root, isSetParameter);
-      // What a root act reads is of the agent it acts for.
-      const fromLabel =
-        this.#node(from)?.role === 'root'
-          ? (this.outline.agents.get(this.owner.agent)?.label ?? this.label(from))
-          : this.label(from);
+      const fromLabel = this.#sourceLabel(from);
       return [
         this.#field(
           'attribute',
@@ -297,7 +314,7 @@ export class ActReader {
       // An evaluate is named by its label; one without reads as what it works out.
       const node = this.#node(value.evaluate);
       const label = node?.act.label;
-      const expression = node ? this.#expressionText(node) : value.evaluate;
+      const expression = node ? this.#expressionText(node, selected) : value.evaluate;
       const token = this.#actRef('evaluate', value.evaluate, 'Evaluate');
       return [
         {
@@ -336,8 +353,17 @@ export class ActReader {
     if (symbol !== undefined && args.length === 1) {
       return [{ kind: 'symbol', text: symbol, title: fnTitle, slot: fnSlot }, ...args[0]!];
     }
-    const name = { ...this.#field('function', label, fnKey(fnId), fnTitle), slot: fnSlot };
-    if (args.length === 0) return [name];
+    const name =
+      fnId === ''
+        ? {
+            ...this.#field('function', '', undefined, 'Function · not chosen yet'),
+            slot: fnSlot,
+            empty: 'Function',
+          }
+        : { ...this.#field('function', label, fnKey(fnId), fnTitle), slot: fnSlot };
+    const searcher = this.#searcher(fnId, selected);
+    const tail: Token[] = searcher ? [{ kind: 'word', text: searcher }] : [];
+    if (args.length === 0) return [name, ...tail];
     return [
       name,
       { kind: 'symbol', text: '(' },
@@ -346,21 +372,46 @@ export class ActReader {
         ...arg,
       ]),
       { kind: 'symbol', text: ')' },
+      ...tail,
     ];
+  }
+
+  /**
+   * For a spatial function that relates a select's candidates to the agent
+   * searching, that agent, named: `of Resident`. The searcher is the selection
+   * the select is made from.
+   */
+  #searcher(fnId: string, selected: string): string | undefined {
+    const word = RELATIVE[fnId];
+    const select = this.#node(selected);
+    if (word === undefined || select?.role !== 'select') return undefined;
+    const from = (select.act as { selected?: string }).selected;
+    return from === undefined ? undefined : `${word} ${this.#sourceLabel(from)}`;
   }
 
   /**
    * What an evaluate or query works out, as text: its function applied to its
    * inputs, and for an aggregate the select it reduces.
    */
-  #expressionText(node: FlowNode): string {
+  #expressionText(node: FlowNode, context?: string): string {
     const act = node.act;
     if (act.kind !== 'evaluate' && act.kind !== 'query') return '';
     if (this.#nesting >= NESTING) return '…';
+    // The selection the text is read against: that of the field it shows in. A
+    // value read from any other names whose it is, as a field's prefix does.
+    const outer = this.#context;
+    if (this.#nesting === 0) this.#context = context ?? act.selected;
     this.#nesting++;
     try {
       const text = this.#call(act.function, act.inputs ?? [], act.selected, '')
-        .map((token) => token.text)
+        .map((token) =>
+          token.kind === 'field' &&
+          token.type === 'attribute' &&
+          token.selection !== undefined &&
+          !this.#same(token.selection, this.#context)
+            ? `${token.text} of ${this.#sourceLabel(token.selection)}`
+            : token.text,
+        )
         .join(' ')
         .replace(/ ([,)\]])/g, '$1')
         .replace(/ \(/g, '(')
@@ -368,7 +419,24 @@ export class ActReader {
       return this.#reduces(act.function) ? `${text} of ${this.label(act.selected)}` : text;
     } finally {
       this.#nesting--;
+      if (this.#nesting === 0) this.#context = outer;
     }
+  }
+
+  /** The selection the expression text being read is read against. */
+  #context: string | undefined;
+
+  /** Whether two selections are the same agents: the root of a flow is the agent it acts for. */
+  #same(a: string, b: string | undefined): boolean {
+    if (b === undefined || a === b) return true;
+    return this.#node(a)?.role === 'root' && this.#node(b)?.role === 'root';
+  }
+
+  /** How a selection is named before a value read from it: a root act names the agent it acts for. */
+  #sourceLabel(from: string): string {
+    return this.#node(from)?.role === 'root'
+      ? (this.outline.agents.get(this.owner.agent)?.label ?? this.label(from))
+      : this.label(from);
   }
 
   /** Whether a function, given its inputs, reduces a select: an aggregate. */
@@ -441,7 +509,18 @@ export class ActReader {
         note = labelOf(act, node.id);
         // What it selects; its queries, and which of the set flow on, follow it in its flow.
         if (act.agent) push(...agent('agent', act.agent));
-        else word('location');
+        // Without an agent, a select takes the sites of its space: a field, to choose an agent instead.
+        else
+          push(
+            ...at(slot('agent', 'agent'), [
+              this.#field(
+                'agent',
+                'Location',
+                undefined,
+                'Agent · none: the locations of the space',
+              ),
+            ]),
+          );
         if (act.space) {
           word('in');
           push(...space('space', act.space));
@@ -453,7 +532,9 @@ export class ActReader {
         // What it makes is a selection: named in its block, in its colour.
         noteChecked = false;
         note = labelOf(act, node.id);
-        if (act.agentCount) push(...value('agentCount', act.agentCount));
+        // So many of an agent: "Boids × Boid".
+        if (act.agentCount)
+          push(...value('agentCount', act.agentCount), { kind: 'symbol', text: '×' });
         push(...agent('agent', act.agent));
         if (act.space) {
           word('in');
@@ -532,7 +613,8 @@ export class ActReader {
       default:
         break;
     }
-    const kind = kindWord(act.kind);
+    // A style's rule is the style itself: its block says so.
+    const kind = act.kind === 'rule' && this.owner.key.includes(':') ? 'Style' : kindWord(act.kind);
     if (noteChecked) note = noteFor(act.label, tokens, kind);
     const refs = new Set<ElementKey>();
     for (const token of tokens)

@@ -1082,6 +1082,9 @@ Status: **built** (2026-12-09), on the owner's rulings in `docs/dataflow-review.
   is marked on its own line out.
 - **D41. A derive has a flow and a port.** Its blocks are its flow; its value is the last evaluate
   the flow reaches. New › Evaluate adds to the flow, in a derive as anywhere.
+- **D40 reversed (owner, 2026-12-11): no choice mark.** The take query blocks (`All`, `Nearest`, …)
+  already say what the mark said, so the mark and the room the layout kept for it are gone. A select
+  with no take query takes one agent at random, as before; nothing marks it.
 - **Nothing stays a reference.** A tab shows every act its root reaches; the cardinality and `by`
   pickers are gone.
 - **Checked** in `npm run dev`: Boids' Steer (Crowding and Neighbours, each Within and All into an

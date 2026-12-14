@@ -91,6 +91,18 @@ function Rail({ session }: { readonly session: Session }): ReactElement {
   const pending = session.parameters.pending.length;
   const changedRules = session.rules.customized;
   const body = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const { model } = useLoaderData({ from: '/models/$modelId' });
+  // A rule's name opens it in Design, for a model Design shows.
+  const openRule =
+    mscapeSourceOf(model) === undefined
+      ? undefined
+      : (source: string) =>
+          void navigate({
+            to: '/models/$modelId/design',
+            params: { modelId: session.entry.id },
+            search: { act: source },
+          });
 
   // A new model starts at the top of each tab, whatever the router restores.
   useLayoutEffect(() => {
@@ -149,7 +161,7 @@ function Rail({ session }: { readonly session: Session }): ReactElement {
           />
         </TabsContent>
         <TabsContent value="rules" className="min-h-0 flex-1 outline-none">
-          <RulesPanel controller={session.rules} />
+          <RulesPanel controller={session.rules} onOpen={openRule} />
         </TabsContent>
       </Tabs>
       <Inspector session={session} />

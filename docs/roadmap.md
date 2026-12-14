@@ -17,6 +17,10 @@ current: remove items when they are done.
 
 ## Next work
 
+- **Studio UX review, 2026-12-11** (`docs/ux-review-2026-12-11.md`). Findings across Run, Design
+  and the act graph. Two declined (zoom, the unmarked random take); the rest done 2026-12-11, listed at the
+  end of the review.
+
 - **Dataflow, after schema version 3.** Version 3 is built (`docs/dataflow-review.md`, Built,
   2026-12-04). Left: the review's Studio changes (P2 and the rest) and its open questions for
   the owner.

@@ -40,6 +40,8 @@ interface DetailsProps {
   readonly row: ScapeRow;
   readonly selection: ElementKey | undefined;
   readonly related: ReadonlySet<ElementKey>;
+  /** The rules that use the element selected, by root act: named under it, to go to. */
+  readonly usedIn: readonly ElementKey[];
   readonly problems: ReadonlyMap<ElementKey, 'error' | 'warning'>;
   /** Selects an element within the scape shown. */
   readonly onSelect: (key: ElementKey) => void;
@@ -610,6 +612,37 @@ function SpaceAspects({
   );
 }
 
+/** The rules that use the selected element, each a link to its graph. */
+function UsedIn({ props }: { readonly props: DetailsProps }): ReactElement {
+  const { usedIn, outline, onSelect } = props;
+  return (
+    <p className="mt-0.5 mb-1 text-small text-muted">
+      {usedIn.length === 0 ? (
+        'Used in no rule'
+      ) : (
+        <>
+          Used in{' '}
+          {usedIn.map((key, i) => (
+            <Fragment key={key}>
+              {i > 0 && ', '}
+              <button
+                type="button"
+                className="text-fg hover:underline"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onSelect(key);
+                }}
+              >
+                {outline.labels.get(key) ?? key}
+              </button>
+            </Fragment>
+          ))}
+        </>
+      )}
+    </p>
+  );
+}
+
 /** An attribute: its name and type, and a state's options under it. */
 function AttributeRow({
   info,
@@ -703,6 +736,7 @@ function AttributeRow({
           ) : null}
         </span>
       </div>
+      {selected && <UsedIn props={props} />}
       {decl.type === 'state' && (
         <fieldset
           disabled={locked}
@@ -785,6 +819,7 @@ export function Details(props: DetailsProps): ReactElement {
             key={row.key}
             label="Add an attribute"
             kinds={RECORD_KINDS['attributes'] ?? []}
+            kindLabel={(type) => TYPE_LABELS[type] ?? type}
             onAdd={add}
           />
         )}

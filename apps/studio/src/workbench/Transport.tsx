@@ -201,7 +201,11 @@ export function Transport({
   const ended = snapshot.state === 'stopped';
   const canStep = snapshot.state === 'ready' || snapshot.state === 'paused';
   const reason = endReason(session);
-  const speed = positionToSpeed(position);
+  // Until the slider moves, the runner's own speed (30, not the 31 its slider position rounds to).
+  const speed =
+    position === speedToPosition(runner.iterationsPerSecond)
+      ? runner.iterationsPerSecond
+      : positionToSpeed(position);
   const iconSize = large ? 'icon-lg' : 'icon';
   const pending = parameters.pending;
 

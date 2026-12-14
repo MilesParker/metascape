@@ -23,7 +23,7 @@ import {
   type ScapeRules,
 } from '@metascape/react';
 import { ChevronDown, GripVertical, RotateCcw } from 'lucide-react';
-import { useState, type ReactElement, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactElement, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { Button } from '../ui/button';
 import { Badge, Input, Segmented, Tip } from '../ui/primitives';
@@ -82,6 +82,7 @@ function RuleRow({
   twoPhase,
   noun,
   onToggle,
+  onOpen,
 }: {
   readonly rule: RuleSetting;
   readonly index: number;
@@ -93,6 +94,8 @@ function RuleRow({
   readonly twoPhase: boolean;
   readonly noun: { one: string; many: string };
   readonly onToggle: (enabled: boolean) => void;
+  /** Opens the rule in Design, for a model that has one. */
+  readonly onOpen: (() => void) | undefined;
 }): ReactElement {
   const key = ruleKey(rule);
   const {
@@ -104,11 +107,25 @@ function RuleRow({
     transition,
     isDragging,
   } = useSortable({ id: key });
-  const name = (
-    <span className={cn('min-w-0 flex-1 truncate', !rule.enabled && 'text-faint')}>
+  const text = (
+    <>
       {rule.name}
       {rule.occurrence > 0 && <span className="text-faint"> ({rule.occurrence + 1})</span>}
-    </span>
+    </>
+  );
+  const name = onOpen ? (
+    <button
+      type="button"
+      className={cn(
+        'min-w-0 flex-1 truncate text-left hover:underline',
+        !rule.enabled && 'text-faint',
+      )}
+      onClick={onOpen}
+    >
+      {text}
+    </button>
+  ) : (
+    <span className={cn('min-w-0 flex-1 truncate', !rule.enabled && 'text-faint')}>{text}</span>
   );
   // The whole row drags; from the keyboard, the grip does.
   return (
@@ -154,6 +171,9 @@ function RuleRow({
   );
 }
 
+/** Opens a rule in Design, by its source (`<agent>/<act>`); none for a model Design does not show. */
+const OpenRule = createContext<((source: string) => void) | undefined>(undefined);
+
 /** A scape's rules in the order they run, to reorder and switch on and off. */
 function RuleList({
   entry,
@@ -165,6 +185,7 @@ function RuleList({
   readonly label: string;
 }): ReactElement {
   const { scape, settings, defaults } = entry;
+  const onOpen = useContext(OpenRule);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -200,6 +221,11 @@ function RuleList({
                 twoPhase={definition?.update !== undefined}
                 noun={noun}
                 onToggle={(enabled) => controller.toggle(scape.name, index, enabled)}
+                onOpen={
+                  onOpen && definition?.source !== undefined
+                    ? () => onOpen(definition.source!)
+                    : undefined
+                }
               />
             );
           })}
@@ -346,30 +372,39 @@ function ModelSection({
  * Drag (or use the keyboard) to reorder and switch rules on and off; changes
  * apply at once and are kept for restarts until reset.
  */
-export function RulesPanel({ controller }: { readonly controller: RulesController }): ReactElement {
+export function RulesPanel({
+  controller,
+  onOpen,
+}: {
+  readonly controller: RulesController;
+  /** Opens a rule in Design, by its source; none for a model Design does not show. */
+  readonly onOpen?: ((source: string) => void) | undefined;
+}): ReactElement {
   if (controller.scapes.length === 0) {
     return <p className="p-4 text-muted">No rules.</p>;
   }
   const ofModel = controller.scapes.filter((entry) => isModelScape(entry.scape));
   // Reset and refusals come after the lists, so that the rows stay where they were.
   return (
-    <div data-rail-scroll className="h-full min-h-0 space-y-5 overflow-y-auto p-3 scrollbar-thin">
-      {controller.scapes
-        .filter((entry) => !isModelScape(entry.scape))
-        .map((entry) => (
-          <ScapeSection key={entry.scape.name} entry={entry} controller={controller} />
-        ))}
-      {ofModel.length > 0 && <ModelSection entries={ofModel} controller={controller} />}
-      {controller.error && (
-        <p role="alert" className="text-small text-danger">
-          {controller.error}
-        </p>
-      )}
-      {controller.customized && (
-        <Button size="sm" variant="ghost" onClick={controller.reset}>
-          <RotateCcw /> Reset
-        </Button>
-      )}
-    </div>
+    <OpenRule.Provider value={onOpen}>
+      <div data-rail-scroll className="h-full min-h-0 space-y-5 overflow-y-auto p-3 scrollbar-thin">
+        {controller.scapes
+          .filter((entry) => !isModelScape(entry.scape))
+          .map((entry) => (
+            <ScapeSection key={entry.scape.name} entry={entry} controller={controller} />
+          ))}
+        {ofModel.length > 0 && <ModelSection entries={ofModel} controller={controller} />}
+        {controller.error && (
+          <p role="alert" className="text-small text-danger">
+            {controller.error}
+          </p>
+        )}
+        {controller.customized && (
+          <Button size="sm" variant="ghost" onClick={controller.reset}>
+            <RotateCcw /> Reset
+          </Button>
+        )}
+      </div>
+    </OpenRule.Provider>
   );
 }

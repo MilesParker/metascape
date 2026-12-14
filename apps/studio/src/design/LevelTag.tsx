@@ -8,8 +8,9 @@ import type { Mark, Where } from './editor';
 export const GoToContext = createContext<((where: Where) => void) | undefined>(undefined);
 
 /**
- * An element's level, where it is not the level designed's own: `↰ Person`
- * for one taken from below (locked), `⇄ Person` for one that overrides it. A
+ * An element's level, where it is not the level designed's own: "From Person"
+ * for one taken from below (locked), "Overrides Person" for one that
+ * overrides it; in a list, compact, `↰` or `⇄` with the words in its tooltip. A
  * click on the selected element's goes to the element below; on another's,
  * it selects that element, as a click anywhere on it does.
  */
@@ -36,8 +37,7 @@ export function LevelTag({
     <span
       role={active ? 'link' : undefined}
       className={cn(
-        'flex max-w-[40%] min-w-0 shrink items-center gap-0.5 rounded text-small',
-        mark.from ? 'text-faint' : 'text-accent',
+        'flex min-w-0 shrink items-center gap-0.5 rounded text-small text-faint',
         active && 'cursor-pointer hover:text-fg hover:underline',
       )}
       title={title}
@@ -47,8 +47,12 @@ export function LevelTag({
         goTo?.(where);
       }}
     >
-      <Icon className="size-3 shrink-0" aria-hidden="true" />
-      {!compact && <span className="truncate">{where.label}</span>}
+      {/* In a list, a mark with its words in the tooltip; on a block, the words. */}
+      {compact ? (
+        <Icon className="size-3 shrink-0" aria-hidden="true" />
+      ) : (
+        <span className="truncate">{title}</span>
+      )}
     </span>
   );
 }

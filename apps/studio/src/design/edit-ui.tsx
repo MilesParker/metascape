@@ -21,19 +21,16 @@ import { create } from 'zustand';
 import { renameInRun } from '../shell/ModelMenu';
 import { Popover, PopoverAnchor, PopoverContent } from '../ui/primitives';
 import {
-  agentOfSelection,
-  attributeType,
   choicesFor,
-  fits,
   fitsField,
   type EvaluateChoice,
   inputsFor,
   literalOf,
   selectionsUpstream,
-  typeOfValue,
+  UNSET,
 } from './choices';
 import type { ModelEditor, Outcome, Step } from './editor';
-import type { ActOwner, AttributeInfo, ModelOutline } from './outline';
+import type { ActOwner, ModelOutline } from './outline';
 import { actPath, actsPath, agentPath, pathOfKey, placeOf } from './paths';
 import { kindWord, symbolText, type Slot } from './reading';
 
@@ -590,10 +587,9 @@ const ADDABLE = [
 ] as const;
 
 /**
- * A new act of a kind, to follow `after`, with fields to start from; or why
- * there can be none. After an evaluate, the act uses it in its first value
- * field: a set's parameter (on an attribute it fits, if one does), a query's
- * or evaluate's first input. After an aggregate the flow is where it reached
+ * A new act of a kind, to follow `after`, or why there can be none. After an
+ * evaluate, the act uses it in its first value field: a set's parameter, a
+ * query's or evaluate's first input. After an aggregate the flow is where it reached
  * the select the aggregate gathers, so the act is on that select's selection.
  */
 function newAct(
@@ -611,61 +607,34 @@ function newAct(
     outline.functions.get(evaluate.function)?.aggregate === true &&
     selection?.role === 'select';
   if (gathering) selection = nodeOf((selection!.act as { selected?: string }).selected);
-  const agent = agentOfSelection(owner, selection);
-  const attributes = [...outline.attributes.values()].filter(
-    (info) => info.ownerKind !== 'space' && info.ownerPath === agent,
-  );
   const used = evaluate ? { evaluate: after.id } : undefined;
-  const usedType = used ? typeOfValue(outline, owner, used) : undefined;
-  const first =
-    (usedType !== undefined
-      ? attributes.find((info) => fits(usedType, attributeType(outline, info.ref)))
-      : undefined) ?? attributes[0];
   const withSelection = (act: Record<string, unknown>) =>
     gathering && selection ? { ...act, selected: selection.id } : act;
-  const made = madeAct(kind, outline, owner, after, selecting, attributes, first, used);
+  const made = madeAct(kind, outline, owner, after, selecting, used);
   return typeof made === 'string' ? made : withSelection(made);
 }
 
+/**
+ * A new act of a kind. A field takes an obvious default where there is one:
+ * the evaluate the act follows, the agent the rule is for, one agent made, a
+ * move's destination. Others start empty, and the draft is invalid until they
+ * are chosen.
+ */
 function madeAct(
   kind: (typeof ADDABLE)[number],
   outline: ModelOutline,
   owner: ActOwner,
   after: FlowNode,
   selecting: boolean,
-  attributes: readonly AttributeInfo[],
-  first: AttributeInfo | undefined,
   used: Input | undefined,
 ): Record<string, unknown> | string {
-  const valueFor = (info: typeof first): Input => {
-    if (!info) return { literal: 0 };
-    const decl = info.decl;
-    if (decl.type === 'state') return { option: `${info.ref}.${Object.keys(decl.options)[0]}` };
-    if (decl.type === 'boolean') return { constant: 'true' };
-    if (decl.type === 'symbol') return { literal: '' };
-    return { literal: 0 };
-  };
   const someAgent = owner.agent !== '' ? owner.agent : [...outline.agents.keys()].find((p) => p);
   switch (kind) {
     case 'query':
-      return {
-        kind,
-        function: 'equal',
-        inputs: [used ?? (first ? { attribute: first.ref } : { literal: 0 }), valueFor(first)],
-      };
-    case 'evaluate': {
-      const numeric = attributes.find(
-        (info) => info.decl.type === 'integer' || info.decl.type === 'real',
-      );
-      return {
-        kind,
-        function: 'add',
-        inputs: [used ?? (numeric ? { attribute: numeric.ref } : { literal: 0 }), { literal: 0 }],
-      };
-    }
+    case 'evaluate':
+      return { kind, function: '', ...(used && { inputs: [used] }) };
     case 'set':
-      if (!first) return 'The selection has no attributes to set';
-      return { kind, attribute: first.ref, parameter: used ?? valueFor(first) };
+      return { kind, attribute: '', parameter: used ?? UNSET };
     case 'select':
     case 'create':
       if (!someAgent) return 'The model has no agents';
