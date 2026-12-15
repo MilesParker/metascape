@@ -25,7 +25,7 @@ export function TopBar({
   return (
     <header
       className={cn(
-        'flex h-12 shrink-0 items-center gap-3 border-b border-line bg-bg px-3',
+        'flex h-12 shrink-0 items-center gap-3 bg-ground px-3',
         className,
       )}
     >

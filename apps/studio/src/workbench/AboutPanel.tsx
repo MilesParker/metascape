@@ -145,7 +145,7 @@ export function ProvenanceBlock({ provenance }: { readonly provenance: Provenanc
     ['Note', provenance.note],
   ];
   return (
-    <section aria-labelledby="provenance" className="rounded-lg border border-line bg-surface p-3">
+    <section aria-labelledby="provenance" className="rounded-lg bg-ground p-3">
       <h3 id="provenance" className="mb-2 text-small font-semibold">
         Provenance
       </h3>

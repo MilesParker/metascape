@@ -319,7 +319,7 @@ export function Slider({
         <S.Thumb
           key={i}
           aria-label={thumbLabels?.[i]}
-          className="block size-3.5 rounded-full border-2 border-accent bg-surface shadow transition-transform hover:scale-110 focus-visible:scale-110 focus-visible:outline-2 focus-visible:outline-accent"
+          className="block size-4 rounded-full bg-white shadow-[0_0_0_0.5px_oklch(0_0_0/0.2),0_1px_3px_oklch(0_0_0/0.25)] transition-transform hover:scale-110 focus-visible:scale-110 focus-visible:outline-2 focus-visible:outline-accent"
         />
       ))}
     </S.Root>

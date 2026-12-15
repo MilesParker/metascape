@@ -388,7 +388,7 @@ export function ChartCard({
     <section
       aria-label={spec.title}
       className={cn(
-        'flex min-h-0 min-w-0 flex-col rounded-lg border border-line bg-surface',
+        'flex min-h-0 min-w-0 flex-col rounded-lg bg-ground',
         className,
       )}
     >
@@ -461,8 +461,10 @@ export function AddChart({ session }: { readonly session: Session }): ReactEleme
   return (
     <Popover onOpenChange={reset}>
       <PopoverTrigger asChild>
-        <Button size="sm" variant="ghost">
-          <Plus /> Add chart
+        <Button size="sm" variant="ghost" aria-label="Add chart">
+          <Plus />
+          {/* Only the + when the Charts section is too narrow for the words. */}
+          <span className="@max-[300px]:hidden">Add chart</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[min(92vw,420px)] space-y-3">
@@ -552,9 +554,9 @@ export function ChartDock({
   );
   return (
     <div className="flex h-full min-h-0 flex-col bg-bg">
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-line pr-1.5 pl-3">
+      <div className="@container flex h-10 shrink-0 items-center gap-2 pr-1.5 pl-3">
         <h2 className="font-semibold">Charts</h2>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1">
           {ghost && (
             <Tip label={showGhost ? 'Hide the previous run' : 'Show the previous run'}>
               <Button

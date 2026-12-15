@@ -3,6 +3,7 @@ import { Info, PanelLeftClose } from 'lucide-react';
 import type { ReactElement, ReactNode } from 'react';
 import { create } from 'zustand';
 import { cn } from '../lib/cn';
+import { SHEET } from '../ui/resize-handle';
 import { readLocal, writeLocal } from '../lib/storage';
 import { Button } from '../ui/button';
 import { Tip } from '../ui/primitives';
@@ -52,10 +53,10 @@ export function AboutAside({ children }: { readonly children: ReactNode }): Reac
   return (
     <aside
       aria-label="About"
-      className="flex h-full shrink-0 flex-col border-r-[5px] border-line bg-bg"
+      className={cn('flex h-full shrink-0 flex-col', SHEET)}
       style={{ width: ABOUT_WIDTH }}
     >
-      <div className="flex h-10 shrink-0 items-center border-b border-line pr-1.5 pl-3">
+      <div className="flex h-10 shrink-0 items-center pr-1.5 pl-3">
         <h2 className="flex-1 font-semibold">About</h2>
         <Tip label="Hide About" keys="I">
           <Button

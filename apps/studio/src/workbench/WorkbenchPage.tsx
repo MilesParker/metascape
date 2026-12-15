@@ -15,7 +15,7 @@ import { toast } from '../shell/toast';
 import { DesignButton, ModelMenu, takePlayOnArrival } from '../shell/ModelMenu';
 import { BarDivider, TopBar } from '../shell/TopBar';
 import { Button } from '../ui/button';
-import { ResizeHandle } from '../ui/resize-handle';
+import { ResizeHandle, SHEET, SHEETS } from '../ui/resize-handle';
 import {
   Menu,
   MenuContent,
@@ -67,7 +67,7 @@ function Inspector({ session }: { readonly session: Session }): ReactElement | n
       aria-label="Inspector"
       className="flex max-h-[40%] shrink-0 flex-col border-b border-line"
     >
-      <header className="flex h-10 shrink-0 items-center gap-1 border-b border-line pr-1.5 pl-3">
+      <header className="flex h-10 shrink-0 items-center gap-1 pr-1.5 pl-3">
         <h2 className="min-w-0 flex-1 truncate font-semibold">{agentTitle(selection.agent)}</h2>
         <Tip label="Clear selection" keys="Esc">
           <Button
@@ -133,7 +133,7 @@ function Rail({
         onValueChange={(next) => setTab(next as RailTab)}
         className="flex min-h-0 flex-1 flex-col"
       >
-        <div className="flex h-10 shrink-0 items-stretch border-b border-line px-1.5">
+        <div className="flex h-10 shrink-0 items-stretch px-1.5">
           <TabsList aria-label="Model controls" className="-mb-px">
             <TabsTrigger value="parameters">
               Parameters
@@ -532,7 +532,7 @@ function Workbench({
   };
   const views = hasDock ? (
     <div className="flex h-full flex-col">
-      <div className="flex h-10 shrink-0 items-center border-b border-line pr-1.5 pl-3">
+      <div className="flex h-10 shrink-0 items-center pr-1.5 pl-3">
         <h2 className="flex-1 font-semibold">Views</h2>
         <SectionControls
           name="Views"
@@ -552,12 +552,12 @@ function Workbench({
   return (
     <div className="flex h-full flex-col">
       {header}
-      <div className="flex min-h-0 flex-1">
+      <div className={`flex min-h-0 flex-1 ${SHEETS}`}>
         <AboutAside>
           <AboutPanel session={session} />
         </AboutAside>
         <Group orientation="horizontal" className="min-h-0 flex-1" id={`wb-h-${entry.id}`}>
-          <Panel id="main" minSize="45%">
+          <Panel id="main" minSize="45%" className={hasDock ? undefined : SHEET}>
             {hasDock ? (
               <Group
                 key={arrangement}
@@ -566,6 +566,7 @@ function Workbench({
               >
                 <Panel
                   id="stage"
+                  className={SHEET}
                   panelRef={stageRef}
                   collapsible
                   collapsedSize={strip}
@@ -585,6 +586,7 @@ function Workbench({
                 <ResizeHandle orientation={sideBySide ? 'vertical' : 'horizontal'} />
                 <Panel
                   id="dock"
+                  className={SHEET}
                   panelRef={dockRef}
                   collapsible
                   collapsedSize={strip}
@@ -623,6 +625,7 @@ function Workbench({
           <ResizeHandle orientation="vertical" />
           <Panel
             id="rail"
+            className={SHEET}
             panelRef={railRef}
             collapsible
             collapsedSize={strip}

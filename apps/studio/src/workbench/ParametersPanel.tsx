@@ -639,15 +639,15 @@ function Section({
 }): ReactElement | null {
   if (items.every((g) => g.items.length === 0)) return null;
   return (
-    <section className="px-3 pb-2">
-      <h3 className="sticky top-0 z-[1] -mx-3 flex items-baseline gap-2 bg-bg/95 px-3 pt-3 pb-1 backdrop-blur">
+    <section className="px-3 pb-3 [&:first-child>h3]:border-t-0">
+      <h3 className="sticky top-0 z-[1] -mx-3 flex items-baseline gap-2 border-y border-line bg-surface px-3 py-1.5">
         <span className="text-small font-semibold">{title}</span>
-        <span className="text-small text-faint">{hint}</span>
+        <span className="text-small text-muted">{hint}</span>
       </h3>
       {items.map(({ group, items: groupItems }) =>
         groupItems.length === 0 ? null : (
           <div key={group ?? ''} className="divide-y divide-line/60">
-            {group && <h4 className="pt-3 pb-0.5 font-semibold">{group}</h4>}
+            {group && <h4 className="pt-3 pb-0.5 text-small font-medium text-muted">{group}</h4>}
             {groupItems.map((item) =>
               item.kind === 'one' ? (
                 <ParameterField key={item.name} name={item.name} controller={controller} />

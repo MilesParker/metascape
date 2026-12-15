@@ -17,7 +17,7 @@ import { useCommands } from '../lib/commands';
 import { DesignButton, DesignTransport, ModelMenu } from '../shell/ModelMenu';
 import { AboutAside, AboutButton, toggleAbout } from '../shell/about';
 import { BarDivider, TopBar } from '../shell/TopBar';
-import { ResizeHandle } from '../ui/resize-handle';
+import { ResizeHandle, SHEET, SHEETS } from '../ui/resize-handle';
 import { AboutEditor } from './AboutEditor';
 import { ActGraph, type LineKey } from './ActGraph';
 import { ActTabs } from './ActTabs';
@@ -457,7 +457,7 @@ function Design({
         <BarDivider />
         <DesignTransport entry={entry} />
       </TopBar>
-      <div className="flex min-h-0 flex-1">
+      <div className={`flex min-h-0 flex-1 ${SHEETS}`}>
         <AboutAside>
           <AboutEditor draft={draft} />
         </AboutAside>
@@ -480,7 +480,7 @@ function Design({
                 if (meta.isUserInteraction) writeLocal(splitKey, layout);
               }}
             >
-              <Panel id="structure" minSize="12%">
+              <Panel id="structure" minSize="12%" className={SHEET}>
                 <Structure
                   outline={outline}
                   scapes={scapes}
@@ -494,7 +494,7 @@ function Design({
                 />
               </Panel>
               <ResizeHandle orientation="horizontal" />
-              <Panel id="details" minSize="20%">
+              <Panel id="details" minSize="20%" className={SHEET}>
                 <Details
                   key={subjectRow.key}
                   outline={outline}
@@ -512,7 +512,7 @@ function Design({
             </Group>
           </Panel>
           <ResizeHandle orientation="vertical" />
-          <Panel id="acts" minSize="30%">
+          <Panel id="acts" minSize="30%" className={SHEET}>
             <div className="flex h-full flex-col">
               <ActTabs
                 outline={outline}
