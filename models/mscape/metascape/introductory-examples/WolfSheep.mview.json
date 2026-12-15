@@ -76,6 +76,5 @@
         "wolfGain": 8
       }
     }
-  },
-  "live": ["sheepGain", "wolfGain", "sheepReproduce", "wolfReproduce", "grassRegrowth"]
+  }
 }

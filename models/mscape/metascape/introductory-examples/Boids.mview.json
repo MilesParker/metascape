@@ -104,13 +104,5 @@
         "maxTurn": 70
       }
     }
-  },
-  "live": [
-    "minSeparation",
-    "separationWeight",
-    "alignmentWeight",
-    "cohesionWeight",
-    "maxSpeed",
-    "maxTurn"
-  ]
+  }
 }

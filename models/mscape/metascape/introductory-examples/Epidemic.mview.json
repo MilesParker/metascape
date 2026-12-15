@@ -132,6 +132,5 @@
       "toSusceptible": null,
       "key": null
     }
-  },
-  "live": ["transmission", "infectiousPeriod", "immunityPeriod"]
+  }
 }

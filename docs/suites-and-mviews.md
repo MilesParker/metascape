@@ -228,7 +228,6 @@ export const mviewSchema = z.strictObject({
   period: periodView.optional(),
   explorations: z.record(id, exploration).optional(), // things to try, by ID, in order
   fields: z.record(path, z.record(id, z.string().nullable())).optional(), // agent, attribute: label or null
-  live: z.array(path).optional(), // parameters the model reads afresh as it runs
 });
 ```
 
@@ -268,7 +267,6 @@ What each part becomes in Studio, through `compileModel(model, { mview })`:
 | `period`           | `period` (`startOf` for a start held by a parameter)                                                   | the transport, chart axes  |
 | `explorations`     | `explorations`; agent and act IDs become scape and rule names                                          | Things to try              |
 | `fields`           | `fields`, flattened to attribute IDs                                                                   | the inspector              |
-| `live`             | `live` on those parameters, which reach the model's attributes while it runs (`setParameter`)          | the parameter panel        |
 | `summary`          | `summary`                                                                                              | the Library, the workbench |
 
 Everything an mview names is an element of the model by its ID, as a run spec names it: agent types,
@@ -544,3 +542,9 @@ What changed besides: the mscape models' labels are their catalogue names and th
 their catalogue descriptions; the Big ABCDEF Diffusion models are overlays of the ABCDEF model
 (their own files) rather than copies made in TypeScript; and the run spec labels are in the AMP run
 spec files.
+
+Which parameters apply at once is not in the mview: Studio works it out from the acts that read
+each one (`iterationParameters` in `packages/spec/src/metamodel/phases.ts`). A parameter that a
+rule, schedule, watch, derive or style reads applies at once; one that only the build and
+initialize acts read, or that gives the model its shape (a size, how many agents a create makes,
+a count the model keeps), applies at the next restart.

@@ -28,14 +28,6 @@
         "mark": "agent"
       }
     ],
-    "live": [
-      "citizenVision",
-      "legitimacy",
-      "activeThreshold",
-      "fissionProbability",
-      "deathAge",
-      "evaporation"
-    ],
     "views.populationChart.series": [
       {
         "measure": "count",
