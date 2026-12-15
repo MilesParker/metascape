@@ -147,7 +147,7 @@ describe('the stage', () => {
     const root = new RootScape(life, { seed: 1 });
     root.run(2);
     const csv = chartCsv(root, ['live']).trim().split('\n');
-    expect(csv[0]).toBe('period,Count live');
+    expect(csv[0]).toBe('period,Live');
     expect(csv).toHaveLength(4);
   });
 });

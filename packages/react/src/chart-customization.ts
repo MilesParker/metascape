@@ -21,6 +21,10 @@ export interface AddedChart extends ChartChoice {
 export interface ChartCustomizations {
   readonly changed: Readonly<Record<number, ChartChoice>>;
   readonly added: readonly AddedChart[];
+  /** Positions of the model's own charts the user removed. */
+  readonly removed?: readonly number[];
+  /** Names the user gave the model's own charts, by position. */
+  readonly titles?: Readonly<Record<number, string>>;
 }
 
 export const NO_CUSTOMIZATIONS: ChartCustomizations = { changed: {}, added: [] };
@@ -112,24 +116,30 @@ export function shownViews(
   customizations: ChartCustomizations,
   root: RootScape,
 ): ShownView[] {
-  const shown: ShownView[] = specs.map((spec, position) => {
+  const removed = new Set(customizations.removed);
+  const shown: ShownView[] = [];
+  specs.forEach((given, position) => {
+    if (removed.has(position)) return;
+    const title = customizations.titles?.[position];
+    const spec = title ? { ...given, title } : given;
     const choice = customizations.changed[position];
     if (!choice || !isCustomizable(spec)) {
-      return {
+      shown.push({
         spec,
         position,
         addedIndex: undefined,
         customizable: isCustomizable(spec),
         customized: false,
-      };
+      });
+      return;
     }
-    return {
+    shown.push({
       spec: applyChoice(spec, choice, root),
       position,
       addedIndex: undefined,
       customizable: true,
       customized: true,
-    };
+    });
   });
   const known = new Set(root.data.series.map((s) => s.id));
   customizations.added.forEach((added, addedIndex) => {
@@ -170,19 +180,20 @@ export function withAddedChoice(
   };
 }
 
-/** Appends a new time-series chart of one series, titled in order of addition. */
+/** Appends a new chart of the given series, titled in order of addition. */
 export function withNewChart(
   customizations: ChartCustomizations,
-  seriesId: string,
+  series: string | readonly string[],
+  type: ChartChoice['type'] = 'timeSeries',
 ): ChartCustomizations {
   const next = customizations.added.reduce((n, chart) => {
     const match = /^Custom chart (\d+)$/.exec(chart.title);
     return match ? Math.max(n, Number(match[1])) : n;
   }, 0);
   const chart: AddedChart = {
-    type: 'timeSeries',
+    type,
     title: `Custom chart ${next + 1}`,
-    series: [seriesId],
+    series: typeof series === 'string' ? [series] : [...series],
   };
   return { ...customizations, added: [...customizations.added, chart] };
 }
@@ -193,6 +204,57 @@ export function withoutAdded(
   index: number,
 ): ChartCustomizations {
   return { ...customizations, added: customizations.added.filter((_, i) => i !== index) };
+}
+
+/** Names the model's own chart at a position; an empty name goes back to the model's. */
+export function withTitle(
+  customizations: ChartCustomizations,
+  position: number,
+  title: string,
+): ChartCustomizations {
+  const titles = { ...customizations.titles };
+  if (title.trim()) titles[position] = title.trim();
+  else delete titles[position];
+  return { ...customizations, titles };
+}
+
+/** Names a chart the user added; an empty name keeps the one it had. */
+export function withAddedTitle(
+  customizations: ChartCustomizations,
+  index: number,
+  title: string,
+): ChartCustomizations {
+  if (!title.trim()) return customizations;
+  return {
+    ...customizations,
+    added: customizations.added.map((chart, i) =>
+      i === index ? { ...chart, title: title.trim() } : chart,
+    ),
+  };
+}
+
+/** Removes the model's own chart at a position. */
+export function withRemoved(
+  customizations: ChartCustomizations,
+  position: number,
+): ChartCustomizations {
+  const removed = customizations.removed ?? [];
+  if (removed.includes(position)) return customizations;
+  return { ...customizations, removed: [...removed, position].sort((a, b) => a - b) };
+}
+
+/** Puts back the model's own chart at a position. */
+export function withRestored(
+  customizations: ChartCustomizations,
+  position: number,
+): ChartCustomizations {
+  const removed = (customizations.removed ?? []).filter((p) => p !== position);
+  return {
+    changed: customizations.changed,
+    added: customizations.added,
+    ...(customizations.titles && { titles: customizations.titles }),
+    ...(removed.length > 0 && { removed }),
+  };
 }
 
 /** A choice with one series switched on or off, keeping the order of those already shown. */

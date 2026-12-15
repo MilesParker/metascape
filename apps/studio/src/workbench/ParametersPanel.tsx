@@ -9,7 +9,16 @@ import {
   type ParameterInput,
 } from '@metascape/react';
 import { RotateCcw, Search, Undo2 } from 'lucide-react';
-import { Fragment, useId, useMemo, useState, type ReactElement, type ReactNode } from 'react';
+import {
+  Fragment,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { cn } from '../lib/cn';
 import { Button } from '../ui/button';
 import { ChoiceMenu, Input, Segmented, Slider, Switch, Tip } from '../ui/primitives';
@@ -84,6 +93,25 @@ export function rangeDescription(
   return undefined;
 }
 
+/**
+ * Props that select a field's whole text when a click (or Tab) enters it; a click in a
+ * field already being edited places the caret as usual.
+ */
+function useSelectAll(): Pick<ComponentProps<'input'>, 'onFocus' | 'onMouseDown' | 'onMouseUp'> {
+  const entering = useRef(false);
+  return {
+    onFocus: (event) => event.currentTarget.select(),
+    onMouseDown: (event) => {
+      entering.current = document.activeElement !== event.currentTarget;
+    },
+    onMouseUp: (event) => {
+      // The mouse-up of the click that focused the field would put a caret over the selection.
+      if (entering.current) event.preventDefault();
+      entering.current = false;
+    },
+  };
+}
+
 /** A number field that commits on Enter or leaving it, and shows the engine's complaint. */
 function NumberField({
   id,
@@ -108,6 +136,7 @@ function NumberField({
   readonly chars?: number | undefined;
 }): ReactElement {
   const [draft, setDraft] = useState<string | undefined>(undefined);
+  const selectAll = useSelectAll();
   const shown = draft ?? String(value);
   const width = Math.max(chars ?? 0, shown.length, 3) + 2.5;
   const commit = (): void => {
@@ -125,6 +154,7 @@ function NumberField({
       style={{ width: `${width}ch` }}
       aria-invalid={invalid || (draft !== undefined && !Number.isFinite(Number(draft)))}
       aria-describedby={describedBy}
+      {...selectAll}
       onChange={(event) => setDraft(event.target.value)}
       onBlur={commit}
       onKeyDown={(event) => {
@@ -247,11 +277,8 @@ function FieldShell({
         </p>
       ) : (
         hint && (
-          // Shown while the field has focus, for those not using a mouse.
-          <p
-            id={`${id}-hint`}
-            className="mt-1 hidden pl-3 text-small leading-snug text-faint group-focus-within/field:block"
-          >
+          // Read out with the field; on screen the name's tooltip shows it.
+          <p id={`${id}-hint`} className="sr-only">
             {hint}
           </p>
         )
@@ -268,6 +295,7 @@ function ParameterField({
   readonly controller: ParameterController;
 }): ReactElement {
   const id = useId();
+  const selectAll = useSelectAll();
   const parameter = controller.schema[name]!;
   const value = controller.values[name]!;
   const fallback = controller.defaults[name]!;
@@ -353,6 +381,7 @@ function ParameterField({
           <Input
             id={id}
             value={String(value)}
+            {...selectAll}
             onChange={(event) => set(event.target.value)}
             className="h-6 px-1.5"
             quiet

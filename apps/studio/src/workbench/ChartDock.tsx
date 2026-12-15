@@ -2,55 +2,57 @@
 import { type RootScape, type ViewSpec } from '@metascape/engine';
 import {
   choiceOf,
-  humanize,
   isCustomizable,
   isSpatial,
+  measureName,
   seriesGrid,
   seriesLabel,
   shownViews,
+  STATISTIC_NAMES,
+  STATISTIC_SYMBOLS,
   timeUnit,
   toggled,
   ViewBody,
   ViewBoundary,
   withAddedChoice,
+  withAddedTitle,
   withChange,
   withNewChart,
   withoutAdded,
+  withRemoved,
+  withRestored,
+  withTitle,
   type ChartChoice,
   type ChartHandle,
+  type SeriesGrid,
   type ShownView,
 } from '@metascape/react';
-import { BarChart3, Download, LineChart, PanelBottom, PanelRight, Plus } from 'lucide-react';
+import {
+  BarChart3,
+  ChevronDown,
+  Download,
+  History,
+  LineChart,
+  PanelBottom,
+  PanelRight,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import { useMemo, useRef, useState, type ReactElement } from 'react';
 import { cn } from '../lib/cn';
 import { Button } from '../ui/button';
 import {
-  Menu,
-  MenuContent,
-  MenuItem,
-  MenuLabel,
-  MenuTrigger,
+  Input,
   Popover,
+  PopoverClose,
   PopoverContent,
   PopoverTrigger,
   Segmented,
-  Switch,
   Tip,
 } from '../ui/primitives';
 import { SectionControls } from './sections';
 import type { Session } from './session';
 import { useWorkbench } from './store';
-
-const STATISTICS: Readonly<Record<string, string>> = {
-  count: 'Count',
-  sum: 'Sum',
-  mean: 'Mean',
-  min: 'Min',
-  max: 'Max',
-  variance: 'Var',
-  stdDev: 'SD',
-  value: 'Value',
-};
 
 /** Saves text as a file in the browser's downloads. */
 export function download(name: string, content: Blob | string, type = 'text/csv'): void {
@@ -77,36 +79,234 @@ export function chartCsv(root: RootScape, ids: readonly string[]): string {
   return `${lines.join('\n')}\n`;
 }
 
-/** A chart's one control: what it shows (its type and series) and its data as CSV. */
-function ChartMenu({
+/** Over time or latest values. */
+function ChartType({
+  value,
+  onChange,
+}: {
+  readonly value: ChartChoice['type'];
+  readonly onChange: (type: ChartChoice['type']) => void;
+}): ReactElement {
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <span className="text-small font-medium text-muted">Show as</span>
+      <Segmented
+        label="Chart type"
+        value={value}
+        onChange={onChange}
+        options={[
+          {
+            value: 'timeSeries',
+            label: (
+              <>
+                <LineChart /> Time Series
+              </>
+            ),
+          },
+          {
+            value: 'bars',
+            label: (
+              <>
+                <BarChart3 /> Histogram
+              </>
+            ),
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+/** Every recorded series under its agent, measures down and statistics across, each with a checkbox. */
+function SeriesTable({
+  grid,
+  caption,
+  checked,
+  onToggle,
+  locked,
+}: {
+  readonly grid: SeriesGrid;
+  readonly caption: string;
+  readonly checked: ReadonlySet<string>;
+  readonly onToggle: (id: string, on: boolean) => void;
+  /** A series that cannot be switched off. */
+  readonly locked?: (id: string) => boolean;
+}): ReactElement {
+  // Rows under their agent, agents in order of first appearance.
+  const groups = new Map<string, { row: SeriesGrid['rows'][number]; name: string }[]>();
+  for (const row of grid.rows) {
+    const { group, name } = measureName(row.measure);
+    const key = group ?? '';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push({ row, name });
+  }
+  const columns = grid.statistics.length + 1;
+  return (
+    <div className="max-h-80 overflow-auto rounded-md border border-line scrollbar-thin">
+      <table className="w-full text-small">
+        <caption className="sr-only">{caption}</caption>
+        <thead className="sticky top-0 z-10 bg-surface">
+          <tr className="border-b border-line">
+            <th scope="col" className="px-2 py-1.5 text-left font-medium text-muted">
+              Measure
+            </th>
+            {grid.statistics.map((statistic) => (
+              <th
+                key={statistic}
+                scope="col"
+                className="w-10 px-1 py-1.5 text-center font-medium text-muted"
+              >
+                <Tip label={STATISTIC_NAMES[statistic] ?? statistic}>
+                  <abbr title={STATISTIC_NAMES[statistic]} className="no-underline">
+                    {STATISTIC_SYMBOLS[statistic] ?? statistic}
+                  </abbr>
+                </Tip>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        {[...groups].map(([group, rows]) => (
+          <tbody key={group}>
+            {group && (
+              <tr>
+                <th
+                  scope="colgroup"
+                  colSpan={columns}
+                  className="px-2 pt-2 pb-0.5 text-left font-semibold"
+                >
+                  {group}
+                </th>
+              </tr>
+            )}
+            {rows.map(({ row, name }) => (
+              <tr key={row.measure} className="hover:bg-field">
+                <th
+                  scope="row"
+                  className={cn('py-1 pr-2 text-left font-normal', group ? 'pl-5' : 'pl-2')}
+                >
+                  {name}
+                </th>
+                {grid.statistics.map((statistic) => {
+                  const series = row.byStatistic.get(statistic);
+                  return (
+                    <td key={statistic} className="text-center">
+                      {series && (
+                        <input
+                          type="checkbox"
+                          className="size-3.5 accent-[var(--accent)]"
+                          aria-label={`${STATISTIC_NAMES[statistic] ?? statistic} ${name}${group ? ` (${group})` : ''}`}
+                          checked={checked.has(series.id)}
+                          disabled={locked?.(series.id) ?? false}
+                          onChange={(event) => onToggle(series.id, event.target.checked)}
+                        />
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+    </div>
+  );
+}
+
+/** A chart's name, changed in place: Enter or leaving the field keeps it, Escape puts it back. */
+function ChartTitle({
   session,
   view,
 }: {
   readonly session: Session;
   readonly view: ShownView;
-}): ReactElement | null {
+}): ReactElement {
+  const { charts, setCharts } = session;
+  const title = view.spec.title;
+  const [text, setText] = useState(title);
+  const [editing, setEditing] = useState(false);
+  const cancelled = useRef(false);
+  const shown = editing ? text : title;
+  const commit = (): void => {
+    setEditing(false);
+    if (cancelled.current || text === title) return;
+    setCharts(
+      view.position !== undefined
+        ? withTitle(charts, view.position, text)
+        : withAddedTitle(charts, view.addedIndex ?? 0, text),
+    );
+  };
+  return (
+    <Input
+      quiet
+      aria-label="Chart name"
+      title={title}
+      value={shown}
+      className="h-6 min-w-0 flex-1 truncate px-1.5 text-small font-medium"
+      onFocus={() => {
+        cancelled.current = false;
+        setText(title);
+        setEditing(true);
+      }}
+      onChange={(event) => setText(event.target.value)}
+      onBlur={commit}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') event.currentTarget.blur();
+        if (event.key === 'Escape') {
+          // Leave without keeping the change.
+          cancelled.current = true;
+          event.currentTarget.blur();
+        }
+      }}
+    />
+  );
+}
+
+/** A chart's controls: what it shows (its type and series, and its data as CSV), and removing it. */
+function ChartControls({
+  session,
+  view,
+}: {
+  readonly session: Session;
+  readonly view: ShownView;
+}): ReactElement {
   const { root, charts, setCharts, entry } = session;
   const spec = view.spec;
   const ids = 'series' in spec ? spec.series : [];
-  const customizable = isCustomizable(spec);
-  if (!customizable && ids.length === 0) return null;
   const saveCsv = (): void =>
     download(
       `${entry.id}-${spec.title.replace(/\W+/g, '-').toLowerCase()}.csv`,
       chartCsv(root, ids),
     );
-  if (!customizable) {
+  const remove = (): void =>
+    setCharts(
+      view.position !== undefined
+        ? withRemoved(charts, view.position)
+        : withoutAdded(charts, view.addedIndex ?? 0),
+    );
+  const removeButton = (
+    <Tip label="Remove chart">
+      <Button variant="ghost" size="icon-sm" aria-label={`Remove ${spec.title}`} onClick={remove}>
+        <Trash2 />
+      </Button>
+    </Tip>
+  );
+  if (!isCustomizable(spec)) {
     return (
-      <Tip label="Download as CSV">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={`Download ${spec.title} as CSV`}
-          onClick={saveCsv}
-        >
-          <Download />
-        </Button>
-      </Tip>
+      <>
+        {ids.length > 0 && (
+          <Tip label="Download as CSV">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Download ${spec.title} as CSV`}
+              onClick={saveCsv}
+            >
+              <Download />
+            </Button>
+          </Tip>
+        )}
+        {removeButton}
+      </>
     );
   }
   const choice = choiceOf(spec);
@@ -119,112 +319,47 @@ function ChartMenu({
         : withAddedChoice(charts, view.addedIndex ?? 0, next),
     );
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-6 px-2 text-muted"
-          aria-label={`Series of ${spec.title}`}
-        >
-          Series
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-[min(92vw,420px)] space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-small font-medium text-muted">Show as</span>
-          <Segmented
-            label="Chart type"
-            value={choice.type}
-            onChange={(type) => change({ ...choice, type })}
-            options={[
-              {
-                value: 'timeSeries',
-                label: (
-                  <>
-                    <LineChart /> Over time
-                  </>
-                ),
-              },
-              {
-                value: 'bars',
-                label: (
-                  <>
-                    <BarChart3 /> Latest values
-                  </>
-                ),
-              },
-            ]}
+    <>
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-6 gap-0.5 px-1.5"
+            aria-label={`Series of ${spec.title}`}
+          >
+            Series <ChevronDown />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-[min(92vw,420px)] space-y-3">
+          <ChartType value={choice.type} onChange={(type) => change({ ...choice, type })} />
+          <SeriesTable
+            grid={grid}
+            caption={`Series shown in ${spec.title}`}
+            checked={shown}
+            onToggle={(id, on) => change(toggled(choice, id, on))}
+            // A chart always keeps at least one series.
+            locked={(id) => shown.has(id) && shown.size === 1}
           />
-        </div>
-        <div className="max-h-72 overflow-auto rounded-md border border-line scrollbar-thin">
-          <table className="w-full text-small">
-            <caption className="sr-only">Series shown in {spec.title}</caption>
-            <thead className="sticky top-0 bg-surface">
-              <tr className="border-b border-line">
-                <th scope="col" className="px-2 py-1.5 text-left font-medium text-muted">
-                  Measure
-                </th>
-                {grid.statistics.map((statistic) => (
-                  <th key={statistic} scope="col" className="px-1.5 py-1.5 font-medium text-muted">
-                    {STATISTICS[statistic] ?? statistic}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {grid.rows.map((row) => (
-                <tr key={row.measure} className="border-b border-line/50 last:border-0">
-                  <th scope="row" className="px-2 py-1 text-left font-normal">
-                    {humanize(row.measure)}
-                  </th>
-                  {grid.statistics.map((statistic) => {
-                    const series = row.byStatistic.get(statistic);
-                    return (
-                      <td key={statistic} className="text-center">
-                        {series && (
-                          <input
-                            type="checkbox"
-                            className="size-3.5 accent-[var(--accent)]"
-                            aria-label={humanize(series.label)}
-                            checked={shown.has(series.id)}
-                            // A chart always keeps at least one series.
-                            disabled={shown.has(series.id) && shown.size === 1}
-                            onChange={(event) =>
-                              change(toggled(choice, series.id, event.target.checked))
-                            }
-                          />
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {ids.length > 0 && (
-            <Button size="sm" onClick={saveCsv}>
-              <Download /> CSV
-            </Button>
-          )}
-          {view.customized && view.position !== undefined && (
-            <Button
-              size="sm"
-              onClick={() => setCharts(withChange(charts, view.position!, undefined))}
-            >
-              Reset
-            </Button>
-          )}
-          {view.addedIndex !== undefined && (
-            <Button size="sm" onClick={() => setCharts(withoutAdded(charts, view.addedIndex!))}>
-              Remove chart
-            </Button>
-          )}
-        </div>
-      </PopoverContent>
-    </Popover>
+          <div className="flex flex-wrap gap-2">
+            {ids.length > 0 && (
+              <Button size="sm" onClick={saveCsv}>
+                <Download /> CSV
+              </Button>
+            )}
+            {view.customized && view.position !== undefined && (
+              <Button
+                size="sm"
+                onClick={() => setCharts(withChange(charts, view.position!, undefined))}
+              >
+                Reset
+              </Button>
+            )}
+          </div>
+        </PopoverContent>
+      </Popover>
+      {removeButton}
+    </>
   );
 }
 
@@ -257,9 +392,9 @@ export function ChartCard({
         className,
       )}
     >
-      <header className="flex h-8 shrink-0 items-center gap-1 pr-1 pl-3">
-        <h3 className="min-w-0 flex-1 truncate text-small font-medium" title={spec.title}>
-          {spec.title}
+      <header className="flex h-8 shrink-0 items-center gap-1 pr-1 pl-1.5">
+        <h3 className="flex min-w-0 flex-1">
+          <ChartTitle session={session} view={view} />
         </h3>
         {zoomed && (
           <Tip label={`Show every ${timeUnit(root).singular} (double-click)`}>
@@ -273,7 +408,7 @@ export function ChartCard({
             </Button>
           </Tip>
         )}
-        <ChartMenu session={session} view={view} />
+        <ChartControls session={session} view={view} />
       </header>
       <div className={cn('min-h-0 flex-1 px-2 pb-2', spec.type === 'bars' && 'overflow-auto')}>
         <ViewBoundary>
@@ -310,28 +445,75 @@ export function splitViews(views: readonly ViewSpec[]): { stage: number[]; chart
   return { stage, charts };
 }
 
-/** The menu that adds a chart of any recorded series. */
+/** Adds a chart of chosen series, or puts back a removed chart of the model's own. */
 export function AddChart({ session }: { readonly session: Session }): ReactElement {
   const { root, charts, setCharts } = session;
   const grid = seriesGrid(root.data.series);
+  const [type, setType] = useState<ChartChoice['type']>('timeSeries');
+  const [chosen, setChosen] = useState<readonly string[]>([]);
+  const removed = (charts.removed ?? []).filter((p) => root.allViews[p] !== undefined);
+  const reset = (open: boolean): void => {
+    if (!open) {
+      setChosen([]);
+      setType('timeSeries');
+    }
+  };
   return (
-    <Menu>
-      <MenuTrigger asChild>
+    <Popover onOpenChange={reset}>
+      <PopoverTrigger asChild>
         <Button size="sm" variant="ghost">
           <Plus /> Add chart
         </Button>
-      </MenuTrigger>
-      <MenuContent className="max-h-80 overflow-auto scrollbar-thin">
-        <MenuLabel>Series</MenuLabel>
-        {grid.rows.flatMap((row) =>
-          [...row.byStatistic.values()].map((series) => (
-            <MenuItem key={series.id} onSelect={() => setCharts(withNewChart(charts, series.id))}>
-              {humanize(series.label)}
-            </MenuItem>
-          )),
+      </PopoverTrigger>
+      <PopoverContent className="w-[min(92vw,420px)] space-y-3">
+        {removed.length > 0 && (
+          <div className="space-y-1">
+            <h3 className="text-small font-medium text-muted">Removed</h3>
+            <ul>
+              {removed.map((position) => (
+                <li key={position} className="flex items-center gap-2">
+                  <span className="min-w-0 flex-1 truncate text-small">
+                    {root.allViews[position]!.title}
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-6 px-2"
+                    onClick={() => setCharts(withRestored(charts, position))}
+                  >
+                    Put back
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
-      </MenuContent>
-    </Menu>
+        {grid.rows.length > 0 && (
+          <>
+            <ChartType value={type} onChange={setType} />
+            <SeriesTable
+              grid={grid}
+              caption="Series for the new chart"
+              checked={new Set(chosen)}
+              onToggle={(id, on) =>
+                setChosen(on ? [...chosen, id] : chosen.filter((c) => c !== id))
+              }
+            />
+            <div className="flex justify-end">
+              <PopoverClose asChild>
+                <Button
+                  size="sm"
+                  disabled={chosen.length === 0}
+                  onClick={() => setCharts(withNewChart(charts, chosen, type))}
+                >
+                  Add
+                </Button>
+              </PopoverClose>
+            </div>
+          </>
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -374,14 +556,21 @@ export function ChartDock({
         <h2 className="font-semibold">Charts</h2>
         <div className="ml-auto flex items-center gap-2">
           {ghost && (
-            <label className="flex items-center gap-2 text-small text-muted">
-              <Switch
-                checked={showGhost}
-                onCheckedChange={setShowGhost}
-                aria-label="Show the previous run"
-              />
-              Previous run
-            </label>
+            <Tip label={showGhost ? 'Hide the previous run' : 'Show the previous run'}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Previous run"
+                aria-pressed={showGhost}
+                className={cn(
+                  'text-muted',
+                  showGhost && 'bg-accent-soft text-accent hover:text-accent',
+                )}
+                onClick={() => setShowGhost(!showGhost)}
+              >
+                <History />
+              </Button>
+            </Tip>
           )}
           <AddChart session={session} />
           {place && (

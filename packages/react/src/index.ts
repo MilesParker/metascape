@@ -27,7 +27,21 @@ export {
   type RulesController,
   type ScapeRules,
 } from './controllers';
-export { describeTime, formatNumber, humanize, seriesLabel, timeUnit } from './labels';
+export {
+  describeTime,
+  formatNumber,
+  humanize,
+  measureName,
+  seriesLabel,
+  seriesName,
+  shortSeriesLabel,
+  STATISTIC_NAMES,
+  STATISTIC_SYMBOLS,
+  timeUnit,
+  titleWords,
+  type MeasureName,
+  type SeriesName,
+} from './labels';
 export { legendOf, type Legend, type ShownLegendEntry } from './legend';
 export { FALLBACK_ACCENT, readableOn, themeColor, useThemeVersion } from './theme';
 export { continuousAspect, ContinuousView, type ContinuousViewProps } from './continuous-view';
@@ -57,6 +71,10 @@ export {
   withChange,
   withNewChart,
   withoutAdded,
+  withAddedTitle,
+  withRemoved,
+  withRestored,
+  withTitle,
   type AddedChart,
   type ChartChoice,
   type ChartCustomizations,

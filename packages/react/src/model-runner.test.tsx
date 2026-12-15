@@ -32,7 +32,7 @@ describe('ModelRunner', () => {
       'disabled',
       true,
     );
-    expect(screen.getByRole('img', { name: /^Latest: Count walkers 9/ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /^Latest: Walkers 9/ })).toBeTruthy();
   });
 
   it('shows where a model comes from', () => {
@@ -95,28 +95,28 @@ describe('ModelRunner run-time editing', () => {
     render(<ModelRunner model={demoModel} options={{ seed: 5 }} />);
     const energy = chart('Energy over time');
     expect(within(energy).getByRole('img').getAttribute('aria-label')).toContain(
-      'Mean energy, Max energy',
+      'Mean Energy, Maximum Energy',
     );
     // The chart does not show the walker count, but it is recorded and can be picked.
     fireEvent.click(within(energy).getByRole('button', { name: 'Customize Energy over time' }));
     fireEvent.click(within(energy).getByLabelText('Count walkers'));
     fireEvent.click(within(energy).getByLabelText('Max energy'));
     expect(within(chart('Energy over time')).getByRole('img').getAttribute('aria-label')).toContain(
-      'Mean energy, Count walkers',
+      'Mean Energy, Walkers',
     );
     fireEvent.click(within(energy).getByLabelText('Bars'));
     expect(within(chart('Energy over time')).getByRole('img').getAttribute('aria-label')).toMatch(
-      /^Energy over time: Mean energy/,
+      /^Energy over time: Mean Energy/,
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
     const after = chart('Energy over time');
-    expect(within(after).getByRole('img').getAttribute('aria-label')).toMatch(/Count walkers/);
+    expect(within(after).getByRole('img').getAttribute('aria-label')).toMatch(/Walkers/);
     expect(within(after).queryByLabelText('Max energy')).not.toBeNull();
 
     fireEvent.click(within(after).getByRole('button', { name: 'Reset chart' }));
     expect(within(chart('Energy over time')).getByRole('img').getAttribute('aria-label')).toContain(
-      'Mean energy, Max energy',
+      'Mean Energy, Maximum Energy',
     );
   });
 
@@ -134,7 +134,7 @@ describe('ModelRunner run-time editing', () => {
       target: { value: 'walkers' },
     });
     const added = chart('Custom chart 1');
-    expect(within(added).getByRole('img').getAttribute('aria-label')).toContain('walkers');
+    expect(within(added).getByRole('img').getAttribute('aria-label')).toContain('Walkers');
     fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
     expect(chart('Custom chart 1')).toBeTruthy();
     fireEvent.click(

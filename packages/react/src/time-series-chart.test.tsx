@@ -70,7 +70,7 @@ describe('TimeSeriesChart', () => {
     await flush();
     expect(created).toHaveLength(1);
     const options = created[0]!.options as Options;
-    expect(options.series.map((x) => x.label)).toEqual(['Period', 'Mean energy', 'Max energy']);
+    expect(options.series.map((x) => x.label)).toEqual(['Period', 'Mean Energy', 'Maximum Energy']);
     expect(options.series[2]!.stroke).toBe('#ff0000');
     expect(options.legend.show).toBe(false);
     expect(options.cursor.sync?.key).toBe('k');
@@ -85,17 +85,14 @@ describe('TimeSeriesChart', () => {
     expect(created[0]!.destroyed).toBe(true);
   });
 
-  it('shows the latest values in its own legend, and the time only under the cursor', async () => {
+  it('names the series in its key without numbers, and the time only under the cursor', async () => {
     const root = new RootScape(demoModel, { seed: 1 });
     root.run(2);
     render(<TimeSeriesChart spec={spec()} root={root} frame={0} />);
     await flush();
-    const legend = screen.getByRole('list', { name: 'Energy values' });
+    const legend = screen.getByRole('list', { name: 'Energy key' });
     expect(legend.textContent).not.toContain('Period');
-    expect(legend.textContent).toContain('Mean energy');
-    expect(legend.textContent).toContain(
-      String(Number(root.data.latest('energy.max').toPrecision(4))),
-    );
+    expect(legend.textContent).toBe('mean Energymax Energy');
   });
 
   it('labels the time axis with the model time and allows for a ghost run in the range', async () => {

@@ -204,8 +204,21 @@
   font-family: var(--font-sans);
 }
 .ms-timeseries {
+  position: relative;
   display: flex;
   flex-direction: column;
+}
+.ms-plot-time {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--surface);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  pointer-events: none;
 }
 .ms-timeseries.ms-fill {
   height: 100%;
@@ -228,9 +241,14 @@
   font-size: 12px;
   color: var(--muted);
 }
-.ms-legend-time {
-  font-variant-numeric: tabular-nums;
-  color: var(--faint);
+.ms-legend-group {
+  flex-basis: 100%;
+  margin-top: 2px;
+  font-weight: 500;
+  color: var(--text);
+}
+.ms-legend-group:first-child {
+  margin-top: 0;
 }
 .ms-legend-item {
   display: inline-flex;
@@ -243,10 +261,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 22ch;
-}
-.ms-legend-value {
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
 }
 .ms-swatch {
   width: 8px;

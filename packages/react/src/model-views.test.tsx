@@ -32,7 +32,7 @@ describe('ModelViews', () => {
     const root = new RootScape(demoModel, { seed: 1, parameters: { walkers: 5 } });
     root.run(2);
     render(<ModelViews root={root} frame={2} />);
-    const bars = screen.getByRole('img', { name: /^Latest: Count walkers 5/ });
+    const bars = screen.getByRole('img', { name: /^Latest: Walkers 5/ });
     expect(bars.textContent).toContain('5');
     const histogram = screen.getByRole('img', { name: /^Energy spread: 5 bins/ });
     const total = [...histogram.querySelectorAll('title')]

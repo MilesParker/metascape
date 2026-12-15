@@ -387,7 +387,11 @@ function Workbench({
   useEffect(() => {
     if (selection && railRef.current?.isCollapsed()) railRef.current.expand();
   }, [selection]);
-  const hasDock = splitViews(root.allViews).charts.length > 0 || session.charts.added.length > 0;
+  // Kept while any chart is removed, so Add chart can put it back.
+  const hasDock =
+    splitViews(root.allViews).charts.length > 0 ||
+    session.charts.added.length > 0 ||
+    (session.charts.removed?.length ?? 0) > 0;
 
   // Charts beside the views or below them: whichever gives the views more room, unless the user chose.
   const overrideKey = `arrangement:${entry.id}`;
@@ -395,7 +399,11 @@ function Workbench({
     readLocal<Arrangement | undefined>(overrideKey, undefined),
   );
   const layoutKey = (arrangement: Arrangement): string => `layout:${entry.id}:${arrangement}`;
-  const railWidth = readLocal<{ rail?: number }>(layoutKey('beside'), {}).rail ?? 340;
+  // Saved sizes are read once: read on every render, a running model's frames would feed
+  // a drag's own sizes back to the panels as starting sizes and cut the drag short.
+  const [railWidth] = useState(
+    () => readLocal<{ rail?: number }>(layoutKey('beside'), {}).rail ?? 340,
+  );
   // From the window alone, so showing or hiding a panel does not move the charts.
   const auto = useMemo(() => {
     const views = root.allViews;
@@ -408,7 +416,12 @@ function Workbench({
   }, [root, screen, railWidth, override]);
   const arrangement = override ?? auto.arrangement;
   const sideBySide = arrangement === 'beside';
-  const saved = readLocal<{ dock?: number } | undefined>(layoutKey(arrangement), undefined);
+  const saved = useMemo(
+    () => readLocal<{ dock?: number } | undefined>(layoutKey(arrangement), undefined),
+    // Read again only when the arrangement changes, which lays the panels out afresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [arrangement, entry.id],
+  );
   const arrange = (): void => {
     const next: Arrangement = sideBySide ? 'below' : 'beside';
     // Back to the automatic choice, the choice is forgotten.

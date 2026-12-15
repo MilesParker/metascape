@@ -120,6 +120,20 @@ function validCharts(value: unknown): ChartCustomizations | undefined {
   ) {
     return undefined;
   }
+  const removed = value['removed'];
+  if (
+    removed !== undefined &&
+    !(Array.isArray(removed) && removed.every((p) => Number.isInteger(p) && p >= 0))
+  ) {
+    return undefined;
+  }
+  const titles = value['titles'];
+  if (
+    titles !== undefined &&
+    !(isRecord(titles) && Object.values(titles).every((t) => typeof t === 'string'))
+  ) {
+    return undefined;
+  }
   return value as unknown as ChartCustomizations;
 }
 

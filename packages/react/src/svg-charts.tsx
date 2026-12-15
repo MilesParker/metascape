@@ -6,7 +6,7 @@ import {
   type RootScape,
 } from '@metascape/engine';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { seriesLabel } from './labels';
+import { keyEntries, seriesLabel } from './labels';
 import { seriesPalette } from './palette';
 import { readableOn, themeColor } from './theme';
 
@@ -69,9 +69,13 @@ export function BarsChart({ spec, root, frame }: BarsChartProps): ReactElement {
   const surface = page ? themeColor(page, '--ms-surface', '#fff') : '#fff';
   const text = page ? themeColor(page, '--ms-text', '#222') : '#222';
   const colors = seriesPalette(spec.series, spec.colors);
+  const entries = keyEntries(root, spec.series, spec);
+  // Short names when every bar is of one agent; otherwise names in full.
+  const oneAgent = entries.filter((e) => e.heading !== undefined).length <= 1;
   const rows = spec.series.map((id, i) => ({
     id,
-    label: seriesLabel(root, id, spec),
+    label: oneAgent ? entries[i]!.label : seriesLabel(root, id, spec),
+    full: seriesLabel(root, id, spec),
     value: root.data.latest(id),
     color: readableOn(colors[i]!, surface, text),
   }));
@@ -93,7 +97,7 @@ export function BarsChart({ spec, root, frame }: BarsChartProps): ReactElement {
         width={chartWidth}
         height={height}
         role="img"
-        aria-label={`${spec.title}: ${rows.map((r) => `${r.label} ${formatValue(r.value)}`).join(', ')}`}
+        aria-label={`${spec.title}: ${rows.map((r) => `${r.full} ${formatValue(r.value)}`).join(', ')}`}
         data-frame={frame}
       >
         {rows.map((row, i) => {
@@ -104,8 +108,8 @@ export function BarsChart({ spec, root, frame }: BarsChartProps): ReactElement {
           return (
             <g key={row.id}>
               <text className="ms-svg-label" x={left - 6} y={y + 16} textAnchor="end">
-                {shorten(row.label, Math.max(6, Math.floor(left / 7)))}
-                <title>{row.label}</title>
+                {shorten(row.label, Math.max(6, Math.floor(left / 8)))}
+                <title>{row.full}</title>
               </text>
               <rect
                 x={start}

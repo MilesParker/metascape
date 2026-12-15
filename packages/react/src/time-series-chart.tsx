@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: EPL-2.0
 import { type RootScape, type TimeSeriesViewSpec } from '@metascape/engine';
 import {
+  Fragment,
   useEffect,
   useImperativeHandle,
   useRef,
@@ -10,7 +11,7 @@ import {
 } from 'react';
 import type uPlot from 'uplot';
 import { decimate } from './decimate';
-import { formatNumber, humanize, seriesLabel, timeUnit } from './labels';
+import { formatNumber, humanize, keyEntries, seriesLabel, timeUnit } from './labels';
 import { seriesPalette } from './palette';
 import { readableOn, themeColor, useThemeVersion } from './theme';
 
@@ -143,9 +144,8 @@ export function TimeSeriesChart({
   };
   const marksRef = useRef(marks);
   const onCursorRef = useRef(onCursorPeriod);
-  const [hovered, setHovered] = useState<{ period: number; values: (number | null)[] } | null>(
-    null,
-  );
+  // The period under the cursor; updated only when it changes, so a running model does not re-render it.
+  const [hovered, setHovered] = useState<number | null>(null);
   const page = typeof document === 'undefined' ? undefined : document.documentElement;
   const colors = seriesColors(
     spec,
@@ -155,6 +155,7 @@ export function TimeSeriesChart({
   const [unavailable, setUnavailable] = useState(false);
   const theme = useThemeVersion();
   const labels = spec.series.map((id) => seriesLabel(root, id, spec));
+  const entries = keyEntries(root, spec.series, spec);
   const unit = timeUnit(root);
 
   useEffect(() => {
@@ -235,11 +236,7 @@ export function TimeSeriesChart({
           (u) => {
             const index = u.cursor.idx;
             const period = index === null || index === undefined ? undefined : u.data[0]?.[index];
-            setHovered(
-              period === undefined || index === null || index === undefined
-                ? null
-                : { period, values: u.data.slice(1).map((ys) => ys[index] ?? null) },
-            );
+            setHovered(period ?? null);
             onCursorRef.current?.(period);
           },
         ],
@@ -400,13 +397,6 @@ export function TimeSeriesChart({
       plot.setCursor({ left, top: plot.bbox.height / 2 / (devicePixelRatio || 1) });
   }, [cursorPeriod, frame]);
 
-  const count = root.data.sampleCount;
-  const shownPeriod = hovered ? hovered.period : root.data.periods[count - 1];
-  const valueAt = (id: string, i: number): number | undefined => {
-    if (hovered) return hovered.values[i] ?? undefined;
-    return count > 0 ? root.data.latest(id) : undefined;
-  };
-
   return (
     <div
       className={fill ? 'ms-chart ms-timeseries ms-fill' : 'ms-chart ms-timeseries'}
@@ -419,22 +409,25 @@ export function TimeSeriesChart({
         aria-label={`${spec.title}: ${labels.join(', ')} over ${unit.plural}`}
         data-unavailable={unavailable ? 'true' : undefined}
       />
-      <ul className="ms-legend" aria-label={`${spec.title} values`}>
-        {hovered && shownPeriod !== undefined && (
-          <li className="ms-legend-time">
-            {`${humanize(unit.singular)} ${formatNumber(shownPeriod)}`}
-          </li>
-        )}
+      {hovered !== null && (
+        // Over the plot, so showing it never moves the key.
+        <div className="ms-plot-time" aria-live="off">
+          {`${humanize(unit.singular)} ${formatNumber(hovered)}`}
+        </div>
+      )}
+      <ul className="ms-legend" aria-label={`${spec.title} key`}>
         {spec.series.map((id, i) => {
-          const value = valueAt(id, i);
+          const entry = entries[i]!;
           return (
-            <li key={id} className="ms-legend-item">
-              <span className="ms-swatch" style={{ background: colors[i] }} aria-hidden="true" />
-              <span className="ms-legend-label">{labels[i]}</span>
-              <span className="ms-legend-value">
-                {value === undefined ? '–' : formatNumber(value)}
-              </span>
-            </li>
+            <Fragment key={id}>
+              {entry.heading && <li className="ms-legend-group">{entry.heading}</li>}
+              <li className="ms-legend-item">
+                <span className="ms-swatch" style={{ background: colors[i] }} aria-hidden="true" />
+                <span className="ms-legend-label" title={labels[i]}>
+                  {entry.label}
+                </span>
+              </li>
+            </Fragment>
           );
         })}
         {ghost && (
