@@ -9,10 +9,11 @@ import {
 } from '@metascape/engine';
 import { formatNumber, humanize } from '@metascape/react';
 import { Link } from '@tanstack/react-router';
-import { Check } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { cn } from '../lib/cn';
 import { Button } from '../ui/button';
+import { Tip } from '../ui/primitives';
 import type { Session } from './session';
 import { useWorkbench, type Tried } from './store';
 
@@ -233,12 +234,27 @@ export function Explorations({ session }: { readonly session: Session }): ReactE
 }
 
 /** What the model is, things to try, and where it comes from. */
-export function AboutPanel({ session }: { readonly session: Session }): ReactElement {
+export function AboutPanel({
+  session,
+  onClose,
+}: {
+  readonly session: Session;
+  readonly onClose?: () => void;
+}): ReactElement {
   const { model, entry } = session;
   return (
-    <div data-rail-scroll className="h-full space-y-5 overflow-y-auto p-3 scrollbar-thin">
+    <div className="h-full space-y-5 overflow-y-auto p-3 scrollbar-thin">
       <section>
-        <h2 className="text-ui font-semibold tracking-tight">{model.name}</h2>
+        <div className="flex items-start gap-2">
+          <h2 className="min-w-0 flex-1 pt-1 text-ui font-semibold tracking-tight">{model.name}</h2>
+          {onClose && (
+            <Tip label="Hide About" keys="I">
+              <Button variant="ghost" size="icon-sm" aria-label="Hide About" onClick={onClose}>
+                <X />
+              </Button>
+            </Tip>
+          )}
+        </div>
         <p className="mt-1.5 text-ui leading-relaxed text-muted text-pretty">{model.description}</p>
         {entry.tags.length > 0 && (
           <ul className="mt-2 flex flex-wrap gap-1">

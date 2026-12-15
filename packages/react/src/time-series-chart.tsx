@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: EPL-2.0
 import { type RootScape, type TimeSeriesViewSpec } from '@metascape/engine';
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type ReactElement,
+  type Ref,
+} from 'react';
 import type uPlot from 'uplot';
 import { decimate } from './decimate';
 import { formatNumber, humanize, seriesLabel, timeUnit } from './labels';
@@ -34,6 +41,12 @@ export interface TimeMark {
   readonly label: string;
 }
 
+/** Commands a time series chart accepts from outside. */
+export interface ChartHandle {
+  /** Zooms back out to every period recorded. */
+  showAll(): void;
+}
+
 /** Props of {@link TimeSeriesChart}. */
 export interface TimeSeriesChartProps {
   readonly spec: TimeSeriesViewSpec;
@@ -50,6 +63,10 @@ export interface TimeSeriesChartProps {
   readonly cursorPeriod?: number | undefined;
   /** Called with the period under the pointer, and undefined when it leaves. */
   readonly onCursorPeriod?: ((period: number | undefined) => void) | undefined;
+  /** Gets the chart's commands, such as showing every period again. */
+  readonly handleRef?: Ref<ChartHandle> | undefined;
+  /** Called when the chart zooms in to some periods, and when it shows them all again. */
+  readonly onZoomedChange?: ((zoomed: boolean) => void) | undefined;
 }
 
 /** Reads the data fresh: the recorder's buffers are replaced when they grow. */
@@ -98,7 +115,7 @@ function ghostExtent(ghost: GhostRun | undefined, ids: readonly string[]): [numb
  * model's own unit of time, a legend that shows values under the cursor (the
  * latest values otherwise), a cursor shared with other charts of the same
  * `syncKey`, an earlier run drawn faintly behind, and marks at chosen periods.
- * Drag across it to zoom in; double-click to zoom out. Long runs are decimated
+ * Drag across it to zoom in; double-click (or the handle's `showAll`) to zoom out. Long runs are decimated
  * to about 2,000 points per series. Where uPlot cannot run (no canvas or
  * `matchMedia`, as in jsdom) the plot area stays empty and the legend remains.
  */
@@ -112,10 +129,18 @@ export function TimeSeriesChart({
   marks,
   cursorPeriod,
   onCursorPeriod,
+  handleRef,
+  onZoomedChange,
 }: TimeSeriesChartProps): ReactElement {
   const containerRef = useRef<HTMLDivElement>(null);
   const plotRef = useRef<uPlot | null>(null);
   const zoomedRef = useRef(false);
+  const onZoomedRef = useRef(onZoomedChange);
+  const setZoomed = (zoomed: boolean): void => {
+    if (zoomedRef.current === zoomed) return;
+    zoomedRef.current = zoomed;
+    onZoomedRef.current?.(zoomed);
+  };
   const marksRef = useRef(marks);
   const onCursorRef = useRef(onCursorPeriod);
   const [hovered, setHovered] = useState<{ period: number; values: (number | null)[] } | null>(
@@ -220,7 +245,7 @@ export function TimeSeriesChart({
         ],
         setSelect: [
           (u) => {
-            if (u.select.width > 0) zoomedRef.current = true;
+            if (u.select.width > 0) setZoomed(true);
           },
         ],
         draw: [
@@ -300,9 +325,7 @@ export function TimeSeriesChart({
     let cancelled = false;
     let plot: uPlot | null = null;
     let observer: ResizeObserver | undefined;
-    const dblclick = (): void => {
-      zoomedRef.current = false;
-    };
+    const dblclick = (): void => setZoomed(false);
     // uPlot touches `matchMedia` when it is imported, so load it on demand and
     // leave the plot area empty where that, or drawing, is impossible.
     void import('uplot')
@@ -311,7 +334,7 @@ export function TimeSeriesChart({
         const Plot = module.default;
         plot = new Plot(options, readData(root, spec.series), container);
         plotRef.current = plot;
-        zoomedRef.current = false;
+        setZoomed(false);
         setUnavailable(false);
         plot.over.addEventListener('dblclick', dblclick);
         if (typeof ResizeObserver !== 'undefined') {
@@ -345,6 +368,17 @@ export function TimeSeriesChart({
     plotRef.current?.setData(readData(root, spec.series), !zoomedRef.current);
   }, [spec, root, frame]);
 
+  useImperativeHandle(
+    handleRef,
+    () => ({
+      showAll: () => {
+        setZoomed(false);
+        plotRef.current?.setData(readData(root, spec.series), true);
+      },
+    }),
+    [root, spec],
+  );
+
   useEffect(() => {
     marksRef.current = marks;
     plotRef.current?.redraw(false, false);
@@ -353,6 +387,10 @@ export function TimeSeriesChart({
   useEffect(() => {
     onCursorRef.current = onCursorPeriod;
   }, [onCursorPeriod]);
+
+  useEffect(() => {
+    onZoomedRef.current = onZoomedChange;
+  }, [onZoomedChange]);
 
   useEffect(() => {
     const plot = plotRef.current;

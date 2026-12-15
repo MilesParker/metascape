@@ -1,20 +1,21 @@
 // SPDX-License-Identifier: EPL-2.0
 import { useLoaderData, useNavigate } from '@tanstack/react-router';
-import { ChevronLeft, LogOut, X } from 'lucide-react';
+import { LogOut, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { Group, Panel, Separator, type PanelImperativeHandle } from 'react-resizable-panels';
+import { Group, Panel, type PanelImperativeHandle } from 'react-resizable-panels';
 import { pathPosition, shortName } from '../catalog';
 import { DraftBar } from '../drafts/DraftBar';
 import type { Draft } from '../drafts/draft';
 import { useOptionalDraftState } from '../drafts/registry';
 import { runModelOf, type RunModel } from '../drafts/run-model';
 import { useCommands, type Command } from '../lib/commands';
-import { cn } from '../lib/cn';
 import { readLocal, writeLocal } from '../lib/storage';
+import { AboutAside, AboutButton, toggleAbout, useAbout } from '../shell/about';
 import { toast } from '../shell/toast';
-import { ModelMenu, ModeSwitch, takePlayOnArrival } from '../shell/ModelMenu';
-import { TopBar } from '../shell/TopBar';
+import { DesignButton, ModelMenu, takePlayOnArrival } from '../shell/ModelMenu';
+import { BarDivider, TopBar } from '../shell/TopBar';
 import { Button } from '../ui/button';
+import { ResizeHandle } from '../ui/resize-handle';
 import {
   Menu,
   MenuContent,
@@ -28,10 +29,12 @@ import {
 } from '../ui/primitives';
 import { AboutPanel } from './AboutPanel';
 import { ChartDock, download, splitViews } from './ChartDock';
+import { autoArrangement, type Arrangement } from './arrangement';
 import { ParametersPanel } from './ParametersPanel';
 import { RulesPanel } from './RulesPanel';
 import { useSession, type Session } from './session';
-import { agentTitle, InspectorBody, Stage } from './Stage';
+import { HideButton, SectionControls, SectionStrip, STRIP } from './sections';
+import { agentTitle, AgentFields, Stage } from './Stage';
 import { useWorkbench, type RailTab } from './store';
 import { Transport } from './Transport';
 import { mscapeSourceOf } from '@metascape/models/mscape';
@@ -52,8 +55,8 @@ function useMediaQuery(query: string): boolean {
 }
 
 /**
- * The selected agent or cell, at the foot of the side panel: it takes its
- * room from below, so the tabs and what they show stay where they are.
+ * The picked agent or cell, at the head of the side panel, with the fields the hover
+ * card shows: the live values of all of them.
  */
 function Inspector({ session }: { readonly session: Session }): ReactElement | null {
   const selection = useWorkbench((state) => state.selection);
@@ -62,30 +65,36 @@ function Inspector({ session }: { readonly session: Session }): ReactElement | n
   return (
     <section
       aria-label="Inspector"
-      className="max-h-[45%] shrink-0 overflow-auto border-t border-line px-3 py-2 scrollbar-thin"
+      className="flex max-h-[40%] shrink-0 flex-col border-b border-line"
     >
-      <header className="mb-1 flex items-center gap-1">
-        <h2 className="min-w-0 flex-1 truncate text-small font-semibold">
-          {agentTitle(selection.agent)}
-        </h2>
-        <Tip label="Close" keys="Esc">
+      <header className="flex h-10 shrink-0 items-center gap-1 border-b border-line pr-1.5 pl-3">
+        <h2 className="min-w-0 flex-1 truncate font-semibold">{agentTitle(selection.agent)}</h2>
+        <Tip label="Clear selection" keys="Esc">
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Close the inspector"
+            aria-label="Clear selection"
             onClick={() => select(undefined)}
           >
             <X />
           </Button>
         </Tip>
       </header>
-      <InspectorBody session={session} agent={selection.agent} />
+      <div className="min-h-0 overflow-auto px-3 py-2 text-small scrollbar-thin">
+        <AgentFields session={session} agent={selection.agent} />
+      </div>
     </section>
   );
 }
 
-/** About, Parameters and Rules, with the inspector below them. */
-function Rail({ session }: { readonly session: Session }): ReactElement {
+/** The picked agent, then Parameters and Rules in tabs. */
+function Rail({
+  session,
+  onHide,
+}: {
+  readonly session: Session;
+  readonly onHide?: () => void;
+}): ReactElement {
   const tab = useWorkbench((state) => state.railTab);
   const setTab = useWorkbench((state) => state.setRailTab);
   const pending = session.parameters.pending.length;
@@ -118,6 +127,7 @@ function Rail({ session }: { readonly session: Session }): ReactElement {
 
   return (
     <aside ref={body} aria-label="Model controls" className="flex h-full min-h-0 flex-col bg-bg">
+      <Inspector session={session} />
       <Tabs
         value={tab}
         onValueChange={(next) => setTab(next as RailTab)}
@@ -125,7 +135,6 @@ function Rail({ session }: { readonly session: Session }): ReactElement {
       >
         <div className="flex h-10 shrink-0 items-stretch border-b border-line px-1.5">
           <TabsList aria-label="Model controls" className="-mb-px">
-            <TabsTrigger value="about">About</TabsTrigger>
             <TabsTrigger value="parameters">
               Parameters
               {pending > 0 && (
@@ -142,10 +151,12 @@ function Rail({ session }: { readonly session: Session }): ReactElement {
               )}
             </TabsTrigger>
           </TabsList>
+          {onHide && (
+            <div className="my-auto ml-auto">
+              <HideButton name="Parameters and rules" edge="right" keys="B" onHide={onHide} />
+            </div>
+          )}
         </div>
-        <TabsContent value="about" className="min-h-0 flex-1 outline-none">
-          <AboutPanel session={session} />
-        </TabsContent>
         <TabsContent value="parameters" className="min-h-0 flex-1 outline-none">
           <ParametersPanel
             controller={session.parameters}
@@ -164,7 +175,6 @@ function Rail({ session }: { readonly session: Session }): ReactElement {
           <RulesPanel controller={session.rules} onOpen={openRule} />
         </TabsContent>
       </Tabs>
-      <Inspector session={session} />
     </aside>
   );
 }
@@ -253,14 +263,6 @@ function useWorkbenchCommands(session: Session, toggleRail: () => void): void {
       keys: 'shift+r',
       run: () => session.reseed(),
     },
-    {
-      id: 'apply',
-      label: 'Apply changes',
-      group: 'Run',
-      keys: 'mod+enter',
-      enabled: session.parameters.pending.length > 0,
-      run: () => void session.apply(),
-    },
     { id: 'slower', label: 'Slower', group: 'Run', keys: '[', run: () => speedBy(-10) },
     { id: 'faster', label: 'Faster', group: 'Run', keys: ']', run: () => speedBy(10) },
     {
@@ -292,11 +294,11 @@ function useWorkbenchCommands(session: Session, toggleRail: () => void): void {
       },
     },
     {
-      id: 'tab-about',
+      id: 'about',
       label: 'About',
       group: 'View',
       keys: 'i',
-      run: () => useWorkbench.getState().setRailTab('about'),
+      run: toggleAbout,
     },
     {
       id: 'tab-parameters',
@@ -344,36 +346,18 @@ function useWorkbenchCommands(session: Session, toggleRail: () => void): void {
   useCommands(commands);
 }
 
-/** The thin strip a collapsed side panel leaves, which opens it again. */
-function RailStrip({ onOpen }: { readonly onOpen: () => void }): ReactElement {
-  return (
-    <Tip label="Show panel" keys="B" side="left">
-      <button
-        type="button"
-        onClick={onOpen}
-        aria-label="Show panel"
-        className="flex h-full w-full items-center justify-center bg-bg text-faint hover:bg-field hover:text-fg"
-      >
-        <ChevronLeft className="size-4" />
-      </button>
-    </Tip>
-  );
-}
-
-const RAIL_STRIP = 20;
-
-/**
- * The share of the main area the world gets at first: enough for the
- * largest square the height allows, the rest going to the charts.
- */
-function worldShare(sideBySide: boolean): number {
-  if (typeof window === 'undefined') return 60;
-  const main = { width: window.innerWidth - 340, height: window.innerHeight - 48 };
-  // The view's title takes about 40 px over the world.
-  const share = sideBySide
-    ? ((main.height - 40) / main.width) * 100
-    : ((main.width * 0.9 + 40) / main.height) * 100;
-  return Math.round(Math.max(35, Math.min(75, share)));
+function useWindowSize(): { width: number; height: number } {
+  const read = (): { width: number; height: number } =>
+    typeof window === 'undefined'
+      ? { width: 1440, height: 900 }
+      : { width: window.innerWidth, height: window.innerHeight };
+  const [size, setSize] = useState(read);
+  useEffect(() => {
+    const resize = (): void => setSize(read());
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
+  return size;
 }
 
 function Workbench({
@@ -385,37 +369,55 @@ function Workbench({
   readonly draft: Draft | undefined;
   readonly run: RunModel | undefined;
 }): ReactElement {
-  const { entry, present } = session;
+  const { entry, present, root } = session;
   const { model } = useLoaderData({ from: '/models/$modelId' });
   // Design shows mscape models; coded models have no model to show.
   const designable = mscapeSourceOf(model) !== undefined;
   const wide = useMediaQuery('(min-width: 900px)');
-  const landscape = useMediaQuery('(min-aspect-ratio: 5/4)');
+  const screen = useWindowSize();
   const railRef = useRef<PanelImperativeHandle | null>(null);
   const dockRef = useRef<PanelImperativeHandle | null>(null);
-  const selection = useWorkbench((state) => state.selection);
+  const stageRef = useRef<PanelImperativeHandle | null>(null);
+  const aboutOpen = useAbout((state) => state.open);
   const [railOpen, setRailOpen] = useState(true);
-  const hasDock =
-    splitViews(session.root.allViews).charts.length > 0 || session.charts.added.length > 0;
-  const sideBySide = landscape;
-  const layoutKey = `layout:${entry.id}:${sideBySide ? 'beside' : 'below'}`;
-  const saved = readLocal<{ dock?: number; rail?: number } | undefined>(layoutKey, undefined);
-
-  // Presenting hides the side panel and the charts; leaving brings them back.
+  const [dockOpen, setDockOpen] = useState(true);
+  const [stageOpen, setStageOpen] = useState(true);
+  const selection = useWorkbench((state) => state.selection);
+  // A pick shows at the head of the side panel, so open it.
   useEffect(() => {
-    if (present) {
-      railRef.current?.collapse();
-      dockRef.current?.collapse();
-    } else {
-      railRef.current?.expand();
-      dockRef.current?.expand();
-    }
-  }, [present]);
+    if (selection && railRef.current?.isCollapsed()) railRef.current.expand();
+  }, [selection]);
+  const hasDock = splitViews(root.allViews).charts.length > 0 || session.charts.added.length > 0;
 
-  // A selection shows in the side panel, so open it.
-  useEffect(() => {
-    if (selection && !present && railRef.current?.isCollapsed()) railRef.current.expand();
-  }, [selection, present]);
+  // Charts beside the views or below them: whichever gives the views more room, unless the user chose.
+  const overrideKey = `arrangement:${entry.id}`;
+  const [override, setOverride] = useState(() =>
+    readLocal<Arrangement | undefined>(overrideKey, undefined),
+  );
+  const layoutKey = (arrangement: Arrangement): string => `layout:${entry.id}:${arrangement}`;
+  const railWidth = readLocal<{ rail?: number }>(layoutKey('beside'), {}).rail ?? 340;
+  // From the window alone, so showing or hiding a panel does not move the charts.
+  const auto = useMemo(() => {
+    const views = root.allViews;
+    const { stage } = splitViews(views);
+    return autoArrangement(
+      stage.map((i) => views[i]!),
+      { width: screen.width - railWidth, height: screen.height - 48 },
+      override,
+    );
+  }, [root, screen, railWidth, override]);
+  const arrangement = override ?? auto.arrangement;
+  const sideBySide = arrangement === 'beside';
+  const saved = readLocal<{ dock?: number } | undefined>(layoutKey(arrangement), undefined);
+  const arrange = (): void => {
+    const next: Arrangement = sideBySide ? 'below' : 'beside';
+    // Back to the automatic choice, the choice is forgotten.
+    const kept = next === auto.arrangement ? undefined : next;
+    writeLocal(overrideKey, kept);
+    setOverride(kept);
+    setDockOpen(true);
+    setStageOpen(true);
+  };
 
   const toggleRail = (): void => {
     if (!wide) return;
@@ -424,9 +426,10 @@ function Workbench({
   };
   useWorkbenchCommands(session, toggleRail);
 
+  // The rail's width is one for both arrangements; the charts' share is kept for each.
   const remember = (key: 'dock' | 'rail', value: number): void => {
-    if (present) return;
-    writeLocal(layoutKey, { ...readLocal<Record<string, number>>(layoutKey, {}), [key]: value });
+    const name = layoutKey(key === 'rail' ? 'beside' : arrangement);
+    writeLocal(name, { ...readLocal<Record<string, number>>(name, {}), [key]: value });
   };
 
   const header = present ? (
@@ -452,8 +455,12 @@ function Workbench({
         </>
       }
     >
-      <ModelMenu entry={entry} mode="run" />
-      {designable && <ModeSwitch entry={entry} mode="run" />}
+      <div className="flex shrink-0 items-center">
+        <ModelMenu entry={entry} mode="run" />
+        <AboutButton />
+      </div>
+      {designable && <DesignButton entry={entry} mode="run" />}
+      <BarDivider />
       <Transport
         session={session}
         status={draft && run && <DraftBar draft={draft} mode="run" run={run} />}
@@ -468,6 +475,11 @@ function Workbench({
     return (
       <div className="flex min-h-full flex-col">
         {header}
+        {aboutOpen && (
+          <div className="h-[60vh] shrink-0 border-b border-line">
+            <AboutPanel session={session} />
+          </div>
+        )}
         <div className="h-[min(100vw+40px,70vh)] min-h-[320px] shrink-0">{stageColumn}</div>
         {hasDock && (
           <div className="h-[420px] shrink-0 border-t border-line">
@@ -481,71 +493,148 @@ function Workbench({
     );
   }
 
-  // A hairline; the group keeps a wider area to drag, and the line shows it under the pointer.
-  const separator = (vertical: boolean): ReactElement => (
-    <Separator
-      className={cn(
-        'relative z-10 bg-line transition-colors data-[separator=active]:bg-accent data-[separator=active]:shadow-[0_0_0_1px_var(--accent)] data-[separator=focus]:bg-accent data-[separator=hover]:bg-accent data-[separator=hover]:shadow-[0_0_0_1px_var(--accent)]',
-        vertical ? 'w-px' : 'h-px',
-      )}
-    />
+  if (present) {
+    // Presenting shows the world alone; leaving brings the rest back.
+    return (
+      <div className="flex h-full flex-col text-large">
+        {header}
+        <div className="min-h-0 flex-1">{stageColumn}</div>
+      </div>
+    );
+  }
+
+  const strip = `${STRIP}px`;
+  // One section alone hides the other; showing it alone again brings the other back.
+  const viewsAlone = (alone: boolean): void => {
+    if (alone) {
+      stageRef.current?.expand();
+      dockRef.current?.collapse();
+    } else dockRef.current?.expand();
+  };
+  const chartsAlone = (alone: boolean): void => {
+    if (alone) {
+      dockRef.current?.expand();
+      stageRef.current?.collapse();
+    } else stageRef.current?.expand();
+  };
+  const views = hasDock ? (
+    <div className="flex h-full flex-col">
+      <div className="flex h-10 shrink-0 items-center border-b border-line pr-1.5 pl-3">
+        <h2 className="flex-1 font-semibold">Views</h2>
+        <SectionControls
+          name="Views"
+          other="Charts"
+          edge={sideBySide ? 'left' : 'top'}
+          alone={!dockOpen}
+          onAlone={viewsAlone}
+          onHide={() => chartsAlone(true)}
+        />
+      </div>
+      <div className="min-h-0 flex-1">{stageColumn}</div>
+    </div>
+  ) : (
+    stageColumn
   );
 
   return (
-    <div className={cn('flex h-full flex-col', present && 'text-large')}>
+    <div className="flex h-full flex-col">
       {header}
-      <Group orientation="horizontal" className="min-h-0 flex-1" id={`wb-h-${entry.id}`}>
-        <Panel id="main" minSize="45%">
-          {hasDock ? (
-            <Group
-              key={sideBySide ? 'beside' : 'below'}
-              orientation={sideBySide ? 'horizontal' : 'vertical'}
-              id={`wb-main-${entry.id}-${sideBySide ? 'beside' : 'below'}`}
-            >
-              <Panel id="stage" minSize="25%">
-                {stageColumn}
-              </Panel>
-              {separator(sideBySide)}
-              <Panel
-                id="dock"
-                panelRef={dockRef}
-                collapsible
-                collapsedSize="0%"
-                defaultSize={`${saved?.dock ?? 100 - worldShare(sideBySide)}%`}
-                minSize="15%"
-                onResize={(size) => {
-                  if (size.asPercentage > 0) remember('dock', Math.round(size.asPercentage));
-                }}
+      <div className="flex min-h-0 flex-1">
+        <AboutAside>
+          <AboutPanel session={session} />
+        </AboutAside>
+        <Group orientation="horizontal" className="min-h-0 flex-1" id={`wb-h-${entry.id}`}>
+          <Panel id="main" minSize="45%">
+            {hasDock ? (
+              <Group
+                key={arrangement}
+                orientation={sideBySide ? 'horizontal' : 'vertical'}
+                id={`wb-main-${entry.id}-${arrangement}`}
               >
-                <ChartDock session={session} />
-              </Panel>
-            </Group>
-          ) : (
-            stageColumn
-          )}
-        </Panel>
-        {separator(true)}
-        <Panel
-          id="rail"
-          panelRef={railRef}
-          collapsible
-          collapsedSize={`${RAIL_STRIP}px`}
-          defaultSize={present ? `${RAIL_STRIP}px` : `${saved?.rail ?? 340}px`}
-          minSize="260px"
-          maxSize="45%"
-          onResize={(size) => {
-            const open = size.inPixels > RAIL_STRIP + 1;
-            setRailOpen(open);
-            if (open) remember('rail', Math.round(size.inPixels));
-          }}
-        >
-          {railOpen ? (
-            <Rail session={session} />
-          ) : (
-            <RailStrip onOpen={() => railRef.current?.expand()} />
-          )}
-        </Panel>
-      </Group>
+                <Panel
+                  id="stage"
+                  panelRef={stageRef}
+                  collapsible
+                  collapsedSize={strip}
+                  minSize="25%"
+                  onResize={(size) => setStageOpen(size.inPixels > STRIP + 1)}
+                >
+                  {stageOpen ? (
+                    views
+                  ) : (
+                    <SectionStrip
+                      label="Views"
+                      edge={sideBySide ? 'left' : 'top'}
+                      onOpen={() => chartsAlone(false)}
+                    />
+                  )}
+                </Panel>
+                <ResizeHandle orientation={sideBySide ? 'vertical' : 'horizontal'} />
+                <Panel
+                  id="dock"
+                  panelRef={dockRef}
+                  collapsible
+                  collapsedSize={strip}
+                  defaultSize={`${saved?.dock ?? 100 - auto.share}%`}
+                  minSize="15%"
+                  onResize={(size) => {
+                    const open = size.inPixels > STRIP + 1;
+                    setDockOpen(open);
+                    if (open && stageOpen) remember('dock', Math.round(size.asPercentage));
+                  }}
+                >
+                  {dockOpen ? (
+                    <ChartDock
+                      session={session}
+                      place={{
+                        arrangement,
+                        onArrange: arrange,
+                        alone: !stageOpen,
+                        onAlone: chartsAlone,
+                        onHide: () => viewsAlone(true),
+                      }}
+                    />
+                  ) : (
+                    <SectionStrip
+                      label="Charts"
+                      edge={sideBySide ? 'right' : 'bottom'}
+                      onOpen={() => viewsAlone(false)}
+                    />
+                  )}
+                </Panel>
+              </Group>
+            ) : (
+              views
+            )}
+          </Panel>
+          <ResizeHandle orientation="vertical" />
+          <Panel
+            id="rail"
+            panelRef={railRef}
+            collapsible
+            collapsedSize={strip}
+            defaultSize={`${railWidth}px`}
+            minSize="260px"
+            maxSize="45%"
+            onResize={(size) => {
+              const open = size.inPixels > STRIP + 1;
+              setRailOpen(open);
+              if (open) remember('rail', Math.round(size.inPixels));
+            }}
+          >
+            {railOpen ? (
+              <Rail session={session} onHide={() => railRef.current?.collapse()} />
+            ) : (
+              <SectionStrip
+                label="Parameters and rules"
+                edge="right"
+                keys="B"
+                onOpen={() => railRef.current?.expand()}
+              />
+            )}
+          </Panel>
+        </Group>
+      </div>
     </div>
   );
 }

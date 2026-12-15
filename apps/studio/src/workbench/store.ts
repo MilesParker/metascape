@@ -17,13 +17,16 @@ export interface Intervention {
 /** Changes to the same thing within this many periods count as one, as when a slider is dragged. */
 const MERGE_PERIODS = 15;
 
-export type RailTab = 'parameters' | 'rules' | 'about';
+export type RailTab = 'parameters' | 'rules';
 
-const RAIL_TABS: readonly RailTab[] = ['parameters', 'rules', 'about'];
+const RAIL_TABS: readonly RailTab[] = ['parameters', 'rules'];
 
 interface Selection {
   readonly root: RootScape;
   readonly agent: Agent;
+  /** Where it was picked, relative to the world's box: its card opens there. */
+  readonly x?: number;
+  readonly y?: number;
 }
 
 interface Hover {
@@ -40,15 +43,13 @@ export interface Tried {
   readonly rules: Readonly<Record<string, ScapeSettings>>;
 }
 
-interface WorkbenchState {
+export interface WorkbenchState {
   readonly selection: Selection | undefined;
   readonly hover: Hover | undefined;
   readonly interventions: readonly Intervention[];
   readonly ghost: GhostRun | undefined;
   readonly showGhost: boolean;
   readonly railTab: RailTab;
-  /** A world view shown alone, by index among the world's views. */
-  readonly focusView: number | undefined;
   /** The thing to try last applied, with the values it replaced. */
   readonly tried: Tried | undefined;
 
@@ -58,15 +59,14 @@ interface WorkbenchState {
   newRun(ghost: GhostRun | undefined): void;
   setShowGhost(show: boolean): void;
   setRailTab(tab: RailTab): void;
-  setFocusView(index: number | undefined): void;
   setTried(tried: Tried | undefined): void;
   reset(): void;
 }
 
-/** About on a first visit, since it says what the model is; afterwards the tab last chosen. */
+/** Parameters on a first visit; afterwards the tab last chosen. */
 function rememberedTab(): RailTab {
-  const tab = readLocal<string>('railTab', 'about');
-  return RAIL_TABS.includes(tab as RailTab) ? (tab as RailTab) : 'about';
+  const tab = readLocal<string>('railTab', 'parameters');
+  return RAIL_TABS.includes(tab as RailTab) ? (tab as RailTab) : 'parameters';
 }
 
 const initial = {
@@ -75,7 +75,6 @@ const initial = {
   interventions: [],
   ghost: undefined,
   showGhost: true,
-  focusView: undefined,
   tried: undefined,
 };
 
@@ -115,7 +114,6 @@ export const useWorkbench = create<WorkbenchState>((set) => ({
     writeLocal('railTab', railTab);
     set({ railTab });
   },
-  setFocusView: (focusView) => set({ focusView }),
   setTried: (tried) => set({ tried }),
   reset: () => set({ ...initial, railTab: rememberedTab() }),
 }));

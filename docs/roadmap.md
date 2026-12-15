@@ -17,6 +17,24 @@ current: remove items when they are done.
 
 ## Next work
 
+- **Run and Design as one workspace** (owner, 2026-12-14; built the same day). Decided:
+  - _One bar in both._ Play, step, restart, speed and the time sit in the same places in Run and
+    Design. In Design only play is live (it goes to the run and plays); the rest show dimmed.
+  - _A single Design button_ in place of the Run/Design switch: pressed while designing, and pressed
+    again (or play) to go back. No control is labelled "Run", so it does not compete with play.
+  - _A run never mixes two designs._ Going to Design and back without changes keeps the run, paused
+    where it was. After any change in Design, the run is fresh, paused at the start, with the old run
+    as the charts' previous run.
+  - _Restart says what waits for it._ No separate "Restart to apply" button: the restart button is
+    marked while changes wait, its tooltip lists them, and the Parameters panel marks each waiting
+    value where it is, to undo there.
+  - _Live by default, inferred._ A parameter read only by the acts that make the model (its build
+    and initialization) applies at restart; every other parameter applies at once. Run shows them
+    in two groups, "Initialization" and "Iteration". For mscape models this replaces the mview's
+    hand-written `live` list; coded models keep the list. A parameter that gives the model its
+    shape (a size, an agent count, a count the model keeps itself) stays in Initialization.
+  - Left: values waiting for a restart are lost on a visit to Design; not checked in the dark
+    theme.
 - **Studio UX review, 2026-12-11** (`docs/ux-review-2026-12-11.md`). Findings across Run, Design
   and the act graph. Two declined (zoom, the unmarked random take); the rest done 2026-12-11, listed at the
   end of the review.
@@ -26,11 +44,10 @@ current: remove items when they are done.
   the owner.
 - **Studio metadata, suite by suite.** The redesign (see `docs/design-brief.md`, as
   amended by `docs/design-changes.md`) renders everything from model metadata with
-  fallbacks. Declared legends, readable series labels, time units, `live` parameters, rule
+  fallbacks. Declared legends, readable series labels, time units, rule
   descriptions, inspector field names and things to try exist for the introductory models
   and the brief's stress models; the other suites show no legend, humanized identifiers
-  and periods. A parameter may be marked `live` only where the model reads it afresh each period
-  (the catalogue test checks it has an effect). Work through the ported suites most used
+  and periods. Work through the ported suites most used
   first (Sugarscape, Civil Violence, Anasazi), without changing model behaviour.
 - **Interventions in the address.** A link holds the starting configuration; changes made
   during a run are marked on the charts but not replayed from the link.

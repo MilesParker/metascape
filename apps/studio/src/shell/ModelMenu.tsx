@@ -1,23 +1,18 @@
 // SPDX-License-Identifier: EPL-2.0
 import { useLoaderData, useNavigate, useSearch } from '@tanstack/react-router';
+import { timeUnit } from '@metascape/react';
 import { ChevronDown, Play } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { shortName, siblingsOf, suiteOf, type ManifestModel } from '../catalog';
 import type { DraftState } from '../drafts/draft';
 import { useDraftState } from '../drafts/registry';
 import { cn } from '../lib/cn';
+import { IdleTransport } from '../workbench/Transport';
+import { useKeptRun } from '../workbench/kept-run';
 import { displayKeys, useCommands } from '../lib/commands';
 import type { DesignSearch, WorkbenchSearch } from '../lib/url-state';
 import { Button } from '../ui/button';
-import {
-  Menu,
-  MenuContent,
-  MenuItem,
-  MenuSeparator,
-  MenuTrigger,
-  Segmented,
-  Tip,
-} from '../ui/primitives';
+import { Menu, MenuContent, MenuItem, MenuTrigger, Tip } from '../ui/primitives';
 
 /** Run shows a model running; Design shows how it is made. */
 export type Mode = 'run' | 'design';
@@ -111,14 +106,14 @@ function PlayDraft({
   readonly onPlay: () => void;
 }): ReactElement {
   const blocked = status === 'errors';
-  const label = blocked ? 'Draft has errors' : status === 'draft' ? 'Run the draft' : 'Run';
+  const label = blocked ? 'Draft has errors' : status === 'draft' ? 'Play the draft' : 'Play';
   useCommands([{ id: 'play', label, group: 'Run', keys: 'space', enabled: !blocked, run: onPlay }]);
   return (
     <Tip label={label} keys={blocked ? undefined : displayKeys('space')}>
       <Button
-        variant="primary"
-        size="icon"
-        className={cn('rounded-full', blocked && 'cursor-not-allowed opacity-45')}
+        variant="ghost"
+        size="icon-sm"
+        className={cn('text-accent hover:text-accent', blocked && 'cursor-not-allowed opacity-45')}
         aria-label={label}
         aria-disabled={blocked}
         onClick={() => {
@@ -131,17 +126,37 @@ function PlayDraft({
   );
 }
 
-function DesignPlay({ onPlay }: { readonly onPlay: () => void }): ReactElement {
-  const { draft } = useLoaderData({ from: '/models/$modelId/design' });
+/**
+ * The run controls in Design, where Run has them: play goes to the run and
+ * plays it; the rest show the run as it was left, dimmed.
+ */
+export function DesignTransport({ entry }: { readonly entry: ManifestModel }): ReactElement {
+  const { draft, model } = useLoaderData({ from: '/models/$modelId/design' });
   const state = useDraftState(draft);
-  return <PlayDraft status={state.status} onPlay={onPlay} />;
+  const switchTo = useSwitchMode(entry, 'design');
+  const kept = useKeptRun(entry.id);
+  const root = kept?.runner.root;
+  const scale = model.period;
+  const unit = root
+    ? timeUnit(root)
+    : scale
+      ? { singular: scale.name, plural: scale.plural ?? `${scale.name}s` }
+      : { singular: 'period', plural: 'periods' };
+  return (
+    <IdleTransport
+      play={<PlayDraft status={state.status} onPlay={() => switchTo('run', { play: true })} />}
+      unit={unit}
+      period={root?.period ?? scale?.start ?? 0}
+      speed={kept?.runner.iterationsPerSecond ?? 30}
+    />
+  );
 }
 
 /**
- * Switches a model between Run and Design, keeping the model. In Design a
- * play button beside it runs the draft in Run.
+ * Design, as a button that stays pressed while the model is in Design; pressed
+ * again (or play) it goes back to the model running.
  */
-export function ModeSwitch({
+export function DesignButton({
   entry,
   mode,
 }: {
@@ -149,19 +164,20 @@ export function ModeSwitch({
   readonly mode: Mode;
 }): ReactElement {
   const switchTo = useSwitchMode(entry, mode);
+  const designing = mode === 'design';
+  const label = designing ? 'Back to the model running' : 'How the model is made';
   return (
-    <div className="flex shrink-0 items-center gap-2">
-      <Segmented<Mode>
-        label="Mode"
-        value={mode}
-        options={[
-          { value: 'run', label: 'Run' },
-          { value: 'design', label: 'Design' },
-        ]}
-        onChange={(next) => switchTo(next)}
-      />
-      {mode === 'design' && <DesignPlay onPlay={() => switchTo('run', { play: true })} />}
-    </div>
+    <Tip label={label}>
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-pressed={designing}
+        className={cn(designing && 'bg-accent-soft text-accent hover:text-accent')}
+        onClick={() => switchTo(designing ? 'run' : 'design')}
+      >
+        Design
+      </Button>
+    </Tip>
   );
 }
 
@@ -186,6 +202,15 @@ export function ModelMenu({
   const short = shortName(entry);
   const withSuite = siblings.length > 1 && bare(short) !== bare(suite.name);
   const navigate = useNavigate();
+  // A model alone in its suite has no others to choose: its name only.
+  if (siblings.length <= 1) {
+    return (
+      <div className="flex min-w-0 items-center gap-1">
+        <span className="h-5 w-px bg-line" aria-hidden="true" />
+        <h1 className="min-w-0 truncate px-2 py-1 text-ui font-semibold">{entry.name}</h1>
+      </div>
+    );
+  }
   return (
     <div className="flex min-w-0 items-center gap-1">
       <span className="h-5 w-px bg-line" aria-hidden="true" />
@@ -206,37 +231,34 @@ export function ModelMenu({
           </button>
         </MenuTrigger>
         <MenuContent align="start" className="max-h-[70vh] w-[min(92vw,380px)] overflow-auto">
-          {siblings.length > 1 &&
-            siblings.map((model, i) => {
-              const id = model.id;
-              const current = id === entry.id;
-              return (
-                <MenuItem
-                  key={id}
-                  aria-current={current ? 'page' : undefined}
-                  className={cn('items-start', current && 'bg-accent-soft')}
-                  onSelect={() =>
-                    void navigate(
-                      mode === 'design'
-                        ? { to: '/models/$modelId/design', params: { modelId: id }, search: {} }
-                        : { to: '/models/$modelId', params: { modelId: id }, search: {} },
-                    )
-                  }
-                >
-                  {suite.path && (
-                    <span className="w-5 shrink-0 pt-px text-right text-small text-faint tnum">
-                      {i + 1}
-                    </span>
-                  )}
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium">{shortName(model)}</span>
-                    <span className="line-clamp-2 text-small text-muted">{model.summary}</span>
+          {siblings.map((model, i) => {
+            const id = model.id;
+            const current = id === entry.id;
+            return (
+              <MenuItem
+                key={id}
+                aria-current={current ? 'page' : undefined}
+                className={cn('items-start', current && 'bg-accent-soft')}
+                onSelect={() =>
+                  void navigate(
+                    mode === 'design'
+                      ? { to: '/models/$modelId/design', params: { modelId: id }, search: {} }
+                      : { to: '/models/$modelId', params: { modelId: id }, search: {} },
+                  )
+                }
+              >
+                {suite.path && (
+                  <span className="w-5 shrink-0 pt-px text-right text-small text-faint tnum">
+                    {i + 1}
                   </span>
-                </MenuItem>
-              );
-            })}
-          {siblings.length > 1 && <MenuSeparator />}
-          <MenuItem onSelect={() => void navigate({ to: '/', search: {} })}>Library</MenuItem>
+                )}
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{shortName(model)}</span>
+                  <span className="line-clamp-2 text-small text-muted">{model.summary}</span>
+                </span>
+              </MenuItem>
+            );
+          })}
         </MenuContent>
       </Menu>
     </div>

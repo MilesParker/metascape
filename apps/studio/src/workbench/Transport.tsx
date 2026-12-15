@@ -6,11 +6,12 @@ import {
   speedToPosition,
   timeUnit,
 } from '@metascape/react';
-import { Copy, Pause, Play, RotateCcw, StepForward, Undo2 } from 'lucide-react';
+import { Copy, Pause, Play, RotateCcw, StepForward } from 'lucide-react';
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { displayKeys } from '../lib/commands';
 import { cn } from '../lib/cn';
 import { toast } from '../shell/toast';
+import { BarDivider } from '../shell/TopBar';
 import { Button } from '../ui/button';
 import { Input, Popover, PopoverContent, PopoverTrigger, Slider, Tip } from '../ui/primitives';
 import type { Session } from './session';
@@ -181,8 +182,9 @@ function Seed({ session }: { readonly session: Session }): ReactElement {
 
 /**
  * The run controls, in the top bar beside the Run/Design switch: play, step,
- * restart, speed, the time (click it to run to a time), what runs (`status`),
- * why the run ended, changes waiting for a restart, and the seed.
+ * restart (marked, and named in full, while values wait for it), speed, the
+ * time (click it to run to a time), what runs (`status`), why the run ended,
+ * and the seed.
  */
 export function Transport({
   session,
@@ -206,17 +208,26 @@ export function Transport({
     position === speedToPosition(runner.iterationsPerSecond)
       ? runner.iterationsPerSecond
       : positionToSpeed(position);
-  const iconSize = large ? 'icon-lg' : 'icon';
+  const iconSize = large ? 'icon-lg' : 'icon-sm';
   const pending = parameters.pending;
+  const restartLabel =
+    pending.length === 0
+      ? 'Restart'
+      : `Restart with ${pending
+          .map((name) => {
+            const label = parameters.schema[name]?.label ?? humanize(name);
+            return `${label} ${String(parameters.applied[name])} → ${String(parameters.values[name])}`;
+          })
+          .join(', ')}`;
 
   return (
     <div role="group" aria-label="Run controls" className="flex min-w-0 flex-1 items-center gap-2">
       <div className="flex shrink-0 items-center gap-0.5">
         <Tip label={running ? 'Pause' : 'Play'} keys={displayKeys('space')}>
           <Button
-            variant="primary"
+            variant="ghost"
             size={iconSize}
-            className="rounded-full"
+            className={cn('text-accent hover:text-accent', running && 'bg-accent-soft')}
             aria-label={running ? 'Pause' : 'Play'}
             disabled={ended}
             onClick={() => (running ? runner.pause() : runner.start())}
@@ -239,18 +250,32 @@ export function Transport({
             <StepForward />
           </Button>
         </Tip>
-        <Tip label="Restart" keys="R">
+        <Tip label={restartLabel} keys="R">
           <Button
-            variant={ended ? 'primary' : 'ghost'}
+            variant="ghost"
             size={iconSize}
-            className={cn(ended && 'rounded-full')}
-            aria-label="Restart"
+            className={cn(
+              'relative',
+              ended && 'text-accent hover:text-accent',
+              pending.length > 0 && 'text-warn hover:text-warn',
+            )}
+            aria-label={restartLabel}
             onClick={session.restart}
           >
             <RotateCcw />
+            {pending.length > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-0.5 -right-0.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-warn px-0.5 text-[10px] leading-none font-semibold text-bg tnum"
+              >
+                {pending.length}
+              </span>
+            )}
           </Button>
         </Tip>
       </div>
+
+      <BarDivider />
 
       <div className="flex shrink-0 items-center gap-2 px-1">
         <Slider
@@ -275,6 +300,8 @@ export function Transport({
         </span>
       </div>
 
+      <BarDivider />
+
       <Clock session={session} large={large} />
 
       {status}
@@ -291,36 +318,70 @@ export function Transport({
       )}
 
       <div className="ml-auto flex shrink-0 items-center gap-1">
-        {pending.length > 0 && (
-          <div className="flex items-center gap-1">
-            <Tip
-              label={pending
-                .map(
-                  (name) =>
-                    `${parameters.schema[name]?.label ?? humanize(name)} → ${String(parameters.values[name])}`,
-                )
-                .join(', ')}
-              keys={displayKeys('mod+enter')}
-            >
-              <Button variant="warn" size="sm" onClick={() => session.apply()}>
-                <RotateCcw />
-                Restart to apply {pending.length}
-              </Button>
-            </Tip>
-            <Tip label="Discard changes">
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label="Discard changes"
-                onClick={parameters.discard}
-              >
-                <Undo2 />
-              </Button>
-            </Tip>
-          </div>
-        )}
         <Seed session={session} />
       </div>
+    </div>
+  );
+}
+
+/**
+ * The run controls where nothing runs (Design), in the same places as
+ * {@link Transport}: `play` goes to the run; step, restart, speed and the time
+ * show as they were left, dimmed.
+ */
+export function IdleTransport({
+  play,
+  unit,
+  period,
+  speed,
+}: {
+  readonly play: ReactNode;
+  readonly unit: { readonly singular: string; readonly plural: string };
+  readonly period: number;
+  readonly speed: number;
+}): ReactElement {
+  return (
+    <div role="group" aria-label="Run controls" className="flex min-w-0 flex-1 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-0.5">
+        {play}
+        <Button variant="ghost" size="icon-sm" aria-label="Step" disabled>
+          <StepForward />
+        </Button>
+        <Button variant="ghost" size="icon-sm" aria-label="Restart" disabled>
+          <RotateCcw />
+        </Button>
+      </div>
+
+      <BarDivider />
+
+      <div className="flex shrink-0 items-center gap-2 px-1">
+        <Slider
+          className="w-20 lg:w-24"
+          min={0}
+          max={MAX_POSITION}
+          step={1}
+          value={[speedToPosition(speed)]}
+          thumbLabels={['Speed']}
+          disabled
+        />
+        <span
+          className="hidden w-[13ch] truncate text-small text-muted tnum opacity-40 xl:inline"
+          aria-hidden="true"
+        >
+          {speedText(speed, unit.plural)}
+        </span>
+      </div>
+
+      <BarDivider />
+
+      <span className="flex shrink-0 items-baseline gap-2 px-1.5 py-0.5 opacity-40">
+        <span className="text-large font-medium tnum">
+          <span className="mr-1.5 font-sans text-small font-normal text-faint">
+            {humanize(unit.singular)}
+          </span>
+          {formatNumber(period)}
+        </span>
+      </span>
     </div>
   );
 }

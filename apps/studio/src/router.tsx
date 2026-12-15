@@ -74,7 +74,7 @@ export const designRoute = createRoute({
       const json = mscapeSourceOf(other)?.files[0]?.json as { id?: unknown } | undefined;
       if (typeof json?.id === 'string' && !modelOfFile.has(json.id)) modelOfFile.set(json.id, id);
     }
-    return { entry, source, draft, modelOfFile };
+    return { entry, model, source, draft, modelOfFile };
   },
   staleTime: Infinity,
   pendingMs: 120,

@@ -7,15 +7,18 @@
 // model's draft (../drafts).
 import { useLoaderData, useNavigate, useSearch } from '@tanstack/react-router';
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
-import { Group, Panel, Separator, type Layout } from 'react-resizable-panels';
+import { Group, Panel, type Layout } from 'react-resizable-panels';
 import { readLocal, writeLocal } from '../lib/storage';
 import type { ManifestModel } from '../catalog';
 import { DraftBar } from '../drafts/DraftBar';
 import type { Draft } from '../drafts/draft';
 import { useDraftState } from '../drafts/registry';
 import { useCommands } from '../lib/commands';
-import { ModelMenu, ModeSwitch } from '../shell/ModelMenu';
-import { TopBar } from '../shell/TopBar';
+import { DesignButton, DesignTransport, ModelMenu } from '../shell/ModelMenu';
+import { AboutAside, AboutButton, toggleAbout } from '../shell/about';
+import { BarDivider, TopBar } from '../shell/TopBar';
+import { ResizeHandle } from '../ui/resize-handle';
+import { AboutEditor } from './AboutEditor';
 import { ActGraph, type LineKey } from './ActGraph';
 import { ActTabs } from './ActTabs';
 import { Details } from './Details';
@@ -295,6 +298,7 @@ function Design({
   const renamable =
     editor !== undefined && renamePath !== undefined && editor.renamable(renamePath);
   useCommands([
+    { id: 'about', label: 'About', group: 'View', keys: 'i', run: toggleAbout },
     {
       id: 'escape',
       label: 'Clear selection',
@@ -428,9 +432,6 @@ function Design({
       <div className="grid h-full place-items-center bg-bg text-muted">No acts</div>
     );
   // A hairline; the group keeps a wider area to drag, and the line shows it under the pointer.
-  const separator =
-    'relative z-10 bg-line transition-colors data-[separator=active]:bg-accent data-[separator=active]:shadow-[0_0_0_1px_var(--accent)] data-[separator=focus]:bg-accent data-[separator=hover]:bg-accent data-[separator=hover]:shadow-[0_0_0_1px_var(--accent)]';
-
   // Structure is as tall as its rows, up to most of the column, until a drag sets the split for this model.
   const splitKey = `layout:design:${entry.id}`;
   const structureShare = Math.min(
@@ -448,76 +449,86 @@ function Design({
   return (
     <div className="flex h-full flex-col">
       <TopBar actions={<DraftBar draft={draft} mode="design" />}>
-        <ModelMenu entry={entry} mode="design" />
-        <ModeSwitch entry={entry} mode="design" />
+        <div className="flex shrink-0 items-center">
+          <ModelMenu entry={entry} mode="design" />
+          <AboutButton />
+        </div>
+        <DesignButton entry={entry} mode="design" />
+        <BarDivider />
+        <DesignTransport entry={entry} />
       </TopBar>
-      <Group
-        orientation="horizontal"
-        className="min-h-0 flex-1"
-        id="design-windows"
-        defaultLayout={readLocal<Layout | undefined>(WIDTHS_KEY, undefined)}
-        onLayoutChanged={(layout, meta) => {
-          if (meta.isUserInteraction) writeLocal(WIDTHS_KEY, layout);
-        }}
-      >
-        <Panel id="left" defaultSize="340px" minSize="240px" maxSize="50%">
-          <Group
-            orientation="vertical"
-            className="h-full"
-            id="design-left"
-            defaultLayout={split}
-            onLayoutChanged={(layout, meta) => {
-              if (meta.isUserInteraction) writeLocal(splitKey, layout);
-            }}
-          >
-            <Panel id="structure" minSize="12%">
-              <Structure
+      <div className="flex min-h-0 flex-1">
+        <AboutAside>
+          <AboutEditor draft={draft} />
+        </AboutAside>
+        <Group
+          orientation="horizontal"
+          className="min-h-0 flex-1"
+          id="design-windows"
+          defaultLayout={readLocal<Layout | undefined>(WIDTHS_KEY, undefined)}
+          onLayoutChanged={(layout, meta) => {
+            if (meta.isUserInteraction) writeLocal(WIDTHS_KEY, layout);
+          }}
+        >
+          <Panel id="left" defaultSize="340px" minSize="240px" maxSize="50%">
+            <Group
+              orientation="vertical"
+              className="h-full"
+              id="design-left"
+              defaultLayout={split}
+              onLayoutChanged={(layout, meta) => {
+                if (meta.isUserInteraction) writeLocal(splitKey, layout);
+              }}
+            >
+              <Panel id="structure" minSize="12%">
+                <Structure
+                  outline={outline}
+                  scapes={scapes}
+                  subject={subject}
+                  selection={selection}
+                  related={relatedRows}
+                  reach={reach}
+                  problems={rowProblems}
+                  onPick={pick}
+                  onRemove={onRemove}
+                />
+              </Panel>
+              <ResizeHandle orientation="horizontal" />
+              <Panel id="details" minSize="20%">
+                <Details
+                  key={subjectRow.key}
+                  outline={outline}
+                  scapes={scapes}
+                  row={subjectRow}
+                  selection={selection}
+                  related={related}
+                  usedIn={usedIn}
+                  problems={problems}
+                  onSelect={select}
+                  onPick={pick}
+                  onRemove={onRemove}
+                />
+              </Panel>
+            </Group>
+          </Panel>
+          <ResizeHandle orientation="vertical" />
+          <Panel id="acts" minSize="30%">
+            <div className="flex h-full flex-col">
+              <ActTabs
                 outline={outline}
-                scapes={scapes}
-                subject={subject}
+                agent={actsAgent}
+                tabs={tabs}
+                shown={shownKey}
                 selection={selection}
-                related={relatedRows}
-                reach={reach}
-                problems={rowProblems}
-                onPick={pick}
-                onRemove={onRemove}
-              />
-            </Panel>
-            <Separator className={`h-px ${separator}`} />
-            <Panel id="details" minSize="20%">
-              <Details
-                key={subjectRow.key}
-                outline={outline}
-                scapes={scapes}
-                row={subjectRow}
-                selection={selection}
-                related={related}
-                usedIn={usedIn}
+                related={tabsRelated}
                 problems={problems}
-                onSelect={select}
-                onPick={pick}
-                onRemove={onRemove}
+                onShow={show}
               />
-            </Panel>
-          </Group>
-        </Panel>
-        <Separator className={`w-px ${separator}`} />
-        <Panel id="acts" minSize="30%">
-          <div className="flex h-full flex-col">
-            <ActTabs
-              outline={outline}
-              agent={actsAgent}
-              tabs={tabs}
-              shown={shownKey}
-              selection={selection}
-              related={tabsRelated}
-              problems={problems}
-              onShow={show}
-            />
-            <div className="min-h-0 flex-1">{graph}</div>
-          </div>
-        </Panel>
-      </Group>
+              <div className="min-h-0 flex-1">{graph}</div>
+            </div>
+          </Panel>
+        </Group>
+      </div>
       {renaming && (
         <RenameBox
           outline={outline}

@@ -26,7 +26,7 @@ import {
   validateWorkbenchSearch,
 } from './lib/url-state';
 import { chartCsv, splitViews } from './workbench/ChartDock';
-import { bestColumns } from './workbench/Stage';
+import { tileLayout } from './workbench/Stage';
 
 describe('the address', () => {
   it('keeps rule settings through a round trip, disabled and repeated rules included', () => {
@@ -118,10 +118,23 @@ describe('the catalogue', () => {
 
 describe('the stage', () => {
   it('tiles views to make the smallest as large as it can be', () => {
-    expect(bestColumns([1, 1], 1000, 500)).toBe(2);
-    expect(bestColumns([1, 1], 500, 1000)).toBe(1);
-    expect(bestColumns([1.5, 1.5], 1000, 600)).toBe(2);
-    expect(bestColumns([1, 1, 1, 1], 800, 800)).toBe(2);
+    const columns = (aspects: number[], width: number, height: number): number =>
+      tileLayout(
+        aspects,
+        aspects.map(() => 0),
+        width,
+        height,
+      ).columns;
+    expect(columns([1, 1], 1000, 500)).toBe(2);
+    expect(columns([1, 1], 500, 1000)).toBe(1);
+    expect(columns([1.5, 1.5], 1000, 600)).toBe(2);
+    expect(columns([1, 1, 1, 1], 800, 800)).toBe(2);
+  });
+
+  it('gives every view the same key placement and same-shaped views the same size', () => {
+    const layout = tileLayout([1, 1], [3, 4], 1400, 500);
+    expect(layout.key).toBe('right');
+    expect(layout.pictures[0]).toEqual(layout.pictures[1]);
   });
 
   it('puts spatial views on the stage and charts beside it, or charts on the stage when there is no space', () => {

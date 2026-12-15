@@ -8,7 +8,7 @@ import {
   type ParameterController,
   type ParameterInput,
 } from '@metascape/react';
-import { RotateCcw, Search } from 'lucide-react';
+import { RotateCcw, Search, Undo2 } from 'lucide-react';
 import { Fragment, useId, useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { Button } from '../ui/button';
@@ -137,6 +137,44 @@ function NumberField({
   );
 }
 
+/** A value set that the model takes at the next restart. */
+interface Waiting {
+  /** The value the model runs with, in words. */
+  readonly running: string;
+  readonly undo: () => void;
+}
+
+/** Says that a value waits for a restart, and what runs meanwhile; undo puts that back. */
+function WaitingNote({ running, undo }: Waiting): ReactElement {
+  return (
+    <p className="mt-0.5 flex items-center gap-1 pl-3 text-small text-warn">
+      <span className="min-w-0 truncate">Waits for restart; running with {running}</span>
+      <Tip label={`Undo: keep ${running}`}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="size-5 text-warn hover:text-fg"
+          aria-label={`Undo: keep ${running}`}
+          onClick={undo}
+        >
+          <Undo2 className="!size-3" />
+        </Button>
+      </Tip>
+    </p>
+  );
+}
+
+/** Whether a parameter's value waits for a restart, and how to keep the one running. */
+function waitingOf(controller: ParameterController, names: readonly string[], text: string) {
+  if (!names.some((name) => controller.pending.includes(name))) return undefined;
+  return {
+    running: text,
+    undo: () => {
+      for (const name of names) void controller.set(name, controller.applied[name]!);
+    },
+  };
+}
+
 function FieldShell({
   id,
   label,
@@ -148,6 +186,7 @@ function FieldShell({
   control,
   value,
   unit,
+  waiting,
 }: {
   readonly id: string;
   readonly label: string;
@@ -159,6 +198,8 @@ function FieldShell({
   readonly control?: ReactNode;
   readonly value: ReactNode;
   readonly unit?: string | undefined;
+  /** A value that waits for a restart: the value running, and putting it back. */
+  readonly waiting?: Waiting | undefined;
 }): ReactElement {
   const hint = [description, changed ? `Default ${defaultText}.` : undefined]
     .filter(Boolean)
@@ -199,6 +240,7 @@ function FieldShell({
         {unit && <span className="text-small text-faint">{unit}</span>}
       </div>
       {control && <div className="mt-1 pl-3">{control}</div>}
+      {waiting && <WaitingNote {...waiting} />}
       {error ? (
         <p id={`${id}-hint`} className="mt-1 pl-3 text-small leading-snug text-danger">
           {error}
@@ -242,6 +284,17 @@ function ParameterField({
     description: parameter.description,
     error,
     unit: parameter.unit,
+    waiting: waitingOf(
+      controller,
+      [name],
+      parameter.type === 'boolean'
+        ? controller.applied[name]
+          ? 'on'
+          : 'off'
+        : parameter.type === 'choice'
+          ? humanize(String(controller.applied[name]))
+          : defaultTextOf(controller.applied[name]!),
+    ),
   };
 
   if (parameter.type === 'boolean') {
@@ -426,6 +479,14 @@ function VectorTable({
           );
         })}
       </div>
+      {names.map((name) => {
+        const waiting = waitingOf(
+          controller,
+          [name],
+          `${labelOf(name, controller.schema[name]!)} ${defaultTextOf(controller.applied[name]!)}`,
+        );
+        return waiting && <WaitingNote key={name} {...waiting} />;
+      })}
       {error && <p className="mt-1 pl-3 text-small leading-snug text-danger">{error}</p>}
     </div>
   );
@@ -479,6 +540,11 @@ function RangeField({
       description={rangeDescription(lowParameter.description, highParameter.description)}
       error={error}
       unit={lowParameter.unit}
+      waiting={waitingOf(
+        controller,
+        [low, high],
+        `${formatNumber(Number(controller.applied[low]))}–${formatNumber(Number(controller.applied[high]))}`,
+      )}
       value={
         <span className="flex items-center gap-1">
           <NumberField
@@ -569,12 +635,6 @@ function Section({
   );
 }
 
-/**
- * The model's parameters: those that change live first, then those that
- * shape the world when it is built (collected into one restart beside the
- * transport). Grouped, filterable, with defaults marked and every change
- * resettable.
- */
 /** The model's runs, to choose one from. */
 export interface RunChoice {
   readonly names: readonly string[];
@@ -583,6 +643,13 @@ export interface RunChoice {
   readonly choose: (name: string | undefined) => void;
 }
 
+/**
+ * The model's parameters in two groups: Initialization, those the model reads
+ * while it is made, which apply at the next restart (a value waiting for it
+ * says so where it is); and Iteration, those it reads as it iterates, which
+ * apply at once. Grouped, filterable, with defaults marked and every change
+ * resettable.
+ */
 export function ParametersPanel({
   controller,
   runs,
@@ -686,11 +753,16 @@ export function ParametersPanel({
         </div>
       )}
       <div data-rail-scroll className="min-h-0 flex-1 overflow-y-auto scrollbar-thin">
-        <Section title="Live" hint="apply at once" items={itemsFor(true)} controller={controller} />
         <Section
-          title={names.some((n) => controller.isLive(n)) ? 'World set-up' : 'Parameters'}
-          hint="apply with a restart"
+          title="Initialization"
+          hint="applies at restart"
           items={itemsFor(false)}
+          controller={controller}
+        />
+        <Section
+          title="Iteration"
+          hint="applies at once"
+          items={itemsFor(true)}
           controller={controller}
         />
       </div>

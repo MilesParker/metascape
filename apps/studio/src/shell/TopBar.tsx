@@ -9,18 +9,16 @@ import { Tip } from '../ui/primitives';
 import { Logo } from './Logo';
 
 /**
- * The bar across the top of every page: the way home, the page's own items, and the theme.
- * On the Library itself (`home`) the way home is the logo alone, since the page's heading names it.
+ * The bar across the top of every page: the logo, the way to the Library, then the page's
+ * own items, and the theme.
  */
 export function TopBar({
   children,
   actions,
-  home = false,
   className,
 }: {
   readonly children?: ReactNode;
   readonly actions?: ReactNode;
-  readonly home?: boolean;
   readonly className?: string;
 }): ReactElement {
   const toggleTheme = useTheme((state) => state.toggle);
@@ -31,15 +29,16 @@ export function TopBar({
         className,
       )}
     >
-      <Link
-        to="/"
-        search={{}}
-        aria-label={home ? 'Library' : undefined}
-        className="flex items-center gap-2 rounded-md pr-1 text-ui font-medium text-muted hover:text-fg"
-      >
-        <Logo className="size-6" />
-        {!home && <span className="hidden xl:inline">Library</span>}
-      </Link>
+      <Tip label="Library">
+        <Link
+          to="/"
+          search={{}}
+          aria-label="Library"
+          className="flex items-center rounded-md text-muted hover:text-fg"
+        >
+          <Logo className="size-6" />
+        </Link>
+      </Tip>
       <div className="flex min-w-0 flex-1 items-center gap-2">{children}</div>
       <div className="flex items-center gap-1">
         {actions}
@@ -52,4 +51,9 @@ export function TopBar({
       </div>
     </header>
   );
+}
+
+/** A short upright line between groups of controls in the bar. */
+export function BarDivider(): ReactElement {
+  return <div aria-hidden="true" className="h-5 w-px shrink-0 bg-line" />;
 }

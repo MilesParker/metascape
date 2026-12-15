@@ -101,6 +101,7 @@ export {
   ghostOf,
   seriesColors,
   TimeSeriesChart,
+  type ChartHandle,
   type GhostRun,
   type TimeMark,
   type TimeSeriesChartProps,

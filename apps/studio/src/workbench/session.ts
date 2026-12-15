@@ -2,12 +2,14 @@
 import {
   readScapeSettings,
   resolveParameters,
+  Runner as EngineRunner,
   sameValue,
   SettingsStore,
   type Model,
   type ParameterInput,
   type ParameterSchema,
   type Runner,
+  type RunnerOptions,
   type ScapeSettings,
   type RootScape,
   type RunSetup,
@@ -18,7 +20,6 @@ import {
   humanize,
   NO_CUSTOMIZATIONS,
   useParameterController,
-  useRunner,
   useRunnerState,
   useRulesController,
   validateParameter,
@@ -32,6 +33,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ManifestModel } from '../catalog';
 import { readLocal, writeLocal } from '../lib/storage';
 import { compact, decodeRules, encodeRules, type WorkbenchSearch } from '../lib/url-state';
+import { keepRun, keptRunFor, keptRunOf, takeKeptRun, type KeptRun } from './kept-run';
 import { useWorkbench } from './store';
 
 /** Everything the Workbench's panels share about the running model. */
@@ -50,7 +52,7 @@ export interface Session {
   /** Presenting: the chrome hidden, for a projector. */
   readonly present: boolean;
   readonly setPresent: (present: boolean) => void;
-  /** Same seed, same settings: the run again. */
+  /** Same seed, same settings, with any values waiting for it: the run again. */
   readonly restart: () => void;
   /** A fresh random seed. */
   readonly reseed: (seed?: number | string) => void;
@@ -135,6 +137,18 @@ export function describeRuleChange(
   return scape;
 }
 
+/** The runner of a run kept for Design, else a new one; one for the session's life. */
+function useHeldRunner(
+  held: KeptRun | undefined,
+  model: Model,
+  options: RunnerOptions<ParameterSchema>,
+): Runner {
+  const [runner] = useState(
+    () => held?.runner ?? (new EngineRunner(model, options) as unknown as Runner),
+  );
+  return runner;
+}
+
 /**
  * Runs one model for the Workbench: the runner and its settings, parameter
  * and rule editing, chart choices, and the address, which always holds what
@@ -161,7 +175,14 @@ export function useSession(entry: ManifestModel, model: Model): Session {
     [schema],
   );
 
-  const [settings] = useState(() => new SettingsStore());
+  // The run left for Design, taken up again if the model is the one it ran.
+  const [held] = useState(() => keptRunFor(entry.id, model));
+  // The run of an earlier design of the model, to show as the previous run.
+  const [earlier] = useState(() => {
+    const root = keptRunOf(entry.id)?.runner.root;
+    return !held && root && root.iteration > 0 ? ghostOf(root) : undefined;
+  });
+  const [settings] = useState(() => held?.settings ?? new SettingsStore());
   const [initial] = useState(() => {
     const setup = setupOf(search.run);
     return {
@@ -180,7 +201,7 @@ export function useSession(entry: ManifestModel, model: Model): Session {
   const runnerRef = useRef<Runner | undefined>(undefined);
   const firstRules = useRef<Record<string, ScapeSettings> | undefined>(initial.rules);
 
-  const runner = useRunner(model, {
+  const runner = useHeldRunner(held, model, {
     seed: initial.seed,
     parameters: initial.parameters,
     ...(initial.stopPeriod !== undefined && { stopPeriod: initial.stopPeriod }),
@@ -197,7 +218,24 @@ export function useSession(entry: ManifestModel, model: Model): Session {
         workbench.getState().newRun(previous.iteration > 0 ? ghostOf(previous) : undefined);
       }
     },
-  }) as unknown as Runner;
+  });
+  // Arriving, take up the kept run, or show the one of an earlier design as the previous run;
+  // leaving, keep this one.
+  useEffect(() => {
+    takeKeptRun(entry.id, runner)?.dispose();
+    if (held?.runner === runner) useWorkbench.setState(held.view);
+    else if (earlier) workbench.getState().newRun(earlier);
+    return () => {
+      const { ghost, interventions, showGhost } = workbench.getState();
+      keepRun({
+        entryId: entry.id,
+        model,
+        runner,
+        settings,
+        view: { ghost, interventions, showGhost },
+      });
+    };
+  }, [entry.id, model, runner, settings, held, earlier, workbench]);
   useEffect(() => {
     runnerRef.current = runner;
   }, [runner]);
@@ -321,10 +359,14 @@ export function useSession(entry: ManifestModel, model: Model): Session {
     [write],
   );
 
+  // A restart takes the values waiting for it.
+  const pendingCount = parameters.pending.length;
+  const applyPending = parameters.apply;
   const restart = useCallback(() => {
+    if (pendingCount > 0 && applyPending() === undefined) return;
     runner.restart();
     write(true);
-  }, [runner, write]);
+  }, [runner, write, pendingCount, applyPending]);
 
   const reseed = useCallback(
     (seed?: number | string) => {

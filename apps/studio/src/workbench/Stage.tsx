@@ -13,7 +13,6 @@ import {
   type CanvasSurfaceHandle,
   type Legend as LegendShown,
 } from '@metascape/react';
-import { Maximize2, Minimize2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { cn } from '../lib/cn';
 import { Button } from '../ui/button';
@@ -38,28 +37,60 @@ export function viewAspect(spec: ViewSpec): number {
   }
 }
 
-/** How many columns tile views of these shapes into a box best: the smallest view as large as it can be. */
-export function bestColumns(
+/** The title over each view. */
+const TILE_HEADER = 32;
+/** A key beside its picture: its width, and the gap between them. */
+const KEY_WIDTH = 168;
+const KEY_GAP = 10;
+/** A key under its picture: the height of one line of entries, and the width of one entry. */
+const KEY_ROW = 20;
+const KEY_ENTRY = 150;
+/** Between tiles, and around them. */
+const TILE_GAP = 12;
+const STAGE_PAD = 10;
+
+/** How the views tile the stage: one arrangement for all, so pictures line up. */
+export interface TileLayout {
+  readonly columns: number;
+  /** Where the keys go, the same for every view. */
+  readonly key: 'right' | 'bottom' | 'none';
+  /** The size of each view's picture, in pixels. */
+  readonly pictures: readonly { readonly width: number; readonly height: number }[];
+  /** The smallest picture's area: how good the layout is. */
+  readonly score: number;
+}
+
+/**
+ * Tiles views of these shapes (height over width), with keys of these many
+ * entries (0 for none), into a box: the columns and key placement that make
+ * the smallest picture as large as it can be.
+ */
+export function tileLayout(
   aspects: readonly number[],
+  keyEntries: readonly number[],
   width: number,
   height: number,
-  header = 32,
-): number {
+): TileLayout {
   const n = aspects.length;
-  let best = 1;
-  let bestScore = -1;
-  for (let columns = 1; columns <= n; columns++) {
-    const rows = Math.ceil(n / columns);
-    const cellWidth = width / columns;
-    const cellHeight = height / rows - header;
-    let score = Infinity;
-    for (const aspect of aspects) {
-      const w = Math.max(0, Math.min(cellWidth, cellHeight / aspect));
-      score = Math.min(score, w * w * aspect);
-    }
-    if (score > bestScore * 1.02) {
-      best = columns;
-      bestScore = score;
+  const mostEntries = Math.max(0, ...keyEntries);
+  const keys: TileLayout['key'][] = mostEntries > 0 ? ['right', 'bottom'] : ['none'];
+  let best: TileLayout = { columns: 1, key: keys[0]!, pictures: [], score: -1 };
+  for (const key of keys) {
+    for (let columns = 1; columns <= Math.max(1, n); columns++) {
+      const rows = Math.ceil(n / columns);
+      let cellWidth = (width - 2 * STAGE_PAD - (columns - 1) * TILE_GAP) / columns;
+      let cellHeight = (height - 2 * STAGE_PAD - (rows - 1) * TILE_GAP) / rows - TILE_HEADER;
+      if (key === 'right') cellWidth -= KEY_WIDTH + KEY_GAP;
+      if (key === 'bottom') {
+        const perLine = Math.max(1, Math.floor(cellWidth / KEY_ENTRY));
+        cellHeight -= Math.ceil(mostEntries / perLine) * KEY_ROW + 8;
+      }
+      const pictures = aspects.map((aspect) => {
+        const w = Math.max(0, Math.floor(Math.min(cellWidth, cellHeight / aspect)));
+        return { width: w, height: Math.floor(w * aspect) };
+      });
+      const score = Math.min(...pictures.map((p) => p.width * p.height));
+      if (score > best.score * 1.02) best = { columns, key, pictures, score };
     }
   }
   return best;
@@ -102,15 +133,37 @@ function useSize(ref: RefObject<HTMLElement | null>): { width: number; height: n
   return size;
 }
 
+/** The legend a view shows: only one that names at least one colour. */
+function keyOf(spec: ViewSpec): LegendShown | undefined {
+  const legend = legendOf(spec);
+  return legend?.entries.some((entry) => entry.label !== undefined) ? legend : undefined;
+}
+
 /**
  * What the colours of a view mean, when the model says: the legend its mview declares, or the
  * key its styles make, with the colours the key does not name.
  */
-function Legend({ legend }: { readonly legend: LegendShown }): ReactElement {
+function Key({
+  legend,
+  placement,
+  width,
+  height,
+}: {
+  readonly legend: LegendShown;
+  readonly placement: 'right' | 'bottom';
+  readonly width: number;
+  readonly height: number;
+}): ReactElement {
   return (
-    <ul className="max-h-full min-w-0 space-y-1 overflow-auto p-2 text-small scrollbar-thin">
+    <ul
+      className={cn(
+        'min-w-0 overflow-auto text-small scrollbar-thin',
+        placement === 'right' ? 'space-y-1' : 'flex flex-wrap gap-x-4 gap-y-0.5',
+      )}
+      style={placement === 'right' ? { width, maxHeight: height } : { width }}
+    >
       {legend.entries.map((entry, i) => (
-        <li key={i} className="flex items-center gap-2">
+        <li key={i} className="flex min-h-4 items-center gap-2">
           <span
             className={cn(
               'size-3 shrink-0 border border-line-strong',
@@ -118,7 +171,7 @@ function Legend({ legend }: { readonly legend: LegendShown }): ReactElement {
             )}
             style={{ background: toCss(entry.color) }}
           />
-          <span className="min-w-0 flex-1 text-pretty">
+          <span className="min-w-0 text-pretty">
             {entry.label ?? (entry.mark === 'agent' ? 'Agents' : 'Cells')}
           </span>
         </li>
@@ -127,41 +180,28 @@ function Legend({ legend }: { readonly legend: LegendShown }): ReactElement {
   );
 }
 
-/** Whether the legend goes beside the picture (wide boxes) or under it. */
-function legendSide(spec: ViewSpec, box: { width: number; height: number }): 'right' | 'bottom' {
-  if (box.width === 0 || box.height === 0) return 'right';
-  return box.width / box.height >= 1 / viewAspect(spec) ? 'right' : 'bottom';
-}
-
-/** One view of the world: its title, the picture, and its legend beside it. */
+/** One view of the world: its title over the picture, and its key against the picture. */
 function StageTile({
   session,
   spec,
-  index,
   stageRef,
-  focused,
-  canFocus,
+  picture,
+  keyPlacement,
 }: {
   readonly session: Session;
   readonly spec: ViewSpec;
-  readonly index: number;
   readonly stageRef: RefObject<HTMLDivElement | null>;
-  readonly focused: boolean;
-  readonly canFocus: boolean;
+  readonly picture: { readonly width: number; readonly height: number };
+  readonly keyPlacement: TileLayout['key'];
 }): ReactElement {
   const { root, frame } = session;
   const handle = useRef<CanvasSurfaceHandle>(null);
   const pointer = useRef({ x: 0, y: 0 });
-  const boxRef = useRef<HTMLDivElement>(null);
-  const box = useSize(boxRef);
   const [zoomed, setZoomed] = useState(false);
   const selection = useWorkbench((state) => state.selection);
-  const setFocusView = useWorkbench((state) => state.setFocusView);
   const spatial = spec.type === 'grid' || spec.type === 'continuous' || spec.type === 'network';
-  // Counted again at each frame, since the colours the key does not name come and go.
-  const legend = legendOf(spec);
-  const hasLegend = legend?.entries.some((entry) => entry.label !== undefined) ?? false;
-  const side = legendSide(spec, box);
+  // Read again at each frame, since the colours the key does not name come and go.
+  const legend = keyOf(spec);
   const selected = selection?.root === root ? selection.agent : undefined;
 
   const relative = (): { x: number; y: number } => {
@@ -174,13 +214,13 @@ function StageTile({
   return (
     <section
       aria-label={spec.title}
-      className="relative flex min-h-0 min-w-0 flex-col"
+      className="flex min-w-0 flex-col self-start justify-self-center"
       // Capture, so the position is known before the picture reports what is under it.
       onPointerMoveCapture={(event) => {
         pointer.current = { x: event.clientX, y: event.clientY };
       }}
     >
-      <header className="flex h-8 shrink-0 items-center gap-1 px-2">
+      <header className="flex h-8 shrink-0 items-center gap-1" style={{ width: picture.width }}>
         <h3
           className="min-w-0 flex-1 truncate text-small font-medium text-muted"
           title={spec.title}
@@ -193,31 +233,13 @@ function StageTile({
         {zoomed && (
           <Tip label="Show the whole view (double-click)">
             <Button variant="ghost" size="sm" onClick={() => handle.current?.reset()}>
-              Fit
-            </Button>
-          </Tip>
-        )}
-        {canFocus && (
-          <Tip label={focused ? 'Show all views' : 'Show this view alone'}>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={focused ? 'Show all views' : `Show ${spec.title} alone`}
-              onClick={() => setFocusView(focused ? undefined : index)}
-            >
-              {focused ? <Minimize2 /> : <Maximize2 />}
+              Show all
             </Button>
           </Tip>
         )}
       </header>
-      <div
-        ref={boxRef}
-        className={cn(
-          'flex min-h-0 flex-1',
-          hasLegend && side === 'bottom' ? 'flex-col' : 'flex-row',
-        )}
-      >
-        <div className="relative min-h-0 min-w-0 flex-1">
+      <div className={cn('flex', keyPlacement === 'right' ? 'flex-row' : 'flex-col')}>
+        <div className="relative shrink-0" style={{ width: picture.width, height: picture.height }}>
           <ViewBoundary>
             {spatial ? (
               <ViewBody
@@ -229,7 +251,7 @@ function StageTile({
                 handleRef={handle}
                 onCameraChange={(camera) => setZoomed(camera.zoom > 1.001)}
                 selected={selected}
-                onPick={(agent) => useWorkbench.getState().select({ root, agent })}
+                onPick={(agent) => useWorkbench.getState().select({ root, agent, ...relative() })}
                 onHover={(agent) =>
                   useWorkbench.getState().setHover(agent ? { agent, ...relative() } : undefined)
                 }
@@ -237,19 +259,72 @@ function StageTile({
             ) : null}
           </ViewBoundary>
         </div>
-        {hasLegend && (
+        {legend && keyPlacement !== 'none' && (
           <div
-            className={cn(
-              'shrink-0',
-              side === 'right' ? 'w-[min(200px,30%)] self-start' : 'max-h-[30%] w-full',
-            )}
+            className={keyPlacement === 'right' ? 'shrink-0' : 'pt-2'}
+            style={keyPlacement === 'right' ? { marginLeft: KEY_GAP } : undefined}
           >
-            {legend && <Legend legend={legend} />}
+            <Key
+              legend={legend}
+              placement={keyPlacement}
+              width={keyPlacement === 'right' ? KEY_WIDTH : picture.width}
+              height={picture.height}
+            />
           </div>
         )}
       </div>
     </section>
   );
+}
+
+/** The live fields of an agent or cell, as label and value. */
+export function AgentFields({
+  session,
+  agent,
+  limit,
+}: {
+  readonly session: Session;
+  readonly agent: Agent;
+  readonly limit?: number;
+}): ReactElement {
+  // Whether it is still in the run shows as the note, not as a row that reads
+  // like the model's own fields (a Life cell's "alive", say).
+  const rows = inspectorRows(agent, session.model.fields)
+    .filter((row) => row.key !== 'alive')
+    .slice(0, limit);
+  return (
+    <>
+      {!agent.alive && (
+        <p className="mb-1.5 rounded bg-warn-soft px-1.5 py-0.5">Gone; last values shown.</p>
+      )}
+      <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5" data-frame={session.frame}>
+        {rows.map((row) => (
+          <div key={row.key} className="contents">
+            <dt className="truncate text-muted">{row.label}</dt>
+            <dd className="text-right tnum">{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+}
+
+const CARD = 'absolute z-20 rounded-md border bg-surface/95 text-small shadow-pop backdrop-blur';
+const CARD_WIDTH = 224;
+
+/** Beside a point, flipped near the edges so the card stays inside the box. */
+function besidePoint(
+  point: { x: number; y: number },
+  card: { width: number; height: number },
+  bounds: { width: number; height: number },
+): { left: number; top: number } {
+  const left = point.x + 14 + card.width > bounds.width ? point.x - 14 - card.width : point.x + 14;
+  const top =
+    point.y + 14 + card.height > bounds.height ? point.y - 14 - card.height : point.y + 14;
+  return {
+    left: Math.max(4, Math.min(left, bounds.width - card.width - 4)),
+    top: Math.max(4, Math.min(top, bounds.height - card.height - 4)),
+  };
 }
 
 /** A small read-out of the agent or cell under the pointer. */
@@ -261,75 +336,30 @@ function HoverCard({
   readonly bounds: { width: number; height: number };
 }): ReactElement | null {
   const hover = useWorkbench((state) => state.hover);
-  if (!hover) return null;
-  const rows = inspectorRows(hover.agent, session.model.fields)
-    .filter((r) => r.key !== 'alive')
-    .slice(0, 5);
-  // Beside the pointer, flipped to the other side near the edges so it is never clipped.
-  const width = 208;
-  const height = 24 + rows.length * 18 + 20;
-  const left = hover.x + 14 + width > bounds.width ? hover.x - 14 - width : hover.x + 14;
-  const top = hover.y + 14 + height > bounds.height ? hover.y - 14 - height : hover.y + 14;
+  const selection = useWorkbench((state) => state.selection);
+  // The picked one already has its card.
+  if (!hover || hover.agent === selection?.agent) return null;
+  const rows = Math.min(5, inspectorRows(hover.agent, session.model.fields).length);
+  const place = besidePoint(hover, { width: CARD_WIDTH, height: 30 + rows * 18 }, bounds);
   return (
     <div
-      className="pointer-events-none absolute z-20 w-52 rounded-md border border-line bg-surface/95 px-2.5 py-2 text-small shadow-pop backdrop-blur"
-      style={{ left: Math.max(4, left), top: Math.max(4, top) }}
+      className={cn(CARD, 'pointer-events-none border-line px-2.5 py-2')}
+      style={{ ...place, width: CARD_WIDTH }}
     >
-      <p className="mb-1 font-medium">{agentTitle(hover.agent)}</p>
-      <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5">
-        {rows.map((row) => (
-          <div key={row.key} className="contents">
-            <dt className="truncate text-muted">{row.label}</dt>
-            <dd className="text-right tnum">{row.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <p className="mb-1 truncate font-medium">{agentTitle(hover.agent)}</p>
+      <AgentFields session={session} agent={hover.agent} limit={5} />
     </div>
-  );
-}
-
-/** The live fields of the selected agent or cell, as a table. */
-export function InspectorBody({
-  session,
-  agent,
-}: {
-  readonly session: Session;
-  readonly agent: Agent;
-}): ReactElement {
-  // Whether it is still in the run shows as the note below, not as a row
-  // that reads like the model's own fields (a Life cell's "alive", say).
-  const rows = inspectorRows(agent, session.model.fields).filter((row) => row.key !== 'alive');
-  return (
-    <>
-      {!agent.alive && (
-        <p className="mb-2 rounded bg-warn-soft px-2 py-1 text-small">Gone; last values shown.</p>
-      )}
-      <table className="w-full text-small" data-frame={session.frame}>
-        <caption className="sr-only">{agentTitle(agent)}</caption>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.key} className="border-b border-line/50 last:border-0">
-              <th scope="row" className="py-1 pr-3 text-left font-normal text-muted">
-                {row.label}
-              </th>
-              <td className="py-1 text-right tnum">{row.value}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </>
   );
 }
 
 /**
  * The world, as large as it can be: spatial views tiled to suit their shapes
- * (or charts, for a model with nothing spatial), with the hover read-out.
+ * (or charts, for a model with nothing spatial), with the hover card.
  */
 export function Stage({ session }: { readonly session: Session }): ReactElement {
   const { root } = session;
   const stageRef = useRef<HTMLDivElement>(null);
   const size = useSize(stageRef);
-  const focusView = useWorkbench((state) => state.focusView);
   const views = useMemo(() => root.allViews, [root]);
   const { stage } = splitViews(views);
   const chartsOnly =
@@ -338,12 +368,14 @@ export function Stage({ session }: { readonly session: Session }): ReactElement 
       const t = views[i]!.type;
       return t === 'grid' || t === 'continuous' || t === 'network';
     });
-  const shown =
-    focusView !== undefined && stage.includes(stage[focusView] ?? -1) ? [stage[focusView]!] : stage;
-  const aspects = shown.map((i) => viewAspect(views[i]!));
-  const columns = chartsOnly
-    ? Math.max(1, Math.min(shown.length, Math.floor(size.width / 420) || 1))
-    : bestColumns(aspects, size.width, size.height);
+  const shown = stage;
+  const layout = tileLayout(
+    shown.map((i) => viewAspect(views[i]!)),
+    shown.map((i) => keyOf(views[i]!)?.entries.length ?? 0),
+    size.width,
+    size.height,
+  );
+  const chartColumns = Math.max(1, Math.min(shown.length, Math.floor(size.width / 420) || 1));
   const chartViews = useMemo(
     () => (chartsOnly ? shownViews(views, session.charts, root) : []),
     [chartsOnly, views, session.charts, root],
@@ -359,7 +391,7 @@ export function Stage({ session }: { readonly session: Session }): ReactElement 
       {chartsOnly ? (
         <div
           className="grid h-full auto-rows-[minmax(220px,1fr)] gap-2 overflow-auto p-2 scrollbar-thin"
-          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+          style={{ gridTemplateColumns: `repeat(${chartColumns}, minmax(0, 1fr))` }}
         >
           {chartViews.map((view) => (
             <ChartCard
@@ -370,25 +402,28 @@ export function Stage({ session }: { readonly session: Session }): ReactElement 
           ))}
         </div>
       ) : (
-        <div
-          className="grid h-full gap-px p-1"
-          style={{
-            gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-            gridTemplateRows: `repeat(${Math.ceil(shown.length / columns)}, minmax(0, 1fr))`,
-          }}
-        >
-          {shown.map((viewIndex) => (
-            <StageTile
-              key={viewIndex}
-              session={session}
-              spec={views[viewIndex]!}
-              index={stage.indexOf(viewIndex)}
-              stageRef={stageRef}
-              focused={focusView !== undefined}
-              canFocus={stage.length > 1}
-            />
-          ))}
-        </div>
+        size.width > 0 && (
+          // The tiles as one block in the middle; tiles in a row share their top edge.
+          <div
+            className="grid h-full content-center justify-center"
+            style={{
+              gridTemplateColumns: `repeat(${layout.columns}, auto)`,
+              gap: TILE_GAP,
+              padding: STAGE_PAD,
+            }}
+          >
+            {shown.map((viewIndex, i) => (
+              <StageTile
+                key={viewIndex}
+                session={session}
+                spec={views[viewIndex]!}
+                stageRef={stageRef}
+                picture={layout.pictures[i] ?? { width: 0, height: 0 }}
+                keyPlacement={layout.key}
+              />
+            ))}
+          </div>
+        )
       )}
       <HoverCard session={session} bounds={size} />
     </div>

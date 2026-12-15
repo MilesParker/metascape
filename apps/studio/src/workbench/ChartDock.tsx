@@ -17,10 +17,11 @@ import {
   withNewChart,
   withoutAdded,
   type ChartChoice,
+  type ChartHandle,
   type ShownView,
 } from '@metascape/react';
-import { BarChart3, Download, LineChart, Plus } from 'lucide-react';
-import { useMemo, type ReactElement } from 'react';
+import { BarChart3, Download, LineChart, PanelBottom, PanelRight, Plus } from 'lucide-react';
+import { useMemo, useRef, useState, type ReactElement } from 'react';
 import { cn } from '../lib/cn';
 import { Button } from '../ui/button';
 import {
@@ -36,6 +37,7 @@ import {
   Switch,
   Tip,
 } from '../ui/primitives';
+import { SectionControls } from './sections';
 import type { Session } from './session';
 import { useWorkbench } from './store';
 
@@ -241,6 +243,8 @@ export function ChartCard({
   const ghost = useWorkbench((state) => state.ghost);
   const showGhost = useWorkbench((state) => state.showGhost);
   const spec = view.spec;
+  const handle = useRef<ChartHandle>(null);
+  const [zoomed, setZoomed] = useState(false);
   const marks = useMemo(
     () => interventions.map((i) => ({ period: i.period, label: i.label })),
     [interventions],
@@ -257,6 +261,18 @@ export function ChartCard({
         <h3 className="min-w-0 flex-1 truncate text-small font-medium" title={spec.title}>
           {spec.title}
         </h3>
+        {zoomed && (
+          <Tip label={`Show every ${timeUnit(root).singular} (double-click)`}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 px-2"
+              onClick={() => handle.current?.showAll()}
+            >
+              Show all
+            </Button>
+          </Tip>
+        )}
         <ChartMenu session={session} view={view} />
       </header>
       <div className={cn('min-h-0 flex-1 px-2 pb-2', spec.type === 'bars' && 'overflow-auto')}>
@@ -271,6 +287,8 @@ export function ChartCard({
               syncKey: `charts:${entry.id}`,
               ghost: showGhost ? ghost : undefined,
               marks,
+              handleRef: handle,
+              onZoomedChange: setZoomed,
             }}
           />
         </ViewBoundary>
@@ -317,8 +335,26 @@ export function AddChart({ session }: { readonly session: Session }): ReactEleme
   );
 }
 
+/** Where the charts sit, and the ways to change it. */
+export interface DockPlace {
+  /** Beside the views or below them. */
+  readonly arrangement: 'beside' | 'below';
+  /** Moves the charts to the other side. */
+  readonly onArrange: () => void;
+  /** The charts take the whole main area; the views are hidden. */
+  readonly alone: boolean;
+  readonly onAlone: (alone: boolean) => void;
+  readonly onHide: () => void;
+}
+
 /** The charts beside the stage, in a grid of cards that fills the dock. */
-export function ChartDock({ session }: { readonly session: Session }): ReactElement {
+export function ChartDock({
+  session,
+  place,
+}: {
+  readonly session: Session;
+  readonly place?: DockPlace;
+}): ReactElement {
   const { root, charts } = session;
   const ghost = useWorkbench((state) => state.ghost);
   const showGhost = useWorkbench((state) => state.showGhost);
@@ -334,9 +370,9 @@ export function ChartDock({ session }: { readonly session: Session }): ReactElem
   );
   return (
     <div className="flex h-full min-h-0 flex-col bg-bg">
-      <div className="flex h-9 shrink-0 items-center gap-2 border-b border-line px-3">
+      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-line pr-1.5 pl-3">
         <h2 className="font-semibold">Charts</h2>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-2">
           {ghost && (
             <label className="flex items-center gap-2 text-small text-muted">
               <Switch
@@ -348,6 +384,34 @@ export function ChartDock({ session }: { readonly session: Session }): ReactElem
             </label>
           )}
           <AddChart session={session} />
+          {place && (
+            <div className="flex items-center">
+              {!place.alone && (
+                <Tip label={place.arrangement === 'beside' ? 'Charts below' : 'Charts beside'}>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={
+                      place.arrangement === 'beside'
+                        ? 'Put the charts below the views'
+                        : 'Put the charts beside the views'
+                    }
+                    onClick={place.onArrange}
+                  >
+                    {place.arrangement === 'beside' ? <PanelBottom /> : <PanelRight />}
+                  </Button>
+                </Tip>
+              )}
+              <SectionControls
+                name="Charts"
+                other="Views"
+                edge={place.arrangement === 'beside' ? 'right' : 'bottom'}
+                alone={place.alone}
+                onAlone={place.onAlone}
+                onHide={place.onHide}
+              />
+            </div>
+          )}
         </div>
       </div>
       {shown.length === 0 ? (

@@ -28,7 +28,7 @@ export function LibraryPage(): ReactElement {
 
   return (
     <div className="flex h-full flex-col">
-      <TopBar home />
+      <TopBar />
       <main className="flex-1 overflow-y-auto scrollbar-thin">
         <div className="mx-auto max-w-[1400px] px-4 pb-24 sm:px-8">
           <header className="flex flex-wrap items-end gap-x-8 gap-y-4 pt-8 pb-6 sm:pt-10">

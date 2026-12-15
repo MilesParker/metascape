@@ -36,7 +36,12 @@ import { ContinuousView } from './continuous-view';
 import { GridView } from './grid-view';
 import { NetworkView } from './network-view';
 import { BarsChart, HistogramChart } from './svg-charts';
-import { TimeSeriesChart, type GhostRun, type TimeMark } from './time-series-chart';
+import {
+  TimeSeriesChart,
+  type ChartHandle,
+  type GhostRun,
+  type TimeMark,
+} from './time-series-chart';
 
 /** Options for charts drawn by the view registry. */
 export interface ChartViewOptions {
@@ -47,6 +52,10 @@ export interface ChartViewOptions {
   readonly marks?: readonly TimeMark[] | undefined;
   readonly cursorPeriod?: number | undefined;
   readonly onCursorPeriod?: ((period: number | undefined) => void) | undefined;
+  /** A time series chart's commands, such as showing every period again. */
+  readonly handleRef?: Ref<ChartHandle> | undefined;
+  /** Called when a time series chart zooms in, and when it shows every period again. */
+  readonly onZoomedChange?: ((zoomed: boolean) => void) | undefined;
 }
 
 /** What every view renderer is given. */
@@ -146,6 +155,8 @@ registerView('timeSeries', (props) => (
     marks={props.chart?.marks}
     cursorPeriod={props.chart?.cursorPeriod}
     onCursorPeriod={props.chart?.onCursorPeriod}
+    handleRef={props.chart?.handleRef}
+    onZoomedChange={props.chart?.onZoomedChange}
   />
 ));
 registerView('bars', (props) => (
