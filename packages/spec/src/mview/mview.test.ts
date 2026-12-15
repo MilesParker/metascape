@@ -73,14 +73,12 @@ describe('mviews', () => {
         chart: { kind: 'chart', title: 'T', series: [{ measure: 'count', agent: 'nobody' }] },
       },
       explorations: { t: { title: 'T', parameters: { nothing: 1 } } },
-      live: ['nothing'],
     };
     const messages = checkMView(wrong, life).map((d) => `${d.file}: ${d.path}: ${d.message}`);
     expect(messages).toEqual([
       `wrong: views.lattice.space: The model has no space \`nowhere\` (in model \`${life.id}\`)`,
       `wrong: views.chart.series[0].agent: The model has no agent \`nobody\` (in model \`${life.id}\`)`,
       `wrong: explorations.t.parameters.nothing: There is no parameter \`nothing\` (in model \`${life.id}\`)`,
-      `wrong: live[0]: There is no parameter \`nothing\` (in model \`${life.id}\`)`,
     ]);
     expect(checkMView(base, life)).toEqual([]);
   });

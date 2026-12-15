@@ -6,8 +6,9 @@
 // made in code, and AMP's tools charted what a model gathered. An mview names,
 // in terms of the model's own agents, attributes and acts, the views to show
 // (charts and the views of its spaces), the measures worth recording, what its
-// periods are, things to try, how an inspector names fields, which parameters
-// take effect live and a one-line summary.
+// periods are, things to try, how an inspector names fields and a one-line
+// summary. Which parameters take effect at once is not given: Studio works it
+// out from the acts that read them (`iterationParameters`).
 //
 // An mview is kept in a file of its own (`Name.mview.json`). A suite names the
 // one its models use, a model may name another, and one mview may extend
@@ -235,11 +236,6 @@ export interface MView extends Described {
    * attribute, a label, or `null` to leave the attribute out.
    */
   fields?: Record<AgentId, Record<string, string | null>> | undefined;
-  /**
-   * Parameters the model reads afresh as it runs, so that a change takes
-   * effect without a restart. Only list those where it is true.
-   */
-  live?: AttributeRef[] | undefined;
 }
 
 /** An mview that builds on another, before it is resolved (`resolveMView`). */

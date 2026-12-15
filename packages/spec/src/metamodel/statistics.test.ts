@@ -126,7 +126,7 @@ describe('an mview with a Gini series and a histogram', () => {
 });
 
 describe('a parameter set while the model runs', () => {
-  it('reaches the model s root attributes, so that an mview can make it live', () => {
+  it('reaches the model s root attributes, and is live, read as the model iterates', () => {
     const counter: Model = upgradedModel({
       schemaVersion: 2,
       id: 'counter',
@@ -155,7 +155,7 @@ describe('a parameter set while the model runs', () => {
     for (const execution of ['interpreted', 'generated'] as const) {
       const root = new RootScape(
         compileModel(counter, {
-          mview: { schemaVersion: 1, id: 'counter', live: ['step'] },
+          mview: { schemaVersion: 1, id: 'counter' },
           execution,
         }),
         { seed: 1 },

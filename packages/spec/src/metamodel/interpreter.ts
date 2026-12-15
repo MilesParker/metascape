@@ -101,6 +101,7 @@ import {
   type MethodFunction,
   type MethodImplementations,
 } from './method';
+import { iterationParameters } from './phases';
 import { styleKey, type KeyedAgent } from './style-key';
 import { valueColors } from './style-colors';
 import { isValueMethod, valueMethodFunction, valueMethodImplementation } from './value-method';
@@ -469,7 +470,8 @@ function valueColorOf(model: Model, m: Measurement): Color | undefined {
 
 /**
  * What an mview gives an engine model besides its charts: its summary, its
- * periods, things to try, inspector field names and live parameters.
+ * periods, things to try and inspector field names; and which parameters are
+ * live, read as the model iterates.
  */
 function presentation(
   model: Model,
@@ -501,7 +503,8 @@ function presentation(
   );
   const fields: Record<string, string | null> = {};
   for (const named of Object.values(mview.fields ?? {})) Object.assign(fields, named);
-  const live = new Set(mview.live ?? []);
+  // A parameter applies at once where the model reads it as it iterates.
+  const live = iterationParameters(model);
   const period = mview.period;
   const start = period?.start;
   return {

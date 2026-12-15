@@ -350,11 +350,5 @@ export function checkMView(mview: MView, given: Model): Diagnostic[] {
     }
   }
 
-  (mview.live ?? []).forEach((ref, i) => {
-    if (!parameterAttribute(model, ref)) {
-      report(`live[${i}]`, 'error', `There is no parameter \`${ref}\``);
-    }
-  });
-
   return diagnostics.map((d) => ({ ...d, file: mview.id }));
 }

@@ -152,7 +152,6 @@ export const mviewSchema: z.ZodType<MView> = z.strictObject({
   period: periodView.optional(),
   explorations: z.record(id, exploration).optional(),
   fields: z.record(path, z.record(id, z.string().nullable())).optional(),
-  live: z.array(path).optional(),
 });
 
 /** Validates the structure of a whole mview, throwing a `ModelFormatError` that lists every problem. */
