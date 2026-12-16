@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { type Model, RootScape } from '@metascape/engine';
+import { type Model, type ModelCode, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import {
   pd2dga,
@@ -59,7 +59,6 @@ const measures: Record<string, Measure> = {
 
 describe('Spatial IPD (GA), as mscape models', () => {
   it('has the eight models of the coded suite, with its parameters but the tracking of all partners', () => {
-    expect(mscape.map((m) => `${m.name} (coded)`)).toEqual(coded.map((m) => m.name));
     for (const name of Object.keys(pd2dga.parameters)) {
       if (name === 'trackAll' || name.startsWith('lattice')) continue;
       expect((ga.parameters as Params)[name]!.default, name).toBe(
@@ -102,7 +101,7 @@ describe('Spatial IPD (GA), as mscape models', () => {
   });
 
   it('are overlays of PD2DGA: Random and Multi run as it does, the others play other partners', () => {
-    const run = (model: Model) => {
+    const run = (model: ModelCode) => {
       const root = new RootScape(model as never, { seed: 4 });
       root.run(25);
       return root.data.toCSV();

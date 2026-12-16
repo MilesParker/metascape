@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { type Model, RootScape } from '@metascape/engine';
+import { type Model, type ModelCode, RootScape } from '@metascape/engine';
 import { checkModel } from '@metascape/spec';
 import { describe, expect, it } from 'vitest';
 import { population } from '../../../coded/brookings/retirement/population';
@@ -109,7 +109,7 @@ const LONGEST = 400;
 const FIRST_CYCLE = 51;
 const SETTLED_ONLY = new Set(['working', 'dead']);
 
-function observe(model: Model, coded: boolean): Record<string, number[]> {
+function observe(model: ModelCode, coded: boolean): Record<string, number[]> {
   const seen: Record<string, number[]> = {};
   const record = (what: string, values: Record<string, number>) => {
     for (const [name, value] of Object.entries(values))
@@ -133,7 +133,7 @@ function observe(model: Model, coded: boolean): Record<string, number[]> {
   return seen;
 }
 
-function expectSame(coded: Model, mscape: Model): void {
+function expectSame(coded: ModelCode, mscape: Model): void {
   const a = observe(coded, true);
   const b = observe(mscape, false);
   for (const what of Object.keys(a)) {
@@ -159,7 +159,6 @@ describe('Retirement, written in mscape models', () => {
       [populationCoupled, COUPLED],
       [populationSmallWorld, SMALL_WORLD],
     ] as const) {
-      expect(`${mscape.name} (coded)`).toBe(coded.name);
       // The lattice's size is a parameter here, fixed at 100 by 51; the coded port's is a constant.
       const own = Object.keys(mscape.parameters).filter((name) => !name.startsWith('population.'));
       expect(own).toEqual(Object.keys(coded.parameters));
@@ -206,7 +205,7 @@ describe('Retirement, written in mscape models', () => {
   });
 
   it('Coupled Populations runs as Population, run for run', () => {
-    const run = (model: Model) => {
+    const run = (model: ModelCode) => {
       const root = new RootScape(model, { seed: 3 });
       root.run(30);
       return root.data.toCSV();

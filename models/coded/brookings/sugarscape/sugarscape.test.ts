@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { type Model, RootScape, runExperiment, type Scape } from '@metascape/engine';
+import { type ModelCode, RootScape, runExperiment, type Scape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { SpiceAgent, type SugarAgent } from './agents';
 import { UNIQUE_SERIES } from './ascape-space';
@@ -23,7 +23,7 @@ const suite = await suiteLoaders['brookings-sugarscape-coded']!();
 const codedModels = suite.models;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- models differ in their schemas
-type AnyModel = Model<any>;
+type AnyModel = ModelCode<any>;
 
 function cells(root: RootScape): SugarCell[] {
   return root.scapes[0]!.members as SugarCell[];
@@ -68,7 +68,7 @@ describe('every model', () => {
     expect(suite.models).toHaveLength(23);
     expect(codedModels).toHaveLength(23);
     for (const model of suite.models) {
-      expect(model.provenance?.portedFrom).toMatch(/^Ascape 5\.6\.1, edu\.brook\.sugarscape\./);
+      expect(model.provenance?.lineage?.at(-1)?.source).toMatch(/^edu\.brook\.sugarscape\./);
       expect(model.provenance?.authors).toBe('Joshua M. Epstein and Robert Axtell');
     }
   });
@@ -90,7 +90,7 @@ describe('every model', () => {
 });
 
 describe('determinism', () => {
-  it.each([gasII2, gasIII2, gasIVa, gasIVi].map((m) => [m.name, m] as const))(
+  it.each(Object.entries({ gasII2, gasIII2, gasIVa, gasIVi }))(
     '%s repeats with a seed and differs with another',
     (_name, model: AnyModel) => {
       const run = (seed: number): string => {

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "gasIVd",
+  "label": "Sugarscape IV-d: Negotiation (coded)",
+  "description": "Agents negotiate with offers and counter-offers based on their own MRSs, a negotiating factor and a personal limit on the number of offers."
+}

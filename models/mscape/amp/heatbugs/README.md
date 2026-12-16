@@ -5,10 +5,7 @@ From `Heatbugs.metaabm` of the Eclipse Agent Modeling Platform example models. 1
 cell it is on and moves to the free neighbouring cell that is hottest, if its cell is colder than its
 ideal temperature, or coldest otherwise. Unhappiness is how far a bug's cell is from its ideal.
 
-- Authors and citation: the sources state none, so `provenance` has neither.
-- Licence: EPL-2.0.
-- Copyright: the `.metaabm` has no `description` or copyright statement; the fallback "Copyright (c)
-  Metascape LLC and others, made available under the Eclipse Public License" is used.
+Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file.
 
 ## Where the model comes from
 

@@ -37,7 +37,7 @@ files and loads them.
 
 | Collection                              | Directory                  | Suites | Models |
 | --------------------------------------- | -------------------------- | ------ | ------ |
-| Introductory examples, mscape           | `models/mscape/metascape/` | 1      | 4      |
+| Metascape examples, mscape              | `models/mscape/metascape/` | 4      | 4      |
 | Brookings Institution models, mscape    | `models/mscape/brookings/` | 13     | 54     |
 | Brookings Institution models, coded     | `models/coded/brookings/`  | 14     | 82     |
 | Ascape example models, mscape           | `models/mscape/ascape/`    | 2      | 19     |
@@ -50,8 +50,12 @@ Anasazi with the Long House Valley data, Civil Violence (every paper run), Norms
 Emergence of Classes, Emergence of Firms, the demographic and spatial Prisoner's Dilemmas,
 Diffusion, Conway's Life and others.
 
-Most of the introductory examples, Norms, the Coordination Game, the demographic Prisoner's
-Dilemma, Civil Violence, Emergence of Classes and Sugarscape II-1 to II-3 and II-5 to II-8 are
+The Metascape examples (Schelling segregation, Wolf Sheep Predation, an SIR epidemic on a
+small-world network, and Reynolds' Boids) are models written afresh for Metascape, each a suite of
+its own. The models Studio offers first are a bundle, `models/bundles/Introductory.bundle.json`,
+which names models of any suite and defines none.
+
+Norms, the Coordination Game, the demographic Prisoner's Dilemma, Civil Violence, Emergence of Classes and Sugarscape II-1 to II-3 and II-5 to II-8 are
 written as mscape models as well; their coded versions stay for reference and speed, and Studio
 does not list a coded model that has an mscape version (its address still opens it). What is
 still only coded, and why, is in [docs/mscape-pilot/remaining-coded.md](docs/mscape-pilot/remaining-coded.md).

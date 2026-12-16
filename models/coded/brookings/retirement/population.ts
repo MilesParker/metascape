@@ -4,14 +4,8 @@
 // Original: Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.
 // All rights reserved. Used under the BSD license in LICENSES/brookings-models-license.txt.
 // This port: Copyright (c) 2026 Miles Parker and contributors, under EPL-2.0.
-import { defineModel, int, real } from '@metascape/engine';
+import { defineModelCode, int, real } from '@metascape/engine';
 import { buildPopulation } from './person';
-
-const AUTHORS = 'Robert L. Axtell and Joshua M. Epstein';
-const CITATION =
-  'Axtell, R. L., & Epstein, J. M. (1999). Coordination in transient social networks: An agent-based computational model of the timing of retirement. In H. J. Aaron (Ed.), Behavioral Dimensions of Retirement Economics. Brookings Institution Press.';
-const COPYRIGHT =
-  'Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.';
 
 /** Parameters shared by all three retirement models. */
 export const commonParameters = {
@@ -53,17 +47,7 @@ export const networkParameters = {
 } as const;
 
 /** Retirement timing with random, age-local social networks. */
-export const population = defineModel({
-  name: 'Retirement: Population (coded)',
-  description:
-    'Agents decide when to retire: a few are rational and retire as soon as they are eligible, a few retire at random, and most imitate, retiring once at least half of the eligible people in their social network have retired. Networks are redrawn at each rebirth from people of a similar age.',
-  provenance: {
-    authors: AUTHORS,
-    citation: CITATION,
-    portedFrom: 'Ascape 5.6.1, edu.brook.retirement.Population',
-    copyright: COPYRIGHT,
-    note: 'Implemented in Java by Miles Parker from a C++ model by Robert Axtell. Execution is by rule, as in the legacy model.',
-  },
+export const population = defineModelCode({
   parameters: networkParameters,
   build(root) {
     buildPopulation(root, root.parameters, 'random-by-age');

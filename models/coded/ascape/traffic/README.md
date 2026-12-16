@@ -1,10 +1,8 @@
 # Traffic (Ascape example)
 
-"Traffic Model, Miles T. Parker (2002)": a simple traffic model demonstrating that simple rules can elicit complex traffic behavior such as rolling backups. Ported from Ascape 5.6.1 (org.ascape.examples.traffic).
+A model that demonstrates how complex real world behaviour can emerge from a very simple model. Here cars on a multilane road (which loops, this is not the actual real world folks!) speed up, slow down and change lanes using a few clear rules. From this, rolling backups emerge and general chaos arises! Play around and see what happens. Note that changes such as drivers following road etiquette can have paradoxical effects. Ported from Ascape 5.6.1 (org.ascape.examples.traffic).
 
-Authors and citation: the About text and sources name only the implementer, Miles Parker (2002). No separate model authors or publication are given, so `provenance.authors` and `provenance.citation` are left out (the credit is in `note`).
-
-Licence: legacy code is BSD (`LICENSES/ascape-license.txt`), Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors. This port is EPL-2.0 (`SPDX: EPL-2.0 AND BSD-3-Clause` on derived files).
+Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file.
 
 | legacy class           | new model or shared file                                | status |
 | ---------------------- | ------------------------------------------------------- | ------ |

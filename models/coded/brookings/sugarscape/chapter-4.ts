@@ -5,7 +5,13 @@
 // Original: Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.
 // All rights reserved. Used under the BSD license in LICENSES/brookings-models-license.txt.
 // This port: Copyright (c) 2026 Miles Parker and contributors, under EPL-2.0.
-import { defineModel, type RootScape, type Rule, stat, timeSeriesView } from '@metascape/engine';
+import {
+  defineModelCode,
+  type RootScape,
+  type Rule,
+  stat,
+  timeSeriesView,
+} from '@metascape/engine';
 import {
   DEATH_STARVATION_OLD_AGE_SPICE_RULE,
   DEATH_STARVATION_SPICE_RULE,
@@ -24,7 +30,6 @@ import {
   spiceParameters,
   spiceSettings,
   spiceStatisticsCharts,
-  sugarscapeProvenance,
 } from './base';
 import { SUGAR_SPICE_GROW_BACK_1_RULE } from './cells';
 import { promiscuousSpiceReproduction } from './reproduction';
@@ -115,19 +120,12 @@ function showSpiceViews(root: RootScape, world: SugarscapeWorld, trading: boolea
 }
 
 interface Variant {
-  readonly legacyClass: string;
-  readonly name: string;
-  readonly description: string;
-  readonly note?: string;
   readonly create: (root: RootScape, settings: Settings) => SugarscapeWorld;
   readonly trade?: (tally: TradeTally) => Rule<SpiceAgent>;
 }
 
 function spiceModel(variant: Variant) {
-  return defineModel({
-    name: variant.name,
-    description: variant.description,
-    provenance: sugarscapeProvenance(variant.legacyClass, variant.note),
+  return defineModelCode({
     parameters: spiceParameters(),
     build(root) {
       const world = variant.create(root, spiceSettings(root.parameters));
@@ -141,22 +139,12 @@ const negotiate = tradeT4 as (tally: TradeTally) => Rule<SpiceAgent>;
 
 /** Sugarscape IV-1. */
 export const gasIV1 = spiceModel({
-  legacyClass: 'GAS_IV_1',
-  name: 'Sugarscape IV-1: Sugar and spice, no trade (coded)',
-  description:
-    'Agents need sugar and spice, which grow back one unit per period on separate peaks, and ' +
-    'die when they run out of either. There is no trade.',
   create: createGasIV1,
 });
 
 /** Sugarscape IV-a. */
 export const gasIVa = {
   ...spiceModel({
-    legacyClass: 'GAS_IV_a',
-    name: 'Sugarscape IV-a: Trade as in the book (coded)',
-    description:
-      'IV-1 plus trade as specified in Growing Artificial Societies: neighbors trade one unit ' +
-      'at a time at the geometric mean of their MRSs until neither gains.',
     create: createGasIV1,
     trade: tradeT,
   }),
@@ -176,82 +164,47 @@ export const gasIVa = {
 
 /** Sugarscape IV-b. */
 export const gasIVb = spiceModel({
-  legacyClass: 'GAS_IV_b',
-  name: 'Sugarscape IV-b: One big trade (coded)',
-  description:
-    'Trades like the book, except agents make one big trade with each neighbor instead of ' +
-    'many little ones.',
   create: createGasIV1,
   trade: tradeT2,
 });
 
 /** Sugarscape IV-c. */
 export const gasIVc = spiceModel({
-  legacyClass: 'GAS_IV_c',
-  name: 'Sugarscape IV-c: Best offer matched (coded)',
-  description:
-    'Agents solicit offers from all neighbors, take the best, and offer the remaining ' +
-    'neighbors the chance to trade on those same terms.',
-  note: 'With exactly one neighbor the legacy TradeT3 throws a ClassCastException; this port trades with that neighbor.',
   create: createGasIV1,
   trade: tradeT3,
 });
 
 /** Sugarscape IV-d. */
 export const gasIVd = spiceModel({
-  legacyClass: 'GAS_IV_d',
-  name: 'Sugarscape IV-d: Negotiation (coded)',
-  description:
-    'Agents negotiate with offers and counter-offers based on their own MRSs, a negotiating ' +
-    'factor and a personal limit on the number of offers.',
-  note: 'As in the legacy class, no growback rule is installed, so the landscape is eaten out.',
   create: createGasIVd,
   trade: negotiate,
 });
 
 /** Sugarscape IV-e. */
 export const gasIVe = spiceModel({
-  legacyClass: 'GAS_IV_e',
-  name: 'Sugarscape IV-e: Old age and reproduction, no trade (coded)',
-  description:
-    'Sugar and spice agents that age, die and reproduce sexually, passing on vision and ' +
-    'metabolisms. There is no trade.',
   create: createGasIVe,
 });
 
 /** Sugarscape IV-f. */
 export const gasIVf = spiceModel({
-  legacyClass: 'GAS_IV_f',
-  name: 'Sugarscape IV-f: Reproduction with trade as in the book (coded)',
-  description: 'IV-e plus trade as specified in Growing Artificial Societies.',
   create: createGasIVe,
   trade: tradeT,
 });
 
 /** Sugarscape IV-g. */
 export const gasIVg = spiceModel({
-  legacyClass: 'GAS_IV_g',
-  name: 'Sugarscape IV-g: Reproduction with one big trade (coded)',
-  description: 'IV-e plus one big trade with each neighbor, like IV-b.',
   create: createGasIVe,
   trade: tradeT2,
 });
 
 /** Sugarscape IV-h. */
 export const gasIVh = spiceModel({
-  legacyClass: 'GAS_IV_h',
-  name: 'Sugarscape IV-h: Reproduction with best offer matched (coded)',
-  description: 'IV-e plus best-offer trading, like IV-c, with old age and reproduction.',
-  note: 'With exactly one neighbor the legacy TradeT3 throws a ClassCastException; this port trades with that neighbor.',
   create: createGasIVe,
   trade: tradeT3,
 });
 
 /** Sugarscape IV-i. */
 export const gasIVi = spiceModel({
-  legacyClass: 'GAS_IV_i',
-  name: 'Sugarscape IV-i: Reproduction with negotiation (coded)',
-  description: 'IV-e plus negotiation, like IV-d, with old age and reproduction.',
   create: createGasIVe,
   trade: negotiate,
 });

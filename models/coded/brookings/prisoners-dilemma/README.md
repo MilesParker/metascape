@@ -6,14 +6,7 @@ neighbor each period. Payoffs accumulate as wealth; players above the fission
 threshold clone onto a free neighboring site, and players with negative wealth
 (or older than the death age) die. Zones of cooperation emerge.
 
-Model: Joshua M. Epstein. The `AboutPD2D.html` text names this model as the basis of
-Epstein, J. M. (1998). Zones of cooperation in demographic prisoner's dilemma.
-_Complexity_, 4(2), 36-48. It says the Java version was implemented by Miles Parker
-at the Brookings Institution from Epstein's C++ model.
-
-Licence: legacy files are BSD (`LICENSES/brookings-models-license.txt`), copyright
-"1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others".
-The port is EPL-2.0.
+Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file.
 
 ## Files
 

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "cvModelIRun4",
+  "label": "Civil Violence: Model I, Run 4 (coded)",
+  "description": "A model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view. Legitimacy is cut from 0.90 to 0.65 after period 75."
+}

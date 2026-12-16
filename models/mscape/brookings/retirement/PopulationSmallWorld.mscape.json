@@ -3,7 +3,7 @@
   "id": "retirementPopulationSmallWorld",
   "extends": "retirementPopulation",
   "label": "Retirement: Small World Population",
-  "description": "The retirement model (Axtell and Epstein, 1999) with fixed lattice neighbourhoods instead of random networks, from Ascape 5.6.1 edu.brook.retirement.PopulationSmallWorld and PersonSmallWorld: each imitator polls the people within two sites of it on the lattice of cohorts, whose ends join up, so that, as the legacy comment says, the ages of network members are always within two of the person's cohort. In Ascape the neighbourhood comes from Array2DSmallWorld with radius 2 and a random edge ratio of 0 (never set), so no links are rewired and it is the plain Moore neighbourhood of radius 2; PopulationSmallWorld.calculateNeighbors, which would add the random edges, is never called by Ascape and is not carried. The model has no network sizes. Everything else is as the population model.",
+  "description": "The retirement model with fixed lattice neighbourhoods instead of random networks: each imitator polls the people within two sites of it on the lattice of cohorts, whose ends join up, so that, as the legacy comment says, the ages of network members are always within two of the person's cohort. In Ascape the neighbourhood comes from Array2DSmallWorld with radius 2 and a random edge ratio of 0 (never set), so no links are rewired and it is the plain Moore neighbourhood of radius 2; PopulationSmallWorld.calculateNeighbors, which would add the random edges, is never called by Ascape and is not carried. The model has no network sizes. Everything else is as the population model.",
   "replace": {
     "agents.person.acts": {
       "start": {

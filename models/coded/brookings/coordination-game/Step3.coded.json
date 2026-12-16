@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "step3",
+  "label": "Coordination Game: Step 3 (coded)",
+  "description": "Players remember the colours of their last five partners and switch to the colour with the higher expected payoff against them (a best reply), choosing at random on ties or with the given error."
+}

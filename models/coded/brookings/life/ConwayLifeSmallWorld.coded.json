@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "conwayLifeSmallWorld",
+  "label": "Conway's Life: ConwayLifeSmallWorld (coded)",
+  "description": "Conway's Life on a lattice whose neighborhoods can be rewired at random, as in a small-world network. With no rewiring (the default) it is ordinary Life on a lattice with edges. Cells update synchronously."
+}

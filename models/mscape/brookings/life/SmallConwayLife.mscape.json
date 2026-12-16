@@ -2,7 +2,7 @@
   "schemaVersion": 4,
   "id": "smallConwayLife",
   "label": "Conway's Life: SmallConwayLife",
-  "description": "A condensed version of Conway's Life, to show how small a working model can be (Ascape 5.6.1 edu.brook.life.SmallConwayLife, a 60 by 60 lattice with a Moore neighbourhood). A live cell with two or three live neighbours survives and a dead cell with exactly three comes alive, but the legacy iterate method writes the cell's next state only when it changes, and the next state starts false, so in the first step every initially live cell dies whatever its neighbours. This quirk of the legacy code is kept, and is explained at the Iterate rule. The Count rule is the legacy countNeighbors, which the legacy iterate method does inline. Cells update synchronously (the legacy ExecuteThenUpdate rule).",
+  "description": "A condensed version of Conway's Life, to show how small a working model can be (a 60 by 60 lattice with a Moore neighbourhood). A live cell with two or three live neighbours survives and a dead cell with exactly three comes alive, but the legacy iterate method writes the cell's next state only when it changes, and the next state starts false, so in the first step every initially live cell dies whatever its neighbours. This quirk of the legacy code is kept, and is explained at the Iterate rule. The Count rule is the legacy countNeighbors, which the legacy iterate method does inline. Cells update synchronously (the legacy ExecuteThenUpdate rule).",
   "language": "typescript",
   "attributes": {
     "initialAliveDensity": {

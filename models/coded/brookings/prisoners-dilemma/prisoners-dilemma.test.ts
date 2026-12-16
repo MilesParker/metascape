@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { type Array2D, type HostCell, type Model, RootScape } from '@metascape/engine';
+import { type Array2D, type HostCell, type ModelCode, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { PdPlayer } from './demographic-pd';
 import { pd2d, pd2dCellular, pd2dDemo, pd2dSmallWorld } from './models';
@@ -7,9 +7,9 @@ import { suiteLoaders } from '../../../catalog/suites';
 
 const suite = await suiteLoaders['brookings-prisoners-dilemma-coded']!();
 
-const all = [pd2d, pd2dSmallWorld, pd2dCellular, pd2dDemo];
+const all = { pd2d, pd2dSmallWorld, pd2dCellular, pd2dDemo };
 
-const csv = (model: Model, seed: number, periods: number): string => {
+const csv = (model: ModelCode, seed: number, periods: number): string => {
   const root = new RootScape(model as never, { seed });
   root.run(periods);
   return root.data.toCSV();
@@ -20,14 +20,14 @@ describe('Demographic PD suite', () => {
     expect(suite.models).toHaveLength(4);
     expect(new Set(suite.models.map((m) => m.name)).size).toBe(4);
     for (const model of suite.models) {
-      expect(model.provenance?.portedFrom).toMatch(/^Ascape 5\.6\.1, edu\.brook\.pd\./);
-      expect(model.provenance?.citation).toMatch(/^Epstein/);
+      expect(model.provenance?.lineage?.at(-1)?.source).toMatch(/^edu\.brook\.pd\./);
+      expect(model.provenance?.references?.[0]?.citation).toMatch(/^Epstein/);
       expect(model.views).toBeUndefined();
     }
   });
 
-  for (const model of all) {
-    describe(model.name, () => {
+  for (const [name, model] of Object.entries(all)) {
+    describe(name, () => {
       it('builds, has views and runs 40 periods', () => {
         const root = new RootScape(model as never, { seed: 1 });
         expect(root.allViews.some((v) => v.type === 'grid')).toBe(true);

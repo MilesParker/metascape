@@ -8,7 +8,6 @@ import {
   Array2DMoore,
   type Color,
   gridView,
-  type Provenance,
   real,
   type RootScape,
   Scape,
@@ -16,28 +15,6 @@ import {
   timeSeriesView,
 } from '@metascape/engine';
 import { ACTION_COLORS, ActionCell, type ActionSettings } from './action-cell';
-
-/** Where the Diffusion models come from, shared by all of them. */
-export const DIFFUSION_COPYRIGHT =
-  'Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.';
-
-/** Credit for the science of the Diffusion models, from `AboutDiffusion.html`. */
-export const DIFFUSION_AUTHORS = 'H. Peyton Young';
-
-/** The reference given in `AboutDiffusion.html`; the About text gives no year. */
-export const DIFFUSION_CITATION =
-  'Young, H. P. Diffusion in Social Networks. CSED Working Paper #2, The Brookings Institution.';
-
-/** Builds the provenance of one Diffusion model. */
-export function diffusionProvenance(legacyClass: string, note: string): Provenance {
-  return {
-    authors: DIFFUSION_AUTHORS,
-    citation: DIFFUSION_CITATION,
-    portedFrom: `Ascape 5.6.1, edu.brook.diffusion.${legacyClass}`,
-    copyright: DIFFUSION_COPYRIGHT,
-    note,
-  };
-}
 
 const payoff = (label: string, defaultValue: number) =>
   real(defaultValue, {

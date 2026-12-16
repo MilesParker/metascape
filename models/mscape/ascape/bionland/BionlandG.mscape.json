@@ -3,7 +3,7 @@
   "id": "bionlandG",
   "extends": "bionlandF",
   "label": "Bionland: Step G",
-  "description": "Bions now carry stored energy: they pay for living, gain what they eat, split in two when they hold more than 2 and die when they run out. (Ascape org.ascape.examples.bionland.Model_G. Step G: adds stored energy, the fissioning and death rules and the initial stored energy parameter. Vision is fixed at 8 regardless of the range. Authors and citation are not stated in the sources.)",
+  "description": "Bions now carry stored energy: they pay for living, gain what they eat, split in two when they hold more than 2 and die when they run out. Step G: adds stored energy, the fissioning and death rules and the initial stored energy parameter. Vision is fixed at 8 regardless of the range.",
   "add": {
     "attributes.initialStoredEnergy": {
       "type": "real",

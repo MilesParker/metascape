@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "stepK",
+  "label": "Bionland: Step K (coded)",
+  "description": "Diffusion now has a diffusion constant and an evaporation rate. At the defaults (1 and 0) it is the same as Step J."
+}

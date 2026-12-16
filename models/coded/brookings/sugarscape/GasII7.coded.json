@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "gasII7",
+  "label": "Sugarscape II-7: Seasons (coded)",
+  "description": "Sugar grows back one unit per period in the summer half of the landscape and slowly in the winter half, the seasons alternating; agents with long vision migrate between them."
+}

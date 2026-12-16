@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { type Model, RootScape } from '@metascape/engine';
+import { type Model, type ModelCode, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { abcDiffusion } from '../../../coded/brookings/diffusion/abc-model';
 import {
@@ -30,7 +30,7 @@ interface MscapeCell {
   readonly values: unknown[];
 }
 
-const make = (model: Model, seed: number, parameters: object = {}) =>
+const make = (model: ModelCode, seed: number, parameters: object = {}) =>
   new RootScape(model as never, { seed, parameters: parameters as never });
 const cells = (root: RootScape) =>
   (root.findScape('Lattice') as unknown as { members: readonly MscapeCell[] }).members;
@@ -195,8 +195,8 @@ describe('Diffusion, as mscape models', () => {
   const LEGACY = ['.6', '.5', '.4', '.9', '.8', '.7'];
 
   const compare = (
-    coded: Model,
-    mscape: Model,
+    coded: ModelCode,
+    mscape: ModelCode,
     n: number,
     parameters: { coded?: object; mscape?: object },
     periods: number,

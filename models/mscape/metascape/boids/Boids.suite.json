@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 2,
+  "id": "metascape-boids",
+  "name": "Boids",
+  "description": "Boids: each bird steers by separation, alignment and cohesion with its neighbours, and the group flocks.",
+  "organization": "Metascape",
+  "collection": "Metascape examples",
+  "license": "EPL-2.0",
+  "tags": ["flocking", "emergence"],
+  "provenance": {
+    "authors": "Craig W. Reynolds",
+    "references": [
+      {
+        "citation": "Reynolds, C. W. (1987). Flocks, herds, and schools: A distributed behavioral model. Computer Graphics, 21(4), 25-34.",
+        "role": "defines",
+        "doi": "10.1145/37402.37406"
+      }
+    ],
+    "note": "Reynolds' own three rules, as Reynolds gives them; the Ascape Boids, beside this in the catalogue, steers by different rules."
+  },
+  "mview": "Boids.mview.json",
+  "models": [
+    {
+      "file": "Boids.mscape.json"
+    }
+  ]
+}

@@ -8,12 +8,10 @@ and partner's), 2m bits of assumed history before a first meeting, and one prefe
 chromosome; every period each player may cross its chromosome over with a random neighbor
 (probability 0.01) and flips each bit with probability 0.01.
 
-Author: Miles T. Parker. The sources and the (absent) About text state no publication, so
-there is no citation. The model builds on Epstein's demographic Prisoner's Dilemma
+The model builds on Epstein's demographic Prisoner's Dilemma
 (`../prisoners-dilemma`), as the legacy classes extend `PD2D` and `Player`.
 
-Licence: `Copyright 2000 Miles T. Parker.`, BSD (`LICENSES/brookings-models-license.txt`);
-the port is EPL-2.0.
+Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file.
 
 `PD2DGAMulti.java` carries a stray "confidential and proprietary to NuTech Solutions"
 block under its BSD header. The copyright owner confirmed it is a mistake, so the file was

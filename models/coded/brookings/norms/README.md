@@ -2,9 +2,7 @@
 
 "Learning to be thoughtless": a ring of 191 agents. Each holds a binary norm (drive on the right or left) and a sampling radius. Agents adopt the majority norm among the agents within their radius, and adjust the radius incrementally. With little noise the norm locks in and the radii shrink, so that agents stop computing.
 
-Citation: Epstein, J. M. (2001). Learning to be thoughtless: Social norms and individual computation. Computational Economics, 18(1), 9-24. The legacy About text credits Joshua M. Epstein (model) and Miles Parker (Java implementation, from Epstein's C++ model).
-
-Collection: Brookings Institution models (from Ascape). Licence: BSD (`LICENSES/brookings-models-license.txt`), ported under EPL-2.0.
+Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file.
 
 | legacy class            | new model or shared file | status                  |
 | ----------------------- | ------------------------ | ----------------------- |

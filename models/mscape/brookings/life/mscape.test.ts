@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { type Model, RootScape } from '@metascape/engine';
+import { type Model, type ModelCode, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import {
   conwayLife,
@@ -20,7 +20,7 @@ interface MscapeCell {
   readonly values: unknown[];
 }
 
-const make = (model: Model, seed: number, parameters: object = {}) =>
+const make = (model: ModelCode, seed: number, parameters: object = {}) =>
   new RootScape(model as never, { seed, parameters: parameters as never });
 const lattice = (root: RootScape) =>
   root.findScape('Lattice') as unknown as {
@@ -157,7 +157,7 @@ describe("Conway's Life (mscape)", () => {
     return { mean, sd: Math.sqrt(variance) };
   };
 
-  const counts = (model: Model, series: string, seed: number) => {
+  const counts = (model: ModelCode, series: string, seed: number) => {
     const root = make(model, seed);
     const values: number[] = [];
     for (let t = 0; t < PERIODS; t++) {
@@ -177,7 +177,7 @@ describe("Conway's Life (mscape)", () => {
   ] as const)(
     '%s agrees with the coded port in distribution',
     (_, coded, mscape) => {
-      const a = SEEDS.map((seed) => counts(coded as Model, 'Alive', seed));
+      const a = SEEDS.map((seed) => counts(coded as ModelCode, 'Alive', seed));
       const b = SEEDS.map((seed) => counts(mscape, 'cell.on', seed));
       for (const [name, from, to] of [
         ['periods 1 to 5', 0, 5],

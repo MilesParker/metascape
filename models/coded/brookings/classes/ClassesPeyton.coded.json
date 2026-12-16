@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "classesPeyton",
+  "label": "Emergence of Classes: Model Peyton (coded)",
+  "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Two tagged groups playing a coordination game, where a demand pays only if the opponent's demand is complementary."
+}

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "lhvDisaggregate",
+  "label": "Artificial Anasazi: Long House Valley, individual people (LHVDisaggregate)",
+  "description": "An exploratory variant of the Long House Valley model in which households are made of individual people who are born, marry across clans, found new households and die at age-specific rates."
+}

@@ -1,24 +1,36 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "ascape-boids",
   "name": "Boids",
-  "description": "Craig Reynolds' Boids (1987) as implemented in Ascape: flocking in a periodic plane from prioritized local steering rules, with a red team that only avoids obstacles and a blue team that flocks.",
+  "description": "Boids as Ascape has it: flocking in a periodic plane from prioritized local steering rules, with a red team that only avoids obstacles and a blue team that flocks.",
   "organization": "Ascape",
   "collection": "Ascape example models",
   "license": "EPL-2.0 AND BSD-3-Clause",
   "tags": ["flocking"],
   "provenance": {
     "authors": "Craig W. Reynolds",
-    "citation": "Reynolds, C. W. (1987). Flocks, herds, and schools: A distributed behavioral model. Computer Graphics, 21(4), 25-34.",
-    "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors.",
-    "note": "Ascape implementation by Miles Parker. The steering rules differ from the textbook ones; red boids apply only obstacle avoidance. Written as an mscape model from the coded port, which is beside it."
+    "references": [
+      {
+        "citation": "Reynolds, C. W. (1987). Flocks, herds, and schools: A distributed behavioral model. Computer Graphics, 21(4), 25-34.",
+        "role": "defines",
+        "doi": "10.1145/37402.37406"
+      }
+    ],
+    "note": "The steering rules differ from the textbook ones; red boids apply only obstacle avoidance. Written as an mscape model from the coded port, which is beside it."
   },
   "mview": "Boids.mview.json",
   "models": [
     {
       "file": "Boids.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.boids.BaseModel"
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.boids.BaseModel",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ]
       }
     }
   ]

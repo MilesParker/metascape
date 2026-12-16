@@ -9,7 +9,7 @@ import {
   Agent,
   Array2DVonNeumann,
   colors,
-  defineModel,
+  defineModelCode,
   gradient,
   gridView,
   histogramView,
@@ -294,19 +294,7 @@ const maxOf = (firms: readonly Firm[], pick: (f: Firm) => number): number => {
 };
 
 /** The Emergence of Firms model (legacy `Model1`). */
-export const firmsModel = defineModel({
-  name: 'Emergence of Firms (coded)',
-  description:
-    'Employees choose how hard to work and which firm to work in, comparing their own firm, a new firm of their own and the neighbouring firms. Because output has local increasing returns, firms form and grow into a skewed, power-law-like size distribution without any central coordination.',
-  provenance: {
-    authors: 'Robert L. Axtell',
-    citation:
-      'Axtell, R. L. (1999). The emergence of firms in a population of agents: Local increasing returns, unstable Nash equilibria, and power law size distributions. Brookings Institution, Center on Social and Economic Dynamics, Working Paper No. 3.',
-    portedFrom: 'Ascape 5.6.1, edu.brook.firms.Model1',
-    copyright:
-      'Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.',
-    note: 'The legacy firm views (columns of firms in fixed slots, coloured by average effort or output) are drawn as grids of firms in slot order and in order of age.',
-  },
+export const firmsModel = defineModelCode({
   parameters: {
     employees: int(500, {
       min: 2,

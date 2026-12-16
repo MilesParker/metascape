@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "stepJ",
+  "label": "Bionland: Step J (coded)",
+  "description": "Tile energy now spreads: each tile takes the average of its neighbors every period. The chart now counts bions."
+}

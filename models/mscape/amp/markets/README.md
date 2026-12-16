@@ -5,10 +5,7 @@ A small market from the Eclipse Agent Modeling Platform (AMP) example model `Mar
 traders ask a price for an instrument they hold, and buy an asked instrument of a random firm they can
 afford, which sets the firm's last price. Firms' earnings drift.
 
-- Authors and citation: none. The model's description is empty, so none is given (none is invented).
-- Copyright: the model has no copyright statement. The fallback "Copyright (c) Metascape LLC and others,
-  made available under the Eclipse Public License" is used.
-- Licence: EPL-2.0.
+Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file. The model's description is empty, and no author or publication is given for it.
 
 ## Where the model comes from
 

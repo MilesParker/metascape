@@ -2,11 +2,7 @@
 
 This is the coded port, which stays beside the mscape model of it (`models/mscape/ascape/boids/`, suite `ascape-boids`), compared with it over many seeds.
 
-Craig Reynolds' Boids (1987), "the classic A-Life model, depicting flocking from simple rules", as implemented by Miles Parker for Ascape (org.ascape.examples.boids). Ported from Ascape 5.6.1.
-
-Citation: Reynolds, C. W. (1987). Flocks, herds, and schools: A distributed behavioral model. Computer Graphics, 21(4), 25-34.
-
-Licence: the legacy code is BSD (`LICENSES/ascape-license.txt`), Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors. This port is EPL-2.0 (`SPDX: EPL-2.0 AND BSD-3-Clause` on derived files).
+Boids, flocking from simple rules, as Ascape has it. Ported from Ascape 5.6.1 (`org.ascape.examples.boids`). Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file.
 
 | legacy class           | new model or shared file                                        | status                   |
 | ---------------------- | --------------------------------------------------------------- | ------------------------ |

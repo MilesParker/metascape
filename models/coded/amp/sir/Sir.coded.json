@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "sir",
+  "label": "SIR (system dynamics)",
+  "description": "A stock-and-flow susceptible, infected and recovered model of an epidemic: the infection rate is susceptible times contact rate times infectivity times infected over population, and infected people recover at a rate of infected divided by illness duration. Stocks are integrated with explicit Euler steps of one period."
+}

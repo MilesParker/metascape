@@ -2,7 +2,7 @@
   "schemaVersion": 4,
   "id": "pd2d",
   "label": "Demographic PD: PD2D",
-  "description": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge.",
+  "description": "The demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge.",
   "language": "typescript",
   "attributes": {
     "numberOfAgents": {

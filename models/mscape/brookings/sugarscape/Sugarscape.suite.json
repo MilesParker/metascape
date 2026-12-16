@@ -1,8 +1,8 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-sugarscape",
   "name": "Sugarscape",
-  "description": "Epstein and Axtell's Sugarscape as implemented in Ascape: foraging and growback (II-1 to II-3), wealth deciles (II-4), neighbour networks, migration, seasons and pollution (II-5 to II-8), sugar and spice without trade (Spice II-1, Spice II-2 and IV-1), sexual reproduction and cultural transmission (III-2, III-3 and III-6), and trade (IV-a to IV-i), written as mscape models.",
+  "description": "Sugarscape as Ascape has it: foraging and growback (II-1 to II-3), wealth deciles (II-4), neighbour networks, migration, seasons and pollution (II-5 to II-8), sugar and spice without trade (Spice II-1, Spice II-2 and IV-1), sexual reproduction and cultural transmission (III-2, III-3 and III-6), and trade (IV-a to IV-i), written as mscape models.",
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
@@ -10,8 +10,12 @@
   "path": "book",
   "provenance": {
     "authors": "Joshua M. Epstein and Robert Axtell",
-    "citation": "Epstein, J. M., & Axtell, R. (1996). Growing Artificial Societies: Social Science from the Bottom Up. Brookings Institution Press and MIT Press.",
-    "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.",
+    "references": [
+      {
+        "citation": "Epstein, J. M., & Axtell, R. (1996). Growing Artificial Societies: Social Science from the Bottom Up. Brookings Institution Press and MIT Press.",
+        "role": "defines"
+      }
+    ],
     "note": "Written in mscape models and run by the interpreter; see the coded port beside it."
   },
   "mview": "Sugarscape.mview.json",
@@ -19,20 +23,41 @@
     {
       "file": "SugarscapeII1.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_1"
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_II_1",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       }
     },
     {
       "file": "SugarscapeII2.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_2"
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_II_2",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       }
     },
     {
       "file": "SugarscapeII3.mscape.json",
       "mview": "SugarscapeII3.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_3",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_II_3",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "Written in mscape models and run by the interpreter; see the coded port beside it. Same rules as GAS_II_2; the legacy class only adds the population chart."
       }
     },
@@ -40,21 +65,42 @@
       "file": "SugarscapeII4.mscape.json",
       "mview": "SugarscapeII4.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_4",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_II_4",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "GAS_II_4 extends GAS_III_2, so reproduction and old age are part of it, as in the legacy code. Written in mscape models and run by the interpreter; see the coded port beside it."
       }
     },
     {
       "file": "SugarscapeII5.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_5"
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_II_5",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       },
       "mview": "SugarscapeII5.mview.json"
     },
     {
       "file": "SugarscapeII6.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_6",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_II_6",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "Starts with 400 agents (GAS_Base.scapeSetup overrides the 350 set in createScape); the run stops after 50 periods. Written in mscape models and run by the interpreter; see the coded port beside it."
       },
       "runSpec": "params/II6.run.json"
@@ -62,14 +108,28 @@
     {
       "file": "SugarscapeII7.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_7"
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_II_7",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       },
       "mview": "SugarscapeII7.mview.json"
     },
     {
       "file": "SugarscapeII8.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_8",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_II_8",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "Starts with 400 agents (GAS_Base.scapeSetup overrides the 300 set in createScape). Written in mscape models and run by the interpreter; see the coded port beside it."
       },
       "mview": "SugarscapeII8.mview.json"
@@ -78,7 +138,14 @@
       "file": "SugarscapeSpiceII1.mscape.json",
       "mview": "SugarscapeSpice.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.Spice_II_1",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.Spice_II_1",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "Agents die only when out of sugar (the legacy class uses DEATH_STARVATION_RULE). Written in mscape models and run by the interpreter; see the coded port beside it."
       }
     },
@@ -86,7 +153,14 @@
       "file": "SugarscapeSpiceII2.mscape.json",
       "mview": "SugarscapeSpice.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.Spice_II_2",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.Spice_II_2",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "Kept legacy behaviour: only SUGAR_GROW_BACK_1_RULE is installed, so spice never regrows. Written in mscape models and run by the interpreter; see the coded port beside it."
       }
     },
@@ -94,21 +168,42 @@
       "file": "SugarscapeIII2.mscape.json",
       "mview": "SugarscapeIII2.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_III_2"
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_III_2",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       }
     },
     {
       "file": "SugarscapeIII3.mscape.json",
       "mview": "SugarscapeIII3.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_III_3"
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_III_3",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       }
     },
     {
       "file": "SugarscapeIII6.mscape.json",
       "mview": "SugarscapeIII6.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_III_6",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_III_6",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "Starts with 400 agents (GAS_Base.scapeSetup overrides the 300 set in createScape). Agents do not die of old age. Written in mscape models and run by the interpreter; see the coded port beside it."
       }
     },
@@ -116,21 +211,42 @@
       "file": "SugarscapeIV1.mscape.json",
       "mview": "SugarscapeSpice.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_1"
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_1",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       }
     },
     {
       "file": "SugarscapeIVa.mscape.json",
       "mview": "SugarscapeTrade.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_a"
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_a",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       }
     },
     {
       "file": "SugarscapeIVb.mscape.json",
       "mview": "SugarscapeTrade.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_b",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_b",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "Kept legacy behaviour: Exchange2 with no price makes the one-unit trade, so the big trade is one unit. Written in mscape models and run by the interpreter; see the coded port beside it."
       }
     },
@@ -138,7 +254,14 @@
       "file": "SugarscapeIVc.mscape.json",
       "mview": "SugarscapeTrade.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_c",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_c",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "With exactly one neighbour the legacy TradeT3 throws a ClassCastException; this model, like the coded port, trades with that neighbour. Written in mscape models and run by the interpreter; see the coded port beside it."
       }
     },
@@ -146,7 +269,14 @@
       "file": "SugarscapeIVd.mscape.json",
       "mview": "SugarscapeNegotiation.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_d",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_d",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "As in the legacy class, no growback rule is installed, so the landscape is eaten out. Written in mscape models and run by the interpreter; see the coded port beside it."
       }
     },
@@ -154,7 +284,14 @@
       "file": "SugarscapeIVe.mscape.json",
       "mview": "SugarscapeSpiceReproduction.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_e",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_e",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "Agents age two periods each period (kept legacy behaviour), and the population dies out within about 60 periods. Written in mscape models and run by the interpreter; see the coded port beside it."
       }
     },
@@ -162,7 +299,14 @@
       "file": "SugarscapeIVf.mscape.json",
       "mview": "SugarscapeSpiceReproductionTrade.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_f",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_f",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "Kept legacy behaviour: the agents are negotiating agents, so each unit is offered at their own MRS over or times 2, not at the geometric mean. Written in mscape models and run by the interpreter; see the coded port beside it."
       }
     },
@@ -170,14 +314,28 @@
       "file": "SugarscapeIVg.mscape.json",
       "mview": "SugarscapeSpiceReproductionTrade.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_g"
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_g",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       }
     },
     {
       "file": "SugarscapeIVh.mscape.json",
       "mview": "SugarscapeSpiceReproductionTrade.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_h",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_h",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "With exactly one neighbour the legacy TradeT3 throws a ClassCastException; this model, like the coded port, trades with that neighbour. Written in mscape models and run by the interpreter; see the coded port beside it."
       }
     },
@@ -185,7 +343,14 @@
       "file": "SugarscapeIVi.mscape.json",
       "mview": "SugarscapeSpiceReproductionTrade.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_IV_i"
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_i",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       }
     }
   ]

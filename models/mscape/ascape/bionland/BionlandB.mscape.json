@@ -3,7 +3,7 @@
   "id": "bionlandB",
   "extends": "bionlandA",
   "label": "Bionland: Step B",
-  "description": "The bions now take a random walk each period, one step to a random neighboring site when it is free, on light gray tiles. (Ascape org.ascape.examples.bionland.Model_B. Step B: adds the random walk rule and light gray tiles. Authors and citation are not stated in the sources.)",
+  "description": "The bions now take a random walk each period, one step to a random neighboring site when it is free, on light gray tiles. Step B: adds the random walk rule and light gray tiles.",
   "add": {
     "agents.bion.acts.randomWalk": {
       "kind": "rule",

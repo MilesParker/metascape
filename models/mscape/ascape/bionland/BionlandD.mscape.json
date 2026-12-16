@@ -3,7 +3,7 @@
   "id": "bionlandD",
   "extends": "bionlandC",
   "label": "Bionland: Step D",
-  "description": "Bions can now see up to a vision distance and move away from the nearest bion of the species that preys on them (red from blue, orange from red, blue from orange), as well as walking at random. (Ascape org.ascape.examples.bionland.Model_D. Step D: adds vision (minimum and maximum) and the \"move away from the nearest\" rules, selected as a cycle. Authors and citation are not stated in the sources.)",
+  "description": "Bions can now see up to a vision distance and move away from the nearest bion of the species that preys on them (red from blue, orange from red, blue from orange), as well as walking at random. Step D: adds vision (minimum and maximum) and the \"move away from the nearest\" rules, selected as a cycle.",
   "add": {
     "attributes.minimumVision": {
       "type": "integer",

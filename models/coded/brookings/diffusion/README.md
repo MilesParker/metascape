@@ -1,8 +1,7 @@
 # Diffusion (Brookings, from Ascape)
 
 Ported from Ascape 5.6.1, package `edu.brook.diffusion`. Norms of behavior spread through a lattice: cells adopt actions by inherent payoff plus local popularity (the number of neighbors who took the action), subject to random error.
-Authors and citation, from `AboutDiffusion.html`: H. Peyton Young, "Diffusion in Social Networks", CSED Working Paper #2, The Brookings Institution (the About text gives no year). The text adds that the implementation is a Java version of a model first written in Pascal by Robert Axtell, implemented by Miles Parker.
-Legacy code: Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others (BSD licence). This port: EPL-2.0.
+Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file.
 
 | legacy class               | new model or shared file                                                     | status                  |
 | -------------------------- | ---------------------------------------------------------------------------- | ----------------------- |

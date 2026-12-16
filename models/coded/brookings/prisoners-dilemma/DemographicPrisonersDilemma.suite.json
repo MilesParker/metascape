@@ -1,24 +1,108 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-prisoners-dilemma-coded",
   "name": "Demographic Prisoner's Dilemma (coded)",
-  "description": "Joshua Epstein's demographic Prisoner's Dilemma: fixed-strategy players move, play their neighbors, reproduce when rich and die when broke, and zones of cooperation emerge.",
+  "description": "The demographic Prisoner's Dilemma: fixed-strategy players move, play their neighbors, reproduce when rich and die when broke, and zones of cooperation emerge.",
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
   "tags": ["game theory", "demography"],
+  "provenance": {
+    "authors": "Joshua M. Epstein",
+    "references": [
+      {
+        "citation": "Epstein, J. M. (1997). Zones of cooperation in demographic prisoner's dilemma. Santa Fe Institute Working Paper 97-12-094.",
+        "role": "earlierVersion",
+        "url": "https://ideas.repec.org/p/wop/safiwp/97-12-094.html"
+      },
+      {
+        "citation": "Epstein, J. M. (1998). Zones of cooperation in demographic prisoner's dilemma. Complexity, 4(2), 36-48.",
+        "role": "defines",
+        "doi": "10.1002/(SICI)1099-0526(199811/12)4:2<36::AID-CPLX9>3.0.CO;2-Z"
+      },
+      {
+        "citation": "Epstein, J. M. (2006). Generative Social Science: Studies in Agent-Based Computational Modeling, chapter 9. Princeton University Press.",
+        "role": "reprint",
+        "doi": "10.1515/9781400842872"
+      }
+    ]
+  },
   "models": [
     {
-      "module": "models.ts#pd2d"
+      "file": "Pd2d.coded.json",
+      "module": "models.ts#pd2d",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "C++",
+            "by": "Joshua M. Epstein"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.pd.PD2D",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The statistics of the legacy chart are recorded on the live population."
+      }
     },
     {
-      "module": "models.ts#pd2dSmallWorld"
+      "file": "Pd2dSmallWorld.coded.json",
+      "module": "models.ts#pd2dSmallWorld",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "C++",
+            "by": "Joshua M. Epstein"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.pd.PD2DSmallWorld",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The legacy small-world lattice is commented out, so the rules and lattice equal PD2D."
+      }
     },
     {
-      "module": "models.ts#pd2dCellular"
+      "file": "Pd2dCellular.coded.json",
+      "module": "models.ts#pd2dCellular",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "C++",
+            "by": "Joshua M. Epstein"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.pd.PD2DCellular",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "Neighbors follow Array2DSmallWorld with its defaults: Moore radius 1, no random edges, non-periodic edges."
+      }
     },
     {
-      "module": "models.ts#pd2dDemo"
+      "file": "Pd2dDemo.coded.json",
+      "module": "models.ts#pd2dDemo",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "C++",
+            "by": "Joshua M. Epstein"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.pd.PD2DDemo",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The legacy class throws a ClassCastException when run (Player casts its root to PD2D); ported as intended, on a 30 x 30 lattice."
+      }
     }
   ]
 }

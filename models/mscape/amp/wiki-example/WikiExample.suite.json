@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "amp-wiki-example",
   "name": "Wiki Example",
   "description": "Individuals of different ages on a city grid seek out others of their own age and settle beside them.",
@@ -8,8 +8,13 @@
   "license": "EPL-2.0",
   "tags": ["tutorial"],
   "provenance": {
-    "portedFrom": "Eclipse AMP, WikiExample.metaabm",
-    "copyright": "Copyright (c) Metascape LLC and others, made available under the Eclipse Public License",
+    "lineage": [
+      {
+        "platform": "Eclipse AMP",
+        "source": "WikiExample.metaabm",
+        "copyright": "Copyright (c) 2007-2009 Metascape, LLC"
+      }
+    ],
     "note": "The sources name no author or publication for this model."
   },
   "models": [

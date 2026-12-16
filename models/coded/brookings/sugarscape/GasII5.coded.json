@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "gasII5",
+  "label": "Sugarscape II-5: Neighbor networks (coded)",
+  "description": "The II-2 model in which each agent records the agents on its neighboring cells after it acts, giving a social network of neighbors that changes as agents move."
+}

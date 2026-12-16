@@ -13,7 +13,7 @@ import { cvModelI } from '../coded/brookings/civil-violence/model-i';
 import sugarscapeSource from '../mscape/brookings/sugarscape/SugarscapeII1.mscape.json';
 import { gasII1 } from '../coded/brookings/sugarscape/chapter-2';
 import lifeSource from '../mscape/brookings/life/ConwayLife.mscape.json';
-import schellingSource from '../mscape/metascape/introductory-examples/Schelling.mscape.json';
+import schellingSource from '../mscape/metascape/schelling/Schelling.mscape.json';
 
 const args = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
 const periods = Number(args[0] ?? 100);

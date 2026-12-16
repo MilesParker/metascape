@@ -17,7 +17,7 @@ import {
   HostCell,
   int,
   type LegendEntry,
-  type Model,
+  type ModelCode,
   type ParameterSchema,
   real,
   rgb,
@@ -41,10 +41,6 @@ export const SPECIES = ['Red', 'Orange', 'Blue'] as const;
 
 /** Java's `Color.red`, `Color.orange` and `Color.blue`, drawn in the engine's tuned set. */
 export const SPECIES_COLORS: readonly Color[] = [colors.red, colors.orange, colors.blue];
-
-/** Where the legacy provenance of every step is written once. */
-export const BIONLAND_COPYRIGHT =
-  'Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors.';
 
 /** One site of Bionland: it can hold the "energy" each species leaves behind. */
 export class BionTile extends HostCell {
@@ -71,12 +67,6 @@ export type DiffusionStyle = 'none' | 'average' | 'parameterized';
  * predecessor's configuration plus the few entries it changes.
  */
 export interface LatticeConfig {
-  readonly name: string;
-  readonly description: string;
-  /** The legacy class, such as `Model_C`. */
-  readonly legacy: string;
-  /** What this step adds, for the note on the model. */
-  readonly adds: string;
   readonly kind: LatticeKind;
   readonly width: number;
   readonly height: number;
@@ -396,17 +386,8 @@ function schemaFor(config: LatticeConfig): ParameterSchema {
 }
 
 /** Builds a tutorial step (or the full model) from its configuration. */
-export function latticeModel(config: LatticeConfig): Model {
+export function latticeModel(config: LatticeConfig): ModelCode {
   return {
-    name: `${config.name} (coded)`,
-    description: config.description,
-    provenance: {
-      portedFrom: `Ascape 5.6.1, org.ascape.examples.bionland.${config.legacy}`,
-      copyright: BIONLAND_COPYRIGHT,
-      note:
-        `${config.adds} Authors and citation are not stated in the sources. ` +
-        'Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported.',
-    },
     parameters: schemaFor(config),
     build: (root) => buildLattice(root, config),
   };

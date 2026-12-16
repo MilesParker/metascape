@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "amp-stupid-model",
   "name": "StupidModel",
   "description": "Steps 1, 2, 3 and 5 of the StupidModel teaching series: bugs wander a grid, then grow, then live on habitats that produce food.",
@@ -10,35 +10,64 @@
   "path": "tutorial",
   "provenance": {
     "authors": "Steven F. Railsback, Steven L. Lytinen and Volker Grimm",
-    "citation": "Railsback, S. F., Lytinen, S. L., & Grimm, V. (2005). StupidModel and extensions: A template and teaching tool for agent-based modeling platforms.",
-    "copyright": "Copyright (c) Metascape LLC and others, made available under the Eclipse Public License"
+    "references": [
+      {
+        "citation": "Railsback, S. F., Lytinen, S. L., & Grimm, V. (2005, December 20). StupidModel and extensions: A template and teaching tool for agent-based modeling platforms.",
+        "role": "defines",
+        "url": "https://www.inf.ed.ac.uk/teaching/courses/cmgcr/StupidModelFormulation.pdf"
+      }
+    ]
   },
   "models": [
     {
       "file": "StupidModel1.mscape.json",
       "provenance": {
-        "portedFrom": "Eclipse AMP, StupidModel1.metaabm"
+        "lineage": [
+          {
+            "platform": "Eclipse AMP",
+            "source": "StupidModel1.metaabm",
+            "copyright": "Copyright (c) 2007-2009 Metascape, LLC"
+          }
+        ]
       }
     },
     {
       "file": "StupidModel2.mscape.json",
       "mview": "StupidModel2.mview.json",
       "provenance": {
-        "portedFrom": "Eclipse AMP, StupidModel2.metaabm"
+        "lineage": [
+          {
+            "platform": "Eclipse AMP",
+            "source": "StupidModel2.metaabm",
+            "copyright": "Copyright (c) 2007-2009 Metascape, LLC"
+          }
+        ]
       }
     },
     {
       "file": "StupidModel3.mscape.json",
       "mview": "StupidModel3.mview.json",
       "provenance": {
-        "portedFrom": "Eclipse AMP, StupidModel3.metaabm"
+        "lineage": [
+          {
+            "platform": "Eclipse AMP",
+            "source": "StupidModel3.metaabm",
+            "copyright": "Copyright (c) 2007-2009 Metascape, LLC"
+          }
+        ]
       }
     },
     {
       "file": "StupidModel5.mscape.json",
       "mview": "StupidModel3.mview.json",
       "provenance": {
-        "portedFrom": "Eclipse AMP, StupidModel5.metaabm",
+        "lineage": [
+          {
+            "platform": "Eclipse AMP",
+            "source": "StupidModel5.metaabm",
+            "copyright": "Copyright (c) 2007-2009 Metascape, LLC"
+          }
+        ],
         "note": "The food consumption is a method written in Java in the original; it is ported by hand to TypeScript (models/methods/amp/stupid-model/consume-food.ts)."
       }
     }

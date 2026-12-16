@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "pd2dgaMultiple",
+  "label": "Spatial IPD (GA): PD2DGAMultiple (coded)",
+  "description": "Batch variant (35 runs of 1000 periods in the legacy sweep) with random and preference play. Players on a lattice play an iterated Prisoner's Dilemma against neighbors with a genetic-algorithm strategy: each carries a chromosome that maps the remembered last rounds to a move. Rich players clone onto neighboring sites, and chromosomes mutate and cross over with neighbors."
+}

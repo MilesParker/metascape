@@ -1,16 +1,12 @@
 # Civil Violence (Brookings Institution models, from Ascape)
 
-Joshua Epstein's agent-based models of civil violence, ported from Ascape 5.6.1 (`edu.brook.cv`).
+Models of civil violence, ported from Ascape 5.6.1 (`edu.brook.cv`).
 Model I is rebellion against a central authority: citizens with grievance (hardship times
 illegitimacy) turn active when it outweighs their perceived risk of arrest; cops jail active citizens
 in view. Model II is violence between two groups (blue and green) that multiply and die, where active
 citizens attack members of the other group in view and cops act as peacekeepers.
 
-Citation: Epstein, J. M. (2002). Modeling civil violence: An agent-based computational approach.
-PNAS, 99(suppl. 3), 7243-7250. (The `About*.html` files cite the working paper by Epstein, Steinbruner
-and Parker, CSED Working Paper #20, 2001; the PNAS citation is the one given for this port.)
-The legacy implementation is by Miles Parker, The Brookings Institution. Licence: BSD
-(`LICENSES/brookings-models-license.txt`); this port is under EPL-2.0.
+Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file.
 
 ## Files
 

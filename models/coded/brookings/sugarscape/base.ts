@@ -12,7 +12,6 @@ import {
   gridView,
   int,
   type LegendEntry,
-  type Provenance,
   real,
   rgb,
   type RootScape,
@@ -38,23 +37,6 @@ import { SugarscapeWorld, type SpiceSettings, type SugarSettings } from './world
 
 /** The legacy lattice is always 50 x 50 (`GAS_Base.createScape`). */
 export const LATTICE_SIZE = 50;
-
-/** The citation every model of the suite carries. */
-export const CITATION =
-  'Epstein, J. M., & Axtell, R. (1996). Growing Artificial Societies: Social Science from the Bottom Up. ' +
-  'Brookings Institution Press and MIT Press.';
-
-/** Provenance of a model ported from the named class in `edu.brook.sugarscape`. */
-export function sugarscapeProvenance(legacyClass: string, note?: string): Provenance {
-  return {
-    authors: 'Joshua M. Epstein and Robert Axtell',
-    citation: CITATION,
-    portedFrom: `Ascape 5.6.1, edu.brook.sugarscape.${legacyClass}`,
-    copyright:
-      'Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.',
-    ...(note === undefined ? {} : { note }),
-  };
-}
 
 /** How cells and agents are made: the legacy "prototype agents". */
 export interface Kinds {

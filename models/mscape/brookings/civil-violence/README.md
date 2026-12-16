@@ -1,6 +1,6 @@
 # Civil Violence (mscape)
 
-Epstein's civil violence models as mscape models, in the suite `CivilViolence.suite.json`:
+The civil violence models of Epstein, Steinbruner and Parker as mscape models, in the suite `CivilViolence.suite.json`:
 
 - Model I (`CivilViolenceI.mscape.json`), with Runs 1 to 5 of the paper as run specs of the one model
   (`params/`), and `CivilViolenceModelI.mscape.json`, the legacy `CVModel`, which has Model I's settings.

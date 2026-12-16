@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "amp-heatbugs",
   "name": "Heatbugs (AMP)",
   "description": "Bugs that warm their surroundings and seek a preferred temperature on a heat-diffusing grid.",
@@ -8,9 +8,29 @@
   "license": "EPL-2.0",
   "tags": ["ecology"],
   "provenance": {
-    "portedFrom": "Eclipse AMP, Heatbugs.metaabm",
-    "copyright": "Copyright (c) Metascape LLC and others, made available under the Eclipse Public License",
-    "note": "The sources name no author or publication for this model."
+    "authors": "Marcus Daniels",
+    "references": [
+      {
+        "citation": "Minar, N., Burkhart, R., Langton, C., & Askenazi, M. (1996). The Swarm simulation system: A toolkit for building multi-agent simulations. Santa Fe Institute Working Paper 96-06-042.",
+        "role": "background",
+        "url": "https://ideas.repec.org/p/wop/safiwp/96-06-042.html"
+      }
+    ],
+    "lineage": [
+      {
+        "platform": "Swarm, Objective-C",
+        "by": "Marcus Daniels",
+        "source": "Heatbugs application",
+        "copyright": "Copyright © 1996-2000 Swarm Development Group."
+      },
+      {
+        "platform": "Eclipse AMP",
+        "by": "Miles Parker",
+        "source": "Heatbugs.metaabm",
+        "copyright": "Copyright (c) 2007-2009 Metascape, LLC"
+      }
+    ],
+    "note": "Heatbugs is the sample model of the Swarm toolkit, which the paper describes."
   },
   "mview": "Heatbugs.mview.json",
   "models": [

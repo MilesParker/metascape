@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "abcDiffusion",
+  "label": "Diffusion: ABC Diffusion Model (coded)",
+  "description": "Norms of behavior spread through a network when agents adopt a behavior according to its inherent payoff and how many neighbors have adopted it, subject to random error. Cells choose among three actions and differ in how much each action pays them."
+}

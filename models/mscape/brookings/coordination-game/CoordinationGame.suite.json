@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-coordination-game",
   "name": "Coordination Game (Ascape manual tutorial)",
   "description": "The tutorial of the Ascape manual: a coordination game on a lattice, built up in five steps from imitation of neighbors to births, deaths and social networks.",
@@ -8,22 +8,31 @@
   "license": "EPL-2.0 AND BSD-3-Clause",
   "tags": ["game theory", "tutorial"],
   "path": "tutorial",
-  "provenance": {
-    "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
-  },
   "mview": "CoordinationGame.mview.json",
   "models": [
     {
       "file": "CoordinationGameStep1.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.manual.model1.CoordinationGame",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "edu.brook.manual.model1.CoordinationGame",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "The tutorial models of the Ascape manual. Written in mscape models from the coded port, which is beside it."
       }
     },
     {
       "file": "CoordinationGameStep2.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.manual.model2.CoordinationGame",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "edu.brook.manual.model2.CoordinationGame",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "The tutorial models of the Ascape manual. Written in mscape models from the coded port, which is beside it."
       },
       "mview": "CoordinationGamePayoff.mview.json"
@@ -31,7 +40,13 @@
     {
       "file": "CoordinationGameStep3.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.manual.model3.CoordinationGame",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "edu.brook.manual.model3.CoordinationGame",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "The tutorial models of the Ascape manual. Written in mscape models from the coded port, which is beside it."
       },
       "mview": "CoordinationGamePayoff.mview.json"
@@ -39,7 +54,13 @@
     {
       "file": "CoordinationGameStep4.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.manual.model4.CoordinationGame",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "edu.brook.manual.model4.CoordinationGame",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "The tutorial models of the Ascape manual. Written in mscape models from the coded port, which is beside it."
       },
       "mview": "CoordinationGamePayoff.mview.json"
@@ -47,7 +68,13 @@
     {
       "file": "CoordinationGameStep5.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.manual.model5.CoordinationGame",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "edu.brook.manual.model5.CoordinationGame",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "The tutorial models of the Ascape manual. Births and deaths of step 4 are not part of this step, as in the legacy code. Written in mscape models from the coded port, which is beside it."
       },
       "mview": "CoordinationGameFriends.mview.json"

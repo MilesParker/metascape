@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-classes",
   "name": "Emergence of Classes",
   "description": "A multi-agent bargaining model in which conventions about fair shares, and between tagged groups unequal shares, emerge from local encounters, written as mscape models.",
@@ -9,8 +9,22 @@
   "tags": ["game theory", "economics"],
   "provenance": {
     "authors": "Robert L. Axtell, Joshua M. Epstein and H. Peyton Young",
-    "citation": "Axtell, R. L., Epstein, J. M., & Young, H. P. (2001). The emergence of classes in a multi-agent bargaining model. In S. N. Durlauf & H. P. Young (Eds.), Social Dynamics. MIT Press.",
-    "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.",
+    "references": [
+      {
+        "citation": "Axtell, R. L., Epstein, J. M., & Young, H. P. (2000). The emergence of classes in a multi-agent bargaining model. Center on Social and Economic Dynamics Working Paper No. 9, The Brookings Institution.",
+        "role": "earlierVersion",
+        "url": "https://www.brookings.edu/wp-content/uploads/2016/06/classes.pdf"
+      },
+      {
+        "citation": "Axtell, R. L., Epstein, J. M., & Young, H. P. (2001). The emergence of classes in a multi-agent bargaining model. In S. N. Durlauf & H. P. Young (Eds.), Social Dynamics. MIT Press.",
+        "role": "defines"
+      },
+      {
+        "citation": "Epstein, J. M. (2006). Generative Social Science: Studies in Agent-Based Computational Modeling, chapter 8. Princeton University Press.",
+        "role": "reprint",
+        "doi": "10.1515/9781400842872"
+      }
+    ],
     "note": "Written in mscape models from the coded ports, which are beside them. Each memory is an agent held by its bargainer; there are no simplex views. The figures of the paper are run specs of the models, where the coded ports have a model for each figure."
   },
   "mview": "EmergenceOfClasses.mview.json",
@@ -19,13 +33,35 @@
       "file": "ClassesModelOne.mscape.json",
       "runSpecs": ["params/figure2.run.json", "params/figure3.run.json"],
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.classes.BargainingModelOne"
+        "lineage": [
+          {
+            "platform": "Pascal, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.classes.BargainingModelOne",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       }
     },
     {
       "file": "ClassesModelTwo.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.classes.BargainingModelTwo"
+        "lineage": [
+          {
+            "platform": "Pascal, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.classes.BargainingModelTwo",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       },
       "runSpecs": [
         "params/figure6.run.json",
@@ -37,7 +73,18 @@
     {
       "file": "ClassesModelPeyton.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.classes.BargainingModelPeyton",
+        "lineage": [
+          {
+            "platform": "Pascal, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.classes.BargainingModelPeyton",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "Demands are 0.1, 0.3 and 0.5 of the pie, as the legacy class sets them."
       }
     }

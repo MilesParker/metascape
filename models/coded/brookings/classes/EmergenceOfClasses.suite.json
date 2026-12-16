@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-classes-coded",
   "name": "Emergence of Classes (coded)",
   "description": "A multi-agent bargaining model in which conventions about fair shares, and between tagged groups unequal shares, emerge from local encounters.",
@@ -7,33 +7,196 @@
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
   "tags": ["game theory", "economics"],
+  "provenance": {
+    "authors": "Robert L. Axtell, Joshua M. Epstein and H. Peyton Young",
+    "references": [
+      {
+        "citation": "Axtell, R. L., Epstein, J. M., & Young, H. P. (2000). The emergence of classes in a multi-agent bargaining model. Center on Social and Economic Dynamics Working Paper No. 9, The Brookings Institution.",
+        "role": "earlierVersion",
+        "url": "https://www.brookings.edu/wp-content/uploads/2016/06/classes.pdf"
+      },
+      {
+        "citation": "Axtell, R. L., Epstein, J. M., & Young, H. P. (2001). The emergence of classes in a multi-agent bargaining model. In S. N. Durlauf & H. P. Young (Eds.), Social Dynamics. MIT Press.",
+        "role": "defines"
+      },
+      {
+        "citation": "Epstein, J. M. (2006). Generative Social Science: Studies in Agent-Based Computational Modeling, chapter 8. Princeton University Press.",
+        "role": "reprint",
+        "doi": "10.1515/9781400842872"
+      }
+    ]
+  },
   "models": [
     {
-      "module": "models.ts#classesModelOne"
+      "file": "ClassesModelOne.coded.json",
+      "module": "models.ts#classesModelOne",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Pascal, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.classes.BargainingModelOne",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The legacy intragroup and intergroup simplex views are drawn as continuous-space plots of the same memory proportions."
+      }
     },
     {
-      "module": "models.ts#classesFigure2"
+      "file": "ClassesFigure2.coded.json",
+      "module": "models.ts#classesFigure2",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Pascal, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.classes.Figure2",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The legacy intragroup and intergroup simplex views are drawn as continuous-space plots of the same memory proportions."
+      }
     },
     {
-      "module": "models.ts#classesFigure3"
+      "file": "ClassesFigure3.coded.json",
+      "module": "models.ts#classesFigure3",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Pascal, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.classes.Figure3",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The legacy intragroup and intergroup simplex views are drawn as continuous-space plots of the same memory proportions."
+      }
     },
     {
-      "module": "models.ts#classesModelTwo"
+      "file": "ClassesModelTwo.coded.json",
+      "module": "models.ts#classesModelTwo",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Pascal, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.classes.BargainingModelTwo",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The legacy intragroup and intergroup simplex views are drawn as continuous-space plots of the same memory proportions."
+      }
     },
     {
-      "module": "models.ts#classesFigure6"
+      "file": "ClassesFigure6.coded.json",
+      "module": "models.ts#classesFigure6",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Pascal, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.classes.Figure6",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The legacy intragroup and intergroup simplex views are drawn as continuous-space plots of the same memory proportions."
+      }
     },
     {
-      "module": "models.ts#classesFigure7"
+      "file": "ClassesFigure7.coded.json",
+      "module": "models.ts#classesFigure7",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Pascal, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.classes.Figure7",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The legacy intragroup and intergroup simplex views are drawn as continuous-space plots of the same memory proportions."
+      }
     },
     {
-      "module": "models.ts#classesFigure8"
+      "file": "ClassesFigure8.coded.json",
+      "module": "models.ts#classesFigure8",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Pascal, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.classes.Figure8",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The legacy intragroup and intergroup simplex views are drawn as continuous-space plots of the same memory proportions."
+      }
     },
     {
-      "module": "models.ts#classesFigure9"
+      "file": "ClassesFigure9.coded.json",
+      "module": "models.ts#classesFigure9",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Pascal, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.classes.Figure9",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The legacy intragroup and intergroup simplex views are drawn as continuous-space plots of the same memory proportions."
+      }
     },
     {
-      "module": "models.ts#classesPeyton"
+      "file": "ClassesPeyton.coded.json",
+      "module": "models.ts#classesPeyton",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Pascal, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.classes.BargainingModelPeyton",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The legacy intragroup and intergroup simplex views are drawn as continuous-space plots of the same memory proportions. Demands are 0.1, 0.3 and 0.5 of the pie, as the legacy class sets them."
+      }
     }
   ]
 }

@@ -9,7 +9,7 @@ import {
   Array2DMoore,
   CellOccupant,
   colors,
-  defineModel,
+  defineModelCode,
   gridView,
   HostCell,
   real,
@@ -297,16 +297,7 @@ export const parameters = {
  * A simple traffic model: cars on a six-lane ring road, each following simple
  * speed and lane-changing rules, from which rolling backups emerge.
  */
-export const trafficModel = defineModel({
-  name: 'Traffic Model (Ascape)',
-  description:
-    'A simple traffic model demonstrating that simple rules can elicit complex traffic behavior such as rolling backups.',
-  provenance: {
-    portedFrom: 'Ascape 5.6.1, org.ascape.examples.traffic.TrafficModel',
-    copyright:
-      'Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors.',
-    note: 'Traffic Model, Miles T. Parker (2002), as titled in the Ascape About text. No further authors or citation are given in the sources.',
-  },
+export const trafficModel = defineModelCode({
   parameters,
   build(root: RootScape<typeof parameters>) {
     const p = root.parameters;

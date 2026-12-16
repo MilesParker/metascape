@@ -11,7 +11,7 @@ import {
   type Color,
   Continuous2D,
   continuousView,
-  defineModel,
+  defineModelCode,
   int,
   LocatedAgent,
   Scape,
@@ -19,7 +19,7 @@ import {
   stat,
   timeSeriesView,
 } from '@metascape/engine';
-import { BIONLAND_COPYRIGHT, SPECIES, SPECIES_COLORS } from './lattice-model';
+import { SPECIES, SPECIES_COLORS } from './lattice-model';
 
 /** A bion in continuous space, with its own vision and speed. */
 export class FreeBion extends LocatedAgent {
@@ -133,17 +133,7 @@ export class Territory extends Continuous2D<FreeBion> {
 }
 
 /** Step Q: the chase of Step D, but in continuous space with speeds. */
-export const stepQ = defineModel({
-  name: 'Bionland: Step Q (coded)',
-  description:
-    'Red, orange and blue bions chase and flee each other across a continuous 600 x 600 space: each moves toward its nearest prey and away from its nearest predator within its vision, at its own speed.',
-  provenance: {
-    portedFrom: 'Ascape 5.6.1, org.ascape.examples.bionland.Model_Q',
-    copyright: BIONLAND_COPYRIGHT,
-    note:
-      'Step Q: moves the species chase of Step D (movement only, no energy) into a periodic continuous space. ' +
-      'Authors and citation are not stated in the sources. Ball images are not ported.',
-  },
+export const stepQ = defineModelCode({
   parameters: {
     initialPopulationSize: int(40, {
       min: 1,

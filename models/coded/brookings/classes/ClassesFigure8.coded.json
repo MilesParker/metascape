@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "classesFigure8",
+  "label": "Emergence of Classes: Figure 8 (coded)",
+  "description": "Agents repeatedly divide a pie by each demanding a low, medium or high share, and each demands whatever would have paid best against its memory of past opponents. Norms of what to demand emerge from these decentralized encounters and then persist, even though they may have arisen from random events. Two tagged groups with 20% random demands; light agents begin expecting low demands from the dark group, dark agents high demands from the light group."
+}

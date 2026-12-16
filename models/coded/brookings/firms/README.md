@@ -1,8 +1,8 @@
 # Emergence of Firms
 
-Axtell's model: employees choose an effort level and a firm to work in, by comparing their current firm, founding a new one, and the neighbouring firms, under local increasing returns to scale. Firms form and a skewed size distribution emerges. Ported from Ascape 5.6.1 (`edu.brook.firms`), BSD licensed, copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others. This port is EPL-2.0.
+Employees choose an effort level and a firm to work in, by comparing their current firm, founding a new one, and the neighbouring firms, under local increasing returns to scale. Firms form and a skewed size distribution emerges. Ported from Ascape 5.6.1 (`edu.brook.firms`).
 
-Citation: Axtell, R. L. (1999). The emergence of firms in a population of agents: Local increasing returns, unstable Nash equilibria, and power law size distributions. Brookings Institution, Center on Social and Economic Dynamics, Working Paper No. 3.
+Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file.
 
 | legacy class                                      | new model or shared file                | status                                                                                            |
 | ------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------- |

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "cvModelInterGroup",
+  "label": "Civil Violence: Model II (CVModelInterGroup) (coded)",
+  "description": "A model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers."
+}

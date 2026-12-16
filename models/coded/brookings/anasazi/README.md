@@ -11,22 +11,8 @@ The modelled number of households is recorded beside the number in the archaeolo
 (SARG) settlement record, which grows to a peak of 216 households in AD 1269 and is empty from
 AD 1300.
 
-These are ports of the Java (Ascape 5.6.1) implementation by Miles Parker at the Brookings
-Institution, itself a port of a C++ model by Steven McCarroll and Miles Parker
-(`AboutLHV.html`).
-
-- **Authors (model):** Robert L. Axtell, Joshua M. Epstein, Jeffrey S. Dean, George J. Gumerman,
-  Alan C. Swedlund and colleagues.
-- **Citation:** Axtell, R. L., Epstein, J. M., Dean, J. S., Gumerman, G. J., Swedlund, A. C.,
-  Harburger, J., Chakravarty, S., Hammond, R., Parker, J., & Parker, M. (2002). Population growth
-  and collapse in a multiagent model of the Kayenta Anasazi in Long House Valley. PNAS, 99(suppl.
-  3), 7275-7279.
-- `AboutLHV.html` also cites Dean, Gumerman, Epstein, Axtell, Swedlund, Parker and McCarroll,
-  _Understanding Anasazi Culture Change Through Agent-Based Modeling_, in _Dynamics in Human and
-  Primate Societies_, Oxford University Press, 2000.
-- **Legacy copyright:** Copyright 1998-2007 The Brookings Institution, with revisions by
-  Metascape LLC, and others (BSD, `LICENSES/brookings-models-license.txt`). All 25 legacy files
-  carry this header and no other notice.
+Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file. The later PNAS paper (Axtell et al. 2002) studies a variation of the parameters that these models do
+not include, so it is not cited.
 
 ## Models
 

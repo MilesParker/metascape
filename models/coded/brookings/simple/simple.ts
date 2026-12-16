@@ -8,7 +8,7 @@ import {
   Agent,
   Array2DVonNeumann,
   colors,
-  defineModel,
+  defineModelCode,
   gridView,
   type HostCell,
   int,
@@ -70,16 +70,7 @@ export class SimpleAgent extends Agent {
 }
 
 /** The Simple model: the first agent's happiness doubles until the environment breaks it. */
-export const simple = defineModel({
-  name: 'Simple (coded)',
-  description:
-    'The smallest Ascape tutorial model: one agent whose happiness doubles every period up to a ceiling, and any other agents, which each have a one in ten chance per period of resetting that happiness. The lattice is part of the model but stays empty.',
-  provenance: {
-    portedFrom: 'Ascape 5.6.1, edu.brook.Simple.Simple',
-    copyright:
-      'Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.',
-    note: 'The legacy sources name no author or publication. Agents are never placed on the lattice, as in the legacy model.',
-  },
+export const simple = defineModelCode({
   parameters: {
     numberOfAgents: int(2, {
       min: 1,

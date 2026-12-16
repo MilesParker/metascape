@@ -23,7 +23,7 @@ const boidsOf = (root: RootScape): Boid[] =>
 
 describe('Boids (Ascape)', () => {
   it('is registered in its suite', () => {
-    expect(suite.models).toEqual([boidsAscape]);
+    expect(suite.models.map((m) => m.build)).toEqual([boidsAscape.build]);
     expect(suite.id).toBe('ascape-boids-coded');
   });
 

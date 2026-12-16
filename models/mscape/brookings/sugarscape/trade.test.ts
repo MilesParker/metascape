@@ -89,7 +89,6 @@ describe('Sugarscape IV-a to IV-i, written in mscape models', () => {
       ...PAIRS.map(([, model]) => model.name),
     ]);
     for (const [coded, mscape] of PAIRS) {
-      expect(mscape.name, coded.name).toBe(coded.name.replace(' (coded)', ''));
       // The lattice's size is a parameter here; the coded port's is a constant.
       const own = Object.keys(mscape.parameters).filter((name) => !name.startsWith('lattice.'));
       expect(own, mscape.name).toEqual(Object.keys(coded.parameters));

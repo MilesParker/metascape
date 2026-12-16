@@ -3,7 +3,7 @@
   "id": "bionlandH",
   "extends": "bionlandG",
   "label": "Bionland: Step H",
-  "description": "Bions now follow gradients of tile energy: toward the energy of the species they eat and away from the energy of the species that eats them. An energy gain parameter sets what energy is worth. (Ascape org.ascape.examples.bionland.Model_H. Step H: adds the \"move toward/away from maximum energy\" rules (which replace the move-away rules in use) and the bion energy gain parameter. Authors and citation are not stated in the sources.)",
+  "description": "Bions now follow gradients of tile energy: toward the energy of the species they eat and away from the energy of the species that eats them. An energy gain parameter sets what energy is worth. Step H: adds the \"move toward/away from maximum energy\" rules (which replace the move-away rules in use) and the bion energy gain parameter.",
   "add": {
     "attributes.bionEnergyGain": {
       "type": "real",

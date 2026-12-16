@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-simple-coded",
   "name": "Simple (coded)",
   "description": "The smallest Ascape example: one agent whose happiness doubles every period and an environment that sometimes breaks it.",
@@ -7,8 +7,19 @@
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
   "tags": ["tutorial"],
+  "provenance": {
+    "lineage": [
+      {
+        "platform": "Ascape 5.6.1",
+        "source": "edu.brook.Simple.Simple",
+        "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+      }
+    ],
+    "note": "The legacy sources name no author or publication. Agents are never placed on the lattice, as in the legacy model."
+  },
   "models": [
     {
+      "file": "Simple.coded.json",
       "module": "simple.ts#simple"
     }
   ]

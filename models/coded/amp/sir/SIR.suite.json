@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "amp-sir",
   "name": "SIR (system dynamics)",
   "description": "The classic susceptible, infected and recovered compartment model as stocks and flows.",
@@ -7,8 +7,27 @@
   "collection": "Eclipse AMP example models",
   "license": "EPL-2.0",
   "tags": ["epidemics", "system dynamics"],
+  "provenance": {
+    "authors": "W. O. Kermack and A. G. McKendrick",
+    "references": [
+      {
+        "citation": "Kermack, W. O., & McKendrick, A. G. (1927). A contribution to the mathematical theory of epidemics. Proceedings of the Royal Society A, 115(772), 700-721.",
+        "role": "defines",
+        "doi": "10.1098/rspa.1927.0118"
+      }
+    ],
+    "lineage": [
+      {
+        "platform": "Eclipse AMP",
+        "source": "SIR.metaabm",
+        "copyright": "Copyright (c) 2007-2009 Metascape, LLC"
+      }
+    ],
+    "note": "The AMP model has no description or copyright statement; the authors and citation are those given for this port. The AMP agent count (SIR Agent Count, default 0) creates agents without rules and is not ported. The model is deterministic: the seed has no effect."
+  },
   "models": [
     {
+      "file": "Sir.coded.json",
       "module": "sir.ts#sir"
     }
   ]

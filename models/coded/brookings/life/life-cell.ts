@@ -4,25 +4,7 @@
 // Original: Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.
 // All rights reserved. Used under the BSD license in LICENSES/brookings-models-license.txt.
 // This port: Copyright (c) 2026 Miles Parker and contributors, under EPL-2.0.
-import { type Color, HostCell, type Provenance, rgb } from '@metascape/engine';
-
-/** Who devised Life, and the article that introduced it. */
-export const LIFE_AUTHORS = 'John H. Conway';
-export const LIFE_CITATION =
-  'Gardner, M. (1970). Mathematical Games: The fantastic combinations of John Conway\'s new solitaire game "life". Scientific American, 223(4), 120-123.';
-const LIFE_COPYRIGHT =
-  'Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.';
-
-/** Builds the provenance of one Life model. */
-export function lifeProvenance(legacyClass: string, note: string): Provenance {
-  return {
-    authors: LIFE_AUTHORS,
-    citation: LIFE_CITATION,
-    portedFrom: `Ascape 5.6.1, edu.brook.life.${legacyClass}`,
-    copyright: LIFE_COPYRIGHT,
-    note,
-  };
-}
+import { type Color, HostCell, rgb } from '@metascape/engine';
 
 /** Legacy cell colours: dead black, alive white. */
 export const DEAD: Color = rgb(0, 0, 0);

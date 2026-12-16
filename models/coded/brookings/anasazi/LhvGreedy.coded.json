@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "lhvGreedy",
+  "label": "Artificial Anasazi: Long House Valley, greedy households (LHVGreedy)",
+  "description": "A preliminary variant of the Long House Valley model whose households were to claim buffer farms around their own; the claiming was never enabled in the legacy code, so it runs like the base model."
+}

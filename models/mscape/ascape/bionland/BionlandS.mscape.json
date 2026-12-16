@@ -2,7 +2,7 @@
   "schemaVersion": 4,
   "id": "bionlandS",
   "label": "Bionland: Step S",
-  "description": "The species chase of Step R on a small-world graph: a ring of two-way links with a few random extra links. (Ascape org.ascape.examples.bionland.Model_S. Step S: replaces the random graph of Step R by a small-world graph (ring plus random edge ratio). Authors and citation are not stated in the sources.)",
+  "description": "The species chase of Step R on a small-world graph: a ring of two-way links with a few random extra links. Step S: replaces the random graph of Step R by a small-world graph (ring plus random edge ratio).",
   "language": "typescript",
   "attributes": {
     "initialScapeSize": {

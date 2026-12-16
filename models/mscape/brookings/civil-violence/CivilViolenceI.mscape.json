@@ -2,7 +2,7 @@
   "schemaVersion": 4,
   "id": "civilViolenceI",
   "label": "Civil Violence: Model I",
-  "description": "Epstein's model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view.",
+  "description": "A model of decentralized rebellion against a central authority: citizens turn active when their grievance outweighs their perceived risk of arrest, and cops jail active citizens in view.",
   "language": "typescript",
   "attributes": {
     "initialPopulationDensity": {

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "pd2dgaFurthest",
+  "label": "Spatial IPD (GA): PD2DGA_FURTHEST (coded)",
+  "description": "Plays the furthest neighbor. Players on a lattice play an iterated Prisoner's Dilemma against neighbors with a genetic-algorithm strategy: each carries a chromosome that maps the remembered last rounds to a move. Rich players clone onto neighboring sites, and chromosomes mutate and cross over with neighbors."
+}

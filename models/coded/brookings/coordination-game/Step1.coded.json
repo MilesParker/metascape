@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "step1",
+  "label": "Coordination Game: Step 1 (coded)",
+  "description": "Players on a lattice take random steps and play a coordination game with a random neighbor: matching on red or on blue pays the player. After a few plays each player copies the colour of any neighbor who is scoring better."
+}

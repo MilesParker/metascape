@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { type HostCell, type Model, Random, RootScape, runExperiment } from '@metascape/engine';
+import { type HostCell, type ModelCode, Random, RootScape, runExperiment } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { Chromosome } from './chromosome';
 import {
@@ -17,9 +17,9 @@ import { genomeColor, type GaPlayer } from './spatial-ipd';
 
 const suite = await suiteLoaders['brookings-spatial-ipd-coded']!();
 
-const make = (model: Model, seed: number, parameters: Record<string, number> = {}) =>
+const make = (model: ModelCode, seed: number, parameters: Record<string, number> = {}) =>
   new RootScape(model as never, { seed, parameters: parameters as never });
-const csv = (model: Model, seed: number, periods: number): string => {
+const csv = (model: ModelCode, seed: number, periods: number): string => {
   const root = make(model, seed);
   root.run(periods);
   return root.data.toCSV();
@@ -59,8 +59,8 @@ describe('Spatial IPD (GA) suite', () => {
     expect(new Set(suite.models.map((m) => m.name)).size).toBe(8);
     for (const model of suite.models) {
       expect(model.provenance?.authors).toBe('Miles T. Parker');
-      expect(model.provenance?.citation).toBeUndefined();
-      expect(model.provenance?.copyright).toBe('Copyright 2000 Miles T. Parker.');
+      expect(model.provenance?.references?.[0]?.citation).toBeUndefined();
+      expect(model.provenance?.lineage?.at(-1)?.copyright).toBe('Copyright 2000 Miles T. Parker.');
     }
   });
 
@@ -135,7 +135,7 @@ describe('Spatial IPD (GA) suite', () => {
   });
 
   it('selects the play rules of each variant, in the legacy rule order', () => {
-    const enabled = (model: Model) =>
+    const enabled = (model: ModelCode) =>
       (make(model, 1).findScape('Players').rules as { rule: { name: string }; enabled: boolean }[])
         .filter((r) => r.enabled)
         .map((r) => r.rule.name);
@@ -184,7 +184,7 @@ describe('Spatial IPD (GA) suite', () => {
   });
 
   it('closest play sustains a population that furthest play loses', () => {
-    const total = (model: Model) =>
+    const total = (model: ModelCode) =>
       [1, 2, 3].reduce((sum, seed) => {
         const root = make(model, seed);
         root.run(300);

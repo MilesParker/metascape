@@ -4,11 +4,8 @@ Epidemic spread through individuals on a grid, from the Eclipse Agent Modeling P
 
 Individuals move around a bounded Moore grid, one per cell. Each has a disease state (susceptible, exposed, asymptomatic infectious, symptomatic infectious, recovered, dead). Infectious individuals may infect a neighbouring individual. Exposure, the asymptomatic period and the symptomatic period have random lengths; at the end of the infection an individual dies with the case mortality rate, otherwise recovers.
 
-- Authors: Miles Parker.
-- Copyright (Epidemic, Contact, Plague; verbatim from the model description): "Copyright 2009, Miles Parker. Released under Eclipse Public License. All uses should be attributed."
-- `EpidemicRegional.metaabm` has no description or copyright statement. It carries "Copyright (c) Metascape LLC and others, made available under the Eclipse Public License".
-- Background (not the model's citation): the descriptions say "For some background on the general approach, see Joshua M. Epstein. 'Generative Social Science'. 2006. Princeton." That is: Epstein, J. M. (2006). Generative Social Science. Princeton University Press.
-- Licence: EPL-2.0.
+Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file. The descriptions of the models point to Epstein's _Generative Social Science_ (2006) for
+background.
 
 ## Where the models come from
 

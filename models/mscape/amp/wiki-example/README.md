@@ -5,10 +5,7 @@ Moore "city" holds 50 individuals with an age and a wealth. Each period each ind
 vision for individuals of exactly its own age, picks one at random and moves to a free block next to it.
 Same-aged individuals therefore clump.
 
-- Authors and citation: the sources state none, so `provenance` has neither.
-- Licence: EPL-2.0.
-- Copyright: the `.metaabm` has no `description` or copyright statement; the fallback "Copyright (c)
-  Metascape LLC and others, made available under the Eclipse Public License" is used.
+Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file. The sources state no author or publication.
 
 ## Where the model comes from
 

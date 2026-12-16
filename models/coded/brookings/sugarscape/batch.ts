@@ -9,7 +9,7 @@
 import type {
   ExperimentDesign,
   ExperimentValue,
-  Model,
+  ModelCode,
   ParameterSchema,
   RootScape,
 } from '@metascape/engine';
@@ -35,7 +35,7 @@ export interface SugarscapeBatch<S extends ParameterSchema = ParameterSchema> {
   /** The legacy class, such as `MultipleGAS_IV_a`. */
   readonly legacyClass: string;
   /** The model it runs. */
-  readonly model: Model<S>;
+  readonly model: ModelCode<S>;
   /** An experiment design for `runExperiment(model, design)`. */
   readonly design: ExperimentDesign<S>;
 }
@@ -49,7 +49,7 @@ export function finalValues(root: RootScape): Record<string, ExperimentValue> {
 
 function batch<S extends ParameterSchema>(
   legacyClass: string,
-  model: Model<S>,
+  model: ModelCode<S>,
   stopPeriod: number,
 ): SugarscapeBatch<S> {
   return {

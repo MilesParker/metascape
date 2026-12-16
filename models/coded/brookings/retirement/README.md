@@ -2,9 +2,7 @@
 
 Coordination in transient social networks: a population of people aged 50 to 100 decides when to retire. A few are rational and retire as soon as they are eligible, a few retire at random (probability one half per year once eligible), and most imitate: they retire once at least half of the eligible, living people in their social network have retired (and at least one has). People are reborn at the oldest age, with a new strategy and a new network.
 
-Citation: Axtell, R. L., & Epstein, J. M. (1999). Coordination in transient social networks: An agent-based computational model of the timing of retirement. In H. J. Aaron (Ed.), Behavioral Dimensions of Retirement Economics. Brookings Institution Press. (Also Russell Sage Foundation, as the legacy About text states.) The Java version was implemented by Miles Parker from a C++ model by Robert Axtell.
-
-Collection: Brookings Institution models (from Ascape). Licence: BSD (`LICENSES/brookings-models-license.txt`), ported under EPL-2.0.
+Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file.
 
 The mscape models in `models/mscape/brookings/retirement/` are written from this port and compared with it over 16 seeds; Studio lists them in its place. This suite is kept (`brookings-retirement-coded`).
 

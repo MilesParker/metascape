@@ -2,8 +2,7 @@
 
 A step-by-step tutorial from Ascape 5.6.1 (`org.ascape.examples.bionland`). Step A is a bare lattice with randomly placed "bions"; each later letter adds a little (movement, three species that chase one another, tile energy, stored energy with fission and death, statistics, diffusion, other lattices and spaces) up to the full model. There is no About text; descriptions come from the source.
 
-- Copyright: Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors. BSD licence, `LICENSES/ascape-license.txt`.
-- Authors and citation: not stated in the sources, so none are given.
+- Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file.
 - Ids: suite `ascape-bionland`, collection "Ascape example models".
 
 Steps A to M, P, Q, R, S and the full model (and the three data runs) now also have mscape models, in `models/mscape/ascape/bionland/`, compared with these over many seeds; this suite (`ascape-bionland-coded`) keeps them for reference.

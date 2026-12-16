@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "smallConwayLife",
+  "label": "Conway's Life: SmallConwayLife (coded)",
+  "description": "A condensed version of Conway's Life, to show how small a working model can be. A live cell with two or three live neighbors survives and a dead cell with three comes alive."
+}

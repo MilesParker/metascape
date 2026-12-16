@@ -9,7 +9,7 @@ import {
   colors,
   Continuous2D,
   continuousView,
-  defineModel,
+  defineModelCode,
   int,
   LocatedAgent,
   type Point,
@@ -360,19 +360,7 @@ export function placeObstacle(root: RootScape, x: number, y: number): Obstacle {
  * Craig Reynolds' boids as implemented in Ascape's examples: 25 red and 25
  * blue boids on a wrapped 50 by 50 plane, with optional obstacles.
  */
-export const boidsAscape = defineModel({
-  name: 'Boids (Ascape) (coded)',
-  description:
-    "An implementation of Craig Reynolds' Boids (1987), the classic A-Life model of flocking from simple rules. Boids steer by priority: avoid obstacles, avoid collisions, head for the flock, then align with it.",
-  provenance: {
-    authors: 'Craig W. Reynolds',
-    citation:
-      'Reynolds, C. W. (1987). Flocks, herds, and schools: A distributed behavioral model. Computer Graphics, 21(4), 25-34.',
-    portedFrom: 'Ascape 5.6.1, org.ascape.examples.boids.BaseModel',
-    copyright:
-      'Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors.',
-    note: 'Ascape implementation by Miles Parker. The steering rules differ from the textbook ones; red boids apply only obstacle avoidance. Obstacles are placed with placeObstacle.',
-  },
+export const boidsAscape = defineModelCode({
   parameters,
   build(root: RootScape<typeof parameters>) {
     const p = root.parameters;

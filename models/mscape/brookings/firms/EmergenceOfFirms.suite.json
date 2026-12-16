@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-firms",
   "name": "Emergence of Firms",
   "description": "Employees choose their effort and their firm under local increasing returns; firms form and a skewed distribution of firm sizes emerges.",
@@ -9,8 +9,13 @@
   "tags": ["economics"],
   "provenance": {
     "authors": "Robert L. Axtell",
-    "citation": "Axtell, R. L. (1999). The emergence of firms in a population of agents: Local increasing returns, unstable Nash equilibria, and power law size distributions. Brookings Institution, Center on Social and Economic Dynamics, Working Paper No. 3.",
-    "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.",
+    "references": [
+      {
+        "citation": "Axtell, R. L. (1999). The emergence of firms in a population of agents: Local increasing returns, unstable Nash equilibria, and power law size distributions. Center on Social and Economic Dynamics Working Paper No. 3, The Brookings Institution.",
+        "role": "defines",
+        "url": "https://www.brookings.edu/wp-content/uploads/2016/06/firms.pdf"
+      }
+    ],
     "note": "Written as an mscape model from the coded port; see the coded suite beside it. The best effort for a firm is a value method of the suite."
   },
   "mview": "EmergenceOfFirms.mview.json",
@@ -18,7 +23,14 @@
     {
       "file": "EmergenceOfFirms.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.firms.Model1"
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.firms.Model1",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       }
     }
   ]

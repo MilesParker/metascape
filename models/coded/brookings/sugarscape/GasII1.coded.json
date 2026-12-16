@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "gasII1",
+  "label": "Sugarscape II-1: Immediate growback (coded)",
+  "description": "Agents with random vision and metabolism move to the best sugar they can see on a two-peaked landscape, eat it and die when they run out; sugar grows back to capacity at once."
+}

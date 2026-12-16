@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "gasIVc",
+  "label": "Sugarscape IV-c: Best offer matched (coded)",
+  "description": "Agents solicit offers from all neighbors, take the best, and offer the remaining neighbors the chance to trade on those same terms."
+}

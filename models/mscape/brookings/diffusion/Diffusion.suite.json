@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-diffusion",
   "name": "Diffusion",
   "description": "Diffusion in social networks: cells adopt a behavior by its inherent payoff and how many neighbors have adopted it, with random error. Two, three and six actions.",
@@ -9,15 +9,31 @@
   "tags": ["diffusion", "social norms"],
   "provenance": {
     "authors": "H. Peyton Young",
-    "citation": "Young, H. P. Diffusion in Social Networks. CSED Working Paper #2, The Brookings Institution.",
-    "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+    "references": [
+      {
+        "citation": "Young, H. P. (1999). Diffusion in social networks. Center on Social and Economic Dynamics Working Paper No. 2, The Brookings Institution.",
+        "role": "defines",
+        "url": "https://www.brookings.edu/wp-content/uploads/2016/06/diffusion.pdf"
+      }
+    ]
   },
   "mview": "ABDiffusion.mview.json",
   "models": [
     {
       "file": "ABDiffusion.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.ABModel",
+        "lineage": [
+          {
+            "platform": "Pascal, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.diffusion.ABModel",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -25,7 +41,18 @@
       "file": "ABCDiffusion.mscape.json",
       "mview": "ABCDiffusion.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.ABCModel",
+        "lineage": [
+          {
+            "platform": "Pascal, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.diffusion.ABCModel",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "Written as an mscape model from the coded port; see the coded suite beside it. The chart counts the cells of each action over the whole lattice, not in its upper and lower halves as the coded model does."
       }
     },
@@ -33,7 +60,18 @@
       "file": "ABCDEFDiffusion.mscape.json",
       "mview": "ABCDEFDiffusion.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.ABCDEFModel",
+        "lineage": [
+          {
+            "platform": "Pascal, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.diffusion.ABCDEFModel",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "Written as an mscape model from the coded port; see the coded suite beside it. The chart counts the cells of each action over the whole lattice, not in its upper and lower halves as the coded model does."
       }
     },
@@ -41,7 +79,18 @@
       "file": "BigABCDEFDiffusion.mscape.json",
       "mview": "ABCDEFDiffusion.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.BigABCDEFModel",
+        "lineage": [
+          {
+            "platform": "Pascal, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.diffusion.BigABCDEFModel",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "Written as an mscape model from the coded port; see the coded suite beside it. The chart counts the cells of each action over the whole lattice, not in its upper and lower halves as the coded model does."
       }
     },
@@ -49,7 +98,18 @@
       "file": "BigABCDEFDiffusionBW.mscape.json",
       "mview": "ABCDEFDiffusion.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.diffusion.BigABCDEFModelBW",
+        "lineage": [
+          {
+            "platform": "Pascal, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.diffusion.BigABCDEFModelBW",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "Written as an mscape model from the coded port; see the coded suite beside it. The chart counts the cells of each action over the whole lattice, not in its upper and lower halves as the coded model does."
       }
     }

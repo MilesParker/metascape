@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "stepA",
+  "label": "Bionland: Step A (coded)",
+  "description": "A bare 25 x 25 lattice with 100 bions dropped at random positions. Nothing moves yet: the first step of the Bionland tutorial."
+}

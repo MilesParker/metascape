@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { type Model, RootScape } from '@metascape/engine';
+import { type Model, type ModelCode, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { capacityAt, MAX_SUGAR, SUGAR_PEAKS } from '../../../coded/brookings/sugarscape/cells';
 import { gasII1, gasII2, gasII3 } from '../../../coded/brookings/sugarscape/chapter-2';
@@ -26,7 +26,7 @@ interface MscapeCell {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- models differ in their schemas
-type AnyModel = Model<any>;
+type AnyModel = ModelCode<any>;
 
 /** The series the two versions record, by what they measure. */
 const CODED = { population: 'population', sugar: 'sugar.mean', vision: 'vision.mean' } as const;

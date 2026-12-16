@@ -10,13 +10,12 @@ import {
   CellOccupant,
   type Color,
   colors,
-  defineModel,
+  defineModelCode,
   gridView,
   HostCell,
   int,
   mix,
   type Model,
-  type Provenance,
   real,
   rgb,
   type RootScape,
@@ -476,26 +475,7 @@ function declareGroupData(root: RootScape, world: CvWorld, people: Scape<Citizen
 
 /** What a model file supplies for one legacy class. */
 export interface CvModelSpec {
-  readonly name: string;
-  readonly description: string;
-  readonly legacyClass: string;
-  readonly note?: string;
   readonly variant: CvVariant;
-}
-
-const CITATION =
-  'Epstein, J. M. (2002). Modeling civil violence: An agent-based computational approach. PNAS, 99(suppl. 3), 7243-7250.';
-const COPYRIGHT =
-  'Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.';
-
-function provenance(spec: CvModelSpec): Provenance {
-  return {
-    authors: 'Joshua M. Epstein',
-    citation: CITATION,
-    portedFrom: `Ascape 5.6.1, ${spec.legacyClass}`,
-    copyright: COPYRIGHT,
-    ...(spec.note ? { note: spec.note } : {}),
-  };
 }
 
 /**
@@ -558,10 +538,7 @@ export function defineRebellionModel(
   defaults: CvDefaults = {},
   live: readonly (keyof CvSettings)[] = LIVE_REBELLION,
 ) {
-  return defineModel({
-    name: spec.name,
-    description: spec.description,
-    provenance: provenance(spec),
+  return defineModelCode({
     parameters: withLive(rebellionParameters(defaults), live),
     build(root) {
       buildCivilViolence(
@@ -589,10 +566,7 @@ export function defineIntergroupModel(
   defaults: CvDefaults = {},
   live: readonly (keyof CvSettings)[] = LIVE_INTERGROUP,
 ) {
-  return defineModel({
-    name: spec.name,
-    description: spec.description,
-    provenance: provenance(spec),
+  return defineModelCode({
     parameters: withLive(intergroupParameters(defaults), live),
     build(root) {
       buildCivilViolence(

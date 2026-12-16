@@ -17,11 +17,13 @@ Ported models
 Metascape includes models ported from Ascape 5.6.1 and from the Eclipse
 Agent Modeling Platform. Every ported file names, in its header, the legacy
 classes or model file it was ported from and keeps the original copyright
-line. Each model also carries its provenance (authors, publication, source
-and copyright), which Metascape Studio shows next to the model, and each
-model family's README lists every legacy class and how it was ported.
+line. Each model also carries its provenance in its suite file (authors,
+publications, and every earlier implementation with its copyright notice),
+which Metascape Studio shows next to the model, and each suite's README
+lists every legacy class and how it was ported. The mscape models in
+models/mscape/ were written from those ports and carry the same notices.
 
-models/coded/brookings/
+models/coded/brookings/, models/mscape/brookings/
   The Brookings Institution models (Sugarscape, Artificial Anasazi, Civil
   Violence, Norms, Retirement, Emergence of Classes, Emergence of Firms,
   Demographic Prisoner's Dilemma, Diffusion, Conway's Life, Busy Beavers,
@@ -32,9 +34,13 @@ models/coded/brookings/
     Metascape LLC, and others (spatial IPD: Copyright 2000 Miles T. Parker).
     BSD license: LICENSES/brookings-models-license.txt
 
-models/coded/ascape/
+models/coded/ascape/, models/mscape/ascape/
   The Ascape example models (Bionland, Boids, Traffic), ported from
   org.ascape.examples.
+    Copyright 1998-2007 The Brookings Institution, NuTech Solutions, Inc.,
+    Metascape LLC, and contributors.
+    BSD license: LICENSES/ascape-license.txt
+
 packages/engine/src/space/grid/small-world.ts
   Follows the neighbor rule of org.ascape.model.space.Array2DSmallWorld.
     Copyright 1998-2007 The Brookings Institution, NuTech Solutions, Inc.,
@@ -49,6 +55,11 @@ models/mscape/amp/, models/coded/amp/
   Example, Heatbugs, Demographic Prisoner's Dilemma, Epidemic, Markets and
   SIR), ported from their .metaabm model files. These were made available
   under the Eclipse Public License and are distributed under EPL-2.0.
+    Copyright (c) 2007-2009 Metascape, LLC (Epidemic, Contact and Plague:
+    Copyright 2009, Miles Parker).
+  Heatbugs comes from the sample application of the Swarm toolkit, by Marcus
+  Daniels (Copyright 1996-2000 Swarm Development Group, under the GNU GPL).
+  No Swarm source code is included in Metascape.
 
 packages/spec/src/metamodel/
   The mscape metamodel is derived from the MetaABM metamodel, which began as

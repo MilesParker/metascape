@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "norms",
+  "label": "Norms (coded)",
+  "description": "A ring of agents, each holding a binary norm (such as driving on the left or the right) and a sampling radius. Agents adopt the majority norm within their radius and adjust the radius incrementally, so that the radius evolves with the stability of the norm."
+}

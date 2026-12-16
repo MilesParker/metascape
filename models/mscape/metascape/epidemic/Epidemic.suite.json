@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 2,
+  "id": "metascape-epidemic",
+  "name": "Epidemic (SIR on a small-world network)",
+  "description": "A susceptible-infected-recovered epidemic spreading over a small-world network of contacts.",
+  "organization": "Metascape",
+  "collection": "Metascape examples",
+  "license": "EPL-2.0",
+  "tags": ["epidemics", "networks"],
+  "provenance": {
+    "authors": "W. O. Kermack and A. G. McKendrick",
+    "references": [
+      {
+        "citation": "Kermack, W. O., & McKendrick, A. G. (1927). A contribution to the mathematical theory of epidemics. Proceedings of the Royal Society A, 115(772), 700-721.",
+        "role": "defines",
+        "doi": "10.1098/rspa.1927.0118"
+      },
+      {
+        "citation": "Watts, D. J., & Strogatz, S. H. (1998). Collective dynamics of 'small-world' networks. Nature, 393, 440-442.",
+        "role": "background",
+        "doi": "10.1038/30918"
+      }
+    ]
+  },
+  "mview": "Epidemic.mview.json",
+  "models": [
+    {
+      "file": "Epidemic.mscape.json",
+      "runSpec": "params/epidemicOver.run.json"
+    }
+  ]
+}

@@ -5,12 +5,7 @@ Players on a 20 x 20 periodic von Neumann grid each period take a random step, p
 neighbour, age, have a child on a free neighbouring cell when wealthy enough (the child inherits the
 strategy, or mutates), and die when too old or too poor.
 
-- Authors: Joshua M. Epstein.
-- Citation: Epstein, J. M. (1998). Zones of cooperation in demographic prisoner's dilemma. Complexity,
-  4(2), 36-48. (Given with the original port; the AMP sources themselves cite nothing.)
-- Licence: EPL-2.0.
-- Copyright: the `.metaabm` has no `description` or copyright statement; the fallback "Copyright (c)
-  Metascape LLC and others, made available under the Eclipse Public License" is used.
+Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file.
 
 ## Where the model comes from
 

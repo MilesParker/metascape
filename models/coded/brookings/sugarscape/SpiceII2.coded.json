@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "spiceII2",
+  "label": "Sugarscape Spice II-2: Sugar and spice, unit growback (coded)",
+  "description": "As Spice II-1, with the cell rules replaced by sugar growback of one unit per period; as in the legacy code, spice is not grown back at all."
+}

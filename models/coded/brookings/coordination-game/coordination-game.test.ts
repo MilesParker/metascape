@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { type HostCell, type Model, ParameterError, RootScape } from '@metascape/engine';
+import { type HostCell, type ModelCode, ParameterError, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { step1, step2, step3, step4, step5 } from './steps';
 import { suiteLoaders } from '../../../catalog/suites';
@@ -7,8 +7,11 @@ import { FRIENDS_SIZE, type Player } from './coordination-game';
 
 const suite = await suiteLoaders['brookings-coordination-game-coded']!();
 
-const make = (model: Model, seed: number | string = 1, parameters: Record<string, number> = {}) =>
-  new RootScape(model, { seed, parameters } as never);
+const make = (
+  model: ModelCode,
+  seed: number | string = 1,
+  parameters: Record<string, number> = {},
+) => new RootScape(model, { seed, parameters } as never);
 const players = (root: RootScape) => [...root.findScape('Players')] as Player[];
 
 describe.each(suite.models.map((m) => [m.name, m] as const))('%s', (_name, model) => {
@@ -36,7 +39,8 @@ describe.each(suite.models.map((m) => [m.name, m] as const))('%s', (_name, model
       for (const p of players(root)) {
         expect(p.hostCell).toBeDefined();
         // In step 4 the legacy code leaves totalScore stale after reproduction (see the README).
-        if (model !== step4) expect(p.recentPlays.reduce((a, b) => a + b, 0)).toBe(p.totalScore);
+        if (model.build !== step4.build)
+          expect(p.recentPlays.reduce((a, b) => a + b, 0)).toBe(p.totalScore);
         expect(['red', 'blue']).toContain(p.color);
       }
     }

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "gasIII6",
+  "label": "Sugarscape III-6: Cultural transmission (coded)",
+  "description": "Agents carry an 11-bit cultural tag; each period they flip one random bit of each neighbor to match their own, and children inherit the bits their parents share. Agents are blue or red by the majority of their bits."
+}

@@ -3,7 +3,7 @@
   "id": "bionlandFull",
   "extends": "bionlandP",
   "label": "Bionland: Full Model",
-  "description": "Three species chase each other along a ring of 190 sites, each eating the energy of the species it hunts, leaving its own behind, and splitting or dying with its stored energy. (Ascape org.ascape.examples.bionland.Model. Full model: no random walk, each species eats only its prey, random vision, a fission energy parameter, the energy gain scales what is left behind, and a different rule order (death, fission, leave). Authors and citation are not stated in the sources.)",
+  "description": "Three species chase each other along a ring of 190 sites, each eating the energy of the species it hunts, leaving its own behind, and splitting or dying with its stored energy. Full model: no random walk, each species eats only its prey, random vision, a fission energy parameter, the energy gain scales what is left behind, and a different rule order (death, fission, leave).",
   "add": {
     "attributes.populationDensity": {
       "type": "real",

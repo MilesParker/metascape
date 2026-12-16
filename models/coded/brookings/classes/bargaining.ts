@@ -11,11 +11,10 @@ import {
   colors,
   Continuous2D,
   continuousView,
-  defineModel,
+  defineModelCode,
   int,
   LocatedAgent,
   type Model,
-  type Provenance,
   type Random,
   real,
   type RootScape,
@@ -437,9 +436,6 @@ class InterDot extends LocatedAgent {
 
 /** A model declaration: its identity, text and the variant it runs. */
 export interface BargainingDeclaration {
-  readonly name: string;
-  readonly description: string;
-  readonly provenance: Provenance;
   readonly variant: BargainingVariant;
 }
 
@@ -452,10 +448,7 @@ export interface BargainingDeclaration {
 export function bargainingModel(declaration: BargainingDeclaration) {
   const v = declaration.variant;
   const memoryHint = 'Number of past encounters each agent remembers.';
-  return defineModel({
-    name: declaration.name,
-    description: declaration.description,
-    provenance: declaration.provenance,
+  return defineModelCode({
     parameters: {
       population: int(100, {
         min: 2,

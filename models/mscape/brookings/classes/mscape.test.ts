@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { RootScape, type Model } from '@metascape/engine';
+import { RootScape, type Model, type ModelCode } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { classesFigure3, classesModelOne } from '../../../coded/brookings/classes/models';
 import { modelsOf } from '../../../catalog/suites';
@@ -93,7 +93,7 @@ describe('Emergence of Classes: Model One', () => {
 
   /** Per seed, the average share of each demand over the settled periods. */
   const settledShares = (
-    model: Model,
+    model: ModelCode,
     series: (level: (typeof LEVELS)[number]) => string,
     parameters: object,
   ) =>
@@ -115,7 +115,7 @@ describe('Emergence of Classes: Model One', () => {
     return { mean, sd: Math.sqrt(variance) };
   };
 
-  const compare = (coded: Model, codedParameters: object, dataParameters: object) => {
+  const compare = (coded: ModelCode, codedParameters: object, dataParameters: object) => {
     const a = settledShares(coded, (level) => level, codedParameters);
     const b = settledShares(
       classesModelOneMscape,

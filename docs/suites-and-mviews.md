@@ -65,12 +65,28 @@ const file = (extension: string) =>
 /** A TypeScript module of the folder and the name it exports: `chapter-2.ts#gasII1`. */
 const moduleRef = z.string().regex(/^(?!\/)(?!.*(^|\/)\.\.(\/|$))[^#]+\.ts#[A-Za-z_$][A-Za-z0-9_$]*$/, ...);
 
+/** A publication about the model: one that defines it, an earlier version, background, or a reprint. */
+const publication = z.strictObject({
+  citation: z.string().min(1),
+  role: z.enum(['defines', 'earlierVersion', 'background', 'reprint']),
+  doi: z.string().regex(/^10\.\d{4,9}\/\S+$/).optional(), // 10.1073/pnas.092080199, no prefix
+  url: z.url({ protocol: /^https?$/ }).optional(),
+});
+
+/** An implementation the model came through: "Pascal, Macintosh" by Robert Axtell, then Ascape. */
+const implementation = z.strictObject({
+  platform: z.string().min(1), // what it was written in or for
+  by: z.string().min(1).optional(),
+  source: z.string().min(1).optional(), // the class, file or suite: edu.brook.classes.BargainingModelOne
+  url: z.url({ protocol: /^https?$/ }).optional(),
+  copyright: z.string().min(1).optional(), // its notice, as its source states it
+});
+
 const provenance = z.strictObject({
-  authors: z.string().optional(),
-  citation: z.string().optional(),
-  portedFrom: z.string().optional(),
-  copyright: z.string().optional(),
-  note: z.string().optional(),
+  authors: z.string().optional(), // who devised the model
+  references: z.array(publication).min(1).optional(), // oldest first
+  lineage: z.array(implementation).min(1).optional(), // oldest first, each with its copyright
+  note: z.string().optional(), // how this model differs from the original
 });
 
 const entryShape = {
@@ -86,16 +102,29 @@ const mscapeEntry = z.strictObject({
   runSpec: z.union([file('.run.json'), runSpecSchema]).optional(), // the run it runs by, unless another is chosen
 });
 
-const codedEntry = z.strictObject({ ...entryShape, module: moduleRef });
+const codedEntry = z.strictObject({
+  ...entryShape,
+  file: file('.coded.json'), // the model's ID, name and description
+  module: moduleRef, // its code
+});
+
+/** A coded model's file, `Name.coded.json`. */
+export const codedModelSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  id: z.string().regex(/^[A-Za-z_$][A-Za-z0-9_$]*$/), // the name the module exports
+  label: z.string().min(1), // its name, as Studio shows it
+  description: z.string().min(1).optional(),
+});
 
 export const suiteSchema = z.strictObject({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2), // 2: references and lineage replace citation and portedFrom
   id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), // brookings-sugarscape
   name: z.string().min(1),
   description: z.string().min(1),
-  organization: z.string().min(1), // "Brookings Institution"
+  organization: z.string().min(1), // "Brookings Institution": the collection it was ported from
   collection: z.string().min(1), // "Brookings Institution models (from Ascape)"
   license: z.string().min(1), // SPDX: "EPL-2.0 AND BSD-3-Clause"
+  copyright: z.string().min(1).optional(), // this version's notice; left out, the project's (NOTICE)
   tags: z.array(z.string()).optional(),
   path: z.enum(['tutorial', 'book']).optional(),
   provenance: provenance.optional(), // every model's, unless its entry replaces a field
@@ -324,8 +353,23 @@ types for it. A script that reads the whole catalogue no longer runs under `tsx`
 
 **Catalogue order** comes from the suite files: by suite ID. That groups each organization's suites
 (`amp-…`, `ascape-…`, `brookings-…`, `metascape-…`), and puts each mscape suite just before its coded
-twin (`brookings-life`, `brookings-life-coded`). The Library still shows the introductory models first
-(Studio's `introductory` list). See question Q1.
+twin (`brookings-life`, `brookings-life-coded`). The Library shows the models of the Introductory bundle
+first (below). See question Q1.
+
+**Bundles** (2026-12-15). A bundle, `models/bundles/Name.bundle.json`, names models chosen from
+suites to be offered together, by suite ID and model name, and defines nothing itself; each model
+stands in its own suite, with its own provenance. `Introductory.bundle.json` is the models to start
+with. The manifest generator gives each bundle its model ids and fails on a suite or model the
+catalogue does not have.
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "introductory",
+  "name": "Introductory",
+  "models": [{ "suite": "brookings-life", "model": "Conway's Life: ConwayLife" }]
+}
+```
 
 **Coded models that have an mscape version are not listed** (2026-11-21). The manifest generator
 (`apps/studio/src/catalog/manifest.test.ts`) gives a model `replacedBy`, the id of the mscape model, when
@@ -340,11 +384,12 @@ left. System dynamics (SIR) and the Anasazi models have no mscape version and st
 
 ## Where TypeScript remains
 
-- **Coded models' build code**, and their presentation (views, period, things to try, fields,
-  summary) until each is converted to an mscape model. A coded suite uses the same suite file: its
-  entries name the module (`chapter-2.ts#gasII1`) and may add provenance and tags; the model's name,
-  description and provenance stay in the module, with the model. The 19 coded suites have no
-  `index.ts`. Recorded in `docs/roadmap.md`.
+- **Coded models' code**: parameters, build code and, until each is converted to an mscape model,
+  presentation (views, period, things to try, fields). A coded suite uses the same suite file: each
+  entry names the model file (`GasII1.coded.json`, the model's ID, name and description, as at the
+  head of an `.mscape.json`) and the module that exports its code (`chapter-2.ts#gasII1`, the
+  engine's `ModelCode`), and gives provenance and tags, as an mscape suite's entries do. The coded
+  suites have no `index.ts`. Recorded in `docs/roadmap.md`.
 - **Method implementations**, in the methods folders `models/methods/<org>/<suite>/`, which mirror
   the suite folders; a method act is implemented by the export of its name (R21, `docs/methods.md`).
   The suite file names no method code.
@@ -361,10 +406,10 @@ No mscape suite folder has a `.ts` file other than tests.
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-sugarscape",
   "name": "Sugarscape",
-  "description": "Epstein and Axtell's Sugarscape as implemented in Ascape: foraging and growback (II-1 to II-3), written as mscape models.",
+  "description": "Sugarscape as Ascape has it: foraging and growback (II-1 to II-3), written as mscape models.",
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
@@ -372,25 +417,40 @@ No mscape suite folder has a `.ts` file other than tests.
   "path": "book",
   "provenance": {
     "authors": "Joshua M. Epstein and Robert Axtell",
-    "citation": "Epstein, J. M., & Axtell, R. (1996). Growing Artificial Societies: ...",
-    "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.",
+    "references": [
+      {
+        "citation": "Epstein, J. M., & Axtell, R. (1996). Growing Artificial Societies: ...",
+        "role": "defines"
+      }
+    ],
     "note": "Written in mscape models and run by the interpreter; see the coded port beside it."
   },
   "mview": "Sugarscape.mview.json",
   "models": [
     {
       "file": "SugarscapeII1.mscape.json",
-      "provenance": { "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_1" }
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_II_1",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
       "file": "SugarscapeII2.mscape.json",
-      "provenance": { "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_2" }
+      "provenance": {
+        "lineage": [{ "platform": "Ascape 5.6.1", "source": "edu.brook.sugarscape.GAS_II_2" }]
+      }
     },
     {
       "file": "SugarscapeII3.mscape.json",
       "mview": "SugarscapeII3.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_3",
+        "lineage": [{ "platform": "Ascape 5.6.1", "source": "edu.brook.sugarscape.GAS_II_3" }],
         "note": "Written in mscape models ... Same rules as GAS_II_2; the legacy class only adds the population chart."
       }
     }
@@ -517,9 +577,9 @@ The owner asked for names to be proposed, not settled. Each is used provisionall
 - **Q2. Colours.** Kept in the models' styles (MetaABM's place for them), so an mview cannot recolour
   a space, and a legend repeats colours a style computes. Later, a space view could name which of an
   agent's styles to draw with (`style`), and a legend could be derived from a style's constant colours.
-- **Q3. Coded models' text.** As for mscape models, a coded model's name and description stay with
-  the model, in its module. The suite's provenance is merged under the module's, field by field, so a
-  module may drop the provenance its suite states in full.
+- **Q3. Coded models' text.** As for mscape models, a coded model's name and description are in its
+  model file (`Name.coded.json`) and its provenance in the suite file: the suite's, then the entry's,
+  field by field. Its module gives only code.
 - **Q4. Summary in a shared mview.** As decided, the summary is in the mview; a suite whose models
   need different summaries gives them per-model mviews that extend the suite's.
 - **Q5. Not designed yet**: histograms (the mscape metamodel gathers no distributions), choosing a

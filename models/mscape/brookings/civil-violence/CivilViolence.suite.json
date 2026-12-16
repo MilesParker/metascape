@@ -1,17 +1,32 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-civil-violence",
   "name": "Civil Violence",
-  "description": "Joshua Epstein's civil violence models: rebellion against a central authority (Model I) and violence between two groups with cops as peacekeepers (Model II), written as mscape models, with the runs of the paper.",
+  "description": "The civil violence models of Joshua M. Epstein, John D. Steinbruner and Miles T. Parker: rebellion against a central authority (Model I) and violence between two groups with cops as peacekeepers (Model II), written as mscape models, with the runs of the paper.",
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
   "tags": ["conflict"],
   "provenance": {
-    "authors": "Joshua M. Epstein",
-    "citation": "Epstein, J. M. (2002). Modeling civil violence: An agent-based computational approach. PNAS, 99(suppl. 3), 7243-7250.",
-    "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.",
-    "note": "Written in mscape models from the coded ports, which are beside them; the runs of the paper are run specs of the models, where the coded ports have a model for each run. The legacy implementation is by Miles Parker, The Brookings Institution."
+    "authors": "Joshua M. Epstein, John D. Steinbruner and Miles T. Parker",
+    "references": [
+      {
+        "citation": "Epstein, J. M., Steinbruner, J. D., & Parker, M. T. (2001). Modeling civil violence: An agent-based computational approach. Center on Social and Economic Dynamics Working Paper No. 20, The Brookings Institution.",
+        "role": "defines",
+        "url": "https://www.brookings.edu/wp-content/uploads/2016/06/cviolence.pdf"
+      },
+      {
+        "citation": "Epstein, J. M. (2002). Modeling civil violence: An agent-based computational approach. PNAS, 99(suppl. 3), 7243-7250.",
+        "role": "defines",
+        "doi": "10.1073/pnas.092080199"
+      },
+      {
+        "citation": "Epstein, J. M. (2006). Generative Social Science: Studies in Agent-Based Computational Modeling, chapter 11. Princeton University Press.",
+        "role": "reprint",
+        "doi": "10.1515/9781400842872"
+      }
+    ],
+    "note": "Written in mscape models from the coded ports, which are beside them; the runs of the paper are run specs of the models, where the coded ports have a model for each run."
   },
   "mview": "CivilViolence.mview.json",
   "models": [
@@ -26,19 +41,40 @@
         "params/run5.run.json"
       ],
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelI"
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.paper.CVModelI",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       }
     },
     {
       "file": "CivilViolenceModelI.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.cv.CVModel"
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.CVModel",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       }
     },
     {
       "file": "CivilViolenceII.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.cv.paper.CVModelII"
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.paper.CVModelII",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       },
       "mview": "CivilViolenceII.mview.json",
       "runSpecs": [
@@ -50,14 +86,28 @@
     {
       "file": "CivilViolenceInterGroup.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.cv.CVModelInterGroup"
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.CVModelInterGroup",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       },
       "mview": "CivilViolenceII.mview.json"
     },
     {
       "file": "CivilViolenceInterGroupRetr.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.cv.CVModelInterGroupRetr",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.CVModelInterGroupRetr",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "The legacy class throws on construction (it selects a rule that was never added); this is the intended behaviour: the retaliation decision rule in place of the ordinary one."
       },
       "mview": "CivilViolenceII.mview.json"

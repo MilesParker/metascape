@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-retirement-coded",
   "name": "Retirement (coded)",
   "description": "Coordination in transient social networks: rational, random and imitating agents decide when to retire.",
@@ -7,15 +7,82 @@
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
   "tags": ["social norms", "economics"],
+  "provenance": {
+    "authors": "Robert L. Axtell and Joshua M. Epstein",
+    "references": [
+      {
+        "citation": "Axtell, R. L., & Epstein, J. M. (1999). Coordination in transient social networks: An agent-based computational model of the timing of retirement. Center on Social and Economic Dynamics Working Paper No. 1, The Brookings Institution.",
+        "role": "earlierVersion",
+        "url": "https://www.brookings.edu/wp-content/uploads/2016/06/csed_wp01.pdf"
+      },
+      {
+        "citation": "Axtell, R. L., & Epstein, J. M. (1999). Coordination in transient social networks: An agent-based computational model of the timing of retirement. In H. J. Aaron (Ed.), Behavioral Dimensions of Retirement Economics (pp. 161-186). Brookings Institution Press and Russell Sage Foundation.",
+        "role": "defines"
+      },
+      {
+        "citation": "Epstein, J. M. (2006). Generative Social Science: Studies in Agent-Based Computational Modeling, chapter 7. Princeton University Press.",
+        "role": "reprint",
+        "doi": "10.1515/9781400842872"
+      }
+    ]
+  },
   "models": [
     {
-      "module": "population-small-world.ts#populationSmallWorld"
+      "file": "PopulationSmallWorld.coded.json",
+      "module": "population-small-world.ts#populationSmallWorld",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "C++, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.retirement.PopulationSmallWorld",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The Ascape small-world space has a random edge ratio of 0 here, so the neighborhood is the plain Moore neighborhood of radius 2."
+      }
     },
     {
-      "module": "population.ts#population"
+      "file": "Population.coded.json",
+      "module": "population.ts#population",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "C++, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.retirement.Population",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "Execution is by rule, as in the legacy model."
+      }
     },
     {
-      "module": "population-coupled.ts#populationCoupled"
+      "file": "PopulationCoupled.coded.json",
+      "module": "population-coupled.ts#populationCoupled",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "C++, Macintosh",
+            "by": "Robert Axtell"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.retirement.PopulationCoupled",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The legacy coupling code is dead (its person class is replaced when the scape is created, and it would fail if it ran), so the behaviour ported is that of Population. The legacy fractionCoupled property therefore has no effect and is not a parameter."
+      }
     }
   ]
 }

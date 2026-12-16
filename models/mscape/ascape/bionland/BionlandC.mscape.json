@@ -3,7 +3,7 @@
   "id": "bionlandC",
   "extends": "bionlandB",
   "label": "Bionland: Step C",
-  "description": "Three species of bions (red, orange and blue) share the lattice at a chosen overall density and random-walk on black tiles. (Ascape org.ascape.examples.bionland.Model_C. Step C: replaces the single population with three coloured species sized by an initial population density (28%). Authors and citation are not stated in the sources.)",
+  "description": "Three species of bions (red, orange and blue) share the lattice at a chosen overall density and random-walk on black tiles. Step C: replaces the single population with three coloured species sized by an initial population density (28%).",
   "add": {
     "attributes.initialPopulationDensity": {
       "type": "real",

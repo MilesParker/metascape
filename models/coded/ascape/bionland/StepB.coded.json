@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "stepB",
+  "label": "Bionland: Step B (coded)",
+  "description": "The bions now take a random walk each period, one step to a random neighboring site when it is free, on light gray tiles."
+}

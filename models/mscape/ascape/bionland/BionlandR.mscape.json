@@ -2,7 +2,7 @@
   "schemaVersion": 4,
   "id": "bionlandR",
   "label": "Bionland: Step R",
-  "description": "Fifteen bions of three species chase and flee each other across a random directed graph of 50 nodes, whose links are occasionally rebuilt. (Ascape org.ascape.examples.bionland.Model_R. Step R: moves the movement rules of Step D onto a random graph (a node links to each other node with some probability). Authors and citation are not stated in the sources.)",
+  "description": "Fifteen bions of three species chase and flee each other across a random directed graph of 50 nodes, whose links are occasionally rebuilt. Step R: moves the movement rules of Step D onto a random graph (a node links to each other node with some probability).",
   "language": "typescript",
   "attributes": {
     "initialScapeSize": {

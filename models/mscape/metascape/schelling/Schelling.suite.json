@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 2,
+  "id": "metascape-schelling",
+  "name": "Schelling segregation",
+  "description": "Residents of two groups move when too few of their neighbours are like them, and mild preferences sort the town.",
+  "organization": "Metascape",
+  "collection": "Metascape examples",
+  "license": "EPL-2.0",
+  "tags": ["segregation", "social"],
+  "provenance": {
+    "authors": "Thomas C. Schelling",
+    "references": [
+      {
+        "citation": "Schelling, T. C. (1971). Dynamic models of segregation. Journal of Mathematical Sociology, 1(2), 143-186.",
+        "role": "defines",
+        "doi": "10.1080/0022250X.1971.9989794"
+      }
+    ]
+  },
+  "mview": "Schelling.mview.json",
+  "models": [
+    {
+      "file": "Schelling.mscape.json",
+      "runSpec": "params/schellingSettled.run.json"
+    }
+  ]
+}

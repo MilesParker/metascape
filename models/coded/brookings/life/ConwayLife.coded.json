@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "conwayLife",
+  "label": "Conway's Life: ConwayLife (coded)",
+  "description": "A classic cellular automaton: a live cell with two or three live neighbors survives, a dead cell with exactly three live neighbors comes alive, and very simple rules give lively, life-like patterns. Cells update synchronously."
+}

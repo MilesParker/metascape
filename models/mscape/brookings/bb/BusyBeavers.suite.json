@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-bb",
   "name": "Busy Beavers (bb)",
   "description": "Beavers search for small Turing machines that write the most ones, using a fixed rule, random rules or genetic algorithms.",
@@ -8,15 +8,27 @@
   "license": "EPL-2.0 AND BSD-3-Clause",
   "tags": ["computation"],
   "provenance": {
-    "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.",
-    "note": "The legacy sources name no authors, citation or description. Written as an mscape model from the coded port; see the coded suite beside it."
+    "references": [
+      {
+        "citation": "Radó, T. (1962). On non-computable functions. Bell System Technical Journal, 41(3), 877-884.",
+        "role": "background",
+        "doi": "10.1002/j.1538-7305.1962.tb00480.x"
+      }
+    ],
+    "note": "The busy beaver problem is Radó's; the legacy sources name no author of the Java model. Written as an mscape model from the coded port; see the coded suite beside it."
   },
   "mview": "BusyBeavers.mview.json",
   "models": [
     {
       "file": "BusyBeavers.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.bb.Bb"
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "edu.brook.bb.Bb",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       }
     }
   ]

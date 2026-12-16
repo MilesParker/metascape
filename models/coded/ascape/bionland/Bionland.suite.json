@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "ascape-bionland-coded",
   "name": "Bionland (coded)",
   "description": "A step-by-step Ascape tutorial: a lattice with randomly placed bions gains movement, three species that chase one another, energy, reproduction, diffusion, statistics and other spaces, up to the full model.",
@@ -8,69 +8,324 @@
   "license": "EPL-2.0 AND BSD-3-Clause",
   "tags": ["tutorial", "ecology"],
   "path": "tutorial",
+  "provenance": {
+    "authors": "Miles T. Parker"
+  },
   "models": [
     {
-      "module": "steps.ts#stepA"
+      "file": "StepA.coded.json",
+      "module": "steps.ts#stepA",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_A",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Step A: the lattice and 100 randomly placed bions.Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     },
     {
-      "module": "steps.ts#stepB"
+      "file": "StepB.coded.json",
+      "module": "steps.ts#stepB",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_B",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Step B: adds the random walk rule and light gray tiles.Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     },
     {
-      "module": "steps.ts#stepC"
+      "file": "StepC.coded.json",
+      "module": "steps.ts#stepC",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_C",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Step C: replaces the single population with three coloured species sized by an initial population density (28%).Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     },
     {
-      "module": "steps.ts#stepD"
+      "file": "StepD.coded.json",
+      "module": "steps.ts#stepD",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_D",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Step D: adds vision (minimum and maximum) and the \"move away from the nearest\" rules, selected as a cycle.Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     },
     {
-      "module": "steps.ts#stepE"
+      "file": "StepE.coded.json",
+      "module": "steps.ts#stepE",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_E",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Step E: adds tile energies, the leave-energy rule, consume-energy rules and the leakage and consumption parameters.Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     },
     {
-      "module": "steps.ts#stepF"
+      "file": "StepF.coded.json",
+      "module": "steps.ts#stepF",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_F",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Step F: only the overhead view changes, to ball images drawn in 15-pixel cells.Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     },
     {
-      "module": "steps.ts#stepG"
+      "file": "StepG.coded.json",
+      "module": "steps.ts#stepG",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_G",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Step G: adds stored energy, the fissioning and death rules and the initial stored energy parameter. Vision is fixed at 8 regardless of the range.Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     },
     {
-      "module": "steps.ts#stepH"
+      "file": "StepH.coded.json",
+      "module": "steps.ts#stepH",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_H",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Step H: adds the \"move toward/away from maximum energy\" rules (which replace the move-away rules in use) and the bion energy gain parameter.Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     },
     {
-      "module": "steps.ts#stepI"
+      "file": "StepI.coded.json",
+      "module": "steps.ts#stepI",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_I",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Step I: adds a stored-energy statistic for each species and the chart of their averages.Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     },
     {
-      "module": "steps.ts#stepJ"
+      "file": "StepJ.coded.json",
+      "module": "steps.ts#stepJ",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_J",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Step J: adds plain diffusion (each tile becomes the mean of its neighbors) of all three energies; the chart switches to bion counts; the ball images are commented out.Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     },
     {
-      "module": "steps.ts#stepK"
+      "file": "StepK.coded.json",
+      "module": "steps.ts#stepK",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_K",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Step K: replaces plain diffusion with parameterized diffusion (diffusion constant, evaporation rate); the ball images return in the view.Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     },
     {
-      "module": "steps.ts#stepL"
+      "file": "StepL.coded.json",
+      "module": "steps.ts#stepL",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_L",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Step L: switches the lattice to von Neumann and adds slider controls (not ported).Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     },
     {
-      "module": "steps.ts#stepM"
+      "file": "StepM.coded.json",
+      "module": "steps.ts#stepM",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_M",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Step M: returns to Moore and replaces the view with a custom draw (energy rings); the legacy chart is commented out.Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     },
     {
-      "module": "steps.ts#stepP"
+      "file": "StepP.coded.json",
+      "module": "steps.ts#stepP",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_P",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Step P: replaces the 2D lattice by a 1D ring (190 sites), lowers the density to 10% and colours tiles by the raw energies.Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     },
     {
-      "module": "continuous.ts#stepQ"
+      "file": "StepQ.coded.json",
+      "module": "continuous.ts#stepQ",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_Q",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Step Q: moves the species chase of Step D (movement only, no energy) into a periodic continuous space. Ball images are not ported."
+      }
     },
     {
-      "module": "graph.ts#stepR"
+      "file": "StepR.coded.json",
+      "module": "graph.ts#stepR",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_R",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Step R: moves the movement rules of Step D onto a random graph (a node links to each other node with some probability).Edge thickness, edge visibility and agent size were view-only settings and are not ported."
+      }
     },
     {
-      "module": "graph.ts#stepS"
+      "file": "StepS.coded.json",
+      "module": "graph.ts#stepS",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_S",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Step S: replaces the random graph of Step R by a small-world graph (ring plus random edge ratio).Edge thickness, edge visibility and agent size were view-only settings and are not ported."
+      }
     },
     {
-      "module": "steps.ts#fullModel"
+      "file": "FullModel.coded.json",
+      "module": "steps.ts#fullModel",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "Full model: no random walk, each species eats only its prey, random vision, a fission energy parameter, the energy gain scales what is left behind, and a different rule order (death, fission, leave).Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     },
     {
-      "module": "steps.ts#dataRunFull"
+      "file": "DataRunFull.coded.json",
+      "module": "steps.ts#dataRunFull",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.ModelData",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "ModelData: the full model with a stop period of 50 (the legacy launcher also wrote data files and swept the diffusion constant, which are not ported).Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     },
     {
-      "module": "steps.ts#dataRunN"
+      "file": "DataRunN.coded.json",
+      "module": "steps.ts#dataRunN",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.ModelData_N",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "ModelData_N: Step M with a 10 x 10 lattice and a stop period of 2000 (the legacy launcher also wrote data files, which is not ported).Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     },
     {
-      "module": "steps.ts#dataRunO"
+      "file": "DataRunO.coded.json",
+      "module": "steps.ts#dataRunO",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.ModelData_O",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
+        "note": "ModelData_O: Step M with a 10 x 10 lattice and a stop period of 500 (the legacy launcher also wrote data files and swept the diffusion constant, which are not ported).Map colours follow the legacy colour features; ball images, sliders and custom drawing are not ported."
+      }
     }
   ]
 }

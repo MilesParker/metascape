@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "dataRunFull",
+  "label": "Bionland: Data Run (Full Model) (coded)",
+  "description": "The full model, set to stop after 50 periods as the legacy data-collecting launcher did."
+}

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-spatial-ipd",
   "name": "Spatial Iterated Prisoner's Dilemma (GA)",
   "description": "Players on a lattice evolve memory-based strategies for the iterated Prisoner's Dilemma with mutation and crossover, choosing partners at random, by genetic similarity or by an evolved preference.",
@@ -8,67 +8,114 @@
   "license": "EPL-2.0 AND BSD-3-Clause",
   "tags": ["game theory", "evolution"],
   "provenance": {
-    "authors": "Miles T. Parker",
-    "copyright": "Copyright 2000 Miles T. Parker."
+    "authors": "Miles T. Parker"
   },
   "mview": "SpatialIpd.mview.json",
   "models": [
     {
       "file": "PD2DGA.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGA",
-        "note": "Written as an mscape model from the coded port; see the coded suite beside it."
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "name.milesparker.spatialipd.PD2DGA",
+            "copyright": "Copyright 2000 Miles T. Parker."
+          }
+        ],
+        "note": "The model was not published. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
     {
       "file": "PD2DGARandom.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGA_RANDOM",
-        "note": "Written as an mscape model from the coded port; see the coded suite beside it."
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "name.milesparker.spatialipd.PD2DGA_RANDOM",
+            "copyright": "Copyright 2000 Miles T. Parker."
+          }
+        ],
+        "note": "The model was not published. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
     {
       "file": "PD2DGAClosest.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGA_CLOSEST",
-        "note": "Written as an mscape model from the coded port; see the coded suite beside it."
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "name.milesparker.spatialipd.PD2DGA_CLOSEST",
+            "copyright": "Copyright 2000 Miles T. Parker."
+          }
+        ],
+        "note": "The model was not published. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
     {
       "file": "PD2DGAFurthest.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGA_FURTHEST",
-        "note": "Written as an mscape model from the coded port; see the coded suite beside it."
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "name.milesparker.spatialipd.PD2DGA_FURTHEST",
+            "copyright": "Copyright 2000 Miles T. Parker."
+          }
+        ],
+        "note": "The model was not published. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
     {
       "file": "PD2DGAPreference.mscape.json",
       "mview": "SpatialIpdPreference.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGA_PREFERENCE",
-        "note": "Written as an mscape model from the coded port; see the coded suite beside it."
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "name.milesparker.spatialipd.PD2DGA_PREFERENCE",
+            "copyright": "Copyright 2000 Miles T. Parker."
+          }
+        ],
+        "note": "The model was not published. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
     {
       "file": "PD2DGAMulti.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGAMulti",
-        "note": "Written as an mscape model from the coded port; see the coded suite beside it."
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "name.milesparker.spatialipd.PD2DGAMulti",
+            "copyright": "Copyright 2000 Miles T. Parker."
+          }
+        ],
+        "note": "The model was not published. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
     {
       "file": "PD2DGAMultiple.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGAMultiple",
-        "note": "Written as an mscape model from the coded port; see the coded suite beside it."
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "name.milesparker.spatialipd.PD2DGAMultiple",
+            "copyright": "Copyright 2000 Miles T. Parker."
+          }
+        ],
+        "note": "The model was not published. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
     {
       "file": "PD2DGAMultipleTo.mscape.json",
       "runSpec": "params/extinct.run.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, name.milesparker.spatialipd.PD2DGAMultipleTo",
-        "note": "Written as an mscape model from the coded port; see the coded suite beside it."
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "name.milesparker.spatialipd.PD2DGAMultipleTo",
+            "copyright": "Copyright 2000 Miles T. Parker."
+          }
+        ],
+        "note": "The model was not published. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     }
   ]

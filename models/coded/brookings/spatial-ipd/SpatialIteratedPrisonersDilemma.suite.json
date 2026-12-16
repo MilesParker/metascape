@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-spatial-ipd-coded",
   "name": "Spatial Iterated Prisoner's Dilemma (GA) (coded)",
   "description": "Players on a lattice evolve memory-based strategies for the iterated Prisoner's Dilemma with mutation and crossover, choosing partners at random, by genetic similarity or by an evolved preference.",
@@ -7,30 +7,121 @@
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
   "tags": ["game theory", "evolution"],
+  "provenance": {
+    "authors": "Miles T. Parker"
+  },
   "models": [
     {
-      "module": "models.ts#pd2dga"
+      "file": "Pd2dga.coded.json",
+      "module": "models.ts#pd2dga",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "name.milesparker.spatialipd.PD2DGA",
+            "copyright": "Copyright 2000 Miles T. Parker."
+          }
+        ],
+        "note": "The model was not published."
+      }
     },
     {
-      "module": "models.ts#pd2dgaRandom"
+      "file": "Pd2dgaRandom.coded.json",
+      "module": "models.ts#pd2dgaRandom",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "name.milesparker.spatialipd.PD2DGA_RANDOM",
+            "copyright": "Copyright 2000 Miles T. Parker."
+          }
+        ],
+        "note": "The model was not published."
+      }
     },
     {
-      "module": "models.ts#pd2dgaClosest"
+      "file": "Pd2dgaClosest.coded.json",
+      "module": "models.ts#pd2dgaClosest",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "name.milesparker.spatialipd.PD2DGA_CLOSEST",
+            "copyright": "Copyright 2000 Miles T. Parker."
+          }
+        ],
+        "note": "The model was not published. The play rule sits after Death in the rule list, as in the legacy rule order."
+      }
     },
     {
-      "module": "models.ts#pd2dgaFurthest"
+      "file": "Pd2dgaFurthest.coded.json",
+      "module": "models.ts#pd2dgaFurthest",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "name.milesparker.spatialipd.PD2DGA_FURTHEST",
+            "copyright": "Copyright 2000 Miles T. Parker."
+          }
+        ],
+        "note": "The model was not published. The play rule sits after Death in the rule list, as in the legacy rule order."
+      }
     },
     {
-      "module": "models.ts#pd2dgaPreference"
+      "file": "Pd2dgaPreference.coded.json",
+      "module": "models.ts#pd2dgaPreference",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "name.milesparker.spatialipd.PD2DGA_PREFERENCE",
+            "copyright": "Copyright 2000 Miles T. Parker."
+          }
+        ],
+        "note": "The model was not published. The legacy class selects a rule \"Play Preference\" that no code defines, so it throws when created; the rule is supplied from the existing PlayerGA.playPreference() method and placed after \"Play Furthest\"."
+      }
     },
     {
-      "module": "models.ts#pd2dgaMulti"
+      "file": "Pd2dgaMulti.coded.json",
+      "module": "models.ts#pd2dgaMulti",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "name.milesparker.spatialipd.PD2DGAMulti",
+            "copyright": "Copyright 2000 Miles T. Parker."
+          }
+        ],
+        "note": "The model was not published. Dynamics equal PD2DGA; the run-data export is the experiment design pd2dgaMultiDesign."
+      }
     },
     {
-      "module": "models.ts#pd2dgaMultiple"
+      "file": "Pd2dgaMultiple.coded.json",
+      "module": "models.ts#pd2dgaMultiple",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "name.milesparker.spatialipd.PD2DGAMultiple",
+            "copyright": "Copyright 2000 Miles T. Parker."
+          }
+        ],
+        "note": "The model was not published. Batch harness: use pd2dgaMultipleDesign with runExperiment. Unlike PD2DGA_PREFERENCE it leaves random play on. The \"Play Preference\" rule is supplied as for PD2DGA_PREFERENCE."
+      }
     },
     {
-      "module": "models.ts#pd2dgaMultipleTo"
+      "file": "Pd2dgaMultipleTo.coded.json",
+      "module": "models.ts#pd2dgaMultipleTo",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "source": "name.milesparker.spatialipd.PD2DGAMultipleTo",
+            "copyright": "Copyright 2000 Miles T. Parker."
+          }
+        ],
+        "note": "The model was not published. Batch harness: use pd2dgaMultipleToDesign with runExperiment. Unlike PD2DGA_CLOSEST it leaves random play on."
+      }
     }
   ]
 }

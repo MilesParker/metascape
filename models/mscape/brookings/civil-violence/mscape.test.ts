@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { type Model, RootScape } from '@metascape/engine';
+import { type Model, type ModelCode, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { mscapeSourceOf } from '../../../catalog/mscape';
 import { cvModelI } from '../../../coded/brookings/civil-violence/model-i';
@@ -147,7 +147,7 @@ describe('Civil Violence Model I: the mscape model against the coded port', () =
     },
   } as const;
 
-  function sample(model: Model, kind: 'coded' | 'mscape', parameters: object) {
+  function sample(model: ModelCode, kind: 'coded' | 'mscape', parameters: object) {
     const figures: Record<'active' | 'jailed' | 'quiescent', number[]> = {
       active: [],
       jailed: [],
@@ -171,7 +171,7 @@ describe('Civil Violence Model I: the mscape model against the coded port', () =
   };
 
   it('settles to the same active, jailed and quiescent numbers, with the same spread', () => {
-    const coded = sample(cvModelI as Model, 'coded', CODED_SMALL);
+    const coded = sample(cvModelI as ModelCode, 'coded', CODED_SMALL);
     const mscape = sample(cvModelIMscape as Model, 'mscape', MSCAPE_SMALL);
     for (const key of ['active', 'jailed', 'quiescent'] as const) {
       const difference = Math.abs(mean(coded[key]) - mean(mscape[key]));

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 2,
+  "id": "metascape-wolf-sheep",
+  "name": "Wolf Sheep Predation",
+  "description": "Wolves and sheep on a grassy grid: sheep eat grass that regrows, wolves eat sheep, and animals breed and starve, so the populations rise and fall.",
+  "organization": "Metascape",
+  "collection": "Metascape examples",
+  "license": "EPL-2.0",
+  "tags": ["ecology", "predator-prey"],
+  "provenance": {
+    "authors": "Uri Wilensky",
+    "references": [
+      {
+        "citation": "Wilensky, U. (1997). NetLogo Wolf Sheep Predation model. Center for Connected Learning and Computer-Based Modeling, Northwestern University.",
+        "role": "defines",
+        "url": "http://ccl.northwestern.edu/netlogo/models/WolfSheepPredation"
+      }
+    ]
+  },
+  "mview": "WolfSheep.mview.json",
+  "models": [
+    {
+      "file": "WolfSheep.mscape.json",
+      "runSpec": "params/wolfSheepExtinct.run.json"
+    }
+  ]
+}

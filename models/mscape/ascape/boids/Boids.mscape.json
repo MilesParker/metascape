@@ -2,7 +2,7 @@
   "schemaVersion": 4,
   "id": "boidsAscape",
   "label": "Boids (Ascape)",
-  "description": "An implementation of Craig Reynolds' Boids (1987), the classic A-Life model of flocking from simple rules. Boids steer by priority: avoid obstacles, avoid collisions, head for the flock, then align with it. (Ascape org.ascape.examples.boids.BaseModel.)",
+  "description": "Boids, the classic A-Life model of flocking from simple rules. Boids steer by priority: avoid obstacles, avoid collisions, head for the flock, then align with it.",
   "language": "typescript",
   "attributes": {
     "numRedBoids": {

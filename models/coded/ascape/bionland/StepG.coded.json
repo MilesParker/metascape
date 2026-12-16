@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "stepG",
+  "label": "Bionland: Step G (coded)",
+  "description": "Bions now carry stored energy: they pay for living, gain what they eat, split in two when they hold more than 2 and die when they run out."
+}

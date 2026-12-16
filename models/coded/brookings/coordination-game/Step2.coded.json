@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "step2",
+  "label": "Coordination Game: Step 2 (coded)",
+  "description": "Step 1 with errors: with a given chance a player picks a colour at random instead of imitating. The chart adds the average payoff."
+}

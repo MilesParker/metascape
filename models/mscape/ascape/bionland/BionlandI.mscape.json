@@ -3,5 +3,5 @@
   "id": "bionlandI",
   "extends": "bionlandH",
   "label": "Bionland: Step I",
-  "description": "As Step H, with statistics: the chart shows each species' average stored energy. (Ascape org.ascape.examples.bionland.Model_I. Step I: adds a stored-energy statistic for each species and the chart of their averages. Authors and citation are not stated in the sources.)"
+  "description": "As Step H, with statistics: the chart shows each species' average stored energy. Step I: adds a stored-energy statistic for each species and the chart of their averages."
 }

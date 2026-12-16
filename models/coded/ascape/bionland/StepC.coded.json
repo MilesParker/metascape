@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "stepC",
+  "label": "Bionland: Step C (coded)",
+  "description": "Three species of bions (red, orange and blue) share the lattice at a chosen overall density and random-walk on black tiles."
+}

@@ -186,6 +186,9 @@ they are converted. What follows from it, still to design:
   and each model's name, description and provenance) until each model is converted to an mscape
   model; their suite files only name the modules. Still open in the design: the naming questions
   N1 to N7 and Q1 to Q6 there, which were used as proposed.
+- **Provenance** (references and lineage built 2026-12-15, suite schema 2;
+  `docs/provenance-review.md`). Held by the owner: a "cited in" list of later work that cites
+  each model, wanted but left until there is time for the search it needs.
 - **Reviewable files.** A pull request is only as good as its diff: a canonical serialization
   (stable key order and formatting), stable IDs, and small files (overlays for model chains, above).
 - **Checks on a pull request:** the checker, a run of some periods, the model's run tests (ATest),

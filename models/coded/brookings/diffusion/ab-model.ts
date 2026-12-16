@@ -7,7 +7,7 @@
 import {
   Array2DVonNeumann,
   colors,
-  defineModel,
+  defineModelCode,
   gridView,
   HostCell,
   int,
@@ -16,7 +16,6 @@ import {
   stat,
   timeSeriesView,
 } from '@metascape/engine';
-import { diffusionProvenance } from './action-model';
 
 /** A site of the AB model: playing A (yellow) or B (black). */
 export class ABCell extends HostCell {
@@ -53,16 +52,7 @@ export class ABCell extends HostCell {
  * The AB diffusion model: a two-action coordination game on a periodic lattice
  * with four neighbors, played with noisy best response.
  */
-export const abDiffusion = defineModel({
-  name: 'Diffusion: AB Diffusion Model (coded)',
-  description:
-    'Norms of behavior spread through a network when agents adopt a behavior according to its ' +
-    'payoff and how many neighbors have adopted it, subject to random error. Here every cell ' +
-    'plays one of two actions against its four neighbors.',
-  provenance: diffusionProvenance(
-    'ABModel',
-    'Each step 25 cells are chosen by repeated random draw (with replacement) and update at once, as in the legacy REPEATED_DRAW style. The A and B counts are added for the chart; the legacy model had none.',
-  ),
+export const abDiffusion = defineModelCode({
   parameters: {
     span: int(50, {
       min: 3,

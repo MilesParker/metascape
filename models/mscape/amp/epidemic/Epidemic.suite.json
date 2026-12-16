@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "amp-epidemic",
   "name": "Epidemic (AMP)",
   "description": "Epidemic spread through individuals on a grid, with variants that record contacts, add rats and fleas, or link several cities by migration.",
@@ -8,7 +8,14 @@
   "license": "EPL-2.0",
   "tags": ["epidemics"],
   "provenance": {
-    "authors": "Miles Parker"
+    "authors": "Miles Parker",
+    "references": [
+      {
+        "citation": "Epstein, J. M. (2006). Generative Social Science: Studies in Agent-Based Computational Modeling. Princeton University Press.",
+        "role": "background",
+        "doi": "10.1515/9781400842872"
+      }
+    ]
   },
   "models": [
     {
@@ -21,32 +28,52 @@
       ],
       "mview": "Epidemic.mview.json",
       "provenance": {
-        "portedFrom": "Eclipse AMP, Epidemic.metaabm",
-        "copyright": "Copyright 2009, Miles Parker. Released under Eclipse Public License. All uses should be attributed."
+        "lineage": [
+          {
+            "platform": "Eclipse AMP",
+            "source": "Epidemic.metaabm",
+            "copyright": "Copyright 2009, Miles Parker. Released under Eclipse Public License. All uses should be attributed."
+          }
+        ]
       }
     },
     {
       "file": "EpidemicContact.mscape.json",
       "mview": "Epidemic.mview.json",
       "provenance": {
-        "portedFrom": "Eclipse AMP, EpidemicContact.metaabm",
-        "copyright": "Copyright 2009, Miles Parker. Released under Eclipse Public License. All uses should be attributed."
+        "lineage": [
+          {
+            "platform": "Eclipse AMP",
+            "source": "EpidemicContact.metaabm",
+            "copyright": "Copyright 2009, Miles Parker. Released under Eclipse Public License. All uses should be attributed."
+          }
+        ]
       }
     },
     {
       "file": "EpidemicPlague.mscape.json",
       "mview": "Epidemic.mview.json",
       "provenance": {
-        "portedFrom": "Eclipse AMP, EpidemicPlague.metaabm",
-        "copyright": "Copyright 2009, Miles Parker. Released under Eclipse Public License. All uses should be attributed."
+        "lineage": [
+          {
+            "platform": "Eclipse AMP",
+            "source": "EpidemicPlague.metaabm",
+            "copyright": "Copyright 2009, Miles Parker. Released under Eclipse Public License. All uses should be attributed."
+          }
+        ]
       }
     },
     {
       "file": "EpidemicRegional.mscape.json",
       "runSpecs": ["params/EpidemicRegional.run.json"],
       "provenance": {
-        "portedFrom": "Eclipse AMP, EpidemicRegional.metaabm",
-        "copyright": "Copyright (c) Metascape LLC and others, made available under the Eclipse Public License",
+        "lineage": [
+          {
+            "platform": "Eclipse AMP",
+            "source": "EpidemicRegional.metaabm",
+            "copyright": "Copyright (c) 2007-2009 Metascape, LLC"
+          }
+        ],
         "note": "The AMP model has no description or attribution statement; the authors are taken from the other Epidemic models of the same project."
       }
     }

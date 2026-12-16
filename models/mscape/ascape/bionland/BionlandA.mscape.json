@@ -2,7 +2,7 @@
   "schemaVersion": 4,
   "id": "bionlandA",
   "label": "Bionland: Step A",
-  "description": "A bare 25 x 25 lattice with 100 bions dropped at random positions. Nothing moves yet: the first step of the Bionland tutorial. (Ascape org.ascape.examples.bionland.Model_A. Step A: the lattice and 100 randomly placed bions. Authors and citation are not stated in the sources.)",
+  "description": "A bare 25 x 25 lattice with 100 bions dropped at random positions. Nothing moves yet: the first step of the Bionland tutorial. Step A: the lattice and 100 randomly placed bions.",
   "language": "typescript",
   "attributes": {},
   "spaces": {

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-anasazi",
   "name": "Artificial Anasazi",
   "description": "Agent-based reconstruction of the Kayenta Anasazi of Long House Valley, Arizona, AD 800-1350: households farm maize under the reconstructed climate, and their numbers are compared with the archaeological record of growth and collapse.",
@@ -7,18 +7,101 @@
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
   "tags": ["archaeology", "demography", "resources"],
+  "provenance": {
+    "authors": "Jeffrey S. Dean, George J. Gumerman, Joshua M. Epstein, Robert L. Axtell, Alan C. Swedlund, Miles T. Parker and Steven McCarroll",
+    "references": [
+      {
+        "citation": "Dean, J. S., Gumerman, G. J., Epstein, J. M., Axtell, R. L., Swedlund, A. C., Parker, M. T., & McCarroll, S. (1998). Understanding Anasazi culture change through agent-based modeling. Santa Fe Institute Working Paper 98-10-094.",
+        "role": "earlierVersion",
+        "url": "https://ideas.repec.org/p/wop/safiwp/98-10-094.html"
+      },
+      {
+        "citation": "Dean, J. S., Gumerman, G. J., Epstein, J. M., Axtell, R. L., Swedlund, A. C., Parker, M. T., & McCarroll, S. (2000). Understanding Anasazi culture change through agent-based modeling. In T. A. Kohler & G. J. Gumerman (Eds.), Dynamics in Human and Primate Societies: Agent-Based Modeling of Social and Spatial Processes. Oxford University Press.",
+        "role": "defines"
+      },
+      {
+        "citation": "Epstein, J. M. (2006). Generative Social Science: Studies in Agent-Based Computational Modeling, chapter 4. Princeton University Press.",
+        "role": "reprint",
+        "doi": "10.1515/9781400842872"
+      }
+    ]
+  },
   "models": [
     {
-      "module": "lhv.ts#lhv"
+      "file": "Lhv.coded.json",
+      "module": "lhv.ts#lhv",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "C++",
+            "by": "Steven McCarroll"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.aa.LHV",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The Java version, by Miles Parker, adds significantly to Steven McCarroll's C++ model. Driven by the Long House Valley data files distributed with Ascape 5.6.1 (map, water sources, SARG settlement record, PDSI and hydrology histories), embedded unchanged."
+      }
     },
     {
-      "module": "lhv.ts#lhvGreedy"
+      "file": "LhvGreedy.coded.json",
+      "module": "lhv.ts#lhvGreedy",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "C++",
+            "by": "Steven McCarroll"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.aa.LHVGreedy",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The Java version, by Miles Parker, adds significantly to Steven McCarroll's C++ model. Driven by the Long House Valley data files distributed with Ascape 5.6.1 (map, water sources, SARG settlement record, PDSI and hydrology histories), embedded unchanged. The legacy HouseholdGreedy buffer-farm code is commented out, so this behaves like LHV."
+      }
     },
     {
-      "module": "lhv-disaggregate.ts#lhvDisaggregate"
+      "file": "LhvDisaggregate.coded.json",
+      "module": "lhv-disaggregate.ts#lhvDisaggregate",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "C++",
+            "by": "Steven McCarroll"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.aa.LHVDisaggregate",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The Java version, by Miles Parker, adds significantly to Steven McCarroll's C++ model. A \"very preliminary exploration\" in the legacy sources. Households hold individual people with age-specific birth and death rates; people marry across clans and found households. As in the legacy code, household maize is harvested but never eaten, households run metabolism and movement twice a year, and every person is a PersonClan."
+      }
     },
     {
-      "module": "lhv-disaggregate.ts#lhvClan"
+      "file": "LhvClan.coded.json",
+      "module": "lhv-disaggregate.ts#lhvClan",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "C++",
+            "by": "Steven McCarroll"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.aa.LHVClan",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The Java version, by Miles Parker, adds significantly to Steven McCarroll's C++ model. A \"very preliminary exploration\" in the legacy sources. Households hold individual people with age-specific birth and death rates; people marry across clans and found households. As in the legacy code, household maize is harvested but never eaten, households run metabolism and movement twice a year, and every person is a PersonClan. LHVClan only changes the stop year (1400), the minimum fertility default (0.33, unused by people) and the views."
+      }
     }
   ]
 }

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "stepE",
+  "label": "Bionland: Step E (coded)",
+  "description": "Each species leaves a coloured energy on the tile it stands on, and eats the energy of the other two species from its tile; the tile colour mixes the three energies."
+}

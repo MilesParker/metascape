@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "gasIVa",
+  "label": "Sugarscape IV-a: Trade as in the book (coded)",
+  "description": "IV-1 plus trade as specified in Growing Artificial Societies: neighbors trade one unit at a time at the geometric mean of their MRSs until neither gains."
+}

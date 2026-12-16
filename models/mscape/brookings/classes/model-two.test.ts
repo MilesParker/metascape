@@ -41,7 +41,7 @@ describe('Emergence of Classes, Models Two and Peyton, written in mscape models'
       minimumMemorySize: 20,
     });
     expect(peyton.parameters['lowPayoff']!.default).toBe(0.1);
-    expect(two.provenance?.portedFrom).toBe('Ascape 5.6.1, edu.brook.classes.BargainingModelTwo');
+    expect(two.provenance?.lineage?.at(-1)?.source).toBe('edu.brook.classes.BargainingModelTwo');
   });
 
   it('give each agent a tag, and remember opponents of its own tag and of the other', () => {

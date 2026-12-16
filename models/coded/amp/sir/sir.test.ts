@@ -16,8 +16,8 @@ describe('sir', () => {
     expect(sir.parameters.infectivity.default).toBe(0.2);
     expect(sir.parameters.illnessDuration.default).toBe(84);
     expect(sir.parameters.population.default).toBe(10000);
-    expect(sir.provenance?.authors).toBe('W. O. Kermack and A. G. McKendrick');
-    expect(sir.provenance?.citation).toContain(
+    expect(suite.models[0]!.provenance?.authors).toBe('W. O. Kermack and A. G. McKendrick');
+    expect(suite.models[0]!.provenance?.references?.[0]?.citation).toContain(
       'Proceedings of the Royal Society A, 115(772), 700-721',
     );
     expect(suite.id).toBe('amp-sir');

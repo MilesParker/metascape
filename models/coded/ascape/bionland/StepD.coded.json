@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "stepD",
+  "label": "Bionland: Step D (coded)",
+  "description": "Bions can now see up to a vision distance and move away from the nearest bion of the species that preys on them (red from blue, orange from red, blue from orange), as well as walking at random."
+}

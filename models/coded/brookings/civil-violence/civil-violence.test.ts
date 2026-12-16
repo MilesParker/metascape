@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { type Model, RootScape } from '@metascape/engine';
+import { type Model, type ModelCode, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { ACTIVE, BLUE, GREEN, IN_JAIL, QUIESCENT, Citizen, CitizenBlueGreen, Cop } from './agents';
 import {
@@ -17,7 +17,11 @@ import { findNearest, forEachWithin } from './vision';
 const suite = await suiteLoaders['brookings-civil-violence-coded']!();
 
 const SMALL = { width: 20, height: 20 };
-const make = (model: Model, seed: number | string = 1, parameters: Record<string, number> = {}) =>
+const make = (
+  model: ModelCode,
+  seed: number | string = 1,
+  parameters: Record<string, number> = {},
+) =>
   new RootScape(model as Model, {
     seed,
     parameters: { ...SMALL, ...parameters } as never,
@@ -33,10 +37,12 @@ describe('suite', () => {
 
   it('gives every model full provenance', () => {
     for (const m of suite.models) {
-      expect(m.provenance?.authors).toBe('Joshua M. Epstein');
-      expect(m.provenance?.citation).toContain('Modeling civil violence');
-      expect(m.provenance?.portedFrom).toMatch(/^Ascape 5\.6\.1, edu\.brook\.cv\./);
-      expect(m.provenance?.copyright).toContain('Brookings Institution');
+      expect(m.provenance?.authors).toBe(
+        'Joshua M. Epstein, John D. Steinbruner and Miles T. Parker',
+      );
+      expect(m.provenance?.references?.[0]?.citation).toContain('Modeling civil violence');
+      expect(m.provenance?.lineage?.at(-1)?.source).toMatch(/^edu\.brook\.cv\./);
+      expect(m.provenance?.lineage?.at(-1)?.copyright).toContain('Brookings Institution');
     }
   });
 

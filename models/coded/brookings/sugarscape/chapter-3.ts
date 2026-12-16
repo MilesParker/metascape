@@ -8,7 +8,7 @@
 import {
   barsView,
   type Color,
-  defineModel,
+  defineModelCode,
   rgb,
   type RootScape,
   type Scape,
@@ -28,7 +28,6 @@ import {
   showViews,
   SUGAR_KINDS,
   sugarParameters,
-  sugarscapeProvenance,
   sugarSettings,
   sugarStatisticsCharts,
   type ViewPlan,
@@ -103,12 +102,7 @@ export function gasIII2Views(root: RootScape, world: SugarscapeWorld): ViewPlan 
 }
 
 /** Sugarscape III-2. */
-export const gasIII2 = defineModel({
-  name: 'Sugarscape III-2: Sexual reproduction and vision (coded)',
-  description:
-    'Agents of two sexes reproduce with fertile neighbors, passing on vision and metabolism, ' +
-    'and die of starvation or old age; agents are coloured by vision to show its evolution.',
-  provenance: sugarscapeProvenance('GAS_III_2'),
+export const gasIII2 = defineModelCode({
   parameters: sugarParameters(),
   build(root) {
     const world = createGasSexBase(root, sugarSettings(root.parameters));
@@ -119,12 +113,7 @@ export const gasIII2 = defineModel({
 });
 
 /** Sugarscape III-3. */
-export const gasIII3 = defineModel({
-  name: 'Sugarscape III-3: Sexual reproduction and metabolism (coded)',
-  description:
-    'The III-2 model with agents coloured and counted by sugar metabolism, to show selection ' +
-    'for low metabolism.',
-  provenance: sugarscapeProvenance('GAS_III_3'),
+export const gasIII3 = defineModelCode({
   parameters: sugarParameters(),
   build(root) {
     const world = createGasSexBase(root, sugarSettings(root.parameters));
@@ -145,15 +134,7 @@ export const gasIII3 = defineModel({
  * Sugarscape II-4. The legacy `GAS_II_4` extends `GAS_III_2`, so it has
  * sexual reproduction and old age, and adds counts of agents per wealth decile.
  */
-export const gasII4 = defineModel({
-  name: 'Sugarscape II-4: Wealth deciles (coded)',
-  description:
-    'The III-2 model (sexual reproduction and old age) with the population counted by ' +
-    'decile of wealth, showing a skewed distribution of wealth.',
-  provenance: sugarscapeProvenance(
-    'GAS_II_4',
-    'GAS_II_4 extends GAS_III_2, so reproduction and old age are part of it, as in the legacy code.',
-  ),
+export const gasII4 = defineModelCode({
   parameters: sugarParameters(),
   build(root) {
     const world = createGasSexBase(root, sugarSettings(root.parameters));
@@ -187,17 +168,7 @@ export const gasII4 = defineModel({
 });
 
 /** Sugarscape III-6. */
-export const gasIII6 = defineModel({
-  name: 'Sugarscape III-6: Cultural transmission (coded)',
-  description:
-    'Agents carry an 11-bit cultural tag; each period they flip one random bit of each ' +
-    'neighbor to match their own, and children inherit the bits their parents share. Agents ' +
-    'are blue or red by the majority of their bits.',
-  provenance: sugarscapeProvenance(
-    'GAS_III_6',
-    'Starts with 400 agents (GAS_Base.scapeSetup overrides the 300 set in createScape). Agents ' +
-      'do not die of old age.',
-  ),
+export const gasIII6 = defineModelCode({
   parameters: sugarParameters({ sugarMoundness: 0.005 }),
   build(root) {
     const world = createGasII2(root, sugarSettings(root.parameters), {

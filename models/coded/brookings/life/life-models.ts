@@ -7,7 +7,7 @@
 import {
   type Array2D,
   Array2DMoore,
-  defineModel,
+  defineModelCode,
   gridView,
   int,
   real,
@@ -18,7 +18,7 @@ import {
   timeSeriesView,
   wireSmallWorld,
 } from '@metascape/engine';
-import { ALIVE, DEAD, lifeProvenance, LifeCell } from './life-cell';
+import { ALIVE, DEAD, LifeCell } from './life-cell';
 
 const DENSITY = (description: string) =>
   real(0.1, { min: 0, max: 1, label: 'Initial alive density', description });
@@ -43,16 +43,7 @@ function addLifeViews(root: RootScape, cells: Scape<LifeCell>): void {
 }
 
 /** Conway's Life on a 51 by 51 torus, updated synchronously (execute, then update). */
-export const conwayLife = defineModel({
-  name: "Conway's Life: ConwayLife (coded)",
-  description:
-    'A classic cellular automaton: a live cell with two or three live neighbors survives, a dead ' +
-    'cell with exactly three live neighbors comes alive, and very simple rules give lively, ' +
-    'life-like patterns. Cells update synchronously.',
-  provenance: lifeProvenance(
-    'ConwayLife',
-    'The count of live cells is added for the chart (the legacy collector is commented out).',
-  ),
+export const conwayLife = defineModelCode({
   parameters: {
     width: int(51, { min: 3, max: 400, label: 'Width', description: 'Number of columns.' }),
     height: int(51, { min: 3, max: 400, label: 'Height', description: 'Number of rows.' }),
@@ -93,16 +84,7 @@ export const conwayLife = defineModel({
  * neighborhood, and because the legacy code builds `Array2DSmallWorld` without
  * a periodic geometry the lattice has hard edges.
  */
-export const conwayLifeSmallWorld = defineModel({
-  name: "Conway's Life: ConwayLifeSmallWorld (coded)",
-  description:
-    "Conway's Life on a lattice whose neighborhoods can be rewired at random, as in a small-world " +
-    'network. With no rewiring (the default) it is ordinary Life on a lattice with edges. ' +
-    'Cells update synchronously.',
-  provenance: lifeProvenance(
-    'ConwayLifeSmallWorld',
-    'Array2DSmallWorld is created without a geometry, so it is not periodic: cells beyond the edge do not exist. Its radius (1) and randomEdgeRatio (0) are space properties that the legacy model does not expose; they are offered here as parameters with the legacy defaults.',
-  ),
+export const conwayLifeSmallWorld = defineModelCode({
   parameters: {
     initialAliveDensity: DENSITY('Probability that a cell starts alive.'),
     radius: int(1, {
@@ -161,15 +143,7 @@ export const conwayLifeSmallWorld = defineModel({
  * false, which means that in the first step every initially live cell dies,
  * even one with two or three neighbors (kept from the legacy code).
  */
-export const smallConwayLife = defineModel({
-  name: "Conway's Life: SmallConwayLife (coded)",
-  description:
-    "A condensed version of Conway's Life, to show how small a working model can be. A live cell " +
-    'with two or three live neighbors survives and a dead cell with three comes alive.',
-  provenance: lifeProvenance(
-    'SmallConwayLife',
-    'Legacy quirk kept: nextAlive is only written when a cell changes state and starts false, so in the first step every initially live cell dies, whatever its neighbors. From the second step the rule is the standard one.',
-  ),
+export const smallConwayLife = defineModelCode({
   parameters: {
     initialAliveDensity: DENSITY('Probability that a cell starts alive.'),
   },

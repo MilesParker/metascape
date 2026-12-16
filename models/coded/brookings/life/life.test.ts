@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { type Array2D, type Model, RootScape } from '@metascape/engine';
+import { type Array2D, type ModelCode, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { suiteLoaders } from '../../../catalog/suites';
 import { conwayLife, conwayLifeSmallWorld, smallConwayLife } from './life-models';
@@ -27,8 +27,12 @@ describe('Conway life suite', () => {
     expect(suite.models).toHaveLength(3);
   });
 
-  for (const model of [conwayLife, conwayLifeSmallWorld, smallConwayLife] as Model[]) {
-    it(`${model.name} runs 30 periods and is deterministic`, () => {
+  for (const [name, model] of Object.entries({
+    conwayLife,
+    conwayLifeSmallWorld,
+    smallConwayLife,
+  }) as [string, ModelCode][]) {
+    it(`${name} runs 30 periods and is deterministic`, () => {
       const csv = (seed: number) => {
         const root = new RootScape(model, { seed });
         expect(root.run(30)).toBe(30);

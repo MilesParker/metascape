@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "simple",
+  "label": "Simple (coded)",
+  "description": "The smallest Ascape tutorial model: one agent whose happiness doubles every period up to a ceiling, and any other agents, which each have a one in ten chance per period of resetting that happiness. The lattice is part of the model but stays empty."
+}

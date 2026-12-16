@@ -3,7 +3,7 @@
   "id": "pd2dCellular",
   "extends": "pd2d",
   "label": "Demographic PD: PD2DCellular",
-  "description": "Epstein's demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge. This variant plays on a bounded 8-neighbor (Moore) lattice: Ascape's default Array2DSmallWorld, with radius 1, no random edges and edges that do not join up.",
+  "description": "The demographic Prisoner's Dilemma: tagless players with a fixed, inherited cooperate-or-defect strategy move to random sites on a lattice and play their neighbors. Payoffs accumulate, rich players clone onto neighboring sites, players with negative wealth die, and zones of cooperation emerge. This variant plays on a bounded 8-neighbor (Moore) lattice: Ascape's default Array2DSmallWorld, with radius 1, no random edges and edges that do not join up.",
   "replace": {
     "spaces.environment.neighborhood": "moore",
     "spaces.environment.borderRule": "aperiodic"

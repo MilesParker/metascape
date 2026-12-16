@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "step4",
+  "label": "Coordination Game: Step 4 (coded)",
+  "description": "Players no longer change colour. A player whose last five plays score exactly the reproduction score has an offspring of the same colour on a free neighboring cell; a player with low score after enough plays dies. The population evolves by selection."
+}

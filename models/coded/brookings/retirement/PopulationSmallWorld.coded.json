@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "populationSmallWorld",
+  "label": "Retirement: Small World Population (coded)",
+  "description": "The retirement model with fixed lattice neighborhoods instead of random networks: each person imitates the people within two cells on the age-by-cohort lattice, whose ends join up."
+}

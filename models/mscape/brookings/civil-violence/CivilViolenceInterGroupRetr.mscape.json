@@ -3,7 +3,7 @@
   "id": "civilViolenceInterGroupRetr",
   "extends": "civilViolenceII",
   "label": "Civil Violence: Model II with Retaliation (CVModelInterGroupRetr)",
-  "description": "Epstein's model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers. Citizens also weigh the risk of retaliation by the other group.",
+  "description": "A model of inter-group violence: citizens of two groups, blue and green, multiply and die; active citizens attack members of the other group in view, and cops act as peacekeepers. Citizens also weigh the risk of retaliation by the other group.",
   "add": {
     "agents.citizen.acts.copsPerActive.description": "With retaliation the estimate is the cops in view plus half the citizens of the other group in view, over the active citizens in view plus one, in real numbers (the other estimate takes the whole number).",
     "agents.citizen.acts.beforeOthersInView": {

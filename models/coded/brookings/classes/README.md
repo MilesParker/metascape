@@ -1,8 +1,8 @@
 # Emergence of Classes
 
-Bargaining model of Axtell, Epstein and Young: agents divide a pie by demanding a low, medium or high share, and demand what would have paid best against their memory of past opponents. Conventions emerge and persist. Ported from Ascape 5.6.1 (`edu.brook.classes`), BSD licensed, copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others. This port is EPL-2.0.
+A bargaining model: agents divide a pie by demanding a low, medium or high share, and demand what would have paid best against their memory of past opponents. Conventions emerge and persist. Ported from Ascape 5.6.1 (`edu.brook.classes`).
 
-Citation: Axtell, R. L., Epstein, J. M., & Young, H. P. (2001). The emergence of classes in a multi-agent bargaining model. In S. N. Durlauf & H. P. Young (Eds.), Social Dynamics. MIT Press. (The legacy About text also names CSED Working Paper #9.) The Java version was implemented by Miles Parker from Robert Axtell's Pascal original.
+Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file.
 
 | legacy class          | new model or shared file                  | status                  |
 | --------------------- | ----------------------------------------- | ----------------------- |

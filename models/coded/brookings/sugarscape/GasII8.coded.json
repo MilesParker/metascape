@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "gasII8",
+  "label": "Sugarscape II-8: Pollution (coded)",
+  "description": "Harvesting and metabolism pollute the landscape, pollution diffuses, and agents value a cell by its sugar divided by one plus its pollution."
+}

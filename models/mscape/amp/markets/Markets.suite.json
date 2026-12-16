@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "amp-markets",
   "name": "Markets",
   "description": "Traders, firms and parcels of shares: a small ask-and-buy market in which firm prices follow the trades.",
@@ -8,8 +8,13 @@
   "license": "EPL-2.0",
   "tags": ["markets", "economics"],
   "provenance": {
-    "portedFrom": "Eclipse AMP, Markets.metaabm",
-    "copyright": "Copyright (c) Metascape LLC and others, made available under the Eclipse Public License",
+    "lineage": [
+      {
+        "platform": "Eclipse AMP",
+        "source": "Markets.metaabm",
+        "copyright": "Copyright (c) 2007-2009 Metascape, LLC"
+      }
+    ],
     "note": "The model carries no description, author or citation. A sale disconnects the seller, which removes all of the seller's links, as the generated code did."
   },
   "mview": "Markets.mview.json",

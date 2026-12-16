@@ -7,7 +7,7 @@ import {
   Agent,
   barsView,
   colors,
-  defineModel,
+  defineModelCode,
   int,
   real,
   Scape,
@@ -82,19 +82,7 @@ const parameters = {
 } as const;
 
 /** SIR.metaabm: the Kermack and McKendrick compartment model as stocks and flows. */
-export const sir = defineModel({
-  name: 'SIR (system dynamics)',
-  description:
-    'A stock-and-flow susceptible, infected and recovered model of an epidemic: the infection rate is susceptible times contact rate times infectivity times infected over population, and infected people recover at a rate of infected divided by illness duration. Stocks are integrated with explicit Euler steps of one period.',
-  provenance: {
-    authors: 'W. O. Kermack and A. G. McKendrick',
-    citation:
-      'Kermack, W. O., & McKendrick, A. G. (1927). A contribution to the mathematical theory of epidemics. Proceedings of the Royal Society A, 115(772), 700-721.',
-    portedFrom: 'Eclipse AMP, SIR.metaabm',
-    copyright:
-      'Copyright (c) Metascape LLC and others, made available under the Eclipse Public License',
-    note: 'The AMP model has no description or copyright statement; the authors and citation are those given for this port. The AMP agent count (SIR Agent Count, default 0) creates agents without rules and is not ported. The model is deterministic: the seed has no effect.',
-  },
+export const sir = defineModelCode({
   parameters,
   build(root) {
     const p = root.parameters;

@@ -1,44 +1,103 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-prisoners-dilemma",
   "name": "Demographic Prisoner's Dilemma",
-  "description": "Joshua Epstein's demographic Prisoner's Dilemma: fixed-strategy players move, play their neighbors, reproduce when rich and die when broke, and zones of cooperation emerge.",
+  "description": "The demographic Prisoner's Dilemma: fixed-strategy players move, play their neighbors, reproduce when rich and die when broke, and zones of cooperation emerge.",
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
   "tags": ["game theory", "demography"],
   "provenance": {
     "authors": "Joshua M. Epstein",
-    "citation": "Epstein, J. M. (1998). Zones of cooperation in demographic prisoner's dilemma. Complexity, 4(2), 36-48.",
-    "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.",
-    "note": "Implemented in Java by Miles Parker at the Brookings Institution from Epstein's C++ model. Written in mscape models from the coded ports, which are beside them."
+    "references": [
+      {
+        "citation": "Epstein, J. M. (1997). Zones of cooperation in demographic prisoner's dilemma. Santa Fe Institute Working Paper 97-12-094.",
+        "role": "earlierVersion",
+        "url": "https://ideas.repec.org/p/wop/safiwp/97-12-094.html"
+      },
+      {
+        "citation": "Epstein, J. M. (1998). Zones of cooperation in demographic prisoner's dilemma. Complexity, 4(2), 36-48.",
+        "role": "defines",
+        "doi": "10.1002/(SICI)1099-0526(199811/12)4:2<36::AID-CPLX9>3.0.CO;2-Z"
+      },
+      {
+        "citation": "Epstein, J. M. (2006). Generative Social Science: Studies in Agent-Based Computational Modeling, chapter 9. Princeton University Press.",
+        "role": "reprint",
+        "doi": "10.1515/9781400842872"
+      }
+    ],
+    "note": "Written in mscape models from the coded ports, which are beside them."
   },
   "mview": "DemographicPrisonersDilemma.mview.json",
   "models": [
     {
       "file": "PD2D.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.pd.PD2D"
+        "lineage": [
+          {
+            "platform": "C++",
+            "by": "Joshua M. Epstein"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.pd.PD2D",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
       }
     },
     {
       "file": "PD2DSmallWorld.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.pd.PD2DSmallWorld",
+        "lineage": [
+          {
+            "platform": "C++",
+            "by": "Joshua M. Epstein"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.pd.PD2DSmallWorld",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "The legacy small-world lattice is commented out, so the rules and lattice equal PD2D. Written in mscape models from the coded port, which is beside it."
       }
     },
     {
       "file": "PD2DCellular.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.pd.PD2DCellular",
+        "lineage": [
+          {
+            "platform": "C++",
+            "by": "Joshua M. Epstein"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.pd.PD2DCellular",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "Neighbors follow Array2DSmallWorld with its defaults: Moore radius 1, no random edges, edges that do not join up. Written in mscape models from the coded port, which is beside it."
       }
     },
     {
       "file": "PD2DDemo.mscape.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, edu.brook.pd.PD2DDemo",
+        "lineage": [
+          {
+            "platform": "C++",
+            "by": "Joshua M. Epstein"
+          },
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.pd.PD2DDemo",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
         "note": "The legacy class throws a ClassCastException when run (Player casts its root to PD2D); written as intended, on a 30 x 30 lattice, with fewer statistics. Written in mscape models from the coded port, which is beside it."
       },
       "mview": "PD2DDemo.mview.json"

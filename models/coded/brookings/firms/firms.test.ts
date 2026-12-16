@@ -15,7 +15,7 @@ const firms = (root: RootScape) => [...(root.findScape('firms') as Scape<Firm>)]
 describe('Emergence of Firms', () => {
   it('has the Brookings provenance', () => {
     expect(model.provenance?.authors).toBe('Robert L. Axtell');
-    expect(model.provenance?.portedFrom).toBe('Ascape 5.6.1, edu.brook.firms.Model1');
+    expect(model.provenance?.lineage?.at(-1)?.source).toBe('edu.brook.firms.Model1');
   });
 
   it('starts with one firm per employee', () => {

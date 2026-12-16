@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "gasII6",
+  "label": "Sugarscape II-6: Migration from a corner (coded)",
+  "description": "Agents with long vision start packed into a 20 by 20 corner of a landscape with flatter peaks and migrate across it in waves; the run stops after 50 periods."
+}

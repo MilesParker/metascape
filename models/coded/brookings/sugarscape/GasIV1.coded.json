@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "gasIV1",
+  "label": "Sugarscape IV-1: Sugar and spice, no trade (coded)",
+  "description": "Agents need sugar and spice, which grow back one unit per period on separate peaks, and die when they run out of either. There is no trade."
+}

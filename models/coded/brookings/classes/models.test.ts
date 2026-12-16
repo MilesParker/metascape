@@ -23,7 +23,7 @@ describe('Emergence of Classes', () => {
     expect(suite.models).toHaveLength(9);
     expect(new Set(suite.models.map((m) => m.name)).size).toBe(9);
     for (const m of suite.models) {
-      expect(m.provenance?.portedFrom).toContain('edu.brook.classes.');
+      expect(m.provenance?.lineage?.at(-1)?.source).toContain('edu.brook.classes.');
       expect(m.provenance?.authors).toContain('Axtell');
     }
   });

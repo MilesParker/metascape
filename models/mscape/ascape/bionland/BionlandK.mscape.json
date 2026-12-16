@@ -3,7 +3,7 @@
   "id": "bionlandK",
   "extends": "bionlandJ",
   "label": "Bionland: Step K",
-  "description": "Diffusion now has a diffusion constant and an evaporation rate. At the defaults (1 and 0) it is the same as Step J. (Ascape org.ascape.examples.bionland.Model_K. Step K: replaces plain diffusion with parameterized diffusion (diffusion constant, evaporation rate); the ball images return in the view. Authors and citation are not stated in the sources.)",
+  "description": "Diffusion now has a diffusion constant and an evaporation rate. At the defaults (1 and 0) it is the same as Step J. Step K: replaces plain diffusion with parameterized diffusion (diffusion constant, evaporation rate); the ball images return in the view.",
   "add": {
     "attributes.diffusionConstant": {
       "type": "real",

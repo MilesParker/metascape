@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "step5",
+  "label": "Coordination Game: Step 5 (coded)",
+  "description": "Players play their lattice neighbors but imitate four randomly chosen friends anywhere on the lattice, so that conventions spread through a social network instead of through space."
+}

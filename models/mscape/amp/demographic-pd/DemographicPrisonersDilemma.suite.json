@@ -1,17 +1,38 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "amp-demographic-pd",
   "name": "Demographic Prisoner's Dilemma (AMP)",
-  "description": "Epstein's spatial Prisoner's Dilemma with births and deaths: strategies spread by reproduction, not imitation.",
+  "description": "A spatial Prisoner's Dilemma with births and deaths: strategies spread by reproduction, not imitation.",
   "organization": "Eclipse AMP",
   "collection": "Eclipse AMP example models",
   "license": "EPL-2.0",
   "tags": ["game theory", "demography"],
   "provenance": {
     "authors": "Joshua M. Epstein",
-    "citation": "Epstein, J. M. (1998). Zones of cooperation in demographic prisoner's dilemma. Complexity, 4(2), 36-48.",
-    "portedFrom": "Eclipse AMP, DemographicPrisoner_sDilemma.metaabm",
-    "copyright": "Copyright (c) Metascape LLC and others, made available under the Eclipse Public License",
+    "references": [
+      {
+        "citation": "Epstein, J. M. (1997). Zones of cooperation in demographic prisoner's dilemma. Santa Fe Institute Working Paper 97-12-094.",
+        "role": "earlierVersion",
+        "url": "https://ideas.repec.org/p/wop/safiwp/97-12-094.html"
+      },
+      {
+        "citation": "Epstein, J. M. (1998). Zones of cooperation in demographic prisoner's dilemma. Complexity, 4(2), 36-48.",
+        "role": "defines",
+        "doi": "10.1002/(SICI)1099-0526(199811/12)4:2<36::AID-CPLX9>3.0.CO;2-Z"
+      },
+      {
+        "citation": "Epstein, J. M. (2006). Generative Social Science: Studies in Agent-Based Computational Modeling, chapter 9. Princeton University Press.",
+        "role": "reprint",
+        "doi": "10.1515/9781400842872"
+      }
+    ],
+    "lineage": [
+      {
+        "platform": "Eclipse AMP",
+        "source": "DemographicPrisoner_sDilemma.metaabm",
+        "copyright": "Copyright (c) 2007-2009 Metascape, LLC"
+      }
+    ],
     "note": "The model file's acts are what runs; the paper's variants (such as a different neighbourhood or move rule) are not part of this file."
   },
   "mview": "DemographicPrisonersDilemma.mview.json",

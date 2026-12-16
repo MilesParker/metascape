@@ -101,7 +101,7 @@ around the metamodel: none is an x/y pair, a hand-made wrap or a heading worked 
 - **Style:** `paint` → `shapeArrow` → `colorHue(heading)` → `graphicFill`.
 - **Polarization chart:** `magnitude` of the `mean` over the boids of `along(heading, 1)`.
 
-The model no longer follows the coded model's run (`models/coded/metascape/boids`): its rules are Reynolds',
+The model no longer follows the coded model's run (that first draft has since been removed): its rules are Reynolds',
 said plainly, and its test checks what the rules do (the turn and speed limits, moving along the heading, and
 that the boids flock), not that it matches the coded model.
 

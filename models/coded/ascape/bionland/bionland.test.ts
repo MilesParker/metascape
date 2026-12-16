@@ -14,6 +14,7 @@ import { describe, expect, it } from 'vitest';
 import { suiteLoaders } from '../../../catalog/suites';
 import { cellAway, cellToward, nearestMatch } from './lattice-space';
 import { BionTile } from './lattice-model';
+import * as steps from './steps';
 import { stepConfigs } from './steps';
 import { GraphNode, nearestNode, nodeAway, nodeToward, pathLength } from './graph';
 
@@ -57,8 +58,8 @@ describe('every Bionland model', () => {
     const names = suite.models.map((m) => m.name);
     expect(new Set(names).size).toBe(names.length);
     for (const model of suite.models) {
-      expect(model.provenance?.portedFrom).toMatch(
-        /^Ascape 5\.6\.1, org\.ascape\.examples\.bionland\./,
+      expect(model.provenance?.lineage?.at(-1)?.source).toMatch(
+        /^org\.ascape\.examples\.bionland\./,
       );
       expect(model.description?.length).toBeGreaterThan(20);
     }
@@ -104,12 +105,24 @@ describe('initial conditions', () => {
   });
 });
 
+/** The model of each step configuration, by its key. */
+const MODELS = {
+  e: steps.stepE,
+  g: steps.stepG,
+  h: steps.stepH,
+  i: steps.stepI,
+  j: steps.stepJ,
+  k: steps.stepK,
+  l: steps.stepL,
+  m: steps.stepM,
+  p: steps.stepP,
+  full: steps.fullModel,
+};
+
 describe('energy', () => {
   it('keeps tile energy between 0 and 1', () => {
     for (const key of ['e', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'p', 'full'] as const) {
-      const model = suite.models.find(
-        (m) => m.name === `${stepConfigs[key].name} (coded)`,
-      ) as Model;
+      const model = suite.models.find((m) => m.build === MODELS[key].build) as Model;
       const root = run(model, 5, 60);
       for (const tile of grid(root, stepConfigs[key].territoryName).members) {
         for (const e of tile.energy) {

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "stepR",
+  "label": "Bionland: Step R (coded)",
+  "description": "Fifteen bions of three species chase and flee each other across a random directed graph of 50 nodes, whose links are occasionally rebuilt."
+}

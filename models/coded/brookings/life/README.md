@@ -1,8 +1,7 @@
 # Conway's Life (Brookings, from Ascape)
 
 Ported from Ascape 5.6.1, package `edu.brook.life`. John Conway's cellular automaton in three forms.
-Authors of the model: John H. Conway. Citation: Gardner, M. (1970). Mathematical Games: The fantastic combinations of John Conway's new solitaire game "life". Scientific American, 223(4), 120-123.
-Legacy code: Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others (BSD licence). This port: EPL-2.0.
+Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file.
 
 | legacy class           | new model or shared file                   | status                  |
 | ---------------------- | ------------------------------------------ | ----------------------- |

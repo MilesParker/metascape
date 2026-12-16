@@ -12,7 +12,7 @@ const carsOf = (root: RootScape): readonly Car[] => root.findScape<Car>('Cars').
 
 describe('Traffic Model (Ascape)', () => {
   it('is registered in its suite', () => {
-    expect(suite.models).toEqual([trafficModel]);
+    expect(suite.models.map((m) => m.build)).toEqual([trafficModel.build]);
     expect(suite.id).toBe('ascape-traffic');
   });
 

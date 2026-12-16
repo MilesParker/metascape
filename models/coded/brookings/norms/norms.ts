@@ -10,7 +10,7 @@ import {
   barsView,
   bool,
   colors,
-  defineModel,
+  defineModelCode,
   gradient,
   gridView,
   HostCell,
@@ -108,19 +108,7 @@ function averageStrategy(cells: readonly NormCell[]): number {
 }
 
 /** "Learning to be thoughtless": agents on a ring adapt both their norm and their sampling radius. */
-export const norms = defineModel({
-  name: 'Norms (coded)',
-  description:
-    'A ring of agents, each holding a binary norm (such as driving on the left or the right) and a sampling radius. Agents adopt the majority norm within their radius and adjust the radius incrementally, so that the radius evolves with the stability of the norm.',
-  provenance: {
-    authors: 'Joshua M. Epstein',
-    citation:
-      'Epstein, J. M. (2001). Learning to be thoughtless: Social norms and individual computation. Computational Economics, 18(1), 9-24.',
-    portedFrom: 'Ascape 5.6.1, edu.brook.norms.Norms',
-    copyright:
-      'Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.',
-    note: 'Implemented in Java by Miles Parker from a C++ model by Joshua M. Epstein. The initial lock-in case of Figure 1 is the parameter lockIn.',
-  },
+export const norms = defineModelCode({
   parameters: {
     ambientNoise: real(0.03, {
       min: 0,

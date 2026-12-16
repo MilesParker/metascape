@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "dataRunN",
+  "label": "Bionland: Data Run N (coded)",
+  "description": "Step M on a 10 x 10 lattice, set to stop after 2000 periods as the legacy data-collecting launcher did."
+}

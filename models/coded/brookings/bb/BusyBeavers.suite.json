@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-bb-coded",
   "name": "Busy Beavers (bb) (coded)",
   "description": "Beavers search for small Turing machines that write the most ones, using a fixed rule, random rules or genetic algorithms.",
@@ -7,8 +7,26 @@
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
   "tags": ["computation"],
+  "provenance": {
+    "references": [
+      {
+        "citation": "Radó, T. (1962). On non-computable functions. Bell System Technical Journal, 41(3), 877-884.",
+        "role": "background",
+        "doi": "10.1002/j.1538-7305.1962.tb00480.x"
+      }
+    ],
+    "lineage": [
+      {
+        "platform": "Ascape 5.6.1",
+        "source": "edu.brook.bb.Bb",
+        "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+      }
+    ],
+    "note": "The busy beaver problem is Radó's; the legacy sources name no author of the Java model. The lattice that the legacy model creates (30 by 30, von Neumann) is not used by the beavers and is omitted. The beaver that prints its best machine to the console does not do so here."
+  },
   "models": [
     {
+      "file": "BusyBeavers.coded.json",
       "module": "bb-model.ts#busyBeavers"
     }
   ]

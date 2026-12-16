@@ -6,14 +6,8 @@ Metascape model, built from shared code that mirrors the legacy class hierarchy
 (`GAS_Base` → `GAS_II_1` → `GAS_II_2` → …, `GAS_SexBase`, `GAS_SpiceBase`, the
 cell and agent hierarchies and the rule classes).
 
-- Model: Joshua M. Epstein and Robert Axtell.
-- Citation: Epstein, J. M., & Axtell, R. (1996). _Growing Artificial Societies:
-  Social Science from the Bottom Up._ Brookings Institution Press and MIT Press.
-- Legacy implementation: chapters II and III by Miles Parker, chapter IV by Alan
-  Lockard (per the `About*.html` files), The Brookings Institution.
-  Copyright 1998-2007 The Brookings Institution, with revisions by Metascape
-  LLC, and others; BSD license (`LICENSES/brookings-models-license.txt`). Every
-  legacy file carries that header; none has another notice.
+- Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file. The credit to Alan Lockard is where the legacy javadoc names him as author:
+  `SpiceAgent`, `TradeT` to `TradeT4`, `Exchange`, `Exchange2`, `NegotiatingAgent` and `CommodityStock`.
 - `ascape-space.ts` reproduces bits of Ascape framework behaviour (`org.ascape.*`,
   `LICENSES/ascape-license.txt`) that the models depend on.
 

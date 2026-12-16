@@ -5,17 +5,10 @@ example models `StupidModel1.metaabm`, `StupidModel2.metaabm`, `StupidModel3.met
 `StupidModel5.metaabm` (there is no step 4 in AMP). Bugs live on a 100 x 100 periodic Moore grid of
 habitat cells.
 
-- Authors: Steven F. Railsback, Steven L. Lytinen and Volker Grimm.
-- Citation: Railsback, S. F., Lytinen, S. L., & Grimm, V. (2005). StupidModel and extensions: A template
-  and teaching tool for agent-based modeling platforms.
-- Licence: EPL-2.0 (the AMP sources are EPL licensed).
-- Copyright: none of the four `.metaabm` files carries a `description` or a copyright statement, so the
-  fallback "Copyright (c) Metascape LLC and others, made available under the Eclipse Public License" is
-  used.
+Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file.
 
-The citation was given with the original port. The AMP sources do not state any author or publication;
-the only descriptive text is the rule description in StupidModel1 ("Move to a neighboring space. (In this
-version we also have to manually notify the bug's broker. :( )"). It does not contradict the citation:
+The AMP sources state no author or publication; the only descriptive text is the rule description in StupidModel1 ("Move to a neighboring space. (In this
+version we also have to manually notify the bug's broker. :( )"). It agrees with the publication:
 the model names and the step structure (random movement, growth, food, consumption) match.
 
 ## Where the models come from

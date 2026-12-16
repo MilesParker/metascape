@@ -35,8 +35,8 @@ describe('Civil Violence Model II, written in mscape models', () => {
       legitimacy: 0.8,
     });
     for (const model of [modelII, interGroup, retaliation]) {
-      expect(model.provenance?.portedFrom).toMatch(/^Ascape 5\.6\.1, edu\.brook\.cv\./);
-      expect(model.provenance?.citation).toMatch(/^Epstein/);
+      expect(model.provenance?.lineage?.at(-1)?.source).toMatch(/^edu\.brook\.cv\./);
+      expect(model.provenance?.references?.[0]?.citation).toMatch(/^Epstein/);
     }
     // It is an overlay of Model I, and the retaliation model an overlay of it.
     const flat = (m: Model) => mscapeSourceOf(m)!.model;

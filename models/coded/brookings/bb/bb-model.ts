@@ -7,7 +7,7 @@
 import {
   colors,
   type Color,
-  defineModel,
+  defineModelCode,
   int,
   rgb,
   Scape,
@@ -30,18 +30,7 @@ const MEASURES: readonly { name: string; type: BeaverType; max: boolean; color: 
  * The busy-beaver search: beavers search for rule tables of small Turing
  * machines that halt having written as many 1s as possible on a blank tape.
  */
-export const busyBeavers = defineModel({
-  name: 'Busy Beavers: Bb (coded)',
-  description:
-    'Agents ("beavers") search for the small Turing machine that halts after writing the most ones ' +
-    'on a blank tape. One beaver uses a fixed rule, and the others try random rules or evolve ' +
-    'rule tables with a genetic algorithm, either whole tables or one state at a time.',
-  provenance: {
-    portedFrom: 'Ascape 5.6.1, edu.brook.bb.Bb',
-    copyright:
-      'Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.',
-    note: 'The legacy sources name no authors, citation or description. The lattice that the legacy model creates (30 by 30, von Neumann) is not used by the beavers and is omitted. The beaver that prints its best machine to the console does not do so here.',
-  },
+export const busyBeavers = defineModelCode({
   parameters: {
     numberOfAgents: int(16, {
       min: 1,

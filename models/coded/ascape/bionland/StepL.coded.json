@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "stepL",
+  "label": "Bionland: Step L (coded)",
+  "description": "The lattice now has a von Neumann neighborhood (four neighbors) instead of Moore (eight), which changes walking, diffusion and how far bions can follow energy."
+}

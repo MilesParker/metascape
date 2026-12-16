@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "ascape-bionland",
   "name": "Bionland",
   "description": "A step-by-step Ascape tutorial: a lattice with randomly placed bions gains movement, three species that chase one another, energy, reproduction, diffusion, statistics and other spaces, up to the full model. Steps A to M, P, Q (a continuous space), R and S (graphs) and the full model are here as mscape models.",
@@ -9,15 +9,22 @@
   "tags": ["tutorial", "ecology"],
   "path": "tutorial",
   "provenance": {
-    "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors.",
-    "note": "Authors and citation are not stated in the sources. Written as mscape models from the coded ports, which are beside them."
+    "authors": "Miles T. Parker",
+    "note": "Written as mscape models from the coded ports, which are beside them."
   },
   "models": [
     {
       "file": "BionlandA.mscape.json",
       "mview": "BionlandA.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_A",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_A",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Step A: the lattice and 100 randomly placed bions. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -25,7 +32,14 @@
       "file": "BionlandB.mscape.json",
       "mview": "BionlandB.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_B",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_B",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Step B: adds the random walk rule and light gray tiles. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -33,7 +47,14 @@
       "file": "BionlandC.mscape.json",
       "mview": "BionlandC.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_C",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_C",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Step C: replaces the single population with three coloured species sized by an initial population density (28%). Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -41,7 +62,14 @@
       "file": "BionlandD.mscape.json",
       "mview": "BionlandD.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_D",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_D",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Step D: adds vision (minimum and maximum) and the \"move away from the nearest\" rules, selected as a cycle. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -49,7 +77,14 @@
       "file": "BionlandE.mscape.json",
       "mview": "BionlandE.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_E",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_E",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Step E: adds tile energies, the leave-energy rule, consume-energy rules and the leakage and consumption parameters. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -57,7 +92,14 @@
       "file": "BionlandF.mscape.json",
       "mview": "BionlandF.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_F",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_F",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Step F: only the overhead view changes, to ball images drawn in 15-pixel cells. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -65,7 +107,14 @@
       "file": "BionlandG.mscape.json",
       "mview": "BionlandG.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_G",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_G",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Step G: adds stored energy, the fissioning and death rules and the initial stored energy parameter. Vision is fixed at 8 regardless of the range. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -73,7 +122,14 @@
       "file": "BionlandH.mscape.json",
       "mview": "BionlandH.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_H",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_H",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Step H: adds the \"move toward/away from maximum energy\" rules (which replace the move-away rules in use) and the bion energy gain parameter. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -81,7 +137,14 @@
       "file": "BionlandI.mscape.json",
       "mview": "BionlandI.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_I",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_I",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Step I: adds a stored-energy statistic for each species and the chart of their averages. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -89,7 +152,14 @@
       "file": "BionlandJ.mscape.json",
       "mview": "BionlandJ.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_J",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_J",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Step J: adds plain diffusion (each tile becomes the mean of its neighbors) of all three energies; the chart switches to bion counts; the ball images are commented out. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -97,7 +167,14 @@
       "file": "BionlandK.mscape.json",
       "mview": "BionlandK.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_K",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_K",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Step K: replaces plain diffusion with parameterized diffusion (diffusion constant, evaporation rate); the ball images return in the view. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -105,7 +182,14 @@
       "file": "BionlandL.mscape.json",
       "mview": "BionlandL.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_L",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_L",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Step L: switches the lattice to von Neumann and adds slider controls (not ported). Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -114,7 +198,14 @@
       "mview": "BionlandM.mview.json",
       "runSpecs": ["params/dataRunN.run.json", "params/dataRunO.run.json"],
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_M",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_M",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Step M: returns to Moore and replaces the view with a custom draw (energy rings); the legacy chart is commented out. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -122,7 +213,14 @@
       "file": "BionlandP.mscape.json",
       "mview": "BionlandP.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_P",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_P",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Step P: replaces the 2D lattice by a 1D ring (190 sites), lowers the density to 10% and colours tiles by the raw energies. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -130,7 +228,14 @@
       "file": "BionlandQ.mscape.json",
       "mview": "BionlandQ.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_Q",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_Q",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Step Q: moves the species chase of Step D, movement only, into a periodic continuous space. Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -138,7 +243,14 @@
       "file": "BionlandR.mscape.json",
       "mview": "BionlandR.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_R",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_R",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Step R: moves the movement rules of Step D onto a random graph (a node links to each other node with some probability). Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -146,7 +258,14 @@
       "file": "BionlandS.mscape.json",
       "mview": "BionlandS.mview.json",
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model_S",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model_S",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Step S: replaces the random graph of Step R by a small-world graph (ring plus random edge ratio). Written as an mscape model from the coded port; see the coded suite beside it."
       }
     },
@@ -155,7 +274,14 @@
       "mview": "BionlandFull.mview.json",
       "runSpecs": ["params/dataRunFull.run.json"],
       "provenance": {
-        "portedFrom": "Ascape 5.6.1, org.ascape.examples.bionland.Model",
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.bionland.Model",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ],
         "note": "Full model: no random walk, each species eats only its prey, random vision, a fission energy parameter, the energy gain scales what is left behind, and a different rule order (death, fission, leave). Written as an mscape model from the coded port; see the coded suite beside it."
       }
     }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-life-coded",
   "name": "Conway's Life (coded)",
   "description": "John Conway's cellular automaton in three Ascape forms: the full model, a small-world neighborhood variant and a condensed version.",
@@ -7,15 +7,61 @@
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
   "tags": ["cellular automata"],
+  "provenance": {
+    "authors": "John H. Conway",
+    "references": [
+      {
+        "citation": "Gardner, M. (1970). Mathematical Games: The fantastic combinations of John Conway's new solitaire game \"life\". Scientific American, 223(4), 120-123.",
+        "role": "defines",
+        "doi": "10.1038/scientificamerican1070-120"
+      }
+    ]
+  },
   "models": [
     {
-      "module": "life-models.ts#smallConwayLife"
+      "file": "SmallConwayLife.coded.json",
+      "module": "life-models.ts#smallConwayLife",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.life.SmallConwayLife",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "Legacy quirk kept: nextAlive is only written when a cell changes state and starts false, so in the first step every initially live cell dies, whatever its neighbors. From the second step the rule is the standard one."
+      }
     },
     {
-      "module": "life-models.ts#conwayLife"
+      "file": "ConwayLife.coded.json",
+      "module": "life-models.ts#conwayLife",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.life.ConwayLife",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The count of live cells is added for the chart (the legacy collector is commented out)."
+      }
     },
     {
-      "module": "life-models.ts#conwayLifeSmallWorld"
+      "file": "ConwayLifeSmallWorld.coded.json",
+      "module": "life-models.ts#conwayLifeSmallWorld",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.life.ConwayLifeSmallWorld",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "Array2DSmallWorld is created without a geometry, so it is not periodic: cells beyond the edge do not exist. Its radius (1) and randomEdgeRatio (0) are space properties that the legacy model does not expose; they are offered here as parameters with the legacy defaults."
+      }
     }
   ]
 }

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "stepH",
+  "label": "Bionland: Step H (coded)",
+  "description": "Bions now follow gradients of tile energy: toward the energy of the species they eat and away from the energy of the species that eats them. An energy gain parameter sets what energy is worth."
+}

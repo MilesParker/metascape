@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "stepS",
+  "label": "Bionland: Step S (coded)",
+  "description": "The species chase of Step R on a small-world graph: a ring of two-way links with a few random extra links."
+}

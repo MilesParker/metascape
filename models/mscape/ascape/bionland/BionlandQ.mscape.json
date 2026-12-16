@@ -2,7 +2,7 @@
   "schemaVersion": 4,
   "id": "bionlandQ",
   "label": "Bionland: Step Q",
-  "description": "Red, orange and blue bions chase and flee each other across a continuous 600 x 600 space: each moves toward its nearest prey and away from its nearest predator within its vision, at its own speed. (Ascape org.ascape.examples.bionland.Model_Q. Step Q: moves the species chase of Step D, movement only, into a periodic continuous space. Authors and citation are not stated in the sources.)",
+  "description": "Red, orange and blue bions chase and flee each other across a continuous 600 x 600 space: each moves toward its nearest prey and away from its nearest predator within its vision, at its own speed. Step Q: moves the species chase of Step D, movement only, into a periodic continuous space.",
   "language": "typescript",
   "attributes": {
     "initialPopulationSize": {

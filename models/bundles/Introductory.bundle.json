@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "introductory",
+  "name": "Introductory",
+  "description": "Models to start with.",
+  "models": [
+    { "suite": "brookings-life", "model": "Conway's Life: ConwayLife" },
+    { "suite": "metascape-boids", "model": "Boids" },
+    { "suite": "metascape-schelling", "model": "Schelling segregation" },
+    { "suite": "metascape-epidemic", "model": "Epidemic (SIR on a small-world network)" },
+    { "suite": "metascape-wolf-sheep", "model": "Wolf Sheep Predation" },
+    { "suite": "brookings-sugarscape", "model": "Sugarscape II-3: Carrying capacity" }
+  ]
+}

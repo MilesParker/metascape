@@ -1,82 +1,354 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-sugarscape-coded",
   "name": "Sugarscape (coded)",
-  "description": "Epstein and Axtell's Sugarscape as implemented in Ascape, following the chapters of Growing Artificial Societies: foraging, growback, seasons and pollution (II), sex, inheritance and culture (III), and spice and trade (IV).",
+  "description": "Sugarscape as Ascape has it, following the chapters of Growing Artificial Societies: foraging, growback, seasons and pollution (II), sex, inheritance and culture (III), and spice and trade (IV).",
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
   "tags": ["resources", "economics", "demography"],
   "path": "book",
+  "provenance": {
+    "authors": "Joshua M. Epstein and Robert Axtell",
+    "references": [
+      {
+        "citation": "Epstein, J. M., & Axtell, R. (1996). Growing Artificial Societies: Social Science from the Bottom Up. Brookings Institution Press and MIT Press.",
+        "role": "defines"
+      }
+    ]
+  },
   "models": [
     {
-      "module": "chapter-2.ts#gasII1"
+      "file": "GasII1.coded.json",
+      "module": "chapter-2.ts#gasII1",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_II_1",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "chapter-2.ts#gasII2"
+      "file": "GasII2.coded.json",
+      "module": "chapter-2.ts#gasII2",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_II_2",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "chapter-2.ts#gasII3"
+      "file": "GasII3.coded.json",
+      "module": "chapter-2.ts#gasII3",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_II_3",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "Same rules as GAS_II_2; the legacy class only adds the population chart."
+      }
     },
     {
-      "module": "chapter-3.ts#gasII4"
+      "file": "GasII4.coded.json",
+      "module": "chapter-3.ts#gasII4",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_II_4",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "GAS_II_4 extends GAS_III_2, so reproduction and old age are part of it, as in the legacy code."
+      }
     },
     {
-      "module": "chapter-2.ts#gasII5"
+      "file": "GasII5.coded.json",
+      "module": "chapter-2.ts#gasII5",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_II_5",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "chapter-2.ts#gasII6"
+      "file": "GasII6.coded.json",
+      "module": "chapter-2.ts#gasII6",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_II_6",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "Starts with 400 agents (GAS_Base.scapeSetup overrides the 350 set in createScape)."
+      }
     },
     {
-      "module": "chapter-2.ts#gasII7"
+      "file": "GasII7.coded.json",
+      "module": "chapter-2.ts#gasII7",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_II_7",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "chapter-2.ts#gasII8"
+      "file": "GasII8.coded.json",
+      "module": "chapter-2.ts#gasII8",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_II_8",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "Starts with 400 agents (GAS_Base.scapeSetup overrides the 300 set in createScape)."
+      }
     },
     {
-      "module": "chapter-2.ts#spiceII1"
+      "file": "SpiceII1.coded.json",
+      "module": "chapter-2.ts#spiceII1",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.Spice_II_1",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "Agents die only when out of sugar (the legacy class uses DEATH_STARVATION_RULE)."
+      }
     },
     {
-      "module": "chapter-2.ts#spiceII2"
+      "file": "SpiceII2.coded.json",
+      "module": "chapter-2.ts#spiceII2",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.Spice_II_2",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "Kept legacy behaviour: only SUGAR_GROW_BACK_1_RULE is installed, so spice never regrows."
+      }
     },
     {
-      "module": "chapter-3.ts#gasIII2"
+      "file": "GasIII2.coded.json",
+      "module": "chapter-3.ts#gasIII2",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_III_2",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "chapter-3.ts#gasIII3"
+      "file": "GasIII3.coded.json",
+      "module": "chapter-3.ts#gasIII3",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_III_3",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "chapter-3.ts#gasIII6"
+      "file": "GasIII6.coded.json",
+      "module": "chapter-3.ts#gasIII6",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.sugarscape.GAS_III_6",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "Starts with 400 agents (GAS_Base.scapeSetup overrides the 300 set in createScape). Agents do not die of old age."
+      }
     },
     {
-      "module": "chapter-4.ts#gasIV1"
+      "file": "GasIV1.coded.json",
+      "module": "chapter-4.ts#gasIV1",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_1",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "chapter-4.ts#gasIVa"
+      "file": "GasIVa.coded.json",
+      "module": "chapter-4.ts#gasIVa",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_a",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "chapter-4.ts#gasIVb"
+      "file": "GasIVb.coded.json",
+      "module": "chapter-4.ts#gasIVb",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_b",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "chapter-4.ts#gasIVc"
+      "file": "GasIVc.coded.json",
+      "module": "chapter-4.ts#gasIVc",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_c",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "With exactly one neighbor the legacy TradeT3 throws a ClassCastException; this port trades with that neighbor."
+      }
     },
     {
-      "module": "chapter-4.ts#gasIVd"
+      "file": "GasIVd.coded.json",
+      "module": "chapter-4.ts#gasIVd",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_d",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "As in the legacy class, no growback rule is installed, so the landscape is eaten out."
+      }
     },
     {
-      "module": "chapter-4.ts#gasIVe"
+      "file": "GasIVe.coded.json",
+      "module": "chapter-4.ts#gasIVe",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_e",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "chapter-4.ts#gasIVf"
+      "file": "GasIVf.coded.json",
+      "module": "chapter-4.ts#gasIVf",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_f",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "chapter-4.ts#gasIVg"
+      "file": "GasIVg.coded.json",
+      "module": "chapter-4.ts#gasIVg",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_g",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "chapter-4.ts#gasIVh"
+      "file": "GasIVh.coded.json",
+      "module": "chapter-4.ts#gasIVh",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_h",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "With exactly one neighbor the legacy TradeT3 throws a ClassCastException; this port trades with that neighbor."
+      }
     },
     {
-      "module": "chapter-4.ts#gasIVi"
+      "file": "GasIVi.coded.json",
+      "module": "chapter-4.ts#gasIVi",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker and Alan Lockard",
+            "source": "edu.brook.sugarscape.GAS_IV_i",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     }
   ]
 }

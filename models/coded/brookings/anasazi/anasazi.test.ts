@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { experimentRuns, type Model, RootScape } from '@metascape/engine';
+import { experimentRuns, type ModelCode, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import {
   HouseholdAggregate,
@@ -19,15 +19,15 @@ const series = (root: RootScape, id: string): number[] => [...root.data.values(i
 
 describe('suite', () => {
   it('lists the four runnable legacy models with provenance', () => {
-    expect(suite.models.map((m) => m.name)).toEqual([
-      lhv.name,
-      lhvGreedy.name,
-      lhvDisaggregate.name,
-      lhvClan.name,
+    expect(suite.models.map((m) => m.build)).toEqual([
+      lhv.build,
+      lhvGreedy.build,
+      lhvDisaggregate.build,
+      lhvClan.build,
     ]);
     for (const model of suite.models) {
-      expect(model.provenance?.portedFrom).toMatch(/^Ascape 5\.6\.1, edu\.brook\.aa\.LHV/);
-      expect(model.provenance?.citation).toContain('PNAS');
+      expect(model.provenance?.lineage?.at(-1)?.source).toMatch(/^edu\.brook\.aa\.LHV/);
+      expect(model.provenance?.references?.[0]?.citation).toContain('Anasazi culture change');
     }
   });
   it('uses the full Ascape rank table', () => {
@@ -35,7 +35,7 @@ describe('suite', () => {
   });
 });
 
-describe.each(suite.models.map((m) => [m.name, m] as const))('%s', (_name, model: Model) => {
+describe.each(suite.models.map((m) => [m.name, m] as const))('%s', (_name, model: ModelCode) => {
   it('builds and runs 20 years', () => {
     const root = new RootScape(model, { seed: 7 });
     expect(root.run(20)).toBe(20);
@@ -46,7 +46,7 @@ describe.each(suite.models.map((m) => [m.name, m] as const))('%s', (_name, model
 
 describe('determinism', () => {
   it('repeats a run for the same seed and differs for another', () => {
-    const run = (seed: number, model: Model = lhv) => {
+    const run = (seed: number, model: ModelCode = lhv) => {
       const root = new RootScape(model, { seed });
       root.run(80);
       return series(root, 'households');

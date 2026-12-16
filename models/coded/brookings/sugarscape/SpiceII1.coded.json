@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "spiceII1",
+  "label": "Sugarscape Spice II-1: Sugar and spice, immediate growback (coded)",
+  "description": "A landscape with two sugar peaks and two spice peaks that grow back at once; agents need both goods and move to the cell that would most improve their welfare."
+}

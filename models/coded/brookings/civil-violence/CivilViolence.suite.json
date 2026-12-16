@@ -1,54 +1,229 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "brookings-civil-violence-coded",
   "name": "Civil Violence (coded)",
-  "description": "Joshua Epstein's civil violence models: rebellion against a central authority (Model I) and violence between two groups with cops as peacekeepers (Model II), with the runs of the paper.",
+  "description": "The civil violence models of Joshua M. Epstein, John D. Steinbruner and Miles T. Parker: rebellion against a central authority (Model I) and violence between two groups with cops as peacekeepers (Model II), with the runs of the paper.",
   "organization": "Brookings Institution",
   "collection": "Brookings Institution models (from Ascape)",
   "license": "EPL-2.0 AND BSD-3-Clause",
   "tags": ["conflict"],
+  "provenance": {
+    "authors": "Joshua M. Epstein, John D. Steinbruner and Miles T. Parker",
+    "references": [
+      {
+        "citation": "Epstein, J. M., Steinbruner, J. D., & Parker, M. T. (2001). Modeling civil violence: An agent-based computational approach. Center on Social and Economic Dynamics Working Paper No. 20, The Brookings Institution.",
+        "role": "defines",
+        "url": "https://www.brookings.edu/wp-content/uploads/2016/06/cviolence.pdf"
+      },
+      {
+        "citation": "Epstein, J. M. (2002). Modeling civil violence: An agent-based computational approach. PNAS, 99(suppl. 3), 7243-7250.",
+        "role": "defines",
+        "doi": "10.1073/pnas.092080199"
+      },
+      {
+        "citation": "Epstein, J. M. (2006). Generative Social Science: Studies in Agent-Based Computational Modeling, chapter 11. Princeton University Press.",
+        "role": "reprint",
+        "doi": "10.1515/9781400842872"
+      }
+    ]
+  },
   "models": [
     {
-      "module": "model-i.ts#cvModel"
+      "file": "CvModel.coded.json",
+      "module": "model-i.ts#cvModel",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.CVModel",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "model-i.ts#cvModelI"
+      "file": "CvModelI.coded.json",
+      "module": "model-i.ts#cvModelI",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.paper.CVModelI",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "model-i.ts#cvModelIRun1"
+      "file": "CvModelIRun1.coded.json",
+      "module": "model-i.ts#cvModelIRun1",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.paper.CVModelIRun1",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "model-i.ts#cvModelIRun2"
+      "file": "CvModelIRun2.coded.json",
+      "module": "model-i.ts#cvModelIRun2",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.paper.CVModelIRun2",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "model-i.ts#cvModelIRun3and4and5"
+      "file": "CvModelIRun3and4and5.coded.json",
+      "module": "model-i.ts#cvModelIRun3and4and5",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.paper.CVModelIRun3and4and5",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "model-i.ts#cvModelIRun3"
+      "file": "CvModelIRun3.coded.json",
+      "module": "model-i.ts#cvModelIRun3",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.paper.CVModelIRun3",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "model-i.ts#cvModelIRun4"
+      "file": "CvModelIRun4.coded.json",
+      "module": "model-i.ts#cvModelIRun4",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.paper.CVModelIRun4",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "model-i.ts#cvModelIRun5"
+      "file": "CvModelIRun5.coded.json",
+      "module": "model-i.ts#cvModelIRun5",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.paper.CVModelIRun5",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "model-ii.ts#cvModelInterGroup"
+      "file": "CvModelInterGroup.coded.json",
+      "module": "model-ii.ts#cvModelInterGroup",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.CVModelInterGroup",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "model-ii.ts#cvModelInterGroupRetr"
+      "file": "CvModelInterGroupRetr.coded.json",
+      "module": "model-ii.ts#cvModelInterGroupRetr",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.CVModelInterGroupRetr",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ],
+        "note": "The legacy class throws on construction (it selects a rule that was never added); this port runs the intended behaviour: the retaliation decision rule in place of the ordinary one."
+      }
     },
     {
-      "module": "model-ii.ts#cvModelII"
+      "file": "CvModelII.coded.json",
+      "module": "model-ii.ts#cvModelII",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.paper.CVModelII",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "model-ii.ts#cvModelIIRun1"
+      "file": "CvModelIIRun1.coded.json",
+      "module": "model-ii.ts#cvModelIIRun1",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.paper.CVModelIIRun1",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "model-ii.ts#cvModelIIRun2and3"
+      "file": "CvModelIIRun2and3.coded.json",
+      "module": "model-ii.ts#cvModelIIRun2and3",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.paper.CVModelIIRun2and3",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     },
     {
-      "module": "model-ii.ts#cvModelIIRun4aandb"
+      "file": "CvModelIIRun4aandb.coded.json",
+      "module": "model-ii.ts#cvModelIIRun4aandb",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "edu.brook.cv.paper.CVModelIIRun4aandb",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others."
+          }
+        ]
+      }
     }
   ]
 }

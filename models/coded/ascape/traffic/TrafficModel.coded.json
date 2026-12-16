@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "trafficModel",
+  "label": "Traffic Model (Ascape)",
+  "description": "A model that demonstrates how complex real world behaviour can emerge from a very simple model. Here cars on a multilane road (which loops, this is not the actual real world folks!) speed up, slow down and change lanes using a few clear rules. From this, rolling backups emerge and general chaos arises! Play around and see what happens. Note that changes such as drivers following road etiquette can have paradoxical effects."
+}

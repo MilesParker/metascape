@@ -3,7 +3,7 @@
   "id": "bionlandM",
   "extends": "bionlandL",
   "label": "Bionland: Step M",
-  "description": "Back on the Moore lattice, drawn with a ring around each bion that shrinks as its stored energy falls. (Ascape org.ascape.examples.bionland.Model_M. Step M: returns to Moore and replaces the view with a custom draw (energy rings); the legacy chart is commented out. Authors and citation are not stated in the sources.)",
+  "description": "Back on the Moore lattice, drawn with a ring around each bion that shrinks as its stored energy falls. Step M: returns to Moore and replaces the view with a custom draw (energy rings); the legacy chart is commented out.",
   "replace": {
     "spaces.territory.description": "A Moore (eight neighbours) lattice, joined at its edges into a torus.",
     "spaces.territory.neighborhood": "moore"

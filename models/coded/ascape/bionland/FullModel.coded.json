@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "fullModel",
+  "label": "Bionland: Full Model (coded)",
+  "description": "Three species chase each other along a ring of 190 sites, each eating the energy of the species it hunts, leaving its own behind, and splitting or dying with its stored energy."
+}

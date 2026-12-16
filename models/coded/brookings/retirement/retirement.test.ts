@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
-import { type Model, ParameterError, RootScape } from '@metascape/engine';
+import { type Model, type ModelCode, ParameterError, RootScape } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { population } from './population';
 import { populationCoupled } from './population-coupled';
@@ -19,8 +19,11 @@ import {
 
 const suite = await suiteLoaders['brookings-retirement-coded']!();
 
-const make = (model: Model, seed: number | string = 1, parameters: Record<string, number> = {}) =>
-  new RootScape(model as Model, { seed, parameters } as never);
+const make = (
+  model: ModelCode,
+  seed: number | string = 1,
+  parameters: Record<string, number> = {},
+) => new RootScape(model as Model, { seed, parameters } as never);
 const people = (root: RootScape) => [...root.findScape('Population')] as Person[];
 
 describe.each(suite.models.map((m) => [m.name, m] as const))('%s', (_name, model) => {
@@ -124,7 +127,7 @@ describe('networks', () => {
   });
 
   it('behaves in the coupled variant exactly as in the plain population (legacy quirk)', () => {
-    const csv = (model: Model) => {
+    const csv = (model: ModelCode) => {
       const root = make(model, 9);
       root.run(25);
       return root.data.toCSV();

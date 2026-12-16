@@ -4,19 +4,8 @@
 // Original: Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.
 // All rights reserved. Used under the BSD license in LICENSES/brookings-models-license.txt.
 // This port: Copyright (c) 2026 Miles Parker and contributors, under EPL-2.0.
-import { defineModel, int, type Provenance } from '@metascape/engine';
+import { defineModelCode, int } from '@metascape/engine';
 import { buildCoordinationGame, type GameParameters, type StepConfig } from './coordination-game';
-
-const COPYRIGHT =
-  'Copyright 1998-2007 The Brookings Institution, with revisions by Metascape LLC, and others.';
-
-const provenance = (step: number, note?: string): Provenance => ({
-  portedFrom: `Ascape 5.6.1, edu.brook.manual.model${step}.CoordinationGame`,
-  copyright: COPYRIGHT,
-  note: note
-    ? `The tutorial models of the Ascape manual. ${note}`
-    : 'The tutorial models of the Ascape manual.',
-});
 
 const nPlayers = int(100, {
   min: 1,
@@ -59,11 +48,7 @@ function config(overrides: Partial<StepConfig>): StepConfig {
 }
 
 /** Step 1: imitate the best-scoring neighbor. */
-export const step1 = defineModel({
-  name: 'Coordination Game: Step 1 (coded)',
-  description:
-    'Players on a lattice take random steps and play a coordination game with a random neighbor: matching on red or on blue pays the player. After a few plays each player copies the colour of any neighbor who is scoring better.',
-  provenance: provenance(1),
+export const step1 = defineModelCode({
   parameters: { nPlayers, redScore, blueScore } as const,
   build(root) {
     buildCoordinationGame(
@@ -75,11 +60,7 @@ export const step1 = defineModel({
 });
 
 /** Step 2: step 1 with mistakes, and a payoff chart. */
-export const step2 = defineModel({
-  name: 'Coordination Game: Step 2 (coded)',
-  description:
-    'Step 1 with errors: with a given chance a player picks a colour at random instead of imitating. The chart adds the average payoff.',
-  provenance: provenance(2),
+export const step2 = defineModelCode({
   parameters: { nPlayers, redScore, blueScore, error } as const,
   build(root) {
     buildCoordinationGame(
@@ -91,11 +72,7 @@ export const step2 = defineModel({
 });
 
 /** Step 3: best reply to recent partners instead of imitation. */
-export const step3 = defineModel({
-  name: 'Coordination Game: Step 3 (coded)',
-  description:
-    'Players remember the colours of their last five partners and switch to the colour with the higher expected payoff against them (a best reply), choosing at random on ties or with the given error.',
-  provenance: provenance(3),
+export const step3 = defineModelCode({
   parameters: { nPlayers, redScore, blueScore, error } as const,
   build(root) {
     buildCoordinationGame(
@@ -107,11 +84,7 @@ export const step3 = defineModel({
 });
 
 /** Step 4: no revision, but players reproduce and die. */
-export const step4 = defineModel({
-  name: 'Coordination Game: Step 4 (coded)',
-  description:
-    'Players no longer change colour. A player whose last five plays score exactly the reproduction score has an offspring of the same colour on a free neighboring cell; a player with low score after enough plays dies. The population evolves by selection.',
-  provenance: provenance(4),
+export const step4 = defineModelCode({
   parameters: {
     nPlayers,
     redScore,
@@ -141,14 +114,7 @@ export const step4 = defineModel({
 });
 
 /** Step 5: imitate a fixed network of friends rather than neighbors. */
-export const step5 = defineModel({
-  name: 'Coordination Game: Step 5 (coded)',
-  description:
-    'Players play their lattice neighbors but imitate four randomly chosen friends anywhere on the lattice, so that conventions spread through a social network instead of through space.',
-  provenance: provenance(
-    5,
-    'Births and deaths of step 4 are not part of this step, as in the legacy code.',
-  ),
+export const step5 = defineModelCode({
   parameters: { nPlayers, redScore, blueScore, error } as const,
   build(root) {
     buildCoordinationGame(

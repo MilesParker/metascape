@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "gasIVb",
+  "label": "Sugarscape IV-b: One big trade (coded)",
+  "description": "Trades like the book, except agents make one big trade with each neighbor instead of many little ones."
+}

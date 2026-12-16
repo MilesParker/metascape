@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "boidsAscape",
+  "label": "Boids (Ascape) (coded)",
+  "description": "Boids, the classic A-Life model of flocking from simple rules. Boids steer by priority: avoid obstacles, avoid collisions, head for the flock, then align with it."
+}
