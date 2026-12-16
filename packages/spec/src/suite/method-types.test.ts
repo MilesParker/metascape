@@ -19,7 +19,7 @@ function folderOf(folder: string): SuiteFolderFile[] {
 }
 
 const suite = (models: string[]) => ({
-  schemaVersion: 1,
+  schemaVersion: 2,
   id: 'org-s',
   name: 'S',
   description: 'A suite.',

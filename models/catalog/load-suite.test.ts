@@ -11,7 +11,7 @@ const suiteIn = (folder: string, models: unknown[], extra: object = {}): SuiteSo
   file: `${folder}/Test.suite.json`,
   folder,
   json: {
-    schemaVersion: 1,
+    schemaVersion: 2,
     id: 'test-suite',
     name: 'Test',
     description: 'A suite for the tests of the loader.',

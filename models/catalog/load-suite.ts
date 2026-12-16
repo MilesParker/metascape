@@ -4,12 +4,13 @@
 // models or imports its coded ones. It is imported only when a suite is
 // loaded, so that what it needs (the mscape interpreter among it) stays out of
 // the chunk that lists the suites.
-import type { Model, Provenance } from '@metascape/engine';
+import type { Model, ModelCode, Provenance } from '@metascape/engine';
 import {
   collectMethods,
   isMscapeEntry,
   methodNamesOf,
   isOverlay,
+  parseCodedModel,
   parseRunSpec,
   parseSuite,
   resolveModel,
@@ -21,7 +22,7 @@ import {
   type Suite as SuiteFile,
   type SuiteEntry,
 } from '@metascape/spec';
-import type { Suite } from './catalog';
+import { PROJECT_COPYRIGHT, type Suite } from './catalog';
 import { fromMscape, type SourceFile } from './mscape';
 import {
   jsonFiles,
@@ -136,12 +137,9 @@ function chainOf(own: SourceFile, all: readonly SourceFile[]): SourceFile[] {
   return chain;
 }
 
-/**
- * A model's provenance: the suite's, then a coded model's own, then its
- * entry's, each replacing the fields it gives.
- */
-function provenanceOf(suite: SuiteFile, entry: SuiteEntry, own?: Provenance): Provenance {
-  const merged = { ...suite.provenance, ...own, ...entry.provenance };
+/** A model's provenance: the suite's, then its entry's, which replaces the fields it gives. */
+function provenanceOf(suite: SuiteFile, entry: SuiteEntry): Provenance {
+  const merged = { ...suite.provenance, ...entry.provenance };
   return Object.fromEntries(
     Object.entries(merged).filter(([, value]) => value !== undefined),
   ) as Provenance;
@@ -195,14 +193,18 @@ export async function loadSuite(found: SuiteSource): Promise<Suite> {
     suite.models.map(async (entry): Promise<Model> => {
       try {
         if (!isMscapeEntry(entry)) {
-          const model = (await exported(source, entry.module)) as Model;
-          // The module's own model, unless the suite adds to it.
-          if (!suite.provenance && !entry.provenance && !entry.tags) return model;
-          const provenance = provenanceOf(suite, entry, model.provenance);
+          // The module gives the model's code, the model file its name and description.
+          const [code, file] = await Promise.all([
+            exported(source, entry.module) as Promise<ModelCode>,
+            json(source, entry.file).then(parseCodedModel),
+          ]);
+          const provenance = provenanceOf(suite, entry);
           return {
-            ...model,
+            ...code,
+            name: file.label,
+            ...(file.description !== undefined && { description: file.description }),
             ...(Object.keys(provenance).length > 0 && { provenance }),
-            ...(entry.tags && { tags: [...(model.tags ?? []), ...entry.tags] }),
+            ...(entry.tags && { tags: entry.tags }),
           };
         }
         const mviewFile = entry.mview ?? suite.mview;
@@ -245,6 +247,7 @@ export async function loadSuite(found: SuiteSource): Promise<Suite> {
     collection: suite.collection,
     organization: suite.organization,
     license: suite.license,
+    copyright: suite.copyright ?? PROJECT_COPYRIGHT,
     description: suite.description,
     ...(suite.tags && { tags: suite.tags }),
     ...(suite.path && { path: suite.path }),

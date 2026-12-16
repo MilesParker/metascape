@@ -6,12 +6,32 @@
 // loaded with it (./load-suite.ts), so that bundlers keep each suite's models
 // in chunks of their own.
 import type { Model } from '@metascape/engine';
+import { parseBundle, type Bundle } from '@metascape/spec';
 import type { Suite } from './catalog';
 
 const suiteFiles = import.meta.glob<unknown>('../{mscape,coded}/**/*.suite.json', {
   eager: true,
   import: 'default',
 });
+
+const bundleFiles = import.meta.glob<unknown>('../bundles/*.bundle.json', {
+  eager: true,
+  import: 'default',
+});
+
+/**
+ * Every bundle (`models/bundles/Name.bundle.json`): models chosen from suites to be offered
+ * together, by bundle ID. A bundle defines no model; its models are those of their suites.
+ */
+export const bundles: readonly Bundle[] = Object.entries(bundleFiles)
+  .map(([file, json]) => {
+    try {
+      return parseBundle(json);
+    } catch (error) {
+      throw new Error(`${file}: ${(error as Error).message}`, { cause: error });
+    }
+  })
+  .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
 /** The JSON files suites name, loaded on demand, by path from this folder. */
 export const jsonFiles = import.meta.glob<unknown>(
@@ -20,6 +40,7 @@ export const jsonFiles = import.meta.glob<unknown>(
     '../mscape/**/*.mview.json',
     '../mscape/**/*.run.json',
     '../mscape/**/*.test.json',
+    '../coded/**/*.coded.json',
   ],
   { import: 'default' },
 );
@@ -36,6 +57,7 @@ export const modelTexts = import.meta.glob<string>(
     '../mscape/**/*.mview.json',
     '../mscape/**/*.run.json',
     '../mscape/**/*.test.json',
+    '../coded/**/*.coded.json',
     '../mscape/**/*.suite.json',
   ],
   { query: '?raw', import: 'default' },

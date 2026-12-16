@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: EPL-2.0
 import type { Model } from '@metascape/engine';
 
+/** The copyright of the project's own files (`NOTICE`): a suite's, unless it states its own. */
+export const PROJECT_COPYRIGHT = 'Copyright (c) 2026 Miles Parker and contributors.';
+
 /**
  * A suite of models, loaded: a published model with its variants, the steps
  * of a tutorial or the chapters of a book, as its suite file
@@ -18,6 +21,8 @@ export interface Suite {
   readonly collection: string;
   /** The licence of the suite's files, as an SPDX expression. */
   readonly license: string;
+  /** The copyright notice of the suite's files: its own, or the project's. */
+  readonly copyright: string;
   /** One or two sentences on what the suite shows. */
   readonly description: string;
   /** Topics shared by the suite's models, such as "epidemics"; models may add their own. */

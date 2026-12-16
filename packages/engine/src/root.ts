@@ -22,21 +22,49 @@ import {
 } from './scape';
 import type { ViewSpec } from './view/spec';
 
+/** A publication about a model, and what it is to the model. */
+export interface Publication {
+  /** The reference as it is cited. */
+  readonly citation: string;
+  /**
+   * `defines`: the publication that defines the model; `earlierVersion`: an earlier version of
+   * one, such as its working paper; `background`: work the model builds on; `reprint`: a
+   * defining publication printed again, such as a chapter of a collection.
+   */
+  readonly role: 'defines' | 'earlierVersion' | 'background' | 'reprint';
+  /** Its DOI, without a prefix: "10.1073/pnas.092080199". */
+  readonly doi?: string | undefined;
+  /** Where it can be read. */
+  readonly url?: string | undefined;
+}
+
+/** One implementation a model came through. */
+export interface Implementation {
+  /** What it was written in or for, such as "Pascal, Macintosh", "Ascape 5.6.1" or "Eclipse AMP". */
+  readonly platform: string;
+  /** Who wrote it, such as "Robert Axtell". */
+  readonly by?: string | undefined;
+  /** What it is there: a class, file or suite, such as "edu.brook.classes.BargainingModelOne". */
+  readonly source?: string | undefined;
+  /** Where its source can be read. */
+  readonly url?: string | undefined;
+  /** Its copyright notice, as its source states it, such as "Copyright 1998-2007 The Brookings Institution". */
+  readonly copyright?: string | undefined;
+}
+
 /**
  * Where a model comes from. Tools show this next to the model, so that credit
  * for the science and for any earlier implementation always travels with it.
  */
 export interface Provenance {
   /** Who devised the model, such as "Joshua M. Epstein and Robert Axtell". */
-  readonly authors?: string;
-  /** The publication that defines the model. */
-  readonly citation?: string;
-  /** The earlier implementation this one was ported from, such as "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_1". */
-  readonly portedFrom?: string;
-  /** The copyright notice of that earlier implementation. */
-  readonly copyright?: string;
+  readonly authors?: string | undefined;
+  /** The publications about the model, oldest first. */
+  readonly references?: readonly Publication[] | undefined;
+  /** The earlier implementations this one comes from, oldest first, each with its copyright. */
+  readonly lineage?: readonly Implementation[] | undefined;
   /** Anything else a user should know, such as how this version differs from the original. */
-  readonly note?: string;
+  readonly note?: string | undefined;
 }
 
 /**
@@ -84,7 +112,7 @@ export interface Exploration<S extends ParameterSchema = ParameterSchema> {
  * their rules, statistics and views. It must not keep state outside the
  * hierarchy, so that every run starts clean.
  */
-export interface Model<S extends ParameterSchema = ParameterSchema> {
+export interface Model<S extends ParameterSchema = ParameterSchema> extends ModelCode<S> {
   readonly name: string;
   readonly description?: string;
   /** Who devised the model and where this implementation comes from. */
@@ -93,6 +121,13 @@ export interface Model<S extends ParameterSchema = ParameterSchema> {
   readonly summary?: string;
   /** Topics, such as "epidemics" or "game theory", for finding the model. */
   readonly tags?: readonly string[];
+}
+
+/**
+ * What a coded model's code gives: all of a {@link Model} but its name, description, provenance,
+ * summary and tags, which its suite's files give.
+ */
+export interface ModelCode<S extends ParameterSchema = ParameterSchema> {
   /** What the model's periods are. Default: periods counted from 0. */
   readonly period?: PeriodScale<S>;
   /** Small changes worth trying, each applied in one action. */
@@ -120,6 +155,13 @@ export interface Model<S extends ParameterSchema = ParameterSchema> {
 
 /** Declares a model, inferring its parameter types from the schema. */
 export function defineModel<const S extends ParameterSchema>(model: Model<S>): Model<S> {
+  return model;
+}
+
+/** Declares the code of a coded model, inferring its parameter types from the schema. */
+export function defineModelCode<const S extends ParameterSchema>(
+  model: ModelCode<S>,
+): ModelCode<S> {
   return model;
 }
 
@@ -197,7 +239,7 @@ const NOTIFY_RULES: { readonly [K in keyof ScapeListener]-?: Rule<Agent> } = {
  * mechanism. To run a model again, create a new root.
  */
 export class RootScape<S extends ParameterSchema = ParameterSchema> extends Scape<Agent> {
-  readonly model: Model<S>;
+  readonly model: ModelCode<S>;
   readonly seed: number | string;
   /** The period the model starts at. */
   readonly startPeriod: number;
@@ -220,8 +262,8 @@ export class RootScape<S extends ParameterSchema = ParameterSchema> extends Scap
   #stopAnnounced = false;
   #stopReason: string | undefined;
 
-  constructor(model: Model<S>, options: RootOptions<S> = {}) {
-    super({ name: model.name });
+  constructor(model: Model<S> | ModelCode<S>, options: RootOptions<S> = {}) {
+    super({ name: 'name' in model && typeof model.name === 'string' ? model.name : 'Root' });
     this.model = model;
     this.#parameters = resolveParameters(model.parameters, options.parameters);
     // The only use of ambient entropy: choosing a seed when none is given.

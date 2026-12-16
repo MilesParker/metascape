@@ -12,27 +12,23 @@
 // coded model: a TypeScript module that exports an engine model. Paths are
 // relative to the suite's folder and stay inside it.
 
+import type { Provenance, Publication } from '@metascape/engine';
 import type { RunSpec } from '../runspec/types';
 
 /** The version of the suite metamodel described here. */
-export const SUITE_SCHEMA_VERSION = 1;
+export const SUITE_SCHEMA_VERSION = 2;
+
+export type { Implementation, Publication } from '@metascape/engine';
+
+/** What a publication is to a model. */
+export type PublicationRole = Publication['role'];
 
 /**
- * Where models come from. Tools show this next to a model, so that credit for
- * the science and for any earlier implementation always travels with it.
+ * Where models come from, as a suite file states it: the engine's {@link Provenance}. Tools show
+ * it next to a model, so that credit for the science and for every earlier implementation, with
+ * its copyright, always travels with it.
  */
-export interface ProvenanceText {
-  /** Who devised the model, such as "Joshua M. Epstein and Robert Axtell". */
-  authors?: string | undefined;
-  /** The publication that defines the model. */
-  citation?: string | undefined;
-  /** The earlier implementation this one was ported from, such as "Ascape 5.6.1, edu.brook.sugarscape.GAS_II_1". */
-  portedFrom?: string | undefined;
-  /** The copyright notice of that earlier implementation. */
-  copyright?: string | undefined;
-  /** Anything else a user should know, such as how this version differs from the original. */
-  note?: string | undefined;
-}
+export type ProvenanceText = Provenance;
 
 /**
  * What every model of a suite states. A model's name (its label, unique across
@@ -64,11 +60,27 @@ export interface MscapeEntry extends EntryBase {
 }
 
 /**
- * A model written in TypeScript, as `file.ts#export`. Its build code, and
- * until it is converted its presentation, stay in the module.
+ * A model written in TypeScript. Its name and description are in its model file, as an mscape
+ * model's are; its parameters, build code and, until it is converted, its presentation are in the
+ * module.
  */
 export interface CodedEntry extends EntryBase {
+  /** The model file, `Name.coded.json`. */
+  file: string;
+  /** The module and the name of its export, as `file.ts#export`: the engine's `ModelCode`. */
   module: string;
+}
+
+export const CODED_MODEL_SCHEMA_VERSION = 1;
+
+/** A coded model's file, `Name.coded.json`: what an mscape model file says of the model as a whole. */
+export interface CodedModelFile {
+  schemaVersion: typeof CODED_MODEL_SCHEMA_VERSION;
+  /** Unique in the suite: the name the module exports. */
+  id: string;
+  /** The model's name, as Studio shows it. */
+  label: string;
+  description?: string | undefined;
 }
 
 export type SuiteEntry = MscapeEntry | CodedEntry;
@@ -82,12 +94,20 @@ export interface Suite {
   name: string;
   /** One or two sentences on what the suite shows. */
   description: string;
-  /** Who published the models, such as "Brookings Institution". */
+  /**
+   * The collection the models were ported from, such as "Brookings Institution", which is also
+   * the suite's folder (`models/<kind>/<organization>/`). It is not credit: that is the provenance.
+   */
   organization: string;
   /** The shelf of the catalogue the suite is listed on, such as "Brookings Institution models (from Ascape)". */
   collection: string;
   /** The licence of the suite's files, as an SPDX expression, such as `EPL-2.0 AND BSD-3-Clause`. */
   license: string;
+  /**
+   * The copyright notice of the suite's own files: this version. Left out, it is the project's
+   * (`NOTICE`). Earlier implementations' notices are in each model's lineage.
+   */
+  copyright?: string | undefined;
   /** Topics shared by the suite's models, such as "epidemics". */
   tags?: string[] | undefined;
   /**
@@ -104,4 +124,30 @@ export interface Suite {
 }
 
 /** Whether an entry is of an mscape model. */
-export const isMscapeEntry = (entry: SuiteEntry): entry is MscapeEntry => 'file' in entry;
+export const isMscapeEntry = (entry: SuiteEntry): entry is MscapeEntry => !('module' in entry);
+
+/** The version of the bundle metamodel that files say they follow. */
+export const BUNDLE_SCHEMA_VERSION = 1;
+
+/** A model of a bundle: a model of a suite, by the suite's id and the model's name. */
+export interface BundleEntry {
+  /** The suite's id, such as `brookings-life`. */
+  suite: string;
+  /** The model's name in that suite, such as "Conway's Life: ConwayLife". */
+  model: string;
+}
+
+/**
+ * A bundle (`Name.bundle.json`): models chosen from suites to be offered together, such as the
+ * models to start with. It defines nothing; each model is defined by its own suite.
+ */
+export interface Bundle {
+  schemaVersion: typeof BUNDLE_SCHEMA_VERSION;
+  /** Unique, lower-case with dashes, such as `introductory`. */
+  id: string;
+  /** Short name, such as "Introductory". */
+  name: string;
+  description?: string | undefined;
+  /** The models, in the order they are offered. */
+  models: BundleEntry[];
+}

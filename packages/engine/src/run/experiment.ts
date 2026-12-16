@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EPL-2.0
 import type { ParameterSchema, ParameterValue, ParameterValues } from '../parameters';
 import { Random } from '../random';
-import { RootScape, type Model } from '../root';
+import { RootScape, type ModelCode } from '../root';
 
 /** A value that can appear in a result row. */
 export type ExperimentValue = number | string | boolean;
@@ -85,7 +85,7 @@ interface Factor {
 }
 
 function buildFactors<S extends ParameterSchema>(
-  model: Model<S>,
+  model: ModelCode<S>,
   design: ExperimentDesign<S>,
 ): Factor[] {
   const grid = (design.parameters ?? {}) as Readonly<Record<string, readonly unknown[]>>;
@@ -141,7 +141,7 @@ function buildFactors<S extends ParameterSchema>(
  * validated immediately, not when the first row is requested.
  */
 export function experimentRuns<S extends ParameterSchema>(
-  model: Model<S>,
+  model: ModelCode<S>,
   design: ExperimentDesign<S>,
 ): Generator<ExperimentRow, void, undefined> {
   const replicates = design.replicates ?? 1;
@@ -161,7 +161,7 @@ export function experimentRuns<S extends ParameterSchema>(
 }
 
 function* generate<S extends ParameterSchema>(
-  model: Model<S>,
+  model: ModelCode<S>,
   design: ExperimentDesign<S>,
   factors: readonly Factor[],
   replicates: number,
@@ -218,7 +218,7 @@ function makeRow<S extends ParameterSchema>(
 
 /** Runs the whole experiment and collects the rows. See {@link experimentRuns} for ordering. */
 export function runExperiment<S extends ParameterSchema>(
-  model: Model<S>,
+  model: ModelCode<S>,
   design: ExperimentDesign<S>,
 ): ExperimentRow[] {
   return [...experimentRuns(model, design)];

@@ -29,12 +29,16 @@ export {
 export { Random, type RandomState } from './random';
 export {
   defineModel,
+  defineModelCode,
   RootScape,
   type Exploration,
   type ExplorationRules,
+  type Implementation,
   type Model,
+  type ModelCode,
   type PeriodScale,
   type Provenance,
+  type Publication,
   type RootOptions,
   type RunSetup,
   type StopCondition,

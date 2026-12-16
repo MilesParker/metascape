@@ -22,8 +22,11 @@ describe('model catalogue', () => {
     const ported = catalog.filter((suite) => suite.collection !== 'Metascape examples');
     for (const suite of ported) {
       for (const model of suite.models) {
-        expect(model.provenance?.portedFrom, `${model.name}: portedFrom`).toBeTruthy();
-        expect(model.provenance?.copyright, `${model.name}: copyright`).toBeTruthy();
+        expect(model.provenance?.lineage?.at(-1)?.source, `${model.name}: lineage`).toBeTruthy();
+        expect(
+          model.provenance?.lineage?.at(-1)?.copyright,
+          `${model.name}: copyright`,
+        ).toBeTruthy();
       }
     }
   });

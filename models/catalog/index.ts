@@ -7,9 +7,9 @@ import type { Model } from '@metascape/engine';
 import type { Suite } from './catalog';
 import { suiteLoaders, suiteSources } from './suites';
 
-export type { Suite } from './catalog';
+export { PROJECT_COPYRIGHT, type Suite } from './catalog';
 export { loadSuite } from './load-suite';
-export { modelsOf, suiteLoaders, suiteSources, type SuiteSource } from './suites';
+export { bundles, modelsOf, suiteLoaders, suiteSources, type SuiteSource } from './suites';
 
 /** Every suite, in catalogue order. */
 export const catalog: readonly Suite[] = await Promise.all(

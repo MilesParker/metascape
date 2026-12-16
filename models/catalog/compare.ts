@@ -3,11 +3,11 @@
 // For the tests of mscape models written from coded ones: a statistical comparison of the two over
 // many seeds. The runs are not the same run (the random draws are made in other places and orders),
 // so what is compared is the means and the spread of the statistics the charts show.
-import { type Model, RootScape } from '@metascape/engine';
+import { type ModelCode, RootScape } from '@metascape/engine';
 import { expect } from 'vitest';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- models differ in their schemas
-export type AnyModel = Model<any>;
+export type AnyModel = ModelCode<any>;
 
 /** A model's parameters, as a record to look up by name. */
 export type Params = Record<string, { default: unknown; live?: boolean | undefined }>;
@@ -66,7 +66,7 @@ export function observe(
       at = period;
       for (const [name, id] of Object.entries(series)) {
         const value = root.data.latest(id);
-        if (value === undefined) throw new Error(`${model.name} has no series ${id}`);
+        if (value === undefined) throw new Error(`The model has no series ${id}`);
         seen[period]![name]!.push(value);
       }
     }
