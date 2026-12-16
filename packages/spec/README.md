@@ -40,8 +40,9 @@ const engineModel = compileModel(model); // run it with the engine's RootScape
 `types.ts` is the definition of the mscape metamodel; `schema.ts` validates input against it and gives a
 JSON Schema (`modelJsonSchema()`); `check.ts` checks meaning; `core-library.ts` is the core
 function library; `interpreter.ts` and the files beside it run a model. In `examples/`,
-`life.ts`, `schelling.ts` and `forager.ts` are models written for Metascape (`examples`), and
-`stupid-model-1.ts` is AMP's StupidModel 1, written by hand as a test of the translation.
+`life.ts` and `schelling.ts` are early models written for Metascape (`examples`), kept as test
+fixtures; the models Studio offers are the suites in `models/`. `stupid-model-1.ts` is AMP's
+StupidModel 1, written by hand as a test of the translation.
 
 ## Building one model on another
 

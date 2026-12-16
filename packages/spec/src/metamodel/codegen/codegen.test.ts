@@ -1,11 +1,30 @@
 // SPDX-License-Identifier: EPL-2.0
 import { RootScape } from '@metascape/engine';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { examples, exampleRuns, stupidModel1 } from '../examples';
+import type { RunSpec } from '../../runspec/types';
+import { examples as written, exampleRuns as writtenRuns, stupidModel1 } from '../examples';
 import { compileModel, generationReport, type CompileOptions } from '../interpreter';
 import { traceRun } from '../trace';
 import type { Model } from '../types';
 import { code, Emitter, name, number, string, textOf, UnsafeNameError, type Code } from './emit';
+
+/** Foragers, from its suite in models/mscape/metascape/forager, with the run spec it runs by. */
+const foragerFile = (name: string): unknown =>
+  JSON.parse(
+    readFileSync(
+      new URL(`../../../../../models/mscape/metascape/forager/${name}`, import.meta.url),
+      'utf8',
+    ),
+  );
+const examples: Record<string, Model> = {
+  ...written,
+  forager: foragerFile('Forager.mscape.json') as Model,
+};
+const exampleRuns: Record<string, RunSpec> = {
+  ...writtenRuns,
+  forager: foragerFile('params/foragersGone.run.json') as RunSpec,
+};
 
 /** Text that would change a program if it were put into one as code. */
 const HOSTILE = [

@@ -14,8 +14,6 @@ export * from './suite';
 export {
   exampleRuns,
   examples,
-  forager,
-  foragerRun,
   life,
   schelling,
   schellingRun,

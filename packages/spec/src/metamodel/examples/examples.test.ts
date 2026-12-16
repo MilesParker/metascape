@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: EPL-2.0
+import { readFileSync } from 'node:fs';
 import { RootScape, type Agent, type CellOccupant, type HostCell } from '@metascape/engine';
 import { describe, expect, it } from 'vitest';
 import { checkModel } from '../check';
@@ -6,7 +7,21 @@ import { compileModel } from '../interpreter';
 import { InterpScape, isHolder, type Holder } from '../runtime';
 import { parseModel } from '../schema';
 import type { Model } from '../types';
-import { examples, forager, foragerRun, life, schelling, schellingRun } from './index';
+import type { RunSpec } from '../../runspec/types';
+import { examples as written, life, schelling, schellingRun } from './index';
+
+/** Foragers, from its suite in models/mscape/metascape/forager, with the run spec it runs by. */
+const foragerFile = (name: string): unknown =>
+  JSON.parse(
+    readFileSync(
+      new URL(`../../../../../models/mscape/metascape/forager/${name}`, import.meta.url),
+      'utf8',
+    ),
+  );
+const forager = foragerFile('Forager.mscape.json') as Model;
+const foragerRun = foragerFile('params/foragersGone.run.json') as RunSpec;
+
+const examples: Record<string, Model> = { ...written, forager };
 
 type Parameters = Record<string, number | boolean | string>;
 
