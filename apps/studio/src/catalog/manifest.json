@@ -769,6 +769,21 @@
       ]
     },
     {
+      "id": "metascape-forager",
+      "name": "Foragers",
+      "collection": "Metascape examples",
+      "description": "Foragers move to the richest free patch, eat, reproduce and die on a landscape whose food grows back.",
+      "tags": [
+        "ecology",
+        "foraging"
+      ],
+      "license": "EPL-2.0",
+      "copyright": "Copyright (c) 2026 Miles Parker and contributors.",
+      "models": [
+        "foragers"
+      ]
+    },
+    {
       "id": "metascape-schelling",
       "name": "Schelling segregation",
       "collection": "Metascape examples",
@@ -796,22 +811,6 @@
       "copyright": "Copyright (c) 2026 Miles Parker and contributors.",
       "models": [
         "wolf-sheep-predation"
-      ]
-    },
-    {
-      "id": "metascape-data",
-      "name": "Written as data",
-      "collection": "Metascape examples",
-      "description": "Models defined in the mscape model, with no model code.",
-      "tags": [
-        "mscape model"
-      ],
-      "license": "EPL-2.0",
-      "copyright": "Copyright (c) 2026 Miles Parker and contributors.",
-      "models": [
-        "data-life",
-        "data-schelling",
-        "data-forager"
       ]
     }
   ],
@@ -7294,6 +7293,28 @@
       }
     },
     {
+      "id": "foragers",
+      "name": "Foragers",
+      "suiteId": "metascape-forager",
+      "summary": "Movement, eating, reproduction and death on a regrowing landscape.",
+      "description": "Foragers on a landscape whose patches regrow food. Each period a forager moves to the free neighbouring patch with the most food if that beats its own, eats everything there, pays its metabolism, splits its energy with a child on a free neighbouring patch once it has enough, and dies with no energy left. Now and then a newcomer arrives on an empty patch.",
+      "tags": [
+        "ecology",
+        "foraging"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 8,
+      "ruleCount": 3,
+      "thumb": {
+        "file": "thumbs/foragers.png",
+        "width": 40,
+        "height": 40,
+        "pixelated": true
+      }
+    },
+    {
       "id": "schelling-segregation",
       "name": "Schelling segregation",
       "suiteId": "metascape-schelling",
@@ -7334,69 +7355,6 @@
       "authors": "Uri Wilensky",
       "thumb": {
         "file": "thumbs/wolf-sheep-predation.png",
-        "width": 40,
-        "height": 40,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "data-life",
-      "name": "Life",
-      "suiteId": "metascape-data",
-      "summary": "Conway's Game of Life on a torus.",
-      "description": "Conway's Game of Life on a torus.",
-      "tags": [
-        "mscape model"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 3,
-      "ruleCount": 2,
-      "thumb": {
-        "file": "thumbs/data-life.png",
-        "width": 40,
-        "height": 40,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "data-schelling",
-      "name": "Schelling segregation",
-      "suiteId": "metascape-data",
-      "summary": "Mild preferences for similar neighbours produce strong segregation.",
-      "description": "Mild preferences for similar neighbours produce strong segregation.",
-      "tags": [
-        "mscape model"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 5,
-      "ruleCount": 2,
-      "thumb": {
-        "file": "thumbs/data-schelling.png",
-        "width": 30,
-        "height": 30,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "data-forager",
-      "name": "Foragers",
-      "suiteId": "metascape-data",
-      "summary": "Movement, eating, reproduction and death on a regrowing landscape.",
-      "description": "Movement, eating, reproduction and death on a regrowing landscape.",
-      "tags": [
-        "mscape model"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 8,
-      "ruleCount": 3,
-      "thumb": {
-        "file": "thumbs/data-forager.png",
         "width": 40,
         "height": 40,
         "pixelated": true

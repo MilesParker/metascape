@@ -2,13 +2,11 @@
 import { RootScape, type Model } from '@metascape/engine';
 import { bundles, catalog } from '@metascape/models';
 import { isModelScape, latticeOf } from '@metascape/react';
-import * as spec from '@metascape/spec';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { compileExample, DATA_SUITE, dataModelId } from './data-suite';
 import { slug } from './slug';
 import { renderThumbnail, type Picture } from './thumbnail';
 import type { Manifest, ManifestBundle, ManifestSuite, ManifestModel, SpaceKind } from './types';
@@ -191,22 +189,6 @@ function build(withPictures: boolean): Built {
       });
     });
   }
-  const dataIds: string[] = [];
-  for (const key of Object.keys(spec.examples)) {
-    const id = dataModelId(key);
-    dataIds.push(id);
-    models.push(
-      describeModel(
-        id,
-        compileExample(spec, key),
-        DATA_SUITE.id,
-        DATA_SUITE.tags,
-        withPictures,
-        pictures,
-      ),
-    );
-  }
-  suites.push({ ...DATA_SUITE, tags: [...DATA_SUITE.tags], models: dataIds });
   return { manifest: { suites, models, bundles: bundles.map(bundleOf) }, pictures };
 }
 
