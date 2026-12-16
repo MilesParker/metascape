@@ -1,7 +1,0 @@
-{
-  "schemaVersion": 1,
-  "id": "pdExtinct",
-  "label": "Until extinct",
-  "model": "prisonersDilemma",
-  "stopWhen": [{ "measure": "count", "agent": "player", "min": 0, "max": 0 }]
-}

@@ -12,8 +12,7 @@ import civilViolenceSource from '../mscape/brookings/civil-violence/CivilViolenc
 import { cvModelI } from '../coded/brookings/civil-violence/model-i';
 import sugarscapeSource from '../mscape/brookings/sugarscape/SugarscapeII1.mscape.json';
 import { gasII1 } from '../coded/brookings/sugarscape/chapter-2';
-import { heatbugs } from '../coded/metascape/heatbugs/heatbugs';
-import lifeSource from '../mscape/metascape/introductory-examples/Life.mscape.json';
+import lifeSource from '../mscape/brookings/life/ConwayLife.mscape.json';
 import schellingSource from '../mscape/metascape/introductory-examples/Schelling.mscape.json';
 
 const args = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
@@ -25,8 +24,7 @@ const cases: { name: string; source: unknown; coded?: Model }[] = [
   { name: 'Civil Violence I', source: civilViolenceSource, coded: cvModelI as Model },
   { name: 'Sugarscape II-1', source: sugarscapeSource, coded: gasII1 as Model },
   { name: 'Classes Model One', source: classesSource, coded: classesModelOne as Model },
-  // The coded Heatbugs is Ascape's, not a port of AMP's: a rough comparison only.
-  { name: 'Heatbugs (AMP)', source: heatbugsSource, coded: heatbugs as Model },
+  { name: 'Heatbugs (AMP)', source: heatbugsSource },
   { name: 'Life', source: lifeSource },
   { name: 'Schelling', source: schellingSource },
 ];

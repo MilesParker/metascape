@@ -7,14 +7,9 @@
   "collection": "Metascape examples",
   "license": "EPL-2.0",
   "provenance": {
-    "note": "Written in mscape models from the coded model. Periodic is an attribute of the lattice, which sets its border rule, as the width and the height are."
+    "note": "Periodic is an attribute of the lattice, which sets its border rule, as the width and the height are."
   },
-  "mview": "Life.mview.json",
   "models": [
-    {
-      "file": "Life.mscape.json",
-      "tags": ["cellular automata", "emergence"]
-    },
     {
       "file": "Schelling.mscape.json",
       "mview": "Schelling.mview.json",
@@ -22,26 +17,10 @@
       "tags": ["segregation", "social"]
     },
     {
-      "file": "Sugarscape.mscape.json",
-      "mview": "Sugarscape.mview.json",
-      "tags": ["resources", "economics", "inequality"]
-    },
-    {
-      "file": "Heatbugs.mscape.json",
-      "mview": "Heatbugs.mview.json",
-      "tags": ["ecology", "emergence"]
-    },
-    {
       "file": "WolfSheep.mscape.json",
       "mview": "WolfSheep.mview.json",
       "runSpec": "params/wolfSheepExtinct.run.json",
       "tags": ["ecology", "predator-prey"]
-    },
-    {
-      "file": "DemographicPrisonersDilemma.mscape.json",
-      "mview": "DemographicPrisonersDilemma.mview.json",
-      "runSpec": "params/pdExtinct.run.json",
-      "tags": ["game theory", "cooperation"]
     },
     {
       "file": "Epidemic.mscape.json",

@@ -15,8 +15,8 @@ import {
   shortName,
 } from './catalog';
 
-const life = (await modelsOf('metascape-examples-coded')).find(
-  (model) => model.name === 'Game of Life (coded)',
+const life = (await modelsOf('brookings-life-coded')).find(
+  (model) => model.name === "Conway's Life: ConwayLife (coded)",
 ) as Model;
 import { displayKeys, matchesKeys } from './lib/commands';
 import {
@@ -83,10 +83,10 @@ describe('the catalogue', () => {
   });
 
   it('lists the mscape model and not the coded one it replaces, which its address still opens', () => {
-    const coded = modelById('schelling-segregation-coded')!;
-    expect(coded.replacedBy).toBe('schelling-segregation');
-    expect(searchModels('schelling').map((m) => m.id)).toContain('schelling-segregation');
-    expect(searchModels('schelling').map((m) => m.id)).not.toContain(coded.id);
+    const coded = modelById('norms-coded')!;
+    expect(coded.replacedBy).toBe('norms');
+    expect(searchModels('norms').map((m) => m.id)).toContain('norms');
+    expect(searchModels('norms').map((m) => m.id)).not.toContain(coded.id);
     expect(listedModels.some((m) => m.replacedBy)).toBe(false);
     // the runs of a paper are run specs of its mscape model
     expect(modelById('emergence-of-classes-figure-2-coded')!.replacedBy).toBe(
@@ -146,8 +146,8 @@ describe('the stage', () => {
   it('writes a chart as CSV', () => {
     const root = new RootScape(life, { seed: 1 });
     root.run(2);
-    const csv = chartCsv(root, ['live']).trim().split('\n');
-    expect(csv[0]).toBe('period,Live');
+    const csv = chartCsv(root, ['Alive']).trim().split('\n');
+    expect(csv[0]).toBe('period,Alive');
     expect(csv).toHaveLength(4);
   });
 });

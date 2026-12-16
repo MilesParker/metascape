@@ -23,12 +23,7 @@ export function TopBar({
 }): ReactElement {
   const toggleTheme = useTheme((state) => state.toggle);
   return (
-    <header
-      className={cn(
-        'flex h-12 shrink-0 items-center gap-3 bg-ground px-3',
-        className,
-      )}
-    >
+    <header className={cn('flex h-12 shrink-0 items-center gap-3 bg-ground px-3', className)}>
       <Tip label="Library">
         <Link
           to="/"

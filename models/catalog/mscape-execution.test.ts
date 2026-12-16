@@ -28,7 +28,6 @@ describe('mscape models, generated and interpreted', () => {
       "Conway's Life: ConwayLife",
       "Conway's Life: ConwayLifeSmallWorld",
       "Conway's Life: SmallConwayLife",
-      'Game of Life',
       'Diffusion: AB Diffusion Model',
       'Diffusion: ABC Diffusion Model',
       'Diffusion: ABCDEF Diffusion Model',

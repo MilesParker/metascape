@@ -7,8 +7,6 @@ current: remove items when they are done.
 
 - **`NOTICE` copyright line.** It reads "Miles Parker and contributors"; Metascape LLC may be
   preferred.
-- **Demographic PD wealth.** In the introductory `prisoners-dilemma` model, wealth grows very
-  large in cooperator clusters; check against Epstein's model.
 - **Sizes and counts below the top level.** A run can set the root scape's attributes and its
   spaces' sizes, but not those of a nested scape: each instance takes the declared defaults
   (Epidemic Regional: every city has the same 20 by 50 map and `individualCount`). A space's size

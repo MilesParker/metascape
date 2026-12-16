@@ -20,7 +20,7 @@ const SHOWN_WHOLE: ReadonlySet<string> = new Set([
 /** Whether a card shows a model's picture whole, or cropped to fill its plate. */
 function shownWhole(model: ManifestModel): boolean {
   // A smooth picture (a plane, a network, a chart) has a shape to keep.
-  return !model.thumb.pixelated || SHOWN_WHOLE.has(model.suiteId) || model.id === 'sugarscape';
+  return !model.thumb.pixelated || SHOWN_WHOLE.has(model.suiteId);
 }
 
 /** The colour most of a picture's edge has: its background, for the plate it sits on. */

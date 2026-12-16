@@ -25,7 +25,7 @@ const suiteIn = (folder: string, models: unknown[], extra: object = {}): SuiteSo
 /** A load error naming the suite: from the suite file's schema, or from the loader's own check. */
 const REFUSED = /Test\.suite\.json|Suite test-suite/;
 const mscapeFolder = '../mscape/amp/stupid-model';
-const codedFolder = '../coded/metascape';
+const codedFolder = '../coded/brookings/life';
 const escapes = [
   '../StupidModel5.mscape.json',
   '../../amp/stupid-model/StupidModel5.mscape.json',
@@ -78,9 +78,9 @@ describe('loading a suite opens nothing outside its own folder', () => {
 
   it.each([
     ...escapes.map((file) => `${file.replace('.mscape.json', '.ts')}#life`),
-    'life/life.ts#constructor',
-    'life/life.ts#__proto__',
-    'life/life.ts#life#more',
+    'life-models.ts#constructor',
+    'life-models.ts#__proto__',
+    'life-models.ts#conwayLife#more',
   ])('rejects the module %s', async (module) => {
     await expect(loadSuite(suiteIn(codedFolder, [{ module }]))).rejects.toThrow(REFUSED);
   });

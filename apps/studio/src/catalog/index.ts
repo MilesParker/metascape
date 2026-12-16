@@ -120,12 +120,12 @@ export function searchModels(query: string): ManifestModel[] {
 
 /** Models to start with, in order; their suites come first in the Library. */
 export const introductory: readonly string[] = [
-  'game-of-life',
-  'boids',
   'schelling-segregation',
+  'boids',
+  'conway-s-life-conwaylife',
   'epidemic-sir-on-a-small-world-network',
   'wolf-sheep-predation',
-  'sugarscape',
+  'sugarscape-ii-3-carrying-capacity',
 ];
 
 /**

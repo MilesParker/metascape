@@ -667,31 +667,10 @@
       "description": "Well-known models written afresh for Metascape as short, readable examples, as mscape models.",
       "tags": [],
       "models": [
-        "game-of-life",
         "schelling-segregation",
-        "sugarscape",
-        "heatbugs",
         "wolf-sheep-predation",
-        "demographic-prisoner-s-dilemma",
         "epidemic-sir-on-a-small-world-network",
         "boids"
-      ]
-    },
-    {
-      "id": "metascape-examples-coded",
-      "name": "Introductory examples (coded)",
-      "collection": "Metascape examples",
-      "description": "Well-known models written afresh for Metascape as short, readable examples.",
-      "tags": [],
-      "models": [
-        "game-of-life-coded",
-        "schelling-segregation-coded",
-        "sugarscape-coded",
-        "heatbugs-coded",
-        "wolf-sheep-predation-coded",
-        "demographic-prisoner-s-dilemma-coded",
-        "boids-coded",
-        "epidemic-sir-on-a-small-world-network-coded"
       ]
     },
     {
@@ -5569,28 +5548,6 @@
       "replacedBy": "sugarscape-iv-i-reproduction-with-negotiation"
     },
     {
-      "id": "game-of-life",
-      "name": "Game of Life",
-      "suiteId": "metascape-examples",
-      "summary": "Cells live or die by counting their neighbours; gliders and oscillators emerge from three simple rules.",
-      "description": "John Conway's Game of Life (Martin Gardner, Scientific American, October 1970): a two-dimensional cellular automaton in which a live cell survives with two or three live neighbors and a dead cell comes alive with exactly three. Simple local rules produce oscillators, gliders that travel across the lattice and long-lived chaotic growth, and it is the standard demonstration of emergence in agent-based systems. Updating is synchronous: every cell counts its live neighbours (the Count rule) before any cell changes (the Update rule). The lattice is periodic unless its Periodic parameter is off; the start is a random soup or a known pattern in the middle. Departures from the coded model this was written from: the pattern parameter's option is rPentomino, not r-pentomino, since option IDs have no hyphen; and the width, the height and Periodic are parameters of the lattice.",
-      "tags": [
-        "cellular automata",
-        "emergence"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 5,
-      "ruleCount": 2,
-      "thumb": {
-        "file": "thumbs/game-of-life.png",
-        "width": 60,
-        "height": 60,
-        "pixelated": true
-      }
-    },
-    {
       "id": "schelling-segregation",
       "name": "Schelling segregation",
       "suiteId": "metascape-examples",
@@ -5613,51 +5570,6 @@
       }
     },
     {
-      "id": "sugarscape",
-      "name": "Sugarscape",
-      "suiteId": "metascape-examples",
-      "summary": "Agents roam a landscape of sugar, eat to survive, and a skewed distribution of wealth emerges.",
-      "description": "Joshua Epstein and Robert Axtell's Sugarscape, the basic model of chapter II of 'Growing Artificial Societies' (Brookings Institution Press and MIT Press, 1996). Agents with differing vision, metabolism and initial wealth forage for sugar on a landscape with two peaks. Death thins the population to the landscape's carrying capacity, the survivors are the best-adapted, and wealth ends up very unequally distributed even though the rules are identical for everyone.",
-      "tags": [
-        "resources",
-        "economics",
-        "inequality"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 13,
-      "ruleCount": 6,
-      "thumb": {
-        "file": "thumbs/sugarscape.png",
-        "width": 50,
-        "height": 50,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "heatbugs",
-      "name": "Heatbugs",
-      "suiteId": "metascape-examples",
-      "summary": "Bugs that like a certain warmth give off heat and huddle into clusters that wander and dissolve.",
-      "description": "The Heatbugs model from the Swarm toolkit (Santa Fe Institute, Minar, Burkhart, Langton and Askenazi, 1996). Bugs radiate heat and try to sit at a preferred temperature, while the heat diffuses and evaporates across a torus. No bug is told to cluster, yet the swarm gathers into warm clumps that drift about as each bug seeks the right temperature, a standard illustration of self-organization from purely local rules.",
-      "tags": [
-        "ecology",
-        "emergence"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 11,
-      "ruleCount": 2,
-      "thumb": {
-        "file": "thumbs/heatbugs.png",
-        "width": 50,
-        "height": 50,
-        "pixelated": true
-      }
-    },
-    {
       "id": "wolf-sheep-predation",
       "name": "Wolf Sheep Predation",
       "suiteId": "metascape-examples",
@@ -5676,28 +5588,6 @@
         "file": "thumbs/wolf-sheep-predation.png",
         "width": 40,
         "height": 40,
-        "pixelated": true
-      }
-    },
-    {
-      "id": "demographic-prisoner-s-dilemma",
-      "name": "Demographic Prisoner's Dilemma",
-      "suiteId": "metascape-examples",
-      "summary": "Cooperators and defectors play, breed and die on a lattice; clusters of cooperation can survive.",
-      "description": "Joshua Epstein's Demographic Prisoner's Dilemma (Zones of Cooperation in Demographic Prisoner's Dilemma, Complexity, 1998). Fixed-strategy cooperators and defectors wander a torus, play a Prisoner's Dilemma with each neighbor, die when their wealth is negative or they are old, and reproduce when rich. Because play is local and offspring appear next to their parents, clusters of cooperators can survive and grow even though defection pays better in any single encounter.",
-      "tags": [
-        "game theory",
-        "cooperation"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 14,
-      "ruleCount": 2,
-      "thumb": {
-        "file": "thumbs/demographic-prisoner-s-dilemma.png",
-        "width": 30,
-        "height": 30,
         "pixelated": true
       }
     },
@@ -5744,191 +5634,6 @@
         "height": 192,
         "pixelated": false
       }
-    },
-    {
-      "id": "game-of-life-coded",
-      "name": "Game of Life (coded)",
-      "suiteId": "metascape-examples-coded",
-      "summary": "Cells live or die by counting their neighbours; gliders and oscillators emerge from three simple rules.",
-      "description": "John Conway's Game of Life (Martin Gardner, Scientific American, October 1970): a two-dimensional cellular automaton in which a live cell survives with two or three live neighbors and a dead cell comes alive with exactly three. Simple local rules produce oscillators, gliders that travel across the lattice and long-lived chaotic growth, and it is the standard demonstration of emergence in agent-based systems.",
-      "tags": [
-        "cellular automata",
-        "emergence"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 5,
-      "ruleCount": 1,
-      "thumb": {
-        "file": "thumbs/game-of-life-coded.png",
-        "width": 60,
-        "height": 60,
-        "pixelated": true
-      },
-      "replacedBy": "game-of-life"
-    },
-    {
-      "id": "schelling-segregation-coded",
-      "name": "Schelling segregation (coded)",
-      "suiteId": "metascape-examples-coded",
-      "summary": "Residents who want only a few like neighbours still end up in sharply divided neighbourhoods.",
-      "description": "Thomas Schelling's segregation model ('Dynamic Models of Segregation', Journal of Mathematical Sociology, 1971). Residents of two groups live on a grid with some empty sites and move to a random vacancy whenever too small a share of their neighbors is like themselves. Even a mild preference for like neighbors drives strongly segregated neighborhoods that nobody intended.",
-      "tags": [
-        "segregation",
-        "social"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 6,
-      "ruleCount": 1,
-      "thumb": {
-        "file": "thumbs/schelling-segregation-coded.png",
-        "width": 40,
-        "height": 40,
-        "pixelated": true
-      },
-      "replacedBy": "schelling-segregation"
-    },
-    {
-      "id": "sugarscape-coded",
-      "name": "Sugarscape (coded)",
-      "suiteId": "metascape-examples-coded",
-      "summary": "Agents roam a landscape of sugar, eat to survive, and a skewed distribution of wealth emerges.",
-      "description": "Joshua Epstein and Robert Axtell's Sugarscape, the basic model of chapter II of 'Growing Artificial Societies' (Brookings Institution Press and MIT Press, 1996). Agents with differing vision, metabolism and initial wealth forage for sugar on a landscape with two peaks. Death thins the population to the landscape's carrying capacity, the survivors are the best-adapted, and wealth ends up very unequally distributed even though the rules are identical for everyone.",
-      "tags": [
-        "resources",
-        "economics",
-        "inequality"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 13,
-      "ruleCount": 2,
-      "thumb": {
-        "file": "thumbs/sugarscape-coded.png",
-        "width": 50,
-        "height": 50,
-        "pixelated": true
-      },
-      "replacedBy": "sugarscape"
-    },
-    {
-      "id": "heatbugs-coded",
-      "name": "Heatbugs (coded)",
-      "suiteId": "metascape-examples-coded",
-      "summary": "Bugs that like a certain warmth give off heat and huddle into clusters that wander and dissolve.",
-      "description": "The Heatbugs model from the Swarm toolkit (Santa Fe Institute, Minar, Burkhart, Langton and Askenazi, 1996). Bugs radiate heat and try to sit at a preferred temperature, while the heat diffuses and evaporates across a torus. No bug is told to cluster, yet the swarm gathers into warm clumps that drift about as each bug seeks the right temperature, a standard illustration of self-organization from purely local rules.",
-      "tags": [
-        "ecology",
-        "emergence"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 11,
-      "ruleCount": 2,
-      "thumb": {
-        "file": "thumbs/heatbugs-coded.png",
-        "width": 50,
-        "height": 50,
-        "pixelated": true
-      },
-      "replacedBy": "heatbugs"
-    },
-    {
-      "id": "wolf-sheep-predation-coded",
-      "name": "Wolf Sheep Predation (coded)",
-      "suiteId": "metascape-examples-coded",
-      "summary": "Wolves eat sheep, sheep eat grass; populations boom and crash in predator-prey cycles.",
-      "description": "Wolf Sheep Predation (Wilensky, 1997, NetLogo Models Library), after the Lotka-Volterra predator-prey equations. Sheep wander a wrapped grid eating grass, which regrows slowly; wolves wander and eat sheep. Animals pay energy to move, die when it runs out, and reproduce at random, splitting their energy with the offspring. The agent-based version shows what the equations cannot: oscillating populations that are driven by space, chance and local extinctions.",
-      "tags": [
-        "ecology",
-        "predator-prey"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 9,
-      "ruleCount": 3,
-      "thumb": {
-        "file": "thumbs/wolf-sheep-predation-coded.png",
-        "width": 40,
-        "height": 40,
-        "pixelated": true
-      },
-      "replacedBy": "wolf-sheep-predation"
-    },
-    {
-      "id": "demographic-prisoner-s-dilemma-coded",
-      "name": "Demographic Prisoner's Dilemma (coded)",
-      "suiteId": "metascape-examples-coded",
-      "summary": "Cooperators and defectors play, breed and die on a lattice; clusters of cooperation can survive.",
-      "description": "Joshua Epstein's Demographic Prisoner's Dilemma (Zones of Cooperation in Demographic Prisoner's Dilemma, Complexity, 1998). Fixed-strategy cooperators and defectors wander a torus, play a Prisoner's Dilemma with each neighbor, die when their wealth is negative or they are old, and reproduce when rich. Because play is local and offspring appear next to their parents, clusters of cooperators can survive and grow even though defection pays better in any single encounter.",
-      "tags": [
-        "game theory",
-        "cooperation"
-      ],
-      "spaces": [
-        "lattice"
-      ],
-      "parameterCount": 13,
-      "ruleCount": 1,
-      "thumb": {
-        "file": "thumbs/demographic-prisoner-s-dilemma-coded.png",
-        "width": 30,
-        "height": 30,
-        "pixelated": true
-      },
-      "replacedBy": "demographic-prisoner-s-dilemma"
-    },
-    {
-      "id": "boids-coded",
-      "name": "Boids (coded)",
-      "suiteId": "metascape-examples-coded",
-      "summary": "Birds follow three local steering rules, and a flock forms with no leader.",
-      "description": "Craig Reynolds' boids (1987): each bird steers by three local rules, separation from crowding neighbors, alignment with the mean velocity of neighbors in sight, and cohesion toward their center, yet the group flocks without any leader or global plan. The model runs in a wrapped square space with synchronous updating and tracks polarization (the length of the mean unit velocity, near 0 for disorder and 1 for perfect alignment) and the mean distance to the nearest neighbor.",
-      "tags": [
-        "flocking",
-        "emergence"
-      ],
-      "spaces": [
-        "plane"
-      ],
-      "parameterCount": 9,
-      "ruleCount": 1,
-      "thumb": {
-        "file": "thumbs/boids-coded.png",
-        "width": 192,
-        "height": 192,
-        "pixelated": false
-      },
-      "replacedBy": "boids"
-    },
-    {
-      "id": "epidemic-sir-on-a-small-world-network-coded",
-      "name": "Epidemic (SIR on a small-world network) (coded)",
-      "suiteId": "metascape-examples-coded",
-      "summary": "An infection spreads over a small-world network of contacts until it burns out.",
-      "description": "A susceptible-infected-recovered epidemic spreading over a Watts-Strogatz small-world network (Watts and Strogatz, Nature, 1998) with the compartmental logic of Kermack and McKendrick (1927). Each susceptible person is infected with probability 1 - (1 - transmission)^n, where n is the number of infected neighbors; infected people recover after a fixed period and are immune, permanently or for a limited time. Updating is synchronous, so results do not depend on the order of agents. A few random shortcuts make the outbreak far faster than on a pure ring.",
-      "tags": [
-        "epidemics",
-        "networks"
-      ],
-      "spaces": [
-        "network"
-      ],
-      "parameterCount": 7,
-      "ruleCount": 1,
-      "thumb": {
-        "file": "thumbs/epidemic-sir-on-a-small-world-network-coded.png",
-        "width": 192,
-        "height": 192,
-        "pixelated": false
-      },
-      "replacedBy": "epidemic-sir-on-a-small-world-network"
     },
     {
       "id": "data-life",

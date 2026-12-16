@@ -387,10 +387,7 @@ export function ChartCard({
   return (
     <section
       aria-label={spec.title}
-      className={cn(
-        'flex min-h-0 min-w-0 flex-col rounded-lg bg-ground',
-        className,
-      )}
+      className={cn('flex min-h-0 min-w-0 flex-col rounded-lg bg-ground', className)}
     >
       <header className="flex h-8 shrink-0 items-center gap-1 pr-1 pl-1.5">
         <h3 className="flex min-w-0 flex-1">
