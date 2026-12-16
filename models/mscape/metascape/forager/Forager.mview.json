@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "foragers",
+  "label": "Foragers",
+  "description": "How Foragers is shown: charts of the foragers, their energy and age, and the food on the patches.",
+  "summary": "Movement, eating, reproduction and death on a regrowing landscape.",
+  "views": {
+    "foragers": {
+      "kind": "chart",
+      "title": "Foragers",
+      "series": [
+        {
+          "measure": "count",
+          "agent": "forager"
+        }
+      ],
+      "yMin": 0
+    },
+    "energy": {
+      "kind": "chart",
+      "title": "Energy",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "forager",
+          "attribute": "energy"
+        },
+        {
+          "measure": "maximum",
+          "agent": "forager",
+          "attribute": "energy"
+        }
+      ]
+    },
+    "food": {
+      "kind": "chart",
+      "title": "Food",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "patch",
+          "attribute": "food"
+        }
+      ],
+      "yMin": 0
+    },
+    "age": {
+      "kind": "chart",
+      "title": "Age",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "forager",
+          "attribute": "age"
+        },
+        {
+          "measure": "maximum",
+          "agent": "forager",
+          "attribute": "age"
+        }
+      ]
+    }
+  }
+}

@@ -77,8 +77,8 @@ In `packages/spec/src/metamodel/types.ts` and `schema.ts`:
 - `metaabm/translate.ts:1385-1415` writes `cells` and `occupants` onto the space from `ABuildGrid`,
   `ABuildNetwork` and `ABuildSpace`; `metaabm/selections.ts:84`. The `.metaabm` inputs do not change;
   regenerate the translations checked in under `models/mscape/amp`.
-- The coded examples in `packages/spec/src/metamodel/examples` (`forager`, `life`, `schelling`,
-  `stupid-model-1`).
+- The examples in `packages/spec/src/metamodel/examples` (`life`, `schelling`, `stupid-model-1`)
+  and the Foragers suite (`models/mscape/metascape/forager`).
 - Studio: `apps/studio/src/design/reading.ts:89-92` and `486-497` (the build-space acts' labels and
   fields). Studio must build and show every model as before, less those blocks. No layout work: that
   is Part 2.

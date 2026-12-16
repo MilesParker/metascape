@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "foragersGone",
+  "label": "Until no forager is left",
+  "model": "foragers",
+  "stopWhen": [
+    {
+      "measure": "count",
+      "agent": "forager",
+      "min": 0,
+      "max": 0
+    }
+  ]
+}

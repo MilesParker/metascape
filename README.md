@@ -17,7 +17,7 @@ listed in [docs/roadmap.md](docs/roadmap.md).
 | Path              | Package             | Purpose                                                                               |
 | ----------------- | ------------------- | ------------------------------------------------------------------------------------- |
 | `packages/engine` | `@metascape/engine` | Headless engine: scapes and their spaces, rules, statistics, views, run control       |
-| `models`          | `@metascape/models` | The model catalogue: 38 suites, 195 models (see below)                                |
+| `models`          | `@metascape/models` | The model catalogue: 44 suites, 196 models (see below)                                |
 | `packages/spec`   | `@metascape/spec`   | Models as data: the mscape metamodel taken from MetaABM, checker and interpreter      |
 | `packages/react`  | `@metascape/react`  | Views, charts, run controls, rule and chart editing, a model runner                   |
 | `apps/studio`     | `@metascape/studio` | Browser app: a Library to find models and a Workbench to run, inspect and change them |
@@ -37,7 +37,7 @@ files and loads them.
 
 | Collection                              | Directory                  | Suites | Models |
 | --------------------------------------- | -------------------------- | ------ | ------ |
-| Metascape examples, mscape              | `models/mscape/metascape/` | 4      | 4      |
+| Metascape examples, mscape              | `models/mscape/metascape/` | 5      | 5      |
 | Brookings Institution models, mscape    | `models/mscape/brookings/` | 13     | 54     |
 | Brookings Institution models, coded     | `models/coded/brookings/`  | 14     | 82     |
 | Ascape example models, mscape           | `models/mscape/ascape/`    | 2      | 19     |
@@ -51,7 +51,7 @@ Emergence of Classes, Emergence of Firms, the demographic and spatial Prisoner's
 Diffusion, Conway's Life and others.
 
 The Metascape examples (Schelling segregation, Wolf Sheep Predation, an SIR epidemic on a
-small-world network, and Reynolds' Boids) are models written afresh for Metascape, each a suite of
+small-world network, Reynolds' Boids and Foragers) are models written afresh for Metascape, each a suite of
 its own. The models Studio offers first are a bundle, `models/bundles/Introductory.bundle.json`,
 which names models of any suite and defines none.
 

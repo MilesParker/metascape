@@ -938,8 +938,8 @@ needed it, the example was left out or does without, as listed:
   `docs/roadmap.md` as gaps of the mscape metamodel: networks made by a generator (small-world and the
   like), removing one link of an agent, and hiding an agent by its style. (Moving by a heading and a
   speed in a continuous space was the third, and is added: see "A move by a heading".)
-- **Charts** of the examples are mviews (R24), held by Studio's "Written as data" suite
-  (`apps/studio/src/catalog/data-suite.ts`), not by the model.
+- **Charts** of the examples are mviews (R24), not part of the model. (Studio's "Written as data"
+  suite held them; it is gone, and Foragers is the suite `models/mscape/metascape/forager`.)
 - **Stopping** (R24, decided). Schelling and Foragers stop again, by their run specs.
 - **Numbers.** The rewrites give numbers close to the earlier versions' (Foragers about 390 at
   period 180 in both; Schelling settles at a share of about 0.75 of similar neighbours), not the
@@ -1088,7 +1088,7 @@ the translator `packages/spec/src/metaabm/apar.ts`), decided while porting:
    interpreter; the code ports in `models/mscape/amp` are deleted except SIR's (R10), and
    StupidModel5's Java method is ported by hand to a method implementation. The earlier schema's examples are
    rewritten as mscape models where it can hold them (Life, Schelling, Foragers, in
-   `packages/spec/src/metamodel/examples`), Studio's "Written as data" suite runs them, and the
+   `packages/spec/src/metamodel/examples`; Foragers is now the suite `models/mscape/metascape/forager`), and the
    earlier schema is removed: `@metascape/spec` is the mscape metamodel. Epidemic and Pursuit are left out
    (Ambiguities). _Done._
 

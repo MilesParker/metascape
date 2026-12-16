@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "metascape-forager",
+  "name": "Foragers",
+  "description": "Foragers move to the richest free patch, eat, reproduce and die on a landscape whose food grows back.",
+  "organization": "Metascape",
+  "collection": "Metascape examples",
+  "license": "EPL-2.0",
+  "tags": ["ecology", "foraging"],
+  "mview": "Forager.mview.json",
+  "models": [
+    {
+      "file": "Forager.mscape.json",
+      "runSpec": "params/foragersGone.run.json"
+    }
+  ]
+}
