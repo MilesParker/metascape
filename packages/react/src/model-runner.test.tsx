@@ -40,14 +40,24 @@ describe('ModelRunner', () => {
       ...demoModel,
       provenance: {
         authors: 'A. Modeler',
-        citation: 'Modeler, A. (1999). A model.',
-        portedFrom: 'Ascape 5.6.1, edu.brook.demo.Demo',
-        copyright: 'Copyright 1998-2007 The Brookings Institution.',
+        references: [{ citation: 'Modeler, A. (1999). A model.', role: 'defines' as const }],
+        lineage: [
+          {
+            platform: 'Ascape 5.6.1',
+            by: 'B. Porter',
+            source: 'edu.brook.demo.Demo',
+            copyright: 'Copyright 1998-2007 The Brookings Institution.',
+          },
+        ],
       },
     };
     render(<ModelRunner model={credited} options={{ seed: 5 }} />);
     expect(screen.getByText(/Model by A\. Modeler\./)).toBeTruthy();
-    expect(screen.getByText(/Ported from Ascape 5\.6\.1, edu\.brook\.demo\.Demo\./)).toBeTruthy();
+    expect(
+      screen.getByText(
+        /Earlier implementations: Ascape 5\.6\.1, by B\. Porter, edu\.brook\.demo\.Demo, Copyright 1998-2007 The Brookings Institution\./,
+      ),
+    ).toBeTruthy();
     expect(screen.getByText(/The Brookings Institution/)).toBeTruthy();
   });
 });

@@ -153,6 +153,19 @@ function breaks(sentence: string, pattern: RegExp): number[] {
   return found;
 }
 
+/** Text that ends in an initial or abbreviation, so the full stop after it ends no sentence. */
+const ABBREVIATION = /(?:\b[A-Z]|\b(?:e\.g|i\.e|et al|cf|vs|Dr|Mr|Mrs|Ms|St|No|Fig|Ch|Vol|pp?))$/;
+
+/** The first sentence of `text`, at least 20 characters long; all of it if it has one. */
+function firstSentence(text: string): string {
+  for (const end of text.matchAll(/[.!?](?=\s+[A-Z(]|$)/g)) {
+    if (end.index + 1 < 20) continue;
+    if (end[0] === '.' && ABBREVIATION.test(text.slice(0, end.index))) continue;
+    return text.slice(0, end.index + 1);
+  }
+  return text;
+}
+
 /**
  * A summary for a card, ending at a full stop: the first sentence; if that is
  * too long, its main clause, up to its first semicolon, colon or bracket, else
@@ -161,7 +174,7 @@ function breaks(sentence: string, pattern: RegExp): number[] {
  */
 export function cardSummary(text: string): string {
   const flat = text.trim().replace(/\s+/g, ' ');
-  const sentence = /^(.{20,}?[.!?])(?=\s+[A-Z(]|$)/.exec(flat)?.[1] ?? flat;
+  const sentence = firstSentence(flat);
   if (sentence.length <= LONGEST) return sentence;
   const at =
     breaks(sentence, /[;:] | — /g)[0] ??

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: EPL-2.0
 import { RootScape, type Model } from '@metascape/engine';
-import { catalog } from '@metascape/models';
+import { bundles, catalog } from '@metascape/models';
 import { isModelScape, latticeOf } from '@metascape/react';
 import * as spec from '@metascape/spec';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { compileExample, DATA_SUITE, dataModelId } from './data-suite';
 import { slug } from './slug';
 import { renderThumbnail, type Picture } from './thumbnail';
-import type { Manifest, ManifestSuite, ManifestModel, SpaceKind } from './types';
+import type { Manifest, ManifestBundle, ManifestSuite, ManifestModel, SpaceKind } from './types';
 
 /*
  * The catalogue manifest lets the Library list every model without loading
@@ -121,7 +121,7 @@ function describeModel(
     parameterCount: Object.keys(model.parameters).length,
     ruleCount,
     ...(provenance?.authors && { authors: provenance.authors }),
-    ...(provenance?.portedFrom && { portedFrom: provenance.portedFrom }),
+    ...(provenance?.lineage && { lineage: provenance.lineage }),
     thumb,
   };
 }
@@ -146,6 +146,23 @@ function replacementOf(model: Model, twin: readonly Model[]): Model | undefined 
   });
 }
 
+/** A bundle with its models as ids, failing on a suite or model the catalogue does not have. */
+function bundleOf(bundle: (typeof bundles)[number]): ManifestBundle {
+  const ids = bundle.models.map(({ suite, model }) => {
+    const found = catalog.find((other) => other.id === suite);
+    if (!found) throw new Error(`Bundle ${bundle.id}: there is no suite ${suite}`);
+    const named = found.models.find((other) => other.name === model);
+    if (!named) throw new Error(`Bundle ${bundle.id}: suite ${suite} has no model "${model}"`);
+    return slug(named.name);
+  });
+  return {
+    id: bundle.id,
+    name: bundle.name,
+    ...(bundle.description && { description: bundle.description }),
+    models: ids,
+  };
+}
+
 function build(withPictures: boolean): Built {
   const pictures = new Map<string, Picture>();
   const suites: ManifestSuite[] = [];
@@ -158,6 +175,8 @@ function build(withPictures: boolean): Built {
       collection: suite.collection,
       ...(suite.description && { description: suite.description }),
       tags: suite.tags ?? [],
+      license: suite.license,
+      copyright: suite.copyright,
       ...(suite.path && { path: suite.path }),
       models: ids,
     });
@@ -188,7 +207,7 @@ function build(withPictures: boolean): Built {
     );
   }
   suites.push({ ...DATA_SUITE, tags: [...DATA_SUITE.tags], models: dataIds });
-  return { manifest: { suites, models }, pictures };
+  return { manifest: { suites, models, bundles: bundles.map(bundleOf) }, pictures };
 }
 
 describe('catalogue manifest', () => {
@@ -221,7 +240,7 @@ describe('catalogue manifest', () => {
     for (const suite of manifest.suites) {
       if (suite.collection === 'Metascape examples') continue;
       for (const id of suite.models) {
-        expect(manifest.models.find((m) => m.id === id)?.portedFrom, id).toBeTruthy();
+        expect(manifest.models.find((m) => m.id === id)?.lineage?.length, id).toBeTruthy();
       }
     }
   });

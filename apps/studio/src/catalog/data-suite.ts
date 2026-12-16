@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: EPL-2.0
 import type { Model } from '@metascape/engine';
 import type { ChartView, Measurement, MView } from '@metascape/spec';
+import { PROJECT_COPYRIGHT } from '@metascape/models';
 import { slug } from './slug';
 
 export const DATA_SUITE_ID = 'metascape-data';
@@ -12,6 +13,8 @@ export const DATA_SUITE = {
   collection: 'Metascape examples',
   description: 'Models defined in the mscape model, with no model code.',
   tags: ['mscape model'],
+  license: 'EPL-2.0',
+  copyright: PROJECT_COPYRIGHT,
 } as const;
 
 const count = (agent: string, attribute?: string, qualifier?: string): Measurement => ({

@@ -75,6 +75,12 @@ export function shortName(model: ManifestModel): string {
   return colon > 0 ? model.name.slice(colon + 2) : model.name;
 }
 
+/** The implementations a model was ported through, as words to search. */
+const lineageText = (model: ManifestModel): string =>
+  (model.lineage ?? [])
+    .map(({ platform, by, source }) => `${platform} ${by ?? ''} ${source ?? ''}`)
+    .join(' ');
+
 const words = (text: string): string[] =>
   text
     .toLowerCase()
@@ -95,7 +101,7 @@ export function searchModels(query: string): ManifestModel[] {
     }
     const name = words(`${model.name} ${suite.name}`);
     const rest = words(
-      `${model.summary} ${model.description} ${model.tags.join(' ')} ${model.authors ?? ''} ${model.portedFrom ?? ''} ${suite.collection}`,
+      `${model.summary} ${model.description} ${model.tags.join(' ')} ${model.authors ?? ''} ${lineageText(model)} ${suite.collection}`,
     );
     let score = 0;
     let all = true;
@@ -118,15 +124,12 @@ export function searchModels(query: string): ManifestModel[] {
   return scored.sort((a, b) => b[1] - a[1] || rank(a[0]) - rank(b[0])).map(([model]) => model);
 }
 
-/** Models to start with, in order; their suites come first in the Library. */
-export const introductory: readonly string[] = [
-  'schelling-segregation',
-  'boids',
-  'conway-s-life-conwaylife',
-  'epidemic-sir-on-a-small-world-network',
-  'wolf-sheep-predation',
-  'sugarscape-ii-3-carrying-capacity',
-];
+/**
+ * Models to start with, in order: the Introductory bundle (`models/bundles/`). Their suites come
+ * first in the Library.
+ */
+export const introductory: readonly string[] =
+  manifest.bundles.find((bundle) => bundle.id === 'introductory')?.models ?? [];
 
 /**
  * The suites to show for a search, each with the model a card opens: the
@@ -144,10 +147,12 @@ export function librarySuites(query: string): { suite: ManifestSuite; model: Man
     }
     return result;
   }
-  const first = introductory
-    .map((id) => byId.get(id))
-    .filter((model): model is ManifestModel => model !== undefined)
-    .map((model) => suiteOf(model));
-  const order = [...new Set([...first, ...listedSuites])];
-  return order.map((suite) => ({ suite, model: listedIn(suite)[0]! }));
+  // An introductory suite's card opens the bundle's model of it.
+  const chosen = new Map<ManifestSuite, ManifestModel>();
+  for (const id of introductory) {
+    const model = byId.get(id);
+    if (model && !chosen.has(suiteOf(model))) chosen.set(suiteOf(model), model);
+  }
+  const order = [...new Set([...chosen.keys(), ...listedSuites])];
+  return order.map((suite) => ({ suite, model: chosen.get(suite) ?? listedIn(suite)[0]! }));
 }

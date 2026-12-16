@@ -27,15 +27,23 @@ export interface ModelRunnerProps<S extends ParameterSchema = ParameterSchema> {
   readonly options?: RunnerOptions<S>;
 }
 
-/** Credits for a model: its authors, publication and any implementation it was ported from. */
+/** Credits for a model: its authors, publications and the implementations it came through. */
 export function ProvenanceNote({ provenance }: { readonly provenance: Provenance }): ReactElement {
-  const { authors, citation, portedFrom, copyright, note } = provenance;
+  const { authors, references = [], lineage = [], note } = provenance;
+  const ported = lineage
+    .map(({ platform, by, source, copyright }) =>
+      [platform, by && `by ${by}`, source, copyright].filter(Boolean).join(', '),
+    )
+    .join('; ');
   return (
     <p className="ms-provenance ms-muted">
       {authors && <span>Model by {authors}. </span>}
-      {citation && <cite>{citation} </cite>}
-      {portedFrom && <span>Ported from {portedFrom}. </span>}
-      {copyright && <span>{copyright} </span>}
+      {references
+        .filter((publication) => publication.role === 'defines')
+        .map((publication) => (
+          <cite key={publication.citation}>{publication.citation} </cite>
+        ))}
+      {ported && <span>Earlier implementations: {ported.replace(/\.$/, '')}. </span>}
       {note && <span>{note}</span>}
     </p>
   );

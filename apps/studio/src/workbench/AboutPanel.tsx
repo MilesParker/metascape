@@ -3,8 +3,10 @@ import {
   readScapeSettings,
   sameValue,
   type Exploration,
+  type Implementation,
   type ParameterInput,
   type Provenance,
+  type Publication,
   type ScapeSettings,
 } from '@metascape/engine';
 import { formatNumber, humanize } from '@metascape/react';
@@ -14,6 +16,7 @@ import type { ReactElement } from 'react';
 import { cn } from '../lib/cn';
 import { Button } from '../ui/button';
 import { Tip } from '../ui/primitives';
+import { suiteOf } from '../catalog';
 import type { Session } from './session';
 import { useWorkbench, type Tried } from './store';
 
@@ -135,31 +138,123 @@ export function undoExploration(session: Session, tried: Tried): void {
   useWorkbench.getState().setTried(undefined);
 }
 
-/** Where a model comes from: authors, publication and the implementation it was ported from. */
-export function ProvenanceBlock({ provenance }: { readonly provenance: Provenance }): ReactElement {
-  const rows: [string, string | undefined][] = [
-    ['Model by', provenance.authors],
-    ['Published in', provenance.citation],
-    ['Ported from', provenance.portedFrom],
-    ['Copyright', provenance.copyright],
-    ['Note', provenance.note],
-  ];
+const LINK = 'text-accent underline-offset-2 hover:underline';
+
+/** A link that opens outside Studio. */
+const Outside = ({ href, children }: { readonly href: string; readonly children: string }) => (
+  <a href={href} target="_blank" rel="noreferrer" className={LINK}>
+    {children}
+  </a>
+);
+
+/** A publication, with its DOI and where to read it. */
+function Cited({ publication }: { readonly publication: Publication }): ReactElement {
+  const { citation, doi, url } = publication;
+  return (
+    <p className="text-pretty">
+      <cite>{citation}</cite>
+      {doi && (
+        <>
+          {' '}
+          <Outside href={`https://doi.org/${doi}`}>{`doi:${doi}`}</Outside>
+        </>
+      )}
+      {url && (
+        <>
+          {' '}
+          <Outside href={url}>{new URL(url).hostname.replace(/^www\./, '')}</Outside>
+        </>
+      )}
+    </p>
+  );
+}
+
+/** An earlier implementation: what it was written in, by whom, what it is there, and its copyright. */
+function Implemented({ step }: { readonly step: Implementation }): ReactElement {
+  const { platform, by, source, url, copyright } = step;
+  return (
+    <li className="text-pretty">
+      {platform}
+      {by && `, by ${by}`}
+      {source && ': '}
+      {source && (url ? <Outside href={url}>{source}</Outside> : source)}
+      {!source && url && (
+        <>
+          {' '}
+          <Outside href={url}>source</Outside>
+        </>
+      )}
+      {copyright && <span className="block text-muted">{copyright}</span>}
+    </li>
+  );
+}
+
+const ROLES: Readonly<Record<Publication['role'], string>> = {
+  defines: 'Published in',
+  earlierVersion: 'Earlier version',
+  background: 'Background',
+  reprint: 'Reprinted in',
+};
+
+/** Publications in their order, those of one role in a row together under one label. */
+function byRole(references: readonly Publication[]): Publication[][] {
+  const runs: Publication[][] = [];
+  for (const publication of references) {
+    const last = runs.at(-1);
+    if (last && last[0]!.role === publication.role) last.push(publication);
+    else runs.push([publication]);
+  }
+  return runs;
+}
+
+/**
+ * Where a model comes from: authors, publications, the implementations it came through with
+ * their copyrights, and the copyright and licence of this version.
+ */
+export function ProvenanceBlock({
+  provenance = {},
+  suite,
+}: {
+  readonly provenance?: Provenance | undefined;
+  readonly suite: { readonly copyright: string; readonly license: string };
+}): ReactElement {
+  const { authors, references = [], lineage = [], note } = provenance;
+  const row = (label: string, value: ReactElement, key = label) => (
+    <div key={key}>
+      <dt className="text-small text-muted">{label}</dt>
+      <dd className="mt-0.5 space-y-1">{value}</dd>
+    </div>
+  );
+  const plain = (text: string) => <p className="text-pretty">{text}</p>;
   return (
     <section aria-labelledby="provenance" className="rounded-lg bg-ground p-3">
       <h3 id="provenance" className="mb-2 text-small font-semibold">
         Provenance
       </h3>
       <dl className="space-y-2 text-small">
-        {rows
-          .filter(([, value]) => value)
-          .map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-small text-muted">{label}</dt>
-              <dd className={cn('mt-0.5 text-pretty', label === 'Published in' && 'italic')}>
-                {value}
-              </dd>
-            </div>
-          ))}
+        {authors && row('Model by', plain(authors))}
+        {byRole(references).map((run, i) =>
+          row(
+            ROLES[run[0]!.role],
+            <>
+              {run.map((publication) => (
+                <Cited key={publication.citation} publication={publication} />
+              ))}
+            </>,
+            `publications ${i}`,
+          ),
+        )}
+        {lineage.length > 0 &&
+          row(
+            'Earlier implementations',
+            <ol className="space-y-1">
+              {lineage.map((step, i) => (
+                <Implemented key={i} step={step} />
+              ))}
+            </ol>,
+          )}
+        {note && row('Note', plain(note))}
+        {row('This version', plain(`${suite.copyright} Licence: ${suite.license}.`))}
       </dl>
     </section>
   );
@@ -273,7 +368,7 @@ export function AboutPanel({
         )}
       </section>
       <Explorations session={session} />
-      {model.provenance && <ProvenanceBlock provenance={model.provenance} />}
+      <ProvenanceBlock provenance={model.provenance} suite={suiteOf(entry)} />
     </div>
   );
 }
