@@ -130,6 +130,11 @@ export interface Model<S extends ParameterSchema = ParameterSchema> extends Mode
 export interface ModelCode<S extends ParameterSchema = ParameterSchema> {
   /** What the model's periods are. Default: periods counted from 0. */
   readonly period?: PeriodScale<S>;
+  /**
+   * How many periods a second a tool runs the model at to start with, more than 0. Default: the
+   * tool's own (a runner's is 30).
+   */
+  readonly iterationsPerSecond?: number;
   /** Small changes worth trying, each applied in one action. */
   readonly explorations?: readonly Exploration<S>[];
   /** Readable names for agent fields shown by inspectors; `null` hides a field. */

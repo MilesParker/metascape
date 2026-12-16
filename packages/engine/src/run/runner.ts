@@ -19,7 +19,10 @@ export interface RunnerOptions<S extends ParameterSchema> {
   readonly stopPeriod?: number;
   /** Passed to every root: stop at the end of the first period in which one of these holds. */
   readonly stopWhen?: readonly StopCondition<S>[];
-  /** Target speed while running. Default 30. `Infinity` iterates as fast as the frame budget allows. */
+  /**
+   * Target speed while running. Default: the model's `iterationsPerSecond`, else 30. `Infinity`
+   * iterates as fast as the frame budget allows.
+   */
   readonly iterationsPerSecond?: number;
   /** The most clock time one frame may spend iterating. Default 12 ms. */
   readonly frameBudgetMs?: number;
@@ -130,7 +133,8 @@ export class Runner<S extends ParameterSchema = ParameterSchema> {
     this.#stopWhen = options.stopWhen;
     this.#onRoot = options.onRoot;
     this.pausePeriod = options.pausePeriod;
-    this.#speed = options.iterationsPerSecond ?? DEFAULT_ITERATIONS_PER_SECOND;
+    this.#speed =
+      options.iterationsPerSecond ?? model.iterationsPerSecond ?? DEFAULT_ITERATIONS_PER_SECOND;
     checkSpeed(this.#speed);
     this.#budgetMs = options.frameBudgetMs ?? DEFAULT_FRAME_BUDGET_MS;
     this.#intervalMs = options.frameIntervalMs ?? DEFAULT_FRAME_INTERVAL_MS;

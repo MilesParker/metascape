@@ -48,6 +48,8 @@ import {
   type Formula,
   type HistogramView,
   type MView,
+  type OccupantMark,
+  type OccupantShift,
   type SpaceView,
   type View,
 } from '../mview/types';
@@ -519,6 +521,7 @@ function presentation(
         }),
       },
     }),
+    ...(mview.periodsPerSecond !== undefined && { iterationsPerSecond: mview.periodsPerSecond }),
     ...(explorations.length > 0 && { explorations }),
     ...(Object.keys(fields).length > 0 && { fields }),
     ...(live.size > 0 && {
@@ -1372,6 +1375,33 @@ class World {
     }
   }
 
+  /**
+   * How far an mview's `occupantShift` draws each occupant from the middle of its cell, in cells
+   * along X and Y: its attribute over `per`. Undefined for an occupant without the attribute.
+   */
+  #shift(shift: OccupantShift): (occupant: Agent) => readonly [number, number] | undefined {
+    return (occupant) => {
+      if (!(occupant instanceof InterpAgent)) return undefined;
+      const attribute = occupant.info.attribute.get(shift.attribute);
+      const value = attribute && this.state.read(occupant, attribute);
+      if (typeof value !== 'number') return undefined;
+      const cells = value / shift.per;
+      return shift.axis === 'x' ? [cells, 0] : [0, cells];
+    };
+  }
+
+  /** An mview's `occupantMark`: its colour and side for an occupant whose attribute is true. */
+  #occupantMark(
+    mark: OccupantMark,
+  ): (occupant: Agent) => { color: Color; side: OccupantMark['side'] } | undefined {
+    const drawn = { color: colorOf(mark.color), side: mark.side };
+    return (occupant) => {
+      if (!(occupant instanceof InterpAgent)) return undefined;
+      const attribute = occupant.info.attribute.get(mark.attribute);
+      return attribute && this.state.read(occupant, attribute) === true ? drawn : undefined;
+    };
+  }
+
   /** The heading of an agent its style draws as an arrow; undefined for any other shape. */
   #arrowHeading(agent: Agent): number | undefined {
     if (this.#mark(agent)?.shape !== 'arrow' || !(agent instanceof InterpAgent)) return undefined;
@@ -1448,6 +1478,8 @@ class World {
               ...(view?.occupantShape
                 ? { occupantShape: view.occupantShape }
                 : { occupantShapeOf: (occupant: Agent) => this.#shape(occupant, view?.style) }),
+              ...(view?.occupantShift && { occupantShift: this.#shift(view.occupantShift) }),
+              ...(view?.occupantMark && { occupantMark: this.#occupantMark(view.occupantMark) }),
             }),
           );
         }

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 2,
+  "id": "ascape-traffic",
+  "name": "Traffic",
+  "description": "A model that demonstrates how complex real world behaviour can emerge from a very simple model. Here cars on a multilane road (which loops, this is not the actual real world folks!) speed up, slow down and change lanes using a few clear rules. From this, rolling backups emerge and general chaos arises! Play around and see what happens. Note that changes such as drivers following road etiquette can have paradoxical effects.",
+  "organization": "Ascape",
+  "collection": "Ascape example models",
+  "license": "EPL-2.0 AND BSD-3-Clause",
+  "tags": ["traffic"],
+  "provenance": {
+    "authors": "Miles T. Parker",
+    "note": "Written in 2002. There is no publication. Written as an mscape model from the coded port, which is beside it."
+  },
+  "mview": "Traffic.mview.json",
+  "models": [
+    {
+      "file": "Traffic.mscape.json",
+      "provenance": {
+        "lineage": [
+          {
+            "platform": "Ascape 5.6.1",
+            "by": "Miles Parker",
+            "source": "org.ascape.examples.traffic.TrafficModel",
+            "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+          }
+        ]
+      }
+    }
+  ]
+}

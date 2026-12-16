@@ -1,0 +1,2804 @@
+{
+  "schemaVersion": 4,
+  "id": "traffic",
+  "label": "Traffic Model (Ascape)",
+  "description": "A model that demonstrates how complex real world behaviour can emerge from a very simple model. Here cars on a multilane road (which loops, this is not the actual real world folks!) speed up, slow down and change lanes using a few clear rules. From this, rolling backups emerge and general chaos arises! Play around and see what happens. Note that changes such as drivers following road etiquette can have paradoxical effects.",
+  "language": "typescript",
+  "attributes": {
+    "maxSpeed": {
+      "type": "real",
+      "label": "Maximum speed",
+      "description": "Upper bound of cars' desired speed: how far along the road a car goes in a period, where a tile is the tile length long.",
+      "default": 90,
+      "min": 0,
+      "max": 300
+    },
+    "minSpeed": {
+      "type": "real",
+      "label": "Minimum speed",
+      "description": "Lower bound of cars' desired speed: how far along the road a car goes in a period, where a tile is the tile length long.",
+      "default": 60,
+      "min": 0,
+      "max": 300
+    },
+    "minSafeDistance": {
+      "type": "real",
+      "label": "Minimum safe distance",
+      "description": "Lower bound of the following distance, in tiles.",
+      "default": 1,
+      "min": 0,
+      "max": 10
+    },
+    "maxSafeDistance": {
+      "type": "real",
+      "label": "Maximum safe distance",
+      "description": "Upper bound of the following distance, in tiles.",
+      "default": 3,
+      "min": 0,
+      "max": 10
+    },
+    "minAcceleration": {
+      "type": "real",
+      "label": "Minimum acceleration",
+      "description": "Lower bound of cars' acceleration per period.",
+      "default": 1.5,
+      "min": 0,
+      "max": 50
+    },
+    "maxAcceleration": {
+      "type": "real",
+      "label": "Maximum acceleration",
+      "description": "Upper bound of cars' acceleration per period.",
+      "default": 3,
+      "min": 0,
+      "max": 50
+    },
+    "minDeceleration": {
+      "type": "real",
+      "label": "Minimum deceleration",
+      "description": "Lower bound of cars' braking per period.",
+      "default": 2,
+      "min": 0,
+      "max": 50
+    },
+    "maxDeceleration": {
+      "type": "real",
+      "label": "Maximum deceleration",
+      "description": "Upper bound of cars' braking per period.",
+      "default": 4,
+      "min": 0,
+      "max": 50
+    },
+    "portionCooperator": {
+      "type": "real",
+      "label": "Portion cooperating",
+      "description": "Share of cars that change lanes politely rather than selfishly.",
+      "default": 0,
+      "min": 0,
+      "max": 1
+    },
+    "trafficDensity": {
+      "type": "real",
+      "label": "Traffic density",
+      "description": "Cars as a share of road tiles. The legacy default is 0.5.",
+      "default": 0.45,
+      "min": 0,
+      "max": 1
+    },
+    "tileLength": {
+      "type": "real",
+      "label": "Tile length",
+      "description": "How far a car goes along a tile before it moves on to the next one: its location runs from 0 to this. The legacy Car.movement's 160.",
+      "default": 160,
+      "min": 1,
+      "max": 1000
+    }
+  },
+  "spaces": {
+    "highway": {
+      "kind": "grid",
+      "label": "Highway",
+      "description": "The road: a row of tiles for each lane, lane 0 the leftmost. It is periodic, so the road comes round from its last column to its first. Cars look to the lanes beside theirs by number, so the lanes do not join up: the leftmost has no lane to its left. The legacy highway is an 80 by 6 lattice that does not wrap, its tiles stepping round the road by hand.",
+      "neighborhood": "moore",
+      "dimensions": ["length", "lanes"],
+      "borderRule": "periodic",
+      "cells": "roadTile",
+      "occupants": ["car"],
+      "attributes": {
+        "length": {
+          "type": "integer",
+          "label": "Length",
+          "description": "Tiles along the road.",
+          "default": 80,
+          "min": 10,
+          "max": 400
+        },
+        "lanes": {
+          "type": "integer",
+          "label": "Lanes",
+          "description": "Lanes across the road.",
+          "default": 6,
+          "min": 1,
+          "max": 20
+        }
+      }
+    }
+  },
+  "acts": {
+    "setUp": {
+      "kind": "build",
+      "description": "Makes the cars: the traffic density's share of the tiles, rounded down.",
+      "targets": ["tiles"]
+    },
+    "tiles": {
+      "kind": "evaluate",
+      "selected": "setUp",
+      "function": "mul",
+      "inputs": [
+        {
+          "attribute": "highway.length"
+        },
+        {
+          "attribute": "highway.lanes"
+        }
+      ],
+      "targets": ["carsWanted"]
+    },
+    "carsWanted": {
+      "kind": "evaluate",
+      "selected": "setUp",
+      "function": "mul",
+      "inputs": [
+        {
+          "evaluate": "tiles"
+        },
+        {
+          "attribute": "trafficDensity"
+        }
+      ],
+      "targets": ["carCount"]
+    },
+    "carCount": {
+      "kind": "evaluate",
+      "selected": "setUp",
+      "function": "floor",
+      "inputs": [
+        {
+          "evaluate": "carsWanted"
+        }
+      ],
+      "targets": ["makeCars"]
+    },
+    "makeCars": {
+      "kind": "create",
+      "selected": "setUp",
+      "agent": "car",
+      "agentCount": {
+        "evaluate": "carCount"
+      }
+    }
+  },
+  "agents": {
+    "roadTile": {
+      "kind": "agent",
+      "label": "Road Tile",
+      "pluralLabel": "Road Tiles",
+      "description": "A tile of road, which holds at most one car.",
+      "styles": {
+        "road": {
+          "kind": "2d",
+          "description": "Road is grey.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "highway",
+              "targets": ["grey"]
+            },
+            "grey": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "colorGray",
+              "targets": ["tileShape"]
+            },
+            "tileShape": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "shapeRectangle",
+              "targets": ["tileFill"]
+            },
+            "tileFill": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "graphicFill"
+            }
+          }
+        }
+      }
+    },
+    "car": {
+      "kind": "agent",
+      "label": "Car",
+      "pluralLabel": "Cars",
+      "description": "A car on a tile of the road, partway along it.",
+      "execution": {
+        "order": "agent"
+      },
+      "attributes": {
+        "desiredSpeed": {
+          "type": "real",
+          "label": "Desired speed",
+          "description": "The speed the car speeds up to when the way ahead is clear."
+        },
+        "actualSpeed": {
+          "type": "real",
+          "label": "Speed",
+          "description": "How far the car goes along its tile each period."
+        },
+        "location": {
+          "type": "real",
+          "label": "Location",
+          "description": "How far along its tile the car is, from 0 to the tile length."
+        },
+        "safeDistance": {
+          "type": "real",
+          "label": "Safe distance",
+          "description": "How many tiles ahead the car keeps clear, and looks beside it before it changes lanes."
+        },
+        "acceleration": {
+          "type": "real",
+          "label": "Acceleration",
+          "description": "How much the car speeds up in a period."
+        },
+        "deceleration": {
+          "type": "real",
+          "label": "Deceleration",
+          "description": "How much the car slows down in a period when it brakes."
+        },
+        "mode": {
+          "type": "state",
+          "label": "Mode",
+          "description": "Whether the car sped up, braked or kept its speed in the latest period.",
+          "options": {
+            "accelerating": {
+              "label": "Accelerating"
+            },
+            "decelerating": {
+              "label": "Decelerating"
+            },
+            "coasting": {
+              "label": "Coasting"
+            }
+          },
+          "defaultOption": "coasting"
+        },
+        "behavior": {
+          "type": "state",
+          "label": "Behavior",
+          "description": "How the car changes lanes.",
+          "options": {
+            "cooperator": {
+              "label": "Cooperator",
+              "description": "Moves left when held up, and right to let a car close behind pass."
+            },
+            "defector": {
+              "label": "Defector",
+              "description": "Moves to either side when held up, and never to let another pass."
+            }
+          },
+          "defaultOption": "defector"
+        },
+        "red": {
+          "type": "real",
+          "label": "Red",
+          "description": "The red of the car's own colour, from 0 to 1."
+        },
+        "green": {
+          "type": "real",
+          "label": "Green",
+          "description": "The green of the car's own colour, from 0 to 1."
+        },
+        "blue": {
+          "type": "real",
+          "label": "Blue",
+          "description": "The blue of the car's own colour, from 0 to 1."
+        },
+        "frustration": {
+          "type": "real",
+          "derived": true,
+          "label": "Frustration",
+          "description": "How far the car's speed is below its desired speed."
+        },
+        "braking": {
+          "type": "boolean",
+          "derived": true,
+          "label": "Braking",
+          "description": "Whether the car braked in the latest period: its mode is decelerating."
+        },
+        "carAhead": {
+          "type": "boolean",
+          "derived": true,
+          "label": "Car ahead",
+          "description": "Whether a car is within the safe distance ahead, in this lane."
+        },
+        "carBehind": {
+          "type": "boolean",
+          "derived": true,
+          "label": "Car behind",
+          "description": "Whether a car is within twice the safe distance behind, in this lane."
+        },
+        "leftOpen": {
+          "type": "boolean",
+          "derived": true,
+          "label": "Left open",
+          "description": "Whether the car could move to the tile to its left."
+        },
+        "rightOpen": {
+          "type": "boolean",
+          "derived": true,
+          "label": "Right open",
+          "description": "Whether the car could move to the tile to its right."
+        }
+      },
+      "styles": {
+        "simpleCar": {
+          "kind": "2d",
+          "label": "Simple Car",
+          "description": "A car is drawn in its own colour.",
+          "acts": {
+            "look": {
+              "kind": "rule",
+              "space": "highway",
+              "targets": ["bar"]
+            },
+            "bar": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "shapeRectangle",
+              "targets": ["ownColor"]
+            },
+            "ownColor": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "colorRGB",
+              "inputs": [
+                {
+                  "attribute": "car.red"
+                },
+                {
+                  "attribute": "car.green"
+                },
+                {
+                  "attribute": "car.blue"
+                }
+              ],
+              "targets": ["ownFill"]
+            },
+            "ownFill": {
+              "kind": "evaluate",
+              "selected": "look",
+              "function": "graphicFill"
+            }
+          }
+        }
+      },
+      "acts": {
+        "aheadOf": {
+          "kind": "derive",
+          "attribute": "car.carAhead",
+          "space": "highway",
+          "targets": ["aheadMyColumn"],
+          "description": "Whether a car is within the safe distance ahead in this lane: the legacy carAhead(safeDistance), with the legacy test (see Gap and Reach)."
+        },
+        "aheadMyColumn": {
+          "kind": "evaluate",
+          "selected": "aheadOf",
+          "function": "locationX",
+          "targets": ["aheadTilesSearched"]
+        },
+        "aheadTilesSearched": {
+          "kind": "evaluate",
+          "selected": "aheadOf",
+          "function": "floor",
+          "inputs": [
+            {
+              "attribute": "car.safeDistance"
+            }
+          ],
+          "targets": ["ahead"],
+          "label": "Tiles searched",
+          "description": "The whole tiles in the safe distance. The legacy test adds its loop counter less one, which the loop always leaves at this, not at the tiles to the car found."
+        },
+        "ahead": {
+          "kind": "select",
+          "selected": "aheadOf",
+          "agent": "car",
+          "space": "highway",
+          "targets": ["aheadColumn", "aheadNear", "aheadFarthest"],
+          "label": "Car ahead",
+          "description": "The farthest car within the safe distance ahead, in this lane."
+        },
+        "aheadNear": {
+          "kind": "query",
+          "selected": "ahead",
+          "function": "withinExtents",
+          "inputs": [
+            {
+              "attribute": "car.safeDistance",
+              "selected": "aheadOf"
+            },
+            {
+              "literal": 0
+            }
+          ],
+          "targets": ["aheadFound"],
+          "description": "Cars in the same lane, at most the distance along the road either way."
+        },
+        "aheadColumn": {
+          "kind": "evaluate",
+          "selected": "ahead",
+          "function": "locationX",
+          "targets": ["aheadApart"],
+          "description": "The column the car is in."
+        },
+        "aheadApart": {
+          "kind": "evaluate",
+          "selected": "ahead",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "aheadColumn"
+            },
+            {
+              "evaluate": "aheadMyColumn"
+            }
+          ],
+          "targets": ["aheadAround"]
+        },
+        "aheadAround": {
+          "kind": "evaluate",
+          "selected": "ahead",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "aheadApart"
+            },
+            {
+              "attribute": "highway.length"
+            }
+          ],
+          "targets": ["aheadTilesAhead"]
+        },
+        "aheadTilesAhead": {
+          "kind": "evaluate",
+          "selected": "ahead",
+          "function": "mod",
+          "inputs": [
+            {
+              "evaluate": "aheadAround"
+            },
+            {
+              "attribute": "highway.length"
+            }
+          ],
+          "targets": ["aheadInRange"],
+          "description": "How many tiles ahead the car is, counting round the road."
+        },
+        "aheadInRange": {
+          "kind": "query",
+          "selected": "ahead",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "evaluate": "aheadTilesAhead"
+            },
+            {
+              "attribute": "car.safeDistance",
+              "selected": "aheadOf"
+            }
+          ],
+          "targets": ["aheadFound"],
+          "description": "Ahead, not behind, by at most the distance."
+        },
+        "aheadFarthest": {
+          "kind": "query",
+          "selected": "ahead",
+          "function": "maximize",
+          "inputs": [
+            {
+              "evaluate": "aheadTilesAhead"
+            }
+          ],
+          "targets": ["aheadFound"],
+          "description": "The farthest of them, as the legacy loop keeps the last car it meets."
+        },
+        "aheadFound": {
+          "kind": "and",
+          "selected": "ahead",
+          "targets": ["aheadGap"]
+        },
+        "aheadGap": {
+          "kind": "evaluate",
+          "selected": "ahead",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "car.location",
+              "selected": "aheadOf"
+            },
+            {
+              "attribute": "car.location",
+              "selected": "ahead"
+            }
+          ],
+          "targets": ["aheadReach"],
+          "description": "This car's location in its tile less the other car's, in units of the tile length."
+        },
+        "aheadReach": {
+          "kind": "evaluate",
+          "selected": "ahead",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "aheadGap"
+            },
+            {
+              "evaluate": "aheadTilesSearched"
+            }
+          ],
+          "targets": ["aheadWithin"],
+          "description": "The legacy measure: the difference of locations plus the tiles searched."
+        },
+        "aheadWithin": {
+          "kind": "evaluate",
+          "selected": "ahead",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "evaluate": "aheadReach"
+            },
+            {
+              "attribute": "car.safeDistance",
+              "selected": "aheadOf"
+            }
+          ],
+          "targets": ["aheadClose"]
+        },
+        "aheadClose": {
+          "kind": "evaluate",
+          "selected": "ahead",
+          "function": "any",
+          "inputs": [
+            {
+              "evaluate": "aheadWithin"
+            }
+          ],
+          "description": "Whether the farthest car passes the legacy test; false when there is none."
+        },
+        "behindOf": {
+          "kind": "derive",
+          "attribute": "car.carBehind",
+          "space": "highway",
+          "targets": ["behindMyColumn"],
+          "description": "Whether a car is within twice the safe distance behind in this lane: the legacy carBehind(safeDistance * 2), with the same test as the car ahead, not mirrored."
+        },
+        "behindMyColumn": {
+          "kind": "evaluate",
+          "selected": "behindOf",
+          "function": "locationX",
+          "targets": ["behindDistance"]
+        },
+        "behindDistance": {
+          "kind": "evaluate",
+          "selected": "behindOf",
+          "function": "mul",
+          "inputs": [
+            {
+              "attribute": "car.safeDistance"
+            },
+            {
+              "literal": 2.0,
+              "type": "real"
+            }
+          ],
+          "targets": ["behindTilesSearched"],
+          "label": "Distance looked behind",
+          "description": "Twice the safe distance."
+        },
+        "behindTilesSearched": {
+          "kind": "evaluate",
+          "selected": "behindOf",
+          "function": "floor",
+          "inputs": [
+            {
+              "evaluate": "behindDistance"
+            }
+          ],
+          "targets": ["behind"],
+          "label": "Tiles searched",
+          "description": "The whole tiles in the distance looked behind."
+        },
+        "behind": {
+          "kind": "select",
+          "selected": "behindOf",
+          "agent": "car",
+          "space": "highway",
+          "targets": ["behindColumn", "behindNear", "behindFarthest"],
+          "label": "Car behind",
+          "description": "The farthest car within twice the safe distance behind, in this lane."
+        },
+        "behindNear": {
+          "kind": "query",
+          "selected": "behind",
+          "function": "withinExtents",
+          "inputs": [
+            {
+              "evaluate": "behindDistance"
+            },
+            {
+              "literal": 0
+            }
+          ],
+          "targets": ["behindFound"],
+          "description": "Cars in the same lane, at most the distance along the road either way."
+        },
+        "behindColumn": {
+          "kind": "evaluate",
+          "selected": "behind",
+          "function": "locationX",
+          "targets": ["behindApart"],
+          "description": "The column the car is in."
+        },
+        "behindApart": {
+          "kind": "evaluate",
+          "selected": "behind",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "behindMyColumn"
+            },
+            {
+              "evaluate": "behindColumn"
+            }
+          ],
+          "targets": ["behindAround"]
+        },
+        "behindAround": {
+          "kind": "evaluate",
+          "selected": "behind",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "behindApart"
+            },
+            {
+              "attribute": "highway.length"
+            }
+          ],
+          "targets": ["behindTilesBehind"]
+        },
+        "behindTilesBehind": {
+          "kind": "evaluate",
+          "selected": "behind",
+          "function": "mod",
+          "inputs": [
+            {
+              "evaluate": "behindAround"
+            },
+            {
+              "attribute": "highway.length"
+            }
+          ],
+          "targets": ["behindInRange"],
+          "description": "How many tiles behind the car is, counting round the road."
+        },
+        "behindInRange": {
+          "kind": "query",
+          "selected": "behind",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "evaluate": "behindTilesBehind"
+            },
+            {
+              "evaluate": "behindDistance"
+            }
+          ],
+          "targets": ["behindFound"],
+          "description": "Behind, not ahead, by at most the distance."
+        },
+        "behindFarthest": {
+          "kind": "query",
+          "selected": "behind",
+          "function": "maximize",
+          "inputs": [
+            {
+              "evaluate": "behindTilesBehind"
+            }
+          ],
+          "targets": ["behindFound"],
+          "description": "The farthest of them, as the legacy loop keeps the last car it meets."
+        },
+        "behindFound": {
+          "kind": "and",
+          "selected": "behind",
+          "targets": ["behindGap"]
+        },
+        "behindGap": {
+          "kind": "evaluate",
+          "selected": "behind",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "car.location",
+              "selected": "behindOf"
+            },
+            {
+              "attribute": "car.location",
+              "selected": "behind"
+            }
+          ],
+          "targets": ["behindReach"],
+          "description": "This car's location in its tile less the other car's, in units of the tile length."
+        },
+        "behindReach": {
+          "kind": "evaluate",
+          "selected": "behind",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "behindGap"
+            },
+            {
+              "evaluate": "behindTilesSearched"
+            }
+          ],
+          "targets": ["behindWithin"],
+          "description": "The legacy measure: the difference of locations plus the tiles searched."
+        },
+        "behindWithin": {
+          "kind": "evaluate",
+          "selected": "behind",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "evaluate": "behindReach"
+            },
+            {
+              "evaluate": "behindDistance"
+            }
+          ],
+          "targets": ["behindClose"]
+        },
+        "behindClose": {
+          "kind": "evaluate",
+          "selected": "behind",
+          "function": "any",
+          "inputs": [
+            {
+              "evaluate": "behindWithin"
+            }
+          ],
+          "description": "Whether the farthest car passes the legacy test; false when there is none."
+        },
+        "leftOpenOf": {
+          "kind": "derive",
+          "attribute": "car.leftOpen",
+          "space": "highway",
+          "targets": ["leftMyColumn"],
+          "description": "Whether the car could move to the tile to its left (the legacy isOpen of cellLeft): there is a lane there, the tile beside is free, and no car is within the safe distance ahead of it or behind it."
+        },
+        "leftMyColumn": {
+          "kind": "evaluate",
+          "selected": "leftOpenOf",
+          "function": "locationX",
+          "targets": ["leftMyLane"]
+        },
+        "leftMyLane": {
+          "kind": "evaluate",
+          "selected": "leftOpenOf",
+          "function": "locationY",
+          "targets": ["leftLane"]
+        },
+        "leftLane": {
+          "kind": "evaluate",
+          "selected": "leftOpenOf",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "leftMyLane"
+            },
+            {
+              "literal": 1
+            }
+          ],
+          "targets": ["leftTilesSearched"],
+          "description": "The lane to the left: lane 0 is the leftmost."
+        },
+        "leftTilesSearched": {
+          "kind": "evaluate",
+          "selected": "leftOpenOf",
+          "function": "floor",
+          "inputs": [
+            {
+              "attribute": "car.safeDistance"
+            }
+          ],
+          "targets": ["leftTile"],
+          "label": "Tiles searched",
+          "description": "The whole tiles in the safe distance."
+        },
+        "leftTile": {
+          "kind": "select",
+          "selected": "leftOpenOf",
+          "agent": "roadTile",
+          "space": "highway",
+          "targets": ["leftTileRow", "leftTileBeside", "leftTileFree"],
+          "description": "The free tile beside the car, in the lane to its left. There is none at the edge of the road."
+        },
+        "leftTileBeside": {
+          "kind": "query",
+          "selected": "leftTile",
+          "function": "withinExtents",
+          "inputs": [
+            {
+              "literal": 0
+            },
+            {
+              "literal": 1
+            }
+          ],
+          "targets": ["leftTileFound"]
+        },
+        "leftTileRow": {
+          "kind": "evaluate",
+          "selected": "leftTile",
+          "function": "locationY",
+          "targets": ["leftTileInLane"]
+        },
+        "leftTileInLane": {
+          "kind": "query",
+          "selected": "leftTile",
+          "function": "equal",
+          "inputs": [
+            {
+              "evaluate": "leftTileRow"
+            },
+            {
+              "evaluate": "leftLane"
+            }
+          ],
+          "targets": ["leftTileFound"]
+        },
+        "leftTileFree": {
+          "kind": "query",
+          "selected": "leftTile",
+          "function": "available",
+          "targets": ["leftTileFound"]
+        },
+        "leftTileFound": {
+          "kind": "and",
+          "selected": "leftTile",
+          "targets": ["leftTileIsFree"]
+        },
+        "leftTileIsFree": {
+          "kind": "evaluate",
+          "selected": "leftTile",
+          "function": "any",
+          "targets": ["leftAhead"],
+          "description": "Whether there is such a tile."
+        },
+        "leftAhead": {
+          "kind": "select",
+          "selected": "leftOpenOf",
+          "agent": "car",
+          "space": "highway",
+          "targets": ["leftAheadColumn", "leftAheadNear", "leftAheadFarthest", "leftAheadRow"],
+          "description": "The farthest car within the safe distance ahead of the tile beside, in the lane to the left."
+        },
+        "leftAheadNear": {
+          "kind": "query",
+          "selected": "leftAhead",
+          "function": "withinExtents",
+          "inputs": [
+            {
+              "attribute": "car.safeDistance",
+              "selected": "leftOpenOf"
+            },
+            {
+              "literal": 1
+            }
+          ],
+          "targets": ["leftAheadFound"],
+          "description": "Cars in this lane and the lanes beside it, at most the distance along the road either way."
+        },
+        "leftAheadRow": {
+          "kind": "evaluate",
+          "selected": "leftAhead",
+          "function": "locationY",
+          "targets": ["leftAheadInLane"]
+        },
+        "leftAheadInLane": {
+          "kind": "query",
+          "selected": "leftAhead",
+          "function": "equal",
+          "inputs": [
+            {
+              "evaluate": "leftAheadRow"
+            },
+            {
+              "evaluate": "leftLane"
+            }
+          ],
+          "targets": ["leftAheadFound"]
+        },
+        "leftAheadColumn": {
+          "kind": "evaluate",
+          "selected": "leftAhead",
+          "function": "locationX",
+          "targets": ["leftAheadApart"],
+          "description": "The column the car is in."
+        },
+        "leftAheadApart": {
+          "kind": "evaluate",
+          "selected": "leftAhead",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "leftAheadColumn"
+            },
+            {
+              "evaluate": "leftMyColumn"
+            }
+          ],
+          "targets": ["leftAheadAround"]
+        },
+        "leftAheadAround": {
+          "kind": "evaluate",
+          "selected": "leftAhead",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "leftAheadApart"
+            },
+            {
+              "attribute": "highway.length"
+            }
+          ],
+          "targets": ["leftAheadTilesAhead"]
+        },
+        "leftAheadTilesAhead": {
+          "kind": "evaluate",
+          "selected": "leftAhead",
+          "function": "mod",
+          "inputs": [
+            {
+              "evaluate": "leftAheadAround"
+            },
+            {
+              "attribute": "highway.length"
+            }
+          ],
+          "targets": ["leftAheadInRange", "leftAheadNotBeside"],
+          "description": "How many tiles ahead the car is, counting round the road."
+        },
+        "leftAheadInRange": {
+          "kind": "query",
+          "selected": "leftAhead",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "evaluate": "leftAheadTilesAhead"
+            },
+            {
+              "attribute": "car.safeDistance",
+              "selected": "leftOpenOf"
+            }
+          ],
+          "targets": ["leftAheadFound"],
+          "description": "Ahead, not behind, by at most the distance."
+        },
+        "leftAheadNotBeside": {
+          "kind": "query",
+          "selected": "leftAhead",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "leftAheadTilesAhead"
+            },
+            {
+              "literal": 0
+            }
+          ],
+          "targets": ["leftAheadFound"],
+          "description": "Not the car on the tile beside, if there is one: the search starts a tile along."
+        },
+        "leftAheadFarthest": {
+          "kind": "query",
+          "selected": "leftAhead",
+          "function": "maximize",
+          "inputs": [
+            {
+              "evaluate": "leftAheadTilesAhead"
+            }
+          ],
+          "targets": ["leftAheadFound"],
+          "description": "The farthest of them, as the legacy loop keeps the last car it meets."
+        },
+        "leftAheadFound": {
+          "kind": "and",
+          "selected": "leftAhead",
+          "targets": ["leftAheadGap"]
+        },
+        "leftAheadGap": {
+          "kind": "evaluate",
+          "selected": "leftAhead",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "car.location",
+              "selected": "leftOpenOf"
+            },
+            {
+              "attribute": "car.location",
+              "selected": "leftAhead"
+            }
+          ],
+          "targets": ["leftAheadReach"],
+          "description": "This car's location in its tile less the other car's, in units of the tile length."
+        },
+        "leftAheadReach": {
+          "kind": "evaluate",
+          "selected": "leftAhead",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "leftAheadGap"
+            },
+            {
+              "evaluate": "leftTilesSearched"
+            }
+          ],
+          "targets": ["leftAheadWithin"],
+          "description": "The legacy measure: the difference of locations plus the tiles searched."
+        },
+        "leftAheadWithin": {
+          "kind": "evaluate",
+          "selected": "leftAhead",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "evaluate": "leftAheadReach"
+            },
+            {
+              "attribute": "car.safeDistance",
+              "selected": "leftOpenOf"
+            }
+          ],
+          "targets": ["leftAheadClose"]
+        },
+        "leftAheadClose": {
+          "kind": "evaluate",
+          "selected": "leftAhead",
+          "function": "any",
+          "inputs": [
+            {
+              "evaluate": "leftAheadWithin"
+            }
+          ],
+          "targets": ["leftBehind"],
+          "description": "Whether the farthest car passes the legacy test; false when there is none."
+        },
+        "leftBehind": {
+          "kind": "select",
+          "selected": "leftOpenOf",
+          "agent": "car",
+          "space": "highway",
+          "targets": ["leftBehindColumn", "leftBehindNear", "leftBehindFarthest", "leftBehindRow"],
+          "description": "The farthest car within the safe distance behind the tile beside, in the lane to the left."
+        },
+        "leftBehindNear": {
+          "kind": "query",
+          "selected": "leftBehind",
+          "function": "withinExtents",
+          "inputs": [
+            {
+              "attribute": "car.safeDistance",
+              "selected": "leftOpenOf"
+            },
+            {
+              "literal": 1
+            }
+          ],
+          "targets": ["leftBehindFound"],
+          "description": "Cars in this lane and the lanes beside it, at most the distance along the road either way."
+        },
+        "leftBehindRow": {
+          "kind": "evaluate",
+          "selected": "leftBehind",
+          "function": "locationY",
+          "targets": ["leftBehindInLane"]
+        },
+        "leftBehindInLane": {
+          "kind": "query",
+          "selected": "leftBehind",
+          "function": "equal",
+          "inputs": [
+            {
+              "evaluate": "leftBehindRow"
+            },
+            {
+              "evaluate": "leftLane"
+            }
+          ],
+          "targets": ["leftBehindFound"]
+        },
+        "leftBehindColumn": {
+          "kind": "evaluate",
+          "selected": "leftBehind",
+          "function": "locationX",
+          "targets": ["leftBehindApart"],
+          "description": "The column the car is in."
+        },
+        "leftBehindApart": {
+          "kind": "evaluate",
+          "selected": "leftBehind",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "leftMyColumn"
+            },
+            {
+              "evaluate": "leftBehindColumn"
+            }
+          ],
+          "targets": ["leftBehindAround"]
+        },
+        "leftBehindAround": {
+          "kind": "evaluate",
+          "selected": "leftBehind",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "leftBehindApart"
+            },
+            {
+              "attribute": "highway.length"
+            }
+          ],
+          "targets": ["leftBehindTilesBehind"]
+        },
+        "leftBehindTilesBehind": {
+          "kind": "evaluate",
+          "selected": "leftBehind",
+          "function": "mod",
+          "inputs": [
+            {
+              "evaluate": "leftBehindAround"
+            },
+            {
+              "attribute": "highway.length"
+            }
+          ],
+          "targets": ["leftBehindInRange", "leftBehindNotBeside"],
+          "description": "How many tiles behind the car is, counting round the road."
+        },
+        "leftBehindInRange": {
+          "kind": "query",
+          "selected": "leftBehind",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "evaluate": "leftBehindTilesBehind"
+            },
+            {
+              "attribute": "car.safeDistance",
+              "selected": "leftOpenOf"
+            }
+          ],
+          "targets": ["leftBehindFound"],
+          "description": "Behind, not ahead, by at most the distance."
+        },
+        "leftBehindNotBeside": {
+          "kind": "query",
+          "selected": "leftBehind",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "leftBehindTilesBehind"
+            },
+            {
+              "literal": 0
+            }
+          ],
+          "targets": ["leftBehindFound"],
+          "description": "Not the car on the tile beside, if there is one: the search starts a tile along."
+        },
+        "leftBehindFarthest": {
+          "kind": "query",
+          "selected": "leftBehind",
+          "function": "maximize",
+          "inputs": [
+            {
+              "evaluate": "leftBehindTilesBehind"
+            }
+          ],
+          "targets": ["leftBehindFound"],
+          "description": "The farthest of them, as the legacy loop keeps the last car it meets."
+        },
+        "leftBehindFound": {
+          "kind": "and",
+          "selected": "leftBehind",
+          "targets": ["leftBehindGap"]
+        },
+        "leftBehindGap": {
+          "kind": "evaluate",
+          "selected": "leftBehind",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "car.location",
+              "selected": "leftOpenOf"
+            },
+            {
+              "attribute": "car.location",
+              "selected": "leftBehind"
+            }
+          ],
+          "targets": ["leftBehindReach"],
+          "description": "This car's location in its tile less the other car's, in units of the tile length."
+        },
+        "leftBehindReach": {
+          "kind": "evaluate",
+          "selected": "leftBehind",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "leftBehindGap"
+            },
+            {
+              "evaluate": "leftTilesSearched"
+            }
+          ],
+          "targets": ["leftBehindWithin"],
+          "description": "The legacy measure: the difference of locations plus the tiles searched."
+        },
+        "leftBehindWithin": {
+          "kind": "evaluate",
+          "selected": "leftBehind",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "evaluate": "leftBehindReach"
+            },
+            {
+              "attribute": "car.safeDistance",
+              "selected": "leftOpenOf"
+            }
+          ],
+          "targets": ["leftBehindClose"]
+        },
+        "leftBehindClose": {
+          "kind": "evaluate",
+          "selected": "leftBehind",
+          "function": "any",
+          "inputs": [
+            {
+              "evaluate": "leftBehindWithin"
+            }
+          ],
+          "targets": ["leftBlocked"],
+          "description": "Whether the farthest car passes the legacy test; false when there is none."
+        },
+        "leftBlocked": {
+          "kind": "evaluate",
+          "selected": "leftOpenOf",
+          "function": "or",
+          "inputs": [
+            {
+              "evaluate": "leftAheadClose"
+            },
+            {
+              "evaluate": "leftBehindClose"
+            }
+          ],
+          "targets": ["leftClear"]
+        },
+        "leftClear": {
+          "kind": "evaluate",
+          "selected": "leftOpenOf",
+          "function": "not",
+          "inputs": [
+            {
+              "evaluate": "leftBlocked"
+            }
+          ],
+          "targets": ["leftOpen"]
+        },
+        "leftOpen": {
+          "kind": "evaluate",
+          "selected": "leftOpenOf",
+          "function": "and",
+          "inputs": [
+            {
+              "evaluate": "leftTileIsFree"
+            },
+            {
+              "evaluate": "leftClear"
+            }
+          ]
+        },
+        "rightOpenOf": {
+          "kind": "derive",
+          "attribute": "car.rightOpen",
+          "space": "highway",
+          "targets": ["rightMyColumn"],
+          "description": "Whether the car could move to the tile to its right (the legacy isOpen of cellRight): there is a lane there, the tile beside is free, and no car is within the safe distance ahead of it or behind it."
+        },
+        "rightMyColumn": {
+          "kind": "evaluate",
+          "selected": "rightOpenOf",
+          "function": "locationX",
+          "targets": ["rightMyLane"]
+        },
+        "rightMyLane": {
+          "kind": "evaluate",
+          "selected": "rightOpenOf",
+          "function": "locationY",
+          "targets": ["rightLane"]
+        },
+        "rightLane": {
+          "kind": "evaluate",
+          "selected": "rightOpenOf",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "rightMyLane"
+            },
+            {
+              "literal": 1
+            }
+          ],
+          "targets": ["rightTilesSearched"],
+          "description": "The lane to the right: lane 0 is the leftmost."
+        },
+        "rightTilesSearched": {
+          "kind": "evaluate",
+          "selected": "rightOpenOf",
+          "function": "floor",
+          "inputs": [
+            {
+              "attribute": "car.safeDistance"
+            }
+          ],
+          "targets": ["rightTile"],
+          "label": "Tiles searched",
+          "description": "The whole tiles in the safe distance."
+        },
+        "rightTile": {
+          "kind": "select",
+          "selected": "rightOpenOf",
+          "agent": "roadTile",
+          "space": "highway",
+          "targets": ["rightTileRow", "rightTileBeside", "rightTileFree"],
+          "description": "The free tile beside the car, in the lane to its right. There is none at the edge of the road."
+        },
+        "rightTileBeside": {
+          "kind": "query",
+          "selected": "rightTile",
+          "function": "withinExtents",
+          "inputs": [
+            {
+              "literal": 0
+            },
+            {
+              "literal": 1
+            }
+          ],
+          "targets": ["rightTileFound"]
+        },
+        "rightTileRow": {
+          "kind": "evaluate",
+          "selected": "rightTile",
+          "function": "locationY",
+          "targets": ["rightTileInLane"]
+        },
+        "rightTileInLane": {
+          "kind": "query",
+          "selected": "rightTile",
+          "function": "equal",
+          "inputs": [
+            {
+              "evaluate": "rightTileRow"
+            },
+            {
+              "evaluate": "rightLane"
+            }
+          ],
+          "targets": ["rightTileFound"]
+        },
+        "rightTileFree": {
+          "kind": "query",
+          "selected": "rightTile",
+          "function": "available",
+          "targets": ["rightTileFound"]
+        },
+        "rightTileFound": {
+          "kind": "and",
+          "selected": "rightTile",
+          "targets": ["rightTileIsFree"]
+        },
+        "rightTileIsFree": {
+          "kind": "evaluate",
+          "selected": "rightTile",
+          "function": "any",
+          "targets": ["rightAhead"],
+          "description": "Whether there is such a tile."
+        },
+        "rightAhead": {
+          "kind": "select",
+          "selected": "rightOpenOf",
+          "agent": "car",
+          "space": "highway",
+          "targets": ["rightAheadColumn", "rightAheadNear", "rightAheadFarthest", "rightAheadRow"],
+          "description": "The farthest car within the safe distance ahead of the tile beside, in the lane to the right."
+        },
+        "rightAheadNear": {
+          "kind": "query",
+          "selected": "rightAhead",
+          "function": "withinExtents",
+          "inputs": [
+            {
+              "attribute": "car.safeDistance",
+              "selected": "rightOpenOf"
+            },
+            {
+              "literal": 1
+            }
+          ],
+          "targets": ["rightAheadFound"],
+          "description": "Cars in this lane and the lanes beside it, at most the distance along the road either way."
+        },
+        "rightAheadRow": {
+          "kind": "evaluate",
+          "selected": "rightAhead",
+          "function": "locationY",
+          "targets": ["rightAheadInLane"]
+        },
+        "rightAheadInLane": {
+          "kind": "query",
+          "selected": "rightAhead",
+          "function": "equal",
+          "inputs": [
+            {
+              "evaluate": "rightAheadRow"
+            },
+            {
+              "evaluate": "rightLane"
+            }
+          ],
+          "targets": ["rightAheadFound"]
+        },
+        "rightAheadColumn": {
+          "kind": "evaluate",
+          "selected": "rightAhead",
+          "function": "locationX",
+          "targets": ["rightAheadApart"],
+          "description": "The column the car is in."
+        },
+        "rightAheadApart": {
+          "kind": "evaluate",
+          "selected": "rightAhead",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "rightAheadColumn"
+            },
+            {
+              "evaluate": "rightMyColumn"
+            }
+          ],
+          "targets": ["rightAheadAround"]
+        },
+        "rightAheadAround": {
+          "kind": "evaluate",
+          "selected": "rightAhead",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "rightAheadApart"
+            },
+            {
+              "attribute": "highway.length"
+            }
+          ],
+          "targets": ["rightAheadTilesAhead"]
+        },
+        "rightAheadTilesAhead": {
+          "kind": "evaluate",
+          "selected": "rightAhead",
+          "function": "mod",
+          "inputs": [
+            {
+              "evaluate": "rightAheadAround"
+            },
+            {
+              "attribute": "highway.length"
+            }
+          ],
+          "targets": ["rightAheadInRange", "rightAheadNotBeside"],
+          "description": "How many tiles ahead the car is, counting round the road."
+        },
+        "rightAheadInRange": {
+          "kind": "query",
+          "selected": "rightAhead",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "evaluate": "rightAheadTilesAhead"
+            },
+            {
+              "attribute": "car.safeDistance",
+              "selected": "rightOpenOf"
+            }
+          ],
+          "targets": ["rightAheadFound"],
+          "description": "Ahead, not behind, by at most the distance."
+        },
+        "rightAheadNotBeside": {
+          "kind": "query",
+          "selected": "rightAhead",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "rightAheadTilesAhead"
+            },
+            {
+              "literal": 0
+            }
+          ],
+          "targets": ["rightAheadFound"],
+          "description": "Not the car on the tile beside, if there is one: the search starts a tile along."
+        },
+        "rightAheadFarthest": {
+          "kind": "query",
+          "selected": "rightAhead",
+          "function": "maximize",
+          "inputs": [
+            {
+              "evaluate": "rightAheadTilesAhead"
+            }
+          ],
+          "targets": ["rightAheadFound"],
+          "description": "The farthest of them, as the legacy loop keeps the last car it meets."
+        },
+        "rightAheadFound": {
+          "kind": "and",
+          "selected": "rightAhead",
+          "targets": ["rightAheadGap"]
+        },
+        "rightAheadGap": {
+          "kind": "evaluate",
+          "selected": "rightAhead",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "car.location",
+              "selected": "rightOpenOf"
+            },
+            {
+              "attribute": "car.location",
+              "selected": "rightAhead"
+            }
+          ],
+          "targets": ["rightAheadReach"],
+          "description": "This car's location in its tile less the other car's, in units of the tile length."
+        },
+        "rightAheadReach": {
+          "kind": "evaluate",
+          "selected": "rightAhead",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "rightAheadGap"
+            },
+            {
+              "evaluate": "rightTilesSearched"
+            }
+          ],
+          "targets": ["rightAheadWithin"],
+          "description": "The legacy measure: the difference of locations plus the tiles searched."
+        },
+        "rightAheadWithin": {
+          "kind": "evaluate",
+          "selected": "rightAhead",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "evaluate": "rightAheadReach"
+            },
+            {
+              "attribute": "car.safeDistance",
+              "selected": "rightOpenOf"
+            }
+          ],
+          "targets": ["rightAheadClose"]
+        },
+        "rightAheadClose": {
+          "kind": "evaluate",
+          "selected": "rightAhead",
+          "function": "any",
+          "inputs": [
+            {
+              "evaluate": "rightAheadWithin"
+            }
+          ],
+          "targets": ["rightBehind"],
+          "description": "Whether the farthest car passes the legacy test; false when there is none."
+        },
+        "rightBehind": {
+          "kind": "select",
+          "selected": "rightOpenOf",
+          "agent": "car",
+          "space": "highway",
+          "targets": [
+            "rightBehindColumn",
+            "rightBehindNear",
+            "rightBehindFarthest",
+            "rightBehindRow"
+          ],
+          "description": "The farthest car within the safe distance behind the tile beside, in the lane to the right."
+        },
+        "rightBehindNear": {
+          "kind": "query",
+          "selected": "rightBehind",
+          "function": "withinExtents",
+          "inputs": [
+            {
+              "attribute": "car.safeDistance",
+              "selected": "rightOpenOf"
+            },
+            {
+              "literal": 1
+            }
+          ],
+          "targets": ["rightBehindFound"],
+          "description": "Cars in this lane and the lanes beside it, at most the distance along the road either way."
+        },
+        "rightBehindRow": {
+          "kind": "evaluate",
+          "selected": "rightBehind",
+          "function": "locationY",
+          "targets": ["rightBehindInLane"]
+        },
+        "rightBehindInLane": {
+          "kind": "query",
+          "selected": "rightBehind",
+          "function": "equal",
+          "inputs": [
+            {
+              "evaluate": "rightBehindRow"
+            },
+            {
+              "evaluate": "rightLane"
+            }
+          ],
+          "targets": ["rightBehindFound"]
+        },
+        "rightBehindColumn": {
+          "kind": "evaluate",
+          "selected": "rightBehind",
+          "function": "locationX",
+          "targets": ["rightBehindApart"],
+          "description": "The column the car is in."
+        },
+        "rightBehindApart": {
+          "kind": "evaluate",
+          "selected": "rightBehind",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "rightMyColumn"
+            },
+            {
+              "evaluate": "rightBehindColumn"
+            }
+          ],
+          "targets": ["rightBehindAround"]
+        },
+        "rightBehindAround": {
+          "kind": "evaluate",
+          "selected": "rightBehind",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "rightBehindApart"
+            },
+            {
+              "attribute": "highway.length"
+            }
+          ],
+          "targets": ["rightBehindTilesBehind"]
+        },
+        "rightBehindTilesBehind": {
+          "kind": "evaluate",
+          "selected": "rightBehind",
+          "function": "mod",
+          "inputs": [
+            {
+              "evaluate": "rightBehindAround"
+            },
+            {
+              "attribute": "highway.length"
+            }
+          ],
+          "targets": ["rightBehindInRange", "rightBehindNotBeside"],
+          "description": "How many tiles behind the car is, counting round the road."
+        },
+        "rightBehindInRange": {
+          "kind": "query",
+          "selected": "rightBehind",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "evaluate": "rightBehindTilesBehind"
+            },
+            {
+              "attribute": "car.safeDistance",
+              "selected": "rightOpenOf"
+            }
+          ],
+          "targets": ["rightBehindFound"],
+          "description": "Behind, not ahead, by at most the distance."
+        },
+        "rightBehindNotBeside": {
+          "kind": "query",
+          "selected": "rightBehind",
+          "function": "greater",
+          "inputs": [
+            {
+              "evaluate": "rightBehindTilesBehind"
+            },
+            {
+              "literal": 0
+            }
+          ],
+          "targets": ["rightBehindFound"],
+          "description": "Not the car on the tile beside, if there is one: the search starts a tile along."
+        },
+        "rightBehindFarthest": {
+          "kind": "query",
+          "selected": "rightBehind",
+          "function": "maximize",
+          "inputs": [
+            {
+              "evaluate": "rightBehindTilesBehind"
+            }
+          ],
+          "targets": ["rightBehindFound"],
+          "description": "The farthest of them, as the legacy loop keeps the last car it meets."
+        },
+        "rightBehindFound": {
+          "kind": "and",
+          "selected": "rightBehind",
+          "targets": ["rightBehindGap"]
+        },
+        "rightBehindGap": {
+          "kind": "evaluate",
+          "selected": "rightBehind",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "car.location",
+              "selected": "rightOpenOf"
+            },
+            {
+              "attribute": "car.location",
+              "selected": "rightBehind"
+            }
+          ],
+          "targets": ["rightBehindReach"],
+          "description": "This car's location in its tile less the other car's, in units of the tile length."
+        },
+        "rightBehindReach": {
+          "kind": "evaluate",
+          "selected": "rightBehind",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "rightBehindGap"
+            },
+            {
+              "evaluate": "rightTilesSearched"
+            }
+          ],
+          "targets": ["rightBehindWithin"],
+          "description": "The legacy measure: the difference of locations plus the tiles searched."
+        },
+        "rightBehindWithin": {
+          "kind": "evaluate",
+          "selected": "rightBehind",
+          "function": "lesserorEqual",
+          "inputs": [
+            {
+              "evaluate": "rightBehindReach"
+            },
+            {
+              "attribute": "car.safeDistance",
+              "selected": "rightOpenOf"
+            }
+          ],
+          "targets": ["rightBehindClose"]
+        },
+        "rightBehindClose": {
+          "kind": "evaluate",
+          "selected": "rightBehind",
+          "function": "any",
+          "inputs": [
+            {
+              "evaluate": "rightBehindWithin"
+            }
+          ],
+          "targets": ["rightBlocked"],
+          "description": "Whether the farthest car passes the legacy test; false when there is none."
+        },
+        "rightBlocked": {
+          "kind": "evaluate",
+          "selected": "rightOpenOf",
+          "function": "or",
+          "inputs": [
+            {
+              "evaluate": "rightAheadClose"
+            },
+            {
+              "evaluate": "rightBehindClose"
+            }
+          ],
+          "targets": ["rightClear"]
+        },
+        "rightClear": {
+          "kind": "evaluate",
+          "selected": "rightOpenOf",
+          "function": "not",
+          "inputs": [
+            {
+              "evaluate": "rightBlocked"
+            }
+          ],
+          "targets": ["rightOpen"]
+        },
+        "rightOpen": {
+          "kind": "evaluate",
+          "selected": "rightOpenOf",
+          "function": "and",
+          "inputs": [
+            {
+              "evaluate": "rightTileIsFree"
+            },
+            {
+              "evaluate": "rightClear"
+            }
+          ]
+        },
+        "frustrationOf": {
+          "kind": "derive",
+          "attribute": "car.frustration",
+          "space": "highway",
+          "targets": ["shortfall"],
+          "description": "The legacy Frustration statistic: desired speed less actual speed."
+        },
+        "shortfall": {
+          "kind": "evaluate",
+          "selected": "frustrationOf",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "car.desiredSpeed"
+            },
+            {
+              "attribute": "car.actualSpeed"
+            }
+          ]
+        },
+        "brakingOf": {
+          "kind": "derive",
+          "attribute": "car.braking",
+          "space": "highway",
+          "targets": ["decelerating"],
+          "description": "Whether the car braked in the latest period, for the view's mark at its back."
+        },
+        "decelerating": {
+          "kind": "evaluate",
+          "selected": "brakingOf",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "car.mode"
+            },
+            {
+              "option": "car.mode.decelerating"
+            }
+          ]
+        },
+        "start": {
+          "kind": "initialize",
+          "space": "highway",
+          "targets": ["drawDesired"],
+          "description": "The legacy Car.initialize: each car draws its desired speed, safe distance, acceleration and deceleration from the parameters' ranges, starts at its desired speed at the back of its tile, draws a colour of its own, and is a cooperator with the portion of cooperators' chance."
+        },
+        "drawDesired": {
+          "kind": "evaluate",
+          "selected": "start",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minSpeed"
+            },
+            {
+              "attribute": "maxSpeed"
+            }
+          ],
+          "targets": ["keepDesired"]
+        },
+        "keepDesired": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "car.desiredSpeed",
+          "parameter": {
+            "evaluate": "drawDesired"
+          },
+          "targets": ["startAtDesired"]
+        },
+        "startAtDesired": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "car.actualSpeed",
+          "parameter": {
+            "evaluate": "drawDesired"
+          },
+          "targets": ["drawSafe"]
+        },
+        "drawSafe": {
+          "kind": "evaluate",
+          "selected": "start",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minSafeDistance"
+            },
+            {
+              "attribute": "maxSafeDistance"
+            }
+          ],
+          "targets": ["keepSafe"]
+        },
+        "keepSafe": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "car.safeDistance",
+          "parameter": {
+            "evaluate": "drawSafe"
+          },
+          "targets": ["drawAcceleration"]
+        },
+        "drawAcceleration": {
+          "kind": "evaluate",
+          "selected": "start",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minAcceleration"
+            },
+            {
+              "attribute": "maxAcceleration"
+            }
+          ],
+          "targets": ["keepAcceleration"]
+        },
+        "keepAcceleration": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "car.acceleration",
+          "parameter": {
+            "evaluate": "drawAcceleration"
+          },
+          "targets": ["drawDeceleration"]
+        },
+        "drawDeceleration": {
+          "kind": "evaluate",
+          "selected": "start",
+          "function": "randomInRange",
+          "inputs": [
+            {
+              "attribute": "minDeceleration"
+            },
+            {
+              "attribute": "maxDeceleration"
+            }
+          ],
+          "targets": ["keepDeceleration"]
+        },
+        "keepDeceleration": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "car.deceleration",
+          "parameter": {
+            "evaluate": "drawDeceleration"
+          },
+          "targets": ["drawRed"]
+        },
+        "drawRed": {
+          "kind": "evaluate",
+          "selected": "start",
+          "function": "randomUnit",
+          "targets": ["keepRed"]
+        },
+        "keepRed": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "car.red",
+          "parameter": {
+            "evaluate": "drawRed"
+          },
+          "targets": ["drawGreen"]
+        },
+        "drawGreen": {
+          "kind": "evaluate",
+          "selected": "start",
+          "function": "randomUnit",
+          "targets": ["keepGreen"]
+        },
+        "keepGreen": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "car.green",
+          "parameter": {
+            "evaluate": "drawGreen"
+          },
+          "targets": ["drawBlue"]
+        },
+        "drawBlue": {
+          "kind": "evaluate",
+          "selected": "start",
+          "function": "randomUnit",
+          "targets": ["keepBlue"]
+        },
+        "keepBlue": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "car.blue",
+          "parameter": {
+            "evaluate": "drawBlue"
+          },
+          "targets": ["drawBehavior"]
+        },
+        "drawBehavior": {
+          "kind": "evaluate",
+          "selected": "start",
+          "function": "randomUnit",
+          "targets": ["cooperates"]
+        },
+        "cooperates": {
+          "kind": "query",
+          "selected": "start",
+          "function": "lesser",
+          "inputs": [
+            {
+              "evaluate": "drawBehavior"
+            },
+            {
+              "attribute": "portionCooperator"
+            }
+          ],
+          "targets": ["beCooperator"]
+        },
+        "beCooperator": {
+          "kind": "set",
+          "selected": "start",
+          "attribute": "car.behavior",
+          "parameter": {
+            "option": "car.behavior.cooperator"
+          }
+        },
+        "park": {
+          "kind": "initialize",
+          "space": "highway",
+          "targets": ["parking"],
+          "description": "The legacy MOVE_RANDOM_LOCATION_RULE: each car starts on a free tile chosen at random."
+        },
+        "parking": {
+          "kind": "select",
+          "selected": "park",
+          "agent": "roadTile",
+          "space": "highway",
+          "targets": ["parkingFree"]
+        },
+        "parkingFree": {
+          "kind": "query",
+          "selected": "parking",
+          "function": "available",
+          "targets": ["parkHere"]
+        },
+        "parkHere": {
+          "kind": "move",
+          "selected": "park",
+          "destination": "parking"
+        },
+        "movement": {
+          "kind": "rule",
+          "label": "Movement",
+          "space": "highway",
+          "targets": ["slower"],
+          "description": "The legacy Car.movement: brake if a car is within the safe distance ahead, else speed up to the desired speed; go forward by the speed within the tile; at the tile's end, go on to the next tile if it is free, else wait at the end."
+        },
+        "slower": {
+          "kind": "evaluate",
+          "selected": "movement",
+          "function": "sub",
+          "inputs": [
+            {
+              "attribute": "car.actualSpeed"
+            },
+            {
+              "attribute": "car.deceleration"
+            }
+          ],
+          "targets": ["notBackward"],
+          "description": "The speed after braking."
+        },
+        "notBackward": {
+          "kind": "evaluate",
+          "selected": "movement",
+          "function": "max",
+          "inputs": [
+            {
+              "evaluate": "slower"
+            },
+            {
+              "literal": 0.0,
+              "type": "real"
+            }
+          ],
+          "targets": ["faster"],
+          "description": "A car does not go backward: below 0 the speed is 0."
+        },
+        "faster": {
+          "kind": "evaluate",
+          "selected": "movement",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "car.actualSpeed"
+            },
+            {
+              "attribute": "car.acceleration"
+            }
+          ],
+          "targets": ["belowDesired"],
+          "description": "The speed after speeding up."
+        },
+        "belowDesired": {
+          "kind": "evaluate",
+          "selected": "movement",
+          "function": "lesser",
+          "inputs": [
+            {
+              "attribute": "car.actualSpeed"
+            },
+            {
+              "attribute": "car.desiredSpeed"
+            }
+          ],
+          "targets": ["clearSpeed"]
+        },
+        "clearSpeed": {
+          "kind": "evaluate",
+          "selected": "movement",
+          "function": "choose",
+          "inputs": [
+            {
+              "evaluate": "belowDesired"
+            },
+            {
+              "evaluate": "faster"
+            },
+            {
+              "attribute": "car.actualSpeed"
+            }
+          ],
+          "targets": ["newSpeed"],
+          "description": "With the way clear: faster below the desired speed, else the same speed."
+        },
+        "newSpeed": {
+          "kind": "evaluate",
+          "selected": "movement",
+          "function": "choose",
+          "inputs": [
+            {
+              "attribute": "car.carAhead"
+            },
+            {
+              "evaluate": "notBackward"
+            },
+            {
+              "evaluate": "clearSpeed"
+            }
+          ],
+          "targets": ["clearMode"],
+          "description": "Slower if a car is ahead."
+        },
+        "clearMode": {
+          "kind": "evaluate",
+          "selected": "movement",
+          "function": "choose",
+          "inputs": [
+            {
+              "evaluate": "belowDesired"
+            },
+            {
+              "option": "car.mode.accelerating"
+            },
+            {
+              "option": "car.mode.coasting"
+            }
+          ],
+          "targets": ["newMode"]
+        },
+        "newMode": {
+          "kind": "evaluate",
+          "selected": "movement",
+          "function": "choose",
+          "inputs": [
+            {
+              "attribute": "car.carAhead"
+            },
+            {
+              "option": "car.mode.decelerating"
+            },
+            {
+              "evaluate": "clearMode"
+            }
+          ],
+          "targets": ["keepSpeed"]
+        },
+        "keepSpeed": {
+          "kind": "set",
+          "selected": "movement",
+          "attribute": "car.actualSpeed",
+          "parameter": {
+            "evaluate": "newSpeed"
+          },
+          "targets": ["keepMode"]
+        },
+        "keepMode": {
+          "kind": "set",
+          "selected": "movement",
+          "attribute": "car.mode",
+          "parameter": {
+            "evaluate": "newMode"
+          },
+          "targets": ["farther"]
+        },
+        "farther": {
+          "kind": "evaluate",
+          "selected": "movement",
+          "function": "add",
+          "inputs": [
+            {
+              "attribute": "car.location"
+            },
+            {
+              "evaluate": "newSpeed"
+            }
+          ],
+          "targets": ["notPastEnd"]
+        },
+        "notPastEnd": {
+          "kind": "evaluate",
+          "selected": "movement",
+          "function": "min",
+          "inputs": [
+            {
+              "evaluate": "farther"
+            },
+            {
+              "attribute": "tileLength"
+            }
+          ],
+          "targets": ["keepFarther"],
+          "description": "A car goes no farther than the end of its tile: one held there by a car on the next tile waits at the end."
+        },
+        "keepFarther": {
+          "kind": "set",
+          "selected": "movement",
+          "attribute": "car.location",
+          "parameter": {
+            "evaluate": "notPastEnd"
+          },
+          "targets": ["tileEnd"]
+        },
+        "tileEnd": {
+          "kind": "query",
+          "selected": "movement",
+          "function": "greaterorEqual",
+          "inputs": [
+            {
+              "evaluate": "farther"
+            },
+            {
+              "attribute": "tileLength"
+            }
+          ],
+          "targets": ["moveMyColumn"],
+          "description": "The car has reached the end of its tile."
+        },
+        "moveMyColumn": {
+          "kind": "evaluate",
+          "selected": "movement",
+          "function": "locationX",
+          "targets": ["nextTile"]
+        },
+        "nextTile": {
+          "kind": "select",
+          "selected": "movement",
+          "agent": "roadTile",
+          "space": "highway",
+          "targets": ["nextTileColumn", "nextTileNear", "nextTileFree"],
+          "description": "The next tile along the road, in the same lane, if it is free; the road comes round from the last column to the first."
+        },
+        "nextTileNear": {
+          "kind": "query",
+          "selected": "nextTile",
+          "function": "withinExtents",
+          "inputs": [
+            {
+              "literal": 1
+            },
+            {
+              "literal": 0
+            }
+          ],
+          "targets": ["nextTileFound"]
+        },
+        "nextTileColumn": {
+          "kind": "evaluate",
+          "selected": "nextTile",
+          "function": "locationX",
+          "targets": ["nextTileApart"]
+        },
+        "nextTileApart": {
+          "kind": "evaluate",
+          "selected": "nextTile",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "nextTileColumn"
+            },
+            {
+              "evaluate": "moveMyColumn"
+            }
+          ],
+          "targets": ["nextTileAround"]
+        },
+        "nextTileAround": {
+          "kind": "evaluate",
+          "selected": "nextTile",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "nextTileApart"
+            },
+            {
+              "attribute": "highway.length"
+            }
+          ],
+          "targets": ["nextTileAhead"]
+        },
+        "nextTileAhead": {
+          "kind": "evaluate",
+          "selected": "nextTile",
+          "function": "mod",
+          "inputs": [
+            {
+              "evaluate": "nextTileAround"
+            },
+            {
+              "attribute": "highway.length"
+            }
+          ],
+          "targets": ["nextTileIsNext"]
+        },
+        "nextTileIsNext": {
+          "kind": "query",
+          "selected": "nextTile",
+          "function": "equal",
+          "inputs": [
+            {
+              "evaluate": "nextTileAhead"
+            },
+            {
+              "literal": 1
+            }
+          ],
+          "targets": ["nextTileFound"]
+        },
+        "nextTileFree": {
+          "kind": "query",
+          "selected": "nextTile",
+          "function": "available",
+          "targets": ["nextTileFound"]
+        },
+        "nextTileFound": {
+          "kind": "and",
+          "selected": "nextTile",
+          "targets": ["backOfTile"]
+        },
+        "backOfTile": {
+          "kind": "set",
+          "selected": "movement",
+          "attribute": "car.location",
+          "parameter": {
+            "literal": 0.0,
+            "type": "real"
+          },
+          "targets": ["onward"],
+          "description": "A car that goes on to the next tile starts at its back; what it went past the end is lost."
+        },
+        "onward": {
+          "kind": "move",
+          "selected": "movement",
+          "destination": "nextTile"
+        },
+        "laneChanging": {
+          "kind": "rule",
+          "label": "Lane Changing",
+          "space": "highway",
+          "targets": ["coin"],
+          "description": "The legacy Car.changeLanes. A cooperator held up moves left if it can, and one with a car close behind moves right to let it pass. A defector held up tosses a coin for which side to try first and tries the other if that one is not open."
+        },
+        "coin": {
+          "kind": "evaluate",
+          "selected": "laneChanging",
+          "function": "randomIs",
+          "targets": ["isCooperator", "isDefector"],
+          "description": "Which side a defector held up tries first. It is tossed for every car, before the rule branches: each move below is decided once, after every act that leads to it."
+        },
+        "isCooperator": {
+          "kind": "query",
+          "selected": "laneChanging",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "car.behavior"
+            },
+            {
+              "option": "car.behavior.cooperator"
+            }
+          ],
+          "targets": ["heldUp", "notHeldUp"]
+        },
+        "heldUp": {
+          "kind": "query",
+          "selected": "laneChanging",
+          "function": "identity",
+          "inputs": [
+            {
+              "attribute": "car.carAhead"
+            }
+          ],
+          "targets": ["leftIsOpen"]
+        },
+        "leftIsOpen": {
+          "kind": "query",
+          "selected": "laneChanging",
+          "function": "identity",
+          "inputs": [
+            {
+              "attribute": "car.leftOpen"
+            }
+          ],
+          "targets": ["goLeft"]
+        },
+        "notHeldUp": {
+          "kind": "query",
+          "selected": "laneChanging",
+          "function": "not",
+          "inputs": [
+            {
+              "attribute": "car.carAhead"
+            }
+          ],
+          "targets": ["followed"]
+        },
+        "followed": {
+          "kind": "query",
+          "selected": "laneChanging",
+          "function": "identity",
+          "inputs": [
+            {
+              "attribute": "car.carBehind"
+            }
+          ],
+          "targets": ["rightIsOpen"]
+        },
+        "rightIsOpen": {
+          "kind": "query",
+          "selected": "laneChanging",
+          "function": "identity",
+          "inputs": [
+            {
+              "attribute": "car.rightOpen"
+            }
+          ],
+          "targets": ["goRight"]
+        },
+        "isDefector": {
+          "kind": "query",
+          "selected": "laneChanging",
+          "function": "equal",
+          "inputs": [
+            {
+              "attribute": "car.behavior"
+            },
+            {
+              "option": "car.behavior.defector"
+            }
+          ],
+          "targets": ["defectorHeldUp"]
+        },
+        "defectorHeldUp": {
+          "kind": "query",
+          "selected": "laneChanging",
+          "function": "identity",
+          "inputs": [
+            {
+              "attribute": "car.carAhead"
+            }
+          ],
+          "targets": ["heads", "tails"]
+        },
+        "heads": {
+          "kind": "query",
+          "selected": "laneChanging",
+          "function": "identity",
+          "inputs": [
+            {
+              "evaluate": "coin"
+            }
+          ],
+          "targets": ["headsLeftOpen", "headsLeftShut"]
+        },
+        "headsLeftOpen": {
+          "kind": "query",
+          "selected": "laneChanging",
+          "function": "identity",
+          "inputs": [
+            {
+              "attribute": "car.leftOpen"
+            }
+          ],
+          "targets": ["goLeft"]
+        },
+        "headsLeftShut": {
+          "kind": "query",
+          "selected": "laneChanging",
+          "function": "not",
+          "inputs": [
+            {
+              "attribute": "car.leftOpen"
+            }
+          ],
+          "targets": ["headsRightOpen"]
+        },
+        "headsRightOpen": {
+          "kind": "query",
+          "selected": "laneChanging",
+          "function": "identity",
+          "inputs": [
+            {
+              "attribute": "car.rightOpen"
+            }
+          ],
+          "targets": ["goRight"]
+        },
+        "tails": {
+          "kind": "query",
+          "selected": "laneChanging",
+          "function": "not",
+          "inputs": [
+            {
+              "evaluate": "coin"
+            }
+          ],
+          "targets": ["tailsRightOpen", "tailsRightShut"]
+        },
+        "tailsRightOpen": {
+          "kind": "query",
+          "selected": "laneChanging",
+          "function": "identity",
+          "inputs": [
+            {
+              "attribute": "car.rightOpen"
+            }
+          ],
+          "targets": ["goRight"]
+        },
+        "tailsRightShut": {
+          "kind": "query",
+          "selected": "laneChanging",
+          "function": "not",
+          "inputs": [
+            {
+              "attribute": "car.rightOpen"
+            }
+          ],
+          "targets": ["tailsLeftOpen"]
+        },
+        "tailsLeftOpen": {
+          "kind": "query",
+          "selected": "laneChanging",
+          "function": "identity",
+          "inputs": [
+            {
+              "attribute": "car.leftOpen"
+            }
+          ],
+          "targets": ["goLeft"]
+        },
+        "goLeft": {
+          "kind": "or",
+          "selected": "laneChanging",
+          "targets": ["goLeftMyLane"]
+        },
+        "goLeftMyLane": {
+          "kind": "evaluate",
+          "selected": "laneChanging",
+          "function": "locationY",
+          "targets": ["goLeftLane"]
+        },
+        "goLeftLane": {
+          "kind": "evaluate",
+          "selected": "laneChanging",
+          "function": "sub",
+          "inputs": [
+            {
+              "evaluate": "goLeftMyLane"
+            },
+            {
+              "literal": 1
+            }
+          ],
+          "targets": ["leftBeside"]
+        },
+        "leftBeside": {
+          "kind": "select",
+          "selected": "laneChanging",
+          "agent": "roadTile",
+          "space": "highway",
+          "targets": ["leftBesideRow", "leftBesideNear"],
+          "description": "The tile beside the car in the lane to its left."
+        },
+        "leftBesideNear": {
+          "kind": "query",
+          "selected": "leftBeside",
+          "function": "withinExtents",
+          "inputs": [
+            {
+              "literal": 0
+            },
+            {
+              "literal": 1
+            }
+          ],
+          "targets": ["leftBesideFound"]
+        },
+        "leftBesideRow": {
+          "kind": "evaluate",
+          "selected": "leftBeside",
+          "function": "locationY",
+          "targets": ["leftBesideInLane"]
+        },
+        "leftBesideInLane": {
+          "kind": "query",
+          "selected": "leftBeside",
+          "function": "equal",
+          "inputs": [
+            {
+              "evaluate": "leftBesideRow"
+            },
+            {
+              "evaluate": "goLeftLane"
+            }
+          ],
+          "targets": ["leftBesideFound"]
+        },
+        "leftBesideFound": {
+          "kind": "and",
+          "selected": "leftBeside",
+          "targets": ["moveLeft"]
+        },
+        "moveLeft": {
+          "kind": "move",
+          "selected": "laneChanging",
+          "destination": "leftBeside"
+        },
+        "goRight": {
+          "kind": "or",
+          "selected": "laneChanging",
+          "targets": ["goRightMyLane"]
+        },
+        "goRightMyLane": {
+          "kind": "evaluate",
+          "selected": "laneChanging",
+          "function": "locationY",
+          "targets": ["goRightLane"]
+        },
+        "goRightLane": {
+          "kind": "evaluate",
+          "selected": "laneChanging",
+          "function": "add",
+          "inputs": [
+            {
+              "evaluate": "goRightMyLane"
+            },
+            {
+              "literal": 1
+            }
+          ],
+          "targets": ["rightBeside"]
+        },
+        "rightBeside": {
+          "kind": "select",
+          "selected": "laneChanging",
+          "agent": "roadTile",
+          "space": "highway",
+          "targets": ["rightBesideRow", "rightBesideNear"],
+          "description": "The tile beside the car in the lane to its right."
+        },
+        "rightBesideNear": {
+          "kind": "query",
+          "selected": "rightBeside",
+          "function": "withinExtents",
+          "inputs": [
+            {
+              "literal": 0
+            },
+            {
+              "literal": 1
+            }
+          ],
+          "targets": ["rightBesideFound"]
+        },
+        "rightBesideRow": {
+          "kind": "evaluate",
+          "selected": "rightBeside",
+          "function": "locationY",
+          "targets": ["rightBesideInLane"]
+        },
+        "rightBesideInLane": {
+          "kind": "query",
+          "selected": "rightBeside",
+          "function": "equal",
+          "inputs": [
+            {
+              "evaluate": "rightBesideRow"
+            },
+            {
+              "evaluate": "goRightLane"
+            }
+          ],
+          "targets": ["rightBesideFound"]
+        },
+        "rightBesideFound": {
+          "kind": "and",
+          "selected": "rightBeside",
+          "targets": ["moveRight"]
+        },
+        "moveRight": {
+          "kind": "move",
+          "selected": "laneChanging",
+          "destination": "rightBeside"
+        }
+      }
+    }
+  }
+}

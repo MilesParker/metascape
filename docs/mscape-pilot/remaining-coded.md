@@ -11,15 +11,15 @@ Most reasons are gaps in the mscape metamodel, filed as such in `docs/roadmap.md
 an array, a loop or method code was left coded rather than worked around. The Sugarscape Spice
 models, the last row that said "not attempted", were moved on 2026-11-23 (below), Emergence of Firms,
 with value methods, on 2026-11-26, and the Sugarscape trade models IV-a to IV-i, the last of the gaps, the
-same day. What is left is coded by decision.
+same day. Traffic, left coded by decision on 2026-11-22, was written in acts on 2026-12-16 (3, below). What is
+left is coded by decision.
 
 ## Left coded, by suite
 
-| Suite and models                         | What the model needs that the mscape metamodel does not have                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ascape: Traffic                          | Left coded by decision (2026-11-22). It could be written with the metamodel as it is (column arithmetic for the lane, as the Epidemic's ring has), but its "car ahead" test is not a distance: it keeps the farthest car in range and compares its position inside its tile (0 to 160) with the car's own, so a port would be about nine searches and a hundred acts that reproduce the oddity. A clean model with cars at real positions along a lane would be a new model, not a port. |
-| AMP: SIR (system dynamics)               | Left coded by decision: stocks, flows and auxiliary variables are another metamodel.                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Brookings: Artificial Anasazi (4 models) | Left coded by decision: water and farming data that change with the year, held as data layers indexed by time.                                                                                                                                                                                                                                                                                                                                                                           |
+| Suite and models                         | What the model needs that the mscape metamodel does not have                                                   |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| AMP: SIR (system dynamics)               | Left coded by decision: stocks, flows and auxiliary variables are another metamodel.                           |
+| Brookings: Artificial Anasazi (4 models) | Left coded by decision: water and farming data that change with the year, held as data layers indexed by time. |
 
 ## Next
 
@@ -30,7 +30,18 @@ until 2026-11-26 (6, below).
 0. **Arrays** are built (`docs/mscape-pilot/arrays.md`), and Diffusion, the Coordination Game and Spatial IPD use them.
 1. **Bions on the nodes of a network** (for Bionland Steps R and S): built 2026-11-22 (`docs/metamodel-review.md`). A network with a size makes nodes that agents stand on as they stand on a grid's cells, and Steps R and S are mscape models. No generator was needed: flows make the links.
 2. **A move by a heading in a continuous space**: built (`docs/metamodel-review.md`); Bionland Step Q and both Boids use it.
-3. **Traffic**: left coded (above).
+3. **Traffic**: done 2026-12-16, in acts only (`models/mscape/ascape/traffic/`). It was left coded on
+   2026-11-22 because its "car ahead" test is not a distance: it keeps the farthest car in range and
+   compares its location inside its tile (0 to 160) with the car's own. That was estimated at about nine
+   searches and a hundred acts that reproduce the oddity. The estimate counted the legacy loops: the
+   searches are six, but each is a select whose region counts the tiles ahead or behind with column
+   arithmetic, so the model is about 220 acts, most of them that arithmetic. The legacy loop always ends
+   with the tiles searched at the floor of the distance, so the farthest car in range is one `maximize`,
+   and the gap test is a few evaluates after it. The four tests are derived attributes of the car. The
+   legacy view's cars, drawn along their tiles, needed an mview addition (`occupantShift`,
+   `docs/suites-and-mviews.md`). One thing the metamodel cannot say plainly: a move reached by several
+   branches is one `or` decided after every act that leads to it, so the coin a defector tosses is
+   tossed by every car.
 4. **Bionland's lattice steps**, as an overlay chain on one base (Steps A to M, P and the full model): done, the ones that did not wait on 1 and 2.
 5. **Sugarscape Spice II-1, II-2 and IV-1**: done 2026-11-23, with the metamodel as it is. The welfare
    select works as these notes guessed: a `maximize` of an evaluate on the candidate cell that reads

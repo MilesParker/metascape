@@ -62,6 +62,19 @@ export interface GridViewSpec<
   readonly occupantShape?: AgentShape;
   /** The shape of each occupant. Default `circle`. */
   readonly occupantShapeOf?: (occupant: O) => AgentShape | undefined;
+  /**
+   * How far each occupant is drawn from the middle of its cell, in cells along X and Y, such as a
+   * car partway along its tile. Default: in the middle. A shifted occupant may run over into the
+   * next cell; on a periodic lattice what runs past the edge is drawn at the other side.
+   */
+  readonly occupantShift?: (occupant: O) => readonly [number, number] | undefined;
+  /**
+   * A small block drawn on an occupant, inside its shape at the middle of one side, such as a mark
+   * at the back of a car while it brakes. `undefined`: no mark on that occupant.
+   */
+  readonly occupantMark?: (
+    occupant: O,
+  ) => { readonly color: Color; readonly side: 'left' | 'right' | 'top' | 'bottom' } | undefined;
   readonly background?: Color;
 }
 

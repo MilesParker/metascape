@@ -221,6 +221,20 @@
       ]
     },
     {
+      "id": "ascape-traffic-coded",
+      "name": "Traffic (coded)",
+      "collection": "Ascape example models",
+      "description": "A model that demonstrates how complex real world behaviour can emerge from a very simple model. Here cars on a multilane road (which loops, this is not the actual real world folks!) speed up, slow down and change lanes using a few clear rules. From this, rolling backups emerge and general chaos arises! Play around and see what happens. Note that changes such as drivers following road etiquette can have paradoxical effects.",
+      "tags": [
+        "traffic"
+      ],
+      "license": "EPL-2.0 AND BSD-3-Clause",
+      "copyright": "Copyright (c) 2026 Miles Parker and contributors.",
+      "models": [
+        "traffic-model-ascape-coded"
+      ]
+    },
+    {
       "id": "brookings-anasazi",
       "name": "Artificial Anasazi",
       "collection": "Brookings Institution models (from Ascape)",
@@ -2508,7 +2522,7 @@
       "spaces": [
         "lattice"
       ],
-      "parameterCount": 10,
+      "parameterCount": 13,
       "ruleCount": 2,
       "authors": "Miles T. Parker",
       "lineage": [
@@ -2525,6 +2539,37 @@
         "height": 6,
         "pixelated": true
       }
+    },
+    {
+      "id": "traffic-model-ascape-coded",
+      "name": "Traffic Model (Ascape) (coded)",
+      "suiteId": "ascape-traffic-coded",
+      "summary": "A model that demonstrates how complex real world behaviour can emerge from a very simple model.",
+      "description": "A model that demonstrates how complex real world behaviour can emerge from a very simple model. Here cars on a multilane road (which loops, this is not the actual real world folks!) speed up, slow down and change lanes using a few clear rules. From this, rolling backups emerge and general chaos arises! Play around and see what happens. Note that changes such as drivers following road etiquette can have paradoxical effects.",
+      "tags": [
+        "traffic"
+      ],
+      "spaces": [
+        "lattice"
+      ],
+      "parameterCount": 10,
+      "ruleCount": 2,
+      "authors": "Miles T. Parker",
+      "lineage": [
+        {
+          "platform": "Ascape 5.6.1",
+          "by": "Miles Parker",
+          "source": "org.ascape.examples.traffic.TrafficModel",
+          "copyright": "Copyright 1998-2007 The Brookings Institution, NuTech Solutions,Inc., Metascape LLC, and contributors."
+        }
+      ],
+      "thumb": {
+        "file": "thumbs/traffic-model-ascape-coded.png",
+        "width": 80,
+        "height": 6,
+        "pixelated": true
+      },
+      "replacedBy": "traffic-model-ascape"
     },
     {
       "id": "artificial-anasazi-long-house-valley-lhv",

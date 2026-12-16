@@ -170,7 +170,8 @@ they are converted. What follows from it, still to design:
   seven (2026-11-26): the bargains of the legacy rules `TradeT` to `TradeT4`, each a value method over
   both traders' stocks and metabolisms that returns a vector the acts set both agents from
   (`docs/mscape-pilot/remaining-coded.md`). With them every coded suite has an mscape version but
-  Traffic, SIR and Artificial Anasazi, which stay coded by decision.
+  Traffic, SIR and Artificial Anasazi, which stayed coded by decision. Traffic was written in acts on
+  2026-12-16 (`docs/mscape-pilot/remaining-coded.md`); SIR and Artificial Anasazi stay coded.
 - **Running loaded files.** A model file is data: the interpreter only reads it, and generated
   execution (`docs/codegen.md`) puts none of its text into code. So with models written only as
   mscape models, and no method bodies run from files, no sandbox is needed for safety. Optional hardening,
@@ -218,7 +219,7 @@ seeds. Kept apart from full equivalence: ConwayLifeSmallWorld lacks the coded po
 which the legacy model does not have (see the gaps below), so that port cannot yet be retired (the introductory Life's Periodic is now an
 attribute of its lattice); the Diffusion charts count the cells of each action over the whole lattice,
 not by halves. Norms, the Coordination Game and the
-Prisoner's Dilemmas came in the second pass, below; Traffic did not.
+Prisoner's Dilemmas came in the second pass, below; Traffic came on 2026-12-16.
 
 Second pass (2026-11-21, `docs/mscape-pilot/remaining-coded.md`): mscape models, each compared with
 its port over many seeds, for the introductory models (Schelling, Sugarscape, Heatbugs, Wolf Sheep, the

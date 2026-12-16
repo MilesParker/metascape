@@ -1,14 +1,16 @@
-# Traffic (Ascape example)
+# Traffic (Ascape example, coded)
 
 A model that demonstrates how complex real world behaviour can emerge from a very simple model. Here cars on a multilane road (which loops, this is not the actual real world folks!) speed up, slow down and change lanes using a few clear rules. From this, rolling backups emerge and general chaos arises! Play around and see what happens. Note that changes such as drivers following road etiquette can have paradoxical effects. Ported from Ascape 5.6.1 (org.ascape.examples.traffic).
 
+An mscape version is beside it, in `models/mscape/ascape/traffic/` (suite `ascape-traffic`); Studio lists that one, and this port stays for reference and comparison.
+
 Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file.
 
-| legacy class           | new model or shared file                                | status |
-| ---------------------- | ------------------------------------------------------- | ------ |
-| `traffic.TrafficModel` | `traffic.ts`: `trafficModel` ("Traffic Model (Ascape)") | ported |
-| `traffic.Car`          | `traffic.ts`: `Car`                                     | ported |
-| `traffic.RoadTile`     | `traffic.ts`: `RoadTile`                                | ported |
+| legacy class           | new model or shared file                                        | status |
+| ---------------------- | --------------------------------------------------------------- | ------ |
+| `traffic.TrafficModel` | `traffic.ts`: `trafficModel` ("Traffic Model (Ascape) (coded)") | ported |
+| `traffic.Car`          | `traffic.ts`: `Car`                                             | ported |
+| `traffic.RoadTile`     | `traffic.ts`: `RoadTile`                                        | ported |
 
 ## Rules
 

@@ -169,6 +169,41 @@ export interface SpaceView extends Described {
   style?: string | undefined;
   /** For a lattice: the shape occupants are drawn as. Default: from their style. */
   occupantShape?: 'circle' | 'square' | undefined;
+  /** For a lattice: occupants drawn shifted from the middle of their cells by one of their attributes. */
+  occupantShift?: OccupantShift | undefined;
+  /** For a lattice: a small block drawn on an occupant while one of its attributes is true. */
+  occupantMark?: OccupantMark | undefined;
+}
+
+/**
+ * How far a lattice's occupants are drawn from the middle of their cells: along one axis, by
+ * one of their numeric attributes over `per` cells, so that an occupant whose attribute is `per`
+ * is drawn a whole cell along. As Ascape's Traffic draws a car partway along its tile, the
+ * shifted occupant may run over into the next cell; on a periodic lattice, the part past the
+ * edge is drawn at the other side. Each row is drawn in order along the axis, so an occupant
+ * further along covers what runs over from the one behind it. Occupants without the attribute
+ * are drawn in the middle of their cells, as are all of them where a cell is too small to draw
+ * shapes in. Not in Ascape's view settings, where a draw feature did this in code.
+ */
+export interface OccupantShift extends Described {
+  axis: 'x' | 'y';
+  /** A numeric attribute of the lattice's occupants. */
+  attribute: AttributeId;
+  /** The value of the attribute that shifts an occupant a whole cell: more than 0. */
+  per: number;
+}
+
+/**
+ * A small block on an occupant of a lattice, drawn while one of its boolean attributes is true,
+ * such as a mark at the back of a car while it brakes. The block is drawn inside the occupant's
+ * shape, at the middle of the side given, and goes where the occupant goes. Not in Ascape's view
+ * settings.
+ */
+export interface OccupantMark extends Described {
+  /** A boolean attribute of the lattice's occupants. */
+  attribute: AttributeId;
+  color: ColorText;
+  side: 'left' | 'right' | 'top' | 'bottom';
 }
 
 /** Any view of an mview. */
@@ -229,6 +264,11 @@ export interface MView extends Described {
    */
   measures?: Measurement[] | undefined;
   period?: PeriodView | undefined;
+  /**
+   * How many periods a second a tool runs the model at to start with, more than 0. Default: the
+   * tool's own (Studio's is 30).
+   */
+  periodsPerSecond?: number | undefined;
   /** Things to try, by ID, in order. */
   explorations?: Record<string, Exploration> | undefined;
   /**

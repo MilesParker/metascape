@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "traffic",
+  "label": "Traffic Model (Ascape)",
+  "description": "The highway from above, with each car drawn along its tile as the legacy Simple Car draws it, and a chart of the cars' average speed and frustration.",
+  "includeAutoChart": false,
+  "periodsPerSecond": 80,
+  "views": {
+    "helicopter": {
+      "kind": "space",
+      "space": "highway",
+      "title": "Helicopter View",
+      "description": "The legacy view draws lane markings as well; they are not drawn here.",
+      "occupantShape": "square",
+      "occupantShift": {
+        "description": "A car is drawn along its tile by its location, running over into the next tile toward the end of its own, as the legacy Simple Car draws it. A whole tile is the tile length, 160. The legacy drawing divides the location by 120, so a car near the end of its tile was drawn up to a third of a tile into the next, and drawn jumping backward when it moved on to that tile.",
+        "axis": "x",
+        "attribute": "location",
+        "per": 160
+      },
+      "legend": [
+        {
+          "color": "#ff0000",
+          "label": "Braking: mark at the back",
+          "mark": "agent"
+        },
+        {
+          "color": "#808080",
+          "label": "Road"
+        }
+      ],
+      "occupantMark": {
+        "description": "The legacy Simple Car marks the back corners of a braking car in red. One mark at the back is drawn here, and the car keeps its own colour.",
+        "attribute": "braking",
+        "color": "#ff0000",
+        "side": "left"
+      }
+    },
+    "frustration": {
+      "kind": "chart",
+      "title": "Frustration",
+      "series": [
+        {
+          "measure": "average",
+          "agent": "car",
+          "attribute": "actualSpeed",
+          "label": "Average Speed",
+          "color": "#00ff00"
+        },
+        {
+          "measure": "average",
+          "agent": "car",
+          "attribute": "frustration",
+          "label": "Average Frustration",
+          "color": "#ff0000"
+        }
+      ]
+    }
+  },
+  "explorations": {
+    "lighterTraffic": {
+      "title": "Lighter traffic",
+      "description": "Fewer cars: traffic flows steadily, close to the speed drivers want, and frustration stays low.",
+      "parameters": {
+        "trafficDensity": 0.4
+      }
+    },
+    "heavierTraffic": {
+      "title": "Heavier traffic",
+      "description": "The legacy model's density of 0.5: jams form in every run, and frustration climbs past 40 within 800 periods.",
+      "parameters": {
+        "trafficDensity": 0.5
+      }
+    },
+    "politeDrivers": {
+      "title": "Polite drivers",
+      "description": "Heavier traffic, with every driver keeping to the rules of the road: moving left only when held up, and right when followed. These drivers jam less than weaving ones: in most runs frustration is still under 35 at period 600, where in Heavier traffic it has passed 40. The chart shows the run before this one, faded, to compare with.",
+      "parameters": {
+        "trafficDensity": 0.5,
+        "portionCooperator": 1
+      }
+    },
+    "automatedDriving": {
+      "title": "Automated driving",
+      "description": "Every car drives alike: the same speed, acceleration and braking, following a tile behind. Traffic flows close to the speed drivers want, with no jams, and frustration all but goes. Most of the gain is the short following distance.",
+      "parameters": {
+        "minSpeed": 75,
+        "maxSpeed": 75,
+        "minAcceleration": 2.25,
+        "maxAcceleration": 2.25,
+        "minDeceleration": 3,
+        "maxDeceleration": 3,
+        "maxSafeDistance": 1
+      }
+    }
+  }
+}

@@ -260,6 +260,55 @@ export function checkMView(mview: MView, given: Model): Diagnostic[] {
     if (view.occupantShape !== undefined && kind !== 'grid') {
       report(`${at}.occupantShape`, 'error', 'Only a lattice (a grid) has occupants');
     }
+    const grid = space.scape.spaces![space.id]!;
+    /**
+     * The attribute of this ID on the lattice's occupants, reported where none has it, and where
+     * any has one that `fits` does not take.
+     */
+    const occupantAttribute = (
+      where: string,
+      attributeId: string,
+      fits: (attribute: Attribute) => boolean,
+      unfit: string,
+    ): void => {
+      if (grid.kind !== 'grid') {
+        report(where, 'error', 'Only a lattice (a grid) has occupants');
+        return;
+      }
+      const held = (grid.occupants ?? []).flatMap((ref) => {
+        const attribute = agentAt(model, ref)?.attributes?.[attributeId];
+        return attribute ? [attribute] : [];
+      });
+      if (held.length === 0) {
+        report(
+          `${where}.attribute`,
+          'error',
+          `No occupant of \`${view.space}\` has an attribute \`${attributeId}\``,
+        );
+      } else if (!held.every(fits)) {
+        report(`${where}.attribute`, 'error', unfit);
+      }
+    };
+    if (view.occupantShift !== undefined) {
+      const id = view.occupantShift.attribute;
+      occupantAttribute(
+        `${at}.occupantShift`,
+        id,
+        (attribute) =>
+          (attribute.type === 'integer' || attribute.type === 'real') &&
+          attribute.size === undefined,
+        `\`${id}\` is not a number, so it cannot say how far an occupant is shifted`,
+      );
+    }
+    if (view.occupantMark !== undefined) {
+      const id = view.occupantMark.attribute;
+      occupantAttribute(
+        `${at}.occupantMark`,
+        id,
+        (attribute) => attribute.type === 'boolean' && attribute.size === undefined,
+        `\`${id}\` is not true or false, so it cannot say when the mark is drawn`,
+      );
+    }
     if (view.style !== undefined) {
       const styles = (scape: Model | Scape): boolean =>
         Object.values(scape.agents ?? {}).some(

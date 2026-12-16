@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { suiteLoaders } from '../../../catalog/suites';
 import { Car, CELL_LENGTH, HIGHWAY_LENGTH, LANES, trafficModel, type RoadTile } from './traffic';
 
-const suite = await suiteLoaders['ascape-traffic']!();
+const suite = await suiteLoaders['ascape-traffic-coded']!();
 
 const make = (seed: number | string = 1, parameters: Record<string, number> = {}) =>
   new RootScape(trafficModel, { seed, parameters });
@@ -13,7 +13,7 @@ const carsOf = (root: RootScape): readonly Car[] => root.findScape<Car>('Cars').
 describe('Traffic Model (Ascape)', () => {
   it('is registered in its suite', () => {
     expect(suite.models.map((m) => m.build)).toEqual([trafficModel.build]);
-    expect(suite.id).toBe('ascape-traffic');
+    expect(suite.id).toBe('ascape-traffic-coded');
   });
 
   it('starts with 240 cars on distinct tiles, all defectors, at location 0', () => {

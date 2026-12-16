@@ -147,7 +147,7 @@ export function DesignTransport({ entry }: { readonly entry: ManifestModel }): R
       play={<PlayDraft status={state.status} onPlay={() => switchTo('run', { play: true })} />}
       unit={unit}
       period={root?.period ?? scale?.start ?? 0}
-      speed={kept?.runner.iterationsPerSecond ?? 30}
+      speed={kept?.runner.iterationsPerSecond ?? model.iterationsPerSecond ?? 30}
     />
   );
 }

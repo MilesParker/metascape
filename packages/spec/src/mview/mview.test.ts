@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: EPL-2.0
 import { describe, expect, it } from 'vitest';
-import { life } from '../metamodel/examples';
+import { life, stupidModel1 } from '../metamodel/examples';
 import { unitRgb } from '../metamodel/functions';
 import { compileModel } from '../metamodel/interpreter';
-import { RootScape } from '@metascape/engine';
+import { RootScape, Runner } from '@metascape/engine';
 import { checkMView } from './check';
 import { resolveMView } from './schema';
-import type { MView } from './types';
+import type { Model } from '../metamodel/types';
+import type { MView, OccupantMark, OccupantShift } from './types';
 
 const base: MView = {
   schemaVersion: 1,
@@ -145,5 +146,110 @@ describe('mviews', () => {
       },
     };
     expect(keyOf(declared)).toBeUndefined();
+  });
+
+  it('draw the occupants of a lattice shifted along an axis by one of their attributes', () => {
+    const bug = stupidModel1.agents!.bug!;
+    const model: Model = {
+      ...stupidModel1,
+      agents: {
+        ...stupidModel1.agents,
+        bug: {
+          ...bug,
+          attributes: {
+            ...bug.attributes,
+            along: { type: 'real', default: 30 },
+            hungry: { type: 'boolean' },
+          },
+        },
+      },
+    };
+    const shifted = (occupantShift: OccupantShift): MView => ({
+      schemaVersion: 1,
+      id: 'shifted',
+      views: { grid: { kind: 'space', space: 'grid2D', occupantShift } },
+    });
+    expect(checkMView(shifted({ axis: 'x', attribute: 'along', per: 120 }), model)).toEqual([]);
+    expect(
+      [
+        shifted({ axis: 'x', attribute: 'nothing', per: 120 }),
+        shifted({ axis: 'x', attribute: 'hungry', per: 120 }),
+      ].flatMap((mview) => checkMView(mview, model).map((d) => `${d.path}: ${d.message}`)),
+    ).toEqual([
+      `views.grid.occupantShift.attribute: No occupant of \`grid2D\` has an attribute \`nothing\` (in model \`${model.id}\`)`,
+      `views.grid.occupantShift.attribute: \`hungry\` is not a number, so it cannot say how far an occupant is shifted (in model \`${model.id}\`)`,
+    ]);
+    expect(checkMView(shifted({ axis: 'x', attribute: 'along', per: 0 }), model)).toHaveLength(1);
+
+    const shiftOf = (occupantShift: OccupantShift) => {
+      const root = new RootScape(compileModel(model, { mview: shifted(occupantShift) }), {
+        seed: 1,
+      });
+      const view = root.allViews.find((v) => v.type === 'grid');
+      if (view?.type !== 'grid') throw new Error('no grid view');
+      const occupant = root.scapes.find((scape) => scape.name === 'Bugs')!.members[0]!;
+      return view.occupantShift?.(occupant as never);
+    };
+    // 30 over 120 is a quarter of a cell.
+    expect(shiftOf({ axis: 'x', attribute: 'along', per: 120 })).toEqual([0.25, 0]);
+    expect(shiftOf({ axis: 'y', attribute: 'along', per: 60 })).toEqual([0, 0.5]);
+  });
+
+  it('start a run at the periods a second it gives', () => {
+    const fast: MView = { schemaVersion: 1, id: 'fast', periodsPerSecond: 80 };
+    const runner = new Runner(compileModel(stupidModel1, { mview: fast }), { seed: 1 });
+    expect(runner.iterationsPerSecond).toBe(80);
+    expect(new Runner(compileModel(stupidModel1), { seed: 1 }).iterationsPerSecond).toBe(30);
+    expect(() => resolveMView({ ...fast, periodsPerSecond: 0 })).toThrow(
+      'A model runs at more than 0 periods a second',
+    );
+    runner.dispose();
+  });
+
+  it('mark the occupants of a lattice while one of their attributes is true', () => {
+    const bug = stupidModel1.agents!.bug!;
+    const model = (hungry: boolean): Model => ({
+      ...stupidModel1,
+      agents: {
+        ...stupidModel1.agents,
+        bug: {
+          ...bug,
+          attributes: {
+            ...bug.attributes,
+            along: { type: 'real', default: 30 },
+            hungry: { type: 'boolean', default: hungry },
+          },
+        },
+      },
+    });
+    const marked = (occupantMark: OccupantMark): MView => ({
+      schemaVersion: 1,
+      id: 'marked',
+      views: { grid: { kind: 'space', space: 'grid2D', occupantMark } },
+    });
+    const hungry: OccupantMark = { attribute: 'hungry', color: '#ff0000', side: 'left' };
+    expect(checkMView(marked(hungry), model(true))).toEqual([]);
+    expect(
+      [
+        marked({ ...hungry, attribute: 'nothing' }),
+        marked({ ...hungry, attribute: 'along' }),
+      ].flatMap((mview) => checkMView(mview, model(true)).map((d) => `${d.path}: ${d.message}`)),
+    ).toEqual([
+      `views.grid.occupantMark.attribute: No occupant of \`grid2D\` has an attribute \`nothing\` (in model \`${stupidModel1.id}\`)`,
+      `views.grid.occupantMark.attribute: \`along\` is not true or false, so it cannot say when the mark is drawn (in model \`${stupidModel1.id}\`)`,
+    ]);
+    expect(checkMView(marked({ ...hungry, side: 'back' as never }), model(true))).toHaveLength(1);
+
+    const markOf = (isHungry: boolean) => {
+      const root = new RootScape(compileModel(model(isHungry), { mview: marked(hungry) }), {
+        seed: 1,
+      });
+      const view = root.allViews.find((v) => v.type === 'grid');
+      if (view?.type !== 'grid') throw new Error('no grid view');
+      const occupant = root.scapes.find((scape) => scape.name === 'Bugs')!.members[0]!;
+      return view.occupantMark?.(occupant as never);
+    };
+    expect(markOf(true)).toEqual({ color: 0xff0000, side: 'left' });
+    expect(markOf(false)).toBeUndefined();
   });
 });

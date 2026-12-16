@@ -206,6 +206,22 @@ const spaceView = z.strictObject({
   background: color.optional(),
   style: id.optional(), // for a lattice: which of its agents' styles to draw with (default: the first)
   occupantShape: z.enum(['circle', 'square']).optional(), // default: from the occupants' style
+  occupantShift: z // for a lattice: each occupant drawn shifted along an axis by one of its attributes
+    .strictObject({
+      description,
+      axis: z.enum(['x', 'y']),
+      attribute: id, // a number on the occupants
+      per: finite.positive(), // the value that shifts an occupant a whole cell
+    })
+    .optional(),
+  occupantMark: z // for a lattice: a small block on each occupant while one of its attributes is true
+    .strictObject({
+      description,
+      attribute: id, // true or false on the occupants
+      color,
+      side: z.enum(['left', 'right', 'top', 'bottom']), // where, inside the occupant's shape
+    })
+    .optional(),
 });
 
 /** A histogram of an attribute over the agents of a type, as of the latest period (Ascape's histogram chart). */
@@ -255,6 +271,7 @@ export const mviewSchema = z.strictObject({
   includeAutoChart: z.boolean().optional(), // default true: the default charts follow the views
   measures: z.array(measurementSchema).optional(), // recorded besides those charted
   period: periodView.optional(),
+  periodsPerSecond: finite.positive().optional(), // how fast a tool runs the model to start with
   explorations: z.record(id, exploration).optional(), // things to try, by ID, in order
   fields: z.record(path, z.record(id, z.string().nullable())).optional(), // agent, attribute: label or null
 });
@@ -286,17 +303,18 @@ radius, `gini` for Sugarscape's wealth (the Gini coefficient of a numeric attrib
 
 What each part becomes in Studio, through `compileModel(model, { mview })`:
 
-| mview              | engine model                                                                                           | Studio                     |
-| ------------------ | ------------------------------------------------------------------------------------------------------ | -------------------------- |
-| chart views        | `views()`: time series or bars views                                                                   | charts                     |
-| `includeAutoChart` | after the views, the model's default charts (`autoCharts`), unless it is false                         | charts                     |
-| histogram views    | `views()`: histogram views of a distribution the interpreter collects (`histogram.<view ID>`)          | histograms                 |
-| space views        | the views the interpreter adds to each space: title, role, legend, background, occupant shape, or none | the stage and side views   |
-| `measures`         | recorded series                                                                                        | data, export               |
-| `period`           | `period` (`startOf` for a start held by a parameter)                                                   | the transport, chart axes  |
-| `explorations`     | `explorations`; agent and act IDs become scape and rule names                                          | Things to try              |
-| `fields`           | `fields`, flattened to attribute IDs                                                                   | the inspector              |
-| `summary`          | `summary`                                                                                              | the Library, the workbench |
+| mview              | engine model                                                                                                           | Studio                     |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| chart views        | `views()`: time series or bars views                                                                                   | charts                     |
+| `includeAutoChart` | after the views, the model's default charts (`autoCharts`), unless it is false                                         | charts                     |
+| histogram views    | `views()`: histogram views of a distribution the interpreter collects (`histogram.<view ID>`)                          | histograms                 |
+| space views        | the views the interpreter adds to each space: title, role, legend, background, occupant shape, shift and mark, or none | the stage and side views   |
+| `measures`         | recorded series                                                                                                        | data, export               |
+| `period`           | `period` (`startOf` for a start held by a parameter)                                                                   | the transport, chart axes  |
+| `periodsPerSecond` | `iterationsPerSecond`, which a runner starts at                                                                        | the transport              |
+| `explorations`     | `explorations`; agent and act IDs become scape and rule names                                                          | Things to try              |
+| `fields`           | `fields`, flattened to attribute IDs                                                                                   | the inspector              |
+| `summary`          | `summary`                                                                                                              | the Library, the workbench |
 
 Everything an mview names is an element of the model by its ID, as a run spec names it: agent types,
 attributes, spaces, rule acts, parameters (`maxVision`, `world.periodic`). So one mview serves every

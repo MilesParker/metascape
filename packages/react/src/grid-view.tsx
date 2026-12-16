@@ -338,23 +338,68 @@ export function GridView({
         size.height,
       );
       if (shapes && spec.occupantColor) {
+        const occupantColor = spec.occupantColor;
         const radius = Math.min(cellPixels, cellHeight) * 0.4;
-        for (const cell of grid.members) {
-          const cx = (cell.x + 0.5) * cellPixels;
-          const cy = (cell.y + 0.5) * cellHeight;
-          for (const occupant of occupantsOf(cell)) {
-            const color = spec.occupantColor(occupant);
-            if (color === undefined) continue;
-            context.fillStyle = toCss(color);
-            const shape = spec.occupantShape ?? spec.occupantShapeOf?.(occupant) ?? 'circle';
-            if (shape === 'square') {
-              context.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
-            } else {
-              context.beginPath();
-              context.arc(cx, cy, shape === 'marker' ? radius / 2 : radius, 0, Math.PI * 2);
-              context.fill();
+        const shiftOf = spec.occupantShift;
+        /**
+         * Draws the occupants, each row in order, so that one further along covers what runs over
+         * from the one behind it. With `wrapped`, only what a shift carries past an edge of a
+         * periodic lattice, at the other side: drawn first, under the occupants it runs into.
+         */
+        const drawOccupants = (wrapped: boolean) => {
+          for (const cell of grid.members) {
+            for (const occupant of occupantsOf(cell)) {
+              const color = occupantColor(occupant);
+              if (color === undefined) continue;
+              const [dx, dy] = shiftOf?.(occupant) ?? [0, 0];
+              let cx = (cell.x + 0.5 + dx) * cellPixels;
+              let cy = (cell.y + 0.5 + dy) * cellHeight;
+              if (wrapped) {
+                const across = (at: number, extent: number) =>
+                  at + radius > extent ? -extent : at - radius < 0 ? extent : 0;
+                const ox = across(cx, size.width);
+                const oy = across(cy, size.height);
+                if (ox === 0 && oy === 0) continue;
+                cx += ox;
+                cy += oy;
+              }
+              context.fillStyle = toCss(color);
+              const shape = spec.occupantShape ?? spec.occupantShapeOf?.(occupant) ?? 'circle';
+              if (shape === 'square') {
+                context.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+              } else {
+                context.beginPath();
+                context.arc(cx, cy, shape === 'marker' ? radius / 2 : radius, 0, Math.PI * 2);
+                context.fill();
+              }
+              const mark = spec.occupantMark?.(occupant);
+              if (mark) {
+                // A block a quarter of the shape deep and half of it wide, inside it at one side.
+                const extent = shape === 'marker' ? radius / 2 : radius;
+                const edge = shape === 'square' ? extent : extent * 0.85;
+                const deep = extent / 2;
+                context.fillStyle = toCss(mark.color);
+                if (mark.side === 'left') context.fillRect(cx - edge, cy - deep, deep, extent);
+                if (mark.side === 'right')
+                  context.fillRect(cx + edge - deep, cy - deep, deep, extent);
+                if (mark.side === 'top') context.fillRect(cx - deep, cy - edge, extent, deep);
+                if (mark.side === 'bottom')
+                  context.fillRect(cx - deep, cy + edge - deep, extent, deep);
+              }
             }
           }
+        };
+        if (shiftOf) {
+          // A shifted occupant runs over into the next cell, but not off the lattice.
+          context.save();
+          context.beginPath();
+          context.rect(0, 0, size.width, size.height);
+          context.clip();
+          if (grid.periodic) drawOccupants(true);
+          drawOccupants(false);
+          context.restore();
+        } else {
+          drawOccupants(false);
         }
       }
       const at = gridPositionOf(grid, selected);
@@ -368,10 +413,14 @@ export function GridView({
           zoom,
         );
       } else if (at) {
+        // Where the occupant is drawn: shifted, if it is, wherever it is drawn as a shape.
+        const [dx, dy] = (shapes && selected && spec.occupantShift?.(selected as CellOccupant)) || [
+          0, 0,
+        ];
         drawSelection(
           context,
-          (at.x + 0.5) * cellPixels,
-          (at.y + 0.5) * cellHeight,
+          (at.x + 0.5 + dx) * cellPixels,
+          (at.y + 0.5 + dy) * cellHeight,
           Math.min(cellPixels, cellHeight) / 2,
           zoom,
         );

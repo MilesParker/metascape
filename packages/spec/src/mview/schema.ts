@@ -110,6 +110,22 @@ const spaceView: z.ZodType<SpaceView> = z.strictObject({
   background: color.optional(),
   style: id.optional(),
   occupantShape: z.enum(['circle', 'square']).optional(),
+  occupantShift: z
+    .strictObject({
+      description,
+      axis: z.enum(['x', 'y']),
+      attribute: id,
+      per: finite.positive('An occupant is shifted a whole cell by a value more than 0'),
+    })
+    .optional(),
+  occupantMark: z
+    .strictObject({
+      description,
+      attribute: id,
+      color,
+      side: z.enum(['left', 'right', 'top', 'bottom']),
+    })
+    .optional(),
 });
 
 const view: z.ZodType<View> = z.discriminatedUnion('kind', [
@@ -150,6 +166,7 @@ export const mviewSchema: z.ZodType<MView> = z.strictObject({
   includeAutoChart: z.boolean().optional(),
   measures: z.array(measurementSchema).optional(),
   period: periodView.optional(),
+  periodsPerSecond: finite.positive('A model runs at more than 0 periods a second').optional(),
   explorations: z.record(id, exploration).optional(),
   fields: z.record(path, z.record(id, z.string().nullable())).optional(),
 });

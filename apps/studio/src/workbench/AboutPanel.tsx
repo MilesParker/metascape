@@ -54,29 +54,51 @@ function scapeSettings(session: Session, scape: string): ScapeSettings | undefin
   }
 }
 
-/** What a thing to try changes, in words such as "Vision max 6 → 1" and "Growback off". */
+/** One change a thing to try makes, and whether the model now runs with it. */
+export interface ExplorationChange {
+  readonly text: string;
+  readonly matches: boolean;
+}
+
+/**
+ * What a thing to try changes from the model's defaults, in words such as "Vision max 6 → 1" and
+ * "Growback off".
+ */
 export function describeExploration(
   session: Session,
   exploration: Exploration,
-  before?: Tried,
-): string[] {
+): ExplorationChange[] {
   const { parameters } = session;
-  const lines: string[] = [];
+  const lines: ExplorationChange[] = [];
   for (const [name, value] of Object.entries(exploration.parameters ?? {})) {
     if (value === undefined) continue;
     const label = parameters.schema[name]?.label ?? humanize(name);
-    const from = before?.parameters[name] ?? parameters.values[name];
-    lines.push(
-      typeof value === 'boolean'
-        ? `${label} ${show(value)}`
-        : `${label} ${show(from)} → ${show(value as Value)}`,
-    );
+    const from = parameters.defaults[name];
+    lines.push({
+      text:
+        typeof value === 'boolean'
+          ? `${label} ${show(value)}`
+          : `${label} ${show(from)} → ${show(value as Value)}`,
+      matches: sameValue(parameters.values[name], value),
+    });
   }
   for (const change of exploration.rules ?? []) {
-    for (const name of change.disable ?? []) lines.push(`${name} off`);
-    for (const name of change.enable ?? []) lines.push(`${name} on`);
+    const rules = scapeSettings(session, change.scape)?.rules ?? [];
+    const enabled = (name: string) => rules.find((rule) => rule.name === name)?.enabled;
+    for (const name of change.disable ?? []) {
+      lines.push({ text: `${name} off`, matches: enabled(name) === false });
+    }
+    for (const name of change.enable ?? []) {
+      lines.push({ text: `${name} on`, matches: enabled(name) === true });
+    }
   }
   return lines;
+}
+
+/** The thing to try last applied, unless what it set has since been changed by hand. */
+function activeTry(session: Session, tried: Tried | undefined): Tried | undefined {
+  const exploration = (session.model.explorations ?? []).find((e) => e.title === tried?.title);
+  return tried && exploration && isApplied(session, exploration) ? tried : undefined;
 }
 
 /** Whether the model now runs with everything a thing to try sets. */
@@ -96,45 +118,64 @@ function isApplied(session: Session, exploration: Exploration): boolean {
   return true;
 }
 
-/** Applies a thing to try: live parameters and rules at once, the rest with one restart. */
+/**
+ * Sets parameter values that differ from the model's: live ones at once, unless one needs a
+ * restart, which then takes them all (it starts from the values as they were before this call).
+ */
+function setValues(session: Session, values: Readonly<Record<string, Value>>): void {
+  const { parameters } = session;
+  const changed = Object.keys(values).filter(
+    (name) => !sameValue(parameters.values[name], values[name]),
+  );
+  if (changed.every((name) => parameters.isLive(name))) {
+    for (const name of changed) parameters.set(name, values[name]!);
+  } else {
+    session.restartWith(values);
+  }
+}
+
+/** Sets each scape's rule settings that differ from the model's. */
+function setRules(session: Session, settings: Readonly<Record<string, ScapeSettings>>): void {
+  for (const [scape, next] of Object.entries(settings)) {
+    const now = scapeSettings(session, scape);
+    if (now && JSON.stringify(now) !== JSON.stringify(next)) session.rules.change(scape, next);
+  }
+}
+
+/**
+ * Applies a thing to try: every parameter and rule back to the model's defaults, then the thing to
+ * try's own values and switches. Live parameters and rules change at once, the rest with one
+ * restart.
+ */
 export function applyExploration(session: Session, exploration: Exploration): void {
   const { parameters, rules } = session;
   const before: Tried = {
     title: exploration.title,
-    parameters: Object.fromEntries(
-      Object.keys(exploration.parameters ?? {}).map((name) => [name, parameters.values[name]!]),
-    ),
-    rules: Object.fromEntries(
-      (exploration.rules ?? []).flatMap((change) => {
-        const settings = scapeSettings(session, change.scape);
-        return settings ? [[change.scape, settings]] : [];
-      }),
-    ),
+    parameters: { ...parameters.values },
+    rules: Object.fromEntries(rules.scapes.map(({ scape, settings }) => [scape.name, settings])),
   };
-  const atRestart: Record<string, Value> = {};
+  const values: Record<string, Value> = { ...parameters.defaults };
   for (const [name, value] of Object.entries(exploration.parameters ?? {})) {
-    if (value === undefined) continue;
-    if (parameters.isLive(name)) parameters.set(name, value as Value);
-    else atRestart[name] = value as Value;
+    if (value !== undefined) values[name] = value as Value;
+  }
+  const settings: Record<string, ScapeSettings> = {};
+  for (const { scape, defaults } of rules.scapes) {
+    if (defaults) settings[scape.name] = defaults;
   }
   for (const change of exploration.rules ?? []) {
-    const settings = scapeSettings(session, change.scape);
-    if (settings) rules.change(change.scape, { rules: switched(settings, change) });
+    const base = settings[change.scape] ?? scapeSettings(session, change.scape);
+    if (base) settings[change.scape] = { ...base, rules: switched(base, change) };
   }
-  if (Object.keys(atRestart).length > 0) session.restartWith(atRestart);
+  // Rules first: the settings store carries them into a restart.
+  setRules(session, settings);
+  setValues(session, values);
   useWorkbench.getState().setTried(before);
 }
 
-/** Puts back what the last thing to try replaced. */
+/** Puts back everything as it was just before the last thing to try. */
 export function undoExploration(session: Session, tried: Tried): void {
-  const { parameters, rules } = session;
-  const atRestart: Record<string, Value> = {};
-  for (const [name, value] of Object.entries(tried.parameters)) {
-    if (parameters.isLive(name)) parameters.set(name, value);
-    else atRestart[name] = value;
-  }
-  for (const [scape, settings] of Object.entries(tried.rules)) rules.change(scape, settings);
-  if (Object.keys(atRestart).length > 0) session.restartWith(atRestart);
+  setRules(session, tried.rules);
+  setValues(session, tried.parameters);
   useWorkbench.getState().setTried(undefined);
 }
 
@@ -264,6 +305,7 @@ export function Explorations({ session }: { readonly session: Session }): ReactE
   const tried = useWorkbench((state) => state.tried);
   const explorations = session.model.explorations ?? [];
   if (explorations.length === 0) return null;
+  const active = activeTry(session, tried);
   return (
     <section aria-labelledby="things-to-try">
       <h3 id="things-to-try" className="mb-2 text-small font-semibold">
@@ -275,15 +317,14 @@ export function Explorations({ session }: { readonly session: Session }): ReactE
           const settable =
             Object.keys(exploration.parameters ?? {}).length > 0 ||
             (exploration.rules ?? []).length > 0;
-          const applied = settable && isApplied(session, exploration);
-          const mine = applied && tried?.title === exploration.title ? tried : undefined;
-          const changes = describeExploration(session, exploration, mine);
+          const mine = settable && active?.title === exploration.title ? active : undefined;
+          const changes = describeExploration(session, exploration);
           return (
             <li
               key={exploration.title}
               className={cn(
                 'rounded-lg border bg-surface p-2.5',
-                applied ? 'border-accent/60' : 'border-line',
+                mine ? 'border-accent/60' : 'border-line',
               )}
             >
               <div className="flex items-start gap-2">
@@ -298,8 +339,7 @@ export function Explorations({ session }: { readonly session: Session }): ReactE
                     Undo
                   </Button>
                 ) : (
-                  settable &&
-                  !applied && (
+                  settable && (
                     <Button size="sm" onClick={() => applyExploration(session, exploration)}>
                       Try
                     </Button>
@@ -309,13 +349,13 @@ export function Explorations({ session }: { readonly session: Session }): ReactE
               {changes.length > 0 && (
                 <ul className="mt-1.5 space-y-0.5 text-small text-muted tnum">
                   {changes.map((line) => (
-                    <li key={line} className="flex items-center gap-1.5">
-                      {applied ? (
-                        <Check className="size-3 shrink-0 text-accent" aria-label="applied" />
+                    <li key={line.text} className="flex items-center gap-1.5">
+                      {line.matches ? (
+                        <Check className="size-3 shrink-0 text-accent" aria-label="set" />
                       ) : (
                         <span className="size-3 shrink-0" aria-hidden="true" />
                       )}
-                      {line}
+                      {line.text}
                     </li>
                   ))}
                 </ul>
