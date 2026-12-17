@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "traffic",
-  "label": "Traffic Model (Ascape)",
+  "label": "Traffic Model",
   "description": "The highway from above, with each car drawn along its tile, and a chart of the cars' average speed and frustration.",
   "includeAutoChart": false,
   "periodsPerSecond": 80,

@@ -99,7 +99,7 @@ describe('the catalogue', () => {
     for (const id of ['sir-system-dynamics', 'artificial-anasazi-long-house-valley-lhv']) {
       expect(listedModels.map((m) => m.id)).toContain(id);
     }
-    expect(listedModels.map((m) => m.id)).toContain('traffic-model-ascape');
+    expect(listedModels.map((m) => m.id)).toContain('traffic-model');
     // a suite whose models are all replaced is not listed
     expect(listedSuites.map((f) => f.id)).not.toContain('brookings-norms-coded');
     expect(listedSuites.map((f) => f.id)).toContain('brookings-norms');

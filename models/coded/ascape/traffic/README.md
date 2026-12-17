@@ -6,11 +6,11 @@ An mscape version is beside it, in `models/mscape/ascape/traffic/` (suite `ascap
 
 Provenance (who made the model, its publications, its earlier implementations and their copyright notices) and the licence are in the suite file.
 
-| legacy class           | new model or shared file                                        | status |
-| ---------------------- | --------------------------------------------------------------- | ------ |
-| `traffic.TrafficModel` | `traffic.ts`: `trafficModel` ("Traffic Model (Ascape) (coded)") | ported |
-| `traffic.Car`          | `traffic.ts`: `Car`                                             | ported |
-| `traffic.RoadTile`     | `traffic.ts`: `RoadTile`                                        | ported |
+| legacy class           | new model or shared file                               | status |
+| ---------------------- | ------------------------------------------------------ | ------ |
+| `traffic.TrafficModel` | `traffic.ts`: `trafficModel` ("Traffic Model (coded)") | ported |
+| `traffic.Car`          | `traffic.ts`: `Car`                                    | ported |
+| `traffic.RoadTile`     | `traffic.ts`: `RoadTile`                               | ported |
 
 ## Rules
 

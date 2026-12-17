@@ -10,7 +10,7 @@ const make = (seed: number | string = 1, parameters: Record<string, number> = {}
   new RootScape(trafficModel, { seed, parameters });
 const carsOf = (root: RootScape): readonly Car[] => root.findScape<Car>('Cars').members;
 
-describe('Traffic Model (Ascape)', () => {
+describe('Traffic Model', () => {
   it('is registered in its suite', () => {
     expect(suite.models.map((m) => m.build)).toEqual([trafficModel.build]);
     expect(suite.id).toBe('ascape-traffic-coded');

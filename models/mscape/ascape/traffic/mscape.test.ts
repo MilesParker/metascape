@@ -58,10 +58,10 @@ function legacyTests(cars: readonly Car[]) {
   };
 }
 
-describe('Traffic (Ascape) as an mscape model', () => {
+describe('Traffic as an mscape model', () => {
   it('is named as the coded one is, with " (coded)" on that one', () => {
-    expect(mscape.name).toBe('Traffic Model (Ascape)');
-    expect(coded.name).toBe('Traffic Model (Ascape) (coded)');
+    expect(mscape.name).toBe('Traffic Model');
+    expect(coded.name).toBe('Traffic Model (coded)');
   });
 
   it('starts with 216 cars (45% of the tiles) on distinct tiles, all defectors, at the back of their tiles', () => {
