@@ -154,22 +154,50 @@ export function applyExploration(session: Session, exploration: Exploration): vo
     parameters: { ...parameters.values },
     rules: Object.fromEntries(rules.scapes.map(({ scape, settings }) => [scape.name, settings])),
   };
-  const values: Record<string, Value> = { ...parameters.defaults };
-  for (const [name, value] of Object.entries(exploration.parameters ?? {})) {
-    if (value !== undefined) values[name] = value as Value;
-  }
+  // Rules first: the settings store carries them into a restart.
+  resetRules(session);
   const settings: Record<string, ScapeSettings> = {};
-  for (const { scape, defaults } of rules.scapes) {
-    if (defaults) settings[scape.name] = defaults;
-  }
   for (const change of exploration.rules ?? []) {
     const base = settings[change.scape] ?? scapeSettings(session, change.scape);
     if (base) settings[change.scape] = { ...base, rules: switched(base, change) };
   }
-  // Rules first: the settings store carries them into a restart.
   setRules(session, settings);
+  const values: Record<string, Value> = { ...parameters.defaults };
+  for (const [name, value] of Object.entries(exploration.parameters ?? {})) {
+    if (value !== undefined) values[name] = value as Value;
+  }
   setValues(session, values);
   useWorkbench.getState().setTried(before);
+}
+
+/** Whether every scape runs its rules as the model gives them. */
+function rulesAreDefaults(session: Session): boolean {
+  return session.rules.scapes.every(
+    ({ settings, defaults }) => !defaults || JSON.stringify(settings) === JSON.stringify(defaults),
+  );
+}
+
+/** Puts every scape's rules back to the model's, forgetting any chosen. */
+function resetRules(session: Session): void {
+  if (!rulesAreDefaults(session)) session.rules.reset();
+}
+
+/** Whether the model runs with nothing changed from its defaults. */
+function isBaseModel(session: Session): boolean {
+  const { parameters } = session;
+  return (
+    rulesAreDefaults(session) &&
+    Object.keys(parameters.defaults).every((name) =>
+      sameValue(parameters.values[name], parameters.defaults[name]),
+    )
+  );
+}
+
+/** Puts every parameter and rule back to the model's defaults, as Try does. */
+export function restoreBaseModel(session: Session): void {
+  resetRules(session);
+  setValues(session, { ...session.parameters.defaults });
+  useWorkbench.getState().setTried(undefined);
 }
 
 /** Puts back everything as it was just before the last thing to try. */
@@ -308,9 +336,14 @@ export function Explorations({ session }: { readonly session: Session }): ReactE
   const active = activeTry(session, tried);
   return (
     <section aria-labelledby="things-to-try">
-      <h3 id="things-to-try" className="mb-2 text-small font-semibold">
-        Things to try
-      </h3>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h3 id="things-to-try" className="text-small font-semibold">
+          Things to try
+        </h3>
+        <Button size="sm" disabled={isBaseModel(session)} onClick={() => restoreBaseModel(session)}>
+          Restore base model
+        </Button>
+      </div>
       <ul className="space-y-2">
         {explorations.map((exploration) => {
           // Some only describe something to do by hand; there is nothing to apply.

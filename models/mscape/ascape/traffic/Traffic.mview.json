@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "traffic",
   "label": "Traffic Model (Ascape)",
-  "description": "The highway from above, with each car drawn along its tile as the legacy Simple Car draws it, and a chart of the cars' average speed and frustration.",
+  "description": "The highway from above, with each car drawn along its tile, and a chart of the cars' average speed and frustration.",
   "includeAutoChart": false,
   "periodsPerSecond": 80,
   "views": {
@@ -60,29 +60,28 @@
   "explorations": {
     "lighterTraffic": {
       "title": "Lighter traffic",
-      "description": "Fewer cars: traffic flows steadily, close to the speed drivers want, and frustration stays low.",
+      "description": "Fewer cars: traffic density 0.4 instead of 0.45. Traffic flows close to the speed drivers want and frustration stays low, where the base model jams in most runs by period 1000.",
       "parameters": {
         "trafficDensity": 0.4
       }
     },
     "heavierTraffic": {
       "title": "Heavier traffic",
-      "description": "The legacy model's density of 0.5: jams form in every run, and frustration climbs past 40 within 800 periods.",
+      "description": "More cars: traffic density 0.5 instead of 0.45. Jams form in every run, sooner than in the base model, and frustration passes 40 by period 800.",
       "parameters": {
         "trafficDensity": 0.5
       }
     },
     "politeDrivers": {
       "title": "Polite drivers",
-      "description": "Heavier traffic, with every driver keeping to the rules of the road: moving left only when held up, and right when followed. These drivers jam less than weaving ones: in most runs frustration is still under 35 at period 600, where in Heavier traffic it has passed 40. The chart shows the run before this one, faded, to compare with.",
+      "description": "Every driver keeps to the rules of the road: moving left only when held up, and right when followed. At first they are more frustrated than in the base model, but they jam less: their frustration levels off below about 20 in most runs, where the base model jams in most runs and passes 30 by period 1000.",
       "parameters": {
-        "trafficDensity": 0.5,
         "portionCooperator": 1
       }
     },
     "automatedDriving": {
       "title": "Automated driving",
-      "description": "Every car drives alike: the same speed, acceleration and braking, following a tile behind. Traffic flows close to the speed drivers want, with no jams, and frustration all but goes. Most of the gain is the short following distance.",
+      "description": "Every car drives alike: the same speed, acceleration and braking, following a tile behind. Traffic flows close to the speed drivers want, with no jams, and frustration all but goes, where the base model jams in most runs by period 1000. Most of the gain is the short following distance.",
       "parameters": {
         "minSpeed": 75,
         "maxSpeed": 75,
