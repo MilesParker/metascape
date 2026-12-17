@@ -12,6 +12,9 @@ mscape models (data) and 33 still written in TypeScript. Among them are the Broo
 models and the other examples from Ascape and Eclipse AMP, with their provenance. Open work is
 listed in [docs/roadmap.md](docs/roadmap.md).
 
+**Run it:** Studio is at [milesparker.github.io/metascape](https://milesparker.github.io/metascape/),
+built from `main`. To run it locally, see [Development](#development).
+
 ## Packages
 
 | Path              | Package             | Purpose                                                                               |
