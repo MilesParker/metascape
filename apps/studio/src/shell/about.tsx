@@ -8,9 +8,9 @@ import { readLocal, writeLocal } from '../lib/storage';
 import { Button } from '../ui/button';
 import { Tip } from '../ui/primitives';
 
-/** Whether About is shown, in Run and Design alike; it starts hidden. */
+/** Whether About is shown, in Run and Design alike; it starts shown. */
 export const useAbout = create<{ readonly open: boolean; setOpen(open: boolean): void }>((set) => ({
-  open: readLocal<boolean>('aboutOpen', false),
+  open: readLocal<boolean>('aboutOpen', true),
   setOpen: (open) => {
     writeLocal('aboutOpen', open);
     set({ open });
