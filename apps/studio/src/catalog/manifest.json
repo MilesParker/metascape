@@ -210,7 +210,7 @@
       "id": "ascape-traffic",
       "name": "Traffic",
       "collection": "Ascape example models",
-      "description": "A model that demonstrates how complex real world behaviour can emerge from a very simple model. Here cars on a multilane road (which loops, this is not the actual real world folks!) speed up, slow down and change lanes using a few clear rules. From this, rolling backups emerge and general chaos arises! Play around and see what happens. Note that changes such as drivers following road etiquette can have paradoxical effects.",
+      "description": "A model that demonstrates how complex real world behaviour can emerge from simple specifications. Here cars on a multilane road (which loops, this is not the actual real world folks!) speed up, slow down and change lanes using a few rules. From this, rolling backups emerge and general chaos arises! Play around and see what happens. Note that changes such as drivers following road etiquette can have paradoxical effects.",
       "tags": [
         "traffic"
       ],
@@ -2514,8 +2514,8 @@
       "id": "traffic-model",
       "name": "Traffic Model",
       "suiteId": "ascape-traffic",
-      "summary": "A model that demonstrates how complex real world behaviour can emerge from a very simple model.",
-      "description": "A model that demonstrates how complex real world behaviour can emerge from a very simple model. Here cars on a multilane road (which loops, this is not the actual real world folks!) speed up, slow down and change lanes using a few clear rules. From this, rolling backups emerge and general chaos arises! Play around and see what happens. Note that changes such as drivers following road etiquette can have paradoxical effects.",
+      "summary": "A model that demonstrates how complex real world behaviour can emerge from simple specifications.",
+      "description": "A model that demonstrates how complex real world behaviour can emerge from simple specifications. Here cars on a multilane road (which loops, this is not the actual real world folks!) speed up, slow down and change lanes using a few rules. From this, rolling backups emerge and general chaos arises! Play around and see what happens. Note that changes such as drivers following road etiquette can have paradoxical effects.",
       "tags": [
         "traffic"
       ],
